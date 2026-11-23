@@ -516,7 +516,7 @@ identity.
   - the warm-up still writes its stamp, and a returning learner's first
     Dictionary open stays within its 1.3 target;
   - the existing service worker tests pass.
-- [ ] 2.16 Rating repeat open shows the list it already has (owner,
+- [x] 2.16 Rating repeat open shows the list it already has (owner,
   2026-11-23; 1.3 finding 4).
   - A repeat open of Rating shows the verified leaderboard already in memory
     at once, and refreshes it in place, as Profile does.
@@ -530,6 +530,13 @@ identity.
   - the Rating geometry regressions pass at 320, 390 and 430 px;
   - an account switch never shows the previous account's list;
   - Telegram is unchanged (`test_miniapp_smoke.py`).
+
+  Status (2026-11-23): done. Contract doc, "Rating repeat open: the list it
+  has, refreshed in place".
+  - `renderRating` reuses the leaderboard when `RATING_OWNER` is the
+    current `PWA_COURSE_USER_ID`; a failed refresh keeps the list.
+  - Lab: a repeat open is ready in 28–34 ms (was 180–197) with no
+    placeholder frame; the first open is unchanged.
 
 ## 3. Native Android (same initiative, after group 2)
 

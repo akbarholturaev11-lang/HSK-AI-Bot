@@ -2804,7 +2804,7 @@ function haptic(t){try{if(!tg&&window.HskPwaFx){HskPwaFx.haptic(t);return}tg&&tg
 var ac;function beep(seq){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var t=ac.currentTime;seq.forEach(function(f,k){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);var s=t+k*0.09;g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(0.12,s+0.02);g.gain.exponentialRampToValueAtTime(0.0001,s+0.16);o.start(s);o.stop(s+0.18)})}catch(e){}}
 
 /* ---------- App ---------- */
-var MAP=null,SCREEN="course",PWA_PREBOOT_TAB=null,PWA_COURSE_LOAD_FAILED=false,SCREEN_HISTORY=[],NAVBACK_SCREEN_CHANGE=false,HP=5,notifOn=true,dailyGoal=50,PROF={},ratingLoaded=false,ratingPending=false,pendingRankUp=null;
+var MAP=null,SCREEN="course",PWA_PREBOOT_TAB=null,PWA_COURSE_LOAD_FAILED=false,SCREEN_HISTORY=[],NAVBACK_SCREEN_CHANGE=false,HP=5,notifOn=true,dailyGoal=50,PROF={},ratingLoaded=false,ratingPending=false,RATING_OWNER=null,pendingRankUp=null;
 /* Kunlik reja sozlamalari serverdan (map javobidagi `study_setup`).
    Ilgari `dailyGoal` faqat shu yerdagi o'zgaruvchi edi va ilova qayta
    ochilganda foydalanuvchi tanlovi yo'qolardi. */
@@ -7327,7 +7327,7 @@ function applyRatingPayload(d){
     resetAtMs:Number(d.weekly_reset_seconds||0)>0?Date.now()+Number(d.weekly_reset_seconds||0)*1000:null
   };
 	  ratingUsers=(d.leaderboard||[]).map(normalizeSocialUser);
-	  ratingLoaded=true;
+	  ratingLoaded=true;RATING_OWNER=PWA_COURSE_HOST?PWA_COURSE_USER_ID:null;
 	  if(MAP&&MAP.progress){
       if(typeof d.xp!=="undefined")MAP.progress.xp=d.xp;
       MAP.progress.weekly_xp=Number(d.weekly_xp||0);
@@ -7388,7 +7388,7 @@ function renderRating(){
   // Friends and leaderboard use independent requests and loading boundaries.
   if(ratingTabCur==="friends"){_renderRatingContent();return}
   if(PWA_COURSE_HOST&&ratingPending){if(!$("#s-rating").querySelector(".pwa-initial-shell"))_renderRatingContent();return}
-  if(ratingMeta.loading){_renderRatingContent();return}
+  if(ratingMeta.loading){_renderRatingContent();return}if(PWA_COURSE_HOST&&!ratingLoaded&&ratingMeta.loaded&&!ratingMeta.error&&RATING_OWNER&&RATING_OWNER===PWA_COURSE_USER_ID){ratingLoaded=true;ratingPending=true;_renderRatingContent();loadLatestRating().then(function(){ratingPending=false;_renderRatingContent()}).catch(function(){ratingPending=false;ratingLoaded=false;_renderRatingContent()});return}
   if(!ratingLoaded&&(INIT_DATA||PWA_COURSE_HOST)){
     ratingLoaded=true;ratingMeta.loading=true;ratingPending=true;
     if(!PWA_COURSE_HOST||!$("#s-rating").querySelector(".pwa-initial-shell"))_renderRatingContent();

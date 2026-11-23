@@ -912,6 +912,45 @@ panda first became visible, "—" when no run showed it.
   transparent `is-waiting` overlay as visible, so it reported a panda at
   7–14 ms for starts that never showed one.
 
+## Rating repeat open: the list it has, refreshed in place (task 2.16)
+
+PWA path only (`PWA_COURSE_HOST`). Telegram is unchanged. No new copy.
+
+- **Before:** every return to Course refreshes the course progress, which
+  marks Rating for a reload (`ratingLoaded=false`). The next Rating open
+  then drew the 28 placeholders again for 150–167 ms, although the
+  leaderboard from a moment ago was still in memory (1.3 finding 4).
+- **Now:** a repeat open draws the leaderboard this page already verified,
+  in the same task as the tap, and asks for the fresh one. When it arrives,
+  the rows update in place, with no placeholder frame.
+  - Only in-memory state of the current verified session is reused, never
+    stored data (rule 6, "Safe cached data"). `applyRatingPayload` records
+    the owner (`RATING_OWNER`, the verified `PWA_COURSE_USER_ID`); another
+    owner gets the placeholders and its own request. An owner change also
+    reloads the page, as before.
+  - A failed or timed-out refresh keeps the list on screen, with no error
+    card; the next open tries again.
+  - The placeholders still show on the first open, after an error, and for
+    another owner.
+
+`tests/e2e/test_pwa_progressive_sections.py`
+(`test_rating_repeat_open_shows_the_list_it_has_and_refreshes_in_place`, 320,
+390 and 430 px, Chromium and WebKit) checks: the kept list in the tap's own
+task, one refresh request, no placeholder in any frame, the title, podium,
+member count, first row and nav within the layout bound against the first
+open, a failed refresh that keeps the list, and an owner change that shows
+only placeholders.
+
+**Lab** (`measure_pwa_lab.py --parts tabs`, 3 runs per width, median ms,
+before → after; 320 / 390 / 430 px):
+
+| Rating open | Chromium ready | WebKit ready | Placeholders shown |
+|---|---|---|---|
+| First | 207/196/207 → 208/194/207 | 200/202/201 → 206/206/209 | 152–168 → unchanged |
+| Repeat | 180/195/195 → 30/28/30 | 192/197/194 → 32/34/33 | 152–167 → none |
+
+Other tabs are within run spread.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.
