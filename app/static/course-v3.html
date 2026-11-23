@@ -952,7 +952,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .resource-pane[hidden],.resource-status[hidden]{display:none!important}
 .resource-frame{width:100%;height:100%;border:0;display:block;background:var(--paper)}
 .resource-status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:var(--paper);color:var(--ink2);font-size:14px;padding:22px;text-align:center}
-.resource-status button{min-height:44px;padding:10px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:var(--ink)}
+.resource-status button{min-height:44px;padding:10px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:var(--ink)} /* Task 2.4: PWA Dictionary/Phrases cover, the child's first viewport (no loading text). */ .resource-cover{display:block;padding:0;text-align:left;z-index:1;color:var(--ink)}.resource-cover-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.resource-cover .resource-cover-back{position:absolute;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:18px;line-height:1}.resource-cover-title{position:absolute;font-size:20px;font-weight:800;line-height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.resource-cover-bars{opacity:0}.resource-cover.is-bars .resource-cover-bars{opacity:1}.resource-cover.is-error .resource-cover-bars{display:none}.resource-cover-bars i{position:absolute;display:block;box-sizing:border-box}.resource-cover-field{border:1px solid var(--line);border-radius:14px;background:var(--card)}.resource-cover-chip{border:1px solid var(--line);border-radius:999px}.resource-cover-row.is-word{border-bottom:1px solid var(--line)}.resource-cover-row.is-phrase{border:1px solid var(--line);border-radius:12px;background:var(--hsk-card-surface,var(--card))}.resource-cover-row>i{background:var(--line);border-radius:8px}.is-word>.rc-a{left:4px;top:29px;width:44px;height:30px}.is-word>.rc-b{left:76px;top:27px;width:26%;height:12px;border-radius:6px}.is-word>.rc-c{left:76px;top:48px;width:44%;height:10px;border-radius:6px}.is-word>.rc-d{right:4px;top:31.5px;width:60px;height:25px;border-radius:999px}.is-word>i{opacity:.7}.is-phrase>.rc-a{left:14px;top:24px;width:calc((100% - 28px) * .55);height:28px}.is-phrase:nth-child(even)>.rc-a{width:calc((100% - 28px) * .42)}.is-phrase>.rc-b,.is-phrase>.rc-c{display:none}.is-phrase>.rc-d{right:14px;top:24px;width:94px;height:28px;border-radius:10px;background:linear-gradient(90deg,var(--line) 0 43%,transparent 43% 54%,var(--line) 54% 100%);opacity:.8}.resource-cover-error{position:absolute;left:24px;right:24px;top:38%;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--ink2);font-size:14px;text-align:center}.resource-cover-error p{margin:0}@media(prefers-reduced-motion:no-preference){.resource-cover-row.is-word>i,.resource-cover .pwa-layout-ink{animation:hsk-pwa-layout-pulse 1.5s ease-in-out infinite alternate}}
 .rc-top{display:flex;align-items:center;gap:11px;padding:calc(14px + var(--safe-t)) 16px 8px}
 .rc-ix{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:18px;display:flex;align-items:center;justify-content:center}
 .rc-pbar{flex:1;height:9px;background:var(--line);border-radius:6px;overflow:hidden}
@@ -8493,28 +8493,28 @@ var RESOURCE=(function(){
         list.classList.toggle("hidden",!show);
     }catch(e){}
   }
-  function ensure(k){
+  /* Task 2.4 (PWA only): until the child paints, the cover is its first viewport, drawn from the child's measured layout [left|right, top, size]; tests/e2e/test_pwa_layer_cover.py keeps the two in step. Telegram keeps its status text. */ var LAYER_COVER={dict:{back:[16,16],title:[72,28.5],field:[16,72,16,46],count:[16,32,24,12],chips:[],rows:[136,88,0,10],row:"word"},phrases:{back:[16,8],field:[70,8,16,49],chips:[[17,71,78],[102,71,104]],rows:[152.4,78,9,9],row:"phrase"}}; function ensure(k){
     var state=STATE[k],target=pane(k),next=url(k);
     if(!target)return;
     if(state.frame&&state.url===next)return state;
-    if(state.frame){state.frame.remove();state.frame=null}
-    state.url=next;state.loaded=false;target.replaceChildren();
+    if(state.frame){state.frame.remove();state.frame=null}clearTimeout(state.timer);
+    state.url=next;state.loaded=false;state.painted=false;target.replaceChildren();
     var frame=document.createElement("iframe");
     frame.className="resource-frame";frame.title=resourceLabel(k);
     frame.setAttribute("loading","eager");
     frame.addEventListener("load",function(){
       if(state.frame!==frame)return;
       state.loaded=true;
-      wireSwipe(frame);
+      wireSwipe(frame);if(PWA_COURSE_HOST&&!state.painted){if(layerDocument(frame))revealLayer(k);else layerError(k);return}
       var status=target.querySelector(".resource-status");
       if(status)status.hidden=true;
     });
-    var status=document.createElement("div");status.className="resource-status";
-    status.textContent=courseMessage("resourceFrame.loading",LANG==="ru"?"Загрузка…":LANG==="tj"?"Боргирӣ…":"Yuklanmoqda…");
+    var status=PWA_COURSE_HOST?layerCover(k):document.createElement("div");if(!PWA_COURSE_HOST){status.className="resource-status";
+    status.textContent=courseMessage("resourceFrame.loading",LANG==="ru"?"Загрузка…":LANG==="tj"?"Боргирӣ…":"Yuklanmoqda…")}
     target.appendChild(frame);target.appendChild(status);state.frame=frame;
-    frame.src=next;
+    frame.src=next;if(PWA_COURSE_HOST)state.timer=setTimeout(function(){if(state.frame===frame&&!state.painted)layerError(k)},20000);
     return state;
-  }
+  } function coverStyle(l,t,r,w,h){return (l!=null?"left:"+l+"px;":"")+(r!=null?"right:"+r+"px;":"")+"top:"+t+"px;"+(w!=null?"width:"+w+"px;":"")+"height:"+h+"px"} function layerCover(k){var g=LAYER_COVER[k],c=document.createElement("div"),h="",rows="",i,b,t; h+='<i class="resource-cover-field" style="'+coverStyle(g.field[0],g.field[1],g.field[2],null,g.field[3])+'"></i>'; if(g.count)h+='<i class="pwa-layout-ink" style="'+coverStyle(null,g.count[1],g.count[0],g.count[2],g.count[3])+'"></i>'; g.chips.forEach(function(p){h+='<i class="resource-cover-chip" style="'+coverStyle(p[0],p[1],null,p[2],44)+'"></i>'}); for(i=0;i<g.rows[3];i++)rows+='<i class="resource-cover-row is-'+g.row+'" style="'+coverStyle(16,g.rows[0]+i*(g.rows[1]+g.rows[2]),16,null,g.rows[1])+'"><i class="rc-a"></i><i class="rc-b"></i><i class="rc-c"></i><i class="rc-d"></i></i>'; c.className="resource-status resource-cover";c.setAttribute("role","status");c.setAttribute("aria-busy","true"); c.innerHTML='<span class="resource-cover-sr"></span><div class="resource-cover-bars" aria-hidden="true">'+h+'<div class="resource-cover-list">'+rows+'</div></div>'; c.firstChild.textContent=courseMessage("resourceFrame.loading",""); b=document.createElement("button");b.type="button";b.className="resource-cover-back";b.style.cssText=coverStyle(g.back[0],g.back[1],null,44,44);b.textContent="←";b.setAttribute("aria-label",commonMessage("action.back",""));b.onclick=function(){back()};c.appendChild(b); if(g.title){t=document.createElement("div");t.className="resource-cover-title";t.style.cssText=coverStyle(g.title[0],g.title[1],56,null,23);t.textContent=courseMessage("dictionaryPage.title",resourceLabel(k));c.appendChild(t)} c._bars=setTimeout(function(){c.classList.add("is-bars")},150);return c} function layerDocument(frame){try{var d=frame.contentDocument;return !!(d&&d.getElementById("list"))}catch(e){return false}} function revealLayer(k){var s=STATE[k],c=pane(k)&&pane(k).querySelector(".resource-cover");s.painted=true;clearTimeout(s.timer);if(!c||c.hidden)return;clearTimeout(c._bars);var focused=c.contains(document.activeElement);c.hidden=true;if(focused&&s.frame)s.frame.focus({preventScroll:true})} function layerError(k){var c=pane(k)&&pane(k).querySelector(".resource-cover");if(!c||c.hidden||c.classList.contains("is-error"))return;clearTimeout(c._bars);c.classList.add("is-error");c.removeAttribute("aria-busy");c.firstChild.textContent=""; var e=document.createElement("div"),p=document.createElement("p"),r=document.createElement("button");e.className="resource-cover-error";p.textContent=courseMessage("courseLoadError.body","");r.type="button";r.textContent=courseMessage("courseLoadError.btn","");r.setAttribute("data-layer-retry",k);r.onclick=function(){retryLayer(k)};e.append(p,r);c.appendChild(e)} function retryLayer(k){var s=STATE[k];if(s.frame){s.frame.remove();s.frame=null}ensure(k);var b=pane(k)&&pane(k).querySelector(".resource-cover-back");if(b&&ACTIVE===k)b.focus({preventScroll:true})} function layerPainted(child){if(!PWA_COURSE_HOST)return;TYPES.forEach(function(k){var s=STATE[k];if(s.frame&&!s.painted&&s.frame.contentWindow===child){wireSwipe(s.frame);revealLayer(k)}})}
   function open(k){
     if(TYPES.indexOf(k)<0)return;
     ACTIVE=k;
@@ -8667,7 +8667,7 @@ var RESOURCE=(function(){
     practiceBackTarget:practiceBackTarget,practiceBack:practiceBack,isPracticeFrame:isPracticeFrame,
     closePracticeFrame:closePracticeFrame,revealPracticeFrame:revealPracticeFrame,signInFromPractice:signInFromPractice,
     acceptPracticeActor:acceptPracticeActor,openPracticeCheckout:openPracticeCheckout,
-    swipeTarget:swipeTarget,swipePreview:swipePreview};
+    swipeTarget:swipeTarget,swipePreview:swipePreview,layerPainted:layerPainted};
 })();
 window.RESOURCE=RESOURCE;
 

@@ -158,7 +158,7 @@ This branch now contains main `caaae35c` (PRs #348–#351) and PR #352
 | Real-user timing | To do | No RUM in repo; requirement §7 |
 | Key action baselines: lesson open, exercise advance, search, swipe-back | Measured (1.3) | Contract doc, "Baselines and targets": every action on both engines, with its decision 12 target |
 | Inbox loading and error states | To do | `iphone-pwa-notices.js`: text-only loading, error without retry |
-| Embedded-layer cover (Dictionary, Phrases) | To do | The cover stays until the full iframe `load` and hides the child's own skeleton; it has no Back and no error/retry, so a page that never loads leaves "Yuklanmoqda…" forever. Owner rule: no loading text, a matching skeleton instead (decision 5) |
+| Embedded-layer cover (Dictionary, Phrases) | Solved (2.4) | The cover is the child's first viewport (title, Back, bars after 150 ms) and reveals at the child's first-paint signal; a 20 s error with Retry; no Telegram SDK on the PWA layer responses. Test and Mistakes hubs follow in 2.8 |
 | Launch path to the first frame | Measure, then to do | The first paint is already the shell skeleton, but four character scripts and ten stylesheets block it on a cold launch; the Telegram SDK is already removed on this route (decision 13) |
 | In-lesson personal review and Mistakes review wait for the server on every answer | To do | `adaptiveSubmit` waits up to 8 s; review `pickOption` waits and blocks on failure; server p50 ≈37–51 ms, so the wait is the network (decision 15) |
 | Pro, trial and limit windows | To do | Sheet: "Tariflar yuklanmoqda…" text and two sequential requests; checkout and trial layers: empty until the child paints (decision 16) |

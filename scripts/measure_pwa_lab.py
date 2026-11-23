@@ -641,8 +641,8 @@ def flow_fixture(lang: str = "uz"):
                     "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
                     "X-Frame-Options": "DENY"}), self.drop)
             elif path in ("/iphone-pwa/dictionary", "/iphone-pwa/phrases"):
-                built(route, pwa_auth._pwa_html(fake, "app/static/" + LAYER_FILES[path],
-                                                pwa_auth._embeddable_pwa_page_headers(fake)), self.drop)
+                built(route, pwa_auth._pwa_layer_html(fake, "app/static/" + LAYER_FILES[path],
+                                                      pwa_auth._embeddable_pwa_page_headers(fake)), self.drop)
             elif path == "/iphone-pwa/checkout":
                 built(route, pwa_auth._pwa_inline_html(fake, "app/static/" + LAYER_FILES[path],
                                                        pwa_auth._embeddable_pwa_page_headers(fake)))

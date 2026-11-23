@@ -182,6 +182,47 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
     return Response(content=document, media_type="text/html", headers=output_headers)
 
 
+# Task 2.4 (design decision 5): the PWA Dictionary and Phrases layers tell the
+# course when their first real frame is painted, so the course can drop its
+# skeleton cover then instead of waiting for the full iframe `load`. The two
+# rAFs fire after that first paint. Neither page calls Telegram.WebApp
+# unguarded, so the PWA response also drops the parser-blocking SDK. Telegram's
+# /hsk-lugat.html and /hsk-gaplar.html keep their bytes, SDK and cover.
+_PWA_LAYER_READY_SCRIPT = (
+    b'<script>(function(){try{var p=window.parent,r=p!==window&&p.RESOURCE;'
+    b'if(!r||typeof r.layerPainted!=="function")return;'
+    b'requestAnimationFrame(function(){requestAnimationFrame(function(){'
+    b'r.layerPainted(window)})})}catch(e){}})();</script>'
+)
+
+
+def _pwa_layer_html(request: Request, path: str, headers: dict[str, str]) -> Response:
+    stat = os.stat(path)
+    key: tuple = ("layer", path, stat.st_mtime_ns, stat.st_size)
+    cached = _PWA_INLINE_CACHE.get(key)
+    if cached is None:
+        with open(path, "rb") as handle:
+            source = handle.read()
+        if source.count(b"</body>") != 1:
+            raise RuntimeError("pwa_layer_html_invalid")
+        if source.count(_PWA_TELEGRAM_SDK_SCRIPT) == 1:
+            source = source.replace(_PWA_TELEGRAM_SDK_SCRIPT, b"", 1)
+        else:
+            logging.getLogger(__name__).warning("pwa_telegram_sdk_tag_changed")
+        document = source.replace(b"</body>", _PWA_LAYER_READY_SCRIPT + b"</body>", 1)
+        cached = document, 'W/"' + hashlib.sha256(document).hexdigest()[:32] + '"'
+        if len(_PWA_INLINE_CACHE) >= 12:
+            _PWA_INLINE_CACHE.clear()
+        _PWA_INLINE_CACHE[key] = cached
+    document, etag = cached
+    output_headers = {**headers, "Cache-Control": "private, no-cache", "ETag": etag}
+    candidates = {tag.strip().removeprefix("W/")
+                  for tag in request.headers.get("if-none-match", "").split(",")}
+    if etag.removeprefix("W/") in candidates:
+        return Response(status_code=304, headers=output_headers)
+    return Response(content=document, media_type="text/html", headers=output_headers)
+
+
 # Shared assets are served `immutable` for a year, so every reference needs a
 # content token. The handoff shell borrows the Li install guide and catalog;
 # deriving their tokens here means an edit to those files can never leave this
@@ -625,13 +666,14 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
     async def learner_dictionary_page(request: Request):
         """Public dictionary shell inside the learner PWA service-worker scope.
 
-        Same bytes as /hsk-lugat.html (no learner data). Serving it under
-        /iphone-pwa/ lets the worker reuse versioned dictionary assets.
+        /hsk-lugat.html without the Telegram SDK, plus the first-paint signal
+        (no learner data). Serving it under /iphone-pwa/ lets the worker reuse
+        versioned dictionary assets.
         """
         try:
             require_pwa_enabled(settings_obj)
-            return _pwa_html(request, "app/static/hsk-lugat.html",
-                             _embeddable_pwa_page_headers(request))
+            return _pwa_layer_html(request, "app/static/hsk-lugat.html",
+                                   _embeddable_pwa_page_headers(request))
         except PwaAuthError as exc:
             return _error(exc)
 
@@ -640,8 +682,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
         """Public ready-phrases shell inside the learner PWA worker scope."""
         try:
             require_pwa_enabled(settings_obj)
-            return _pwa_html(request, "app/static/hsk-gaplar.html",
-                             _embeddable_pwa_page_headers(request))
+            return _pwa_layer_html(request, "app/static/hsk-gaplar.html",
+                                   _embeddable_pwa_page_headers(request))
         except PwaAuthError as exc:
             return _error(exc)
 

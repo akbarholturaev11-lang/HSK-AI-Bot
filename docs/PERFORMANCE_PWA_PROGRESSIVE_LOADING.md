@@ -727,6 +727,88 @@ engine, median ms; before → after):
 The timing is unchanged within run-to-run noise, and both engines stay inside
 the targets. What changed is what the learner sees during the ~320 ms wait.
 
+## Dictionary and Phrases cover (task 2.4)
+
+PWA path only (`PWA_COURSE_HOST`). Telegram keeps its pre-warm and its
+status text. No new copy.
+
+- **Before the child paints,** the course covers the layer with the child's
+  first viewport:
+  - a working Back, in the child's own box and glyph (←);
+  - for the Dictionary, the real title: `dictionaryPage.title`, the child's
+    own string;
+  - after 150 ms, the bars, so a fast open never flashes them.
+    - Dictionary: the search field, the count, and word rows (hanzi, pinyin,
+      meaning, level pill) in the 88 px row slots, in the shared
+      `pwa-layout-ink` and pulse.
+    - Phrases: the search field, the two category chips, and rows that copy
+      the child's own static `.phrase-skeleton`, so the handoff changes
+      nothing.
+
+  The cover shows no other visible text. Its `role="status"` keeps the
+  `resourceFrame.loading` label for screen readers, visually hidden.
+- **One geometry source:** `LAYER_COVER` in `RESOURCE` (`course-v3.html`)
+  holds the child's measured PWA layout: Back, title, field, chips, and row
+  top, height and gap.
+  - `tests/e2e/test_pwa_layer_cover.py` compares it with the child at 320,
+    390 and 430 px on Chromium and WebKit. The header and the first three
+    rows must agree within 2 px.
+  - If a child's layout changes, that test fails until the table follows.
+- **Reveal:** the PWA layer response (`_pwa_layer_html` in
+  `app/api/pwa_auth.py`) adds a signal before `</body>`. After two
+  animation frames, so after the first paint, it calls
+  `RESOURCE.layerPainted(window)`. The course then hides the cover and wires
+  the child's swipe. The iframe `load` stays as the fallback, for example for
+  an older page cached without the signal.
+- **Error:** the cover shows `courseLoadError.body` with Retry
+  (`courseLoadError.btn`) and keeps Back:
+  - after 20 s without the signal;
+  - at once, when `load` brings a page that is not the layer, such as the
+    browser's network error page.
+
+  Retry rebuilds the frame and the cover.
+- **No Telegram SDK on the PWA path:** `_pwa_layer_html` drops the
+  parser-blocking `telegram-web-app.js` from `/iphone-pwa/dictionary` and
+  `/iphone-pwa/phrases`. Every `Telegram.WebApp` use in both pages is
+  guarded (`window.Telegram && window.Telegram.WebApp`), checked before the
+  change. Telegram's `/hsk-lugat.html` and `/hsk-gaplar.html` keep their
+  bytes, the SDK included.
+- **Why the Dictionary page has no static placeholder rows** (a change from
+  design decision 5): its static header is in Uzbek until its init localizes
+  it and draws the list, in the same task. So the signal comes after init,
+  and the cover hands over straight to the real rows. Static rows in the
+  child would never be seen, so the shared file stays as it is. Phrases
+  already draws its own skeleton, and the cover matches it.
+
+**Lab, 390 px** (`measure_pwa_lab.py --parts layers`, 3 runs per engine,
+median ms; before → after):
+
+| Open | Chromium ready | WebKit ready | Target, Chromium / WebKit |
+|---|---|---|---|
+| Dictionary, first | 7396 → 1633 | 8637 → 2545 | 1000 / 1000 |
+| Dictionary, repeat | 32 → 32 | 31 → 29 | 35 / 32 |
+| Dictionary, returning learner | 366 → 395 | 261 → 285 | 435 / 314 |
+| Phrases, first (right after Dictionary) | 894 → 1156 | 875 → 1001 | 1000 / 1000 |
+| Phrases, repeat | 55 → 59 | 31 → 31 | 65 / 34 |
+| Phrases, returning learner | 634 → 649 | 641 → 619 | 714 / 681 |
+
+- **Dictionary, first open:** the cover used to wait for `load`. That
+  includes `hsk-extra.js` (~1.1 MB of strokes and examples), which the page
+  loads without blocking after the word list. The cover now goes when the
+  list paints: 5.8 s sooner on Chromium, 6.1 s on WebKit. What is left
+  (1.5 s and 2.5 s) is the page's own word data on the lab's 1.6 Mbps link.
+  It stays over the 1000 ms target, as before, and is outside this task.
+- **Phrases and Inbox right after Dictionary:** in the lab order they open
+  while the Dictionary's `hsk-extra.js` is still downloading on the same
+  slow link. Before, the learner could not leave the Dictionary until that
+  download ended. Opened without that download running, both are
+  unchanged (Chromium, 3 runs): Phrases first, opened before Dictionary,
+  1092 → 1062; Inbox, opened before Dictionary, 361 → 346 (first) and
+  347 → 347 (repeat).
+- **Returning learner, Dictionary:** 25–30 ms later. The cover now waits
+  two frames after the list for the child's paint signal, where `load` came
+  slightly earlier on a cached page. Both engines stay within the target.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

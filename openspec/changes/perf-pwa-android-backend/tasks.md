@@ -194,7 +194,7 @@ identity.
     `course-v3.html` and `subscription.html`.
   - Lab, 390 px: the timing is unchanged within noise and inside the
     targets on both engines.
-- [ ] 2.4 Embedded layers (Dictionary, Phrases): a matching skeleton, never a
+- [x] 2.4 Embedded layers (Dictionary, Phrases): a matching skeleton, never a
   loading text, with Back and Retry (design decision 5, owner rule; PWA path
   only).
   - Before the child paints, the parent cover shows the real title, a working
@@ -230,6 +230,31 @@ identity.
   - `test_pwa_swipe_back.py` still passes, the i18n guard passes, and the
     lab before/after from 1.3 is recorded;
   - Telegram is unchanged (`test_miniapp_smoke.py`).
+
+  Status (2026-11-23): done for Dictionary and Phrases. The Test and Mistakes
+  hubs follow in 2.8. Behaviour, geometry and lab numbers are in the contract
+  doc ("Dictionary and Phrases cover").
+  - The cover is drawn from `LAYER_COVER`, the child's measured layout. It
+    reveals at the child's first-paint signal, which the PWA layer response
+    adds; `load` is the fallback. After 20 s, or a non-layer page on `load`,
+    it shows the error with Retry and Back.
+  - Changed from the design: `hsk-lugat.html` gets no static rows. Its
+    header is in Uzbek until init, which also draws the list, so the signal
+    comes after init and the cover hands over straight to the real rows.
+    The shared Telegram files keep their bytes; the SDK is dropped from the
+    PWA responses only.
+  - `tests/e2e/test_pwa_layer_cover.py` (Chromium and WebKit): no loading
+    text; header and first three rows within 2 px at 320, 390 and 430 px; no
+    bar flash for a fast child; Back before the child exists; the 20 s error
+    and Retry; a failed request errors at once; no SDK request.
+  - `tests/test_pwa_browser_auth.py`: the PWA responses carry the signal and
+    no SDK, revalidate with 304, and Telegram's files are unchanged.
+  - Lab, 390 px, median before → after: Dictionary first open 7396 → 1633
+    ms on Chromium and 8637 → 2545 ms on WebKit. The cover no longer waits
+    for the page's background `hsk-extra.js`. Repeat and returning opens
+    stay within their targets. Phrases and Inbox opened right after the
+    Dictionary now share the slow link with that download; opened without
+    it, they are unchanged.
 - [ ] 2.5 Root-tab live peek, per design decision 6 (owner choice a).
   - At drag start, the back destination is shown as a fixed, inert underlay
     at its `App.show` scroll position.

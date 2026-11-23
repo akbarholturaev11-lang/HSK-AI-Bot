@@ -117,6 +117,7 @@ jobs:
           tests/e2e/test_pwa_swipe_back.py
           tests/e2e/test_pwa_launch_timing.py
           tests/e2e/test_pwa_inbox_states.py
+          tests/e2e/test_pwa_layer_cover.py
 
   backend-course-cache-regression:
     needs: policy-and-tests

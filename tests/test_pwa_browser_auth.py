@@ -749,8 +749,21 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(page.status_code, 200)
                 self.assertIn(marker, page.text)
                 self.assertNotIn("telegram.org", page.text)
+                # Task 2.4: no parser-blocking SDK on the PWA path, and the
+                # first-paint signal for the course cover right before </body>.
+                self.assertNotIn("telegram-web-app.js", page.text)
+                self.assertIn("r.layerPainted(window)})})}catch(e){}})();</script></body>", page.text)
+                self.assertEqual(page.headers["cache-control"], "private, no-cache")
                 self.assertEqual(page.headers["x-frame-options"], "SAMEORIGIN")
                 self.assertEqual(page.headers["content-security-policy"], "frame-ancestors 'self'")
+                again = await self.client.get(path, params={"embedded": "1"},
+                                              headers={"If-None-Match": page.headers["etag"]})
+                self.assertEqual(again.status_code, 304)
+        # Telegram's own pages keep their bytes, the SDK included.
+        for name in ("hsk-lugat.html", "hsk-gaplar.html"):
+            source = (Path("app/static") / name).read_text(encoding="utf-8")
+            self.assertEqual(source.count('<script src="/assets/telegram-web-app.js?v=20261019-1"></script>'), 1)
+            self.assertNotIn("layerPainted", source)
         self.settings.PWA_AUTH_ENABLED = False
         self.assertEqual((await self.client.get("/iphone-pwa/dictionary")).status_code, 503)
 
