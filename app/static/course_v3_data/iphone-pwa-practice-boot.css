@@ -54,3 +54,37 @@ html.hsk-pwa-practice #hsk-pwa-practice-loader .hsk-study-preparing-panda{max-wi
 html.hsk-pwa-practice .ix,html.hsk-pwa-practice .hsk-native-back-duplicate{
   background:transparent;border:0;box-shadow:none;
 }
+/* A session start inside an open page (decision 9): for the first 300 ms the
+   loader is transparent but still above the page, so a second tap cannot
+   start another session. */
+html.hsk-pwa-practice #hsk-pwa-practice-loader.is-waiting{opacity:0}
+/* The 20 s fallback: the message, Retry, then Back. */
+html.hsk-pwa-practice #hsk-pwa-practice-loader p{margin:0 0 16px;font-size:14px;line-height:1.45;color:var(--ink2,#665D50)}
+html.hsk-pwa-practice #hsk-pwa-practice-loader button{width:100%;max-width:280px;min-height:44px;border-radius:14px;font:inherit;font-size:15px;font-weight:500}
+html.hsk-pwa-practice .hsk-pwa-practice-retry{border:0;background:var(--cin,#E04A40);color:#fff}
+html.hsk-pwa-practice .hsk-pwa-practice-back{margin-top:10px;border:1px solid var(--line,#EAE0CC);background:transparent;color:var(--ink,#211D17)}
+/* Mistakes centre while its list loads: the review card, two category chips
+   and target rows, at the list's own sizes. The course's entry cover draws
+   the same shapes (PRACTICE_COVER in course-v3.html). */
+html.hsk-pwa-practice .mk-skel-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.hsk-pwa-practice .mk-skel i:not(.ti),html.hsk-pwa-practice .mk-skel .mk-cta{display:block;background:var(--line,#EAE0CC);border-radius:9px;opacity:.7}
+/* The review card takes its height from its own hidden copy, so it wraps like the real card. */
+html.hsk-pwa-practice .mk-skel .mk-cta{padding:17px;border-radius:18px;margin-bottom:14px}
+html.hsk-pwa-practice .mk-skel .mk-cta>*{visibility:hidden}
+html.hsk-pwa-practice .mk-skel .mk-cta b{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px}
+html.hsk-pwa-practice .mk-skel .mk-cta p{margin:5px 0 13px;font-size:13px}
+html.hsk-pwa-practice .mk-skel .mk-btn{display:inline-flex;align-items:center;gap:7px;padding:12px 18px;font-size:14px;font-weight:500}
+html.hsk-pwa-practice .mk-skel .mk-chips{display:flex;gap:7px;margin-bottom:14px}
+html.hsk-pwa-practice .mk-skel .mk-chips i{width:96px;height:30px;border-radius:18px}
+html.hsk-pwa-practice .mk-skel .mk-chips i+i{width:88px}
+html.hsk-pwa-practice .mk-skel .mk-row{display:flex;align-items:center;gap:12px;height:117px;padding:13px;margin-bottom:10px;border:1px solid var(--line,#EAE0CC);border-radius:15px;background:var(--card,#fff)}
+html.hsk-pwa-practice .mk-skel .mk-tl{flex:0 0 44px;height:44px;border-radius:12px}
+html.hsk-pwa-practice .mk-skel .mk-mid{flex:1;min-width:0}
+html.hsk-pwa-practice .mk-skel .mk-mid i{height:12px;width:38%}
+html.hsk-pwa-practice .mk-skel .mk-mid i+i{height:20px;width:56%;margin-top:9px}
+html.hsk-pwa-practice .mk-skel .mk-mid i+i+i{height:12px;width:72%}
+html.hsk-pwa-practice .mk-skel .mk-prog{flex:0 0 42px;height:21px}
+@keyframes hsk-pwa-mk-pulse{from{opacity:.55}to{opacity:.86}}
+@media (prefers-reduced-motion:no-preference){
+  html.hsk-pwa-practice .mk-skel i:not(.ti),html.hsk-pwa-practice .mk-skel .mk-cta{animation:hsk-pwa-mk-pulse 1.5s ease-in-out infinite alternate}
+}

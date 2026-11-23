@@ -319,7 +319,7 @@ identity.
   (`test_lesson_streak_celebration.py`, `test_pwa_learning_parity.py`).
   Otherwise record "meets target".
 
-- [ ] 2.8 Panda only for a slow session start; skeletons for the hubs (design
+- [x] 2.8 Panda only for a slow session start; skeletons for the hubs (design
   decision 9).
   - **Session starts:**
     - Lesson entry, Recognition, Pronunciation and Memorize on open, Test
@@ -351,6 +351,24 @@ identity.
   - Telegram is unchanged: `test_miniapp_smoke.py` passes, and a Telegram
     lesson entry still shows the panda;
   - the i18n guard passes, and the lab before/after from 1.2 is recorded.
+
+  Status (2026-11-23): done. Behaviour and lab numbers are in the contract
+  doc ("Practice entry: the panda only when slow, skeletons for the hubs").
+  - The rule is passed as options to `beginLessonEntry` and to the practice
+    boot; the course's practice entry follows it for the first open of the
+    three word pages. Telegram passes no options and is unchanged.
+  - The hubs' parent cover is `PRACTICE_COVER` in `course-v3.html`; its text
+    lines and the review card hold the real strings, hidden, so they wrap
+    like the child. The Mistakes list loads under placeholders.
+  - Changed from the design: the Test centre gets no child skeleton. It
+    draws its exam list in the same task as its first paint, so the cover
+    hands over straight to the real cards.
+  - `tests/e2e/test_pwa_practice_entry.py` is in the progressive-browser CI
+    job, whose limit goes from 18 to 30 min (main's WebKit run timed out at
+    18 min on 2026-11-23, 10 min of it the browser install).
+  - Lab, 390 px: the panda first shows at ~310 ms for the lesson entry and
+    the word pages, and never for the centres, `openExam` or `startReview`.
+    Lesson entry is ~115 ms sooner on both engines.
 
 - [ ] 2.9 Launch: a shorter path to the first frame (design decision 13).
   - Move off the PWA first-frame path only the `<head>` resources that 1.3

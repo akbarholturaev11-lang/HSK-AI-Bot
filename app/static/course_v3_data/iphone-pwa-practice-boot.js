@@ -62,6 +62,17 @@
   document.body.appendChild(overlay);
   var ready = false, waitingForInteraction = false, warningTimer = null;
   var practiceKind = location.pathname.split("/").pop();
+  var hub = practiceKind === "test" || practiceKind === "mistakes";
+  // A session start inside a page the learner already sees: nothing new for
+  // the first 300 ms (a start that is ready by then shows no panda); once
+  // shown, the panda stays at least 300 ms. Behind the hidden frame (the first
+  // load) the parent's entry is what the learner sees, so it owns the timing.
+  var PANDA_AFTER_MS = 300, PANDA_MIN_MS = 300;
+  var pandaTimer = null, hideTimer = null, pandaShownAt = 0, seen = false;
+  function onScreen() {
+    try { var frame = window.frameElement; if (frame) return !frame.hidden; } catch (_) {}
+    return seen;
+  }
   function revealFrame() {
     var resource = host();
     if (resource) resource.revealPracticeFrame(window);
@@ -73,48 +84,95 @@
       overlay.firstElementChild.innerHTML = component.render(lang);
     }
   }
-  function hide() {
-    if (ready) return;
-    ready = true;
+  function clearPanda() {
+    clearTimeout(pandaTimer); clearTimeout(hideTimer);
+    pandaTimer = hideTimer = null; pandaShownAt = 0;
+  }
+  function finishHide() {
+    clearPanda();
+    ready = true; seen = true;
     if (warningTimer) clearTimeout(warningTimer);
     warningTimer = null;
     overlay.hidden = true;
+    overlay.classList.remove("is-waiting");
     document.documentElement.classList.remove("hsk-pwa-practice-loading");
     revealFrame();
   }
+  function hide() {
+    if (ready || hideTimer) return;
+    var left = pandaShownAt ? PANDA_MIN_MS - (Date.now() - pandaShownAt) : 0;
+    if (left > 0) { hideTimer = setTimeout(finishHide, left); return; }
+    finishHide();
+  }
+  function retry() { location.reload(); }
   function show() {
+    clearPanda();
     ready = false;
     overlay.hidden = false;
     document.documentElement.classList.add("hsk-pwa-practice-loading");
     update();
+    if (onScreen()) {
+      overlay.classList.add("is-waiting");
+      pandaTimer = setTimeout(function () {
+        pandaTimer = null;
+        if (ready) return;
+        overlay.classList.remove("is-waiting");
+        pandaShownAt = Date.now();
+      }, PANDA_AFTER_MS);
+    } else overlay.classList.remove("is-waiting");
     if (warningTimer) clearTimeout(warningTimer);
     warningTimer = setTimeout(function () {
       if (ready) return;
+      clearPanda();
+      overlay.classList.remove("is-waiting");
       var catalog = window.HSKAI_COURSE_I18N && window.HSKAI_COURSE_I18N[lang] || {};
       var p = document.createElement("p");
       p.textContent = catalog["practiceGateError.body"] || "Connection problem";
+      var retryButton = document.createElement("button");
+      retryButton.type = "button";
+      retryButton.className = "hsk-pwa-practice-retry";
+      retryButton.textContent = catalog["practiceGateError.retry"] || "Retry";
+      retryButton.addEventListener("click", retry);
       var backButton = document.createElement("button");
       backButton.type = "button";
       backButton.className = "hsk-pwa-practice-back";
       backButton.textContent = catalog["practiceGate.back"] || "Back";
       backButton.addEventListener("click", back);
-      overlay.firstElementChild.replaceChildren(p, backButton);
+      overlay.firstElementChild.replaceChildren(p, retryButton, backButton);
       revealFrame();
     }, 20000);
   }
-  show();
+  // The Test and Mistakes hubs show no panda: their first paint (the hub, or
+  // the Mistakes row placeholders) is the loader. The frame is revealed as
+  // soon as that is in the page, so its first paint is on screen; until then
+  // the parent's entry covers it. (A hidden frame gets no animation frames,
+  // so this cannot wait for one.)
+  var hubShown = false;
+  function hubDrawn() {
+    if (practiceKind === "test")
+      return !!document.querySelector("#ex-list .ex, #exam.on, #empty.on, #placement.on");
+    return !!document.querySelector("#content > *, #review:not([hidden]), #limit:not([hidden])");
+  }
+  function revealHub() {
+    if (hubShown || !hubDrawn()) return;
+    hubShown = true;
+    hide();
+  }
+  if (hub) overlay.hidden = true;
+  else show();
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", update, {once:true});
   else update();
   // Exam/review pages are not gated like the three word exercises. Watch
   // the actual rendered content rather than assuming a network timeout means ready.
   function routeReady() {
+    if (!hubShown) { revealHub(); return; }
     if (ready) return;
     if (practiceKind === "test") {
       var exams = document.querySelector("#exam.on, #empty.on, #placement.on");
-      var hub = document.getElementById("hub");
-      if (exams || (!waitingForInteraction && hub &&
-          hub.style.display !== "none" &&
+      var hubPanel = document.getElementById("hub");
+      if (exams || (!waitingForInteraction && hubPanel &&
+          hubPanel.style.display !== "none" &&
           document.querySelector("#ex-list .ex"))) hide();
     }
     if (practiceKind === "mistakes") {
@@ -123,7 +181,7 @@
           "#content .cta, #content .empty, #content .state .ti-wifi-off")) hide();
     }
   }
-  if (practiceKind === "test" || practiceKind === "mistakes") {
+  if (hub) {
     var observer = new MutationObserver(routeReady);
     observer.observe(document.body, {subtree:true, childList:true,
       attributes:true, attributeFilter:["style","class","hidden"]});

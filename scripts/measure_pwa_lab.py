@@ -138,10 +138,17 @@ PAGE_PROBE = r"""
   lab.childOf=function(sel,expr){var f=lab.frame(sel);if(!f||f.hidden)return false;
     try{return !!f.contentWindow.eval(expr)}catch(e){return false}};
   lab.child=function(expr){return lab.childOf(null,expr)};
+  // Opacity is not inherited: a panda inside a loader that is still transparent
+  // (task 2.8's first 300 ms, `is-waiting`) is not on screen.
+  lab.opaque=function(el){
+    for(var n=el;n&&n.nodeType===1;n=n.parentElement)
+      if(Number(n.ownerDocument.defaultView.getComputedStyle(n).opacity)<=0.05)return false;
+    return true};
   lab.pandaShown=function(){
     var docs=[document],f=lab.frame();
     if(f&&!f.hidden)try{if(f.contentDocument)docs.push(f.contentDocument)}catch(e){}
-    return docs.some(function(d){return Array.prototype.some.call(d.querySelectorAll(PANDA),lab.visible)})};
+    return docs.some(function(d){return Array.prototype.some.call(d.querySelectorAll(PANDA),
+      function(el){return lab.visible(el)&&lab.opaque(el)})})};
   // Task 1.3: the looping (shimmer) animations under root, and how far apart their phases are.
   lab.shimmer=function(root){
     if(!root||!root.getAnimations)return null;

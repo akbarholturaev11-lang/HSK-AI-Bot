@@ -87,7 +87,9 @@ jobs:
     if: needs.policy-and-tests.outputs.web_changed == 'true'
     # Playwright 1.56 does not provide browser binaries for ubuntu-26.04.
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    # The WebKit install alone has taken 10 min (main, 2026-11-23, timed out
+    # at 18); the 2.4 and 2.8 entry tests add about 4 min of real 20 s waits.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -118,6 +120,7 @@ jobs:
           tests/e2e/test_pwa_launch_timing.py
           tests/e2e/test_pwa_inbox_states.py
           tests/e2e/test_pwa_layer_cover.py
+          tests/e2e/test_pwa_practice_entry.py
 
   backend-course-cache-regression:
     needs: policy-and-tests

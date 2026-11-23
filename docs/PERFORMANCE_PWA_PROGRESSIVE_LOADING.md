@@ -809,6 +809,109 @@ median ms; before → after):
   two frames after the list for the child's paint signal, where `load` came
   slightly earlier on a cached page. Both engines stay within the target.
 
+## Practice entry: the panda only when slow, skeletons for the hubs (task 2.8)
+
+PWA path only (`PWA_COURSE_HOST`, `html.hsk-pwa-practice`). Telegram keeps
+its panda at once and its 720 ms lesson minimum. No new copy.
+
+- **One rule for a session start** (design decision 9), passed as options to
+  the two existing components:
+  - `HSKLessonPresentation.beginLessonEntry(..., showAfterMs:300,
+    minVisibleMs:300)` for the lesson entry;
+  - `iphone-pwa-practice-boot.js` (`PANDA_AFTER_MS`, `PANDA_MIN_MS`) for
+    starts inside an open practice page: again, retry, Test `openExam(...)`
+    and Mistakes `startReview(...)`;
+  - the course's practice entry (`mountPracticeFrame`) for the first open of
+    Recognition, Pronunciation and Memorize.
+
+  For the first 300 ms nothing new is drawn. The overlay is there but
+  transparent (`is-waiting`), so a second tap cannot start a second session,
+  and the screen the learner tapped from stays: the map, or the finished
+  practice screen. A start ready by then opens with no panda. Otherwise the
+  panda appears at 300 ms and stays at least 300 ms. Reduced motion uses the
+  same timing.
+- **First open of a word page:** the course entry shows only Back for the
+  first 300 ms, then the panda. The frame is revealed when the child is
+  ready, but not sooner than 300 ms after the panda appeared. Behind the
+  hidden frame the child's own loader takes no part, so the learner sees one
+  loader at a time.
+- **Test and Mistakes centres:** no panda. Until the child paints, the
+  course draws the centre's first viewport (`PRACTICE_COVER` and
+  `practiceCover` in `course-v3.html`), the same way as the Dictionary
+  cover (decision 5):
+  - Back and the title at once; after 150 ms the bars: the subtitle lines,
+    then three exam cards (Test), or the review card, two chips and three
+    target rows (Mistakes);
+  - the text lines and the review card hold the real strings, hidden, so
+    they wrap like the child in every language and width;
+  - no other visible text; `resourceFrame.loading` stays for screen readers;
+  - after 20 s, or when `load` brings a page that is not the centre, the
+    error (`courseLoadError.body`) with Retry (`courseLoadError.btn`) and
+    Back. Retry reloads the frame.
+
+  The boot reveals the frame as soon as the centre is in the page, without
+  waiting for its data.
+- **Mistakes list:** the spinner and "Yuklanmoqda…" become placeholders, on
+  the first load and on a category change: the review card (sized by its own
+  hidden copy), two chips and three target rows at the list's sizes. "Yana
+  ko'rsatish" keeps its button state. Telegram keeps the spinner. A list
+  request that hangs keeps the placeholders until the browser ends it, then
+  the page's own error with Retry; Back works throughout. (Before, the panda
+  covered the page and the 20 s fallback showed.)
+- **Boot fallback:** after 20 s the message now has Retry
+  (`practiceGateError.retry`, reloads the page) before Back.
+- **Changed from the design:** the Test centre gets no child skeleton. It
+  draws its exam list in the same task as its first paint (`renderHub()`
+  from the URL level), so a placeholder there would never be seen. The
+  parent cover hands over straight to the real cards.
+- **Known, unchanged:** if a review cannot start for a reason other than the
+  limit, the Mistakes page shows its alert and the loader stays until the
+  20 s fallback, as before this task.
+
+`tests/e2e/test_pwa_practice_entry.py` (Chromium and WebKit) checks the
+timing rule for each start, the one-loader rule in every frame, the cover
+against the centre at 320, 390 and 430 px in all three languages (within
+8 px), the Mistakes placeholders against the list, both 20 s errors with
+Retry, and the Telegram lesson entry.
+
+**Lab, 390 px** (`measure_pwa_lab.py --parts flows`, 3 runs per engine,
+median ms, before → after; "before" is the 2.4 commit, measured with the same
+lab). Ready is the tap to the session or page on screen; "panda" is when the
+panda first became visible, "—" when no run showed it.
+
+| Start | Chromium ready | Chromium panda | WebKit ready | WebKit panda |
+|---|---|---|---|---|
+| Lesson entry | 810 → 695 | 25 → 376 | 793 → 675 | 13 → 343 |
+| Recognition, first | 1361 → 1435 | 13 → 312 | 1581 → 1548 | 14 → 314 |
+| Recognition, repeat | 830 → 829 | 14 → 313 | 835 → 831 | 16 → 315 |
+| Pronunciation, first | 899 → 883 | 14 → 313 | 914 → 883 | 15 → 315 |
+| Pronunciation, repeat | 835 → 830 | 14 → 313 | 847 → 818 | 15 → 315 |
+| Memorize, first | 982 → 958 | 7 → 317 | 1027 → 997 | 10 → 303 |
+| Memorize, repeat | 680 → 675 | 11 → 308 | 678 → 660 | 10 → 308 |
+| Test centre, first | 264 → 270 | 14 → — | 282 → 267 | 15 → — |
+| Test centre, repeat | 201 → 201 | 13 → — | 198 → 205 | 16 → — |
+| Mistakes centre, first | 601 → 588 | 13 → — | 597 → 593 | 14 → — |
+| Mistakes centre, repeat | 514 → 516 | 14 → — | 520 → 526 | 16 → — |
+| Test `openExam` | 241 → 240 | 9 → — | 279 → 268 | 13 → — |
+| Mistakes `startReview` | 192 → 192 | 8 → — | 196 → 186 | 12 → — |
+
+- **The panda** now appears only after 300 ms, and never for the centres or
+  for a start ready within 300 ms. Lesson entry is ~115 ms sooner on both
+  engines: the PWA no longer waits for Telegram's 720 ms minimum.
+- **Mistakes centre:** the centre's own page takes over from the course's
+  cover at 256 ms on both engines; before, the panda covered it until
+  587 ms (Chromium) and 581 ms (WebKit).
+- **Recognition, first open, Chromium:** 1361 → 1435 in this pair, with runs
+  from 1351 to 1437. An earlier pair of the same code measured 1415 → 1413,
+  and WebKit is 33 ms faster. Before and after it is over the 1000 ms
+  target, which is the page's word data on the lab link, outside this task.
+- **Not in this task:** the Voice open (the Voice tab's start button) still
+  shows its panda at once (13 ms Chromium, 14 ms WebKit), unchanged.
+- **Lab change:** `lab.pandaShown` now also requires every ancestor to be
+  opaque (`lab.opaque`). The earlier lab counted the panda inside the
+  transparent `is-waiting` overlay as visible, so it reported a panda at
+  7–14 ms for starts that never showed one.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

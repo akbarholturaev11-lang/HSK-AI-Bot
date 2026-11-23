@@ -44,7 +44,7 @@ html,body{background:var(--paper);color:var(--ink);font-family:-apple-system,"SF
 <link rel="stylesheet" href="/assets/characters/hsk-practice-coach.css?v=20260921a">
 <link href="/course_v3_data/desktop-download.css?v=20261110-d3164c95f1bd" rel="stylesheet">
 <link rel="stylesheet" href="/assets/characters/hsk-scene-background.css?v=20261009-preparing-compact-1">
-<link rel="stylesheet" href="/course_v3_data/iphone-pwa-practice-boot.css?v=20261105-13e94c7945b9">
+<link rel="stylesheet" href="/course_v3_data/iphone-pwa-practice-boot.css?v=20261123-27c96c5b3c55">
 </head>
 <body class="hsk-scene-page">
 <div class="wrap">
@@ -62,7 +62,7 @@ html,body{background:var(--paper);color:var(--ink);font-family:-apple-system,"SF
 <script defer src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
 <script defer src="/assets/characters/hsk-practice-coach.js?v=20260921a"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261105-08ffb7481617"></script>
+<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261123-7e4dc8ee4edd"></script>
 <script>
 /* Og'ir skriptlar (`defer`) HTML parse tugagach ishga tushadi. Server
    so'rovlari esa darhol ketadi — shu bilan JS yuklanishi va tarmoq
@@ -216,9 +216,9 @@ function showLimitNow(){if(window.HskPwaPracticeBoot)HskPwaPracticeBoot.hide();
 /* Sessiya ochish (sahifa yuklanganda) — reload xavfsiz token bilan. */
 function gateStart(newAttempt){
   var ref=gateRef(newAttempt!==false);
-  var preparing=true;
+  /* PWA (decision 9): the practice loader shows the panda only after 300 ms, then at least 300 ms; Telegram draws the panda here at once. */ var preparing=true,pwaBoot=window.HskPwaPracticeBoot;if(pwaBoot)pwaBoot.show();
   SCRIPTS_READY.then(function(){
-    if(preparing&&ref===ATTEMPT_REF)document.getElementById("body").innerHTML=HSKStudyPreparing.render(LANG);
+    if(!pwaBoot&&preparing&&ref===ATTEMPT_REF)document.getElementById("body").innerHTML=HSKStudyPreparing.render(LANG);
   });
   LV_READY.then(function(){return runGate(ref)}).then(function(o){
     preparing=false;

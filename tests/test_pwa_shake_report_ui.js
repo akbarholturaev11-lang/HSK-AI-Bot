@@ -31,7 +31,8 @@ for (const [name, html] of [
 assert(page.includes("window.HskPwaShake.settingsRowHtml()"));
 // Practice opens as an in-document iframe layer (no full-page navigation).
 assert(page.includes('layer.id="pwa-practice-layer"'));
-assert(page.includes("entry.innerHTML=renderStudyPreparing()"));
+// NXT-001 2.8: Voice keeps the entry panda; word pages add it after 300 ms; hubs draw a skeleton.
+assert(page.includes('entry.innerHTML=word||PRACTICE_COVER[kind]?"":renderStudyPreparing()'));
 assert(js.includes('var onCourse = location.pathname === "/iphone-pwa/course"'));
 assert(js.includes("navigator.standalone"));
 assert(js.includes("window.parent !== window || window.HskPwaShake"),"nested PWA iframes cannot open duplicate sheets");
