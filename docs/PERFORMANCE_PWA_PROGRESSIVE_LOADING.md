@@ -1003,6 +1003,66 @@ On a repeat open the plans are on screen in the first frame; ready is when
 the fresh answer enables the pay button. The checkout and trial layers are
 the next part of this task.
 
+## Checkout and trial layers: the child's header at once, revealed at its first paint (task 2.12, layers)
+
+PWA path only (`App.openPwaCheckout` in `course-v3.html`). The checkout and
+trial pages, their design, copy and payment logic are unchanged; Telegram's
+`/subscription.html` keeps its bytes. No new copy.
+
+- **Until the child paints, the layer is the child's first viewport.** It
+  opens with the child's own header at the child's positions: the
+  checkout's "HSK AI Pro" title and Back, or the trial's "HSK AI PRO" brand
+  and close. Back and close work at once (`pwaCheckoutBack`, the same path
+  as the edge Back). After 150 ms, bars shaped like the first screen
+  appear: for the checkout the help circle, the three step bars, the title
+  and text lines and the price box; for the trial the panda's place and
+  the button. There is no visible loading text; `resourceFrame.loading` is
+  for screen readers.
+- **Reveal.**
+  - Checkout: at its first paint, through the layers' existing signal
+    (`_PWA_LAYER_READY_SCRIPT` calls `RESOURCE.layerPainted`), which the
+    server adds only to the PWA checkout response.
+  - Trial: when the page drops `li-trial-pending`, that is, when its intro
+    (or its own error) is drawn. The trial's own waiting screen stays under
+    the cover, so the learner sees one header from tap to intro.
+  - `load` is the fallback. A page that is not ours (the browser's error
+    page) shows the error at once.
+- **Error.** After 20 s without the child, `courseLoadError.body` with Retry
+  (`courseLoadError.btn`); the header and its close stay. A late paint still
+  reveals the child.
+- **Warm-up.** The trial page (`/iphone-pwa/onboarding/li?embedded=1&offer=trial`)
+  joins the service worker's `WARM_PAGES`, next to the checkout.
+
+`tests/e2e/test_pwa_checkout_cover.py` (Chromium and WebKit) checks the
+cover against the child at 320/390/430 px in uz, ru and tj: the header
+within 2 px and the panda's place within 4 px. It also checks that there is
+no loading text, that the checkout reveals before its `load` and the trial
+only after its waiting screen, that Back and close work before the child
+exists, the 150 ms bar window, the 20 s error with Retry, and a failed
+request.
+
+**Lab, 390 px** (`measure_pwa_lab.py --parts pro`, 3 runs, median ms, before →
+after). The child paint is the tap to the child page's first contentful
+paint.
+
+| Layer open | Chromium child paint | WebKit child paint |
+|---|---|---|
+| Checkout, first | 449 → 470 | 1295 → 1306 |
+| Checkout, returning | 189 → 192 | 188 → 187 |
+| Trial, first | 454 → 499 | 815 → 805 |
+| Trial, returning | 269 → 254 | 520 → 516 |
+
+- **The child's own paint is unchanged** within run-to-run spread (Chromium
+  trial, first: 434–518 ms across runs). The cover does not make the child
+  faster; it fills the wait.
+- **What changes is the layer's first frame**, 22–37 ms after the tap: it
+  now shows the child's header and a working close instead of empty paper.
+- **Still over target: the checkout's first open on WebKit** (1306 ms, target
+  1000 ms). The checkout's head loads three parser-blocking scripts: the
+  Telegram SDK and two i18n catalogs. Which of them holds the paint is not
+  measured yet. The 1.3 owner decision removed the SDK from Dictionary and
+  Phrases only, so the checkout page needs its own owner decision.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

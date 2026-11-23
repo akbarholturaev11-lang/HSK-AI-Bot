@@ -695,6 +695,12 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             # Authorized HTML shells revalidate (ETag) instead of re-downloading.
             self.assertEqual(response.headers.get("cache-control"), "private, no-cache")
             self.assertTrue(response.headers.get("etag", "").startswith('W/"'))
+            # Task 2.12: the course's checkout cover goes at this page's first
+            # paint, through the layers' existing signal, last before </body>.
+            self.assertIn("r.layerPainted(window)})})}catch(e){}})();</script></body>", response.text)
+        # Telegram's own checkout keeps its bytes.
+        source = (Path("app/static") / "subscription.html").read_text(encoding="utf-8")
+        self.assertNotIn("layerPainted", source)
 
     async def test_practice_frames_require_verified_actor_and_allow_only_same_origin(self):
         for feature in ("recognition", "pronunciation", "memorize", "test", "mistakes"):

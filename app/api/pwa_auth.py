@@ -116,6 +116,7 @@ _PWA_TELEGRAM_SDK_SCRIPT = b'<script src="/assets/telegram-web-app.js?v=20261019
 
 _PWA_INLINE_CACHE: dict[tuple, tuple[bytes, str]] = {}
 _PWA_COURSE_HTML = "app/static/course-v3.html"
+_PWA_CHECKOUT_HTML = "app/static/subscription.html"
 # Existing accounts open the course directly, so the iPhone Safari (browser
 # mode) Home Screen guide is added to this PWA response only; shared course
 # HTML stays unchanged. The module itself decides (iOS, not standalone, once
@@ -165,6 +166,11 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
             source = source.replace(b"</head>", _PWA_PROGRESSIVE_SECTIONS_CSS + b"</head>", 1)
             source = source.replace(b"</body>", _pwa_install_guide_html() + b"</body>", 1)
         document = source.replace(b"</body>", _PWA_INLINE_PRO_HTML + b"</body>", 1)
+        if path == _PWA_CHECKOUT_HTML:
+            # Task 2.12 (decision 16): the course drops its checkout cover at
+            # this page's first paint, through the layers' existing signal.
+            # Telegram's /subscription.html keeps its bytes.
+            document = document.replace(b"</body>", _PWA_LAYER_READY_SCRIPT + b"</body>", 1)
         etag = 'W/"' + hashlib.sha256(document).hexdigest()[:32] + '"'
         cached = document, etag
         if len(_PWA_INLINE_CACHE) >= 12:

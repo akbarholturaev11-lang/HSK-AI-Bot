@@ -453,7 +453,7 @@ identity.
     duplicate-answer results;
   - an old client request without the field gets no key;
   - the analytics and monitoring checker and the Mini App smoke tests pass.
-- [ ] 2.12 Pro, trial and limit windows (design decision 16; PWA only).
+- [x] 2.12 Pro, trial and limit windows (design decision 16; PWA only).
   - Sheet: no loading text; as many skeleton plans as the server last
     returned; the course page's actor is reused; a repeat open shows the
     remembered overview at once, and the pay button waits for the fresh
@@ -482,8 +482,20 @@ identity.
   loading text, the stored plan count, the course actor, the remembered
   overview with pay waiting for the fresh answer, and the preview-lesson
   prefetch. Lab: first open ready 358 → 208 ms (Chromium) and 357 → 191 ms
-  (WebKit); a repeat open shows no placeholder. Still open: the checkout
-  and trial layer covers and the trial page in `WARM_PAGES`.
+  (WebKit); a repeat open shows no placeholder.
+
+  Status (2026-11-24): the layers are done too (contract doc, "Checkout and
+  trial layers: the child's header at once, revealed at its first paint").
+  Until the child paints, the layer shows the child's header with a working
+  close and, after 150 ms, bars shaped like its first screen. The checkout
+  reveals at its first paint, the trial when its intro is drawn. A 20 s
+  error with Retry. The trial page is in `WARM_PAGES`. Lab: the
+  child's own paint is unchanged; the layer's first frame (22–37 ms) now
+  shows the header and close instead of empty paper. Still over target:
+  the checkout's first open on WebKit (1306 ms vs 1000 ms). That is the
+  checkout page's own first paint; its head has three parser-blocking
+  scripts, and which one holds it is not measured yet (owner decision;
+  see the contract doc).
 - [ ] 2.13 PWA condition matrix (design.md, §7). It runs last in group 2,
   after 2.14–2.16.
   - For every PWA cell marked ✔, run the named test once on this branch and
