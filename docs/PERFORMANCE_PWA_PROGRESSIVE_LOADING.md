@@ -951,6 +951,58 @@ before → after; 320 / 390 / 430 px):
 
 Other tabs are within run spread.
 
+## Pro sheet: no loading text, one request, plans at once on a repeat open (task 2.12, sheet)
+
+PWA path only (`iphone-pwa-inline-pro.js`). The checkout design, colours,
+copy and payment logic are unchanged: the price is still the server's, and
+`lava/start` sends only the plan and email. No new copy.
+
+- **No loading text.** The sheet draws its header, benefits, plan skeletons
+  and the disabled pay button; "Tariflar yuklanmoqda…" stays for screen
+  readers only (`role="status"`, visually hidden).
+- **As many skeleton plans as the server last sent.** The main view stores
+  only its plan count (`hsk_pwa_pro_plan_slots_v1`, 0–2, default 2). Each
+  skeleton holds a real card's lines, hidden (term, reference, price, and
+  per month on the year card), so it has the card's height at every width.
+- **One request instead of two.** On the course page, and in a practice
+  frame inside it, the sheet reuses the course's verified actor
+  (`pwaCourseActor()`), so the overview no longer waits for its own
+  `pwa-auth/session` read. The course's owner check stays: on a return with
+  another owner the course leaves for sign-in, sheet included. A standalone
+  practice page keeps its own session read.
+- **Repeat open.** The last overview for this owner and source shows at once
+  from memory and is refreshed quietly; prices update in place. The pay
+  button stays disabled until the fresh answer. A failed refresh is a failed
+  load (error and Retry): a remembered overview is never paid from.
+  - Memory only, because it holds the email; it is dropped when the owner
+    changes and after a payment. A remembered paid, pending or blocked
+    state is never shown; those opens load as before.
+- **Preview lesson.** A preview lesson always opens the sheet at its half.
+  At the lesson start the course calls `HSKPwaInlinePro.prefetch` with the
+  lesson's source (`v3_locked_lesson`). The request carries `inline_preview`,
+  so the server records no analytics entry, and the client sends no event.
+  That answer is the opening's fresh answer once, within 10 minutes; later
+  opens revalidate.
+
+`tests/e2e/test_pwa_pro_sheet.py` (Chromium and WebKit) checks: no visible
+loading text in any frame, one overview and no session request on the first
+open, the skeleton-to-plans swap within 8 px at 320/390/430, the stored plan
+count, a repeat open with plans in the tap's own task and pay disabled until
+a changed price arrives, a failed refresh, an owner switch, and the
+prefetch.
+
+**Lab, 390 px** (`measure_pwa_lab.py --parts pro`, 3 runs, median ms, before →
+after). Ready is the pay button active with no skeleton.
+
+| Sheet open | Chromium ready | Chromium placeholders | WebKit ready | WebKit placeholders |
+|---|---|---|---|---|
+| First | 358 → 208 | 317 → 162 | 357 → 191 | 286 → 122 |
+| Repeat | 193 → 189 | 162 → none | 190 → 191 | 150 → none |
+
+On a repeat open the plans are on screen in the first frame; ready is when
+the fresh answer enables the pay button. The checkout and trial layers are
+the next part of this task.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

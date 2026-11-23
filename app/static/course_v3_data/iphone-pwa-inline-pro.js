@@ -68,6 +68,10 @@
   var MONTHS = { "1_month":1, "3_months":3, "6_months":6, "12_months":12 };
   var order = ["1_month","3_months","6_months","12_months"];
   var root, sheet, scroll, body, actions, heading, info, panda, back, closeButton, lastFocus, state, tick = null, actorPromise = null, run = 0;
+  // NXT-001 2.12. The last overview per source for the verified owner: memory
+  // only (it holds the email), dropped when the owner changes. Only the plan
+  // count is stored, so the skeleton has as many plans as the server last sent.
+  var kept = {}, keptOwner = null, prefetching = false, SLOTS_KEY = "hsk_pwa_pro_plan_slots_v1", PREFETCH_FRESH_MS = 600000;
   function txt(key) { return (WORDS[state.lang]||WORDS.ru)[key]; }
   function el(tag, cls, value) {
     var node = document.createElement(tag);
@@ -159,7 +163,33 @@
     panda.dataset.pose=pose;
     panda.innerHTML=pandaSvg(pose);
   }
+  // The course page's verified actor (this window, or the course around a
+  // practice frame). Its owner check stays: an owner change leaves the course.
+  function courseHost() {
+    var hosts=[window];
+    try { if (window.parent!==window&&window.parent.location.origin===location.origin) hosts.push(window.parent); } catch (_) {}
+    for (var i=0;i<hosts.length;i++) {
+      try { if (hosts[i].PWA_COURSE_HOST===true&&typeof hosts[i].pwaCourseActor==="function") return hosts[i]; } catch (_) {}
+    }
+    return null;
+  }
+  function verifiedOwner() {
+    var host=courseHost(), id=null;
+    try { id=host&&host.PWA_COURSE_USER_ID; } catch (_) {}
+    return Number.isSafeInteger(Number(id))&&Number(id)>0 ? Number(id) : null;
+  }
+  function noteOwner(id) {
+    id=Number(id);
+    if (keptOwner!==null&&keptOwner!==id) kept={};
+    keptOwner=id;
+  }
   function session() {
+    var host=courseHost();
+    // One request instead of two: reuse the course's actor when it has one.
+    if (host) return host.pwaCourseActor().then(function(data) {
+      if (!data || !data.csrf || !Number.isSafeInteger(Number(data.user_id))) throw Error("session_invalid");
+      return data;
+    });
     if (!actorPromise) actorPromise = fetch("/api/v3/pwa-auth/session",{
       credentials:"same-origin",cache:"no-store",redirect:"error"
     }).then(function(r) {
@@ -175,6 +205,7 @@
   }
   function request(path,payload) {
     return session().then(function(a) {
+      noteOwner(a.user_id);
       return fetch(path,{method:"POST",credentials:"same-origin",cache:"no-store",redirect:"error",
         headers:{"Content-Type":"application/json","X-HSK-PWA-CSRF":a.csrf},
         body:JSON.stringify(payload||{})});
@@ -316,12 +347,31 @@
     return row;
   }
   function payButton() {
-    return btn(txt("pay"),"hip-primary",function() {
-      if (!selectedPlan()) return;
+    var pay=btn(txt("pay"),"hip-primary",function() {
+      if (!selectedPlan()||state.fresh!==true) return;
       if (!state.email) {state.emailFrom=state.screen;state.screen="email";state.error="";render();return}
       startPayment();
     });
+    pay.disabled=state.fresh!==true;
+    return pay;
   }
+  function planSlots() {
+    var n=2;
+    try { var v=localStorage.getItem(SLOTS_KEY); if (v!==null&&/^[0-2]$/.test(v)) n=Number(v); } catch (_) {}
+    return n;
+  }
+  // A skeleton plan holds a real card's lines, hidden, so it has the card's
+  // height at every width: term, reference and price, and per month on the year.
+  function skeletonPlan(index) {
+    var card=el("div","hip-plan hip-skeleton"), line=el("span","hip-price-line");
+    card.setAttribute("aria-hidden","true");
+    card.appendChild(el("span","term",txt(NAMES[index===1?"12_months":"1_month"])));
+    line.append(el("span","comparison","00.00"),el("span","price","00.00 USD"));
+    card.appendChild(line);
+    if (index===1) card.appendChild(el("span","per","≈ 0.00 USD "+txt("perMonth")));
+    return card;
+  }
+  function rememberSlots(n) { try { localStorage.setItem(SLOTS_KEY,String(n)); } catch (_) {} }
   function header(pose,title,summary) {
     setPanda(pose);
     heading.textContent=title||"";
@@ -351,8 +401,8 @@
     if (view==="loading") {
       var loadingPlans=el("div","hip-plans");
       loadingPlans.setAttribute("aria-hidden","true");
-      for(var n=0;n<2;n++) loadingPlans.appendChild(el("div","hip-plan hip-skeleton"));
-      body.appendChild(loadingPlans);
+      for(var n=0,slots=planSlots();n<slots;n++) loadingPlans.appendChild(skeletonPlan(n));
+      if (loadingPlans.childNodes.length) body.appendChild(loadingPlans);
       var loadingCta=btn(txt("pay"),"hip-primary",function(){});
       loadingCta.disabled=true;
       actions.appendChild(loadingCta);
@@ -361,7 +411,9 @@
       var placeholder=btn(txt("more"),"hip-secondary",function(){});
       placeholder.disabled=true;placeholder.style.visibility="hidden";placeholder.setAttribute("aria-hidden","true");
       actions.appendChild(placeholder);
-      body.appendChild(el("div","hip-loading",txt("loading")));
+      // No visible loading text (decision 5); screen readers keep it.
+      var status=el("div","hip-sr",txt("loading"));status.setAttribute("role","status");
+      body.appendChild(status);
       return;
     }
     if (view==="exit") {
@@ -457,36 +509,69 @@
         return;
       }
       // Card checkout is switched off: the regular method is the only path.
+      if (state.fresh===true&&state.mode==="subscription") rememberSlots(0);
       actions.appendChild(btn(txt("pay"),"hip-primary",function(){emit("pwa_pro_method_selected",null,"manual");state.screen="manual";render()}));
       return;
     }
     if (!selectedPlan() || (state.plan!=="1_month" && state.plan!=="12_months")) {
       state.plan=plans.some(function(p){return p.plan_type==="1_month"})?"1_month":plans[0].plan_type;
     }
-    body.appendChild(elementPlans(false));
+    var shown=elementPlans(false);
+    if (state.fresh===true&&state.mode==="subscription") rememberSlots(shown.childNodes.length);
+    body.appendChild(shown);
     if (state.mode==="exit_discount") body.appendChild(el("p","hip-small hip-center",txt("saving")));
     actions.appendChild(payButton());
     actions.appendChild(btn(txt("more"),"hip-secondary",function(){emit("pwa_pro_more_opened");state.screen="more";state.error="";render()}));
   }
   // quiet=true refreshes prices behind the current screen (checkout resume).
+  // quiet="revalidate" refreshes a remembered overview in place (2.12).
   function load(quiet) {
     if (!state) return;
-    var current=quiet===true?run:++run;
-    if (quiet!==true) {state.screen="loading";state.error="";render();}
-    request(API.overview,{source:state.source,mode:state.mode,plan:state.plan,
+    var revalidate=quiet==="revalidate", current=quiet===true?run:++run;
+    if (quiet!==true&&!revalidate) {state.screen="loading";state.error="";render();}
+    var source=state.source, mode=state.mode;
+    request(API.overview,{source:source,mode:mode,plan:state.plan,
       supports_lava:true,inline_preview:true,attempt_id:state.attempt}).then(function(data) {
       if (!state||current!==run) return;
-      state.data=data;
+      state.data=data;state.fresh=true;
       state.email=(data.lava&&data.lava.email)||state.email||"";
-      if (quiet!==true) {
+      if (mode==="subscription") keep(source,data,false);
+      if (quiet!==true&&!revalidate) {
         state.screen="main";
         if (state.pendingError) {state.error=state.pendingError;state.pendingError="";}
       }
       render();
     }).catch(function() {
       if (!state||current!==run||quiet===true) return;
+      // A remembered overview is never paid from: a failed refresh is a failed load.
       state.data={};state.screen="main";state.error=txt("error");render();
     });
+  }
+  function keep(source,data,prefetched) {
+    if (keptOwner===null||!data||data.ok===false) return;
+    kept[source]={data:data,at:Date.now(),prefetched:prefetched};
+  }
+  // The overview kept for this owner and source, if it can show at once.
+  function keptFor(source) {
+    var owner=verifiedOwner(), row=kept[source];
+    if (!row||owner===null||owner!==keptOwner) return null;
+    var d=row.data;
+    // Only plans: never a paid, pending or blocked state from memory.
+    if (!d.lava||!Array.isArray(d.lava.plans)||d.access&&d.access.is_paid||d.pending_payment||d.lava.blocked_reason) return null;
+    return row;
+  }
+  // A preview lesson opens the sheet at its half: fetch its overview at the
+  // lesson start, quietly. inline_preview records no analytics entry.
+  function prefetch(opts) {
+    opts=opts||{};
+    var source=String(opts.source||"").slice(0,80);
+    if (!source||prefetching||(root&&!root.hidden)||!courseHost()||verifiedOwner()===null) return false;
+    prefetching=true;
+    request(API.overview,{source:source,mode:"subscription",plan:"1_month",supports_lava:true,inline_preview:true,
+      attempt_id:"inline-"+Date.now()+"-"+Math.floor(Math.random()*1000000)}).then(function(data) {
+      if (!root||root.hidden) keep(source,data,true);
+    }).catch(function(){}).then(function(){prefetching=false});
+    return true;
   }
   var RESUME_KEY="hsk_pwa_pro_checkout_v1";
   function rememberCheckout() {
@@ -523,6 +608,7 @@
     document.documentElement.style.overflow=state&&state.previousOverflow||"";
     if (lastFocus&&lastFocus.isConnected) lastFocus.focus({preventScroll:true});
     var wasPaid=Boolean(state&&state.paid);
+    if (wasPaid) kept={};
     if (state&&typeof state.onClose==="function") state.onClose({paid:wasPaid});
     state=null;
     if(wasPaid){
@@ -647,7 +733,7 @@
     if(!WORDS[lang])lang="ru";
     state={lang:lang,source:String(opts.source||"v3_paywall").slice(0,80),
       mode:"subscription",screen:"loading",plan:"1_month",email:"",attempt:"inline-"+Date.now()+"-"+Math.floor(Math.random()*1000000),eventSeq:0,
-      data:null,error:"",pendingError:"",polling:false,paying:false,redirecting:false,emailFrom:"main",onClose:opts.onClose,
+      data:null,fresh:false,error:"",pendingError:"",polling:false,paying:false,redirecting:false,emailFrom:"main",onClose:opts.onClose,
       previousOverflow:document.documentElement.style.overflow};
     root.hidden=false;
     document.documentElement.style.overflow="hidden";
@@ -667,7 +753,20 @@
       }
       return true;
     }
-    emit("pwa_pro_opened");load();
+    emit("pwa_pro_opened");
+    // Repeat open: the remembered overview at once; pay waits for the fresh one.
+    // A prefetched one from this lesson is the fresh answer, used once.
+    var row=keptFor(state.source);
+    if (row) {
+      state.data=row.data;state.screen="main";
+      if (row.prefetched&&Date.now()-row.at<PREFETCH_FRESH_MS) {
+        row.prefetched=false;state.fresh=true;
+        state.email=(row.data.lava&&row.data.lava.email)||"";
+        render();return true;
+      }
+      render();load("revalidate");return true;
+    }
+    load();
     return true;
   }
   function closeEmbeddedCheckout(child) {
@@ -688,7 +787,7 @@
     if(document.visibilityState==="visible"){actorPromise=null;cameBack();}
   });
   window.addEventListener("pageshow",function(e){if(e.persisted){actorPromise=null;cameBack();}});
-  window.HSKPwaInlinePro={open:open,close:close,closeEmbeddedCheckout:closeEmbeddedCheckout,safeArea:safeArea,trialPandaSvg:function(){return pandaSvg('pro')}};
+  window.HSKPwaInlinePro={open:open,close:close,prefetch:prefetch,closeEmbeddedCheckout:closeEmbeddedCheckout,safeArea:safeArea,trialPandaSvg:function(){return pandaSvg('pro')}};
   // The provider returns to /iphone-pwa/course?pro_checkout=<id>&pro_return=…
   (function resumeFromProvider() {
     if (location.pathname!=="/iphone-pwa/course") return;

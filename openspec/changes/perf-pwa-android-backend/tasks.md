@@ -476,6 +476,14 @@ identity.
   - payment start, return, polling and the exit offer behave as before (the
     existing checkout tests pass), and the i18n guard passes;
   - the lab before/after from 1.3 is recorded.
+
+  Status (2026-11-24): the sheet part is done (contract doc, "Pro sheet: no
+  loading text, one request, plans at once on a repeat open"): no visible
+  loading text, the stored plan count, the course actor, the remembered
+  overview with pay waiting for the fresh answer, and the preview-lesson
+  prefetch. Lab: first open ready 358 → 208 ms (Chromium) and 357 → 191 ms
+  (WebKit); a repeat open shows no placeholder. Still open: the checkout
+  and trial layer covers and the trial page in `WARM_PAGES`.
 - [ ] 2.13 PWA condition matrix (design.md, §7). It runs last in group 2,
   after 2.14–2.16.
   - For every PWA cell marked ✔, run the named test once on this branch and
