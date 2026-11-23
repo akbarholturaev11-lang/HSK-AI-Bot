@@ -15,7 +15,7 @@ Chromium and WebKit:
   dictionary search per keystroke (``search``); swipe-back from a layer and a
   root tab (``swipe``); answer to feedback with the server answering now or
   held 1 s (``answers``); the limit/Pro sheet, trial and checkout layers
-  (``pro``); today's pull-to-refresh (``refresh``); what each parser-blocking
+  (``pro``); pull-to-refresh in place (``refresh``); what each parser-blocking
   ``<head>`` resource costs the cold first paint, by lab-only removal
   (``blocking``); the launch filmstrip with the map answered or held
   (``film``); and ``telegram-web-app.js`` in the child pages (``sdk``).
@@ -246,7 +246,7 @@ class Link:
         self.lock = threading.Lock()
         self.free_at = 0.0
 
-    def send(self, wfile, data: bytes, chunk: int = 8192) -> None:
+    def send(self, wfile, data: bytes, chunk: int = 8192, sent: list | None = None) -> None:
         for start in range(0, len(data), chunk):
             part = data[start:start + chunk]
             with self.lock:
@@ -257,6 +257,8 @@ class Link:
             if delay > 0:
                 time.sleep(delay)
             wfile.write(part)
+            if sent is not None:
+                sent[0] += len(part)
 
 
 class _Frame:
@@ -341,8 +343,15 @@ class _Route:
             handler.send_header(key, value)
         handler.send_header("Content-Length", str(len(body)))
         handler.end_headers()
-        if body:
-            self.server.link.send(handler.wfile, body)
+        sent = [0]
+        try:
+            if body:
+                self.server.link.send(handler.wfile, body, sent=sent)
+        except (BrokenPipeError, ConnectionResetError):
+            # The client stopped reading (a cancelled body). Kept apart from the log, which
+            # every other reading sums; then the handler drops the connection as before.
+            self.server.note_cancelled(self.request.url, status, sent[0])
+            raise
         self.server.note(self.request.url, status, len(body))
         self.done = True
 
@@ -362,6 +371,7 @@ class LabServer:
         self.external: dict[str, tuple[bytes, str] | None] = {}
         self.external_lock = threading.Lock()
         self.log: list[dict] = []
+        self.cancelled: list[dict] = []  # responses whose body the client stopped reading
         self.log_lock = threading.Lock()
         lab = self
 
@@ -449,6 +459,15 @@ class LabServer:
         with self.log_lock:
             self.log.append({"path": urlsplit(url).path + ("?v" if "?v=" in url else ""),
                              "status": status, "bytes": size})
+
+    def note_cancelled(self, url: str, status: int, sent: int) -> None:
+        with self.log_lock:
+            self.cancelled.append({"path": urlsplit(url).path, "status": status, "bytes": sent})
+
+    def take_cancelled(self) -> list[dict]:
+        with self.log_lock:
+            rows, self.cancelled = self.cancelled, []
+        return rows
 
     def take_log(self) -> list[dict]:
         with self.log_lock:
@@ -1410,29 +1429,51 @@ def open_checkout_layers(page, results: dict, suffix: str) -> None:
         page.wait_for_function("!document.getElementById('pwa-checkout-layer')")
 
 
+# Pull-to-refresh refreshes the tab in place (task 2.10): from the release, the first
+# frame showing the tab's skeleton, then the first frame with the tab settled and the ring
+# gone. A newer page would reload; in the lab the HTML is unchanged, so none is expected.
+PULL_PROBE_JS = """([busy, ready]) => { const p = window.__pull = {skel: null, settled: null};
+  (function tick() { const release = Number(sessionStorage.getItem("__labRelease")) || 0, now = window.__lab.now();
+    if (release) {
+      let shown = false, done = false;
+      try { shown = !!eval(busy); } catch (e) {}
+      if (p.skel === null && shown) p.skel = now;
+      const ring = document.getElementById('hsk-pwa-refresh-ring');
+      try { done = p.skel !== null && !!eval(ready) && !!ring && ring.getAttribute('data-state') === 'idle'; } catch (e) {}
+      if (done) { p.settled = now; return; } }
+    requestAnimationFrame(tick); })(); }"""
+
+
 def pull_refresh(page, server, tab: str) -> dict:
-    """Today's pull-to-refresh: release to the new page's first paint, and to settled content."""
+    """Pull-to-refresh in place: release to the tab's skeleton, and to settled content."""
     go_tab(page, tab)
     page.evaluate("window.scrollTo(0, 0)")
     page.wait_for_timeout(SETTLE_MS)
     server.take_log()
-    try:
-        with page.expect_navigation(wait_until="commit", timeout=8000):
-            page.evaluate(PULL_JS, 195)
-    except Exception:
-        return {"unmeasured": "the pull did not reload the page"}
-    page.wait_for_function(
-        "() => { const lab = window.__lab; if (!lab || !lab.fcpAt) return false;"
-        " if (lab.settledAt == null) { let ok = false; try { ok = !!(" + in_page(tab_ready(tab)) + "); } catch (e) {}"
-        " if (ok) lab.settledAt = lab.now(); } return lab.settledAt != null; }", polling="raf", timeout=30000)
-    read = page.evaluate("({release: Number(sessionStorage.getItem('__labRelease')), fcpAt: window.__lab.fcpAt,"
-                         " settledAt: window.__lab.settledAt, type: (performance.getEntriesByType('navigation')[0]"
-                         " || {}).type || ''})")
-    html = next((row for row in server.take_log() if row["path"] == "/iphone-pwa/course"), None)
-    return {"first_frame_ms": round(read["fcpAt"] - read["release"]),
-            "settled_ms": round(read["settledAt"] - read["release"]), "navigation": read["type"] or "unknown",
-            "html_status": str(html["status"]) if html else "cache",
-            "html_kb": round(html["bytes"] / 1024, 1) if html else 0}
+    server.take_cancelled()
+    page.evaluate("sessionStorage.removeItem('__labRelease')")
+    page.evaluate(PULL_PROBE_JS, [in_page(tab_busy(tab)), in_page(tab_ready(tab))])
+    page.evaluate(PULL_JS, 195)
+    page.wait_for_function("window.__pull && window.__pull.settled !== null", polling="raf", timeout=30000)
+    read = page.evaluate("({release: Number(sessionStorage.getItem('__labRelease')), skel: window.__pull.skel,"
+                         " settled: window.__pull.settled})")
+    # The version check: a 304 (Chromium), or an answer whose body the page cancels once
+    # its date is seen (Playwright's WebKit keeps no HTTP cache for it). Either may land
+    # after the tab settles, so give it a moment.
+    log, cut, until = [], [], time.monotonic() + 3
+    while time.monotonic() < until:
+        log += server.take_log()
+        cut += server.take_cancelled()
+        if any(row["path"] == "/iphone-pwa/course" for row in log + cut):
+            break
+        time.sleep(0.05)
+    html = next((row for row in log if row["path"] == "/iphone-pwa/course"), None)
+    stopped = next((row for row in cut if row["path"] == "/iphone-pwa/course"), None)
+    status = (str(html["status"]) if html else f"{stopped['status']}-cancelled" if stopped else "none")
+    row = html or stopped
+    return {"first_frame_ms": round(read["skel"] - read["release"]),
+            "settled_ms": round(read["settled"] - read["release"]), "navigation": "none",
+            "html_status": status, "html_kb": round(row["bytes"] / 1024, 1) if row else 0}
 
 
 def run_refresh(page, server) -> dict:

@@ -15,6 +15,7 @@ import hashlib
 import logging
 import os
 import re
+from email.utils import formatdate
 from urllib.parse import urlencode
 from typing import Literal
 from uuid import UUID
@@ -144,10 +145,11 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
                      *, revalidate: bool = True) -> Response:
     stat = os.stat(path)
     key: tuple = (path, stat.st_mtime_ns, stat.st_size)
+    guide: list[os.stat_result] = []
     if path == _PWA_COURSE_HTML:
         # An edited guide asset must never leave a stale ?v= token cached.
-        key += tuple((item.st_mtime_ns, item.st_size) for item in
-                     (os.stat("app/static" + url) for url in _PWA_INSTALL_GUIDE_ASSETS))
+        guide = [os.stat("app/static" + url) for url in _PWA_INSTALL_GUIDE_ASSETS]
+        key += tuple((item.st_mtime_ns, item.st_size) for item in guide)
     cached = _PWA_INLINE_CACHE.get(key)
     if cached is None:
         with open(path, "rb") as handle:
@@ -179,6 +181,12 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
     document, etag = cached
     output_headers = {**headers}
     output_headers["Cache-Control"] = "private, no-cache" if revalidate else "no-store"
+    if path == _PWA_COURSE_HTML:
+        # Task 2.10 (decision 14): pull-to-refresh compares this date with the
+        # running page's document.lastModified and reloads only when the
+        # server copy is newer. The ETag alone still decides a 304.
+        output_headers["Last-Modified"] = formatdate(
+            max([stat.st_mtime, *(item.st_mtime for item in guide)]), usegmt=True)
     if revalidate:
         output_headers["ETag"] = etag
         candidates = {tag.strip().removeprefix("W/")

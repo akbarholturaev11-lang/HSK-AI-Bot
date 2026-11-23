@@ -1,12 +1,19 @@
 /* iPhone PWA pull-to-refresh for the Course, Rating and Profile tabs.
    A standalone Home Screen app has no browser reload control. Pulling the
-   page down from its top edge reloads the same tab. Inert outside the PWA
-   course route and whenever any layer, lesson or sheet is open. */
+   page down from its top edge refreshes the tab in place (task 2.10, design
+   decision 14): one exact distance arms it, an arc around the icon fills
+   with the pull and takes the accent colour when armed, and the released
+   ring spins until the page's regions have settled. The page reloads only
+   when the server copy of its HTML is newer. Inert outside the PWA course
+   route and whenever any layer, lesson or sheet is open. */
 (function (root) {
   "use strict";
   if (!root.location || root.location.pathname !== "/iphone-pwa/course") return;
-  var TABS = {course: 1, rating: 1, profile: 1}, THRESHOLD = 84, MAX = 120;
-  var start = null, pull = 0, node = null, busy = false;
+  // THRESHOLD is finger travel. The ring follows the finger at FOLLOW, at
+  // most MAX px, and moves half of that (as before).
+  var TABS = {course: 1, rating: 1, profile: 1}, THRESHOLD = 140, FOLLOW = 0.6, MAX = 120;
+  var MIN_SPIN = 600, TURN = 800, ARC = 2 * Math.PI * 14, ACCENT = "var(--cin,#c8423a)";
+  var start = null, travel = 0, node = null, svg = null, arc = null, icon = null, busy = false, run = 0;
   function activeTab() {
     var on = document.querySelector(".scr.on");
     var id = on && on.id ? on.id.replace(/^s-/, "") : "";
@@ -16,23 +23,112 @@
     return !!document.querySelector(
       "#flow.on,#sheet.on,#paywall.on,#secov.on,#resourceov.on,#tour.on,#upov.on,#writeov.on," +
       "#levelup.on,#pwa-checkout-layer,#pwa-practice-layer:not([hidden])," +
-      "#hsk-pwa-notice-root:not([hidden]),#hsk-pwa-feedback-root:not([hidden]),#hsk-launch-splash:not(.is-done)");
+      "#hsk-pwa-notice-root:not([hidden]),#hsk-pwa-feedback-root:not([hidden]),#hsk-launch-splash:not(.is-done)," +
+      "#hsk-inline-pro:not([hidden]),#hsk-pwa-shake-root:not([hidden])");
+  }
+  function reduced() {
+    try { return !!root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; }
   }
   function indicator() {
     if (node) return node;
     node = document.createElement("div");
+    node.id = "hsk-pwa-refresh-ring";
     node.setAttribute("aria-hidden", "true");
+    node.setAttribute("data-state", "idle");
     node.style.cssText = "position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:9000;" +
       "width:34px;height:34px;margin-left:-17px;border-radius:50%;display:grid;place-items:center;" +
       "background:var(--card,#fff);color:var(--ink2,#6b6258);box-shadow:0 2px 10px rgba(0,0,0,.12);" +
-      "font-size:18px;opacity:0;pointer-events:none;transition:opacity .15s";
-    node.innerHTML = '<i class="ti ti-refresh"></i>';
+      "font-size:18px;opacity:0;pointer-events:none";
+    node.innerHTML = '<svg width="34" height="34" viewBox="0 0 34 34" style="position:absolute;left:0;top:0">' +
+      '<circle cx="17" cy="17" r="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"' +
+      ' transform="rotate(-90 17 17)"/></svg><i class="ti ti-refresh"></i>';
+    svg = node.firstChild; arc = svg.firstChild; icon = node.lastChild;
     document.body.appendChild(node);
     return node;
   }
-  function reset() {
-    start = null; pull = 0;
-    if (node) { node.style.opacity = "0"; node.style.transform = ""; }
+  function draw(distance) {
+    var n = indicator(), armed = distance >= THRESHOLD, part = Math.min(1, distance / THRESHOLD);
+    var ring = Math.min(MAX, distance * FOLLOW);
+    n.style.transition = "";
+    n.style.opacity = String(part);
+    n.style.transform = "translateY(" + Math.round(ring / 2) + "px)";
+    n.style.color = armed ? ACCENT : "";
+    arc.style.strokeDasharray = (armed ? ARC : ARC * part) + " " + ARC;
+    icon.style.transform = "rotate(" + Math.round(ring * 3) + "deg)";
+    n.setAttribute("data-state", armed ? "armed" : "pull");
+  }
+  function hide(animate) {
+    start = null; travel = 0;
+    if (!node) return;
+    node.style.transition = animate ? "transform .2s ease-out,opacity .15s" : "";
+    node.style.opacity = "0"; node.style.transform = "translateY(0)";
+    node.setAttribute("data-state", "idle");
+  }
+  function reloadUrl(tab) {
+    var url = new URL(root.location.href);
+    url.searchParams.set("tab", tab);
+    return url.pathname + url.search;
+  }
+  function reload(url) {
+    try { root.location.replace(url + root.location.hash); } catch (_) { root.location.reload(); }
+  }
+  // The address this page was loaded from: the page rewrites its own query
+  // afterwards, and only the loaded address is in the browser's cache.
+  function loadedUrl() {
+    try {
+      var nav = root.performance.getEntriesByType("navigation")[0], url = new URL(nav.name);
+      if (url.origin === root.location.origin && url.pathname === root.location.pathname) return url.pathname + url.search;
+    } catch (_) {}
+    return root.location.pathname + root.location.search;
+  }
+  // One conditional request for the page's own cached HTML, normally a 304.
+  // Only a newer server copy reloads; an equal date, no date or a failure does not.
+  function newer() {
+    var url = loadedUrl(), page = Date.parse(document.lastModified);
+    if (!root.fetch || !isFinite(page)) return Promise.resolve(false);
+    var control = root.AbortController ? new root.AbortController() : null;
+    var timer = setTimeout(function () { if (control) control.abort(); }, 10000);
+    return root.fetch(url, {cache: "no-cache", credentials: "same-origin", signal: control ? control.signal : undefined})
+      .then(function (res) {
+        var server = Date.parse(res.headers.get("Last-Modified") || "");
+        var yes = res.ok && !res.redirected && isFinite(server) && server > page;
+        // An unchanged page's body is never needed.
+        if (!yes && res.body && res.body.cancel) res.body.cancel().catch(function () {});
+        return yes;
+      }, function () { return false; })
+      .then(function (yes) { clearTimeout(timer); return yes; });
+  }
+  function refresh(tab) {
+    var n = indicator(), url = reloadUrl(tab), id = ++run, spin = null, regions = null;
+    busy = true;
+    n.style.transition = "transform .2s ease-out,opacity .15s";
+    n.style.opacity = "1"; n.style.color = ACCENT; icon.style.transform = "";
+    n.style.transform = "translateY(" + Math.round(THRESHOLD * FOLLOW / 2) + "px)";
+    n.setAttribute("data-state", "spin");
+    if (reduced()) arc.style.strokeDasharray = ARC + " " + ARC;
+    else {
+      arc.style.strokeDasharray = ARC * 0.75 + " " + ARC;
+      try { spin = svg.animate([{transform: "rotate(0deg)"}, {transform: "rotate(360deg)"}], {duration: TURN, iterations: Infinity}); } catch (_) {}
+    }
+    try { regions = typeof root.pwaPullRefresh === "function" ? root.pwaPullRefresh(tab) : null; } catch (_) { regions = null; }
+    // A page that cannot refresh in place (its course failed to load) keeps
+    // the previous full reload.
+    if (!regions || typeof regions.then !== "function") { reload(url); return; }
+    (function watch() {
+      if (id !== run || !busy) return;
+      n.style.opacity = activeTab() === tab ? "1" : "0";
+      root.requestAnimationFrame(watch);
+    }());
+    var version = newer().then(function (yes) { if (yes) reload(url); return yes; });
+    Promise.all([regions.then(null, function () { return false; }), version,
+                 new Promise(function (done) { setTimeout(done, MIN_SPIN); })]).then(function (result) {
+      if (result[1]) return; // the page is leaving; the ring spins until it does
+      if (spin) spin.cancel();
+      busy = false;
+      n.style.transition = "opacity .15s";
+      n.style.opacity = "0";
+      n.setAttribute("data-state", "idle");
+    });
   }
   document.addEventListener("touchstart", function (ev) {
     if (busy || ev.touches.length !== 1 || (root.scrollY || 0) > 0) return;
@@ -49,23 +145,15 @@
   document.addEventListener("touchmove", function (ev) {
     if (!start || ev.touches.length !== 1) return;
     var dy = ev.touches[0].clientY - start.y, dx = ev.touches[0].clientX - start.x;
-    if (dy <= 0 || Math.abs(dx) > dy || (root.scrollY || 0) > 0) { reset(); return; }
-    pull = Math.min(MAX, dy * 0.6);
-    var n = indicator();
-    n.style.opacity = String(Math.min(1, pull / THRESHOLD));
-    n.style.transform = "translateY(" + Math.round(pull / 2) + "px) rotate(" + Math.round(pull * 3) + "deg)";
+    if (dy <= 0 || Math.abs(dx) > dy || (root.scrollY || 0) > 0) { hide(false); return; }
+    travel = dy;
+    draw(dy);
   }, {passive: true});
-  function finish() {
-    var go = start && pull >= THRESHOLD, tab = activeTab();
-    reset();
-    if (!go || busy || blocked() || !tab) return;
-    busy = true;
-    try {
-      var url = new URL(root.location.href);
-      url.searchParams.set("tab", tab);
-      root.location.replace(url.pathname + url.search + url.hash);
-    } catch (_) { root.location.reload(); }
-  }
-  document.addEventListener("touchend", finish, {passive: true});
-  document.addEventListener("touchcancel", reset, {passive: true});
+  document.addEventListener("touchend", function () {
+    var armed = !!start && travel >= THRESHOLD, tab = activeTab();
+    if (!armed || busy || blocked() || !tab) { if (start) hide(true); return; }
+    start = null; travel = 0;
+    refresh(tab);
+  }, {passive: true});
+  document.addEventListener("touchcancel", function () { if (!busy) hide(false); }, {passive: true});
 }(window));

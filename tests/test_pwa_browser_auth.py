@@ -3,6 +3,8 @@
 import unittest
 import json
 import base64
+import os
+from email.utils import formatdate
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
@@ -738,6 +740,14 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(again.headers["etag"], etag)
         self.assertEqual(again.headers["cache-control"], "private, no-cache")
         self.assertEqual(again.headers["x-frame-options"], "DENY")
+        # Task 2.10: pull-to-refresh compares this date with the running page's
+        # document.lastModified; the newest of the page and its injected guide.
+        sources = ["app/static/course-v3.html", "app/static/course_v3_data/li-onboarding-install.js",
+                   "app/static/course_v3_data/hsk-li-onboarding-i18n.js",
+                   "app/static/course_v3_data/li-onboarding-install.css"]
+        modified = formatdate(max(os.stat(name).st_mtime for name in sources), usegmt=True)
+        self.assertEqual(first.headers["last-modified"], modified)
+        self.assertEqual(again.headers["last-modified"], modified)
         changed = await self.client.get(path, headers={"If-None-Match": 'W/"other"'})
         self.assertEqual(changed.status_code, 200)
         # Without a session the cached validator never yields the shell.

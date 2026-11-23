@@ -393,7 +393,7 @@ identity.
     flows);
   - Telegram is unchanged (`test_miniapp_smoke.py`), and the lab
     before/after is recorded.
-- [ ] 2.10 Pull-to-refresh: a spinning ring, region skeletons and one exact
+- [x] 2.10 Pull-to-refresh: a spinning ring, region skeletons and one exact
   threshold (design decision 14), in `iphone-pwa-refresh.js` and the tabs'
   existing loaders.
   - The threshold is one constant: 140 px of finger travel. The arc fills
@@ -425,6 +425,15 @@ identity.
   - release to first skeleton frame ≤200 ms, and release to settled content
     within the 1.3 baseline;
   - the i18n guard passes.
+
+  Status (2026-11-24): done (contract doc, "Pull-to-refresh: one exact
+  distance, a spinning ring, the tab refreshed in place"). The PWA course
+  response now carries `Last-Modified`, which the pull compares with
+  `document.lastModified`, from the address the page was loaded from.
+  Lab, 390 px, median ms, before → after: release to the first frame with
+  the tab's skeleton 420–480 → 14–17; release to settled 1936–2160 →
+  614–617 (the 600 ms minimum spin). The version check is a 304 without a
+  body (Chromium); on the iPhone it is to be confirmed on the device.
 - [ ] 2.11 Answers graded on the device in the in-lesson personal review and
   the Mistakes review (design decision 15; owner choice (a) on 2026-11-23
   covers both).

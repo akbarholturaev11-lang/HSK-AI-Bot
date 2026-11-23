@@ -1063,6 +1063,100 @@ paint.
   measured yet. The 1.3 owner decision removed the SDK from Dictionary and
   Phrases only, so the checkout page needs its own owner decision.
 
+## Pull-to-refresh: one exact distance, a spinning ring, the tab refreshed in place (task 2.10)
+
+PWA path only (`iphone-pwa-refresh.js` on `/iphone-pwa/course`). The Telegram
+Mini App has no pull-to-refresh and is unchanged. No new copy.
+
+- **One exact distance.** The threshold is one constant: 140 px of finger
+  travel (the same distance as before). The ring follows the finger as
+  before. An arc around the icon fills with the distance. At exactly 140 px
+  the arc closes and the ring takes the accent colour (`--cin`). Pulling back
+  short of it un-arms it, and a release short of it springs back and asks
+  nothing.
+- **Released armed.**
+  - The ring stays where it armed and spins, one turn per 0.8 s (Web
+    Animations). With reduced motion it is a still, full ring.
+  - It spins for at least 600 ms, until the tab's regions settle.
+  - Another pull while it spins is ignored. Leaving the tab hides the ring,
+    and its regions still settle.
+  - No refresh starts over a flow, a sheet, the paywall, the Pro sheet, a
+    layer or the shake report.
+- **The tab refreshes in place** (`pwaPullRefresh` in `course-v3.html`). The
+  header, bell, settings and nav stay real.
+  - Course: `refreshCourseProgress()`. Below the real header, the course
+    body waits behind the initial shell's body, taken once at boot. Its
+    first card lines up with the first content block.
+  - Rating: the active sub-tab's request (`loadLatestRating` or
+    `loadReferrals`), shown with `ratingLoadingHtml()`.
+  - Profile: the course map, and `loadProfileDetail(true)` past its 30 s
+    guard. The name and avatar stay real. Everything below them waits behind
+    the profile shell's placeholders, and the accuracy rings behind their own.
+- **Settle.**
+  - Success renders the new content where the old content was. The tab
+    stays at the top.
+  - A failure, or the regions' 10 s deadline, puts the previous content back
+    unchanged, with one `courseLoadError.body` toast. Held nodes are hidden
+    while the refresh runs, not rebuilt. Rating re-renders its unchanged
+    state. Profile keeps its verified stats instead of showing their error.
+  - A page that cannot refresh in place (its course failed to load, or
+    access is locked) keeps the previous full reload.
+- **A new version still arrives.**
+  - The PWA course response now carries `Last-Modified`: the newest of the
+    page and its injected install-guide files. In production that is the
+    deploy's build time.
+  - In parallel with the regions, the page reads the address it was loaded
+    from with `cache: "no-cache"`. The page rewrites its own query after
+    loading, and only the loaded address is in the browser's cache, so this
+    is normally a 304. An unchanged page's body, if one comes, is cancelled.
+    It reloads only when that date is newer than `document.lastModified`;
+    the ring then spins until the page leaves.
+  - After a deploy that did not change the page, an open app's next pull
+    still reloads once, as every pull did before.
+
+`tests/e2e/test_pwa_pull_refresh.py` (Chromium and WebKit) checks:
+
+- 139 px does nothing, and back from 150 to 130 px un-arms; exactly 140 px
+  arms in the accent colour;
+- for each tab:
+  - the skeleton is in the first frame after the release;
+  - the ring spins (800 ms per turn) for at least 600 ms;
+  - the header and nav do not move;
+  - each skeleton part lies within 8 px of where its content lands, and the
+    content lands where it was;
+  - the tab stays at the top;
+  - a second pull asks nothing;
+- a failure on each tab gives back the same text with one toast (Uzbek);
+- leaving the tab hides the ring, and the region still settles;
+- an equal page date gives one conditional read of the loaded address and
+  no reload, and a newer one exactly one reload, to the same tab;
+- no refresh over a sheet or the Pro sheet;
+- with reduced motion, a still, full ring.
+
+`tests/test_pwa_browser_auth.py` checks the `Last-Modified` header on the
+course response and on its 304.
+
+**Lab, 390 px** (`measure_pwa_lab.py --parts refresh`, 3 runs, median ms,
+before → after). Before is the 1.3 baseline, a full reload of the page. The
+first frame is the release to the first frame showing the tab's skeleton
+(before: the reloaded page's first paint). Settled is the release to the tab
+ready with the ring gone.
+
+| Pull on | Chromium first frame | Chromium settled | WebKit first frame | WebKit settled |
+|---|---|---|---|---|
+| Course | 420 → 16 | 1936 → 615 | 466 → 14 | 1968 → 614 |
+| Rating | 426 → 17 | 2028 → 616 | 480 → 16 | 2132 → 616 |
+| Profile | 426 → 17 | 2060 → 617 | 480 → 17 | 2160 → 616 |
+
+- **Settled is the 600 ms minimum spin.** The lab answers each read in
+  about 150 ms. On a slower network the tab settles when its reads do.
+- **The version check costs almost nothing.** Chromium: a 304, no body
+  (the page is 246 KB compressed). Playwright's WebKit keeps no HTTP cache
+  for the page, so it gets a 200; the page cancels its body once the date is
+  seen, after at most 8 KB. The lab notes such cancelled answers apart from
+  its request log (`html_status` `200-cancelled`). On an iPhone, whether
+  Safari sends the conditional read is to be confirmed on the device.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

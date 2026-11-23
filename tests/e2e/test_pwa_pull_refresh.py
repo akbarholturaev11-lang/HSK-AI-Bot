@@ -1,0 +1,358 @@
+"""NXT-001 2.10 (decision 14): PWA pull-to-refresh refreshes the tab in place.
+
+Chromium or WebKit (PWA_E2E_ENGINE), with the production-like course document
+and isolated API fixtures that can answer, hold or fail. One exact finger
+distance (140 px) arms the ring; a shorter release asks nothing. Released armed,
+the ring spins for at least 600 ms while the tab's regions show their existing
+skeletons in place and the header and nav stay real. Success renders the new
+content where the old one was; a failure puts the old content back with one
+`courseLoadError.body` toast. The page reloads only when its HTML is newer.
+"""
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import pytest
+
+from tests.e2e.test_pwa_installed_trial import browser, real_pwa_document  # noqa: F401
+from tests.e2e.test_pwa_learning_parity import ORIGIN
+from tests.e2e.test_pwa_pro_sheet import ProPage
+
+ROOT = Path(__file__).resolve().parents[2]
+MODIFIED = "Mon, 23 Nov 2026 09:15:45 GMT"
+NEWER = "Mon, 23 Nov 2026 10:02:11 GMT"
+APIS = {"/api/v3/pwa/map": "map", "/api/v3/pwa/gamification": "rating",
+        "/api/v3/pwa/profile": "profile", "/api/v3/pwa/invite": "friends"}
+RING = "document.getElementById('hsk-pwa-refresh-ring')"
+
+
+def board(prefix, count=8):
+    return {"ok": True, "league": "Bronze", "league_size": count,
+            "leaderboard": [{"name": f"{prefix} {i}", "rank": i, "xp": 100 - i * 10, "total_xp": 900 - i * 25}
+                            for i in range(1, count + 1)]}
+
+
+def accuracy(overall, today):
+    return {"ok": True, "stats": {"answer_accuracy": {"overall": {"percent": overall}, "today": {"percent": today}}}}
+
+
+class RefreshPage(ProPage):
+    """The course; its map, rating, profile and friends reads answer, wait or fail."""
+
+    def __init__(self, language="ru"):
+        super().__init__(language)
+        self.modified = MODIFIED
+        self.documents = []
+        self.reads = []
+        self.held = []
+        self.mode = {}
+        self.round = "A"
+        self.data["progress"]["xp"] = 120
+
+    def reply(self, name, route):
+        if name == "map":
+            route.fulfill(json=self.data, headers={"X-HSK-PWA-User-ID": str(self.owner_id)})
+        elif name == "rating":
+            route.fulfill(json=board(self.round))
+        elif name == "profile":
+            route.fulfill(headers={"X-HSK-PWA-User-ID": str(self.owner_id)},
+                          json=accuracy(77, 50) if self.round == "A" else accuracy(64, 31))
+        else:
+            route.fulfill(json={"ok": True, "joined_count": 1 if self.round == "A" else 2,
+                                "active_count": 0, "required": 2, "referrals": []})
+
+    def serve(self, route):
+        request = route.request
+        path = urlsplit(request.url).path
+        if path == "/iphone-pwa/course":
+            self.documents.append((request.resource_type, request.url))
+            route.fulfill(content_type="text/html", body=real_pwa_document(),
+                          headers={"Last-Modified": self.modified, "Cache-Control": "private, no-cache"})
+        elif path in APIS:
+            name = APIS[path]
+            self.reads.append(name)
+            mode = self.mode.get(name, "ok")
+            if mode == "hold":
+                self.held.append((name, route))
+            elif mode == "fail":
+                route.fulfill(status=503, json={"ok": False})
+            else:
+                self.reply(name, route)
+        else:
+            super().serve(route)
+
+    def release_held(self):
+        while self.held:
+            name, route = self.held.pop(0)
+            if self.mode.get(name) == "fail_held":
+                route.fulfill(status=503, json={"ok": False})
+            else:
+                self.reply(name, route)
+
+    def open(self, browser, width=390, reduced=True):
+        context = browser.new_context(viewport={"width": width, "height": 844}, is_mobile=True, has_touch=True,
+                                      reduced_motion="reduce" if reduced else "no-preference")
+        page = context.new_page()
+        page.set_default_timeout(15000)
+        page.errors = []
+        page.on("pageerror", lambda error: page.errors.append(str(error)))
+        page.route("**/*", self.serve)
+        page.goto(ORIGIN + "/iphone-pwa/course?lang=" + self.lang + "&onboarded=1", wait_until="networkidle")
+        page.wait_for_function("window.MAP && MAP.authenticated && window.PWA_COURSE_USER_ID")
+        page.locator("#hsk-launch-splash:not(.is-done)").wait_for(state="hidden")
+        return page
+
+
+# A finger on the page: touchstart at y=200, then each offset in turn, one per frame.
+# Returns the ring's state before the release (the release itself is optional).
+PULL_JS = """([offsets, release]) => new Promise(resolve => {
+  const x = 195, target = document.elementFromPoint(x, 240) || document.body;
+  const fire = (type, y) => { const ev = new Event(type, {bubbles: true, cancelable: true});
+    const t = {clientX: x, clientY: y, screenX: x, screenY: y, target, identifier: 1};
+    Object.defineProperty(ev, 'touches', {value: type === 'touchend' ? [] : [t]});
+    Object.defineProperty(ev, 'changedTouches', {value: [t]}); target.dispatchEvent(ev); };
+  fire('touchstart', 200); let i = 0;
+  (function step() {
+    if (i < offsets.length) { fire('touchmove', 200 + offsets[i++]); requestAnimationFrame(step); return; }
+    const ring = document.getElementById('hsk-pwa-refresh-ring');
+    const state = ring ? ring.getAttribute('data-state') : null, color = ring ? ring.style.color : '';
+    if (release) { window.__ptr.release = performance.now(); fire('touchend', 200 + offsets[offsets.length - 1]); }
+    resolve({state, color}); })(); })"""
+
+# Every frame after the release: when the tab's skeleton was first visible, and the
+# ring's visible spin from its start to its end.
+PROBE_JS = """skeleton => { const p = window.__ptr = {release: null, skeleton: null, spinFrom: null, spinTo: null,
+    toasts: 0, run: true};
+  const toast = document.getElementById('toast');
+  new MutationObserver(() => { if (toast.classList.contains('on') && !p.toastOn) p.toasts++;
+    p.toastOn = toast.classList.contains('on'); }).observe(toast, {attributes: true, attributeFilter: ['class']});
+  (function tick() {
+    const now = performance.now(), ring = document.getElementById('hsk-pwa-refresh-ring');
+    if (p.release !== null && p.skeleton === null
+        && [...document.querySelectorAll(skeleton)].some(n => n.getClientRects().length)) p.skeleton = now;
+    const spinning = !!ring && ring.getAttribute('data-state') === 'spin';
+    if (spinning && p.spinFrom === null) p.spinFrom = now;
+    if (!spinning && p.spinFrom !== null && p.spinTo === null) p.spinTo = now;
+    if (p.run) requestAnimationFrame(tick); })(); }"""
+
+BOXES_JS = """sels => Object.fromEntries(Object.entries(sels).map(([k, s]) => {
+  const e = [...document.querySelectorAll(s)].find(n => n.getClientRects().length);
+  if (!e) return [k, null]; const r = e.getBoundingClientRect();
+  return [k, [Math.round(r.top), Math.round(r.left), Math.round(r.width)]]; }))"""
+
+TABS = {
+    # tab: (skeleton selector, real anchors kept during the refresh,
+    #       {skeleton part: settled part} that must line up, new-content check)
+    "course": ("#s-course .pwa-ptr-skel",
+               {"header": "#s-course .htop", "nav": "#nav"},
+               {"#s-course .pwa-ptr-skel>:first-child": "#s-course .cmain>:first-child"},
+               "document.querySelector('#s-course [data-progress=xp]').textContent.includes('345')"),
+    "rating": ("#s-rating .hsk-pwa-section-loading",
+               {"title": "#s-rating h1", "nav": "#nav"},
+               {"#s-rating .rating-podium-list": "#s-rating .rating-podium-list",
+                "#s-rating .lr": "#s-rating .lr"},
+               "document.querySelector('#s-rating .lr .nm').textContent === 'B 1'"),
+    "profile": ("#s-profile .pwa-ptr-skel",
+                {"header": "#s-profile .htop", "hero": "#s-profile .phero", "nav": "#nav"},
+                {"#s-profile .pwa-ptr-skel .profile-accuracy": "#s-profile .profile-accuracy",
+                 "#s-profile .pwa-ptr-skel .sech": "#s-profile .sech",
+                 "#s-profile .pwa-ptr-skel .card2": "#s-profile .card2"},
+                "document.querySelector('#s-profile .profile-accuracy').textContent.includes('64%')"),
+}
+HELD = {"course": ["map"], "rating": ["rating"], "profile": ["map", "profile"]}
+
+
+def messages(language):
+    return json.loads((ROOT / f"localization/ui/{language}/course.json").read_text(encoding="utf-8"))["messages"]
+
+
+def on_tab(page, tab):
+    page.evaluate(f"App.show('{tab}')")
+    if tab == "rating":
+        page.wait_for_function("ratingMeta.loaded && !ratingMeta.loading && !ratingPending")
+    if tab == "profile":
+        page.wait_for_function("document.querySelector('#s-profile .profile-accuracy').textContent.includes('77%')")
+    page.evaluate("window.scrollTo(0, 0)")
+    page.wait_for_timeout(300)
+
+
+def wait_idle(page):
+    page.wait_for_function(f"{RING} && {RING}.getAttribute('data-state') === 'idle'")
+
+
+def assert_close(before, after, limit, label):
+    for name, box in before.items():
+        assert box is not None and after[name] is not None, (label, name, before, after)
+        assert all(abs(a - b) <= limit for a, b in zip(box, after[name])), (label, name, box, after[name])
+
+
+def test_one_exact_distance_arms_and_a_short_release_asks_nothing(browser):
+    fixture = RefreshPage()
+    page = fixture.open(browser)
+    page.evaluate(PROBE_JS, TABS["course"][0])
+    reads = len(fixture.reads)
+    short = page.evaluate(PULL_JS, [[40, 90, 139], True])
+    assert short == {"state": "pull", "color": ""}
+    page.wait_for_timeout(700)
+    assert fixture.reads[reads:] == []
+    assert page.evaluate(f"{RING}.getAttribute('data-state')") == "idle"
+    # Past the threshold and back short of it: un-armed, nothing asked.
+    back = page.evaluate(PULL_JS, [[60, 120, 150, 130], True])
+    assert back["state"] == "pull" and back["color"] == ""
+    page.wait_for_timeout(700)
+    assert fixture.reads[reads:] == []
+    # Exactly 140 px: armed, in the accent colour; the release refreshes.
+    armed = page.evaluate(PULL_JS, [[60, 120, 140], True])
+    assert armed["state"] == "armed" and "--cin" in armed["color"]
+    wait_idle(page)
+    assert fixture.reads[reads:] == ["map"]
+    assert page.errors == []
+
+
+@pytest.mark.parametrize("tab", ["course", "rating", "profile"])
+def test_the_tab_shows_its_skeletons_at_once_and_settles_in_place(browser, tab):
+    fixture = RefreshPage()
+    page = fixture.open(browser, reduced=False)
+    on_tab(page, tab)
+    skeleton, kept, pairs, fresh = TABS[tab]
+    before_kept = page.evaluate(BOXES_JS, kept)
+    before = page.evaluate(BOXES_JS, {settled: settled for settled in pairs.values()})
+    page.evaluate(PROBE_JS, skeleton)
+    for name in HELD[tab]:
+        fixture.mode[name] = "hold"
+    fixture.round, fixture.data["progress"]["xp"] = "B", 345
+    reads = len(fixture.reads)
+    assert page.evaluate(PULL_JS, [[60, 120, 180], True])["state"] == "armed"
+    page.wait_for_function("window.__ptr.skeleton !== null")
+    # The first frame after the release already shows the skeleton; the
+    # header and nav stay real and in place.
+    assert page.evaluate("window.__ptr.skeleton - window.__ptr.release") <= 200
+    release = page.evaluate("window.__ptr.release")  # the next, ignored pull sets its own
+    assert page.evaluate(f"{RING}.getAttribute('data-state')") == "spin"
+    assert page.evaluate(f"{RING}.querySelector('svg').getAnimations()[0].effect.getTiming().duration") == 800
+    assert_close(before_kept, page.evaluate(BOXES_JS, kept), 0, "kept while refreshing")
+    during = page.evaluate(BOXES_JS, {skel: skel for skel in pairs})
+    assert sorted(fixture.reads[reads:]) == sorted(HELD[tab])
+    # Another pull while busy is ignored.
+    page.evaluate(PULL_JS, [[60, 120, 180], True])
+    page.wait_for_timeout(300)
+    assert sorted(fixture.reads[reads:]) == sorted(HELD[tab])
+    fixture.mode.clear()
+    fixture.release_held()
+    wait_idle(page)
+    page.wait_for_function(fresh)
+    after = page.evaluate(BOXES_JS, {settled: settled for settled in pairs.values()})
+    # Each skeleton part sits where its content lands, the content where it was.
+    assert_close({k: during[k] for k in pairs}, {k: after[v] for k, v in pairs.items()}, 8, "skeleton to content")
+    assert_close(before, after, 1, "content before and after")
+    assert_close(before_kept, page.evaluate(BOXES_JS, kept), 0, "kept after refresh")
+    assert page.evaluate("window.scrollY") == 0
+    assert page.locator("[data-pwa-ptr-hold], .pwa-ptr-skel").count() == 0
+    probe = page.evaluate("window.__ptr")
+    # The spin starts at the release itself (a loaded engine may draw its first frame
+    # late) and lasts at least MIN_SPIN.
+    assert probe["spinFrom"] - release <= 200
+    assert probe["spinTo"] - release >= 600
+    assert probe["toasts"] == 0
+    assert page.errors == []
+
+
+@pytest.mark.parametrize("tab", ["course", "rating", "profile"])
+def test_a_failed_refresh_puts_the_old_content_back_with_one_toast(browser, tab):
+    fixture = RefreshPage("uz")
+    page = fixture.open(browser)
+    on_tab(page, tab)
+    region = f"document.getElementById('s-{tab}').innerText"
+    old = page.evaluate(region)
+    page.evaluate(PROBE_JS, TABS[tab][0])
+    for name in HELD[tab]:
+        fixture.mode[name] = "fail"
+    page.evaluate(PULL_JS, [[60, 120, 180], True])
+    wait_idle(page)
+    page.wait_for_timeout(250)
+    assert page.evaluate(region) == old
+    assert page.locator("[data-pwa-ptr-hold], .pwa-ptr-skel").count() == 0
+    assert page.evaluate("window.__ptr.toasts") == 1
+    assert page.locator("#toast").inner_text() == messages("uz")["courseLoadError.body"]
+    if tab == "profile":
+        assert page.locator("#s-profile .hsk-pwa-profile-stats-error").count() == 0
+    assert page.errors == []
+
+
+def test_leaving_the_tab_hides_the_ring_and_its_regions_still_settle(browser):
+    fixture = RefreshPage()
+    page = fixture.open(browser)
+    on_tab(page, "rating")
+    page.evaluate(PROBE_JS, TABS["rating"][0])
+    fixture.mode["rating"] = "hold"
+    fixture.round = "B"
+    page.evaluate(PULL_JS, [[60, 120, 180], True])
+    page.evaluate("App.show('course')")
+    page.wait_for_function(f"{RING}.style.opacity === '0'")
+    assert page.evaluate(f"{RING}.getAttribute('data-state')") == "spin"
+    fixture.mode.clear()
+    fixture.release_held()
+    wait_idle(page)
+    page.evaluate("App.show('rating')")
+    page.wait_for_function(TABS["rating"][3])
+    assert page.errors == []
+
+
+def test_only_a_newer_page_reloads_once(browser):
+    fixture = RefreshPage()
+    page = fixture.open(browser)
+    assert page.evaluate("Date.parse(document.lastModified)") == page.evaluate(f"Date.parse({json.dumps(MODIFIED)})")
+    navigations = [kind for kind, _ in fixture.documents if kind == "document"]
+    assert len(navigations) == 1
+    page.evaluate(PROBE_JS, TABS["course"][0])
+    page.evaluate(PULL_JS, [[60, 120, 180], True])
+    wait_idle(page)
+    # The same date: one conditional read of the page, no reload. It asks the address the
+    # page was loaded from (the one in the browser's cache), not the rewritten current one.
+    assert [kind for kind, _ in fixture.documents] == ["document", "fetch"]
+    assert fixture.documents[1][1] == fixture.documents[0][1]
+    assert fixture.documents[1][1] != page.url
+    fixture.modified = NEWER
+    page.evaluate("App.show('profile')")
+    page.evaluate("window.scrollTo(0, 0)")
+    with page.expect_navigation(wait_until="domcontentloaded"):
+        page.evaluate(PULL_JS, [[60, 120, 180], True])
+    page.wait_for_function("window.MAP && MAP.authenticated")
+    page.wait_for_timeout(1500)
+    kinds = [kind for kind, _ in fixture.documents]
+    assert kinds == ["document", "fetch", "fetch", "document"]
+    assert urlsplit(page.url).query.endswith("tab=profile")
+    assert page.evaluate("SCREEN") == "profile"
+
+
+def test_no_refresh_over_a_sheet_or_the_pro_sheet(browser):
+    fixture = RefreshPage()
+    page = fixture.open(browser)
+    page.evaluate(PROBE_JS, TABS["course"][0])
+    reads = len(fixture.reads)
+    page.evaluate("App.openSheet('<p>sheet</p>')")
+    page.wait_for_function("document.getElementById('sheet').classList.contains('on')")
+    assert page.evaluate(PULL_JS, [[60, 120, 180], True])["state"] is None
+    page.evaluate("App.closeSheet()")
+    page.wait_for_function("!document.getElementById('sheet').classList.contains('on')")
+    page.evaluate("App.openPaywall('lockedLesson')")
+    page.wait_for_function("!document.getElementById('hsk-inline-pro').hidden")
+    assert page.evaluate(PULL_JS, [[60, 120, 180], True])["state"] is None
+    page.wait_for_timeout(500)
+    assert "map" not in fixture.reads[reads:]
+    assert page.errors == []
+
+
+def test_reduced_motion_shows_a_still_full_ring(browser):
+    fixture = RefreshPage()
+    page = fixture.open(browser, reduced=True)
+    page.evaluate(PROBE_JS, TABS["course"][0])
+    fixture.mode["map"] = "hold"
+    page.evaluate(PULL_JS, [[60, 120, 180], True])
+    page.wait_for_function(f"{RING}.getAttribute('data-state') === 'spin'")
+    assert page.evaluate(f"{RING}.querySelector('svg').getAnimations().length") == 0
+    dash = page.evaluate(f"{RING}.querySelector('circle').style.strokeDasharray").split()
+    assert float(dash[0].rstrip("px,")) == pytest.approx(float(dash[1].rstrip("px")))
+    fixture.mode.clear()
+    fixture.release_held()
+    wait_idle(page)
