@@ -86,6 +86,7 @@ class NativeLavaCheckoutTest {
 
     @Test fun providerUsesTheSharedCenteredHeaderAndEmailIsASingleBackStep() {
         val api = Fake(); show(api); ready(api)
+        compose.onNodeWithText(context.getString(R.string.lava_terms)).assertDoesNotExist()
         val header = compose.onNodeWithTag("checkout-header").fetchSemanticsNode().boundsInRoot
         val title = compose.onNodeWithTag("checkout-title").fetchSemanticsNode().boundsInRoot
         assertTrue(abs(header.center.x - title.center.x) < 2f)
@@ -93,6 +94,7 @@ class NativeLavaCheckoutTest {
         compose.onNodeWithContentDescription(context.getString(R.string.action_close)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.lava_pay)).performClick()
         compose.onNodeWithTag("provider-email").assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.lava_terms)).assertDoesNotExist()
         screenshot("checkout-email")
         compose.onNodeWithTag("provider-email").performTextInput("learner@example.com")
         screenshot("checkout-email-filled")
@@ -185,6 +187,7 @@ class NativeLavaCheckoutTest {
         compose.onNodeWithText(context.getString(R.string.lava_check)).performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText(context.getString(R.string.sub_pro_rejected_title)).fetchSemanticsNodes().isNotEmpty() }
         screenshot("checkout-provider-failed")
+        compose.onNodeWithText(context.getString(R.string.lava_terms)).assertDoesNotExist()
         compose.onNodeWithText("10.00 USD").assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.lava_check)).assertDoesNotExist()
         assertEquals(0, api.starts)

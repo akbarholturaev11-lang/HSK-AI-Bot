@@ -178,6 +178,13 @@ class MiniAppUnifiedLimitSheetTests(unittest.TestCase):
 
 
 class AndroidLimitParityTests(unittest.TestCase):
+    def test_provider_never_renders_duplicate_renewal_disclosures(self):
+        provider = Path(
+            "android/app/src/direct/java/com/pomp/hskai/feature/subscription/NativeLavaCheckout.kt"
+        ).read_text(encoding="utf-8")
+        for resource in ("lava_terms", "lava_cancelled", "checkout_exit_renewal", "checkout_subscription_active"):
+            self.assertNotRegex(provider, r"R\.string\." + resource + r"\b")
+
     def test_android_uses_full_screen_channel_checkout_and_one_neutral_cta(self):
         overlay = Path(
             "android/app/src/main/java/com/pomp/hskai/feature/limit/SectionLimitOverlay.kt"

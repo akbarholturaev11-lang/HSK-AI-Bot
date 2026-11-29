@@ -187,17 +187,15 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                     }
                     block?.subscription != null -> {
                         CheckoutPanda(Modifier.align(Alignment.CenterHorizontally).size(148.dp))
-                        Text(stringResource(if (block.subscription.auto_renew) R.string.checkout_subscription_active
-                            else R.string.checkout_paid_title), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold,
+                        Text(stringResource(R.string.checkout_paid_title), fontSize = 28.sp, fontWeight = FontWeight.ExtraBold,
                             color = com.pomp.hskai.core.design.ProColors.Ink, textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth())
                         val endDate = block.subscription.pro_until?.let { value -> runCatching {
                             java.time.Instant.parse(value).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
                                 .format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))
                         }.getOrNull() }
-                        Text(if (endDate != null) stringResource(if (block.subscription.auto_renew)
-                            R.string.checkout_subscription_active_body else R.string.checkout_subscription_cancelled_body, endDate)
-                            else stringResource(if (block.subscription.auto_renew) R.string.lava_terms else R.string.lava_cancelled),
+                        if (endDate != null) Text(stringResource(if (block.subscription.auto_renew)
+                            R.string.checkout_subscription_active_body else R.string.checkout_subscription_cancelled_body, endDate),
                             color = com.pomp.hskai.core.design.ProColors.Muted)
                         if (block.subscription.auto_renew) TextButton(onClick = { cancelConfirm = true }, enabled = !state.busy) {
                             Text(stringResource(R.string.lava_cancel), color = com.pomp.hskai.core.design.ProColors.CtaDeep)
@@ -236,8 +234,6 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                                     emailFocused = it.isFocused
                                 })
                         }
-                        Text(stringResource(R.string.lava_terms), color = com.pomp.hskai.core.design.ProColors.Muted,
-                            style = MaterialTheme.typography.bodySmall)
                     }
                     block != null -> {
                         if (limitOffer && !allPlans) LimitOfferHero(origin)
@@ -265,8 +261,6 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                                 }
                             }
                         }
-                        if (!limitOffer) Text(stringResource(R.string.lava_terms), color = com.pomp.hskai.core.design.ProColors.Muted,
-                            fontSize = 12.sp, lineHeight = 18.sp)
                         if (block.blocked_reason != null) Text(stringResource(R.string.lava_blocked),
                             color = com.pomp.hskai.core.design.ProColors.Muted)
                     }

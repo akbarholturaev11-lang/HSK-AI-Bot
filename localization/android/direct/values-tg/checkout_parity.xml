@@ -26,6 +26,6 @@
     <string name="checkout_cancel_confirm">Тамдиди худкорро хомӯш мекунед? Pro то охири мӯҳлати пардохтшуда кор мекунад.</string>
     <string name="checkout_email_invalid">Суроғаи email-ро дуруст ворид кунед.</string>
     <string name="checkout_subscription_active">Обунаи худкор фаъол аст</string>
-    <string name="checkout_subscription_active_body">Pro то %1$s. Пардохти навбатӣ — худкор.</string>
-    <string name="checkout_subscription_cancelled_body">Тамдиди худкор хомӯш аст. Pro то %1$s амал мекунад.</string>
+    <string name="checkout_subscription_active_body">Pro то %1$s.</string>
+    <string name="checkout_subscription_cancelled_body">Pro то %1$s амал мекунад.</string>
 </resources>

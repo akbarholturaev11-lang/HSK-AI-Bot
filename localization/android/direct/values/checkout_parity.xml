@@ -26,6 +26,6 @@
     <string name="checkout_cancel_confirm">Avtomatik yangilanishni o\'chirasizmi? Pro to\'langan muddat oxirigacha ishlayveradi.</string>
     <string name="checkout_email_invalid">Email manzilini to\'g\'ri kiriting.</string>
     <string name="checkout_subscription_active">Avtomatik obuna faol</string>
-    <string name="checkout_subscription_active_body">Pro %1$s gacha. Keyingi to\'lov avtomatik.</string>
-    <string name="checkout_subscription_cancelled_body">Avtomatik yangilanish o\'chirilgan. Pro %1$s gacha amal qiladi.</string>
+    <string name="checkout_subscription_active_body">Pro %1$s gacha.</string>
+    <string name="checkout_subscription_cancelled_body">Pro %1$s gacha amal qiladi.</string>
 </resources>
