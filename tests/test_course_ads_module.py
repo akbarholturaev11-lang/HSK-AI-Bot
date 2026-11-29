@@ -342,16 +342,19 @@ class AdFullscreenPlacementContractTests(unittest.TestCase):
     def test_limit_sheet_uses_shared_brand_cinnabar(self):
         """Limit-only colors follow HSK AI tokens, not a separate muted palette."""
         android = Path("android/app/src/main/java/com/pomp/hskai/feature/limit/SectionLimitOverlay.kt").read_text(encoding="utf-8")
+        pro = Path("android/app/src/main/java/com/pomp/hskai/core/design/ProColors.kt").read_text(encoding="utf-8")
         tokens = Path("app/static/course_v3_data/design-tokens.css").read_text(encoding="utf-8")
         self.assertIn("--hsk-cinnabar: #E04A40", tokens)
         self.assertIn("--hsk-cinnabar-dark: #B23530", tokens)
         self.assertEqual(ADS.count("var(--hsk-cinnabar,#E04A40)"), 4)
         self.assertIn("var(--hsk-cinnabar-dark,#B23530)", ADS)
         self.assertIn("var(--hsk-on-cinnabar,#160C09)", ADS)
-        self.assertIn("import com.pomp.hskai.core.design.PompColors", android)
-        self.assertIn("containerColor = PompColors.Cinnabar", android)
-        self.assertIn("contentColor = PompColors.OnCinnabar", android)
-        self.assertIn("PompColors.CinnabarDark", android)
+        self.assertIn("import com.pomp.hskai.core.design.ProColors", android)
+        self.assertIn("containerColor = ProColors.Cta", android)
+        self.assertIn("contentColor = ProColors.OnCta", android)
+        self.assertIn("val Cta: Color get() = PompColors.Cinnabar", pro)
+        self.assertIn("val OnCta: Color get() = PompColors.OnCinnabar", pro)
+        self.assertIn("val CtaDeep: Color get() = PompColors.CinnabarInk", pro)
         self.assertNotIn("#D2766B", ADS)
         self.assertNotIn("Color(0xFFD2766B)", android)
 

@@ -1432,7 +1432,9 @@
     "ui.admin_pwa.lavaErr_invalid_promo_code": "Promokod 3–36 belgi: lotin harflari, raqam, - va _",
     "ui.admin_pwa.lavaErr_invalid_promo_codes": "Promokodlar ro'yxati noto'g'ri",
     "ui.admin_pwa.analyticsAndroidPro": "Android Pro yo‘li",
-    "ui.admin_pwa.analyticsAndroidProNote": "Android Direct limit oynasi va Lava to‘lovi. Qo‘lda to‘lovlar umumiy to‘lov yo‘lida; eski bog‘lanmagan to‘lovlar alohida."
+    "ui.admin_pwa.analyticsAndroidProNote": "Android Direct limit oynasi va Lava to‘lovi. Qo‘lda to‘lovlar umumiy to‘lov yo‘lida; eski bog‘lanmagan to‘lovlar alohida.",
+    "ui.subscription.inlinePro.exitTitle": "Hoziroq Pro oling",
+    "ui.subscription.inlinePro.exitText": "Hozir Pro olsangiz, birinchi to‘lov uchun 20% chegirmani qo‘lga kiritasiz."
   },
   "maps": {
     "ui.course_v3.copy.copy1": {
@@ -3691,6 +3693,34 @@
         },
         "behind": {
           "message": "ui.course_v3.rivalry.templates.behind"
+        }
+      }
+    },
+    "ui.subscription.inlinePro.copy1": {
+      "object": {
+        "exitTitle": {
+          "message": "ui.subscription.inlinePro.exitTitle"
+        },
+        "exitText": {
+          "message": "ui.subscription.inlinePro.exitText"
+        },
+        "supportTitle": {
+          "reference": {
+            "namespace": "course",
+            "key": "subscriptionPage.supportTitle"
+          }
+        },
+        "supportText": {
+          "reference": {
+            "namespace": "course",
+            "key": "subscriptionPage.supportText"
+          }
+        },
+        "supportButton": {
+          "reference": {
+            "namespace": "course",
+            "key": "subscriptionPage.supportButton"
+          }
         }
       }
     }

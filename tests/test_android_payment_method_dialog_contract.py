@@ -48,7 +48,7 @@ class PaymentMethodDialogContractTests(unittest.TestCase):
         self.assertIn("loadQuote()", self.model)
 
     def test_payment_choices_are_limited_to_priced_plan_and_region(self):
-        self.assertIn('availablePaymentOptions(\n                        state.region, state.plan', self.host)
+        self.assertRegex(self.host, r'availablePaymentOptions\(\s*state\.region,\s*state\.plan,\s*state\.overview\?\.prices\.orEmpty\(\)\s*\)')
         self.assertIn('if (region == "cn") CHINA_METHODS.filter { prices[it]?.containsKey(plan) == true }', self.model)
         self.assertIn('else if (region == "tj" && prices["visa"]?.containsKey(plan) == true) CARD_BANKS', self.model)
 

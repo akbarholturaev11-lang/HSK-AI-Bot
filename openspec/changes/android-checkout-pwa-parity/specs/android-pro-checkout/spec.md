@@ -32,6 +32,11 @@ A pending invoice SHALL refresh immediately on foreground return and poll only w
 - **WHEN** the checkout is recreated or a start response was lost
 - **THEN** canonical pending invoice recovery precedes any new start and failed reads remain retryable.
 
+#### Scenario: Failed provider payment retry
+- **WHEN** the server acknowledges a failed, cancelled or expired invoice
+- **THEN** checkout clears its old invoice/link, reloads canonical plans, retains the opening attempt and draft, and shows an honest failure message; only an explicit subsequent payment action may start another invoice after an acknowledged overview.
+- **AND** an unacknowledged/unknown status cannot discard pending state, and a verified paid result cannot be downgraded by another client refresh.
+
 
 ### Requirement: Android Pro attempts use the PWA counting method
 The Android Pro funnel SHALL group by canonical account and attempt ID, count the maximum verified stage within the attempt cohort, and expose opened, plan selected, invoice created and paid under Android and Overall only. Client observations MUST NOT write invoice-created or paid stages.
