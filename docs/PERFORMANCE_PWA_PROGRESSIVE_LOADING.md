@@ -1293,6 +1293,46 @@ progressive-browser CI job) checks:
   - a hub swipe leaves at once;
   - outside the PWA route, the test's ✕ leaves at once with no question.
 
+## Back outside a session: every layer in one step (task 2.6, layers)
+
+Audit on 2026-11-29, PWA path, Chromium and WebKit at 390 px. Each layer was
+opened where a learner opens it. It was then closed three ways: the edge
+swipe, browser back, and the Telegram BackButton's path (`NavBack.goBack()`).
+
+- **Layers:**
+  - Settings and Friends, from the profile;
+  - Inbox, the lesson sheet, the writer overlay and the limit sheet (a
+    `NavBack` layer since main's PR #363), over the course scrolled to
+    400 px;
+  - the checkout layer;
+  - the five practice pages.
+- **Checked for each:**
+  - one step back: the same screen and top layer as before;
+  - the same scroll as before;
+  - no blank frame during the close;
+  - no page error.
+
+**One defect, WebKit only, also on main.** Browser back from a layer over a
+scrolled course (Inbox, lesson sheet, writer, limit sheet) closed the layer,
+then put the course at the top. After the popstate, WebKit restored the
+scroll saved with the base history entry. The swipe and the in-page Back
+kept the place.
+
+**Fix** (`NavBack.onPop`, behind `PWA_COURSE_HOST`): during the popstate,
+the base entry's `history.scrollRestoration` is `manual`. The browser's back
+now does exactly what the in-page Back does. The current entry gets `auto`
+back right after, so a reload still restores its place. Chromium already
+kept the place, and Telegram is unchanged.
+
+**Test:** `test_browser_back_closes_a_course_layer_where_the_course_was` in
+`tests/e2e/test_pwa_swipe_back.py` covers the four layers. It checks that:
+
+- the layer is closed;
+- every painted frame shows the course at 400 px;
+- the current entry is back to `auto`.
+
+Without the fix, it fails on WebKit: the course is at 0 px.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

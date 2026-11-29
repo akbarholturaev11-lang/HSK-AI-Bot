@@ -211,3 +211,41 @@ def test_dragged_word_page_is_opaque_and_closes_before_it_snaps_back(browser):
     assert word_closed(page), page.evaluate(STATE_JS)
     assert not errors
     page.context.close()
+
+
+# The browser's own back (iPhone Safari's back button or history swipe) closes
+# one course layer and leaves the course where the learner left it, as the
+# in-page back does. WebKit put the page at the base history entry's saved
+# scroll, the top, after the popstate (NXT-001 2.6(b)).
+COURSE_LAYERS = {
+    "lesson-sheet": "openLessonSheet(0)",
+    "inbox": "HskPwaInbox.open()",
+    "writer": "App.openWriter('你')",
+    "limit-sheet": "App.openPaywall('lockedLesson')",
+}
+# scrollY after each painted frame (a message posted from rAF runs after the paint).
+PAINTED_JS = """() => { window.__painted = []; const t0 = performance.now();
+  const post = () => { const ch = new MessageChannel(); ch.port1.onmessage = () => {
+    __painted.push(scrollY); if (performance.now() - t0 < 600) requestAnimationFrame(post); };
+    ch.port2.postMessage(0); };
+  requestAnimationFrame(post); }"""
+
+
+@pytest.mark.parametrize("layer", COURSE_LAYERS)
+def test_browser_back_closes_a_course_layer_where_the_course_was(browser, layer):
+    page = ScreenPage("uz").open(browser)
+    errors = []; page.on("pageerror", lambda error: errors.append(str(error)))
+    page.evaluate("scrollTo(0, 400)")
+    page.wait_for_timeout(150)
+    page.evaluate(COURSE_LAYERS[layer])
+    page.wait_for_timeout(500)
+    assert page.evaluate("(NavBack.top() || {}).id"), layer
+    page.evaluate(PAINTED_JS)
+    page.evaluate("history.back()")
+    page.wait_for_timeout(800)
+    assert page.evaluate("[SCREEN, (NavBack.top() || {}).id || null, scrollY]") == ["course", None, 400]
+    assert set(page.evaluate("__painted")) == {400}, "no frame may show the course at another place"
+    # The current entry keeps the default, so a reload still restores its place.
+    assert page.evaluate("history.scrollRestoration") == "auto"
+    assert not errors
+    page.context.close()

@@ -282,7 +282,7 @@ identity.
     (18 ms in 1.3) + 10%, set by the owner on 2026-11-23. If it fails, stop and
     report to the owner (decision 6).
   - An iOS Simulator recording at 390 px.
-- [ ] 2.6 Back and scroll audit, one layer at a time:
+- [x] 2.6 Back and scroll audit, one layer at a time:
   - Settings, Friends, Inbox and checkout;
   - lesson dialogs, the writer overlay and the five practice pages.
   - During an active lesson, test or Mistakes review, edge swipe must **not
@@ -318,7 +318,15 @@ identity.
   Status (2026-11-24): the active-session part is done (contract doc, "Back
   during an active lesson, test or Mistakes review"), with
   `tests/e2e/test_pwa_session_back.py` on Chromium and WebKit; the Telegram
-  smoke has no new failure. The layer audit outside a session is open.
+  smoke has no new failure.
+
+  Status (2026-11-29): the layer audit is done; see "Back outside a session"
+  in the contract doc. It covered 12 layers, each closed by edge swipe,
+  browser back and the BackButton path, on Chromium and WebKit. It found one
+  defect, WebKit only and also on main: browser back over a scrolled course
+  put the course at the top. It is fixed in `NavBack.onPop` (PWA only), with
+  a regression test for the four affected layers in `test_pwa_swipe_back.py`.
+  The swipe test's checker entry is unchanged.
 - [ ] 2.7 Lesson open, exercise advance and lesson finish → result.
   - If 1.3 shows one misses its target, trace it in Chromium and WebKit and
     fix only the top cause.

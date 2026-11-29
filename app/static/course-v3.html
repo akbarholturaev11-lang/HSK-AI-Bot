@@ -10462,7 +10462,7 @@ var NavBack={
     }
   },
   onPop:function(){
-    NavBack._guarded=false;
+    NavBack._guarded=false; /* NXT-001 2.6(b): in the PWA the browser's back does what the in-page back does. iPhone Safari would also put the page at the base history entry's saved scroll (the top) after this event; that setting is per entry, and the current entry gets the default back once this step is done. */ if(PWA_COURSE_HOST){try{history.scrollRestoration="manual";setTimeout(function(){try{history.scrollRestoration="auto"}catch(e){}},0)}catch(e){}}
     /* A left-edge swipe can also start the browser's own history swipe
        (iPhone Safari/Home Screen, Android browsers). Its popstate is the
        same gesture as the drag below: go back once, never twice. */
