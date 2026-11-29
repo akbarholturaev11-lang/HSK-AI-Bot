@@ -21,6 +21,69 @@ qarorlar: `openspec/changes/lava-top-pro-payments/`.
   qo'llamaguncha server ularga `manual_only` beradi. Play'da hech qachon yo'q.
 - HSK 3.0 unlock va chegirmali oqimlar har doim qo'lda yo'lda qoladi.
 
+## Regional checkout on PR #357
+
+Ordinary checkout uses the learner's account-scoped device hint or saved region.
+In `both`, Tajikistan and China prefer manual payment, Russia prefers verified
+RUB, and Uzbekistan and Other prefer verified USD. The subscription screen has
+no Other plans button: all enabled terms are visible in its plan grid, and
+changing region recomputes its ordinary route without preserving a manual
+alternative. Admin modes, provider availability, pending receipts and special
+products retain their existing authority and safety rules. The Admin PWA signs the provider catalog
+snapshots and validates them again on save. Older clients keep the configured
+default currency. Google Play remains consumption-only.
+
+The separate limit offer retains Other plans. Once its tariff is selected,
+manual checkout proceeds to method selection when the authenticated overview
+confirms that same sellable plan; it does not repeat the tariff screen. Missing
+or invalid plans keep the canonical selection step. Lava proceeds to email,
+or directly to the existing invoice start when a verified receipt email is known.
+
+Admin PWA's existing currency selector supports USD, RUB, or USD + RUB.
+The dual selection preserves the existing regional route: Russia prefers RUB,
+Other prefers USD; it does not change the old default currency for clients
+that omit currency. Legacy configs without `enabled_currencies` keep both.
+A single-currency selection explicitly limits new invoices to that currency.
+
+Prices for enabled offers/periods come from Lava's read-only product catalog,
+not the stored Admin price snapshot. Successful results are cached per runtime
+for 60 seconds; concurrent readers share one lookup with a 3-second whole-fetch
+deadline and a 5-second failed-read backoff. No user/session/discount data is
+cached. On the next checkout read after expiry, merchant price changes become
+visible automatically without Admin Save. The offer selector already displays
+live provider currencies; a price change alone is not an unsaved setting.
+Settings edits retain signed catalog validation, revision checks and the exact
+passkey-bound command.
+
+Overview and invoice preparation close SQL before provider IO. Missing or
+unavailable prices are never estimated, converted locally or replaced with an
+expired snapshot. A catalog failure reports through the existing content-free
+monitoring pipeline; no provider invoice is posted. The selected exact
+subscription offer/period/currency must be priced. Actual created invoice totals
+and verified webhook payments keep their existing authority; historical
+invoice totals and currencies are never rewritten by a catalog refresh.
+Implementation delta: `openspec/changes/lava-live-regional-pricing/`.
+
+The checkout uses the authenticated account's most recent paid Lava receipt
+email, then its linked, verified Google email. With either address, the learner
+can proceed from the selected plan without entering an email. With neither,
+checkout asks for an email. Email is receipt metadata. The verified canonical
+user ID and contract ID continue to determine payment ownership.
+
+The Pro expiry sheet uses a server-issued period notice. A cancelled Lava
+subscription remains manageable through the paid period. After expiry its
+historical management record no longer prevents a new checkout. Pending reviews,
+unresolved invoices and active auto-renewals suppress the notice.
+
+This describes the PR implementation. Live merchant catalog, receipt delivery
+and real-device checkout still require isolated acceptance.
+
+Local checkout refusals log only their typed error code and HTTP status. Provider
+invoice failures separately log provider code/status/uncertainty. Neither log
+contains request bodies, email, credentials, invoice IDs or provider responses.
+A local 400 is not proof that Lava rejected an invoice; preserve the distinction
+when diagnosing Profile versus limit entry paths. POST is never retried automatically.
+
 ## Pul xavfsizligi qoidalari
 
 1. Invoice'ni faqat server yaratadi; foydalanuvchi faqat biz saqlagan

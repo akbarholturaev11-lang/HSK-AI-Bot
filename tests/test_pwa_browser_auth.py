@@ -137,6 +137,47 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         await self.client.aclose()
         await self.engine.dispose()
 
+    async def test_live_lava_overview_releases_verified_session_sql_before_provider_read(self):
+        import httpx
+        from sqlalchemy import event
+        from app.services.lava.client import LavaClient
+        from app.services.lava.config import LavaConfigService,config_from_dict
+        from app.services.subscription_miniapp_service import SubscriptionMiniAppService
+        from tests.lava_fakes import API_KEY,WEBHOOK_SECRET,OFFER_ID,FakeLava,make_runtime
+        await self.callback(await self.begin())
+        for key,value in {'LAVA_ENABLED':True,'LAVA_API_KEY':API_KEY,'LAVA_WEBHOOK_SECRET':WEBHOOK_SECRET}.items():
+            setattr(self.settings,key,value)
+        async with self.sessions() as db:
+            await LavaConfigService(db).save(config_from_dict({'checkout_mode':'both','currency':'USD',
+                'plans':{'1_month':{'enabled':True,'offer_id':OFFER_ID}}}))
+            await db.commit()
+        fake=FakeLava();fake.prices['MONTHLY']='12.00';fake.rub_prices={'MONTHLY':'649.00'}
+        runtime=make_runtime(self.sessions,fake);runtime.settings=self.settings
+        checked=[0]
+        def out(*args):checked[0]+=1
+        def back(*args):checked[0]-=1
+        def provider(request):
+            self.assertEqual(checked[0],0,request.url.path)
+            return fake.handler(request)
+        runtime.client_factory=lambda:LavaClient(api_key=API_KEY,transport=httpx.MockTransport(provider))
+        app=FastAPI();app.include_router(create_pwa_auth_router(session_factory=self.sessions,
+            settings_obj=self.settings,lava_runtime_getter=lambda:runtime))
+        event.listen(self.engine.sync_engine,'checkout',out);event.listen(self.engine.sync_engine,'checkin',back)
+        try:
+            async with AsyncClient(transport=ASGITransport(app=app),base_url=ORIGIN,cookies=self.client.cookies) as client:
+                csrf=(await client.get('/api/v3/pwa-auth/session')).json()['csrf']
+                with patch.object(SubscriptionMiniAppService,'overview',new=AsyncMock(return_value={'ok':True,'prices':{}})):
+                    response=await client.post('/api/v3/pwa/subscription/overview',
+                        headers={'Origin':ORIGIN,'X-HSK-PWA-CSRF':csrf},
+                        json={'mode':'subscription','source':'v3_locked_lesson','supports_lava':True,'inline_preview':True})
+                self.assertEqual(response.status_code,200,response.text)
+                self.assertEqual(response.headers['cache-control'],'no-store')
+                self.assertEqual(response.json()['lava']['plans'][0]['amount'],'12.00')
+                self.assertEqual(response.json()['lava']['plans_by_currency']['RUB'][0]['amount'],'649.00')
+                self.assertEqual(fake.calls,[('GET','/api/v2/products')])
+        finally:
+            event.remove(self.engine.sync_engine,'checkout',out);event.remove(self.engine.sync_engine,'checkin',back)
+
     async def test_trial_only_li_embed_requires_actor_and_keeps_guest_frame_prohibition(self):
         route = "/iphone-pwa/onboarding/li"
         anonymous = await self.client.get(route + "?offer=trial&embedded=1")
@@ -459,6 +500,17 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         second = await self.client.post(path,json=event,headers=headers)
         self.assertEqual(second.status_code,200,second.text)
         self.assertFalse(second.json()["recorded"])
+        ten_day = {**event, "event": "pwa_pro_plan_selected", "event_id": "inline-qa-123:10",
+                   "plan_type": "10_days", "method": "manual"}
+        result = await self.client.post(path, json=ten_day, headers=headers)
+        self.assertEqual(result.status_code, 200, result.text)
+        self.assertTrue(result.json()["recorded"])
+        async with self.sessions() as db:
+            row = (await db.execute(sa.select(ConversionFunnelEvent).where(
+                ConversionFunnelEvent.event_name == "pwa_pro_plan_selected",
+                ConversionFunnelEvent.user_id == 1,
+            ))).scalar_one()
+            self.assertEqual(json.loads(row.payload_json)["plan_type"], "10_days")
         next_event = {**event,"event_id":"inline-qa-123:2"}
         self.assertTrue((await self.client.post(
             path,json=next_event,headers=headers)).json()["recorded"])
@@ -741,10 +793,12 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(again.headers["cache-control"], "private, no-cache")
         self.assertEqual(again.headers["x-frame-options"], "DENY")
         # Task 2.10: pull-to-refresh compares this date with the running page's
-        # document.lastModified; the newest of the page and its injected guide.
+        # document.lastModified; the newest of the page and its injected guide
+        # and subscription catalog.
         sources = ["app/static/course-v3.html", "app/static/course_v3_data/li-onboarding-install.js",
                    "app/static/course_v3_data/hsk-li-onboarding-i18n.js",
-                   "app/static/course_v3_data/li-onboarding-install.css"]
+                   "app/static/course_v3_data/li-onboarding-install.css",
+                   "app/static/course_v3_data/hsk-miniapp-i18n.js"]
         modified = formatdate(max(os.stat(name).st_mtime for name in sources), usegmt=True)
         self.assertEqual(first.headers["last-modified"], modified)
         self.assertEqual(again.headers["last-modified"], modified)
@@ -966,6 +1020,64 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
                 CourseMiniAppEvent.event_name == "lesson_completed",
             ))).scalar_one()
             self.assertNotIn("learning_result", json.loads(event.payload_json))
+
+    async def test_pwa_skip_test_and_unlock_are_owner_verified_first_part_only(self):
+        from app.config import settings as main_settings
+        from app.db.models.course_miniapp_event import CourseMiniAppEvent
+        with patch.object(main_settings, "BOT_TOKEN", self.settings.BOT_TOKEN):
+            import app.main as main
+        preview_path = "/api/v3/pwa/lesson/skip-test"
+        denied = await self.client.post(preview_path, headers={"Origin": ORIGIN},
+                                        json={"level": "hsk1", "lesson_id": 4})
+        self.assertEqual(401, denied.status_code, denied.text)
+        await self.callback(await self.begin())
+        csrf = (await self.client.get("/api/v3/pwa-auth/session")).json()["csrf"]
+        headers = {"Origin": ORIGIN, "X-HSK-PWA-CSRF": csrf}
+        cookie = self.client.cookies.get(PWA_SESSION_COOKIE)
+        app = FastAPI()
+        unlock_path = "/api/v3/pwa/lesson/unlock"
+        app.add_api_route(unlock_path, main.pwa_v3_course_lesson_unlock, methods=["POST"])
+        with patch.object(main, "async_session_maker", self.sessions), patch.object(
+            main, "settings", self.settings,
+        ):
+            async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
+                client.cookies.set(PWA_SESSION_COOKIE, cookie)
+                for transport, path in ((self.client, preview_path), (client, unlock_path)):
+                    bad = await transport.post(path, headers={"Origin": ORIGIN},
+                                               json={"level": "hsk1", "lesson_id": 4})
+                    self.assertEqual(403, bad.status_code, bad.text)
+                    later = await transport.post(path, headers=headers,
+                                                 json={"level": "hsk1", "lesson_id": 5})
+                    self.assertEqual(403, later.status_code, later.text)
+                    self.assertEqual("course_lesson_not_unlocked", later.json()["error"])
+                with patch("app.services.entitlements.lesson_access.LessonAccessService.status",
+                           new_callable=AsyncMock) as status:
+                    status.return_value = {"ok": False, "allowed": False, "error": "free_feature_limit_reached"}
+                    for transport, path in ((self.client, preview_path), (client, unlock_path)):
+                        spent = await transport.post(path, headers=headers,
+                                                     json={"level": "hsk1", "lesson_id": 4})
+                        self.assertEqual(403, spent.status_code, spent.text)
+                        self.assertEqual("free_feature_limit_reached", spent.json()["error"])
+                    async with self.sessions() as db:
+                        self.assertIsNone(await db.scalar(select(CourseProgress).where(CourseProgress.user_id == 1)))
+                    status.return_value = {"ok": True, "allowed": True}
+                    quiz = await self.client.post(preview_path, headers=headers,
+                                                  json={"level": "hsk1", "lesson_id": 4})
+                    self.assertEqual(200, quiz.status_code, quiz.text)
+                    self.assertTrue(quiz.json()["questions"])
+                    self.assertLessEqual(len(quiz.json()["questions"]), 6)
+                    opened = await client.post(unlock_path, headers=headers,
+                                               json={"level": "hsk1", "lesson_id": 4, "score": 80})
+                    self.assertEqual(200, opened.status_code, opened.text)
+                    self.assertEqual(3, opened.json()["completed_lessons_count"])
+                async with self.sessions() as db:
+                    progress = await db.scalar(select(CourseProgress).where(CourseProgress.user_id == 1))
+                    self.assertEqual(3, progress.completed_lessons_count)
+                    events = (await db.execute(select(CourseMiniAppEvent).where(
+                        CourseMiniAppEvent.event_name == "test_completed", CourseMiniAppEvent.user_id == 1,
+                    ))).scalars().all()
+                    self.assertEqual(1, len(events))
+                    self.assertEqual("iphone_pwa", json.loads(events[0].payload_json)["client"])
 
     async def test_pwa_lesson_content_uses_exact_miniapp_policy_without_initdata(self):
         path = "/api/v3/pwa/lesson/content/hsk1/1"
@@ -3843,7 +3955,12 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('PWA_CHECKOUT_HOST=location.pathname==="/iphone-pwa/checkout"', html)
         self.assertIn('preview:!INIT_DATA&&!PWA_CHECKOUT_HOST', html)
         self.assertIn('if(!INIT_DATA&&!PWA_CHECKOUT_HOST){', html)
-        self.assertIn('if(PWA_CHECKOUT_HOST)return "";', html)
+        # Region is non-authoritative local UI state, accessible only after
+        # the same verified PWA session supplies a positive owner ID.
+        self.assertIn('PWA_CHECKOUT_HOST?Number(PWA_CHECKOUT_ACTOR?.user_id)', html)
+        self.assertIn('if(!Number.isSafeInteger(owner)||owner<=0)return "";', html)
+        self.assertIn('(PWA_CHECKOUT_HOST?"pwa:":"")+owner', html)
+        self.assertIn('if(!key)return "";', html)
         self.assertIn('"/api/v3/pwa/subscription/submit"', html)
         self.assertIn('"/api/v3/pwa/subscription/payment-status"', html)
         self.assertIn('"X-HSK-PWA-CSRF":actor.csrf', html)

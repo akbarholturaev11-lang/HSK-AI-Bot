@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
 from app.db.models.lava import LavaInvoice
+from app.db.models.user_identity import UserIdentity
 from app.repositories.payment_repo import PaymentRepository
 from app.repositories.user_repo import UserRepository
 from app.services.discount_service import DiscountService
@@ -24,6 +25,7 @@ from app.services.lava import events, ledger
 from app.services.lava.client import LavaError
 from app.services.lava.config import LavaConfig, LavaConfigService, effective_mode
 from app.services.lava.terms import LAVA_PAYMENT_METHOD, LAVA_SOURCES, LOCAL_CONTRACT_PREFIX, normalize_email
+from app.services.user_access_state_service import UserAccessStateService
 
 logger = logging.getLogger(__name__)
 
@@ -73,7 +75,7 @@ def discounted(amount: Decimal | None, percent: int) -> Decimal | None:
 def _active_subscription_clause(user_id: int):
     return and_(
         LavaInvoice.user_id == user_id, LavaInvoice.kind.in_(("first", "external")),
-        LavaInvoice.status == "paid",
+        LavaInvoice.status.in_(ledger.GRANTED_STATUSES),
         or_(LavaInvoice.subscription_status.is_(None), LavaInvoice.subscription_status == "active"),
     )
 
@@ -99,16 +101,36 @@ class LavaCheckoutService:
     async def _subscription(self, session, user) -> dict | None:
         row = (await session.execute(select(LavaInvoice).where(
             LavaInvoice.user_id == user.id, LavaInvoice.kind.in_(("first", "external")),
-            LavaInvoice.status.in_(("paid", "chargeback_won")),
+            LavaInvoice.status.in_(ledger.GRANTED_STATUSES),
         ).order_by(LavaInvoice.paid_at.desc()).limit(1))).scalar_one_or_none()
         if row is None:
             return None
+        status = row.subscription_status or "active"
+        # Keep management available for active renewals, but let a learner
+        # buy again once the cancelled subscription's paid access has ended.
+        if status == "cancelled" and not UserAccessStateService.is_paid(user, now=_now()):
+            return None
         return {
             "plan_type": row.plan_type,
-            "status": row.subscription_status or "active",
-            "auto_renew": (row.subscription_status or "active") == "active",
+            "status": status,
+            "auto_renew": status == "active",
             "pro_until": _iso(getattr(user, "end_date", None)),
         }
+
+    async def _buyer_email(self, session, user_id: int) -> str | None:
+        previous = await session.scalar(select(LavaInvoice.buyer_email).where(
+            LavaInvoice.user_id == user_id, LavaInvoice.payment_id.is_not(None),
+            LavaInvoice.buyer_email.is_not(None),
+        ).order_by(LavaInvoice.paid_at.desc().nulls_last(), LavaInvoice.id.desc()).limit(1))
+        if email := normalize_email(previous):
+            return email
+        # The canonical owner is already verified. The linked Google address
+        # supplies receipt delivery only and never identifies a payer.
+        google_email = await session.scalar(select(UserIdentity.email_display).where(
+            UserIdentity.user_id == user_id, UserIdentity.provider == "google",
+            UserIdentity.email_verified.is_(True),
+        ))
+        return normalize_email(google_email)
 
     async def resolve_discount(self, session, user, config: LavaConfig, *, plan_type: str,
                                mode: str | None, campaign_id: int | None = None,
@@ -158,29 +180,59 @@ class LavaCheckoutService:
         return LavaDiscount(source=choice.source, percent=int(choice.percent),
                             campaign_id=choice.campaign_id, promo_code=code)
 
-    async def overview_block(self, session, user, *, supports_lava: bool, context_mode: str | None = None,
-                             campaign_id: int | None = None, feedback_id: int | None = None) -> dict | None:
-        """``None`` keeps the existing overview byte-identical (manual only).
-        Discount flows get a lava block only when a promo code carries the
-        same discount; otherwise they stay on the manual path."""
-        config = await LavaConfigService(session).load()
+    async def overview_block(self, session_factory, user, *, supports_lava: bool, context_mode: str | None = None,
+                             campaign_id: int | None = None, feedback_id: int | None = None,
+                             source: str = "miniapp") -> dict | None:
+        # Own the SQL scope: catalog IO must never retain a caller's transaction.
+        async with session_factory() as session:
+            current = await UserRepository(session).get_by_user_id(user.id)
+            if current is None or current.status == "blocked":
+                return None
+            config = await LavaConfigService(session).load()
+            block = await self._overview_state(session, current, config, supports_lava=supports_lava,
+                context_mode=context_mode, campaign_id=campaign_id, feedback_id=feedback_id)
+        if block is None or block["mode"] == "manual_only":
+            return block
+        if block["blocked_reason"]:
+            return {**block, "plans": []}
+        try:
+            products = await self.runtime.products()
+        except LavaError as exc:
+            logger.warning("lava catalog unavailable: code=%s status=%s", exc.code, exc.http_status)
+            self._report_catalog_failure(source, overview=True)
+            return {**block, "plans": [], "plans_by_currency": {}}
+        from app.services.lava.preflight import find_offer
+        prices = {}
+        for template in block["plans"]:
+            term = config.terms[template["plan_type"]]
+            product, offer = find_offer(products, term.offer_id)
+            if offer is None or product.product_type != "SUBSCRIPTION":
+                continue
+            for currency in config.enabled_currencies:
+                price = offer.price_for(currency, term.periodicity)
+                if price is None or price.amount <= 0:
+                    continue
+                row = {**template, "currency": currency, "amount": str(price.amount)}
+                if template.get("discount_percent"):
+                    row["base_amount"] = row["amount"]
+                    row["amount"] = str(discounted(price.amount, template["discount_percent"]))
+                prices.setdefault(currency, []).append(row)
+        return {**block, "plans": prices.get(config.currency, []), "plans_by_currency": prices}
+
+    async def _overview_state(self, session, user, config: LavaConfig, *, supports_lava: bool,
+                              context_mode: str | None, campaign_id: int | None,
+                              feedback_id: int | None) -> dict | None:
         mode = effective_mode(config, self.settings, client_supports_lava=supports_lava)
         discount_flow = (context_mode or "subscription") in DISCOUNT_MODES
         subscription = await self._subscription(session, user) if supports_lava and not discount_flow else None
         plans = []
         if mode != "manual_only":
             for term in config.sellable_terms():
-                row = {"plan_type": term.plan_type, "months": term.months, "days": term.days,
-                       "amount": None if term.price_amount is None else str(term.price_amount),
-                       "currency": term.price_currency or config.currency}
+                row = {"plan_type": term.plan_type, "months": term.months, "days": term.days}
                 discount = await self.resolve_discount(session, user, config, plan_type=term.plan_type,
-                                                       mode=context_mode, campaign_id=campaign_id,
-                                                       feedback_id=feedback_id)
+                    mode=context_mode, campaign_id=campaign_id, feedback_id=feedback_id)
                 if discount is not None:
                     row["discount_percent"] = discount.percent
-                    row["base_amount"] = row["amount"]
-                    estimate = discounted(term.price_amount, discount.percent)
-                    row["amount"] = None if estimate is None else str(estimate)
                 elif discount_flow:
                     continue
                 plans.append(row)
@@ -188,17 +240,24 @@ class LavaCheckoutService:
                 return None
         if mode == "manual_only" and subscription is None:
             return None
-        last_email = await session.scalar(select(LavaInvoice.buyer_email).where(
-            LavaInvoice.user_id == user.id, LavaInvoice.buyer_email.is_not(None),
-        ).order_by(LavaInvoice.id.desc()).limit(1))
-        return {
-            "mode": mode,
-            "currency": config.currency,
-            "plans": plans,
-            "blocked_reason": await self._blocked_reason(session, user),
-            "subscription": subscription,
-            "email": last_email,
+        blocked_reason = await self._blocked_reason(session, user)
+        email = await self._buyer_email(session, user.id) if plans and not blocked_reason else None
+        return {"mode": mode, "currency": config.currency, "plans": plans,
+                "blocked_reason": blocked_reason, "subscription": subscription, "email": email}
+
+    @staticmethod
+    def _report_catalog_failure(source: str, *, overview: bool = False) -> None:
+        from app.services.monitoring.backend import report_server_failure
+        from app.services.monitoring.catalog import ROUTE_MAP
+        routes = {
+            "pwa": "/api/v3/pwa/subscription/overview" if overview else "/api/v3/pwa/subscription/lava/start",
+            "android": "/api/v3/android/subscription/lava/overview" if overview else "/api/v3/android/subscription/lava/start",
+            "miniapp": "/api/subscription-miniapp/overview" if overview else "/api/subscription-miniapp/lava/start",
         }
+        route = routes.get(source)
+        if route in ROUTE_MAP:
+            feature, site = ROUTE_MAP[route]
+            report_server_failure(feature, "provider_failed", site)
 
     async def start(self, session_factory, *, user_id: int, plan_type: str, email: str,
                     source: str, language: str | None, supports_lava: bool = True,
@@ -206,7 +265,7 @@ class LavaCheckoutService:
                     feedback_id: int | None = None,
                     analytics_attempt_id: str | None = None,
                     analytics_source: str | None = None,
-                    pwa_inline_return: bool = False) -> dict:
+                    pwa_inline_return: bool = False, currency: str | None = None) -> dict:
         if source not in LAVA_SOURCES:
             raise LavaCheckoutError("invalid_source", 400)
         if (context_mode or "") not in CHECKOUT_CONTEXT_MODES:
@@ -228,6 +287,10 @@ class LavaCheckoutService:
                     raise LavaCheckoutError("lava_unavailable")
                 term = config.terms.get(plan_type)
                 if term is None or not term.sellable:
+                    raise LavaCheckoutError("plan_unavailable")
+                # Legacy callers omit currency and keep the old configured default.
+                selected_currency = config.currency if currency is None else currency
+                if selected_currency not in config.enabled_currencies:
                     raise LavaCheckoutError("plan_unavailable")
                 if source == "android" and await session.scalar(select(LavaInvoice.id).where(
                         LavaInvoice.user_id == user.id, LavaInvoice.source == "android",
@@ -255,9 +318,8 @@ class LavaCheckoutService:
                     raise LavaCheckoutError("discount_unavailable")
                 row = LavaInvoice(
                     contract_id=reservation, kind="first", user_id=user.id, plan_type=plan_type,
-                    offer_id=term.offer_id, periodicity=term.periodicity, currency=config.currency,
-                    expected_amount=(discounted(term.price_amount, discount.percent) if discount
-                                     else term.price_amount),
+                    offer_id=term.offer_id, periodicity=term.periodicity, currency=selected_currency,
+                    expected_amount=None,
                     buyer_email=buyer_email, source=source,
                     pwa_inline_attempt_id=(analytics_attempt_id if source == "pwa" else None),
                     pwa_inline_source=(analytics_source if source == "pwa" else None),
@@ -270,8 +332,34 @@ class LavaCheckoutService:
                 session.add(row)
                 await session.flush()
                 reserved_id = row.id
-                offer_id, periodicity, currency = term.offer_id, term.periodicity, config.currency
+                offer_id, periodicity, currency = term.offer_id, term.periodicity, selected_currency
                 promo_code = discount.promo_code if discount else None
+                discount_percent = discount.percent if discount else 0
+        try:
+            from app.services.lava.preflight import find_offer
+            products = await self.runtime.products()
+            product, offer = find_offer(products, offer_id)
+            price = offer.price_for(currency, periodicity) if offer is not None and product.product_type == "SUBSCRIPTION" else None
+            if price is None or price.amount <= 0:
+                raise LavaCheckoutError("plan_unavailable")
+        except (LavaError, LavaCheckoutError) as exc:
+            async with session_factory() as session, session.begin():
+                row = await session.get(LavaInvoice, reserved_id, with_for_update=True)
+                if row is not None:
+                    row.status = "failed"
+                    row.review_reason = "catalog_unavailable" if isinstance(exc, LavaError) else "catalog_price_unavailable"
+            if isinstance(exc, LavaError):
+                logger.warning("lava catalog unavailable: code=%s status=%s", exc.code, exc.http_status)
+                self._report_catalog_failure(source)
+                raise LavaCheckoutError("provider_unavailable", 503) from None
+            raise
+        async with session_factory() as session, session.begin():
+            row = await session.get(LavaInvoice, reserved_id, with_for_update=True)
+            if row is None:
+                raise LavaCheckoutError("user_not_found", 404)
+            if row.status != "created" or row.contract_id != reservation:
+                raise LavaCheckoutError("checkout_in_progress")
+            row.expected_amount = discounted(price.amount, discount_percent) if discount_percent else price.amount
         if pwa_inline_return and source == "pwa":
             # The PWA paywall navigates to the provider in the same window, so
             # the provider must bring the learner back into the app. The
@@ -298,6 +386,12 @@ class LavaCheckoutService:
                 row = await session.get(LavaInvoice, reserved_id, with_for_update=True)
                 row.status = "failed"
                 row.review_reason = "create_uncertain" if exc.uncertain else "create_rejected"
+            if source == "pwa":
+                # The generic middleware deliberately ignores 503 responses.
+                # Report actual provider failures only, never local validation
+                # or region selection. Keep the existing ledger alerts below.
+                from app.services.monitoring.backend import report_server_failure
+                report_server_failure("pwa_pro_checkout", "provider_failed", "v3_pwa_subscription_lava_start")
             if exc.uncertain:
                 await self.runtime.notifier.admin_alert("needs_review", invoice_id=reserved_id,
                                                         detail="invoice create uncertain")

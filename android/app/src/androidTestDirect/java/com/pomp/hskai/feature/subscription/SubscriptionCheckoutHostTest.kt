@@ -64,11 +64,13 @@ class SubscriptionCheckoutHostTest {
     private val origin = mutableStateOf("profile_subscription")
     private val visible = mutableStateOf(true)
     private val requestedOrigins = mutableListOf<String>()
+    private val providerOrigins = mutableListOf<String>()
     private val quoteRequests = mutableListOf<SubscriptionQuoteRequest>()
     private val submitRequests = mutableListOf<SubscriptionSubmitRequest>()
     private var pending: SubscriptionPendingDto? = null
     private var closeCount = 0
     private var deferSubmit = false
+    private var allManualPlans = false
     private var originalPaymentRegion: String? = null
     @Volatile private var submitContinuation: Continuation<Any?>? = null
 
@@ -119,9 +121,13 @@ class SubscriptionCheckoutHostTest {
                         attemptId = "android-test-attempt-$requestOrigin",
                         checkoutAllowed = pending == null,
                         pendingPayment = pending,
-                        prices = if (pending == null) mapOf("visa" to mapOf(plan to SubscriptionPriceDto(
+                        prices = if (pending == null) mapOf("visa" to (if (allManualPlans && mode == "subscription")
+                            listOf("1_month", "10_days", "3_months").associateWith {
+                                SubscriptionPriceDto(baseAmount = 10, finalAmount = 10, currency = "TJS")
+                            }
+                        else mapOf(plan to SubscriptionPriceDto(
                             baseAmount = 10, finalAmount = 10, currency = "TJS",
-                        ))) else emptyMap(),
+                        )))) else emptyMap(),
                     ))
                 }
                 "checkoutQuote" -> {
@@ -153,13 +159,30 @@ class SubscriptionCheckoutHostTest {
 
     private fun show() {
         val repository = repository()
+        // All checkout calls belong to the synthetic authenticated account.
+        // The real app auth has no credential in this fixture and would clear
+        // its saved payment region, causing a spurious HSK30 country prompt.
+        val provider = object : AndroidLavaApi {
+            override suspend fun providerOverview(auth: String, body: LavaContext): Response<LavaOverview> {
+                check(auth == "Bearer test-token")
+                providerOrigins += body.origin
+                return Response.success(LavaOverview(ok = true))
+            }
+            override suspend fun start(auth: String, body: LavaStart): Response<LavaReply> = error("Unexpected Lava start")
+            override suspend fun status(auth: String, body: LavaId): Response<LavaReply> = error("Unexpected Lava status")
+            override suspend fun cancel(auth: String, body: Map<String, String>): Response<LavaReply> = error("Unexpected Lava cancel")
+            override suspend fun exitOffer(auth: String, body: ExitAction): Response<ExitReply> = error("Unexpected Lava offer")
+        }
+        val providerRepository = LavaCheckoutRepository(provider, { ApiResult.Success("test-token") },
+            origin = "profile_subscription")
         compose.setContent {
             PompHskAiTheme {
                 if (visible.value) {
-                    SubscriptionCheckoutHost(
+                    DirectSubscriptionCheckoutHost(
                         repository = repository,
                         viewModelStoreOwner = owner,
                         origin = origin.value,
+                        providerRepositoryOverride = providerRepository,
                         onClose = {
                             closeCount++
                             visible.value = false
@@ -229,6 +252,20 @@ class SubscriptionCheckoutHostTest {
             )))
         }
         compose.waitForIdle()
+    }
+
+    @Test
+    fun manualPlansRemainSelectableWithoutAlternativeOrReferenceCopy() {
+        allManualPlans = true
+        show()
+        expectPlan(R.string.sub_plan_1)
+        expectPlan(R.string.sub_plan_10)
+        expectPlan(R.string.sub_plan_3)
+        compose.onNodeWithText(copy.getString(R.string.lava_other_plans)).assertDoesNotExist()
+        compose.onNodeWithText(copy.getString(R.string.lava_reference_price)).assertDoesNotExist()
+        compose.onNodeWithText(copy.getString(R.string.sub_plan_3)).performClick()
+        advanceToPayment()
+        compose.runOnIdle { assertEquals("3_months", quoteRequests.single().planType) }
     }
 
     @Test
@@ -313,6 +350,9 @@ class SubscriptionCheckoutHostTest {
         compose.waitForIdle()
         expectPlan(R.string.sub_plan_hsk30)
         assertEquals(listOf("profile_subscription", "hsk30_content"), requestedOrigins)
+        assertEquals(listOf("profile_subscription"), providerOrigins)
+        val settings = (context.applicationContext as HskAiApplication).appSettings
+        assertEquals("tj", runBlocking { settings.paymentRegion() })
     }
 
     @Test

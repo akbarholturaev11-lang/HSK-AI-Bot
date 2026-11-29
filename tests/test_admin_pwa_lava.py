@@ -91,6 +91,45 @@ class AdminPwaLavaTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
         with self.assertRaises(CommandError):
             await self.save_settings(command, proof)
 
+    async def test_both_currency_snapshots_are_signed_and_revalidated(self):
+        self.fake.rub_prices = {"MONTHLY": "900.00", "PERIOD_90_DAYS": "2400.00"}
+        command = await self.prepare_settings(_settings_input())
+        self.assertEqual(command.prices, {"1_month": "10.00", "3_months": "27.00"})
+        self.assertEqual(command.regional_prices, {"1_month": {"RUB": "900.00"}, "3_months": {"RUB": "2400.00"}})
+        proof = await self.proof(command.operation())
+        self.fake.rub_prices["MONTHLY"] = "950.00"
+        with self.assertRaises(CommandError) as ctx:
+            await self.save_settings(command, proof)
+        self.assertEqual(str(ctx.exception), "confirmation_changed")
+        self.fake.rub_prices["MONTHLY"] = "900.00"
+        result = await self.save_settings(command, proof)
+        self.assertEqual(result["config"]["plans"]["1_month"]["regional_prices"], {"RUB": "900.00"})
+        async with self.sessions() as db:
+            config = await LavaConfigService(db).load()
+            self.assertEqual(config.terms["1_month"].amount_for("USD"), Decimal("10.00"))
+            self.assertEqual(config.terms["1_month"].amount_for("RUB"), Decimal("900.00"))
+            self.assertFalse(config.terms["6_months"].enabled)
+
+    async def test_usd_rub_and_both_policies_use_the_existing_signed_save(self):
+        self.fake.rub_prices={'MONTHLY':'649.00','PERIOD_90_DAYS':'1800.00'}
+        for enabled,default in [(['USD'],'USD'),(['RUB'],'RUB'),(['USD','RUB'],'USD')]:
+            request=LavaSettingsInput(**{**_settings_input().model_dump(),
+                'currency':default,'enabled_currencies':enabled})
+            command=await self.prepare_settings(request)
+            result=await self.save_settings(command,await self.proof(command.operation()))
+            self.assertEqual(result['config']['enabled_currencies'],enabled)
+            self.assertEqual(result['config']['currency'],default)
+            if len(enabled)==1:self.assertEqual(command.regional_prices,{})
+
+    async def test_currency_policy_is_bound_to_the_exact_passkey_operation(self):
+        self.fake.rub_prices={'MONTHLY':'649.00','PERIOD_90_DAYS':'1800.00'}
+        command=await self.prepare_settings(LavaSettingsInput(**{**_settings_input().model_dump(),
+            'enabled_currencies':['USD','RUB']}))
+        proof=await self.proof(command.operation())
+        tampered=LavaSettingsCommand(**{**command.model_dump(),'enabled_currencies':['USD'],'regional_prices':{}})
+        with self.assertRaises(CommandError) as caught:await self.save_settings(tampered,proof)
+        self.assertEqual(caught.exception.status,403)
+
     async def test_promo_codes_are_signed_saved_and_audited_by_key_only(self):
         request = _settings_input()
         request = LavaSettingsInput(**{**request.model_dump(), "promo_codes": {
@@ -215,3 +254,38 @@ class AdminPwaLavaTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LavaCurrencyPolicyFrontendTests(unittest.TestCase):
+    def test_three_choices_preserve_the_legacy_default_and_only_real_edits_enable_save(self):
+        import json
+        import subprocess
+        from pathlib import Path
+        source=Path('app/static/admin-pwa/app.js').read_text()
+        helpers=source[source.index('function lavaCurrencySelection('):source.index('async function lavaSettings(){')]
+        save=source[source.index('function updateEditorSaveEnabled(){'):source.index('function showSavedAndDismiss(')]
+        script=helpers+save+r"""
+const result={legacy:lavaCurrencySelection({currency:'USD'}),
+ usd:lavaCurrencySelection({enabled_currencies:['USD']}),rub:lavaCurrencySelection({enabled_currencies:['RUB']}),
+ both:lavaCurrencySelection({enabled_currencies:['USD','RUB']}),
+ usdPolicy:lavaCurrencyPolicy('USD','RUB'),rubPolicy:lavaCurrencyPolicy('RUB','USD'),
+ bothPolicy:lavaCurrencyPolicy('both','RUB')};
+const overlay={},button={disabled:null};let signing=false,changed=false;
+const $=id=>id==='overlay'?overlay:null;
+const document={querySelector:()=>button},editorBaseline={panel:overlay,value:'same'},managementDraft=null,managementPreparing=false;
+function editorActionOnly(){return false}function editorValue(){return changed?'changed':'same'}
+updateEditorSaveEnabled();result.unchangedDisabled=button.disabled;
+changed=true;updateEditorSaveEnabled();result.editEnabled=!button.disabled;
+signing=true;updateEditorSaveEnabled();result.signingDisabled=button.disabled;
+signing=false;changed=false;updateEditorSaveEnabled();result.revertedDisabled=button.disabled;
+console.log(JSON.stringify(result));
+"""
+        result=json.loads(subprocess.check_output(['node','-e',script],text=True))
+        self.assertEqual({k:result[k] for k in ['legacy','usd','rub','both']},
+                         dict(legacy='both',usd='USD',rub='RUB',both='both'))
+        self.assertEqual(result['usdPolicy'],dict(currency='USD',enabled_currencies=['USD']))
+        self.assertEqual(result['rubPolicy'],dict(currency='RUB',enabled_currencies=['RUB']))
+        self.assertEqual(result['bothPolicy'],dict(currency='RUB',enabled_currencies=['USD','RUB']))
+        for key in ['unchangedDisabled','editEnabled','signingDisabled','revertedDisabled']:
+            self.assertTrue(result[key],key)
+        self.assertNotIn('lavaPriceRefreshPending',source)

@@ -376,11 +376,20 @@
       // chose manual, so strip exactly that question on this PWA iframe.
       try { if (typeof state !== "undefined") state.path = "manual"; } catch (_) {}
       var originalFlow=window.flow;
+      var selectedManualPlan=new URLSearchParams(location.search).get("plan");
       if(typeof originalFlow==="function"){
         window.flow=function(){
           var steps=originalFlow.apply(this,arguments);
-          if (typeof state !== "undefined" && state.path==="manual")
-            return steps.filter(function(step){return step!=="card"});
+          if (typeof state !== "undefined" && state.path==="manual") {
+            // The parent already presented and selected this exact tariff.
+            // Skip its duplicate card only after the authenticated overview
+            // confirms the same still-sellable ordinary manual plan.
+            var selected=["10_days","1_month","3_months"].includes(selectedManualPlan)&&
+              state.mode==="subscription"&&state.overview&&state.overview.checkout_allowed!==false&&
+              !state.pending&&!state.done&&!state.lavaStatus&&!state.offerExpired&&
+              state.plan===selectedManualPlan&&typeof window.hasCurrentPrice==="function"&&window.hasCurrentPrice();
+            return steps.filter(function(step){return step!=="card"&&!(selected&&step==="plans")});
+          }
           return steps;
         };
       }
@@ -390,30 +399,6 @@
       // so the intermediate Visa question cannot flash during loading.
       try { if (typeof window.render==="function") window.render() } catch (_) {}
     }
-    // Actual manual discount supersedes the comparison. This is display only.
-    var renderPlans = window.renderPlans;
-    if (typeof renderPlans === "function") {
-      window.renderPlans = function () {
-        var result = renderPlans.apply(this, arguments);
-        try {
-          if (typeof state === "undefined") return result;
-          document.querySelectorAll("#plans button.plan").forEach(function (card) {
-            if (card.classList.contains("discounted")) return;
-            var plan = card.getAttribute("data-plan");
-            var p = typeof planPrice === "function" ? planPrice(plan) : null;
-            var price = p && Number(p.final);
-            if (!Number.isFinite(price) || price <= 0) return;
-            var fake = Math.round(price * 1.3 - 0.99) + 0.99;
-            if (fake <= price) fake = Math.ceil(price - 0.99 + 1e-9) + 0.99;
-            var old = card.querySelector(".old-price");
-            if (!old) return;
-            old.textContent = fake.toFixed(2) + " " + (p.currency || "");
-            old.title = "Visual comparison only; not a previous sales price";
-            card.classList.add("pwa-reference-price");
-          });
-        } catch (_) {}
-        return result;
-      };
-    }
+    // Shared checkout renders all comparison labels and real discounts itself.
   }
 })();

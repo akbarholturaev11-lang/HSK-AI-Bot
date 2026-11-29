@@ -40,6 +40,7 @@ class LavaStartBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     plan_type: str = Field(max_length=16)
     email: str = Field(max_length=254)
+    currency: Literal["USD", "RUB"] | None = None
     language: str | None = Field(default=None, max_length=8)
     # Checkout context; the server re-resolves any discount itself.
     mode: str | None = Field(default=None, max_length=32)
@@ -87,12 +88,15 @@ def _client_ip(request: Request) -> str | None:
 
 
 def _checkout_error(exc: LavaCheckoutError) -> JSONResponse:
+    # Typed local refusals must be distinguishable from provider failures.
+    # Never log the request, email, credentials, identifiers or exception body.
+    logger.info("lava checkout refused: code=%s status=%s", exc.code, exc.status)
     return JSONResponse({"ok": False, "error": exc.code}, status_code=exc.status, headers=_NO_STORE)
 
 
-async def attach_lava_block(session, runtime, user, result: dict, *, mode: str | None,
+async def attach_lava_block(session_factory, runtime, user, result: dict, *, mode: str | None,
                             supports_lava: bool, campaign_id: int | None = None,
-                            feedback_id: int | None = None) -> dict:
+                            feedback_id: int | None = None, source: str = "miniapp") -> dict:
     """Add the optional ``lava`` key to an existing checkout overview.
 
     Plain Pro subscription qualifies; discount flows qualify only when an
@@ -105,8 +109,8 @@ async def attach_lava_block(session, runtime, user, result: dict, *, mode: str |
         return result
     try:
         block = await LavaCheckoutService(runtime).overview_block(
-            session, user, supports_lava=supports_lava, context_mode=mode or "subscription",
-            campaign_id=campaign_id, feedback_id=feedback_id)
+            session_factory, user, supports_lava=supports_lava, context_mode=mode or "subscription",
+            campaign_id=campaign_id, feedback_id=feedback_id, source=source)
     except Exception:  # noqa: BLE001 - lava trouble must never break manual checkout
         logger.exception("lava.top overview block unavailable")
         return result
@@ -142,7 +146,7 @@ def create_lava_router(*, runtime_getter, session_factory, settings_obj) -> APIR
             context_mode=data.mode, campaign_id=data.campaign_id, feedback_id=data.feedback_id,
             analytics_attempt_id=data.attempt_id if is_inline else None,
             analytics_source=data.ui_source if is_inline else None,
-            pwa_inline_return=is_inline,
+            pwa_inline_return=is_inline, currency=data.currency,
         )
         if is_inline and result.get("ok"):
             from app.services.conversion_funnel_service import ConversionFunnelService
@@ -297,9 +301,9 @@ def create_lava_router(*, runtime_getter, session_factory, settings_obj) -> APIR
             from app.api.android_features import ANDROID_CHECKOUT_ORIGIN_SOURCES
             if data.origin and (data.origin not in ANDROID_CHECKOUT_ORIGIN_SOURCES or data.origin.startswith("hsk30")):
                 raise LavaCheckoutError("invalid_request", 422)
+            block = await LavaCheckoutService(runtime_getter()).overview_block(
+                session_factory, user, supports_lava=True, context_mode=data.mode, source="android")
             async with session_factory() as db:
-                block = await LavaCheckoutService(runtime_getter()).overview_block(
-                    db, user, supports_lava=True, context_mode=data.mode)
                 from sqlalchemy import select
                 from datetime import datetime, timedelta, timezone
                 from app.db.models.lava import LavaInvoice
@@ -316,15 +320,18 @@ def create_lava_router(*, runtime_getter, session_factory, settings_obj) -> APIR
                 ).limit(1))
                 if block is None and (pending_id or uncertain):
                     block = {"mode": "manual_only", "plans": [], "subscription": None}
+                provider_entry_id = None
                 if block is not None:
                     block["pending_checkout_id"] = pending_id
                     if uncertain:
                         block["blocked_reason"] = "checkout_needs_review"
                     from app.services.subscription_entry_analytics_service import SubscriptionEntryAnalyticsService
-                    await SubscriptionEntryAnalyticsService(db).record_entry(
+                    entry = await SubscriptionEntryAnalyticsService(db).record_entry(
                         user=user, source=ANDROID_CHECKOUT_ORIGIN_SOURCES.get(data.origin, "android_subscription"),
-                        mode=data.mode, payment_method="lava", client="android")
-            return JSONResponse({"ok": True, "lava": block}, headers=_NO_STORE)
+                        mode=data.mode, payment_method="lava", client="android", return_entry_id=True)
+                    if type(entry) is int and entry > 0 and data.mode == "subscription":
+                        provider_entry_id = entry
+            return JSONResponse({"ok": True, "lava": block, "provider_entry_id": provider_entry_id}, headers=_NO_STORE)
         except LavaCheckoutError as exc:
             return _checkout_error(exc)
 
