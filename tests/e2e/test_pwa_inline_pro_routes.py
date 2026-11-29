@@ -359,7 +359,8 @@ def test_real_manual_checkout_fills_screen_with_stepwise_back_and_bottom_button(
     (False, "learner@example.com"),
     (True, None),
 ])
-def test_shared_checkout_only_prompts_when_email_is_missing(pwa, saved_email):
+@pytest.mark.parametrize("lang", ["uz", "ru", "tj"])
+def test_shared_checkout_only_prompts_when_email_is_missing(pwa, saved_email, lang):
     starts = []
     prefix = "/api/v3/pwa/subscription" if pwa else "/api/subscription-miniapp"
     checkout_path = "/iphone-pwa/checkout" if pwa else "/subscription.html"
@@ -372,7 +373,7 @@ def test_shared_checkout_only_prompts_when_email_is_missing(pwa, saved_email):
         elif path == "/api/v3/pwa-auth/session":
             route.fulfill(json={"ok": True, "csrf": "synthetic", "user_id": 7})
         elif path == prefix + "/overview":
-            route.fulfill(json={"ok": True, "language": "ru", "mode": "subscription", "lava": {
+            route.fulfill(json={"ok": True, "language": lang, "mode": "subscription", "lava": {
                 "mode": "lava_only", "currency": "USD", "email": saved_email,
                 "plans": [{"plan_type": "1_month", "amount": "10.00", "currency": "USD"}],
             }})
@@ -394,8 +395,13 @@ def test_shared_checkout_only_prompts_when_email_is_missing(pwa, saved_email):
         page.route("**/*", serve)
         page.add_init_script("window.open=()=>null")
         suffix = "" if pwa else "#tgWebAppData=synthetic-telegram-init-data"
-        page.goto(ORIGIN + checkout_path + "?lang=ru" + suffix)
+        page.goto(ORIGIN + checkout_path + "?lang=" + lang + suffix)
         page.locator("#lavaPlans [data-lava-plan='1_month']").wait_for()
+        if pwa:
+            assert page.locator("#lavaPlansNote").is_hidden()
+            assert page.locator("#lavaPlansNote").inner_text()==""
+        else:
+            assert page.locator("#lavaPlansNote").is_visible()
         page.locator("#nextBtn").click()
         if saved_email is None:
             assert not starts

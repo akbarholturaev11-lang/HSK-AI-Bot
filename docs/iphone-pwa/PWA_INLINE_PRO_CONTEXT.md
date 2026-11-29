@@ -173,7 +173,7 @@ Android, payment policy and schema are unchanged here.
   existing header, QR and local navigation branches.
 - Exit copy matches the owner's native UZ/RU/TJ marketing: buy Pro now and get
   20% on the **first** payment. The small exit footer is removed as requested;
-  billing disclosure at the actual email/payment step remains. Eligibility,
+  the final owner clarification also removes renewal disclosures from email, ordinary provider plans and active-subscription descriptions. The active screen keeps only its actual paid-through date; the provider hosts its own billing copy. Eligibility,
   claim and actual invoice discounts stay server-owned. Exit Back preserves the
   draft; the next X does not loop through the same offer.
 - Course Pro registers with the existing NavBack layer/gesture/history guard.
@@ -190,7 +190,7 @@ Screenshots: `/tmp/hsk-pwa-owner-audit/` and its `-webkit` peer. The QR fixture 
 an inert checkerboard, not a payable code. Local auth, initial-shell,
 localization and real PostgreSQL Pro-funnel chain: 158 tests +155 subtests pass.
 Generated artifacts: 85 current; 812 frozen sources/746 lessons, zero blockers.
-Chromium 68/68 and WebKit 68/68 pass. The CI outcome is reported on the separate PR; this
+Initial Chromium 68/68 and WebKit 68/68 passed before the final disclosure removal; the fresh locale/browser checks are reported on the PR. The CI outcome is reported on the separate PR; this
 note is not physical iPhone/3DS or production acceptance.
 
 Analytics Impact: keep the same account/attempt, event types, server invoice,

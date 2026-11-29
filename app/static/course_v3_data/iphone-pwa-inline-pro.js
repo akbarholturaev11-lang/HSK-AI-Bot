@@ -500,7 +500,6 @@
       input.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();startPayment()}});
       body.appendChild(input);
       body.appendChild(btn(txt("continue"),"hip-primary",startPayment));
-      body.appendChild(el("p","hip-small hip-center",txt("renewal")));
       return;
     }
     if (view==="more") {

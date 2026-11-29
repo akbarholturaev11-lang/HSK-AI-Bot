@@ -77,6 +77,7 @@ def test_owner_header_support_email_and_exit_offer(lang, width):
         root.locator('[data-plan="12_months"]').click()
         root.locator(".hip-primary").click()
         root.locator("input[type=email]").wait_for()
+        assert root.locator(".hip-small").count()==0
         assert root.locator(".hip-close").is_hidden()
         shot("email");root.locator(".hip-back").click()
         assert root.locator('[data-plan="12_months"]').get_attribute("aria-pressed")=="true"

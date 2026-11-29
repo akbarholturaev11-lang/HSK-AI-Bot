@@ -1467,17 +1467,18 @@ function renderLava(text,screen){
   manage.hidden=!showManage;
   if(showManage){
     const date=lavaDate(sub.pro_until);
-    $("#lavaManageTitle").textContent=sub.auto_renew?lavaText("activeTitle"):lavaText("plansTitle");
-    $("#lavaManageText").textContent=(sub.auto_renew?lavaText("activeText"):lavaText("cancelledText")).replace("{date}",date);
+    $("#lavaManageTitle").textContent=PWA_CHECKOUT_HOST?lavaText("paidTitle"):(sub.auto_renew?lavaText("activeTitle"):lavaText("plansTitle"));
+    $("#lavaManageText").textContent=(PWA_CHECKOUT_HOST?lavaText("paidText"):(sub.auto_renew?lavaText("activeText"):lavaText("cancelledText"))).replace("{date}",date);
     $("#lavaCancelBtn").hidden=!sub.auto_renew;
     $("#lavaCancelBtn").textContent=lavaText("cancelBtn");
   }
   $("#lavaCardTitle").textContent=lavaText("cardQuestion");
   $("#lavaCardChoices").innerHTML=[["yes","cardYes"],["no","cardNo"]].map(([answer,label])=>
     `<button class="lava-answer ${answer}" type="button" data-card-answer="${answer}">${escapeHtml(lavaText(label))}</button>`).join("");
-  $("#lavaPlansTitle").textContent=lavaText("plansTitle");
+  $("#lavaPlansTitle").textContent=PWA_CHECKOUT_HOST?text.plansTitle:lavaText("plansTitle");
   const blockedActive=info?.blocked_reason==="subscription_active";
-  $("#lavaPlansNote").textContent=blockedActive?lavaText("activeTitle"):lavaText("plansNote");
+  $("#lavaPlansNote").hidden=PWA_CHECKOUT_HOST;
+  $("#lavaPlansNote").textContent=PWA_CHECKOUT_HOST?"":(blockedActive?lavaText("activeTitle"):lavaText("plansNote"));
   $("#lavaPlans").dataset.planCount=String(blockedActive?0:lavaPlans().length);
   $("#lavaPlans").innerHTML=blockedActive?"":lavaPlans().map(plan=>{
     const selected=state.lavaPlan===plan.plan_type;
@@ -1497,7 +1498,7 @@ function renderLava(text,screen){
   $("#lavaAmountLabel").textContent=text.amountLabel;
   $("#lavaAmountValue").textContent=chosen&&chosen.amount!=null?lavaMoney(chosen.amount):"...";
   $("#lavaAmountCurrency").textContent=chosen?.currency||"";
-  $("#lavaAmountTerm").textContent=chosen?`${lavaPlanName(chosen.plan_type)} · ${lavaText("plansTitle")}${Number(chosen.discount_percent)>0?" · −"+Number(chosen.discount_percent)+"%":""}`:"";
+  $("#lavaAmountTerm").textContent=chosen?`${lavaPlanName(chosen.plan_type)}${PWA_CHECKOUT_HOST?"":" · "+lavaText("plansTitle")}${Number(chosen.discount_percent)>0?" · −"+Number(chosen.discount_percent)+"%":""}`:"";
   $("#lavaEmailLabel").textContent=lavaText("emailLabel");
   $("#lavaEmailHint").textContent=lavaText("emailHint");
   const emailInput=$("#lavaEmail");
