@@ -695,7 +695,7 @@ class CourseAdaptiveLessonService:
         return f"{level}:{int(lesson_order)}:{today.isoformat()}:{language}:{digest}"
 
     @staticmethod
-    def _public_plan(plan: CourseAdaptivePlan) -> dict:
+    def _public_plan(plan: CourseAdaptivePlan, *, local_grading: bool = False) -> dict:
         items = json.loads(plan.items_json or "[]")
         answers = json.loads(plan.answers_json or "{}")
         public = []
@@ -706,7 +706,7 @@ class CourseAdaptiveLessonService:
                 "slot": int(item["slot"]),
                 "kind": "final_check" if item.get("kind") == "final_check" else "review",
                 "skill": item["skill"],
-                "question": drills.public_question(item["question"]),
+                "question": drills.public_question(item["question"], local_grading=local_grading),
                 "answered": stored is not None,
             }
             if stored is not None:
@@ -729,6 +729,7 @@ class CourseAdaptiveLessonService:
         formats=None,
         language: str | None = None,
         analytics_client: str | None = None,
+        local_grading: bool = False,
     ) -> dict:
         disabled = {"ok": True, "enabled": False, "plan": None}
         if not user or not getattr(user, "id", None):
@@ -751,7 +752,7 @@ class CourseAdaptiveLessonService:
         await self._lock_user(int(user.id))
         existing = await self._existing(int(user.id), plan_key)
         if existing is not None:
-            return {"ok": True, "enabled": True, "plan": self._public_plan(existing)}
+            return {"ok": True, "enabled": True, "plan": self._public_plan(existing, local_grading=local_grading)}
 
         track = track_for(level)
         rows = await self._candidates(int(user.id), track, today)
@@ -800,7 +801,7 @@ class CourseAdaptiveLessonService:
             if existing is None:
                 raise
             await self.session.commit()
-            return {"ok": True, "enabled": True, "plan": self._public_plan(existing)}
+            return {"ok": True, "enabled": True, "plan": self._public_plan(existing, local_grading=local_grading)}
         if items:
             await CourseMiniAppAnalyticsService(self.session).record_server_event(
                 event_name="adaptive_assigned",
@@ -819,7 +820,7 @@ class CourseAdaptiveLessonService:
                 analytics_client=analytics_client,
             )
         await self.session.commit()
-        return {"ok": True, "enabled": True, "plan": self._public_plan(plan)}
+        return {"ok": True, "enabled": True, "plan": self._public_plan(plan, local_grading=local_grading)}
 
     async def _existing(self, user_id: int, plan_key: str) -> CourseAdaptivePlan | None:
         result = await self.session.execute(

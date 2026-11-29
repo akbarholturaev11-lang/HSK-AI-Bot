@@ -36,8 +36,13 @@ class CourseMobilePracticeContractTests(unittest.TestCase):
         self.assertIn('el("pr-stage").innerHTML=renderStudyPreparing();', SOURCE)
         # The iPhone PWA practice layer (b4768bdf) shows the same placeholder
         # while its iframe loads; the framed practice page enforces its own gate.
-        self.assertIn('entry.className="pwa-practice-entry";entry.innerHTML=renderStudyPreparing();', SOURCE)
-        self.assertEqual(SOURCE.count('=renderStudyPreparing();'), 3)
+        # NXT-001 2.8 (decision 9): Voice shows it at once, the three word
+        # pages only after 300 ms, and the Test and Mistakes centres never.
+        self.assertIn('entry.className="pwa-practice-entry";'
+                      'entry.innerHTML=word||PRACTICE_COVER[kind]?"":renderStudyPreparing();', SOURCE)
+        self.assertIn('entry.insertAdjacentHTML("afterbegin",renderStudyPreparing());current.pandaAt=Date.now();'
+                      'requestAnimationFrame(function(){current.pandaAt=Date.now()})},300)', SOURCE)
+        self.assertEqual(SOURCE.count('=renderStudyPreparing();'), 2)
 
     def test_unauthenticated_practice_cannot_skip_the_server_gate(self):
         # A missing/expired Telegram initData must never open a free practice.
@@ -48,8 +53,8 @@ class CourseMobilePracticeContractTests(unittest.TestCase):
         # The panda appears only after an approved server-side gate (two
         # Telegram stages) or as the PWA iframe loading layer, whose framed
         # practice page performs the same server gate itself.
-        self.assertEqual(SOURCE.count('=renderStudyPreparing();'), 3)
-        self.assertEqual(SOURCE.count('entry.innerHTML=renderStudyPreparing();'), 1)
+        self.assertEqual(SOURCE.count('=renderStudyPreparing();'), 2)
+        self.assertEqual(SOURCE.count('renderStudyPreparing()'), 5)  # definition, 2 stages, PWA entry x2
 
     def test_hsk30_practice_rechecks_stale_denial(self):
         start = SOURCE.index("  show:function(s,ratingSource){")

@@ -28,7 +28,8 @@ var WARM_PAGES = [
   "/iphone-pwa/practice/memorize?embedded=1",
   "/iphone-pwa/practice/test?embedded=1",
   "/iphone-pwa/practice/mistakes?embedded=1",
-  "/iphone-pwa/checkout?embedded=1"
+  "/iphone-pwa/checkout?embedded=1",
+  "/iphone-pwa/onboarding/li?embedded=1&offer=trial"
 ];
 var ASSET_PATH = /\.(?:js|css|woff2?|webp|png|svg|jpe?g)$/;
 var ASSET_REF = /["']((?:\/|\.{1,2}\/)?[A-Za-z0-9_\-./]+\.(?:js|css)\?v=[A-Za-z0-9_.\-]+)["']/g;

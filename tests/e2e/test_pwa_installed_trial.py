@@ -16,7 +16,12 @@ def real_pwa_document():
     value = next(node.value for node in tree.body if isinstance(node, ast.Assign)
                  and any(isinstance(t, ast.Name) and t.id == "_PWA_INLINE_PRO_HTML" for t in node.targets))
     injected = ast.literal_eval(value.func.value)
-    return pwa_document().replace("</body>", injected + "</body>")
+    # The route also adds the shared checkout presentation the sheet reads
+    # (regional labels and plans) when the page does not load it already.
+    document = pwa_document()
+    if "/hsk-subscription-presentation.js?" not in document:
+        injected = '<script src="/course_v3_data/hsk-subscription-presentation.js?v=e2e"></script>\n' + injected
+    return document.replace("</body>", injected + "</body>")
 
 
 class TrialPage(LearningPage):

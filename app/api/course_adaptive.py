@@ -21,6 +21,7 @@ from app.services.course_adaptive_lesson_service import (
     AdaptiveRequestError,
     CourseAdaptiveLessonService,
 )
+from app.services import mistake_drill_factory as drills
 from app.services.desktop_auth_service import DesktopAuthError, DesktopAuthService
 from app.services.pwa_auth_service import (
     PWA_SESSION_COOKIE,
@@ -49,6 +50,8 @@ class AdaptivePlanRequest(BaseModel):
         default=None, max_length=40
     )
     language: Literal["uz", "ru", "tj"] | None = None
+    # NXT-001 2.11: the client grades on the device; the plan carries each key.
+    local_grading: bool = False
 
 
 class AdaptiveAnswerRequest(BaseModel):
@@ -60,6 +63,9 @@ class AdaptiveAnswerRequest(BaseModel):
     selected_tokens: list[Annotated[str, StringConstraints(max_length=200)]] | None = Field(
         default=None, max_length=30
     )
+    # NXT-001 2.11: the verdict the device showed. Never trusted; a mismatch
+    # with the server's verdict is only logged.
+    local_correct: bool | None = None
 
     @model_validator(mode="after")
     def _one_answer(self):
@@ -150,6 +156,7 @@ def create_course_adaptive_router(*, session_factory, settings_obj, service_fact
                         formats=payload.formats,
                         language=payload.language,
                         analytics_client=surface,
+                        local_grading=payload.local_grading,
                     )
                 except AdaptiveRequestError:
                     raise
@@ -183,6 +190,7 @@ def create_course_adaptive_router(*, session_factory, settings_obj, service_fact
                     ),
                     analytics_client=surface,
                 )
+            drills.log_local_grading_mismatch(surface, "adaptive", payload.item_id, payload.local_correct, result)
             return JSONResponse(result, headers=HEADERS)
         except AdaptiveRequestError as exc:
             return _error(exc.code, exc.status_code)

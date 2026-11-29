@@ -53,9 +53,6 @@ FILE_RESOURCES = {
     "android/app/src/main/java/com/pomp/hskai/feature/foundation/FoundationScreen.kt": (
         "lesson_check",
     ),
-    "android/app/src/main/java/com/pomp/hskai/feature/lesson/LessonCards.kt": (
-        "lesson_grammar",
-    ),
     "android/app/src/main/java/com/pomp/hskai/feature/lesson/LessonCompletionCelebration.kt": (
         "lesson_stat_xp", "lesson_stat_accuracy", "lesson_stat_time",
     ),
@@ -63,6 +60,8 @@ FILE_RESOURCES = {
         # The header now opens lesson settings; the pinyin heading is rendered
         # inside MainActivity's existing sheet (covered above).
         "nav_course",
+        # The grammar card's label is the lesson coach's heading (2026-11-29, 9315f7e4).
+        "lesson_grammar",
     ),
     "android/app/src/main/java/com/pomp/hskai/feature/practice/PracticeCompletionHero.kt": (
         "exam_result_passed",

@@ -16,6 +16,12 @@
   transition:opacity .36s ease,transform .36s cubic-bezier(.2,.72,.25,1);
   contain:layout paint;
 }
+/* PWA: transparent for the first 300 ms, but still above the map, so a second
+   tap cannot start another session. */
+.hsk-entry-overlay.is-waiting{
+  opacity:0;
+  transition:none;
+}
 .hsk-entry-overlay.is-revealing{
   opacity:0;
   transform:scale(1.012);

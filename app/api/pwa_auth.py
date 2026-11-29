@@ -15,6 +15,7 @@ import hashlib
 import logging
 import os
 import re
+from email.utils import formatdate
 from urllib.parse import urlencode
 from typing import Literal
 from uuid import UUID
@@ -95,7 +96,7 @@ def _pwa_html(request: Request, path: str, headers: dict[str, str]) -> Response:
 # The reviewed shared HTML bytes MUST remain unchanged for source/translation
 # audit anchors. Inject PWA-only assets only after an authenticated route check.
 # The injected HTML is separately ETagged by its FULL bytes, not by file SHA.
-_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261129-d876f6b165e2\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261129-40805d477701\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261129-82520244a222\"></script>\n".encode("utf-8")
+_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261129-82a16923d205\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261129-c5762923c27d\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261129-82520244a222\"></script>\n".encode("utf-8")
 
 # Scope only to the verified browser PWA. The native first-paint skeleton
 # stays in course-v3.html; these are ONLY independent secondary section states.
@@ -116,6 +117,7 @@ _PWA_TELEGRAM_SDK_SCRIPT = b'<script src="/assets/telegram-web-app.js?v=20261019
 
 _PWA_INLINE_CACHE: dict[tuple, tuple[bytes, str]] = {}
 _PWA_COURSE_HTML = "app/static/course-v3.html"
+_PWA_CHECKOUT_HTML = "app/static/subscription.html"
 # Existing accounts open the course directly, so the iPhone Safari (browser
 # mode) Home Screen guide is added to this PWA response only; shared course
 # HTML stays unchanged. The module itself decides (iOS, not standalone, once
@@ -147,12 +149,13 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
                      *, revalidate: bool = True) -> Response:
     stat = os.stat(path)
     key: tuple = (path, stat.st_mtime_ns, stat.st_size)
+    guide: list[os.stat_result] = []
     catalog_stat = os.stat("app/static" + _PWA_SUBSCRIPTION_CATALOG)
     key += (catalog_stat.st_mtime_ns, catalog_stat.st_size)
     if path == _PWA_COURSE_HTML:
         # An edited guide asset must never leave a stale ?v= token cached.
-        key += tuple((item.st_mtime_ns, item.st_size) for item in
-                     (os.stat("app/static" + url) for url in _PWA_INSTALL_GUIDE_ASSETS))
+        guide = [os.stat("app/static" + url) for url in _PWA_INSTALL_GUIDE_ASSETS]
+        key += tuple((item.st_mtime_ns, item.st_size) for item in guide)
     cached = _PWA_INLINE_CACHE.get(key)
     if cached is None:
         with open(path, "rb") as handle:
@@ -180,6 +183,18 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
         if not catalog_count:
             presentation = catalog + presentation
         document = source.replace(b"</body>", presentation + _PWA_INLINE_PRO_HTML + b"</body>", 1)
+        if path == _PWA_CHECKOUT_HTML:
+            # Task 2.12 (decision 16): the course drops its checkout cover at
+            # this page's first paint, through the layers' existing signal.
+            # Telegram's /subscription.html keeps its bytes.
+            document = document.replace(b"</body>", _PWA_LAYER_READY_SCRIPT + b"</body>", 1)
+            # On /iphone-pwa/checkout the page sets `tg` to null, so the
+            # Telegram SDK was only a blocking script before its first paint
+            # (NXT-001, Pro open speed). Telegram's page keeps the SDK.
+            if document.count(_PWA_TELEGRAM_SDK_SCRIPT) == 1:
+                document = document.replace(_PWA_TELEGRAM_SDK_SCRIPT, b"", 1)
+            else:
+                logging.getLogger(__name__).warning("pwa_telegram_sdk_tag_changed")
         etag = 'W/"' + hashlib.sha256(document).hexdigest()[:32] + '"'
         cached = document, etag
         if len(_PWA_INLINE_CACHE) >= 12:
@@ -188,12 +203,59 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
     document, etag = cached
     output_headers = {**headers}
     output_headers["Cache-Control"] = "private, no-cache" if revalidate else "no-store"
+    if path == _PWA_COURSE_HTML:
+        # Task 2.10 (decision 14): pull-to-refresh compares this date with the
+        # running page's document.lastModified and reloads only when the
+        # server copy is newer. The ETag alone still decides a 304.
+        output_headers["Last-Modified"] = formatdate(
+            max([stat.st_mtime, catalog_stat.st_mtime, *(item.st_mtime for item in guide)]), usegmt=True)
     if revalidate:
         output_headers["ETag"] = etag
         candidates = {tag.strip().removeprefix("W/")
                       for tag in request.headers.get("if-none-match", "").split(",")}
         if etag.removeprefix("W/") in candidates:
             return Response(status_code=304, headers=output_headers)
+    return Response(content=document, media_type="text/html", headers=output_headers)
+
+
+# Task 2.4 (design decision 5): the PWA Dictionary and Phrases layers tell the
+# course when their first real frame is painted, so the course can drop its
+# skeleton cover then instead of waiting for the full iframe `load`. The two
+# rAFs fire after that first paint. Neither page calls Telegram.WebApp
+# unguarded, so the PWA response also drops the parser-blocking SDK. Telegram's
+# /hsk-lugat.html and /hsk-gaplar.html keep their bytes, SDK and cover.
+_PWA_LAYER_READY_SCRIPT = (
+    b'<script>(function(){try{var p=window.parent,r=p!==window&&p.RESOURCE;'
+    b'if(!r||typeof r.layerPainted!=="function")return;'
+    b'requestAnimationFrame(function(){requestAnimationFrame(function(){'
+    b'r.layerPainted(window)})})}catch(e){}})();</script>'
+)
+
+
+def _pwa_layer_html(request: Request, path: str, headers: dict[str, str]) -> Response:
+    stat = os.stat(path)
+    key: tuple = ("layer", path, stat.st_mtime_ns, stat.st_size)
+    cached = _PWA_INLINE_CACHE.get(key)
+    if cached is None:
+        with open(path, "rb") as handle:
+            source = handle.read()
+        if source.count(b"</body>") != 1:
+            raise RuntimeError("pwa_layer_html_invalid")
+        if source.count(_PWA_TELEGRAM_SDK_SCRIPT) == 1:
+            source = source.replace(_PWA_TELEGRAM_SDK_SCRIPT, b"", 1)
+        else:
+            logging.getLogger(__name__).warning("pwa_telegram_sdk_tag_changed")
+        document = source.replace(b"</body>", _PWA_LAYER_READY_SCRIPT + b"</body>", 1)
+        cached = document, 'W/"' + hashlib.sha256(document).hexdigest()[:32] + '"'
+        if len(_PWA_INLINE_CACHE) >= 12:
+            _PWA_INLINE_CACHE.clear()
+        _PWA_INLINE_CACHE[key] = cached
+    document, etag = cached
+    output_headers = {**headers, "Cache-Control": "private, no-cache", "ETag": etag}
+    candidates = {tag.strip().removeprefix("W/")
+                  for tag in request.headers.get("if-none-match", "").split(",")}
+    if etag.removeprefix("W/") in candidates:
+        return Response(status_code=304, headers=output_headers)
     return Response(content=document, media_type="text/html", headers=output_headers)
 
 
@@ -280,6 +342,8 @@ class PwaMistakeStart(BaseModel):
     category: Literal["all", "word", "grammar", "character", "pronunciation"] | None = None
     formats: list[str] | None = None
     language: Literal["uz", "ru", "tj"] | None = None
+    # NXT-001 2.11: the review grades on the device; each question carries its key.
+    local_grading: bool = False
 
 
 class PwaMistakeAnswer(BaseModel):
@@ -287,6 +351,8 @@ class PwaMistakeAnswer(BaseModel):
     session_id: str
     question_id: str
     selected_index: int | list[str]
+    # NXT-001 2.11: the device's verdict, never trusted; a mismatch is logged.
+    local_correct: bool | None = None
 
 
 class PwaMistakeComplete(BaseModel):
@@ -640,13 +706,14 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
     async def learner_dictionary_page(request: Request):
         """Public dictionary shell inside the learner PWA service-worker scope.
 
-        Same bytes as /hsk-lugat.html (no learner data). Serving it under
-        /iphone-pwa/ lets the worker reuse versioned dictionary assets.
+        /hsk-lugat.html without the Telegram SDK, plus the first-paint signal
+        (no learner data). Serving it under /iphone-pwa/ lets the worker reuse
+        versioned dictionary assets.
         """
         try:
             require_pwa_enabled(settings_obj)
-            return _pwa_html(request, "app/static/hsk-lugat.html",
-                             _embeddable_pwa_page_headers(request))
+            return _pwa_layer_html(request, "app/static/hsk-lugat.html",
+                                   _embeddable_pwa_page_headers(request))
         except PwaAuthError as exc:
             return _error(exc)
 
@@ -655,8 +722,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
         """Public ready-phrases shell inside the learner PWA worker scope."""
         try:
             require_pwa_enabled(settings_obj)
-            return _pwa_html(request, "app/static/hsk-gaplar.html",
-                             _embeddable_pwa_page_headers(request))
+            return _pwa_layer_html(request, "app/static/hsk-gaplar.html",
+                                   _embeddable_pwa_page_headers(request))
         except PwaAuthError as exc:
             return _error(exc)
 
@@ -871,7 +938,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     actor, ad_supported=False,
                     access_ref=payload.access_ref, category=payload.category,
                     formats=payload.formats, language=payload.language,
-                    analytics_client="iphone_pwa",
+                    analytics_client="iphone_pwa", local_grading=payload.local_grading,
                 )
             err = result.get("error")
             status = (200 if result.get("ok") else 403 if err in {
@@ -884,6 +951,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
 
     @router.post("/api/v3/pwa/mistakes/review/answer")
     async def pwa_mistake_review_answer(request: Request):
+        from app.services import mistake_drill_factory as drills
         from app.services.course_mistake_service import CourseMistakeService
         try:
             require_same_origin(request, settings_obj)
@@ -907,6 +975,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     selected_index=payload.selected_index,
                     analytics_client="iphone_pwa",
                 )
+            drills.log_local_grading_mismatch(
+                "iphone_pwa", "mistakes", payload.question_id, payload.local_correct, result,
+            )
             return JSONResponse(
                 result, status_code=200 if result.get("ok") else 400,
                 headers=_NO_STORE,

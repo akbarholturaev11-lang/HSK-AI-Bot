@@ -131,7 +131,7 @@ identity.
       They include the icon font on a first launch, the 2.5 frame gate below
       today's baseline, and WebKit's cold shell, which head moves cannot bring
       to 1500 ms.
-- [ ] 1.4 Real-user launch timing (PWA only) through the existing `clog()`
+- [x] 1.4 Real-user launch timing (PWA only) through the existing `clog()`
   beacon to `/api/v3/clientlog`.
   - One beacon per launch after the course is ready.
   - Fields: navigation timing, FCP, LCP, CLS, the slowest event duration,
@@ -157,7 +157,14 @@ identity.
     Course ready matches within 1 ms on Chromium and is 26–58 ms earlier on
     WebKit. The keys and engine notes are in the contract doc ("Real-user
     launch beacon").
-  - Open: the 7-day reading after deploy.
+  - Status (2026-11-29): done. The owner accepted about 6 days of beacons
+    as the reading: 78 launches from 2026-11-23 to 2026-11-28, read from
+    every deployment's logs. p50/p75 per group are in the contract doc.
+    Course ready p50 is 3654 ms overall: 3902 ms on the Home Screen when
+    the worker controls the launch, against 2861 ms without it, and
+    2255 ms in the browser. Every launch downloaded the full HTML (no
+    `304`). Whether to act on the worker cost is the owner's decision
+    (decision 3, decision 13).
 
 ## 2. PWA fixes (each its own pull request, after 1.3)
 
@@ -194,7 +201,7 @@ identity.
     `course-v3.html` and `subscription.html`.
   - Lab, 390 px: the timing is unchanged within noise and inside the
     targets on both engines.
-- [ ] 2.4 Embedded layers (Dictionary, Phrases): a matching skeleton, never a
+- [x] 2.4 Embedded layers (Dictionary, Phrases): a matching skeleton, never a
   loading text, with Back and Retry (design decision 5, owner rule; PWA path
   only).
   - Before the child paints, the parent cover shows the real title, a working
@@ -230,7 +237,32 @@ identity.
   - `test_pwa_swipe_back.py` still passes, the i18n guard passes, and the
     lab before/after from 1.3 is recorded;
   - Telegram is unchanged (`test_miniapp_smoke.py`).
-- [ ] 2.5 Root-tab live peek, per design decision 6 (owner choice a).
+
+  Status (2026-11-23): done for Dictionary and Phrases. The Test and Mistakes
+  hubs follow in 2.8. Behaviour, geometry and lab numbers are in the contract
+  doc ("Dictionary and Phrases cover").
+  - The cover is drawn from `LAYER_COVER`, the child's measured layout. It
+    reveals at the child's first-paint signal, which the PWA layer response
+    adds; `load` is the fallback. After 20 s, or a non-layer page on `load`,
+    it shows the error with Retry and Back.
+  - Changed from the design: `hsk-lugat.html` gets no static rows. Its
+    header is in Uzbek until init, which also draws the list, so the signal
+    comes after init and the cover hands over straight to the real rows.
+    The shared Telegram files keep their bytes; the SDK is dropped from the
+    PWA responses only.
+  - `tests/e2e/test_pwa_layer_cover.py` (Chromium and WebKit): no loading
+    text; header and first three rows within 2 px at 320, 390 and 430 px; no
+    bar flash for a fast child; Back before the child exists; the 20 s error
+    and Retry; a failed request errors at once; no SDK request.
+  - `tests/test_pwa_browser_auth.py`: the PWA responses carry the signal and
+    no SDK, revalidate with 304, and Telegram's files are unchanged.
+  - Lab, 390 px, median before → after: Dictionary first open 7396 → 1633
+    ms on Chromium and 8637 → 2545 ms on WebKit. The cover no longer waits
+    for the page's background `hsk-extra.js`. Repeat and returning opens
+    stay within their targets. Phrases and Inbox opened right after the
+    Dictionary now share the slow link with that download; opened without
+    it, they are unchanged.
+- [x] 2.5 Root-tab live peek, per design decision 6 (owner choice a).
   - At drag start, the back destination is shown as a fixed, inert underlay
     at its `App.show` scroll position.
   - The dragged tab is opaque.
@@ -250,7 +282,17 @@ identity.
     (18 ms in 1.3) + 10%, set by the owner on 2026-11-23. If it fails, stop and
     report to the owner (decision 6).
   - An iOS Simulator recording at 390 px.
-- [ ] 2.6 Back and scroll audit, one layer at a time:
+
+  Status (2026-11-29): done; see "Root-tab live peek" in
+  `docs/PERFORMANCE_PWA_PROGRESSIVE_LOADING.md`.
+  - The tests pass on Chromium and WebKit.
+  - The gate passes: no long task, drag frames p95 19 ms at 4× CPU. Course
+    is laid out at the edge-strip touch, before the drag begins.
+  - WebKit drag frames are slower (p95 27 and 34 ms, against 18 and 25 ms);
+    release to settled is about 270–390 ms shorter on both engines.
+  - The recording was made on iPhone 17 (402 pt) Safari; 390 px is covered
+    by the tests. The owner checks the drag on a real iPhone (5.1).
+- [x] 2.6 Back and scroll audit, one layer at a time:
   - Settings, Friends, Inbox and checkout;
   - lesson dialogs, the writer overlay and the five practice pages.
   - During an active lesson, test or Mistakes review, edge swipe must **not
@@ -282,7 +324,20 @@ identity.
   previous scroll kept. Fix only the defects found, adding each layer to
   `test_pwa_swipe_back.py`. Verify: Chromium and WebKit pass, and the swipe
   test's checker entry is unchanged.
-- [ ] 2.7 Lesson open, exercise advance and lesson finish → result.
+
+  Status (2026-11-24): the active-session part is done (contract doc, "Back
+  during an active lesson, test or Mistakes review"), with
+  `tests/e2e/test_pwa_session_back.py` on Chromium and WebKit; the Telegram
+  smoke has no new failure.
+
+  Status (2026-11-29): the layer audit is done; see "Back outside a session"
+  in the contract doc. It covered 12 layers, each closed by edge swipe,
+  browser back and the BackButton path, on Chromium and WebKit. It found one
+  defect, WebKit only and also on main: browser back over a scrolled course
+  put the course at the top. It is fixed in `NavBack.onPop` (PWA only), with
+  a regression test for the four affected layers in `test_pwa_swipe_back.py`.
+  The swipe test's checker entry is unchanged.
+- [x] 2.7 Lesson open, exercise advance and lesson finish → result.
   - If 1.3 shows one misses its target, trace it in Chromium and WebKit and
     fix only the top cause.
   - For finish → result, the only allowed change is the save state: the
@@ -294,7 +349,10 @@ identity.
   (`test_lesson_streak_celebration.py`, `test_pwa_learning_parity.py`).
   Otherwise record "meets target".
 
-- [ ] 2.8 Panda only for a slow session start; skeletons for the hubs (design
+  Status (2026-11-29): meets target; no code change. See "Lesson open,
+  advance and finish" in `docs/PERFORMANCE_PWA_PROGRESSIVE_LOADING.md`.
+
+- [x] 2.8 Panda only for a slow session start; skeletons for the hubs (design
   decision 9).
   - **Session starts:**
     - Lesson entry, Recognition, Pronunciation and Memorize on open, Test
@@ -327,6 +385,24 @@ identity.
     lesson entry still shows the panda;
   - the i18n guard passes, and the lab before/after from 1.2 is recorded.
 
+  Status (2026-11-23): done. Behaviour and lab numbers are in the contract
+  doc ("Practice entry: the panda only when slow, skeletons for the hubs").
+  - The rule is passed as options to `beginLessonEntry` and to the practice
+    boot; the course's practice entry follows it for the first open of the
+    three word pages. Telegram passes no options and is unchanged.
+  - The hubs' parent cover is `PRACTICE_COVER` in `course-v3.html`; its text
+    lines and the review card hold the real strings, hidden, so they wrap
+    like the child. The Mistakes list loads under placeholders.
+  - Changed from the design: the Test centre gets no child skeleton. It
+    draws its exam list in the same task as its first paint, so the cover
+    hands over straight to the real cards.
+  - `tests/e2e/test_pwa_practice_entry.py` is in the progressive-browser CI
+    job, whose limit goes from 18 to 30 min (main's WebKit run timed out at
+    18 min on 2026-11-23, 10 min of it the browser install).
+  - Lab, 390 px: the panda first shows at ~310 ms for the lesson entry and
+    the word pages, and never for the centres, `openExam` or `startReview`.
+    Lesson entry is ~115 ms sooner on both engines.
+
 - [ ] 2.9 Launch: a shorter path to the first frame (design decision 13).
   - Move off the PWA first-frame path only the `<head>` resources that 1.3
     shows cost at least 100 ms of the cold first frame and the shell does
@@ -350,7 +426,7 @@ identity.
     flows);
   - Telegram is unchanged (`test_miniapp_smoke.py`), and the lab
     before/after is recorded.
-- [ ] 2.10 Pull-to-refresh: a spinning ring, region skeletons and one exact
+- [x] 2.10 Pull-to-refresh: a spinning ring, region skeletons and one exact
   threshold (design decision 14), in `iphone-pwa-refresh.js` and the tabs'
   existing loaders.
   - The threshold is one constant: 140 px of finger travel. The arc fills
@@ -382,7 +458,16 @@ identity.
   - release to first skeleton frame ≤200 ms, and release to settled content
     within the 1.3 baseline;
   - the i18n guard passes.
-- [ ] 2.11 Answers graded on the device in the in-lesson personal review and
+
+  Status (2026-11-24): done (contract doc, "Pull-to-refresh: one exact
+  distance, a spinning ring, the tab refreshed in place"). The PWA course
+  response now carries `Last-Modified`, which the pull compares with
+  `document.lastModified`, from the address the page was loaded from.
+  Lab, 390 px, median ms, before → after: release to the first frame with
+  the tab's skeleton 420–480 → 14–17; release to settled 1936–2160 →
+  614–617 (the 600 ms minimum spin). The version check is a 304 without a
+  body (Chromium); on the iPhone it is to be confirmed on the device.
+- [x] 2.11 Answers graded on the device in the in-lesson personal review and
   the Mistakes review (design decision 15; owner choice (a) on 2026-11-23
   covers both).
   - **Server:** when the request declares local grading, the adaptive plan
@@ -410,7 +495,10 @@ identity.
     duplicate-answer results;
   - an old client request without the field gets no key;
   - the analytics and monitoring checker and the Mini App smoke tests pass.
-- [ ] 2.12 Pro, trial and limit windows (design decision 16; PWA only).
+
+  Status (2026-11-29): done. See "Answers graded on the device" in
+  `docs/PERFORMANCE_PWA_PROGRESSIVE_LOADING.md`.
+- [x] 2.12 Pro, trial and limit windows (design decision 16; PWA only).
   - Sheet: no loading text; as many skeleton plans as the server last
     returned; the course page's actor is reused; a repeat open shows the
     remembered overview at once, and the pay button waits for the fresh
@@ -433,6 +521,35 @@ identity.
   - payment start, return, polling and the exit offer behave as before (the
     existing checkout tests pass), and the i18n guard passes;
   - the lab before/after from 1.3 is recorded.
+
+  Status (2026-11-24): the sheet part is done (contract doc, "Pro sheet: no
+  loading text, one request, plans at once on a repeat open"): no visible
+  loading text, the stored plan count, the course actor, the remembered
+  overview with pay waiting for the fresh answer, and the preview-lesson
+  prefetch. Lab: first open ready 358 → 208 ms (Chromium) and 357 → 191 ms
+  (WebKit); a repeat open shows no placeholder.
+
+  Status (2026-11-24): the layers are done too (contract doc, "Checkout and
+  trial layers: the child's header at once, revealed at its first paint").
+  Until the child paints, the layer shows the child's header with a working
+  close and, after 150 ms, bars shaped like its first screen. The checkout
+  reveals at its first paint, the trial when its intro is drawn. A 20 s
+  error with Retry. The trial page is in `WARM_PAGES`. Lab: the
+  child's own paint is unchanged; the layer's first frame (22–37 ms) now
+  shows the header and close instead of empty paper. Still over target:
+  the checkout's first open on WebKit (1306 ms vs 1000 ms). That is the
+  checkout page's own first paint; its head has three parser-blocking
+  scripts, and which one holds it is not measured yet (owner decision;
+  see the contract doc).
+
+  Status (2026-11-29): the owner asked for the Pro checkout and the limit
+  sheet to open as fast and as smoothly as possible (contract doc, "Open
+  speed and smoothness"). The PWA checkout no longer loads the Telegram
+  SDK (the page sets `tg` to null there); the sheet is focused after its
+  first render; the loading view keeps the country selector's row, and the
+  checkout cover follows main's new PWA checkout header (PR #363), so
+  nothing moves on either engine. Chromium at 4× CPU: checkout child paint 209 → 134 ms,
+  sheet first frame 116 → 101 ms (first) and 69 → 46 ms (repeat).
 - [ ] 2.13 PWA condition matrix (design.md, §7). It runs last in group 2,
   after 2.14–2.16.
   - For every PWA cell marked ✔, run the named test once on this branch and
@@ -473,7 +590,7 @@ identity.
   - the warm-up still writes its stamp, and a returning learner's first
     Dictionary open stays within its 1.3 target;
   - the existing service worker tests pass.
-- [ ] 2.16 Rating repeat open shows the list it already has (owner,
+- [x] 2.16 Rating repeat open shows the list it already has (owner,
   2026-11-23; 1.3 finding 4).
   - A repeat open of Rating shows the verified leaderboard already in memory
     at once, and refreshes it in place, as Profile does.
@@ -487,6 +604,13 @@ identity.
   - the Rating geometry regressions pass at 320, 390 and 430 px;
   - an account switch never shows the previous account's list;
   - Telegram is unchanged (`test_miniapp_smoke.py`).
+
+  Status (2026-11-23): done. Contract doc, "Rating repeat open: the list it
+  has, refreshed in place".
+  - `renderRating` reuses the leaderboard when `RATING_OWNER` is the
+    current `PWA_COURSE_USER_ID`; a failed refresh keeps the list.
+  - Lab: a repeat open is ready in 28–34 ms (was 180–197) with no
+    placeholder frame; the first open is unchanged.
 
 ## 3. Native Android (same initiative, after group 2)
 

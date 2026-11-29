@@ -679,8 +679,37 @@ and the lab harness were read on the same launches.
 **Reading.** Use `railway logs` filtered on `CLIENTLOG event=pwa_launch`
 (memory: `railway-logs-debugging`). Group by `plat`, `sw`, `vp` and `msg`.
 Report p50 and p75 of `fcp`, `lcp`, `ready` and `ttfb`.
-- **The 7-day readings:** pending; they need a deploy and are added here
-  afterwards.
+- **The readings after deploy** (owner, 2026-11-29: about 6 days are
+  enough). Every deployment since #347, 2026-11-23 09:20 to 2026-11-28
+  14:28 UTC: 78 launches, 70 at `390` and 8 at `430`. p50 / p75, ms:
+
+  | Group | Launches | `ttfb` | `fcp` | `lcp` | `ready` |
+  |---|---|---|---|---|---|
+  | All | 78 | 1113 / 1634 | 2611 / 3324 | 3954 / 4426 | 3654 / 4303 |
+  | Home Screen, worker (`standalone`, `sw=1`) | 51 | 1552 / 2056 | 2846 / 3470 | 4050 / 4709 | 3902 / 4632 |
+  | Home Screen, no worker (`sw=0`) | 7 | 456 / 716 | 1355 / 2904 | 3307 / 4125 | 2861 / 3762 |
+  | Browser, no worker | 17 | 579 / 702 | 1655 / 1807 | 1860 / 2364 | 2255 / 2488 |
+  | Browser, worker | 3 | 443 / 519 | 689 / 820 | 955 / 955 | 1281 / 1289 |
+
+  - `msg`: 56 `warm` and 22 `cold`. The HTML word was `200` on all 78: no
+    launch revalidated the course HTML (`304`) or took it from the cache.
+  - `ttfb` is 0 on 9 Home Screen worker launches (`kb` 33–60, the
+    worker-answered case above). They are left out of `ttfb` only.
+  - `lcp` and `slowest_event` are empty on 11 launches from engines
+    without those entries (older Safari, in-app browsers). `cls` is empty on
+    all 78: WebKit has no layout-shift entries.
+  - Kept outliers: two Home Screen launches with `ttfb` 11.4 s and 13.6 s,
+    and one whose first paint came at 76.9 s. They move p95, not p50/p75.
+  - **Finding for decision 3: Safari pays the worker takeover.** On the
+    Home Screen, a launch the worker controls gets the first HTML byte
+    about 1.1 s later (`ttfb` p50 1552 against 456 ms) and is course-ready
+    about 1 s later (p50 3902 against 2861 ms) than a launch without it.
+    The browser without the worker is ready at p50 2255 ms.
+  - These worker launches are the everyday case (51 of 78). Each one
+    downloads the full HTML (`kb` p50 297), never a `304`.
+  - Whether to act is the owner's decision (decision 13, the WebKit
+    target); nothing is changed here. The no-worker Home Screen group is
+    small (7 launches).
 - **Tests:** `tests/e2e/test_pwa_launch_timing.py` (Chromium and WebKit).
   - One beacon after ready, with only these keys and no account data.
   - It is sent at once when the page is hidden, and never twice.
@@ -726,6 +755,749 @@ engine, median ms; before → after):
 
 The timing is unchanged within run-to-run noise, and both engines stay inside
 the targets. What changed is what the learner sees during the ~320 ms wait.
+
+## Dictionary and Phrases cover (task 2.4)
+
+PWA path only (`PWA_COURSE_HOST`). Telegram keeps its pre-warm and its
+status text. No new copy.
+
+- **Before the child paints,** the course covers the layer with the child's
+  first viewport:
+  - a working Back, in the child's own box and glyph (←);
+  - for the Dictionary, the real title: `dictionaryPage.title`, the child's
+    own string;
+  - after 150 ms, the bars, so a fast open never flashes them.
+    - Dictionary: the search field, the count, and word rows (hanzi, pinyin,
+      meaning, level pill) in the 88 px row slots, in the shared
+      `pwa-layout-ink` and pulse.
+    - Phrases: the search field, the two category chips, and rows that copy
+      the child's own static `.phrase-skeleton`, so the handoff changes
+      nothing.
+
+  The cover shows no other visible text. Its `role="status"` keeps the
+  `resourceFrame.loading` label for screen readers, visually hidden.
+- **One geometry source:** `LAYER_COVER` in `RESOURCE` (`course-v3.html`)
+  holds the child's measured PWA layout: Back, title, field, chips, and row
+  top, height and gap.
+  - `tests/e2e/test_pwa_layer_cover.py` compares it with the child at 320,
+    390 and 430 px on Chromium and WebKit. The header and the first three
+    rows must agree within 2 px.
+  - If a child's layout changes, that test fails until the table follows.
+- **Reveal:** the PWA layer response (`_pwa_layer_html` in
+  `app/api/pwa_auth.py`) adds a signal before `</body>`. After two
+  animation frames, so after the first paint, it calls
+  `RESOURCE.layerPainted(window)`. The course then hides the cover and wires
+  the child's swipe. The iframe `load` stays as the fallback, for example for
+  an older page cached without the signal.
+- **Error:** the cover shows `courseLoadError.body` with Retry
+  (`courseLoadError.btn`) and keeps Back:
+  - after 20 s without the signal;
+  - at once, when `load` brings a page that is not the layer, such as the
+    browser's network error page.
+
+  Retry rebuilds the frame and the cover.
+- **No Telegram SDK on the PWA path:** `_pwa_layer_html` drops the
+  parser-blocking `telegram-web-app.js` from `/iphone-pwa/dictionary` and
+  `/iphone-pwa/phrases`. Every `Telegram.WebApp` use in both pages is
+  guarded (`window.Telegram && window.Telegram.WebApp`), checked before the
+  change. Telegram's `/hsk-lugat.html` and `/hsk-gaplar.html` keep their
+  bytes, the SDK included.
+- **Why the Dictionary page has no static placeholder rows** (a change from
+  design decision 5): its static header is in Uzbek until its init localizes
+  it and draws the list, in the same task. So the signal comes after init,
+  and the cover hands over straight to the real rows. Static rows in the
+  child would never be seen, so the shared file stays as it is. Phrases
+  already draws its own skeleton, and the cover matches it.
+
+**Lab, 390 px** (`measure_pwa_lab.py --parts layers`, 3 runs per engine,
+median ms; before → after):
+
+| Open | Chromium ready | WebKit ready | Target, Chromium / WebKit |
+|---|---|---|---|
+| Dictionary, first | 7396 → 1633 | 8637 → 2545 | 1000 / 1000 |
+| Dictionary, repeat | 32 → 32 | 31 → 29 | 35 / 32 |
+| Dictionary, returning learner | 366 → 395 | 261 → 285 | 435 / 314 |
+| Phrases, first (right after Dictionary) | 894 → 1156 | 875 → 1001 | 1000 / 1000 |
+| Phrases, repeat | 55 → 59 | 31 → 31 | 65 / 34 |
+| Phrases, returning learner | 634 → 649 | 641 → 619 | 714 / 681 |
+
+- **Dictionary, first open:** the cover used to wait for `load`. That
+  includes `hsk-extra.js` (~1.1 MB of strokes and examples), which the page
+  loads without blocking after the word list. The cover now goes when the
+  list paints: 5.8 s sooner on Chromium, 6.1 s on WebKit. What is left
+  (1.5 s and 2.5 s) is the page's own word data on the lab's 1.6 Mbps link.
+  It stays over the 1000 ms target, as before, and is outside this task.
+- **Phrases and Inbox right after Dictionary:** in the lab order they open
+  while the Dictionary's `hsk-extra.js` is still downloading on the same
+  slow link. Before, the learner could not leave the Dictionary until that
+  download ended. Opened without that download running, both are
+  unchanged (Chromium, 3 runs): Phrases first, opened before Dictionary,
+  1092 → 1062; Inbox, opened before Dictionary, 361 → 346 (first) and
+  347 → 347 (repeat).
+- **Returning learner, Dictionary:** 25–30 ms later. The cover now waits
+  two frames after the list for the child's paint signal, where `load` came
+  slightly earlier on a cached page. Both engines stay within the target.
+
+## Practice entry: the panda only when slow, skeletons for the hubs (task 2.8)
+
+PWA path only (`PWA_COURSE_HOST`, `html.hsk-pwa-practice`). Telegram keeps
+its panda at once and its 720 ms lesson minimum. No new copy.
+
+- **One rule for a session start** (design decision 9), passed as options to
+  the two existing components:
+  - `HSKLessonPresentation.beginLessonEntry(..., showAfterMs:300,
+    minVisibleMs:300)` for the lesson entry;
+  - `iphone-pwa-practice-boot.js` (`PANDA_AFTER_MS`, `PANDA_MIN_MS`) for
+    starts inside an open practice page: again, retry, Test `openExam(...)`
+    and Mistakes `startReview(...)`;
+  - the course's practice entry (`mountPracticeFrame`) for the first open of
+    Recognition, Pronunciation and Memorize.
+
+  For the first 300 ms nothing new is drawn. The overlay is there but
+  transparent (`is-waiting`), so a second tap cannot start a second session,
+  and the screen the learner tapped from stays: the map, or the finished
+  practice screen. A start ready by then opens with no panda. Otherwise the
+  panda appears at 300 ms and stays at least 300 ms from its first frame.
+  Reduced motion uses the same timing.
+- **First open of a word page:** the course entry shows only Back for the
+  first 300 ms, then the panda. The frame is revealed when the child is
+  ready, but not sooner than 300 ms after the panda's first frame (counted
+  from the frame, not the insert, so a slow phone still shows it 300 ms;
+  CI WebKit showed 275–285 ms before this). Behind the hidden frame the
+  child's own loader takes no part, so the learner sees one loader at a time.
+- **Test and Mistakes centres:** no panda. Until the child paints, the
+  course draws the centre's first viewport (`PRACTICE_COVER` and
+  `practiceCover` in `course-v3.html`), the same way as the Dictionary
+  cover (decision 5):
+  - Back and the title at once; after 150 ms the bars: the subtitle lines,
+    then three exam cards (Test), or the review card, two chips and three
+    target rows (Mistakes);
+  - the text lines and the review card hold the real strings, hidden, so
+    they wrap like the child in every language and width;
+  - no other visible text; `resourceFrame.loading` stays for screen readers;
+  - after 20 s, or when `load` brings a page that is not the centre, the
+    error (`courseLoadError.body`) with Retry (`courseLoadError.btn`) and
+    Back. Retry reloads the frame.
+
+  The boot reveals the frame as soon as the centre is in the page, without
+  waiting for its data.
+- **Mistakes list:** the spinner and "Yuklanmoqda…" become placeholders, on
+  the first load and on a category change: the review card (sized by its own
+  hidden copy), two chips and three target rows at the list's sizes. "Yana
+  ko'rsatish" keeps its button state. Telegram keeps the spinner. A list
+  request that hangs keeps the placeholders until the browser ends it, then
+  the page's own error with Retry; Back works throughout. (Before, the panda
+  covered the page and the 20 s fallback showed.)
+- **Boot fallback:** after 20 s the message now has Retry
+  (`practiceGateError.retry`, reloads the page) before Back.
+- **Changed from the design:** the Test centre gets no child skeleton. It
+  draws its exam list in the same task as its first paint (`renderHub()`
+  from the URL level), so a placeholder there would never be seen. The
+  parent cover hands over straight to the real cards.
+- **Known, unchanged:** if a review cannot start for a reason other than the
+  limit, the Mistakes page shows its alert and the loader stays until the
+  20 s fallback, as before this task.
+
+`tests/e2e/test_pwa_practice_entry.py` (Chromium and WebKit) checks the
+timing rule for each start, the one-loader rule in every frame, the cover
+against the centre at 320, 390 and 430 px in all three languages (within
+8 px), the Mistakes placeholders against the list, both 20 s errors with
+Retry, and the Telegram lesson entry.
+
+**Lab, 390 px** (`measure_pwa_lab.py --parts flows`, 3 runs per engine,
+median ms, before → after; "before" is the 2.4 commit, measured with the same
+lab). Ready is the tap to the session or page on screen; "panda" is when the
+panda first became visible, "—" when no run showed it.
+
+| Start | Chromium ready | Chromium panda | WebKit ready | WebKit panda |
+|---|---|---|---|---|
+| Lesson entry | 810 → 695 | 25 → 376 | 793 → 675 | 13 → 343 |
+| Recognition, first | 1361 → 1435 | 13 → 312 | 1581 → 1548 | 14 → 314 |
+| Recognition, repeat | 830 → 829 | 14 → 313 | 835 → 831 | 16 → 315 |
+| Pronunciation, first | 899 → 883 | 14 → 313 | 914 → 883 | 15 → 315 |
+| Pronunciation, repeat | 835 → 830 | 14 → 313 | 847 → 818 | 15 → 315 |
+| Memorize, first | 982 → 958 | 7 → 317 | 1027 → 997 | 10 → 303 |
+| Memorize, repeat | 680 → 675 | 11 → 308 | 678 → 660 | 10 → 308 |
+| Test centre, first | 264 → 270 | 14 → — | 282 → 267 | 15 → — |
+| Test centre, repeat | 201 → 201 | 13 → — | 198 → 205 | 16 → — |
+| Mistakes centre, first | 601 → 588 | 13 → — | 597 → 593 | 14 → — |
+| Mistakes centre, repeat | 514 → 516 | 14 → — | 520 → 526 | 16 → — |
+| Test `openExam` | 241 → 240 | 9 → — | 279 → 268 | 13 → — |
+| Mistakes `startReview` | 192 → 192 | 8 → — | 196 → 186 | 12 → — |
+
+- **The panda** now appears only after 300 ms, and never for the centres or
+  for a start ready within 300 ms. Lesson entry is ~115 ms sooner on both
+  engines: the PWA no longer waits for Telegram's 720 ms minimum.
+- **Mistakes centre:** the centre's own page takes over from the course's
+  cover at 256 ms on both engines; before, the panda covered it until
+  587 ms (Chromium) and 581 ms (WebKit).
+- **Recognition, first open, Chromium:** 1361 → 1435 in this pair, with runs
+  from 1351 to 1437. An earlier pair of the same code measured 1415 → 1413,
+  and WebKit is 33 ms faster. Before and after it is over the 1000 ms
+  target, which is the page's word data on the lab link, outside this task.
+- **Not in this task:** the Voice open (the Voice tab's start button) still
+  shows its panda at once (13 ms Chromium, 14 ms WebKit), unchanged.
+- **Lab change:** `lab.pandaShown` now also requires every ancestor to be
+  opaque (`lab.opaque`). The earlier lab counted the panda inside the
+  transparent `is-waiting` overlay as visible, so it reported a panda at
+  7–14 ms for starts that never showed one.
+
+## Rating repeat open: the list it has, refreshed in place (task 2.16)
+
+PWA path only (`PWA_COURSE_HOST`). Telegram is unchanged. No new copy.
+
+- **Before:** every return to Course refreshes the course progress, which
+  marks Rating for a reload (`ratingLoaded=false`). The next Rating open
+  then drew the 28 placeholders again for 150–167 ms, although the
+  leaderboard from a moment ago was still in memory (1.3 finding 4).
+- **Now:** a repeat open draws the leaderboard this page already verified,
+  in the same task as the tap, and asks for the fresh one. When it arrives,
+  the rows update in place, with no placeholder frame.
+  - Only in-memory state of the current verified session is reused, never
+    stored data (rule 6, "Safe cached data"). `applyRatingPayload` records
+    the owner (`RATING_OWNER`, the verified `PWA_COURSE_USER_ID`); another
+    owner gets the placeholders and its own request. An owner change also
+    reloads the page, as before.
+  - A failed or timed-out refresh keeps the list on screen, with no error
+    card; the next open tries again.
+  - The placeholders still show on the first open, after an error, and for
+    another owner.
+
+`tests/e2e/test_pwa_progressive_sections.py`
+(`test_rating_repeat_open_shows_the_list_it_has_and_refreshes_in_place`, 320,
+390 and 430 px, Chromium and WebKit) checks: the kept list in the tap's own
+task, one refresh request, no placeholder in any frame, the title, podium,
+member count, first row and nav within the layout bound against the first
+open, a failed refresh that keeps the list, and an owner change that shows
+only placeholders.
+
+**Lab** (`measure_pwa_lab.py --parts tabs`, 3 runs per width, median ms,
+before → after; 320 / 390 / 430 px):
+
+| Rating open | Chromium ready | WebKit ready | Placeholders shown |
+|---|---|---|---|
+| First | 207/196/207 → 208/194/207 | 200/202/201 → 206/206/209 | 152–168 → unchanged |
+| Repeat | 180/195/195 → 30/28/30 | 192/197/194 → 32/34/33 | 152–167 → none |
+
+Other tabs are within run spread.
+
+## Pro sheet: no loading text, one request, plans at once on a repeat open (task 2.12, sheet)
+
+PWA path only (`iphone-pwa-inline-pro.js`). The checkout design, colours,
+copy and payment logic are unchanged: the price is still the server's, and
+`lava/start` sends only the plan and email. No new copy.
+
+- **No loading text.** The sheet draws its header, benefits, plan skeletons
+  and the disabled pay button; "Tariflar yuklanmoqda…" stays for screen
+  readers only (`role="status"`, visually hidden).
+- **As many skeleton plans as the server last sent.** The main view stores
+  only its plan count (`hsk_pwa_pro_plan_slots_v1`, 0–2, default 2). Each
+  skeleton holds a real card's lines, hidden (term, reference, price, and
+  per month on the year card), so it has the card's height at every width.
+- **One request instead of two.** On the course page, and in a practice
+  frame inside it, the sheet reuses the course's verified actor
+  (`pwaCourseActor()`), so the overview no longer waits for its own
+  `pwa-auth/session` read. The course's owner check stays: on a return with
+  another owner the course leaves for sign-in, sheet included. A standalone
+  practice page keeps its own session read.
+- **Repeat open.** The last overview for this owner and source shows at once
+  from memory and is refreshed quietly; prices update in place. The pay
+  button stays disabled until the fresh answer. A failed refresh is a failed
+  load (error and Retry): a remembered overview is never paid from.
+  - Memory only, because it holds the email; it is dropped when the owner
+    changes and after a payment. A remembered paid, pending or blocked
+    state is never shown; those opens load as before.
+- **Preview lesson.** A preview lesson always opens the sheet at its half.
+  At the lesson start the course calls `HSKPwaInlinePro.prefetch` with the
+  lesson's source (`v3_locked_lesson`). The request carries `inline_preview`,
+  so the server records no analytics entry, and the client sends no event.
+  That answer is the opening's fresh answer once, within 10 minutes; later
+  opens revalidate.
+
+`tests/e2e/test_pwa_pro_sheet.py` (Chromium and WebKit) checks: no visible
+loading text in any frame, one overview and no session request on the first
+open, the skeleton-to-plans swap within 8 px at 320/390/430, the stored plan
+count, a repeat open with plans in the tap's own task and pay disabled until
+a changed price arrives, a failed refresh, an owner switch, and the
+prefetch.
+
+**Lab, 390 px** (`measure_pwa_lab.py --parts pro`, 3 runs, median ms, before →
+after). Ready is the pay button active with no skeleton.
+
+| Sheet open | Chromium ready | Chromium placeholders | WebKit ready | WebKit placeholders |
+|---|---|---|---|---|
+| First | 358 → 208 | 317 → 162 | 357 → 191 | 286 → 122 |
+| Repeat | 193 → 189 | 162 → none | 190 → 191 | 150 → none |
+
+On a repeat open the plans are on screen in the first frame; ready is when
+the fresh answer enables the pay button. The checkout and trial layers are
+the next part of this task.
+
+## Checkout and trial layers: the child's header at once, revealed at its first paint (task 2.12, layers)
+
+PWA path only (`App.openPwaCheckout` in `course-v3.html`). The checkout and
+trial pages, their design, copy and payment logic are unchanged; Telegram's
+`/subscription.html` keeps its bytes. No new copy.
+
+- **Until the child paints, the layer is the child's first viewport.** It
+  opens with the child's own header at the child's positions: the
+  checkout's close, centred "HSK AI PRO" title and help place (main's PWA
+  checkout header since PR #363), or the trial's "HSK AI PRO" brand and
+  close. Back and close work at once (`pwaCheckoutBack`, the same path
+  as the edge Back). After 150 ms, bars shaped like the first screen
+  appear: for the checkout the help circle, the three step bars, the title
+  and text lines and the price box; for the trial the panda's place and
+  the button. There is no visible loading text; `resourceFrame.loading` is
+  for screen readers.
+- **Reveal.**
+  - Checkout: at its first paint, through the layers' existing signal
+    (`_PWA_LAYER_READY_SCRIPT` calls `RESOURCE.layerPainted`), which the
+    server adds only to the PWA checkout response.
+  - Trial: when the page drops `li-trial-pending`, that is, when its intro
+    (or its own error) is drawn. The trial's own waiting screen stays under
+    the cover, so the learner sees one header from tap to intro.
+  - `load` is the fallback. A page that is not ours (the browser's error
+    page) shows the error at once.
+- **Error.** After 20 s without the child, `courseLoadError.body` with Retry
+  (`courseLoadError.btn`); the header and its close stay. A late paint still
+  reveals the child.
+- **Warm-up.** The trial page (`/iphone-pwa/onboarding/li?embedded=1&offer=trial`)
+  joins the service worker's `WARM_PAGES`, next to the checkout.
+
+`tests/e2e/test_pwa_checkout_cover.py` (Chromium and WebKit) checks the
+cover against the child at 320/390/430 px in uz, ru and tj: the header
+within 2 px and the panda's place within 4 px. It also checks that there is
+no loading text, that the checkout reveals before its `load` and the trial
+only after its waiting screen, that Back and close work before the child
+exists, the 150 ms bar window, the 20 s error with Retry, and a failed
+request.
+
+**Lab, 390 px** (`measure_pwa_lab.py --parts pro`, 3 runs, median ms, before →
+after). The child paint is the tap to the child page's first contentful
+paint.
+
+| Layer open | Chromium child paint | WebKit child paint |
+|---|---|---|
+| Checkout, first | 449 → 470 | 1295 → 1306 |
+| Checkout, returning | 189 → 192 | 188 → 187 |
+| Trial, first | 454 → 499 | 815 → 805 |
+| Trial, returning | 269 → 254 | 520 → 516 |
+
+- **The child's own paint is unchanged** within run-to-run spread (Chromium
+  trial, first: 434–518 ms across runs). The cover does not make the child
+  faster; it fills the wait.
+- **What changes is the layer's first frame**, 22–37 ms after the tap: it
+  now shows the child's header and a working close instead of empty paper.
+- **Still over target: the checkout's first open on WebKit** (1306 ms, target
+  1000 ms). The checkout's head loads three parser-blocking scripts: the
+  Telegram SDK and two i18n catalogs. Which of them holds the paint is not
+  measured yet. The 1.3 owner decision removed the SDK from Dictionary and
+  Phrases only, so the checkout page needs its own owner decision. The owner
+  asked for it on 2026-11-29; see "Open speed and smoothness" below.
+
+### Open speed and smoothness (owner, 2026-11-29)
+
+The owner asked for the Pro checkout and the limit sheet to open as fast and
+as smoothly as possible. PWA path only; Telegram is unchanged.
+
+- **No Telegram SDK in the PWA checkout.** On `/iphone-pwa/checkout` the page
+  sets `tg` to null, and its other scripts read `window.Telegram` only when
+  it exists, so the SDK was only a parser-blocking script before the first
+  paint. The route drops it, as for the course, Dictionary and Phrases.
+  Telegram's `/subscription.html` keeps its bytes, the SDK included.
+- **The sheet is focused after its first render.** Focusing first made the
+  browser lay the sheet out twice before its first frame. The dialog still
+  gets the focus in the tap's own task.
+- **Nothing moves when the plans arrive.** The loading view keeps an empty
+  country-selector row (a hidden `select`, so each engine draws its own
+  height). Without it the title moved 26 px on Chromium and 9 px on WebKit
+  when main's selector arrived.
+- **The checkout cover follows main's new PWA checkout header** (PR #363):
+  close at the left, the centred "HSK AI PRO" title and help at the right
+  in a 48 px row, within 2 px of the child on both engines.
+- **An owner recheck drops the course's actor only while a sheet is open,**
+  so a later preview prefetch does not read its own session.
+
+Not changed, measured: the checkout's `focus()` costs no extra layout (3 ms
+at 4× CPU); warming the country lookup would save 1 ms on WebKit and 6 ms at
+4× CPU on Chromium, too little for more code.
+
+A/B on the same page, Chromium at 4× CPU, 390 px, median of 5 runs (ms).
+Each row switches one change off and on.
+
+| Open | Before | After |
+|---|---|---|
+| Checkout: tap to the child's first paint (SDK) | 209 | 134 |
+| Limit sheet, first: tap to first painted frame (focus) | 116 | 101 |
+| Limit sheet, repeat: tap to first painted frame (focus) | 69 | 46 |
+
+With the changes, WebKit at 390 px: the sheet's first frame 43 ms after the
+tap (repeat 13 ms), plans 17 ms after the overview answer, the checkout cover
+16 ms and the checkout page 143 ms after the tap (median of 5, local
+fixture). The longest frame during an open was 36 ms on WebKit and 41 ms
+on Chromium at 4× CPU (the checkout page's own scripts).
+
+## Pull-to-refresh: one exact distance, a spinning ring, the tab refreshed in place (task 2.10)
+
+PWA path only (`iphone-pwa-refresh.js` on `/iphone-pwa/course`). The Telegram
+Mini App has no pull-to-refresh and is unchanged. No new copy.
+
+- **One exact distance.** The threshold is one constant: 140 px of finger
+  travel (the same distance as before). The ring follows the finger as
+  before. An arc around the icon fills with the distance. At exactly 140 px
+  the arc closes and the ring takes the accent colour (`--cin`). Pulling back
+  short of it un-arms it, and a release short of it springs back and asks
+  nothing.
+- **Released armed.**
+  - The ring stays where it armed and spins, one turn per 0.8 s (Web
+    Animations). With reduced motion it is a still, full ring.
+  - It spins for at least 600 ms, until the tab's regions settle.
+  - Another pull while it spins is ignored. Leaving the tab hides the ring,
+    and its regions still settle.
+  - No refresh starts over a flow, a sheet, the paywall, the Pro sheet, a
+    layer or the shake report.
+- **The tab refreshes in place** (`pwaPullRefresh` in `course-v3.html`). The
+  header, bell, settings and nav stay real.
+  - Course: `refreshCourseProgress()`. Below the real header, the course
+    body waits behind the initial shell's body, taken once at boot. Its
+    first card lines up with the first content block.
+  - Rating: the active sub-tab's request (`loadLatestRating` or
+    `loadReferrals`), shown with `ratingLoadingHtml()`.
+  - Profile: the course map, and `loadProfileDetail(true)` past its 30 s
+    guard. The name and avatar stay real. Everything below them waits behind
+    the profile shell's placeholders, and the accuracy rings behind their own.
+- **Settle.**
+  - Success renders the new content where the old content was. The tab
+    stays at the top.
+  - A failure, or the regions' 10 s deadline, puts the previous content back
+    unchanged, with one `courseLoadError.body` toast. Held nodes are hidden
+    while the refresh runs, not rebuilt. Rating re-renders its unchanged
+    state. Profile keeps its verified stats instead of showing their error.
+  - A page that cannot refresh in place (its course failed to load, or
+    access is locked) keeps the previous full reload.
+- **A new version still arrives.**
+  - The PWA course response now carries `Last-Modified`: the newest of the
+    page and its injected install-guide files. In production that is the
+    deploy's build time.
+  - In parallel with the regions, the page reads the address it was loaded
+    from with `cache: "no-cache"`. The page rewrites its own query after
+    loading, and only the loaded address is in the browser's cache, so this
+    is normally a 304. An unchanged page's body, if one comes, is cancelled.
+    It reloads only when that date is newer than `document.lastModified`;
+    the ring then spins until the page leaves.
+  - After a deploy that did not change the page, an open app's next pull
+    still reloads once, as every pull did before.
+
+`tests/e2e/test_pwa_pull_refresh.py` (Chromium and WebKit) checks:
+
+- 139 px does nothing, and back from 150 to 130 px un-arms; exactly 140 px
+  arms in the accent colour;
+- for each tab:
+  - the skeleton is in the first frame after the release;
+  - the ring spins (800 ms per turn) for at least 600 ms;
+  - the header and nav do not move;
+  - each skeleton part lies within 8 px of where its content lands, and the
+    content lands where it was;
+  - the tab stays at the top;
+  - a second pull asks nothing;
+- a failure on each tab gives back the same text with one toast (Uzbek);
+- leaving the tab hides the ring, and the region still settles;
+- an equal page date gives one conditional read of the loaded address and
+  no reload, and a newer one exactly one reload, to the same tab;
+- no refresh over a sheet or the Pro sheet;
+- with reduced motion, a still, full ring.
+
+`tests/test_pwa_browser_auth.py` checks the `Last-Modified` header on the
+course response and on its 304.
+
+**Lab, 390 px** (`measure_pwa_lab.py --parts refresh`, 3 runs, median ms,
+before → after). Before is the 1.3 baseline, a full reload of the page. The
+first frame is the release to the first frame showing the tab's skeleton
+(before: the reloaded page's first paint). Settled is the release to the tab
+ready with the ring gone.
+
+| Pull on | Chromium first frame | Chromium settled | WebKit first frame | WebKit settled |
+|---|---|---|---|---|
+| Course | 420 → 16 | 1936 → 615 | 466 → 14 | 1968 → 614 |
+| Rating | 426 → 17 | 2028 → 616 | 480 → 16 | 2132 → 616 |
+| Profile | 426 → 17 | 2060 → 617 | 480 → 17 | 2160 → 616 |
+
+- **Settled is the 600 ms minimum spin.** The lab answers each read in
+  about 150 ms. On a slower network the tab settles when its reads do.
+- **The version check costs almost nothing.** Chromium: a 304, no body
+  (the page is 246 KB compressed). Playwright's WebKit keeps no HTTP cache
+  for the page, so it gets a 200; the page cancels its body once the date is
+  seen, after at most 8 KB. The lab notes such cancelled answers apart from
+  its request log (`html_status` `200-cancelled`). On an iPhone, whether
+  Safari sends the conditional read is to be confirmed on the device.
+
+## Back during an active lesson, test or Mistakes review (task 2.6, sessions)
+
+PWA path only. Telegram keeps today's behaviour, including the test's and the
+review's immediate ✕.
+
+- **Lesson** (`NavBack` in `course-v3.html`, behind `PWA_COURSE_HOST`):
+  - While the lesson (`#flow`) is the top layer, an edge swipe is still
+    claimed but the lesson does not follow the finger: no transform, no
+    scrim.
+  - A completed swipe goes back at once through the same swipe path, which
+    opens the existing "Darsdan chiqasizmi?" confirmation
+    (`App.requestExitFlow`). The browser's own history swipe for the same
+    gesture is still deduplicated.
+  - Browser back and the Telegram BackButton already opened it; a second
+    back closes the question.
+  - Cancel keeps the same card. A confirmed exit keeps the promised resume on
+    both paths:
+    - `saveLessonResume()`: the same card when the part opens again;
+    - `Foundation.pause()`: the same Foundation step.
+- **Test exam and Mistakes review** (owner choice a; the copy approved on
+  2026-11-22):
+  - While an exam's questions or a review's answers are on screen, the ✕,
+    the edge swipe and browser back open one confirmation:
+    - in the test, a bottom sheet built from the page's own card and buttons;
+    - in the review, the style of its limit sheet.
+  - Its copy is in the Mini App catalog (`ui.course_v3_test.exitConfirm`,
+    `ui.course_v3_mistakes.exitConfirm`), with the shared `action.exit`
+    label, in Uzbek, Russian and Tajik. It says the attempt is not saved and
+    promises no resume: the exam's answers live only in memory, and mistake
+    progress is written only by the review's completion.
+  - The practice boot's back (`swipeBack`) closes an open question first, so
+    browser back is one step.
+  - Cancel keeps the same question and the answers so far. A confirmed exit
+    leaves through `exitExam()` or `closeReview()` to the hub, with nothing
+    sent; the next back leaves the hub as today.
+  - Once a result is being saved or shown, nothing is asked. A missing
+    catalog also leaves at once.
+- **Outside a session** nothing changes. A sheet over the course still
+  follows the finger, and a hub's swipe still leaves at once.
+
+`tests/e2e/test_pwa_session_back.py` (Chromium and WebKit, in the
+progressive-browser CI job) checks:
+
+- **Lesson:**
+  - the lesson's transform stays `none` during the gesture;
+  - after the release the confirmation is open on the same card;
+  - cancel keeps the card;
+  - a short swipe asks nothing;
+  - browser back asks, and a second back closes the question;
+  - a confirmed exit resumes the same card, and the Foundation the same
+    step.
+- **Test and review:**
+  - the swipe moves neither the page nor the layer;
+  - the confirmation's copy in all three languages;
+  - cancel keeps the same question and answers;
+  - the ✕ and browser back ask, a second back closes the question;
+  - a confirmed exit returns to the hub with no completion request;
+  - the next back leaves the layer.
+- **Unchanged:**
+  - a sheet over the course follows the finger;
+  - a hub swipe leaves at once;
+  - outside the PWA route, the test's ✕ leaves at once with no question.
+
+## Back outside a session: every layer in one step (task 2.6, layers)
+
+Audit on 2026-11-29, PWA path, Chromium and WebKit at 390 px. Each layer was
+opened where a learner opens it. It was then closed three ways: the edge
+swipe, browser back, and the Telegram BackButton's path (`NavBack.goBack()`).
+
+- **Layers:**
+  - Settings and Friends, from the profile;
+  - Inbox, the lesson sheet, the writer overlay and the limit sheet (a
+    `NavBack` layer since main's PR #363), over the course scrolled to
+    400 px;
+  - the checkout layer;
+  - the five practice pages.
+- **Checked for each:**
+  - one step back: the same screen and top layer as before;
+  - the same scroll as before;
+  - no blank frame during the close;
+  - no page error.
+
+**One defect, WebKit only, also on main.** Browser back from a layer over a
+scrolled course (Inbox, lesson sheet, writer, limit sheet) closed the layer,
+then put the course at the top. After the popstate, WebKit restored the
+scroll saved with the base history entry. The swipe and the in-page Back
+kept the place.
+
+**Fix** (`NavBack.onPop`, behind `PWA_COURSE_HOST`): during the popstate,
+the base entry's `history.scrollRestoration` is `manual`. The browser's back
+now does exactly what the in-page Back does. The current entry gets `auto`
+back right after, so a reload still restores its place. Chromium already
+kept the place, and Telegram is unchanged.
+
+**Test:** `test_browser_back_closes_a_course_layer_where_the_course_was` in
+`tests/e2e/test_pwa_swipe_back.py` covers the four layers. It checks that:
+
+- the layer is closed;
+- every painted frame shows the course at 400 px;
+- the current entry is back to `auto`.
+
+Without the fix, it fails on WebKit: the course is at 0 px.
+
+## Lesson open, advance and finish (task 2.7)
+
+Lab on 2026-11-29 (`--parts flows`, 390 px, median of 3 runs per engine;
+Chromium at 4× CPU), against the 1.3 baselines. Every action meets its
+target, so nothing is changed: the finish keeps today's hidden button while
+`lesson/complete` runs, with no optimistic XP, rank or streak.
+
+| Action | Chromium, 1.3 → now | WebKit, 1.3 → now | Target Chromium / WebKit |
+|---|---|---|---|
+| Lesson open → first card | 828 → 693 | 810 → 672 | 911 / 891 |
+| Exercise advance | 29 → 29 | 26 → 25 | 32 / 29 |
+| Lesson finish → result | 337 → 350 | 231 → 244 | 371 / 254 |
+
+- **Lesson open is about 140 ms faster** since 2.8: the panda waits for a
+  slow start and the PWA has no 720 ms minimum.
+- **The fixture answers `lesson/complete` at once.** Production's server
+  time (p95 ≈490–670 ms) adds to the finish on a phone.
+- **Suites:** `test_pwa_learning_parity.py` (unit and e2e) passes.
+  `test_lesson_streak_celebration.py` passes except the checkpoint case,
+  which fails the same way on main (`07d515a0`): the Telegram Mini App now
+  opens the limit overlay, not `#paywall`.
+
+## Root-tab live peek (task 2.5)
+
+Design decision 6, owner choice (a). PWA path only (`PWA_COURSE_HOST`), in
+`NavBack` in `course-v3.html`. Telegram is unchanged.
+
+- **What is under the finger.** An edge drag on Practice, Voice, Rating or
+  Profile shows the screen back opens: the last one in `SCREEN_HISTORY`, else
+  Course.
+  - That screen is shown under the dragged tab in a fixed, non-scrolling box
+    (`.nb-under`), `inert` and `aria-hidden`.
+  - It sits at the scroll `App.show` will give it: Course at its current
+    lesson (the same 42% rule as `scrollToCurrentNode`), a tab at the top.
+  - The box is its own scroll container, so Course's sticky header sits
+    where it does on the open screen.
+  - The document scroll does not change. The dragged tab is opaque (paper)
+    down to the bottom edge (`.nb-tab`). The existing scrim dims the peek.
+- **Release past the threshold.** The tab finishes off-screen, then the
+  existing `goBack()` runs `App.show`. In the same task the box is removed
+  and the page is scrolled to the peeked position, so no frame shows
+  anything in between. The old `translateX(-22%)` slide-in is skipped for
+  this path; it stays for Telegram's BackButton and browser back.
+- **Cancel** (a short drag, or the system taking the touch). The tab snaps
+  back, then the box is removed. `SCREEN`, `SCREEN_HISTORY`, the history
+  length and the scroll are unchanged. A new drag during that snap-back takes
+  the box over.
+- **Reduced motion.** The tab does not follow the finger and there is no
+  peek. A completed swipe still goes back one step at once.
+- **Wide layout** (at least 900 px, Course's two columns): no peek; the drag
+  is as before.
+
+**Lab** (`scripts/measure_pwa_lab.py --parts swipe`, 390 px, 5 runs,
+median; before is `ac8bc491`). Chromium runs at 4× CPU; WebKit is not
+throttled and reports no long tasks.
+
+| Swipe | Engine | Drag frames p95, ms | First drag frame, ms | Release to settled, ms |
+|---|---|---|---|---|
+| Tab → Course | Chromium 4× | 19 → 19 (runs 18–20) | 26 → 53 | 619 → 233 |
+| Tab → tab | Chromium 4× | 18 → 18 | 22 → 23 | 499 → 218 |
+| Layer | Chromium 4× | 18 → 18 | 29 → 29 | 233 → 234 |
+| Tab → Course | WebKit | 18 → 27 (runs 26–28) | 24 → 55 | 534 → 295 |
+| Tab → tab | WebKit | 25 → 34 (runs 26–44) | 47 → 55 | 501 → 234 |
+| Layer | WebKit | 18 → 17 | 30 → 29 | 233 → 233 |
+
+- **The gate passes** on Chromium at 4× CPU: no long task in any run
+  (0 ms), and drag frames at p95 19 ms against 19.8 ms.
+- **Course is laid out when the finger touches the 16 px edge strip,**
+  before the drag begins. Laid out on the first drag frame instead, it made
+  a 55 ms long task and a p95 of 58 ms.
+- **Release is about 270–390 ms shorter:** the destination is already in
+  place, so the slide-in is gone.
+- **WebKit drag frames are slower** (p95 27 and 34 ms, against 18 and
+  25 ms): painting the screen underneath costs frames there. The owner
+  checks the drag on a real iPhone (5.1).
+- **Chromium's mobile emulation widens the layout viewport** while a tab is
+  held off its place, which clamps the dragged tab's scroll. This was the
+  same before the change; WebKit keeps the viewport and the scroll.
+- **iOS Simulator** (iPhone 17, 402 pt, Safari): mid-drag the strip shows
+  Course at its current lesson, and the release opens it in that same place.
+  390 px is covered by the tests.
+
+**Tests** (`tests/e2e/test_pwa_swipe_back.py`, Chromium and WebKit):
+
+- **Peek and landing**, for Course and for a tab-to-tab history, at 320, 390
+  and 430 px:
+  - mid-drag, the strip left of the tab shows the destination's own content;
+  - the release is one step, with no history entry added;
+  - the destination's anchor (Course's current lesson, else the first card)
+    lands within 8 px of where the peek showed it.
+- **Cancel:** a short drag and a system cancel leave everything as it was.
+- **Reduced motion:** no peek, no follow, one step back.
+
+## Answers graded on the device (task 2.11)
+
+Design decision 15, owner choice (a). PWA only (`PWA_COURSE_HOST`,
+`PWA_MISTAKES_HOST`). Telegram and Android keep server grading.
+
+- **Key.** The adaptive plan and the Mistakes review start take
+  `local_grading: true`. Only then does each question carry `key`: the
+  choice index or the builder's token order, with `correct_answer` and
+  `explanation`. One serializer builds it,
+  `mistake_drill_factory.public_question(..., local_grading=True)`, from the
+  same question the server grades. An old request gets today's shape.
+- **Grading.** `localGrade` is the same function in `course-v3.html` and
+  `course_v3_mistakes.html`. It normalises text like the server
+  (`re.sub(r"\s+", " ", s).strip()[:200]`) and needs a builder answer to use
+  every shown token, so it never grades an answer the server would refuse.
+  Feedback is drawn in the same task as the tap.
+- **Recording.** The server re-grades every answer against its own snapshot.
+  The first answer stays final, and targets, boxes and XP come from the
+  server only. The device sends its verdict as `local_correct`. The server
+  never uses it, and only logs a warning when it differs
+  (`Local grading mismatch (<surface>, <kind>): <item>`).
+  - Personal review: the answer is posted at once. A failure goes into the
+    existing outbox, which is sent at the next plan load and after
+    `lesson/complete` settles.
+  - Mistakes review: answers are posted one by one, in order. Finish waits
+    until all are recorded. On a failure it shows the existing error, and
+    Finish again is the retry.
+
+Lab on 2026-11-29 (`--parts answers`, 390 px, median of 3 runs per engine;
+Chromium at 4× CPU, 150 ms latency). Answer tap to the feedback's first
+frame, against the 1.3 baselines:
+
+| Action | Chromium, 1.3 → now | WebKit, 1.3 → now | Target Chromium / WebKit |
+|---|---|---|---|
+| Personal review answer, server now | 184 → 25 | 190 → 22 | 200 / 200 |
+| Personal review answer, server held 1 s | **1192** → 24 | **1198** → 23 | 200 / 200 |
+| Mistakes review answer, server now | 192 → 26 | 198 → 28 | 200 / 200 |
+| Mistakes review answer, server held 1 s | **1191** → 22 | **1196** → 28 | 200 / 200 |
+
+- **The feedback no longer waits for the network.** Before, even an
+  instant server cost one round trip. The lab fixture now returns keys as
+  the server does (`local_grading: true` in the request).
+- **On a phone** the Mistakes Finish can still wait for the last answers'
+  round trips. Today it waited for the same requests, one per tap.
+
+**Tests:**
+
+- `tests/test_local_grading_parity.py` (in the CI adaptive step):
+  - the page grader and both server graders (adaptive `_grade`, Mistakes
+    `answer_review_question`) give the same verdict for every answer to every
+    factory format: words, sentences, authored gap and dialog questions, and
+    replays;
+  - whitespace is normalised the same way;
+  - an old request gets no key.
+- `tests/test_course_adaptive_pwa.js`: PWA feedback before the reply, the
+  outbox, and the builder; Telegram sends no `local_grading`.
+- `tests/e2e/test_pwa_local_grading.py` (Chromium and WebKit):
+  - with the answer held, feedback within one frame and the lesson or review
+    goes on;
+  - with the answer failing, the personal review sends it after
+    `lesson/complete`;
+  - the Mistakes review completes only once every answer is recorded, in
+    order.
+- API and service tests:
+  - the flag reaches both services;
+  - a mismatch is only logged;
+  - a key answer is graded right by the server.
+- Real PostgreSQL: `test_course_adaptive_lesson_service` passes, including
+  the duplicate-answer and shared-plan lock tests. The Mistakes service has
+  no real-PostgreSQL module; its target, box, XP and duplicate tests
+  (`test_course_mistake_targets_flow`, `test_course_mistake_service`) pass.
 
 ## Backend course-map template cache
 
