@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.compositeOver
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.components.HskStageInk
 import com.pomp.hskai.core.design.components.HskStageInkOn
+import com.pomp.hskai.core.design.components.HskStageInkDay
 import com.pomp.hskai.core.design.components.HskStageTile
 import kotlin.math.max
 import kotlin.math.min
@@ -54,5 +55,10 @@ class LessonContrastTest {
             }
         }
         assertTrue("own rank", ratio(PompColors.LightOnCinnabar, PompColors.LightCinnabar) >= 4.5)
+    }
+
+    @Test fun streakDayMetadataRemainsReadableOnTheFixedDarkStage() {
+        assertTrue("upcoming day", ratio(HskStageInkDay.compositeOver(HskStageInk), HskStageInk) >= 4.5)
+        assertTrue("studied day", ratio(PompColors.LightGold, HskStageInk) >= 4.5)
     }
 }

@@ -305,6 +305,29 @@ class LessonUiContractTest {
                 if (name == "completed-learning-review") {
                     compose.onAllNodesWithText(context.getString(R.string.lesson_done_title)).assertCountEquals(1)
                 }
+                if (name == "completed-streak") {
+                    // Bring the week into view before reading clipped semantics bounds.
+                    compose.onAllNodesWithText(context.resources.getStringArray(R.array.profile_week_days).first(), useUnmergedTree = true)[0].performScrollTo()
+                    val screen = compose.onNodeWithTag("lesson-screen").fetchSemanticsNode()
+                    val days = context.resources.getStringArray(R.array.profile_week_days).toSet()
+                    val labels = compose.onAllNodes(hasText("", substring = true), useUnmergedTree = true)
+                        .fetchSemanticsNodes().filter { node ->
+                            node.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }
+                                ?.any { it.text in days } == true
+                        }
+                    assertEquals(7, labels.size)
+                    compose.runOnIdle {
+                        val gutter = 24f * screen.layoutInfo.density.density
+                        labels.forEach { label ->
+                            assertTrue("$language weekday outside left gutter", label.boundsInRoot.left >= screen.boundsInRoot.left + gutter - 1f)
+                            assertTrue("$language weekday outside right gutter", label.boundsInRoot.right <= screen.boundsInRoot.right - gutter + 1f)
+                        }
+                    }
+                    val scrolls = compose.onAllNodes(hasScrollAction())
+                    for (index in scrolls.fetchSemanticsNodes().indices) {
+                        scrolls[index].performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -10_000f) }
+                    }
+                }
                 capture("$language-${if (night) "dark" else "light"}-${phoneWidth}-${if (large) "200" else "100"}-$name", records)
             }
         }

@@ -41,3 +41,9 @@ review scenes at every profile. Large-type celebration characters scroll with
 the content rather than covering it; metric labels use readable neutral ink,
 and the learning-result heading is not repeated. Award/accuracy/rank calculations
 and the server-confirmed scene queue stay unchanged.
+
+Keep the streak weekday strip inside the lesson gutter on a 320 dp viewport:
+seven 32 dp cells and six 8 dp gaps fit the 272 dp content width. Use spacing
+tokens for the week card and allow its title to wrap beside the count. Native
+completion QA brings the week into view before checking all seven label bounds,
+so a clipped offscreen semantics rectangle is not mistaken for a layout defect.

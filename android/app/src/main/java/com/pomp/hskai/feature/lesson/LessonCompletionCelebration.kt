@@ -616,7 +616,7 @@ private fun RankRow(row: LessonRankRow, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.SemiBold,
             )
             Surface(
-                shape = RoundedCornerShape(9.dp),
+                shape = RoundedCornerShape(PompSpacing.Small),
                 color = if (row.isMe) Color.White else HskStageTileBorder,
                 modifier = Modifier.size(32.dp),
             ) {

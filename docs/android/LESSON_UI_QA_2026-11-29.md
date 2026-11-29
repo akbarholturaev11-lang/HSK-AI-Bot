@@ -158,12 +158,15 @@ matritsasi 1/1; yakuniy builder/pairs/picture/streak regressiyalari 27/27.
 50 asosiy holat × 24 + 15 Starter holati × 24 + 5 qo‘shimcha completion holati
 × 24 + 5 yordamchi oyna × 12 = **1 740 noyob konfiguratsiya-holat**, **2 416 PNG**.
 Completion matritsasi avvalgi `completed` holatini ham yakuniy manbada yangiladi.
-Kichik so‘nggi patch completion bilan chegaralangani uchun to‘liq o‘zgarmagan
+Streak haftaligining 7 ta yorlig‘i ham 320 dp ekranda gutter ichida ekanligi
+scroll orqali ko‘rinishga keltirilib tekshirildi; week-card sarlavhasi 200%
+shriftda count yonida o‘raladi. Oddiy oraliqlar PompSpacing tokenlariga mos.
+Kichik so‘nggi patch completion/streak taqdimoti bilan chegaralangani uchun to‘liq o‘zgarmagan
 matritsa o‘rniga completion va unga tegishli regressiyalar qaytarildi.
 
 
-- Unit: Direct — 107 sinf / 800 sinov; Play — 97 sinf / 721 sinov; 0 failure/error/skipped.
-- Yig‘ish: Direct/Play debug assemble o‘tdi; yakuniy renderer QA app/test APK’da qayta yig‘ildi. Yakuniy Direct/Play lint o‘tdi (`BUILD SUCCESSFUL`, 2m 29s).
+- Unit: Direct — 107 sinf / 801 sinov; Play — 97 sinf / 722 sinov; 0 failure/error/skipped.
+- Yig‘ish: Direct/Play debug assemble o‘tdi; yakuniy renderer QA app/test APK’da qayta yig‘ildi. Yakuniy Direct/Play lint o‘tdi (`BUILD SUCCESSFUL`, 4m 53s).
 - Static: named arguments, unresolved references, 30 interface fake, 9 flavor declaration,
   20 rang, 2 462 UI kaliti / 26 source set, Play kontrakti, 1 055 stroke.
 - Lug‘at: 1 247 audio so‘z, 1 605 misol, 1 055/1 055 eski character breakdown;
@@ -195,7 +198,7 @@ katta virtual ekran ichida haqiqiy `requiredSize(dp)`/`Density` bilan telefon
 viewportlarini yaratadi; native dialoglar 320×640 dp host oynasida tekshiriladi.
 Natija hisoblari faqat test fixture qiymatlari; mahsulotda yangi yutuq yo‘q.
 
-`renderer-identity.json` 13 ta o‘zgargan Kotlin fayli/scope’ining integration
+`renderer-identity.json` 14 ta o‘zgargan Kotlin fayli/scope’ining integration
 worktree va QA manbasi orasida byte-identical ekanini SHA-256 bilan qayd etadi.
 `MainActivity.kt` uchun scope faqat mavjud `PinyinPicker`dan fayl oxirigacha;
 boshqa checkout ishi bu vazifaga qo‘shilmadi. Native APK identity va test loglari

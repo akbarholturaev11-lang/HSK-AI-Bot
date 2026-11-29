@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.data.api.CourseGamificationDto
 import com.pomp.hskai.feature.profile.weekCalendarMeta
 
@@ -164,8 +165,8 @@ fun HskStreakCelebration(gamification: CourseGamificationDto) {
         }
         HskReveal(delayMillis = 320) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(9.dp),
-                modifier = Modifier.padding(top = 18.dp),
+                horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small),
+                modifier = Modifier.padding(top = PompSpacing.Large),
             ) {
                 for (index in 0 until 7) {
                     val studied = meta.studied(index, streak)
@@ -207,7 +208,7 @@ private fun StreakDay(label: String, flame: HskDayFlame, isToday: Boolean) {
         )
         Spacer(Modifier.height(4.dp))
         Box(
-            modifier = Modifier.size(width = 34.dp, height = 36.dp),
+            modifier = Modifier.size(width = PompSpacing.XXLarge, height = 36.dp),
             contentAlignment = Alignment.BottomCenter,
         ) {
             if (isToday && flame == HskDayFlame.Lit) {
@@ -224,15 +225,15 @@ private fun StreakDay(label: String, flame: HskDayFlame, isToday: Boolean) {
 private fun WeekGoalCard(done: Int, modifier: Modifier = Modifier) {
     val left = (7 - done).coerceAtLeast(0)
     Surface(
-        shape = RoundedCornerShape(15.dp),
+        shape = RoundedCornerShape(PompSpacing.Large),
         color = HskStageTile,
         border = BorderStroke(1.dp, HskStageTileBorder),
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+        Column(modifier = Modifier.padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -240,6 +241,7 @@ private fun WeekGoalCard(done: Int, modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.labelLarge,
                     color = HskStageInkOn,
                     fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
                 )
                 Text(
                     text = stringResource(R.string.lesson_week_count, done),
@@ -248,7 +250,7 @@ private fun WeekGoalCard(done: Int, modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.Bold,
                 )
             }
-            Spacer(Modifier.height(9.dp))
+            Spacer(Modifier.height(PompSpacing.Small))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -271,7 +273,7 @@ private fun WeekGoalCard(done: Int, modifier: Modifier = Modifier) {
                     )
                 }
             }
-            Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(PompSpacing.Small))
             Text(
                 text = if (done >= 7) {
                     stringResource(R.string.lesson_week_done)
