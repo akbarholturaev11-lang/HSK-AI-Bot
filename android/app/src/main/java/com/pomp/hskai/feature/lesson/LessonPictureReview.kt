@@ -36,12 +36,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,14 +52,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -77,6 +75,7 @@ import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.PompTextStyles
 import com.pomp.hskai.core.design.components.hskMotionOff
 import com.pomp.hskai.core.settings.PinyinVisibility
@@ -115,23 +114,31 @@ fun PictureReviewDeckView(
     // is left and the microphone, hint and Skip are pinned to the bottom.
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth().height(maxOf(minHeight, PICTURE_DECK_MIN_HEIGHT)),
+        modifier = Modifier.fillMaxWidth().heightIn(min = maxOf(minHeight, PICTURE_DECK_MIN_HEIGHT)),
     ) {
-        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             PictureStack(card = card, deck = deck, pinyin = pinyin, motion = motion, onContinue = onContinue)
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(PompSpacing.Small))
         val revealed = phase is PicturePhase.Reveal || phase is PicturePhase.Leaving
-        Box(modifier = Modifier.alpha(if (revealed) 0.45f else 1f)) {
-            PictureMicButton(
-                enabled = phase == PicturePhase.Ask,
-                isRecording = phase == PicturePhase.Recording,
-                motion = motion,
-                onSpeak = onSpeak,
-                onPermissionResult = { denied -> permissionDenied = denied },
-            )
+        Box(modifier = Modifier.fillMaxWidth().heightIn(min = 84.dp), contentAlignment = Alignment.Center) {
+            if (revealed) {
+                LessonActionButton(
+                    text = stringResource(R.string.hsk_common_action_continue),
+                    onClick = onContinue,
+                    enabled = phase is PicturePhase.Reveal,
+                )
+            } else {
+                PictureMicButton(
+                    enabled = phase == PicturePhase.Ask,
+                    isRecording = phase == PicturePhase.Recording,
+                    motion = motion,
+                    onSpeak = onSpeak,
+                    onPermissionResult = { denied -> permissionDenied = denied },
+                )
+            }
         }
-        Spacer(Modifier.height(9.dp))
+        Spacer(Modifier.height(PompSpacing.Small))
         val error = deck.error
         val status = when {
             phase == PicturePhase.Recording -> stringResource(R.string.foundation_speak_listening)
@@ -144,29 +151,29 @@ fun PictureReviewDeckView(
         }
         val statusColor = when {
             phase is PicturePhase.Reveal -> if (phase.passed) PompColors.JadeInk else PompColors.GoldInk
-            error != null -> PompColors.Flame
+            error != null -> PompColors.FlameInk
             deck.unclear -> PompColors.InkSecondary
-            else -> PompColors.InkDisabled
+            else -> PompColors.InkSecondary
         }
         Text(
             text = status,
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
             color = statusColor,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         if (permissionDenied) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(PompSpacing.Small))
             Text(
                 text = stringResource(R.string.lesson_microphone_permission_required),
                 style = MaterialTheme.typography.bodySmall,
-                color = PompColors.Flame,
+                color = PompColors.FlameInk,
                 textAlign = TextAlign.Center,
             )
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(PompSpacing.XSmall))
         PictureSkipButton(enabled = phase !is PicturePhase.Leaving, onClick = onSkip)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(PompSpacing.XLarge))
     }
 }
 
@@ -178,24 +185,24 @@ private val PICTURE_DECK_MIN_HEIGHT = 460.dp
 private fun PictureSkipButton(enabled: Boolean, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(PompSpacing.XSmall),
         modifier = Modifier
-            .heightIn(min = 40.dp)
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(10.dp))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = PompSpacing.Medium, vertical = PompSpacing.Small),
     ) {
         Text(
             text = stringResource(R.string.hsk_course_pronunciation_skip),
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Medium,
-            color = PompColors.InkDisabled,
+            color = PompColors.InkSecondary,
         )
         Icon(
-            imageVector = SkipForwardIcon,
+            imageVector = ImageVector.vectorResource(R.drawable.ic_phosphor_skip_forward),
             contentDescription = null,
-            tint = PompColors.InkDisabled,
-            modifier = Modifier.size(13.dp),
+            tint = PompColors.InkSecondary,
+            modifier = Modifier.size(16.dp),
         )
     }
 }
@@ -214,11 +221,27 @@ private fun PictureStack(
         if (motion) intro.animateTo(1f, tween(durationMillis = 560, easing = LinearEasing))
     }
     BoxWithConstraints(
-        modifier = Modifier.fillMaxWidth().padding(top = 34.dp, bottom = 14.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = PompSpacing.XXLarge, bottom = PompSpacing.Large),
         contentAlignment = Alignment.TopCenter,
     ) {
         val width = if (maxWidth < 280.dp) maxWidth else 280.dp
-        Box(modifier = Modifier.size(width = width, height = 250.dp)) {
+        val density = LocalDensity.current
+        val measurer = rememberTextMeasurer()
+        val textWidth = with(density) { (width - PompSpacing.XXLarge).roundToPx() }
+        // Reserve the complete reveal from the first frame, including 200% type.
+        // Measurement does not compose hidden answers into the accessibility tree.
+        val bodyStyle = MaterialTheme.typography.bodyLarge
+        val revealHeight = remember(card.words, textWidth, pinyin, measurer, bodyStyle) {
+            card.words.maxOfOrNull { word ->
+                fun height(text: String, style: androidx.compose.ui.text.TextStyle) =
+                    measurer.measure(AnnotatedString(text), style, constraints = Constraints(maxWidth = textWidth)).size.height
+                height(word.hanzi, PompTextStyles.hanziLarge) +
+                    (if (pinyin == PinyinVisibility.ALL) height(word.pinyin, PompTextStyles.pinyin) else 0) +
+                    height(word.meaning, bodyStyle)
+            } ?: 0
+        }
+        val cardHeight = maxOf(250.dp, with(density) { revealHeight.toDp() } + PompSpacing.XXLarge + PompSpacing.Large)
+        Box(modifier = Modifier.size(width = width, height = cardHeight)) {
             deck.order.take(VISIBLE_DEPTH).forEachIndexed { depth, wordIndex ->
                 val word = card.words.getOrNull(wordIndex) ?: return@forEachIndexed
                 key(wordIndex) {
@@ -347,6 +370,7 @@ private fun PictureStackCard(
             .clickable(
                 enabled = depth == 0 && phase is PicturePhase.Reveal,
                 role = Role.Button,
+                onClickLabel = stringResource(R.string.hsk_common_action_continue),
                 onClick = onContinue,
             ),
     ) {
@@ -369,7 +393,7 @@ private fun PictureStackCard(
                 .clip(CardShape)
                 .background(fill)
                 .border(1.5.dp, edge, CardShape)
-                .padding(18.dp),
+                .padding(PompSpacing.Large),
         ) {
             if (flip <= 90f) {
                 // Only the front card shows its picture; the ones behind wait blank.
@@ -377,13 +401,16 @@ private fun PictureStackCard(
                     Text(
                         text = word.image,
                         fontSize = 96.sp,
+                        lineHeight = 120.sp,
+                        // The picture's meaning is the question stimulus, not
+                        // the hidden Chinese pronunciation being assessed.
                         modifier = Modifier.semantics { contentDescription = word.meaning },
                     )
                 }
             } else {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(PompSpacing.Small),
                     modifier = Modifier.graphicsLayer { rotationY = 180f },
                 ) {
                     Text(
@@ -395,15 +422,14 @@ private fun PictureStackCard(
                     if (pinyin == PinyinVisibility.ALL && word.pinyin.isNotBlank()) {
                         Text(
                             text = word.pinyin,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = PompColors.CinnabarDark,
+                            style = PompTextStyles.pinyin,
+                            color = PompColors.CinnabarInk,
                         )
                     }
                     if (word.meaning.isNotBlank()) {
                         Text(
                             text = word.meaning,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyLarge,
                             color = PompColors.InkSecondary,
                             textAlign = TextAlign.Center,
                         )
@@ -480,7 +506,7 @@ private fun PictureMicButton(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.Filled.Mic,
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_phosphor_microphone),
                     contentDescription = stringResource(R.string.hsk_course_course_voice_inline_a11y_mic),
                     tint = PompColors.Paper,
                     modifier = Modifier.size(31.dp),
@@ -489,36 +515,6 @@ private fun PictureMicButton(
         }
     }
 }
-
-/** Tabler `player-skip-forward`, the outline the Mini App's Skip uses. */
-private val SkipForwardIcon: ImageVector = ImageVector.Builder(
-    name = "SkipForward",
-    defaultWidth = 24.dp,
-    defaultHeight = 24.dp,
-    viewportWidth = 24f,
-    viewportHeight = 24f,
-).apply {
-    path(
-        stroke = SolidColor(androidx.compose.ui.graphics.Color.Black),
-        strokeLineWidth = 2f,
-        strokeLineCap = StrokeCap.Round,
-        strokeLineJoin = StrokeJoin.Round,
-    ) {
-        moveTo(4f, 5f)
-        verticalLineToRelative(14f)
-        lineToRelative(12f, -7f)
-        close()
-    }
-    path(
-        stroke = SolidColor(androidx.compose.ui.graphics.Color.Black),
-        strokeLineWidth = 2f,
-        strokeLineCap = StrokeCap.Round,
-        strokeLineJoin = StrokeJoin.Round,
-    ) {
-        moveTo(20f, 5f)
-        verticalLineToRelative(14f)
-    }
-}.build()
 
 /**
  * The lesson's microphone: the pronunciation card's wide cinnabar button, with
@@ -539,15 +535,8 @@ internal fun LessonMicButton(
         if (granted) onSpeak()
     }
     val micShape = RoundedCornerShape(20.dp)
-    val micColor = if (isRecording) PompColors.CinnabarDark else PompColors.Cinnabar
-    Box(modifier = Modifier.padding(bottom = 6.dp)) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .offset(y = 6.dp)
-                .clip(micShape)
-                .background(if (enabled) PompColors.CinnabarDark else PompColors.Divider),
-        )
+    val micColor = if (isRecording) PompColors.CinnabarInk else PompColors.Cinnabar
+    Box(modifier = Modifier.padding(bottom = PompSpacing.Small)) {
         Surface(
             onClick = {
                 val granted = ContextCompat.checkSelfPermission(
@@ -568,9 +557,9 @@ internal fun LessonMicButton(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.Filled.Mic,
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_phosphor_microphone),
                     contentDescription = stringResource(R.string.hsk_course_course_voice_inline_a11y_mic),
-                    tint = PompColors.Paper,
+                    tint = if (isRecording) PompColors.Paper else PompColors.OnCinnabar,
                     modifier = Modifier.size(36.dp),
                 )
             }
