@@ -219,7 +219,10 @@ PAGE_PROBE = r"""
     var touch=function(x){return{touches:[{clientX:x,clientY:420}],cancelable:true,target:document.body,
       edgeTarget:document.body,preventDefault:function(){}}};
     return new Promise(function(resolve){
-      var t0=lab.now(),last=t0,frames=[],i=0,moved=null,movedSeen=false;
+      var t0=lab.now(),last=t0,frames=[],i=0,moved=null,movedSeen=false,longs=[],obs=null;
+      // Task 2.5 gate: the longest task before the release (Chromium reports long tasks; WebKit: null).
+      try{if((PerformanceObserver.supportedEntryTypes||[]).indexOf('longtask')>=0){
+        obs=new PerformanceObserver(function(l){longs=longs.concat(l.getEntries())});obs.observe({type:'longtask'})}}catch(e){obs=null}
       NavBack.start(touch(x0));
       if(!NavBack._s){resolve({unmeasured:'NavBack did not start'});return}
       var el=NavBack._s.el;
@@ -227,10 +230,13 @@ PAGE_PROBE = r"""
         // The first frame after the drag moved the layer, stamped one frame later (painted).
         if(moved===null){if(movedSeen)moved=t-t0;else if(el.style.transform)movedSeen=true}
         if(i<steps){i++;NavBack.move(touch(x0+(x1-x0)*i/steps));requestAnimationFrame(step);return}
-        var rel=lab.now();NavBack.end();
+        var rel=lab.now(),relAt=performance.now();NavBack.end();
         (function wait(){var ready=false;try{ready=!!ok(lab)}catch(e){}
           if(ready){requestAnimationFrame(function(){var f=frames.slice(1).sort(function(a,b){return a-b});
+            if(obs){longs=longs.concat(obs.takeRecords());obs.disconnect()}
+            var drag=longs.filter(function(e){return e.startTime<relAt}).reduce(function(m,e){return Math.max(m,e.duration)},0);
             resolve({drag_first_frame_ms:moved===null?null:Math.round(moved),release_to_settled_ms:Math.round(lab.now()-rel),
+              drag_long_task_max_ms:obs?Math.round(drag):null,
               frame_p95_ms:Math.round(f[Math.min(f.length-1,Math.floor(f.length*0.95))]||0),frame_max_ms:Math.round(f[f.length-1]||0)})});return}
           if(lab.now()-rel>5000){resolve({unmeasured:'did not settle within 5 s'});return}
           requestAnimationFrame(wait)})()})()})};
@@ -1338,6 +1344,14 @@ def run_swipe(page, server) -> dict:
         out["one_step"] = "yes" if page.evaluate("SCREEN") == destination else "no"
         return out
     measured(results, "swipe_root_tab", root, page)
+
+    def root_course():  # task 2.5: the tab's back now lands on Course, the heaviest screen to peek
+        out = swipe(page, "SCREEN==='course'&&!document.querySelector('.nb-snap,.nb-drag')")
+        page.wait_for_timeout(600)
+        out["one_step"] = "yes" if page.evaluate("SCREEN") == "course" else "no"
+        return out
+    if page.evaluate("SCREEN") != "course" and page.evaluate("SCREEN_HISTORY.length") == 1:
+        measured(results, "swipe_root_course", root_course, page)
     return results
 
 

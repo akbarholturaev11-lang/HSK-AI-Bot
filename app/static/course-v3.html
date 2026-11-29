@@ -463,7 +463,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
    `transform` bilan suriladi (reflow yo'q), ostidagi sahifa tabiiy ko'rinadi. */
 .nb-drag{transition:none!important;will-change:transform;box-shadow:-12px 0 28px rgba(20,17,13,.16)}
 .nb-snap{transition:transform .22s cubic-bezier(.32,.72,0,1)!important}
-.nb-scrim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1}
+.nb-scrim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1} /* NXT-001 2.5 (PWA): a root tab's drag. The screen back opens waits under it in a fixed, non-scrolling box; the dragged tab is opaque down to the bottom edge. */ .nb-under{display:block;position:fixed;top:0;bottom:0;overflow:hidden;z-index:0;pointer-events:none} .nb-tab{position:relative;z-index:1;box-sizing:border-box;background:var(--paper)}
 @media (prefers-reduced-motion:reduce){.nb-snap{transition:none!important}}
 /* Tanishtiruv kartasidagi ovoz tugmasi o'chirilgan holati */
 .teach-bub .au{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#D6E6F3;color:#2F6F9E;border:none;font-size:16px}
@@ -10429,7 +10429,7 @@ var NavBack={
          tab ekranlari `display` bilan almashadi, ularni gesture paytida
          bir vaqtda ko'rsatish document scroll holatini buzardi). */
       var c=$("#s-"+destination);
-      if(c&&!NavBack._reduced()){
+      if(c&&!NavBack._reduced()&&!(NavBack._under&&NavBack._under.under&&NavBack._under.under.el===c)){ /* A peeked screen is already in place (2.5). */
         c.classList.add("nb-drag");c.style.transform="translateX(-22%)";c.style.opacity=".6";
         requestAnimationFrame(function(){requestAnimationFrame(function(){
           c.classList.remove("nb-drag");c.classList.add("nb-snap");
@@ -10441,7 +10441,7 @@ var NavBack={
     }
     return false;
   },
-  _reduced:function(){try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}},
+  _reduced:function(){try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}, /* NXT-001 2.5 (PWA, owner choice a): a root tab's drag shows the screen back opens (the last one in SCREEN_HISTORY, else Course) under it, inert, at the scroll App.show gives it: Course at its current lesson, a tab at the top. Not on the wide two-column layout. */ _under:null,_wide:function(){try{return window.matchMedia("(min-width:900px)").matches}catch(e){return true}}, peek:function(s){var dest=SCREEN_HISTORY[SCREEN_HISTORY.length-1]||"course";if(dest===SCREEN)dest="course";var u=document.getElementById("s-"+dest);if(!u||u===s.el)return;if(NavBack._under)NavBack.unpeek(NavBack._under); /* a new drag during the last one's snap-back takes the box over */ var r=s.el.getBoundingClientRect();s.el.classList.add("nb-tab");s.el.style.minHeight=Math.ceil(window.innerHeight-r.top)+"px";s.under={el:u,inert:u.inert,hidden:u.getAttribute("aria-hidden")};u.inert=true;u.setAttribute("aria-hidden","true");u.style.left=r.left+"px";u.style.width=r.width+"px";u.style.paddingTop=Math.round(r.top+window.scrollY)+"px";u.classList.add("nb-under");NavBack._under=s;var n=dest==="course"&&u.querySelector(".node.current");if(n)u.scrollTop=Math.max(0,n.getBoundingClientRect().top-u.getBoundingClientRect().top-Math.round(window.innerHeight*0.42));s.under.y=u.scrollTop}, unpeek:function(s){var p=s&&s.under;if(!p)return;s.under=null;var u=p.el;u.scrollTop=0;u.classList.remove("nb-under");u.style.left=u.style.width=u.style.paddingTop="";u.inert=p.inert;if(p.hidden===null)u.removeAttribute("aria-hidden");else u.setAttribute("aria-hidden",p.hidden);if(NavBack._under===s)NavBack._under=null;s.el.classList.remove("nb-tab");s.el.style.minHeight="";if(u.id==="s-"+SCREEN)window.scrollTo(0,p.y)},
 
   /* --- Telegram BackButton + Android hardware back --- */
   sync:function(){
@@ -10518,9 +10518,9 @@ var NavBack={
     if(PWA_COURSE_HOST&&NavBack.ownsHorizontalSwipe(ev.target))return;
     if(!NavBack.canGoBack())return;
     var el=NavBack.target();if(!el)return;var top=NavBack.top();
-    var width=window.innerWidth||360;
-    NavBack._s={x:t.clientX,y:t.clientY,el:el,live:false,dead:false,w:width,hold:!!(PWA_COURSE_HOST&&top&&top.id==="flow"),
-      min:PWA_COURSE_HOST?Math.min(56,Math.max(32,width-t.clientX-8)):NavBack.MIN};
+    var width=window.innerWidth||360,root=!!(PWA_COURSE_HOST&&!top&&/^(mashq|voice|rating|profile)$/.test(SCREEN)&&!NavBack._wide()); /* 2.5: with reduced motion a root tab does not follow the finger; the swipe still goes back one step. */
+    NavBack._s={x:t.clientX,y:t.clientY,el:el,live:false,dead:false,w:width,root:root,hold:!!(PWA_COURSE_HOST&&top&&top.id==="flow")||(root&&NavBack._reduced()),
+      min:PWA_COURSE_HOST?Math.min(56,Math.max(32,width-t.clientX-8)):NavBack.MIN};if(root&&!NavBack._s.hold&&t.clientX<=NavBack.SYS_EDGE)NavBack.peek(NavBack._s); /* 2.5: a touch in the edge strip lays the peek out now, under the still opaque tab, so the drag's first frame does not pay for it. */
     /* This drag owns the back step. Claim a touch that starts in the
        browser's own left-edge history-swipe strip, otherwise iPhone shows its
        blank page snapshot and the popstate goes back one screen more. Taps on
@@ -10541,11 +10541,11 @@ var NavBack={
         if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){s.dead=true;return}
         if(dx<10)return;
       }else{
-        if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx)*1.15){s.dead=true;return}
+        if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx)*1.15){s.dead=true;NavBack.unpeek(s);return}
         if(dx<12||dx<Math.abs(dy)*1.25)return;
       }
       s.live=true;if(!s.hold){ /* PWA lesson (task 2.6): the screen never follows the finger; end() asks first. */ s.el.classList.add("nb-drag");
-      RESOURCE.swipePreview(true,s.el);
+      RESOURCE.swipePreview(true,s.el);if(s.root&&!s.under)NavBack.peek(s);
       s.scrim=document.createElement("div");s.scrim.className="nb-scrim";
       s.el.parentNode.insertBefore(s.scrim,s.el);}
     }
@@ -10558,7 +10558,7 @@ var NavBack={
   },
   end:function(){
     var s=NavBack._s;if(!s)return;
-    if(!s.live||s.dead){NavBack._s=null;return}
+    if(!s.live||s.dead){NavBack._s=null;NavBack.unpeek(s);return}
     var done=(s.dx||0)>=s.min;
     var el=s.el,scrim=s.scrim;
     if(!s.hold){el.classList.remove("nb-drag");el.classList.add("nb-snap")} /* A held (PWA lesson) swipe never moved: it goes back at once. */
@@ -10572,7 +10572,7 @@ var NavBack={
       /* Close first, then drop the off-screen transform: the layer must not
          flash back at x=0 for a frame before it hides. */
       if(swipe&&!swipe.handled&&(!PWA_COURSE_HOST||NavBack.target()===el)){swipe.handled=true;NavBack.goBack();NavBack.sync()}
-      el.classList.remove("nb-snap");el.style.transform="";
+      NavBack.unpeek(s);el.classList.remove("nb-snap");el.style.transform=""; /* 2.5: in the same task as App.show, at the peeked scroll: no frame in between. */
       RESOURCE.swipePreview(false,el);
     },s.hold?0:done?200:220);
     if(done)haptic("light");
@@ -10580,11 +10580,11 @@ var NavBack={
   cancel:function(){
     var s=NavBack._s;if(!s)return;
     NavBack._s=null;
-    if(!s.live||s.hold)return;
+    if(!s.live||s.hold){NavBack.unpeek(s);return}
     s.el.classList.remove("nb-drag");s.el.classList.add("nb-snap");s.el.style.transform="";
     if(s.scrim&&s.scrim.parentNode)s.scrim.parentNode.removeChild(s.scrim);
     RESOURCE.swipePreview(false,s.el);
-    setTimeout(function(){s.el.classList.remove("nb-snap")},220);
+    setTimeout(function(){s.el.classList.remove("nb-snap");NavBack.unpeek(s)},220);
   },
 
   init:function(){

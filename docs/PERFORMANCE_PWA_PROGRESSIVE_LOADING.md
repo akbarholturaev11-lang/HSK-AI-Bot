@@ -1333,6 +1333,77 @@ kept the place, and Telegram is unchanged.
 
 Without the fix, it fails on WebKit: the course is at 0 px.
 
+## Root-tab live peek (task 2.5)
+
+Design decision 6, owner choice (a). PWA path only (`PWA_COURSE_HOST`), in
+`NavBack` in `course-v3.html`. Telegram is unchanged.
+
+- **What is under the finger.** An edge drag on Practice, Voice, Rating or
+  Profile shows the screen back opens: the last one in `SCREEN_HISTORY`, else
+  Course.
+  - That screen is shown under the dragged tab in a fixed, non-scrolling box
+    (`.nb-under`), `inert` and `aria-hidden`.
+  - It sits at the scroll `App.show` will give it: Course at its current
+    lesson (the same 42% rule as `scrollToCurrentNode`), a tab at the top.
+  - The box is its own scroll container, so Course's sticky header sits
+    where it does on the open screen.
+  - The document scroll does not change. The dragged tab is opaque (paper)
+    down to the bottom edge (`.nb-tab`). The existing scrim dims the peek.
+- **Release past the threshold.** The tab finishes off-screen, then the
+  existing `goBack()` runs `App.show`. In the same task the box is removed
+  and the page is scrolled to the peeked position, so no frame shows
+  anything in between. The old `translateX(-22%)` slide-in is skipped for
+  this path; it stays for Telegram's BackButton and browser back.
+- **Cancel** (a short drag, or the system taking the touch). The tab snaps
+  back, then the box is removed. `SCREEN`, `SCREEN_HISTORY`, the history
+  length and the scroll are unchanged. A new drag during that snap-back takes
+  the box over.
+- **Reduced motion.** The tab does not follow the finger and there is no
+  peek. A completed swipe still goes back one step at once.
+- **Wide layout** (at least 900 px, Course's two columns): no peek; the drag
+  is as before.
+
+**Lab** (`scripts/measure_pwa_lab.py --parts swipe`, 390 px, 5 runs,
+median; before is `ac8bc491`). Chromium runs at 4× CPU; WebKit is not
+throttled and reports no long tasks.
+
+| Swipe | Engine | Drag frames p95, ms | First drag frame, ms | Release to settled, ms |
+|---|---|---|---|---|
+| Tab → Course | Chromium 4× | 19 → 19 (runs 18–20) | 26 → 53 | 619 → 233 |
+| Tab → tab | Chromium 4× | 18 → 18 | 22 → 23 | 499 → 218 |
+| Layer | Chromium 4× | 18 → 18 | 29 → 29 | 233 → 234 |
+| Tab → Course | WebKit | 18 → 27 (runs 26–28) | 24 → 55 | 534 → 295 |
+| Tab → tab | WebKit | 25 → 34 (runs 26–44) | 47 → 55 | 501 → 234 |
+| Layer | WebKit | 18 → 17 | 30 → 29 | 233 → 233 |
+
+- **The gate passes** on Chromium at 4× CPU: no long task in any run
+  (0 ms), and drag frames at p95 19 ms against 19.8 ms.
+- **Course is laid out when the finger touches the 16 px edge strip,**
+  before the drag begins. Laid out on the first drag frame instead, it made
+  a 55 ms long task and a p95 of 58 ms.
+- **Release is about 270–390 ms shorter:** the destination is already in
+  place, so the slide-in is gone.
+- **WebKit drag frames are slower** (p95 27 and 34 ms, against 18 and
+  25 ms): painting the screen underneath costs frames there. The owner
+  checks the drag on a real iPhone (5.1).
+- **Chromium's mobile emulation widens the layout viewport** while a tab is
+  held off its place, which clamps the dragged tab's scroll. This was the
+  same before the change; WebKit keeps the viewport and the scroll.
+- **iOS Simulator** (iPhone 17, 402 pt, Safari): mid-drag the strip shows
+  Course at its current lesson, and the release opens it in that same place.
+  390 px is covered by the tests.
+
+**Tests** (`tests/e2e/test_pwa_swipe_back.py`, Chromium and WebKit):
+
+- **Peek and landing**, for Course and for a tab-to-tab history, at 320, 390
+  and 430 px:
+  - mid-drag, the strip left of the tab shows the destination's own content;
+  - the release is one step, with no history entry added;
+  - the destination's anchor (Course's current lesson, else the first card)
+    lands within 8 px of where the peek showed it.
+- **Cancel:** a short drag and a system cancel leave everything as it was.
+- **Reduced motion:** no peek, no follow, one step back.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

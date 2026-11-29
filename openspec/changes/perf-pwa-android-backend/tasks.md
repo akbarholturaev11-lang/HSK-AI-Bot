@@ -262,7 +262,7 @@ identity.
     stay within their targets. Phrases and Inbox opened right after the
     Dictionary now share the slow link with that download; opened without
     it, they are unchanged.
-- [ ] 2.5 Root-tab live peek, per design decision 6 (owner choice a).
+- [x] 2.5 Root-tab live peek, per design decision 6 (owner choice a).
   - At drag start, the back destination is shown as a fixed, inert underlay
     at its `App.show` scroll position.
   - The dragged tab is opaque.
@@ -282,6 +282,16 @@ identity.
     (18 ms in 1.3) + 10%, set by the owner on 2026-11-23. If it fails, stop and
     report to the owner (decision 6).
   - An iOS Simulator recording at 390 px.
+
+  Status (2026-11-29): done; see "Root-tab live peek" in
+  `docs/PERFORMANCE_PWA_PROGRESSIVE_LOADING.md`.
+  - The tests pass on Chromium and WebKit.
+  - The gate passes: no long task, drag frames p95 19 ms at 4× CPU. Course
+    is laid out at the edge-strip touch, before the drag begins.
+  - WebKit drag frames are slower (p95 27 and 34 ms, against 18 and 25 ms);
+    release to settled is about 270–390 ms shorter on both engines.
+  - The recording was made on iPhone 17 (402 pt) Safari; 390 px is covered
+    by the tests. The owner checks the drag on a real iPhone (5.1).
 - [x] 2.6 Back and scroll audit, one layer at a time:
   - Settings, Friends, Inbox and checkout;
   - lesson dialogs, the writer overlay and the five practice pages.

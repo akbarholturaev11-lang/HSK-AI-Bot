@@ -249,3 +249,121 @@ def test_browser_back_closes_a_course_layer_where_the_course_was(browser, layer)
     assert page.evaluate("history.scrollRestoration") == "auto"
     assert not errors
     page.context.close()
+
+
+# ------------------------------------------------- root-tab live peek (2.5)
+# A root tab's edge drag shows the screen back opens under it: the last one in
+# SCREEN_HISTORY, else Course, at the scroll App.show gives it. The release
+# lands there without a jump; a cancel changes nothing (NXT-001 2.5, design
+# decision 6). The fixture's context has reduced motion; these cases allow it.
+
+def deep_course(fixture, current=16):
+    """The current lesson far down the map, so Course opens scrolled."""
+    lessons = [lesson for unit in fixture.data["units"] for lesson in unit["lessons"]]
+    for i, lesson in enumerate(lessons):
+        lesson["status"] = "done" if i < current else "current" if i == current else "locked"
+    fixture.data["progress"]["completed"] = current
+    return fixture
+
+
+def peek_page(browser, width, tabs, motion=True):
+    page = deep_course(ScreenPage("uz")).open(browser, width)
+    if motion:
+        page.emulate_media(reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    for tab in tabs:
+        page.locator(f'#nav [data-s="{tab}"]').click()
+        page.wait_for_timeout(250)
+    page.add_script_tag(content=SWIPE_JS)
+    return page, errors
+
+
+# The destination's anchor: Course's current lesson, else the first card under
+# the header. Returned as a path, so it is found again after the landing.
+ANCHOR_JS = """id => { const root = document.getElementById('s-' + id);
+  const pick = id === 'course' ? root.querySelector('.node.current')
+    : [...root.querySelectorAll('*')].find(el => { const r = el.getBoundingClientRect();
+        return r.height >= 40 && r.top >= 80 && !el.closest('.htop'); });
+  const path = []; for (let el = pick; el && el !== root; el = el.parentElement)
+    path.unshift([...el.parentElement.children].indexOf(el));
+  return {path, top: Math.round(pick.getBoundingClientRect().top)}; }"""
+ANCHOR_AT_JS = """([id, path]) => { let el = document.getElementById('s-' + id);
+  for (const i of path) el = el && el.children[i];
+  return el ? Math.round(el.getBoundingClientRect().top) : null; }"""
+# What is on top in the uncovered strip. The underlay is inert and lets
+# touches through, so it is hit-tested here with both switched off for the read.
+STRIP_JS = """([id, x]) => { const u = document.getElementById('s-' + id);
+  u.inert = false; u.style.pointerEvents = 'auto';
+  const hits = [120, 260, 420, 600].map(y => { const el = document.elementFromPoint(x, y);
+    return el && el.closest('#s-' + id) ? (el === u ? 'box' : 'content') : el ? (el.id || el.tagName) : null; });
+  u.inert = true; u.style.pointerEvents = ''; return hits; }"""
+STATE_PEEK_JS = """() => ({screen: SCREEN, history: SCREEN_HISTORY.slice(), length: history.length,
+  under: [...document.querySelectorAll('.nb-under')].map(el => el.id),
+  tab: [...document.querySelectorAll('.nb-tab')].map(el => el.id)})"""
+
+
+@pytest.mark.parametrize("tabs,destination", [(["profile"], "course"), (["mashq", "profile"], "mashq")])
+@pytest.mark.parametrize("width", [320, 390, 430])
+def test_root_tab_drag_peeks_its_back_destination_and_lands_on_it(browser, width, tabs, destination):
+    page, errors = peek_page(browser, width, tabs)
+    before = page.evaluate(STATE_PEEK_JS)
+    page.evaluate("__swipe(4, 200, false)")
+    held = page.evaluate(STATE_PEEK_JS)
+    assert held["under"] == [f"s-{destination}"] and held["tab"] == [f"s-{tabs[-1]}"], held
+    assert page.evaluate(f"document.getElementById('s-{destination}').getAttribute('aria-hidden')") == "true"
+    # The strip left of the dragged tab shows the destination's own content.
+    hits = page.evaluate(STRIP_JS, [destination, 100])
+    assert "content" in hits and all(hit in ("content", "box") for hit in hits), hits
+    anchor = page.evaluate(ANCHOR_JS, destination)
+    if destination == "course":
+        assert page.evaluate("document.querySelector('.nb-under').scrollTop") > 0, "Course peeks at its lesson"
+    page.evaluate("NavBack.end()")
+    page.wait_for_timeout(500)
+    after = page.evaluate(STATE_PEEK_JS)
+    assert after["screen"] == destination and after["history"] == before["history"][:-1], (before, after)
+    assert after["length"] == before["length"] and not after["under"] and not after["tab"], after
+    landed = page.evaluate(ANCHOR_AT_JS, [destination, anchor["path"]])
+    assert landed is not None and abs(landed - anchor["top"]) <= 8, (anchor, landed)
+    assert not errors
+    page.context.close()
+
+
+def test_root_tab_drag_cancel_changes_nothing(browser):
+    page, errors = peek_page(browser, 390, ["mashq", "profile"])
+    before = page.evaluate(STATE_PEEK_JS)
+    y = page.evaluate("scrollTo(0, 120), scrollY")
+    page.evaluate("__swipe(4, 30, false)")  # too short: it snaps back
+    assert page.evaluate(STATE_PEEK_JS)["under"] == ["s-mashq"]
+    page.evaluate("NavBack.end()")
+    page.wait_for_timeout(450)
+    page.evaluate("__swipe(4, 200, false)")
+    # Chromium's mobile emulation widens the layout viewport while a tab is
+    # held off its place, as it did before the peek (ac8bc491), and that
+    # clamps the scroll; WebKit keeps the viewport, so the scroll is checked there.
+    widened = page.evaluate("innerWidth") > 390
+    page.evaluate("NavBack.cancel()")  # the system took the touch
+    page.wait_for_timeout(450)
+    after = page.evaluate(STATE_PEEK_JS)
+    assert after == before and (widened or page.evaluate("scrollY") == y), (before, after)
+    assert page.evaluate("[getComputedStyle(document.getElementById('s-mashq')).display, "
+                         "document.getElementById('s-mashq').inert, "
+                         "document.getElementById('s-mashq').hasAttribute('aria-hidden'), "
+                         "document.getElementById('s-profile').style.minHeight]") == ["none", False, False, ""]
+    assert not errors
+    page.context.close()
+
+
+def test_root_tab_drag_with_reduced_motion_has_no_peek_and_goes_back_one_step(browser):
+    page, errors = peek_page(browser, 390, ["mashq", "profile"], motion=False)
+    before = page.evaluate(STATE_PEEK_JS)
+    page.evaluate("__swipe(4, 200, false)")
+    held = page.evaluate(STATE_PEEK_JS)
+    assert not held["under"] and not held["tab"], held
+    assert page.evaluate("getComputedStyle(document.getElementById('s-profile')).transform") == "none"
+    page.evaluate("NavBack.end()")
+    page.wait_for_timeout(450)
+    after = page.evaluate(STATE_PEEK_JS)
+    assert after["screen"] == "mashq" and after["history"] == before["history"][:-1], after
+    assert not errors
+    page.context.close()
