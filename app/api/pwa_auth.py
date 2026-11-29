@@ -96,7 +96,7 @@ def _pwa_html(request: Request, path: str, headers: dict[str, str]) -> Response:
 # The reviewed shared HTML bytes MUST remain unchanged for source/translation
 # audit anchors. Inject PWA-only assets only after an authenticated route check.
 # The injected HTML is separately ETagged by its FULL bytes, not by file SHA.
-_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261129-37167c9fda2f\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261129-b982ffb1872b\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261128-3c21befc6470\"></script>\n".encode("utf-8")
+_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261129-37167c9fda2f\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261129-24db54594c2a\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261128-3c21befc6470\"></script>\n".encode("utf-8")
 
 # Scope only to the verified browser PWA. The native first-paint skeleton
 # stays in course-v3.html; these are ONLY independent secondary section states.
@@ -188,6 +188,13 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
             # this page's first paint, through the layers' existing signal.
             # Telegram's /subscription.html keeps its bytes.
             document = document.replace(b"</body>", _PWA_LAYER_READY_SCRIPT + b"</body>", 1)
+            # On /iphone-pwa/checkout the page sets `tg` to null, so the
+            # Telegram SDK was only a blocking script before its first paint
+            # (NXT-001, Pro open speed). Telegram's page keeps the SDK.
+            if document.count(_PWA_TELEGRAM_SDK_SCRIPT) == 1:
+                document = document.replace(_PWA_TELEGRAM_SDK_SCRIPT, b"", 1)
+            else:
+                logging.getLogger(__name__).warning("pwa_telegram_sdk_tag_changed")
         etag = 'W/"' + hashlib.sha256(document).hexdigest()[:32] + '"'
         cached = document, etag
         if len(_PWA_INLINE_CACHE) >= 12:

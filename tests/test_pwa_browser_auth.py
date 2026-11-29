@@ -752,9 +752,13 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             # Task 2.12: the course's checkout cover goes at this page's first
             # paint, through the layers' existing signal, last before </body>.
             self.assertIn("r.layerPainted(window)})})}catch(e){}})();</script></body>", response.text)
-        # Telegram's own checkout keeps its bytes.
+            # The PWA checkout sets `tg` to null, so it loads no Telegram SDK.
+            self.assertNotIn("telegram-web-app.js", response.text)
+            self.assertIn('const tg=PWA_CHECKOUT_HOST?null:window.Telegram?.WebApp;', response.text)
+        # Telegram's own checkout keeps its bytes, the SDK included.
         source = (Path("app/static") / "subscription.html").read_text(encoding="utf-8")
         self.assertNotIn("layerPainted", source)
+        self.assertEqual(source.count('<script src="/assets/telegram-web-app.js?v=20261019-1"></script>'), 1)
 
     async def test_practice_frames_require_verified_actor_and_allow_only_same_origin(self):
         for feature in ("recognition", "pronunciation", "memorize", "test", "mistakes"):

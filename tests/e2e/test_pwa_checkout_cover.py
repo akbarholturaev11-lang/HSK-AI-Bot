@@ -42,8 +42,11 @@ def checkout_document(extra=b""):
     pro = ast.literal_eval(value.func.value).encode("utf-8")
     source = (STATIC / "subscription.html").read_bytes()
     assert source.count(b"</body>") == 1 and b"layerPainted" not in source
-    ready = pwa_constants()["_PWA_LAYER_READY_SCRIPT"]
-    return source.replace(b"</body>", pro + extra + ready + b"</body>", 1)
+    constants = pwa_constants()
+    sdk, ready = constants["_PWA_TELEGRAM_SDK_SCRIPT"], constants["_PWA_LAYER_READY_SCRIPT"]
+    # The route drops the Telegram SDK: the page sets `tg` to null on the PWA path.
+    assert source.count(sdk) == 1
+    return source.replace(sdk, b"", 1).replace(b"</body>", pro + extra + ready + b"</body>", 1)
 
 
 class CoverPage(ProPage):
@@ -56,8 +59,10 @@ class CoverPage(ProPage):
         self.checkout_requests = 0
         self.extra = b""
         self.images = []
+        self.requested = []
 
     def serve(self, route):
+        self.requested.append(route.request.url)
         path = urlsplit(route.request.url).path
         if path == CHECKOUT:
             self.checkout_requests += 1
@@ -223,6 +228,9 @@ def test_checkout_reveals_at_its_first_paint_not_at_load(browser):
     assert frame.evaluate("document.readyState") != "complete", "revealed before the child's load"
     assert len(fixture.images) == 1
     fixture.images.pop().fulfill(status=404, body="")
+    # No Telegram SDK request on the PWA path, and the page runs without it.
+    assert frame.evaluate("typeof window.Telegram") == "undefined"
+    assert not [url for url in fixture.requested if "telegram-web-app.js" in url]
 
 
 def test_close_works_before_the_child_exists_and_bars_wait_150_ms(browser):

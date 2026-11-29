@@ -1090,7 +1090,49 @@ paint.
   1000 ms). The checkout's head loads three parser-blocking scripts: the
   Telegram SDK and two i18n catalogs. Which of them holds the paint is not
   measured yet. The 1.3 owner decision removed the SDK from Dictionary and
-  Phrases only, so the checkout page needs its own owner decision.
+  Phrases only, so the checkout page needs its own owner decision. The owner
+  asked for it on 2026-11-29; see "Open speed and smoothness" below.
+
+### Open speed and smoothness (owner, 2026-11-29)
+
+The owner asked for the Pro checkout and the limit sheet to open as fast and
+as smoothly as possible. PWA path only; Telegram is unchanged.
+
+- **No Telegram SDK in the PWA checkout.** On `/iphone-pwa/checkout` the page
+  sets `tg` to null, and its other scripts read `window.Telegram` only when
+  it exists, so the SDK was only a parser-blocking script before the first
+  paint. The route drops it, as for the course, Dictionary and Phrases.
+  Telegram's `/subscription.html` keeps its bytes, the SDK included.
+- **The sheet is focused after its first render.** Focusing first made the
+  browser lay the sheet out twice before its first frame. The dialog still
+  gets the focus in the tap's own task.
+- **Nothing moves when the plans arrive.** The loading view keeps an empty
+  country-selector row (a hidden `select`, so each engine draws its own
+  height). Without it the title moved 26 px on Chromium and 9 px on WebKit
+  when main's selector arrived.
+- **The checkout cover's title is centred on the 44 px header row,** as
+  main's checkout header now is (9 px before).
+- **An owner recheck drops the course's actor only while a sheet is open,**
+  so a later preview prefetch does not read its own session.
+
+Not changed, measured: the checkout's `focus()` costs no extra layout (3 ms
+at 4× CPU); warming the country lookup would save 1 ms on WebKit and 6 ms at
+4× CPU on Chromium, too little for more code.
+
+A/B on the same page, Chromium at 4× CPU, 390 px, median of 5 runs (ms).
+Each row switches one change off and on.
+
+| Open | Before | After |
+|---|---|---|
+| Checkout: tap to the child's first paint (SDK) | 209 | 134 |
+| Limit sheet, first: tap to first painted frame (focus) | 116 | 101 |
+| Limit sheet, repeat: tap to first painted frame (focus) | 69 | 46 |
+
+With the changes, WebKit at 390 px: the sheet's first frame 43 ms after the
+tap (repeat 13 ms), plans 17 ms after the overview answer, the checkout cover
+16 ms and the checkout page 143 ms after the tap (median of 5, local
+fixture). The longest frame during an open was 36 ms on WebKit and 41 ms
+on Chromium at 4× CPU (the checkout page's own scripts).
 
 ## Pull-to-refresh: one exact distance, a spinning ring, the tab refreshed in place (task 2.10)
 

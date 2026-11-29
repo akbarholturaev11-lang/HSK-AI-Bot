@@ -455,6 +455,14 @@
       loadingPlans.setAttribute("aria-hidden","true");
       for(var n=0,slots=planSlots();n<slots;n++) loadingPlans.appendChild(skeletonPlan(n));
       if (loadingPlans.childNodes.length) body.appendChild(loadingPlans);
+      if (state.mode==="subscription") {
+        // The country selector's row, kept empty, so nothing moves when it
+        // arrives. A select, because each engine draws its own select height.
+        var regionSlot=el("select","hip-region");
+        regionSlot.disabled=true;regionSlot.tabIndex=-1;
+        regionSlot.setAttribute("aria-hidden","true");regionSlot.style.visibility="hidden";
+        body.appendChild(regionSlot);
+      }
       var loadingCta=btn(txt("pay"),"hip-primary",function(){});
       loadingCta.disabled=true;
       actions.appendChild(loadingCta);
@@ -783,6 +791,13 @@
     }).catch(function(){}).finally(function(){if(state&&current===run)state.polling=false});
   }
   function open(opts) {
+    var wasClosed=!root||root.hidden, shown=openSheet(opts);
+    // NXT-001: focus after the first render. Focusing first made the browser
+    // lay the sheet out twice before its first frame.
+    if (wasClosed&&state&&!root.hidden) sheet.focus({preventScroll:true});
+    return shown;
+  }
+  function openSheet(opts) {
     opts=opts||{};
     ensure();
     if (!root.hidden)return true;
@@ -798,7 +813,6 @@
     root.hidden=false;
     document.documentElement.style.overflow="hidden";
     root.setAttribute("aria-label","HSK AI Pro");
-    sheet.focus({preventScroll:true});
     var resume=opts.resume;
     if (resume) {
       // Back from the payment page: the server, not the redirect, decides.
@@ -840,8 +854,11 @@
     if (ev.key==="Escape"){ev.stopPropagation();ev.preventDefault();goBack()}
   });
   function recheckOwner(checkInvoice) {
-    actorPromise=null;useHost=false;
-    if (state) sessionFor(state).then(function(){if(checkInvoice)checkStatus();}).catch(function(){});
+    actorPromise=null;
+    // An open sheet asks the server itself; a closed one keeps the course's actor.
+    if (!state) return;
+    useHost=false;
+    sessionFor(state).then(function(){if(checkInvoice)checkStatus();}).catch(function(){});
   }
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState==="visible")recheckOwner(true);
