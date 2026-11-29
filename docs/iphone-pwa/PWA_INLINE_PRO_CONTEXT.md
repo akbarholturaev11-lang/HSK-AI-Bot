@@ -135,3 +135,67 @@ Production report: the Profile checkout opens Lava externally, while the inline 
 - Follow-up audit: on a server-confirmed failed invoice, clear the previous payment URL and polling lock before reloading plans. Reload increments the request generation, so the old polling request's finally handler could not release the lock. The regression test checks that an intentional retry receives a new invoice and its own server status; no changes to backend invoice policy.
 - Analytics Impact: no new event or KPI; preserve server-only checkout-start/paid and existing failure events. Monitoring Impact: preserve existing `pwa_pro_checkout` route/asset coverage and checkout failure signals. Popup refusal is not reliably detectable from a noopener return value, so it must not be falsely recorded as a billing failure. No URLs or invoice data in monitoring.
 - Regression: `tests/e2e/test_pwa_lava_link.py` covers external open arguments, refused/throwing popup, real user-gesture fallback, host rejection, single start request and verified status; the existing return and all limit-entry suites remain. Run Chromium and WebKit CI plus auth/payment regressions. Actual installed iPhone and real Lava checkout opening require owner QA; no real charge is needed. No claim of passing until executed. Rollback: revert the scoped JS, test and matching asset-token change together.
+
+## 2026-11-28 — regional label dependency and plan badges
+
+The owner observed a blank country caption and invisible Other plans text in the installed PWA. Both depend on canonical regional catalog keys. With a missing/older catalog the button remains in the DOM with empty text; the shared page's previous catalog tag was not pinned by the PWA checkout injector. The renderer now pins that one canonical dependency to its actual content version, replacing an old tag in place or adding a missing tag before the checkout module. No duplicated catalog, inline translation dictionary or account cache reset is introduced. The old renderer fails both absent/old-tag regressions; the corrected renderer passes. This establishes the failure condition and delivery repair, not a remotely inspected root cause on the physical iPhone.
+
+Actual course and recognition documents retain named country options and visible Other plans in UZ/RU/TJ; Chromium and WebKit checks cover the button's viewport position and navigation. Subscription checkout alone continues to omit Other plans. Its Lava cards reuse canonical Best choice/value labels; a value badge requires a lower actual same-currency monthly equivalent. Narrow 2/3-card arrangements keep every badge on the duration row without shrinking the text. Prices and purchase/return mechanisms are unchanged by this presentation patch.
+
+The subsequent owner-requested live-price and USD/RUB/both policy delta is planned separately in `openspec/changes/lava-live-regional-pricing/`; do not confuse its planning validation with implementation or CI completion.
+
+### Live Lava prices and dual currency policy (2026-11-28 follow-up)
+
+The payment handoff's [live catalog contract](../payments/LAVA_TOP.md#regional-checkout-on-pr-357) supersedes stored-price-only checkout. Existing Russia→RUB / Other→USD routing is unchanged. The single Admin currency selector supports USD, RUB or both; it preserves the old client's default and uses the existing signed settings command. Price edits in Lava refresh on the next checkout read after the 60 s cache expires, without Admin Save. Quotes/cache reads create no conversion or entitlement; account, attempt/source, actual invoice totals and webhook authority are unchanged.
+
+Focused local evidence: 82 affected payment/API/Admin/native/PWA cases plus 17 subtests; 46 Chromium and 46 WebKit checkout/UI cases; six UZ/RU/TJ mobile/desktop Admin selector cases. Five real PostgreSQL monitoring chains include catalog failure→subscription entry incident→authenticated Admin Inbox. Four real PostgreSQL Lava concurrency cases pass. The separate CI SQLite fixture repair also passes 19 PostgreSQL return-analysis cases plus two subtests. Tests use isolated databases and synthetic provider/auth transports. New-head CI and real merchant/physical iPhone payment acceptance remain separate; no APK release.
+
+Owner visual follow-up (2026-11-28): expiry uses the existing canonical Panda's concerned face on PWA and native Android, without celebration effects. Restore remains primary and dismissal stays readable/reachable. Approved expiry copy, server eligibility, notice deduplication, modal ownership and checkout/source are unchanged. Actual-document Chromium/WebKit checks cover all UZ/RU/TJ at 320/390/430 px and short/tall viewports; the native existing expiry case covers Direct presentation and Play exclusion. This is a source/test change; it does not publish an APK.
+
+Checkout header follow-up: existing title and44px actions were top-aligned, placing their centres9.28px apart in WebKit. One flex alignment value now centres the row. Geometry checks retain one-line titles and accessible Back/support at320/390/430px in UZ/RU/TJ; checkout/price/attribution behavior is unchanged.
+
+## 2026-11-29 — owner header and offer copy follow-up (separate PWA PR)
+
+Android's audited adaptation is on main at `455b6567`. The owner explicitly
+requested these presentation additions on PWA too, then required separate PRs.
+This PWA delta supersedes the old header-X-only/manual-exit presentation above;
+Android, payment policy and schema are unchanged here.
+
+- Inline and regular checkout center **HSK AI PRO**, place the single first-step
+  X at left, subsequent Back at left and plain headphones at right. Manual
+  iframe no longer clones every Back into X. Bank → requisites → Back preserves
+  the selected tariff and returns one step before leaving the child.
+- Inline headphones reuse the already-loaded authenticated `support_url` and
+  canonical support copy through a bundled shared reference; no extra API,
+  automatic contact or new message is sent. Back returns to its preceding view.
+- QR enlargement reuses the same header, with no duplicate footer Back. Support
+  closes before the QR, then Back restores the same quote. Telegram keeps its
+  existing header, QR and local navigation branches.
+- Exit copy matches the owner's native UZ/RU/TJ marketing: buy Pro now and get
+  20% on the **first** payment. The small exit footer is removed as requested;
+  the final owner clarification also removes renewal disclosures from email, ordinary provider plans and active-subscription descriptions. The active screen keeps only its actual paid-through date; the provider hosts its own billing copy. Eligibility,
+  claim and actual invoice discounts stay server-owned. Exit Back preserves the
+  draft; the next X does not loop through the same offer.
+- Course Pro registers with the existing NavBack layer/gesture/history guard.
+  Embedded checkout gestures delegate to that guard rather than doing a second
+  local Back when the browser emits popstate for the same gesture.
+- Fixed copy is canonical and bundled. Authenticated HTML pins the changed
+  asset bytes; generated shared catalog cache-token changes on other reviewed
+  pages are delivery dependencies, not other product UI development.
+
+Validation: targeted owner headers/support/email/exit in UZ/RU/TJ at
+320/390/430 px; actual manual bank/wallet/requisites/QR with nonzero safe areas;
+existing provider return/owner isolation and course one-step swipe/popstate.
+Screenshots: `/tmp/hsk-pwa-owner-audit/` and its `-webkit` peer. The QR fixture is
+an inert checkerboard, not a payable code. Local auth, initial-shell,
+localization and real PostgreSQL Pro-funnel chain: 158 tests +155 subtests pass.
+Generated artifacts: 85 current; 812 frozen sources/746 lessons, zero blockers.
+Initial Chromium 68/68 and WebKit 68/68 passed before the final disclosure removal; the fresh locale/browser checks are reported on the PR. The CI outcome is reported on the separate PR; this
+note is not physical iPhone/3DS or production acceptance.
+
+Analytics Impact: keep the same account/attempt, event types, server invoice,
+ledger paid and refund aggregation. Back emits the existing decline/dismiss
+observations; no new support KPI is invented. Monitoring Impact: retain existing
+authenticated diagnostics/catalog/Inbox chains and the partial subscription-entry
+coverage; reviewed exact source exemptions describe this narrow navigation/copy
+delta without upgrading coverage claims. No API/SQL/private-cache change.

@@ -5,9 +5,7 @@ import com.pomp.hskai.core.network.ApiError
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -20,37 +18,33 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,33 +53,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalContext
+import com.pomp.hskai.core.design.components.hskMotionOff
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.annotation.StringRes
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.sin
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompShapes
+import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskBrandLoader
 import com.pomp.hskai.core.design.components.HskBubbleText
-import com.pomp.hskai.core.design.components.HskDepthButton
-import com.pomp.hskai.core.design.components.HskStageCoach
-import com.pomp.hskai.core.design.components.HskStageHeading
-import com.pomp.hskai.core.design.components.HskStageProgress
-import com.pomp.hskai.core.design.components.HskGlassButton
-import com.pomp.hskai.core.design.components.HskGlassIconButton
-import com.pomp.hskai.core.design.components.HskPrimaryButton
 import com.pomp.hskai.core.design.components.HskSceneBackground
 import com.pomp.hskai.core.design.components.rememberExitGuard
 import com.pomp.hskai.core.settings.PinyinVisibility
@@ -109,7 +99,7 @@ internal fun PrimaryAction(
     onClick: () -> Unit,
     enabled: Boolean = true,
 ) {
-    HskPrimaryButton(
+    LessonActionButton(
         text = text,
         onClick = onClick,
         enabled = enabled,
@@ -119,9 +109,11 @@ internal fun PrimaryAction(
 
 @Composable
 internal fun SecondaryAction(text: String, onClick: () -> Unit) {
-    HskGlassButton(
+    LessonActionButton(
         text = text,
         onClick = onClick,
+        color = PompColors.PaperRaised,
+        contentColor = PompColors.Ink,
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -188,7 +180,7 @@ fun LessonScreen(
                         color = PompColors.InkSecondary,
                         textAlign = TextAlign.Center,
                     )
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(PompSpacing.Large))
                     SecondaryAction(stringResource(R.string.hsk_common_action_close), onExit)
                 }
                 outcome is LessonOutcome.PreviewExhausted -> PreviewEndBlock(onExit)
@@ -272,13 +264,13 @@ private fun StaleBanner() {
     Surface(
         color = PompColors.GoldSoft,
         shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Large, vertical = PompSpacing.XSmall),
     ) {
         Text(
             stringResource(R.string.today_stale),
             style = MaterialTheme.typography.bodyMedium,
             color = PompColors.Ink,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
         )
     }
 }
@@ -288,29 +280,26 @@ private fun Centered(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .padding(PompSpacing.XLarge),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) { content() }
 }
 
-/**
- * The instruction a card puts at the top of the screen, or null when the card
- * keeps the coach above it instead (teaching cards and the builders, whose
- * own instruction sits inside them).
- */
+/** One instruction, stated once by the compact coach on every lesson step. */
 @Composable
-private fun lessonHeading(card: LessonCard, section: String): String? {
-    val listenTitle = stringResource(R.string.lesson_listen_and_choose)
-    val repeatTitle = stringResource(R.string.lesson_repeat_after_teacher)
-    val pairsTitle = stringResource(R.string.hsk_course_match_pairs)
-    return when (card) {
-        is ChoiceCard -> card.title.ifBlank { if (card.kind == ChoiceKind.LISTENING) listenTitle else section }
-        is PronunciationCard -> repeatTitle
-        is PictureReviewCard -> stringResource(R.string.hsk_course_picture_review_title)
-        is MatchPairsCard -> pairsTitle
-        else -> null
+private fun lessonHeading(card: LessonCard, section: String): String = when (card) {
+    is ChoiceCard -> card.title.ifBlank {
+        if (card.kind == ChoiceKind.LISTENING) stringResource(R.string.lesson_listen_and_choose) else section
     }
+    is NewWordCard -> stringResource(R.string.lesson_new_word)
+    is GrammarCard -> stringResource(R.string.hsk_course_grammar)
+    is SentenceBuilderCard -> stringResource(if (planGaps(card) == null) R.string.lesson_build_sentence else R.string.lesson_fill_gaps)
+    is ReverseBuilderCard -> stringResource(R.string.lesson_build_translation)
+    is PronunciationCard -> stringResource(R.string.lesson_repeat_after_teacher)
+    is PictureReviewCard -> stringResource(R.string.hsk_course_picture_review_title)
+    is MatchPairsCard -> stringResource(R.string.hsk_course_match_pairs)
+    is UnsupportedCard -> section
 }
 
 @Composable
@@ -337,7 +326,7 @@ private fun LessonBody(
     val haptics = LocalHapticFeedback.current
     val card = state.currentCard ?: return
     // A question is answered in two steps: a tap only picks, Tekshirish checks.
-    var selectedIndex by remember(state.cardIndex) { mutableStateOf<Int?>(null) }
+    var selectedIndex by remember(card) { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(state.answer, state.cardIndex) {
         val answer = state.answer
@@ -350,20 +339,24 @@ private fun LessonBody(
 
     // The new-word card hides the CTA until it has opened, the way `cardWord`
     // keeps `#f-cta` hidden for its first 900ms. Reset per card.
-    var newWordOpen by remember(state.cardIndex) { mutableStateOf(false) }
+    var newWordOpen by remember(card) { mutableStateOf(false) }
 
-    val writeTarget = state.writeTarget
-    // The footer grows with the explanation it carries, so a pencil pinned at a
-    // fixed height from the bottom sat on top of the answer whenever the answer
-    // had much to say. It is measured instead.
-    val density = LocalDensity.current
-    var footerHeight by remember { mutableStateOf(0.dp) }
+    var builderDraft by remember(card) { mutableStateOf<List<String>?>(null) }
+    val writeTarget = state.writeTarget.takeUnless {
+        card is ChoiceCard && card.kind == ChoiceKind.LISTENING && !state.isAnswered
+    }
 
+    val motionOff = hskMotionOff(LocalContext.current)
     val lessonEntryKey = state.lesson?.let { it.level to it.order }
     var entryVisible by remember(lessonEntryKey) { mutableStateOf(true) }
     val entryAlpha = remember(lessonEntryKey) { Animatable(1f) }
     LaunchedEffect(lessonEntryKey) {
         if (lessonEntryKey == null) return@LaunchedEffect
+        if (motionOff) {
+            entryAlpha.snapTo(0f)
+            entryVisible = false
+            return@LaunchedEffect
+        }
         delay(720)
         entryAlpha.animateTo(0f, tween(durationMillis = 360))
         entryVisible = false
@@ -385,22 +378,14 @@ private fun LessonBody(
         play(spoken)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val feedbackMaxHeight = maxHeight * 0.55f
         Column(modifier = Modifier.fillMaxSize()) {
             LessonTopBar(
                 progress = state.progress,
-                hearts = state.hearts,
                 counter = "${(state.cardIndex + 1).coerceAtMost(state.totalCards.coerceAtLeast(1))} / ${state.totalCards.coerceAtLeast(1)}",
                 onOpenPinyinSettings = onOpenPinyinSettings,
-            )
-            // The Mini App's `.fstage`: which part of the lesson this is, centred
-            // under the bar. A card that already shows it as its heading skips it.
-            LessonStageLabel(
-                if (card is PictureReviewCard) {
-                    stringResource(R.string.hsk_course_picture_review_label)
-                } else {
-                    state.currentSectionTitle
-                }.takeUnless { it == lessonHeading(card, state.currentSectionTitle) },
+                onOpenWriter = writeTarget?.let { { onOpenWriter(it) } },
             )
             if (state.isStale) StaleBanner()
 
@@ -428,181 +413,142 @@ private fun LessonBody(
                 else -> LessonCharacterMood.Wrong
             }
             val reactionKey = state.cardIndex to checked?.isCorrect
-            // The coach says the card's own instruction instead of standing
-            // alone beside a name tag.
-            val coachLine = lessonCoachLine(card, state.currentSectionTitle)
-            // A question, the pronunciation card and the pairs put their
-            // instruction at the top as the screen's heading, the stage layout;
-            // the coach then says the material, not the instruction.
             val heading = lessonHeading(card, state.currentSectionTitle)
-            // The entry cinematic is already a character on screen. Composing
-            // the coach underneath it means two character compositions alive at
-            // once (origin/main ff230ab7); the slot is held open so nothing
-            // jumps when the cinematic ends.
             val coachReady = !entryVisible
 
-            if (heading != null) HskStageHeading(heading)
-
-            // Teaching cards and the builders keep the coach above: there is
-            // nothing to stand beside. The pairs keep the whole width for the grid.
-            val coachAbove = card !is ChoiceCard && card !is PronunciationCard && card !is MatchPairsCard &&
-                card !is PictureReviewCard
-            if (coachAbove) {
-                HskStageCoach(
-                    character = coachCharacter,
-                    mood = coachMood,
-                    reaction = coachReaction,
-                    reactionKey = reactionKey,
-                    showCharacter = coachReady,
-                    showBubble = coachLine.isNotBlank(),
-                    characterSize = 88.dp,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp),
-                ) {
-                    HskBubbleText(coachLine)
-                }
-            }
-
-            // Longer decks still scroll. A question stands the coach at the top
-            // and its answers at the bottom; every other card sits in the middle.
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-              val viewport = maxHeight
-              CompositionLocalProvider(LocalLessonCoachLine provides (heading ?: coachLine)) {
-              Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = viewport)
-                    .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = if (card is ChoiceCard) Arrangement.SpaceBetween else Arrangement.Center,
-              ) {
-                when (card) {
-                    is ChoiceCard -> {
-                        val listening = card.kind == ChoiceKind.LISTENING
-                        HskStageCoach(
-                            character = coachCharacter,
-                            mood = coachMood,
-                            reaction = coachReaction,
-                            reactionKey = reactionKey,
-                            showCharacter = coachReady,
-                            // The listening bubble is the speaker: tap it to hear again.
-                            onBubbleClick = if (listening && !state.isAudioLoading) {
-                                { onPlayAudio(card.audioText.orEmpty()) }
-                            } else {
-                                null
-                            },
-                            onBubbleClickLabel = if (listening) stringResource(R.string.lesson_play_audio) else null,
+            // The question and its answers form one reading group. Never use
+            // SpaceBetween here: it detached the material from its tile bank on
+            // tall phones. Each card owns its scroll position and all text may grow.
+            key(card) {
+                BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    val viewport = maxHeight
+                    CompositionLocalProvider(LocalLessonCoachLine provides heading) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(PompSpacing.XLarge),
                         ) {
-                            LessonChoiceMaterial(card = card, isAudioLoading = state.isAudioLoading)
-                        }
-                        Column(modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
-                            LessonChoiceOptions(
-                                card = card,
-                                selectedIndex = selectedIndex,
-                                isAnswered = state.isAnswered,
-                                onSelect = { index -> selectedIndex = index },
-                            )
-                            LessonCardErrors(state)
-                        }
-                    }
-                    is PronunciationCard -> {
-                        PronunciationCardView(
-                            card = card,
-                            pinyin = pinyin,
-                            isAudioLoading = state.isAudioLoading,
-                            isRecording = state.isPronunciationRecording,
-                            isScoring = state.isPronunciationScoring,
-                            isAnswered = state.isAnswered,
-                            onPlayAudio = onPlayAudio,
-                            onSpeak = onSpeakPronunciation,
-                            onSkip = onSkipPronunciation,
-                            isUnclear = state.pronunciationUnclear,
-                            coach = {
-                                val stage = Modifier.size(width = 150.dp, height = 165.dp)
-                                if (coachReady) {
-                                    LessonCharacterStage(
-                                        character = coachCharacter,
-                                        mood = coachMood,
-                                        reaction = coachReaction,
-                                        reactionKey = reactionKey,
-                                        modifier = stage,
+                            LessonCoach(
+                                character = coachCharacter,
+                                mood = coachMood,
+                                reaction = coachReaction,
+                                reactionKey = reactionKey,
+                                showCharacter = coachReady,
+                                showBubble = heading.isNotBlank(),
+                                characterSize = 72.dp,
+                            ) {
+                                Text(heading, style = MaterialTheme.typography.titleMedium, color = PompColors.Ink)
+                            }
+                            when (card) {
+                                is ChoiceCard -> {
+                                    LessonChoiceMaterial(
+                                        card = card,
+                                        isAudioLoading = state.isAudioLoading,
+                                        onPlayAudio = onPlayAudio,
                                     )
-                                } else {
-                                    Spacer(stage)
+                                    LessonChoiceOptions(
+                                        card = card,
+                                        selectedIndex = selectedIndex,
+                                        isAnswered = state.isAnswered,
+                                        onSelect = { index -> selectedIndex = index },
+                                    )
+                                    LessonCardErrors(state)
                                 }
-                            },
-                        )
-                        LessonCardErrors(state)
-                    }
-                    is NewWordCard -> {
-                        NewWordCardView(
-                            card = card,
-                            pinyin = pinyin,
-                            isAudioLoading = state.isAudioLoading,
-                            onPlayAudio = onPlayAudio,
-                            onRevealed = { newWordOpen = true },
-                        )
-                        LessonCardErrors(state)
-                    }
-                    is GrammarCard -> {
-                        GrammarCardView(card, pinyin)
-                        LessonCardErrors(state)
-                    }
-                    is SentenceBuilderCard -> {
-                        SentenceBuilderCardView(card, state.isAnswered) { onAnswerBuilder(card, it) }
-                        LessonCardErrors(state)
-                    }
-                    is ReverseBuilderCard -> {
-                        ReverseBuilderCardView(card, pinyin, state.isAnswered) { onAnswerBuilder(card, it) }
-                        LessonCardErrors(state)
-                    }
-                    is MatchPairsCard -> {
-                        MatchPairsCardView(card, state.isAnswered) { onAnswerPairs(card) }
-                        LessonCardErrors(state)
-                    }
-                    is UnsupportedCard -> {
-                        UnsupportedCardView(card, onAcknowledge)
-                        LessonCardErrors(state)
-                    }
-                    is PictureReviewCard -> {
-                        val deck = state.pictureDeck
-                        if (deck != null) {
-                            PictureReviewDeckView(
-                                card = card,
-                                deck = deck,
-                                pinyin = pinyin,
-                                onSpeak = onSpeakPicture,
-                                onSkip = onSkipPicture,
-                                onContinue = onContinuePicture,
-                                // Column padding: 14 dp above, 20 dp below.
-                                minHeight = viewport - 34.dp,
-                            )
+                                is PronunciationCard -> {
+                                    PronunciationCardView(
+                                        card = card,
+                                        pinyin = pinyin,
+                                        isAudioLoading = state.isAudioLoading,
+                                        isRecording = state.isPronunciationRecording,
+                                        isScoring = state.isPronunciationScoring,
+                                        isAnswered = state.isAnswered,
+                                        onPlayAudio = onPlayAudio,
+                                        onSpeak = onSpeakPronunciation,
+                                        onSkip = onSkipPronunciation,
+                                        isUnclear = state.pronunciationUnclear,
+                                    )
+                                    LessonCardErrors(state)
+                                }
+                                is NewWordCard -> {
+                                    NewWordCardView(
+                                        card = card,
+                                        pinyin = pinyin,
+                                        isAudioLoading = state.isAudioLoading,
+                                        onPlayAudio = onPlayAudio,
+                                        onRevealed = { newWordOpen = true },
+                                    )
+                                    LessonCardErrors(state)
+                                }
+                                is GrammarCard -> {
+                                    GrammarCardView(card, pinyin)
+                                    LessonCardErrors(state)
+                                }
+                                is SentenceBuilderCard -> {
+                                    SentenceBuilderCardView(
+                                        card = card,
+                                        isAnswered = state.isAnswered,
+                                        onDraftChanged = { builderDraft = it },
+                                        onSubmit = { onAnswerBuilder(card, it) },
+                                    )
+                                    LessonCardErrors(state)
+                                }
+                                is ReverseBuilderCard -> {
+                                    ReverseBuilderCardView(
+                                        card = card,
+                                        pinyin = pinyin,
+                                        isAnswered = state.isAnswered,
+                                        onDraftChanged = { builderDraft = it },
+                                        onSubmit = { onAnswerBuilder(card, it) },
+                                    )
+                                    LessonCardErrors(state)
+                                }
+                                is MatchPairsCard -> {
+                                    MatchPairsCardView(card, state.isAnswered) { onAnswerPairs(card) }
+                                    LessonCardErrors(state)
+                                }
+                                is UnsupportedCard -> {
+                                    UnsupportedCardView(card, onAcknowledge)
+                                    LessonCardErrors(state)
+                                }
+                                is PictureReviewCard -> {
+                                    val deck = state.pictureDeck
+                                    if (deck != null) {
+                                        PictureReviewDeckView(
+                                            card = card,
+                                            deck = deck,
+                                            pinyin = pinyin,
+                                            onSpeak = onSpeakPicture,
+                                            onSkip = onSkipPicture,
+                                            onContinue = onContinuePicture,
+                                            minHeight = viewport - 128.dp,
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
-              }
-              }
-            }
 
-            Box(
-                modifier = Modifier.onSizeChanged { size ->
-                    footerHeight = with(density) { size.height.toDp() }
-                },
-            ) {
-                FooterBar(
-                    state = state,
-                    card = card,
-                    selectedChoice = selectedIndex,
-                    acknowledgeReady = card !is NewWordCard || newWordOpen,
-                    onCheckChoice = {
-                        val index = selectedIndex
-                        if (card is ChoiceCard && index != null) onAnswerChoice(card, index)
-                    },
-                    onAcknowledge = onAcknowledge,
-                    onAdvance = onAdvance,
-                    onAskAssistant = onAskAssistant,
-                )
             }
+            FooterBar(
+                state = state,
+                card = card,
+                selectedChoice = selectedIndex,
+                acknowledgeReady = card !is NewWordCard || newWordOpen,
+                builderReady = builderDraft != null,
+                feedbackMaxHeight = feedbackMaxHeight,
+                onCheckBuilder = { builderDraft?.let { onAnswerBuilder(card, it) } },
+                onCheckChoice = {
+                    val index = selectedIndex
+                    if (card is ChoiceCard && index != null) onAnswerChoice(card, index)
+                },
+                onAcknowledge = onAcknowledge,
+                onAdvance = onAdvance,
+                onAskAssistant = onAskAssistant,
+            )
         }
 
         if (entryVisible && lessonEntryKey != null) {
@@ -612,14 +558,6 @@ private fun LessonBody(
             )
         }
 
-        if (writeTarget != null) {
-            WriterButton(
-                onClick = { onOpenWriter(writeTarget) },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 18.dp, bottom = footerHeight + WriterButtonGap),
-            )
-        }
     }
 
     state.writerChar?.let { target ->
@@ -640,262 +578,94 @@ private fun LessonBody(
 /** Audio and microphone failures, said under the card they happened on. */
 @Composable
 private fun LessonCardErrors(state: LessonUiState) {
-    state.audioError?.let { error ->
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = stringResource(error.messageRes),
-            style = MaterialTheme.typography.bodyMedium,
-            color = PompColors.Flame,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-    state.pronunciationError?.let { error ->
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = stringResource(error.messageRes),
-            style = MaterialTheme.typography.bodyMedium,
-            color = PompColors.Flame,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-private fun WriterButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val writerDepth = if (PompColors.IsDark) PompColors.GoldSoft else WriterDepthLight
-    Box(modifier = modifier.size(60.dp), contentAlignment = Alignment.TopStart) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .offset(y = 4.dp)
-                .clip(CircleShape)
-                .background(writerDepth),
-        )
-        Surface(
-            onClick = onClick,
-            shape = CircleShape,
-            color = PompColors.Gold,
-            modifier = Modifier.size(56.dp),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Filled.Edit,
-                    contentDescription = stringResource(R.string.lesson_writer_replay),
-                    tint = PompColors.PlanOnGold,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
+    val messages = listOfNotNull(state.audioError?.messageRes, state.pronunciationError?.messageRes).distinct()
+    if (messages.isEmpty()) return
+    Column(
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(PompSpacing.Small),
+    ) {
+        messages.forEach { message ->
+            Text(
+                text = stringResource(message),
+                style = MaterialTheme.typography.bodyLarge,
+                color = PompColors.FlameInk,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
-
-private val WriterDepthLight = Color(0xFF9A7420)
-
-/** How far the pencil floats above whatever the footer currently is. */
-private val WriterButtonGap = 16.dp
 
 /** Between the Mini App's 250 ms (listening) and 350 ms (say-after-me). */
 private const val VOICE_CARD_SPEAK_DELAY_MILLIS = 300L
 
+/** Native 48 dp utilities, true deck progress and one counter; no life display. */
 @Composable
 internal fun LessonTopBar(
     progress: Float,
-    hearts: Int,
     onOpenPinyinSettings: () -> Unit,
-    /** "3 / 12", shown right before the hearts like the Mini App's `.fcount`. */
     counter: String? = null,
+    onOpenWriter: (() -> Unit)? = null,
 ) {
-    val heartColor = if (PompColors.IsDark) PompColors.Flame else PompColors.Cinnabar
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 2.dp),
+            .padding(horizontal = PompSpacing.Small, vertical = PompSpacing.Small),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small),
     ) {
-        HskGlassIconButton(
-            icon = Icons.Filled.Settings,
-            contentDescription = stringResource(R.string.hsk_course_lesson_settings_title),
-            onClick = onOpenPinyinSettings,
-            size = 48.dp,
-            iconSize = 24.dp,
-            tint = PompColors.InkSecondary,
+        IconButton(onClick = onOpenPinyinSettings, modifier = Modifier.size(48.dp)) {
+            Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_gear), stringResource(R.string.hsk_course_lesson_settings_title), tint = PompColors.InkSecondary)
+        }
+        LinearProgressIndicator(
+            progress = { progress.coerceIn(0f, 1f) },
+            color = PompColors.Cinnabar,
+            trackColor = PompColors.Divider,
+            modifier = Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(4.dp)),
+            gapSize = 0.dp,
+            drawStopIndicator = {},
         )
-
-        HskStageProgress(progress = progress, modifier = Modifier.weight(1f))
-
         if (counter != null) {
-            Text(
-                text = counter,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = PompColors.CinnabarDark,
-                maxLines = 1,
-                softWrap = false,
-            )
+            Text(counter, style = MaterialTheme.typography.labelLarge, color = PompColors.InkSecondary, maxLines = 1, softWrap = false, modifier = Modifier.wrapContentWidth(unbounded = true))
         }
-
-        AnimatedHeartCounter(
-            hearts = hearts,
-            heartColor = heartColor,
-        )
+        if (onOpenWriter != null) {
+            IconButton(onClick = onOpenWriter, modifier = Modifier.size(48.dp)) {
+                Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_pencil_simple), stringResource(R.string.lesson_writer_replay), tint = PompColors.InkSecondary)
+            }
+        } else {
+            Spacer(Modifier.size(PompSpacing.Small))
+        }
     }
 }
 
-/** The part of the lesson this card belongs to: small, bold, centred, upper case. */
+/** The one next action, with native pressed/focus semantics and scalable copy. */
 @Composable
-private fun LessonStageLabel(text: String?) {
-    if (text.isNullOrBlank()) return
-    Text(
-        text = text.uppercase(),
-        fontSize = 11.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = PompColors.CinnabarDark,
-        textAlign = TextAlign.Center,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp),
-    )
-}
-
-@Composable
-private fun AnimatedHeartCounter(
-    hearts: Int,
-    heartColor: Color,
+internal fun LessonActionButton(
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    color: Color = PompColors.Cinnabar,
+    contentColor: Color = PompColors.OnCinnabar,
+    modifier: Modifier = Modifier,
 ) {
-    var previous by remember { mutableStateOf(hearts) }
-    val scale = remember { Animatable(1f) }
-    val rotation = remember { Animatable(0f) }
-    val alpha = remember { Animatable(1f) }
-    val glow = remember { Animatable(0f) }
-
-    LaunchedEffect(hearts) {
-        if (hearts < previous) {
-            scale.snapTo(1f)
-            rotation.snapTo(0f)
-            alpha.snapTo(1f)
-            glow.snapTo(0f)
-            when (hearts) {
-                1 -> coroutineScope {
-                    launch {
-                        scale.animateTo(
-                            1f,
-                            keyframes {
-                                durationMillis = 2200
-                                1f at 0
-                                1.16f at 550
-                                1f at 1100
-                                1.16f at 1650
-                                1f at 2200
-                            },
-                        )
-                    }
-                    launch {
-                        glow.animateTo(
-                            0f,
-                            keyframes {
-                                durationMillis = 2200
-                                0f at 0
-                                .45f at 550
-                                0f at 1100
-                                .45f at 1650
-                                0f at 2200
-                            },
-                        )
-                    }
-                }
-                0 -> coroutineScope {
-                    launch {
-                        scale.animateTo(
-                            1f,
-                            keyframes {
-                                durationMillis = 500
-                                1f at 0
-                                .88f at 200
-                                1f at 500
-                            },
-                        )
-                    }
-                    launch {
-                        alpha.animateTo(
-                            1f,
-                            keyframes {
-                                durationMillis = 500
-                                1f at 0
-                                .70f at 200
-                                1f at 500
-                            },
-                        )
-                    }
-                }
-                else -> coroutineScope {
-                    launch {
-                        scale.animateTo(
-                            1f,
-                            keyframes {
-                                durationMillis = 420
-                                1f at 0
-                                1.18f at 126
-                                1f at 420
-                            },
-                        )
-                    }
-                    launch {
-                        rotation.animateTo(
-                            0f,
-                            keyframes {
-                                durationMillis = 420
-                                0f at 0
-                                -8f at 126
-                                0f at 420
-                            },
-                        )
-                    }
-                }
-            }
-        }
-        previous = hearts
-    }
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.graphicsLayer { this.alpha = alpha.value },
+    Surface(
+        onClick = onClick,
+        enabled = enabled && !loading,
+        shape = PompShapes.Medium,
+        color = if (enabled || loading) color else PompColors.Divider,
+        contentColor = if (enabled || loading) contentColor else PompColors.Ink,
+        modifier = modifier.fillMaxWidth().heightIn(min = 52.dp),
     ) {
-        Box(
-            modifier = Modifier.size(28.dp),
-            contentAlignment = Alignment.Center,
+        Row(
+            modifier = Modifier.padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
+            horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (glow.value > 0f) {
-                Canvas(Modifier.fillMaxSize()) {
-                    drawCircle(
-                        color = PompColors.Cinnabar.copy(alpha = glow.value),
-                        radius = size.minDimension * .48f,
-                    )
-                }
-            }
-            Icon(
-                Icons.Filled.Favorite,
-                contentDescription = null,
-                tint = heartColor,
-                modifier = Modifier
-                    .size(22.dp)
-                    .graphicsLayer {
-                        scaleX = scale.value
-                        scaleY = scale.value
-                        rotationZ = rotation.value
-                    },
-            )
+            if (loading) HskBrandLoader(compact = true)
+            Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
-        Text(
-            text = hearts.toString(),
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 17.sp),
-            fontWeight = FontWeight.Bold,
-            color = heartColor,
-        )
     }
 }
 
@@ -906,15 +676,15 @@ internal fun LessonEntryOverlay(
     @StringRes titleRes: Int = R.string.lesson_entry_title,
     @StringRes subtitleRes: Int = R.string.lesson_entry_subtitle,
 ) {
-    val phase by rememberInfiniteTransition(label = "lesson-entry-dots").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 900),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "lesson-entry-dot-phase",
-    )
+    val phase = if (hskMotionOff(LocalContext.current)) 0f else {
+        val animated by rememberInfiniteTransition(label = "lesson-entry-dots").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(animation = tween(900), repeatMode = RepeatMode.Restart),
+            label = "lesson-entry-dot-phase",
+        )
+        animated
+    }
     Surface(
         color = PompColors.Paper,
         modifier = Modifier
@@ -928,7 +698,7 @@ internal fun LessonEntryOverlay(
         Box(Modifier.fillMaxSize()) {
             HskSceneBackground(Modifier.fillMaxSize())
             Column(
-                modifier = Modifier.fillMaxSize().padding(24.dp),
+                modifier = Modifier.fillMaxSize().padding(PompSpacing.XLarge),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -939,7 +709,7 @@ internal fun LessonEntryOverlay(
                 reactionKey = key,
                 modifier = Modifier.size(width = 148.dp, height = 164.dp),
             )
-            Spacer(Modifier.height(9.dp))
+            Spacer(Modifier.height(PompSpacing.Small))
             Text(
                 text = stringResource(titleRes),
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
@@ -947,14 +717,14 @@ internal fun LessonEntryOverlay(
                 color = PompColors.Ink,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(PompSpacing.XSmall))
             Text(
                 text = stringResource(subtitleRes),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = PompColors.InkSecondary,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(PompSpacing.Medium))
             Canvas(Modifier.size(width = 42.dp, height = 12.dp)) {
                 repeat(3) { index ->
                     val local = ((phase + index * .22f) % 1f)
@@ -984,6 +754,9 @@ private fun FooterBar(
     card: LessonCard,
     selectedChoice: Int?,
     acknowledgeReady: Boolean,
+    builderReady: Boolean,
+    feedbackMaxHeight: Dp,
+    onCheckBuilder: () -> Unit,
     onCheckChoice: () -> Unit,
     onAcknowledge: () -> Unit,
     onAdvance: () -> Unit,
@@ -993,29 +766,38 @@ private fun FooterBar(
     if (answer is AnswerState.Checked) {
         FeedbackPanel(
             answer = answer,
-            card = card,
+            offerHelp = !answer.isCorrect && card !is PronunciationCard,
             submitting = state.isSubmitting,
             onAdvance = onAdvance,
             onAskAssistant = onAskAssistant,
+            maxHeight = feedbackMaxHeight,
         )
         return
     }
 
-    val footer = Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
+    val footer = Modifier.navigationBarsPadding().padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Large)
     when {
         card is ChoiceCard -> Box(modifier = footer) {
-            HskDepthButton(
+            LessonActionButton(
                 text = stringResource(R.string.hsk_course_check),
                 color = PompColors.Cinnabar,
                 onClick = onCheckChoice,
                 enabled = selectedChoice != null,
             )
         }
-        (card is NewWordCard || card is GrammarCard) && acknowledgeReady -> Box(modifier = footer) {
-            HskDepthButton(
+        card is SentenceBuilderCard || card is ReverseBuilderCard -> Box(modifier = footer) {
+            LessonActionButton(
+                text = stringResource(R.string.hsk_course_check),
+                onClick = onCheckBuilder,
+                enabled = builderReady,
+            )
+        }
+        card is NewWordCard || card is GrammarCard -> Box(modifier = footer) {
+            LessonActionButton(
                 text = stringResource(R.string.hsk_common_action_continue),
                 color = PompColors.Cinnabar,
                 onClick = onAcknowledge,
+                enabled = acknowledgeReady,
             )
         }
     }
@@ -1030,33 +812,33 @@ private fun FooterBar(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FeedbackPanel(
+internal fun FeedbackPanel(
     answer: AnswerState.Checked,
-    card: LessonCard,
+    offerHelp: Boolean,
     submitting: Boolean,
     onAdvance: () -> Unit,
     onAskAssistant: ((question: String, readyAnswer: String) -> Unit)?,
+    maxHeight: Dp,
 ) {
     val accent = if (answer.isCorrect) PompColors.Jade else PompColors.Flame
     val statusInk = if (answer.isCorrect) PompColors.JadeInk else PompColors.FlameInk
     val actionInk = if (answer.isCorrect) PompColors.OnJade else PompColors.OnFlame
     // A pronunciation score is not an answer the chat can explain.
-    val offerHelp = !answer.isCorrect && card !is PronunciationCard
     Surface(
         color = if (answer.isCorrect) PompColors.JadeSoft else PompColors.FlameSoft,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().heightIn(max = maxHeight).semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Column(
-            modifier = Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
+            modifier = Modifier.navigationBarsPadding().padding(PompSpacing.Large),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
             ) {
                 Icon(
-                    imageVector = if (answer.isCorrect) Icons.Filled.CheckCircle else Icons.Filled.Cancel,
+                    imageVector = if (answer.isCorrect) ImageVector.vectorResource(R.drawable.ic_phosphor_check_circle) else ImageVector.vectorResource(R.drawable.ic_phosphor_x_circle),
                     contentDescription = null,
-                    tint = accent,
+                    tint = statusInk,
                     modifier = Modifier.size(30.dp),
                 )
                 Text(
@@ -1067,17 +849,18 @@ private fun FeedbackPanel(
                     color = statusInk,
                 )
             }
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             if (offerHelp) {
                 if (answer.explanation.isNotBlank()) {
-                    ReadyAnswer(text = answer.explanation, modifier = Modifier.padding(top = 12.dp))
+                    ReadyAnswer(text = answer.explanation, modifier = Modifier.padding(top = PompSpacing.Medium))
                 }
                 if (onAskAssistant != null) {
                     val mistake = stringResource(R.string.assistant_mistake)
                     val example = stringResource(R.string.assistant_example)
                     FlowRow(
-                        modifier = Modifier.padding(start = 36.dp, top = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(start = PompSpacing.XXLarge, top = PompSpacing.Medium),
+                        horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small),
+                        verticalArrangement = Arrangement.spacedBy(PompSpacing.Small),
                     ) {
                         AskChip(text = mistake, onClick = { onAskAssistant(mistake, answer.explanation) })
                         AskChip(text = example, onClick = { onAskAssistant(example, answer.explanation) })
@@ -1089,11 +872,12 @@ private fun FeedbackPanel(
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                     color = PompColors.InkSecondary,
-                    modifier = Modifier.padding(top = 6.dp),
+                    modifier = Modifier.padding(top = PompSpacing.Small),
                 )
             }
-            Spacer(Modifier.height(14.dp))
-            HskDepthButton(
+            }
+            Spacer(Modifier.height(PompSpacing.Large))
+            LessonActionButton(
                 text = stringResource(R.string.hsk_common_action_continue),
                 color = accent,
                 onClick = onAdvance,
@@ -1114,14 +898,14 @@ private fun PreviewEndBlock(onExit: () -> Unit) {
             color = PompColors.Ink,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(PompSpacing.Medium))
         Text(
             text = stringResource(R.string.lesson_preview_over_body),
             style = MaterialTheme.typography.bodyLarge,
             color = PompColors.InkSecondary,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(PompSpacing.XLarge))
         SecondaryAction(stringResource(R.string.hsk_common_action_close), onExit)
     }
 }
@@ -1136,19 +920,19 @@ private fun FailedBlock(
         Text(
             text = stringResource(R.string.lesson_save_failed),
             style = MaterialTheme.typography.titleMedium,
-            color = PompColors.Flame,
+            color = PompColors.FlameInk,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(PompSpacing.Small))
         Text(
             text = (outcome.error as? ApiError.LimitReached)?.limitText ?: stringResource(outcome.error.messageRes),
             style = MaterialTheme.typography.bodyMedium,
             color = PompColors.InkSecondary,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(PompSpacing.XLarge))
         PrimaryAction(stringResource(R.string.hsk_course_lesson_flow_retry), onClick = onRetry)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(PompSpacing.Small))
         SecondaryAction(stringResource(R.string.hsk_common_action_close), onExit)
     }
 }

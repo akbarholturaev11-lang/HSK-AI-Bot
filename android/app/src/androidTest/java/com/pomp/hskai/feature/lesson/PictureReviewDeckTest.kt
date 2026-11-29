@@ -1,7 +1,6 @@
 package com.pomp.hskai.feature.lesson
 
 import android.graphics.Bitmap
-import android.os.SystemClock
 import android.content.res.Configuration
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -24,6 +23,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -218,13 +219,10 @@ class PictureReviewDeckTest {
         }
         // The sheet owns a separate focused window. Espresso's root picker
         // waits for the obscured Activity on headless API 35; deliver the real
-        // hardware Back to Android's focused window.
-        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
-        val downTime = SystemClock.uptimeMillis()
-        assertTrue("Android must accept Back down", ui.injectInputEvent(
-            KeyEvent(downTime, downTime, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK, 0), true))
-        assertTrue("Android must accept Back up", ui.injectInputEvent(
-            KeyEvent(downTime, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK, 0), true))
+        // hardware Back to Android's focused window. Instrumentation supplies
+        // the keyboard source and FLAG_FROM_SYSTEM required for system Back;
+        // raw UiAutomation key events do not normalize those fields.
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText(exit).fetchSemanticsNodes().isEmpty()
         }
@@ -329,8 +327,8 @@ class PictureReviewDeckTest {
 
     /**
      * The whole lesson screen around the deck, like the Mini App's header: the
-     * "3 / 5" counter sits just before the hearts, the section label is
-     * centred under the bar, and the microphone and Skip are at the bottom.
+     * real progress counter has no hearts, the compact coach states the
+     * instruction once, and the microphone/Skip remain reachable by scrolling.
      */
     @Test
     fun theLessonHeaderAndTheBottomControlsMatchTheMiniApp() {
@@ -367,24 +365,25 @@ class PictureReviewDeckTest {
             FileOutputStream(File(dir, "picture-screen.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
 
-        val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
-        val counter = compose.onNodeWithText("1 / 1").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        val hearts = compose.onNodeWithText("5").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        assertTrue("counter must sit before the hearts", counter.right <= hearts.left)
-        assertTrue("counter must share the hearts' row", kotlin.math.abs(counter.center.y - hearts.center.y) < 24f)
-
-        val label = compose.onNodeWithText(text(R.string.hsk_course_picture_review_label).uppercase())
-            .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        assertTrue("the label is centred", kotlin.math.abs(label.center.x - root.center.x) < 4f)
-        assertTrue("the label is under the bar row", label.top >= hearts.bottom)
-
+        fun bounds(node: SemanticsNodeInteraction) = node.fetchSemanticsNode().let { snapshot ->
+            compose.runOnIdle { snapshot.boundsInRoot }
+        }
+        val root = bounds(compose.onRoot())
+        val counter = bounds(compose.onNodeWithText("1 / 1").assertIsDisplayed())
+        compose.onAllNodesWithText("5").assertCountEquals(0)
+        val heading = text(R.string.hsk_course_picture_review_title)
+        compose.onAllNodesWithText(heading).assertCountEquals(1)
+        val label = bounds(compose.onNodeWithText(heading).assertIsDisplayed())
+        assertTrue("the instruction follows the progress row", label.top >= counter.bottom)
+        compose.onNodeWithText(text(R.string.hsk_course_pronunciation_skip)).performScrollTo()
         val mic = compose.onNodeWithContentDescription(text(R.string.hsk_course_course_voice_inline_a11y_mic))
-            .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            .assertIsDisplayed().let(::bounds)
         val skip = compose.onNodeWithText(text(R.string.hsk_course_pronunciation_skip))
-            .assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            .assertIsDisplayed().let(::bounds)
         assertTrue("the microphone is centred", kotlin.math.abs(mic.center.x - root.center.x) < 4f)
         assertTrue("the microphone is round", kotlin.math.abs(mic.width - mic.height) < 2f)
         assertTrue("Skip is under the microphone", skip.top > mic.bottom)
-        assertTrue("the controls sit in the lower half", mic.center.y > root.height * 0.55f)
+        val picture = bounds(compose.onNodeWithContentDescription("olma"))
+        assertTrue("the microphone follows the picture", mic.top >= picture.bottom)
     }
 }
