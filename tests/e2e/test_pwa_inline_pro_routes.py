@@ -8,7 +8,7 @@ import ast
 import mimetypes
 import os
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, quote
 
 import pytest
 
@@ -236,13 +236,15 @@ def test_manual_flow_stays_in_same_pwa_modal():
         browser.close()
 
 
-@pytest.mark.parametrize("selected_plan", ["1_month", "3_months"])
-def test_real_manual_checkout_fills_screen_with_header_x_and_bottom_button(selected_plan):
+@pytest.mark.parametrize("selected_plan,region", [("1_month","tj"),("3_months","tj"),("1_month","cn")])
+def test_real_manual_checkout_fills_screen_with_stepwise_back_and_bottom_button(selected_plan,region):
     """Real subscription.html in the PWA iframe, injected like the auth route."""
     inject = "".join(
         '<script src="/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=e2e"></script>'
         for _ in range(1))
     checkout = (STATIC / "subscription.html").read_text("utf-8").replace("</body>", inject + "</body>", 1)
+    qr_fixture="data:image/svg+xml,"+quote('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="white"/>'+''.join(
+        f'<rect x="{x}" y="{y}" width="1" height="1"/>' for x in range(8) for y in range(8) if (x+y)%2==0)+'</svg>')
 
     def serve(route):
         path = urlsplit(route.request.url).path
@@ -256,7 +258,15 @@ def test_real_manual_checkout_fills_screen_with_header_x_and_bottom_button(selec
             route.fulfill(status=200, json={"ok": True, "csrf": "testcsrf", "user_id": 1})
             return
         if path == "/api/v3/pwa/subscription/overview":
-            route.fulfill(status=200, json=_regional_overview())
+            overview=_regional_overview()
+            overview["prices"].update({key:{"1_month":{"base_amount":66,"final_amount":66,"currency":"CNY"}}
+                                       for key in ("alipay","wechat")})
+            route.fulfill(status=200, json=overview)
+            return
+        if path == "/api/v3/pwa/subscription/quote":
+            route.fulfill(json={"ok":True,"quote":{"pay_amount":"10","pay_currency":"TJS",
+                "payment_details":"QA requisites","qr":{"available":True,
+                "image_data_url":qr_fixture}}})
             return
         if path.startswith("/api/"):
             route.fulfill(status=200, json={"ok": True})
@@ -279,7 +289,7 @@ def test_real_manual_checkout_fills_screen_with_header_x_and_bottom_button(selec
         # Playwright has no notch: stand in for the measured iPhone insets.
         page.evaluate("HSKPwaInlinePro.safeArea=function(){return {top:47,bottom:34}}")
         page.evaluate("App.openPaywall('lockedLesson')")
-        page.locator('#hsk-inline-pro .hip-region').select_option('tj')
+        page.locator('#hsk-inline-pro .hip-region').select_option(region)
         assert page.get_by_role("button", name="Другие тарифы").is_visible()
         if selected_plan == "3_months":
             page.get_by_role("button", name="Другие тарифы").click()
@@ -305,13 +315,38 @@ def test_real_manual_checkout_fills_screen_with_header_x_and_bottom_button(selec
             return {bottomEdge:Math.round(b.bottom), height:innerHeight,
               pad:getComputedStyle(document.getElementById('bottom')).paddingBottom,
               top:getComputedStyle(document.querySelector('.app')).paddingTop,
-              x:x && !x.hidden && x.innerHTML.includes('M6 6l12 12'), label:x && x.getAttribute('aria-label')};
+              back:x && !x.hidden && !x.innerHTML.includes('M6 6l12 12'), label:x && x.getAttribute('aria-label')};
         }""")
         assert metrics["bottomEdge"] == metrics["height"]  # button bar sits on the bottom edge
         assert metrics["pad"] == "45px"                    # 11px + home indicator
         assert metrics["top"] == "63px"                    # 16px + status bar
-        assert metrics["x"] and metrics["label"] == "Закрыть"
-        # The header X leaves the regular checkout back to the Pro plans.
+        assert metrics["back"] and metrics["label"] == "Назад"
+        # Requisites return to the bank step before leaving the manual child.
+        frame.locator("#nextBtn").click()
+        frame.locator('[data-screen="pay"].active').wait_for()
+        if region=="cn":
+            frame.locator("[data-qr-toggle]").click()
+            frame.locator("[data-open-qr-preview]").click()
+            frame.locator("#qrPreview.show").wait_for()
+            frame.locator("#qrPreviewImg").evaluate("img=>img.decode()")
+            assert frame.locator("#qrPreviewBackBtn").is_hidden()
+            assert frame.locator("header.top #title").inner_text()=="HSK AI PRO"
+            assert frame.locator("#helpBtn").is_visible()
+            output=os.getenv("HSK_QA_SCREENSHOT_DIR")
+            if output:
+                Path(output).mkdir(parents=True,exist_ok=True)
+                page.screenshot(path=str(Path(output)/"pwa-manual-qr-preview.png"))
+            frame.locator("#helpBtn").click()
+            assert frame.locator("#supportSheet.show").is_visible()
+            page.frames[1].evaluate("hskPwaCheckoutBack()")
+            assert not frame.locator("#supportSheet").is_visible()
+            assert frame.locator("#qrPreview.show").is_visible()
+            frame.locator("#pwaCheckoutBackBtn").click()
+            assert not frame.locator("#qrPreview").is_visible()
+            assert frame.locator('[data-screen="pay"].active').is_visible()
+        frame.locator("#pwaCheckoutBackBtn").click()
+        frame.locator('[data-screen="method"].active').wait_for()
+        assert page.locator("#hsk-inline-pro iframe").count() == 1
         frame.locator("#pwaCheckoutBackBtn").click()
         page.get_by_role("heading", name="Другие тарифы" if selected_plan == "3_months" else "Лимит исчерпан").wait_for()
         assert page.locator("#hsk-inline-pro iframe").count() == 0
@@ -324,7 +359,8 @@ def test_real_manual_checkout_fills_screen_with_header_x_and_bottom_button(selec
     (False, "learner@example.com"),
     (True, None),
 ])
-def test_shared_checkout_only_prompts_when_email_is_missing(pwa, saved_email):
+@pytest.mark.parametrize("lang", ["uz", "ru", "tj"])
+def test_shared_checkout_only_prompts_when_email_is_missing(pwa, saved_email, lang):
     starts = []
     prefix = "/api/v3/pwa/subscription" if pwa else "/api/subscription-miniapp"
     checkout_path = "/iphone-pwa/checkout" if pwa else "/subscription.html"
@@ -337,7 +373,7 @@ def test_shared_checkout_only_prompts_when_email_is_missing(pwa, saved_email):
         elif path == "/api/v3/pwa-auth/session":
             route.fulfill(json={"ok": True, "csrf": "synthetic", "user_id": 7})
         elif path == prefix + "/overview":
-            route.fulfill(json={"ok": True, "language": "ru", "mode": "subscription", "lava": {
+            route.fulfill(json={"ok": True, "language": lang, "mode": "subscription", "lava": {
                 "mode": "lava_only", "currency": "USD", "email": saved_email,
                 "plans": [{"plan_type": "1_month", "amount": "10.00", "currency": "USD"}],
             }})
@@ -359,8 +395,13 @@ def test_shared_checkout_only_prompts_when_email_is_missing(pwa, saved_email):
         page.route("**/*", serve)
         page.add_init_script("window.open=()=>null")
         suffix = "" if pwa else "#tgWebAppData=synthetic-telegram-init-data"
-        page.goto(ORIGIN + checkout_path + "?lang=ru" + suffix)
+        page.goto(ORIGIN + checkout_path + "?lang=" + lang + suffix)
         page.locator("#lavaPlans [data-lava-plan='1_month']").wait_for()
+        if pwa:
+            assert page.locator("#lavaPlansNote").is_hidden()
+            assert page.locator("#lavaPlansNote").inner_text()==""
+        else:
+            assert page.locator("#lavaPlansNote").is_visible()
         page.locator("#nextBtn").click()
         if saved_email is None:
             assert not starts

@@ -342,6 +342,7 @@ class AdFullscreenPlacementContractTests(unittest.TestCase):
     def test_limit_sheet_uses_shared_brand_cinnabar(self):
         """Limit-only colors follow HSK AI tokens, not a separate muted palette."""
         android = Path("android/app/src/main/java/com/pomp/hskai/feature/limit/SectionLimitOverlay.kt").read_text(encoding="utf-8")
+        pro = Path("android/app/src/main/java/com/pomp/hskai/core/design/ProColors.kt").read_text(encoding="utf-8")
         tokens = Path("app/static/course_v3_data/design-tokens.css").read_text(encoding="utf-8")
         self.assertIn("--hsk-cinnabar: #E04A40", tokens)
         self.assertIn("--hsk-cinnabar-dark: #B23530", tokens)
@@ -351,10 +352,9 @@ class AdFullscreenPlacementContractTests(unittest.TestCase):
         self.assertIn("import com.pomp.hskai.core.design.ProColors", android)
         self.assertIn("containerColor = ProColors.Cta", android)
         self.assertIn("contentColor = ProColors.OnCta", android)
-        palette = Path("android/app/src/main/java/com/pomp/hskai/core/design/ProColors.kt").read_text(encoding="utf-8")
-        self.assertIn("val Cta: Color get() = PompColors.Cinnabar", palette)
-        self.assertIn("val OnCta: Color get() = PompColors.OnCinnabar", palette)
-        self.assertIn("val CtaDeep: Color get() = PompColors.CinnabarInk", palette)
+        self.assertIn("val Cta: Color get() = PompColors.Cinnabar", pro)
+        self.assertIn("val OnCta: Color get() = PompColors.OnCinnabar", pro)
+        self.assertIn("val CtaDeep: Color get() = PompColors.CinnabarInk", pro)
         tokens_android = Path("android/app/src/main/java/com/pomp/hskai/core/design/Color.kt").read_text(encoding="utf-8")
         self.assertIn("val LightCinnabar = Color(0xFFE04A40)", tokens_android)
         self.assertIn("val LightCinnabarInk = Color(0xFFB23530)", tokens_android)

@@ -59,7 +59,7 @@ fun SectionLimitOverlay(
             .padding(horizontal = 20.dp).testTag("section-limit-sheet")) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Close, stringResource(R.string.action_close), tint = ProColors.Muted)
+                    Icon(Icons.Default.Close, stringResource(R.string.hsk_common_action_close), tint = ProColors.Muted)
                 }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = {
@@ -67,7 +67,7 @@ fun SectionLimitOverlay(
                     else android.widget.Toast.makeText(parentContext, R.string.profile_help_unavailable,
                         android.widget.Toast.LENGTH_SHORT).show()
                 }, modifier = Modifier.size(48.dp).testTag("limit-support")) {
-                    Icon(Icons.Default.HeadsetMic, stringResource(R.string.profile_help), tint = ProColors.Muted)
+                    Icon(Icons.Default.HeadsetMic, stringResource(R.string.hsk_course_help), tint = ProColors.Muted)
                 }
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 24.dp),

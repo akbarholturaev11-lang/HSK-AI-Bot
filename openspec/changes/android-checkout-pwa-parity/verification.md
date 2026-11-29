@@ -7,8 +7,7 @@ adaptation, not a claim of identical browser pixels. Android dp/sp, system
 insets, IME, system Back and native receipt picking remain native.
 
 The owner’s overrides are intentional: centered **HSK AI PRO**, left X only
-on the first checkout page, subsequent Back, right headphones; no small
-limit/exit footer; short country names; and “buy Pro now / 20% on the first
+on the first checkout page, subsequent Back, right headphones; no duplicate renewal copy anywhere in native checkout; short country names; and “buy Pro now / 20% on the first
 payment” exit copy. Existing server prices, offer eligibility and paid access
 remain authoritative. The owner deferred these PWA additions to another PR.
 The learner PWA JS/CSS, checkout HTML, generated learner catalog and PWA auth
@@ -29,13 +28,13 @@ Source references: `NativeLavaCheckout.kt`, `CheckoutChrome.kt`,
 | Limit, More | All four available provider terms; selected term and country persist; one Back returns to the compact offer. | `limit-more` |
 | Country menu | Short PWA labels, flags, chevron, selected check; selection preserves More. | `country-menu`, `country-pwa-parity` |
 | Ordinary provider plans | Shared chrome, same plan anatomy and country control; actual provider/manual route remains selectable. | `provider-plans` |
-| Email, empty/filled | Persistent accessible Email label, one-line term/amount summary, email keyboard, reachable CTA above IME. Back retains the plan. Billing terms stay at this purchase step. | `email`, `email-filled` |
+| Email, empty/filled | Persistent accessible Email label, one-line term/amount summary, email keyboard, reachable CTA above IME. Back retains the plan. No duplicate renewal/billing footer. | `email`, `email-filled` |
 | Email, invalid | Localized field error on IME/blur/CTA; zero start calls. Valid model guard remains authoritative. | `email-error` |
 | Lava pending | Honest server-pending state; foreground return polls the same invoice. Background stops polling. No redirect-created success. | `provider-pending` |
 | Lava paid | Celebrating PWA pose and return action only after acknowledged server status. | `provider-paid` |
-| Lava failed | Explicit failed state and recovery/support actions, with Back. No invented paid result. | `provider-failed` |
+| Lava failed | Acknowledged failure clears the old invoice/link and returns to canonical plans with an honest error, first-page X and support. Draft/attempt persist; zero new starts before an explicit tap. | `provider-failed` |
 | Exit offer | PWA gift pose, owner marketing in UZ/RU/TJ, claim and decline, no small footer. One Back preserves draft; explicit decline closes without claim/start. | `exit-offer-uz-1.0`, `exit-offer-ru-1.0`, `exit-offer-tg-1.0` |
-| Active automatic subscription | Actual renewal status and formatted paid-through date; no raw ISO timestamp or repeated brand heading. | `renewal-active` |
+| Active automatic subscription | Formatted paid-through date without renewal descriptions; no raw ISO timestamp or repeated brand heading. | `renewal-active` |
 | Cancellation confirmation | Same paper/ink/accent palette; Back makes zero cancellation calls, confirmation makes one. | `renewal-confirm` |
 | Cancelled renewal | Paid term retained; no further automatic renewal is claimed. | `renewal-cancelled` |
 | Manual tariff page | Shared header/cards/country. One initial X; selected inline tariff skips this repeated picker. | `manual-plans`, `manual-plans-ru-1.0`, `manual-plans-tg-1.0` |
@@ -53,6 +52,7 @@ Source references: `NativeLavaCheckout.kt`, `CheckoutChrome.kt`,
 
 - `android/tools/capture_checkout_audit.py --variant direct`: 43/43 passed
   on the owned Android 16/API 36 emulator; 45 named native screenshots.
+- Latest Direct recovery run: `/tmp/hsk-android-retry-direct-final/`, 43/43 passed and 45 screenshots. The updated `provider-failed` image was individually re-inspected; it replaces the earlier retained-invoice state. JVM recovery tests also pin failed overview reads and `ok=false` fences.
 - Same command with `--variant play`: 5/5 passed; six retained screenshots.
 - `android/tools/audit_checkout_pwa_reference.py --engine chromium|webkit`:
   17 reference states per engine, zero page errors and no horizontal overflow.
@@ -61,7 +61,8 @@ Source references: `NativeLavaCheckout.kt`, `CheckoutChrome.kt`,
 - Native test coverage also retains manual/HSK 3.0 stale receipt/response,
   duplicate starts, optional offer decline, old-backend capability rollout,
   lost-start recovery, session-bound telemetry and delayed-webhook behavior.
-- Final native JVM run: Direct 794/794, Play 719/719, no skips; both variants'
+- Android CI preflight: all nine static interface/name/flavour/Play/string/palette/stroke/dictionary/reference checks and 14 Play artifact-guard cases passed locally. The neutral header reuses existing canonical resource IDs; no translation or channel policy changed.
+- Final native JVM run: Direct 798/798, Play 719/719, no skips; both variants'
   lint checks passed with zero fatal/error findings.
 - Focused latest backend/PostgreSQL/native catalog run: 35 tests and 69
   subtests passed; separate full catalog run: 17 tests and 65 subtests passed.
@@ -72,7 +73,7 @@ Source references: `NativeLavaCheckout.kt`, `CheckoutChrome.kt`,
 Analytics Impact: Android mirrors the existing PWA account+attempt,
 first-stage-cohort and maximum-reached-stage calculation. UI events are
 authenticated/deduplicated; invoice start and paid are server/ledger-owned.
-Actual PG native bearer → event → invoice → ledger/refund → Admin tests cover
+Failure recovery reuses `checkout_failed` and the original attempt; a new invoice still needs an explicit tap and is attributed by the server. Actual PG native bearer → event → invoice → ledger/refund → Admin tests cover
 this path. Missing attribution, historical invoices and reversals remain
 explicit. This does not certify every legacy Android analytics flow.
 
@@ -80,7 +81,7 @@ Monitoring Impact: the new route is mapped to `checkout_payments`; existing
 native `DiagTags.PAYMENT`, authenticated intake, incident mapping and Admin
 Inbox remain in use. Both affected Android flow mappings have real PG
 route-to-Inbox coverage in the required Analytics CI. Cosmetic copy/spacing
-changes add no new events or failure-code inventions.
+changes add no new events or failure-code inventions. The owner’s final clarification removes all duplicate renewal descriptions from provider plans/email and shows only the actual paid-through date on the active screen; real cancellation remains functional. Provider-hosted billing text is owner-managed.
 
 No real charge/3DS, physical-device keyboard/biometric acceptance, production
 DB mutation or APK/store publication is represented by these fixture checks.

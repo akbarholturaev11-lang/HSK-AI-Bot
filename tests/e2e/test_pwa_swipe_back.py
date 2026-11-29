@@ -9,6 +9,7 @@ The touch events are synthetic and handed straight to NavBack, so the same
 checks run on Chromium and WebKit (PWA_E2E_ENGINE=webkit).
 """
 from urllib.parse import urlsplit
+import pytest
 
 from tests.e2e.test_pwa_installed_trial import browser  # noqa: F401  (fixture)
 from tests.e2e.test_pwa_learning_parity import STATIC
@@ -27,6 +28,70 @@ window.__swipe = (x0, x1, release = true) => {
   return first.defaultPrevented;
 };
 """
+
+
+class CheckoutPage(ScreenPage):
+    def serve(self, route):
+        from tests.e2e.test_pwa_inline_pro_routes import _regional_overview
+        path=urlsplit(route.request.url).path
+        if path=="/api/v3/pwa/subscription/overview":
+            route.fulfill(json=_regional_overview())
+        elif path=="/api/v3/pwa/subscription/quote":
+            route.fulfill(json={"ok":True,"quote":{"pay_amount":"10","pay_currency":"TJS",
+                                                    "payment_details":"QA requisites"}})
+        elif path=="/api/v3/pwa/subscription/exit-offer":
+            route.fulfill(json={"ok":True,"available":False})
+        elif path=="/iphone-pwa/checkout":
+            body=(STATIC/"subscription.html").read_text().replace("</body>",
+                '<script src="/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=qa"></script></body>')
+            route.fulfill(content_type="text/html",body=body)
+        else:
+            super().serve(route)
+
+
+@pytest.mark.parametrize("manual",[False,True])
+def test_pro_swipe_and_browser_popstate_return_exactly_one_step(browser,manual):
+    page=CheckoutPage("uz",eligible=False).open(browser)
+    errors=[];page.on("pageerror",lambda error:errors.append(str(error)))
+    # This historical trial-page fixture injects only the Pro module tags;
+    # the real authenticated renderer also pins its presentation dependency.
+    page.add_script_tag(url="/course_v3_data/hsk-subscription-presentation.js")
+    page.evaluate("HSKPwaInlinePro.open({source:'v3_locked_lesson',lang:'uz'})")
+    root=page.locator("#hsk-inline-pro")
+    root.locator(".hip-plan").first.wait_for()
+    root.locator(".hip-region").select_option("tj" if manual else "other")
+    page.add_script_tag(content=SWIPE_JS)
+    if manual:
+        root.locator(".hip-primary").click()
+        frame=page.frame_locator("#hsk-inline-pro iframe")
+        frame.locator('[data-screen="method"].active').wait_for()
+        frame.locator("#nextBtn").click()
+        frame.locator('[data-screen="pay"].active').wait_for()
+        frame.locator('body').evaluate("""node=>{
+            function emit(type,x){const t={clientX:x,clientY:400,screenX:x,screenY:400},e=new Event(type,{bubbles:true,cancelable:true});
+              Object.defineProperties(e,{touches:{value:type==='touchend'?[]:[t]},changedTouches:{value:[t]}});node.dispatchEvent(e)}
+            emit('touchstart',4);for(let x=40;x<=300;x+=40)emit('touchmove',x);emit('touchend',300)
+        }""")
+        frame.locator('[data-screen="method"].active').wait_for()
+    else:
+        root.locator(".hip-secondary").click()
+        root.locator(".hip-support").click()
+        assert root.get_attribute("data-screen")=="support"
+        assert page.evaluate("NavBack.top().id")=="hsk-inline-pro"
+        assert page.evaluate("__swipe(4,300)")
+        page.wait_for_timeout(300)
+        assert root.get_attribute("data-screen")=="more"
+    page.evaluate("history.back()")
+    page.wait_for_timeout(300)
+    if manual:
+        assert root.locator("iframe").count()==1
+        assert frame.locator('[data-screen="method"].active').is_visible()
+    else:
+        assert root.get_attribute("data-screen")=="more"
+        assert root.evaluate("node=>getComputedStyle(node).backgroundColor")=="rgb(253, 249, 240)"
+    assert page.evaluate("NavBack._guarded")
+    assert not errors,errors
+    page.context.close()
 
 STATE_JS = """() => {
   const doc = document.querySelector('#resource-dict iframe').contentDocument;
