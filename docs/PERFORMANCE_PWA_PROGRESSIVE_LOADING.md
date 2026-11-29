@@ -857,8 +857,8 @@ its panda at once and its 720 ms lesson minimum. No new copy.
   transparent (`is-waiting`), so a second tap cannot start a second session,
   and the screen the learner tapped from stays: the map, or the finished
   practice screen. A start ready by then opens with no panda. Otherwise the
-  panda appears at 300 ms and stays at least 300 ms. Reduced motion uses the
-  same timing.
+  panda appears at 300 ms and stays at least 300 ms from its first frame.
+  Reduced motion uses the same timing.
 - **First open of a word page:** the course entry shows only Back for the
   first 300 ms, then the panda. The frame is revealed when the child is
   ready, but not sooner than 300 ms after the panda's first frame (counted

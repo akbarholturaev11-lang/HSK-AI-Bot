@@ -101,7 +101,7 @@
   function hide() {
     if (ready || hideTimer) return;
     var left = pandaShownAt ? PANDA_MIN_MS - (Date.now() - pandaShownAt) : 0;
-    if (left > 0) { hideTimer = setTimeout(finishHide, left); return; }
+    if (left > 0) { hideTimer = setTimeout(function () { hideTimer = null; hide(); }, left); return; }
     finishHide();
   }
   function retry() { location.reload(); }
@@ -118,6 +118,10 @@
         if (ready) return;
         overlay.classList.remove("is-waiting");
         pandaShownAt = Date.now();
+        // The 300 ms count from the panda's first frame, so a slow phone still shows it 300 ms.
+        if (window.requestAnimationFrame) window.requestAnimationFrame(function () {
+          if (pandaShownAt && !ready) pandaShownAt = Date.now();
+        });
       }, PANDA_AFTER_MS);
     } else overlay.classList.remove("is-waiting");
     if (warningTimer) clearTimeout(warningTimer);
