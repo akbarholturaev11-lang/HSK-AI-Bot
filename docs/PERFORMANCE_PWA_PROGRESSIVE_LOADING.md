@@ -679,8 +679,37 @@ and the lab harness were read on the same launches.
 **Reading.** Use `railway logs` filtered on `CLIENTLOG event=pwa_launch`
 (memory: `railway-logs-debugging`). Group by `plat`, `sw`, `vp` and `msg`.
 Report p50 and p75 of `fcp`, `lcp`, `ready` and `ttfb`.
-- **The 7-day readings:** pending; they need a deploy and are added here
-  afterwards.
+- **The readings after deploy** (owner, 2026-11-29: about 6 days are
+  enough). Every deployment since #347, 2026-11-23 09:20 to 2026-11-28
+  14:28 UTC: 78 launches, 70 at `390` and 8 at `430`. p50 / p75, ms:
+
+  | Group | Launches | `ttfb` | `fcp` | `lcp` | `ready` |
+  |---|---|---|---|---|---|
+  | All | 78 | 1113 / 1634 | 2611 / 3324 | 3954 / 4426 | 3654 / 4303 |
+  | Home Screen, worker (`standalone`, `sw=1`) | 51 | 1552 / 2056 | 2846 / 3470 | 4050 / 4709 | 3902 / 4632 |
+  | Home Screen, no worker (`sw=0`) | 7 | 456 / 716 | 1355 / 2904 | 3307 / 4125 | 2861 / 3762 |
+  | Browser, no worker | 17 | 579 / 702 | 1655 / 1807 | 1860 / 2364 | 2255 / 2488 |
+  | Browser, worker | 3 | 443 / 519 | 689 / 820 | 955 / 955 | 1281 / 1289 |
+
+  - `msg`: 56 `warm` and 22 `cold`. The HTML word was `200` on all 78: no
+    launch revalidated the course HTML (`304`) or took it from the cache.
+  - `ttfb` is 0 on 9 Home Screen worker launches (`kb` 33–60, the
+    worker-answered case above). They are left out of `ttfb` only.
+  - `lcp` and `slowest_event` are empty on 11 launches from engines
+    without those entries (older Safari, in-app browsers). `cls` is empty on
+    all 78: WebKit has no layout-shift entries.
+  - Kept outliers: two Home Screen launches with `ttfb` 11.4 s and 13.6 s,
+    and one whose first paint came at 76.9 s. They move p95, not p50/p75.
+  - **Finding for decision 3: Safari pays the worker takeover.** On the
+    Home Screen, a launch the worker controls gets the first HTML byte
+    about 1.1 s later (`ttfb` p50 1552 against 456 ms) and is course-ready
+    about 1 s later (p50 3902 against 2861 ms) than a launch without it.
+    The browser without the worker is ready at p50 2255 ms.
+  - These worker launches are the everyday case (51 of 78). Each one
+    downloads the full HTML (`kb` p50 297), never a `304`.
+  - Whether to act is the owner's decision (decision 13, the WebKit
+    target); nothing is changed here. The no-worker Home Screen group is
+    small (7 launches).
 - **Tests:** `tests/e2e/test_pwa_launch_timing.py` (Chromium and WebKit).
   - One beacon after ready, with only these keys and no account data.
   - It is sent at once when the page is hidden, and never twice.

@@ -131,7 +131,7 @@ identity.
       They include the icon font on a first launch, the 2.5 frame gate below
       today's baseline, and WebKit's cold shell, which head moves cannot bring
       to 1500 ms.
-- [ ] 1.4 Real-user launch timing (PWA only) through the existing `clog()`
+- [x] 1.4 Real-user launch timing (PWA only) through the existing `clog()`
   beacon to `/api/v3/clientlog`.
   - One beacon per launch after the course is ready.
   - Fields: navigation timing, FCP, LCP, CLS, the slowest event duration,
@@ -157,7 +157,14 @@ identity.
     Course ready matches within 1 ms on Chromium and is 26–58 ms earlier on
     WebKit. The keys and engine notes are in the contract doc ("Real-user
     launch beacon").
-  - Open: the 7-day reading after deploy.
+  - Status (2026-11-29): done. The owner accepted about 6 days of beacons
+    as the reading: 78 launches from 2026-11-23 to 2026-11-28, read from
+    every deployment's logs. p50/p75 per group are in the contract doc.
+    Course ready p50 is 3654 ms overall: 3902 ms on the Home Screen when
+    the worker controls the launch, against 2861 ms without it, and
+    2255 ms in the browser. Every launch downloaded the full HTML (no
+    `304`). Whether to act on the worker cost is the owner's decision
+    (decision 3, decision 13).
 
 ## 2. PWA fixes (each its own pull request, after 1.3)
 
