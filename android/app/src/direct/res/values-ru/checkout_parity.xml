@@ -26,6 +26,6 @@
     <string name="checkout_cancel_confirm">Отключить автопродление? Pro продолжит работать до конца оплаченного срока.</string>
     <string name="checkout_email_invalid">Введите корректный email.</string>
     <string name="checkout_subscription_active">Автоподписка активна</string>
-    <string name="checkout_subscription_active_body">Pro до %1$s. Следующий платёж — автоматически.</string>
-    <string name="checkout_subscription_cancelled_body">Автопродление отключено. Pro действует до %1$s.</string>
+    <string name="checkout_subscription_active_body">Pro до %1$s.</string>
+    <string name="checkout_subscription_cancelled_body">Pro действует до %1$s.</string>
 </resources>
