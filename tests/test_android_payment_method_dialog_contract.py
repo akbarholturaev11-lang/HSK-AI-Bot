@@ -1,6 +1,9 @@
 """Verify the direct Android payment picker matches the currency dialog's UX."""
+import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SUBSCRIPTION = ROOT / "android" / "app" / "src" / "direct" / "java" / "com" / "pomp" / "hskai" / "feature" / "subscription"
@@ -48,9 +51,50 @@ class PaymentMethodDialogContractTests(unittest.TestCase):
         self.assertIn("loadQuote()", self.model)
 
     def test_payment_choices_are_limited_to_priced_plan_and_region(self):
-        self.assertIn('availablePaymentOptions(\n                        state.region, state.plan', self.host)
+        self.assertRegex(self.host, r"availablePaymentOptions\(\s*state\.region,\s*state\.plan,\s*state\.overview\?\.prices\.orEmpty\(\)\s*\)")
         self.assertIn('if (region == "cn") CHINA_METHODS.filter { prices[it]?.containsKey(plan) == true }', self.model)
         self.assertIn('else if (region == "tj" && prices["visa"]?.containsKey(plan) == true) CARD_BANKS', self.model)
+
+
+class FlavorParityCheckoutGuardTests(unittest.TestCase):
+    def test_local_proof_name_is_not_a_shared_function_dependency(self):
+        spec = importlib.util.spec_from_file_location(
+            "check_flavor_parity", ROOT / "android/tools/check_flavor_parity.py"
+        )
+        guard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guard)
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder)
+            for flavour in ("main", "direct", "play"):
+                (src / flavour).mkdir()
+            direct = src / "direct" / "Checkout.kt"
+            play = src / "play" / "Checkout.kt"
+            main = src / "main" / "Shared.kt"
+            direct.write_text("fun reporter() { fun proof() = 1 }")
+            with patch.object(guard, "SRC", src):
+                main.write_text("fun screen() { val proof = 1; println(proof) }")
+                self.assertEqual(guard.main(), 0)
+                # A real missing call/reference/import must still fail.
+                for reference in (
+                    "fun screen() { proof() }",
+                    "fun screen() { proof<Int>() }",
+                    "fun screen() { proof { 1 } }",
+                    "fun screen() { val callback = ::proof }",
+                    "import example.proof as checkProof",
+                ):
+                    with self.subTest(reference=reference):
+                        main.write_text(reference)
+                        self.assertEqual(guard.main(), 1)
+                direct.write_text("fun proof(value: Int) = value")
+                play.write_text("fun proof(other: Int) = other")
+                main.write_text("fun screen() { proof(value = 1) }")
+                self.assertEqual(guard.main(), 1)
+                play.write_text("fun proof(value: Int) = value")
+                self.assertEqual(guard.main(), 0)
+                direct.write_text("class proof()")
+                play.unlink()
+                main.write_text("fun screen(value: proof) = value")
+                self.assertEqual(guard.main(), 1)
 
 
 if __name__ == "__main__":
