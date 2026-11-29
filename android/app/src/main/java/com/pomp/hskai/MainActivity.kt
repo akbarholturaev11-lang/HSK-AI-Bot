@@ -83,7 +83,6 @@ import com.pomp.hskai.feature.feedback.BugReportDialog
 import com.pomp.hskai.feature.feedback.BugReportIntroSheet
 import com.pomp.hskai.feature.feedback.ShakeToReport
 import com.pomp.hskai.feature.feedback.captureReportScreen
-import com.pomp.hskai.feature.onboarding.NotificationPrimerScreen
 import com.pomp.hskai.feature.auth.LinkViewModel
 import com.pomp.hskai.feature.assistant.AssistantModalBottomSheet as ModalBottomSheet
 import com.pomp.hskai.core.navigation.MainScaffold
@@ -525,7 +524,10 @@ private fun AppRoot(
             val widgetSession by app.widgetStore.state.collectAsStateWithLifecycle(initialValue = WidgetSession())
             val widgetTheme by app.appSettings.themeMode.collectAsStateWithLifecycle(initialValue = com.pomp.hskai.core.settings.AppThemeMode.DEFAULT)
             LaunchedEffect(widgetSession.epoch, widgetSession.linked, widgetForegroundTick, offline) {
-                if (widgetSession.linked && !offline) app.smartPreferenceBridge.sync(widgetSession.epoch)
+                if (widgetSession.linked) {
+                    app.smartPreferenceBridge.enableDefault(widgetSession.epoch, StudyNotifications.canPost(localeHost))
+                    if (!offline) app.smartPreferenceBridge.sync(widgetSession.epoch)
+                }
             }
             val sessionEpoch = remember { app.widgetStore.state }
             // Capture the account generation before the foreground request can publish anything.
@@ -691,6 +693,8 @@ private fun AppRoot(
             }
 
             val context = LocalContext.current
+            val notificationPrimerSeen by app.appSettings.notificationPrimerSeen
+                .collectAsStateWithLifecycle(initialValue = true)
             var studyPermissionEpoch by rememberSaveable { mutableStateOf<String?>(null) }
             val notificationPermission = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestPermission()
@@ -701,7 +705,17 @@ private fun AppRoot(
                     settingsViewModel.setStudyNotifications(true, requestedEpoch)
             }
 
-            val notificationsOn = widgetSession.pendingStudyPreference?.enabled ?: widgetSession.reminderEnabled
+            val notificationsOn = widgetSession.studyNotificationsEnabled
+            LaunchedEffect(widgetSession.epoch, widgetSession.linked, notificationPrimerSeen) {
+                if (widgetSession.linked && !notificationPrimerSeen) {
+                    app.appSettings.setNotificationPrimerSeen()
+                    if (notificationsOn && android.os.Build.VERSION.SDK_INT >= 33 &&
+                        !StudyNotifications.canPost(context)) {
+                        studyPermissionEpoch = widgetSession.epoch
+                        notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            }
             LaunchedEffect(widgetSession.reminderEnabled) {
                 when (widgetSession.reminderEnabled) {
                     true -> if (StudyNotifications.canPost(context)) {
@@ -812,10 +826,6 @@ private fun AppRoot(
                 .collectAsStateWithLifecycle(initialValue = true)
             // The open V8 conversation's topic; null while it is closed.
             var voiceV8Topic by rememberSaveable { mutableStateOf<String?>(null) }
-            // Starts as "seen" so the primer cannot flash on top of the app
-            // in the moment before the store has been read.
-            val notificationPrimerSeen by app.appSettings.notificationPrimerSeen
-                .collectAsStateWithLifecycle(initialValue = true)
             // Ads are a post-limit experience. A new learner gets the product
             // first; only after a real limit screen has appeared once may the
             // existing server-controlled ad placements start requesting ads.
@@ -1342,24 +1352,6 @@ private fun AppRoot(
                     onGoalSelected = onboardingViewModel::selectGoal,
                     onBack = onboardingViewModel::back,
                     onNext = onboardingViewModel::next,
-                )
-            } else if (!onboardingUnknown && !notificationPrimerSeen && !widgetSession.reminderEnabled &&
-                (onboardingState.launch == null || onboardingFirstLessonFinished)
-            ) {
-                // Asked once, at the end of onboarding, for both kinds of
-                // notification at once: Android grants them for the whole app,
-                // not per kind, and it stops showing its dialog after two
-                // refusals. Whatever the answer, the flag is written and the
-                // question never comes back.
-                NotificationPrimerScreen(
-                    language = currentLanguage,
-                    onAllow = {
-                        scope.launch { app.appSettings.setNotificationPrimerSeen() }
-                        toggleLocalReminder(true)
-                    },
-                    onSkip = {
-                        scope.launch { app.appSettings.setNotificationPrimerSeen() }
-                    },
                 )
             } else if (ratingChallengesOpen) {
                 RatingChallengesScreen(

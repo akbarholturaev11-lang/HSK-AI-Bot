@@ -57,7 +57,7 @@ class HskAiSmartWidget : GlanceAppWidget() {
         internal fun advanceClock() { renderClock.value = java.time.ZonedDateTime.now() }
     }
 
-    override val sizeMode = SizeMode.Responsive(setOf(DpSize(130.dp, 48.dp), DpSize(130.dp, 110.dp), DpSize(260.dp, 110.dp)))
+    override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as HskAiApplication
@@ -118,6 +118,7 @@ internal fun widgetHeaderViews(context: Context,copy: WidgetCopy,compact: Boolea
         setTextColor(R.id.widget_streak_count,palette.counter.toArgb())
         setContentDescription(R.id.widget_streak_count,copy.streakDescription)
         setTextViewText(R.id.widget_streak_message,copy.message)
+        setInt(R.id.widget_streak_message,"setMaxLines",if(compact) 1 else 2)
         setTextColor(R.id.widget_streak_message,palette.caption.toArgb())
         setTextViewTextSize(R.id.widget_streak_message,TypedValue.COMPLEX_UNIT_SP,if(wide) 12f else 9f)
     }
@@ -153,16 +154,17 @@ internal fun WidgetContent(
     val panda=WidgetPandaArt.bitmap(context,access,visual)
     if(compact || wide) {
         Row(modifier=frame,verticalAlignment=Alignment.CenterVertically) {
-            AndroidRemoteViews(header,modifier=GlanceModifier.width(size.width*0.60f).fillMaxHeight())
+            AndroidRemoteViews(header,modifier=GlanceModifier.defaultWeight().fillMaxHeight())
             Image(provider=ImageProvider(panda),contentDescription=copy.message,
-                modifier=GlanceModifier.defaultWeight().fillMaxHeight().padding(2.dp),contentScale=ContentScale.Fit)
+                modifier=GlanceModifier.width(size.width*0.40f).fillMaxHeight().padding(2.dp),contentScale=ContentScale.Fit)
         }
     } else {
         Column(modifier=frame,horizontalAlignment=Alignment.CenterHorizontally) {
             AndroidRemoteViews(header,modifier=GlanceModifier.fillMaxWidth()
                 .height(if(visual.personalPhase==null) 54.dp else 44.dp))
             Image(provider=ImageProvider(panda),contentDescription=copy.message,
-                modifier=GlanceModifier.fillMaxWidth().defaultWeight(),contentScale=ContentScale.Fit)
+                modifier=GlanceModifier.fillMaxWidth()
+                    .height(size.height - if(visual.personalPhase==null) 54.dp else 44.dp),contentScale=ContentScale.Fit)
         }
     }
 

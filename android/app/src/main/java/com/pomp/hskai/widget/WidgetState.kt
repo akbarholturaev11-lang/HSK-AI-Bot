@@ -84,6 +84,8 @@ data class WidgetSession(
     val linked: Boolean = false,
     val snapshot: WidgetSnapshot? = null,
     val reminderEnabled: Boolean = false,
+    /** Phone preference, independent of temporary server/OS delivery eligibility. */
+    val studyReminderChoice: Boolean? = null,
     val lastReminderDay: String? = null,
     val onboardingOffered: Boolean = false,
     val lastInstallPromptDay: String? = null,
@@ -96,7 +98,10 @@ data class WidgetSession(
     val studyOperations: List<com.pomp.hskai.core.notify.SmartStudyOperation> = emptyList(),
     val pendingStudyPreference: StudyPreferenceIntent? = null,
     val studyPreferenceRevision: Int = 0,
-)
+) {
+    val studyNotificationsEnabled: Boolean
+        get() = pendingStudyPreference?.enabled ?: studyReminderChoice ?: true
+}
 
 /** Latest explicit phone intent; no token or account identifiers are persisted. */
 @Serializable
@@ -106,4 +111,7 @@ data class StudyPreferenceIntent(
     val previousEnabled: Boolean = false,
     val expectedRevision: Int? = null,
     val timezoneName: String? = null,
+    val isDefault: Boolean = false,
+    /** Frozen with the UUID, so pre-upgrade retries keep their original body. */
+    val masterEnabled: Boolean? = null,
 )
