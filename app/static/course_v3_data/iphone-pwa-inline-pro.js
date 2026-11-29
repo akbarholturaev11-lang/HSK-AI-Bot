@@ -63,8 +63,16 @@
   };
   var NAMES = { "10_days":"ten", "1_month":"one", "3_months":"three", "6_months":"six", "12_months":"year" };
   var order = ["1_month","3_months","6_months","12_months"];
-  var root, sheet, scroll, body, actions, heading, info, panda, back, closeButton, lastFocus, state, tick = null, actorPromise = null, run = 0;
+  var inlineWords={};
+  Object.keys(WORDS).forEach(function(locale){
+    inlineWords[locale]=Object.assign({supportTitle:"",supportText:"",supportButton:""},WORDS[locale]);
+  });
+  if(window.HSKAILocaleMap)inlineWords=window.HSKAILocaleMap("ui.subscription.inlinePro.copy1",inlineWords);
+  var root, sheet, scroll, body, actions, heading, info, panda, back, closeButton, supportButton, lastFocus, state, tick = null, actorPromise = null, run = 0;
   function txt(key) {
+    if (["exitTitle","exitText","supportTitle","supportText","supportButton"].indexOf(key)!==-1) {
+      return (inlineWords[state.lang]||inlineWords.ru)[key];
+    }
     if (key==="more") return HSKSubscriptionPresentation.regionalLabel(state.lang,"more");
     if (key==="ten") return window.HSKAI_COURSE_I18N?.[state.lang]?.["subscriptionNested.planLabels.ten"]||"";
     return (WORDS[state.lang]||WORDS.ru)[key];
@@ -244,7 +252,16 @@
     // Content scrolls; the actions stay at the bottom in the thumb zone.
     scroll=el("div","hip-scroll");scroll.append(header,body);
     actions=el("div","hip-actions");
-    sheet.append(back,closeButton,scroll,actions);
+    var toolbar=el("div","hip-toolbar");
+    var brand=el("div","hip-brand","HSK AI PRO");
+    supportButton=btn("","hip-support",function(){
+      if(!state||state.paying||state.screen==="support")return;
+      if(document.activeElement&&typeof document.activeElement.blur==="function")document.activeElement.blur();
+      state.supportFrom=state.screen;state.screen="support";render();
+    });
+    supportButton.innerHTML=icon('<path d="M3 14v-3a9 9 0 0 1 18 0v3"/><path d="M3 14v4a2 2 0 0 0 2 2h2v-8H5a2 2 0 0 0-2 2Zm18 0v4a2 2 0 0 1-2 2h-2v-8h2a2 2 0 0 1 2 2Z"/><path d="M17 20c0 2-2 3-5 3h-2"/>');
+    toolbar.append(back,closeButton,brand,supportButton);
+    sheet.append(toolbar,scroll,actions);
     root.appendChild(sheet);
     root.setAttribute("aria-labelledby",heading.id);
     document.body.appendChild(root);
@@ -384,7 +401,10 @@
     root.dataset.screen=view;
     closeButton.setAttribute("aria-label",txt("close"));
     back.setAttribute("aria-label",txt("back"));
-    back.hidden=["main","loading","exit","success","waiting","status"].indexOf(view)!==-1;
+    var first=(view==="main"||view==="loading")&&state.mode==="subscription"&&!state.paying&&!state.checkoutId;
+    closeButton.hidden=!first;back.hidden=first;
+    supportButton.setAttribute("aria-label",txt("supportTitle")||"");
+    supportButton.disabled=state.paying||view==="loading";
     body.replaceChildren();actions.replaceChildren();
     if (state.error && view!=="exit") body.appendChild(el("p","hip-error",state.error));
     if (view==="main"||view==="loading") {
@@ -410,11 +430,17 @@
       body.appendChild(el("div","hip-loading",txt("loading")));
       return;
     }
+    if (view==="support") {
+      header("",txt("supportTitle"),txt("supportText"));
+      var supportUrl=state.data&&state.data.support_url||"";
+      try {var parsed=new URL(supportUrl);if(parsed.protocol!=="https:"&&parsed.protocol!=="tg:")supportUrl=""}catch(_){supportUrl=""}
+      if(supportUrl)actions.appendChild(btn(txt("supportButton"),"hip-primary",function(){window.open(supportUrl,"_blank","noopener,noreferrer")}));
+      return;
+    }
     if (view==="exit") {
       header("gift",txt("exitTitle"),txt("exitText"));
       actions.appendChild(btn(txt("accept"),"hip-primary",claimExit));
       actions.appendChild(btn(txt("decline"),"hip-secondary",function(){emit("pwa_pro_exit_declined");close()}));
-      actions.appendChild(el("p","hip-small hip-center",txt("renewal")));
       return;
     }
     if (view==="success") {
@@ -474,7 +500,6 @@
       input.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();startPayment()}});
       body.appendChild(input);
       body.appendChild(btn(txt("continue"),"hip-primary",startPayment));
-      body.appendChild(el("p","hip-small hip-center",txt("renewal")));
       return;
     }
     if (view==="more") {
@@ -571,6 +596,7 @@
     var wasPaid=Boolean(state&&state.paid);
     if (state&&typeof state.onClose==="function") state.onClose({paid:wasPaid});
     state=null;
+    if(window.NavBack)window.NavBack.sync();
     if(wasPaid){
       if(location.pathname==="/iphone-pwa/course"){
         try {
@@ -591,6 +617,8 @@
     if (state.mode==="exit_discount"||state.paying||state.checkoutId||
         state.screen==="success"||state.screen==="waiting"||state.screen==="manual") {emit("pwa_pro_dismissed");close();return}
     if (state.screen==="exit") {emit("pwa_pro_exit_declined");close();return}
+    if(state.exitAsked){emit("pwa_pro_dismissed");close();return}
+    state.exitAsked=true;
     var current=++run;
     state.screen="loading";render();
     request(API.offer,{action:"view",source:state.source}).then(function(data) {
@@ -612,11 +640,23 @@
   }
   function goBack() {
     if (!state) return;
-    if (state.screen==="manual")state.screen=state.manualFrom||"main";
+    if (state.screen==="support")state.screen=state.supportFrom||"main";
+    else if (state.screen==="exit"){emit("pwa_pro_exit_declined");state.screen="main"}
+    else if (state.screen==="manual")state.screen=state.manualFrom||"main";
     else if (state.screen==="email")state.screen=state.emailFrom==="more"?"more":"main";
     else if (state.screen==="more")state.screen="main";
     else {requestDismiss();return}
     state.error="";render();
+  }
+  function backTarget(){return root&&!root.hidden?root:null}
+  function navigateBack(){
+    if(state&&state.screen==="manual"){
+      var frame=body.querySelector("iframe");
+      try{if(frame&&typeof frame.contentWindow.hskPwaCheckoutBack==="function"){
+        frame.contentWindow.hskPwaCheckoutBack();return;
+      }}catch(_){}
+    }
+    goBack();
   }
   function startPayment() {
     var plan=selectedPlan();
@@ -691,9 +731,14 @@
     actorPromise=null;
     state={lang:lang,source:String(opts.source||"v3_paywall").slice(0,80),
       mode:"subscription",screen:"loading",plan:"1_month",email:"",region:"",path:"",lavaCurrency:"",ownerId:opts.resume?.ownerId||0,attempt:"inline-"+Date.now()+"-"+Math.floor(Math.random()*1000000),eventSeq:0,
-      data:null,error:"",pendingError:"",polling:false,paying:false,emailFrom:"main",onClose:opts.onClose,
+      data:null,error:"",pendingError:"",polling:false,paying:false,emailFrom:"main",exitAsked:false,onClose:opts.onClose,
       previousOverflow:document.documentElement.style.overflow};
     root.hidden=false;
+    if(window.NavBack){
+      if(!NavBack.LAYERS.some(function(layer){return layer.id==="hsk-inline-pro"}))
+        NavBack.LAYERS.unshift({id:"hsk-inline-pro",target:backTarget,close:navigateBack});
+      NavBack.sync();
+    }
     document.documentElement.style.overflow="hidden";
     root.setAttribute("aria-label","HSK AI Pro");
     sheet.focus({preventScroll:true});
@@ -722,7 +767,7 @@
   }
   document.addEventListener("keydown",function(ev) {
     if (!root||root.hidden)return;
-    if (ev.key==="Escape"){ev.stopPropagation();ev.preventDefault();goBack()}
+    if (ev.key==="Escape"){ev.stopImmediatePropagation();ev.preventDefault();navigateBack()}
   });
   function recheckOwner(checkInvoice) {
     actorPromise=null;

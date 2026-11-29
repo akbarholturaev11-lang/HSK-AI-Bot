@@ -1,4 +1,4 @@
-/* Runtime PWA-only glue: shared Mini App/checkout HTML remains byte-identical. */
+/* Runtime PWA-only glue; Telegram checkout keeps its existing behavior. */
 (function () {
   "use strict";
   if (!location.pathname.startsWith("/iphone-pwa/")) return;
@@ -59,7 +59,7 @@
 
   // Manual checkout inside the PWA Pro surface: fill the screen edge to edge
   // (the parent hides its own Back/X), keep the bottom button on the bottom
-  // edge, and turn the header back chevron into the single X that leaves it.
+  // edge, and preserve its canonical header navigation.
   function embedInProSurface() {
     var doc = document.documentElement, area = {top: 0, bottom: 0};
     try { area = window.parent.HSKPwaInlinePro.safeArea() || area; } catch (_) {}
@@ -75,33 +75,9 @@
       "html.hsk-inline-embed .sheet-panel{padding-bottom:calc(17px + var(--hip-embed-b))}" +
       "html.hsk-inline-embed .toast{bottom:calc(88px + var(--hip-embed-b))}";
     document.head.appendChild(style);
-    var chevron = document.getElementById("pwaCheckoutBackBtn");
-    if (!chevron) return;
-    var closeLabels = {uz: "Yopish", ru: "Закрыть", tj: "Пӯшидан"};
-    var x = chevron.cloneNode(false); // drops the step-back listener
-    x.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-    x.addEventListener("click", function () {
-      try {
-        if (typeof state !== "undefined") {
-          if (state.paymentSubmitting) return;
-          // An open sheet/preview closes first, exactly like before.
-          if ((state.qrPreviewOpen || state.supportOpen || state.inviteOpen || state.renewalOpen) &&
-              typeof window.hskPwaCheckoutBack === "function") { window.hskPwaCheckoutBack(); return; }
-        }
-      } catch (_) {}
-      if (typeof window.returnToCourseFromCheckout === "function") window.returnToCourseFromCheckout();
-    });
-    chevron.replaceWith(x);
-    function label() {
-      var lang = "ru";
-      try { if (typeof state !== "undefined" && state.lang) lang = state.lang; } catch (_) {}
-      x.setAttribute("aria-label", closeLabels[lang] || closeLabels.ru);
-    }
-    var baseRender = window.render;
-    if (typeof baseRender === "function") {
-      window.render = function () { var result = baseRender.apply(this, arguments); label(); return result; };
-    }
-    label();
+    // The canonical PWA checkout owns its one-step Back and first-step X.
+    // Do not clone the control or replace every nested step with an exit.
+
   }
 
   if (path === "/iphone-pwa/course") {

@@ -6,9 +6,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
   <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261122-34865dd3f1cf"></script>
-<script src="/assets/telegram-web-app.js?v=20261019-1"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-bffb131a155e"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-83c98b0dece1"></script>
+<script src="/assets/telegram-web-app.js?v=20261019-1"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-bffb131a155e"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-6c41f16962a1"></script>
 <link rel="stylesheet" href="/course_v3_data/design-tokens.css?v=20261005">
-<script src="/course_v3_data/hsk-subscription-presentation.js?v=20261127-86255bff796c"></script>
+<script src="/course_v3_data/hsk-subscription-presentation.js?v=20261128-fb4f323eb5f7"></script>
 <title>HSK AI Pro</title>
 <style>
 html.hsk-pwa-browser input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
@@ -42,7 +42,7 @@ button,input{font:inherit}
 button{border:0;color:inherit;background:none;touch-action:manipulation;cursor:pointer}
 button:active{transform:scale(.98)}
 .app{position:relative;z-index:1;min-height:100dvh;max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 15px calc(110px + env(safe-area-inset-bottom,0px))}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .brand{display:flex;flex-direction:column;gap:4px}
 .kicker{font-size:11px;color:var(--accent-ink);font-weight:800;text-transform:uppercase;letter-spacing:.14em}
 h1{font-size:27px;line-height:1.06;font-weight:900;letter-spacing:-.01em}
@@ -83,7 +83,7 @@ h1{font-size:27px;line-height:1.06;font-weight:900;letter-spacing:-.01em}
 .value-copy{margin:-1px 0 10px;color:var(--muted);font-size:12px;line-height:1.45;font-weight:750}
 .value-copy:empty,#payText:empty{display:none}
 #payText:empty+.quote-card{margin-top:0}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .plan-region{display:block;width:100%;min-height:44px;margin-top:10px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font:inherit}
 .plan-region[hidden]{display:none}
 .plan{position:relative;min-height:130px;text-align:left;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);padding:14px;display:flex;flex-direction:column;justify-content:space-between;transition:.18s}
@@ -91,14 +91,20 @@ h1{font-size:27px;line-height:1.06;font-weight:900;letter-spacing:-.01em}
 .plan.wide{grid-column:1/-1;min-height:auto}
 .plans[data-plan-count="1"]{grid-template-columns:1fr}
 #lavaPlans[data-plan-count="3"]>.plan:last-child,#plans[data-plan-count="3"]>.plan[data-plan="1_month"]{grid-column:1/-1}
-.plan[data-plan="1_month"] .plan-top{flex-wrap:nowrap}
+.plan-top{flex-wrap:nowrap}
+@media(max-width:430px){
+  .plan{padding:12px}
+  #lavaPlans[data-plan-count="2"]{grid-template-columns:1fr}
+  #lavaPlans[data-plan-count="3"]>.plan:first-child{grid-column:1/-1}
+  #lavaPlans[data-plan-count="3"]>.plan:last-child{grid-column:auto}
+}
 @media(max-width:430px){#plans[data-plan-count="2"]{grid-template-columns:1fr}}
 .renewal-summary{display:grid;gap:5px;margin-top:12px;border:1px solid var(--accent-line);border-radius:var(--radius-sm);background:var(--accent-soft);padding:12px 13px}
 .renewal-summary strong{font-size:13px;line-height:1.35;font-weight:850;color:var(--text)}
 .renewal-summary span{font-size:12px;line-height:1.4;color:var(--muted)}
-.plan-top{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}
+.plan-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .plan-name{font-size:13px;color:var(--muted);font-weight:850;white-space:nowrap}
-.badge{display:inline-flex;align-items:center;justify-content:center;min-height:21px;border-radius:999px;padding:2px 8px;background:var(--hsk-jade-soft);color:var(--hsk-ink);font-size:11px;line-height:1.12;font-weight:900;border:1px solid var(--hsk-jade)}
+.badge{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:21px;border-radius:999px;padding:2px 6px;background:var(--hsk-jade-soft);color:var(--hsk-ink);font-size:11px;line-height:1.12;font-weight:900;border:1px solid var(--hsk-jade)}
 .price{display:inline-block;font-size:30px;line-height:1;font-weight:950;letter-spacing:-.02em;margin-top:12px;color:var(--text)}
 .price.long{font-size:23px}
 .price small{font-size:12px;color:var(--muted);font-weight:850;margin-left:4px}
@@ -200,6 +206,17 @@ body.hsk-scene-page::before{content:none!important}
    Keep 30px minimum home-indicator clearance in this footer; Telegram is unchanged. */
 html.hsk-pwa-browser .bottom{padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
 html.hsk-pwa-browser .app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+html.hsk-pwa-browser .top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;min-height:48px}
+html.hsk-pwa-browser .brand{grid-column:2;grid-row:1;align-items:center;min-width:0;text-align:center}
+html.hsk-pwa-browser .brand h1{font-size:24px;line-height:28px}
+html.hsk-pwa-browser .top-actions{grid-column:3;grid-row:1}
+html.hsk-pwa-browser #pwaCheckoutBackBtn{grid-column:1;grid-row:1}
+html.hsk-pwa-browser .top .help-btn{border:0;background:transparent;color:var(--muted)}
+html.hsk-pwa-browser .qr-preview>.top{flex:0 0 auto;width:100%;max-width:520px;margin:0 auto 14px}
+html.hsk-pwa-browser body.pwa-qr-preview .qr-preview{padding-bottom:max(16px,var(--hip-embed-b,env(safe-area-inset-bottom,0px)))}
+html.hsk-pwa-browser body.pwa-qr-preview .qr-preview-bottom{display:none}
+html.hsk-pwa-browser body.pwa-qr-preview #supportSheet{z-index:32}
+
 .bottom-inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns:96px 1fr;gap:9px}
 .back,.cta{height:54px;border-radius:var(--radius);font-weight:950;font-size:15px;transition:.18s}
 .back{background:var(--bg);border:1px solid var(--line);color:var(--text)}
@@ -452,6 +469,7 @@ try{tg?.setHeaderColor?.("#ffffff");tg?.setBackgroundColor?.("#ffffff");}catch(e
 
 if(PWA_CHECKOUT_HOST){
   document.documentElement.classList.add("hsk-pwa-browser");
+  document.querySelector("header.top").prepend(document.getElementById("pwaCheckoutBackBtn"));
   // Keep the original checkout; add only the browser-only installed-app
   // identity so an iPhone can navigate between course and receipt safely.
   (function(){
@@ -1449,23 +1467,25 @@ function renderLava(text,screen){
   manage.hidden=!showManage;
   if(showManage){
     const date=lavaDate(sub.pro_until);
-    $("#lavaManageTitle").textContent=sub.auto_renew?lavaText("activeTitle"):lavaText("plansTitle");
-    $("#lavaManageText").textContent=(sub.auto_renew?lavaText("activeText"):lavaText("cancelledText")).replace("{date}",date);
+    $("#lavaManageTitle").textContent=PWA_CHECKOUT_HOST?lavaText("paidTitle"):(sub.auto_renew?lavaText("activeTitle"):lavaText("plansTitle"));
+    $("#lavaManageText").textContent=(PWA_CHECKOUT_HOST?lavaText("paidText"):(sub.auto_renew?lavaText("activeText"):lavaText("cancelledText"))).replace("{date}",date);
     $("#lavaCancelBtn").hidden=!sub.auto_renew;
     $("#lavaCancelBtn").textContent=lavaText("cancelBtn");
   }
   $("#lavaCardTitle").textContent=lavaText("cardQuestion");
   $("#lavaCardChoices").innerHTML=[["yes","cardYes"],["no","cardNo"]].map(([answer,label])=>
     `<button class="lava-answer ${answer}" type="button" data-card-answer="${answer}">${escapeHtml(lavaText(label))}</button>`).join("");
-  $("#lavaPlansTitle").textContent=lavaText("plansTitle");
+  $("#lavaPlansTitle").textContent=PWA_CHECKOUT_HOST?text.plansTitle:lavaText("plansTitle");
   const blockedActive=info?.blocked_reason==="subscription_active";
-  $("#lavaPlansNote").textContent=blockedActive?lavaText("activeTitle"):lavaText("plansNote");
+  $("#lavaPlansNote").hidden=PWA_CHECKOUT_HOST;
+  $("#lavaPlansNote").textContent=PWA_CHECKOUT_HOST?"":(blockedActive?lavaText("activeTitle"):lavaText("plansNote"));
   $("#lavaPlans").dataset.planCount=String(blockedActive?0:lavaPlans().length);
   $("#lavaPlans").innerHTML=blockedActive?"":lavaPlans().map(plan=>{
     const selected=state.lavaPlan===plan.plan_type;
     const amount=plan.amount==null?"":lavaMoney(plan.amount);
     const percent=Number(plan.discount_percent)||0;
-    const badge=percent>0?`<span class="badge">−${percent}%</span>`:"";
+    const badgeText=HSKSubscriptionPresentation.providerBadge(state.lang,plan,lavaPlans());
+    const badge=badgeText?`<span class="badge">${escapeHtml(badgeText)}</span>`:"";
     const reference=percent<=0&&state.mode==="subscription"&&!state.preview?HSKSubscriptionPresentation.relativePrice(plan.amount):null;
     const old=percent>0&&plan.base_amount!=null?`<span class="old-price">${escapeHtml(lavaMoney(plan.base_amount))} ${escapeHtml(plan.currency||"")}</span>`:reference?`<span class="old-price" title="${escapeHtml(HSKSubscriptionPresentation.regionalLabel(state.lang,"comparison"))}">${escapeHtml(reference)} ${escapeHtml(plan.currency||"")}</span>`:"";
     return `<button class="plan ${selected?"selected":""} ${percent>0?"discounted":reference?"reference-priced":""}" type="button" data-lava-plan="${escapeHtml(plan.plan_type)}" aria-pressed="${selected}">
@@ -1478,7 +1498,7 @@ function renderLava(text,screen){
   $("#lavaAmountLabel").textContent=text.amountLabel;
   $("#lavaAmountValue").textContent=chosen&&chosen.amount!=null?lavaMoney(chosen.amount):"...";
   $("#lavaAmountCurrency").textContent=chosen?.currency||"";
-  $("#lavaAmountTerm").textContent=chosen?`${lavaPlanName(chosen.plan_type)} · ${lavaText("plansTitle")}${Number(chosen.discount_percent)>0?" · −"+Number(chosen.discount_percent)+"%":""}`:"";
+  $("#lavaAmountTerm").textContent=chosen?`${lavaPlanName(chosen.plan_type)}${PWA_CHECKOUT_HOST?"":" · "+lavaText("plansTitle")}${Number(chosen.discount_percent)>0?" · −"+Number(chosen.discount_percent)+"%":""}`:"";
   $("#lavaEmailLabel").textContent=lavaText("emailLabel");
   $("#lavaEmailHint").textContent=lavaText("emailHint");
   const emailInput=$("#lavaEmail");
@@ -1852,11 +1872,16 @@ function localizedOfferField(offer,field){
   return offer[`${field}_${state.lang}`]||offer[field]||"";
 }
 function render(){
+  document.body.classList.toggle("pwa-qr-preview",PWA_CHECKOUT_HOST&&state.qrPreviewOpen);
+  if(PWA_CHECKOUT_HOST){
+    const header=document.querySelector("header.top"),host=state.qrPreviewOpen?$("#qrPreview"):$(".app");
+    if(header.parentElement!==host)host.prepend(header);
+  }
   const text=tr();
   document.body.classList.remove("mode-subscription","mode-referral_discount","mode-admin_discount","mode-feedback_discount","mode-hsk30_unlock");
   document.body.classList.add(`mode-${state.mode}`);
   document.documentElement.lang=state.lang==="tj"?"tg":state.lang;
-  $("#title").textContent=modeText(text,"modeTitles");
+  $("#title").textContent=PWA_CHECKOUT_HOST&&state.mode==="subscription"?"HSK AI PRO":modeText(text,"modeTitles");
   /* Obuna sahifasida sarlavha bitta qator — «HSK AI Pro»; chegirma
      sahifalarida «HSK AI» ustida qoladi. */
   $("#kicker").style.display=(state.mode==="subscription"||state.mode==="hsk30_unlock")?"none":"";
@@ -1889,7 +1914,11 @@ function render(){
   renderLava(text,screen);
   $("#backBtn").textContent=text.back;
   $("#pwaCheckoutBackBtn").hidden=!PWA_CHECKOUT_HOST;
-  $("#pwaCheckoutBackBtn").setAttribute("aria-label",text.back);
+  const firstCheckoutStep=state.step===0&&!state.pending&&!state.done&&!state.paymentDecision&&!state.lavaStatus&&!state.qrPreviewOpen&&!state.supportOpen&&!state.inviteOpen&&!state.renewalOpen&&PARAMS.get("inline_manual")!=="1";
+  $("#pwaCheckoutBackBtn").setAttribute("aria-label",firstCheckoutStep?text.close:text.back);
+  $("#pwaCheckoutBackBtn").innerHTML=firstCheckoutStep
+    ?'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    :'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>';
   $("#nextBtn").textContent=nextCtaText(text,screen);
   $("#backBtn").classList.toggle("hide",PWA_CHECKOUT_HOST||state.step===0);
   $("#nextBtn").disabled=lavaScreen(screen)?(state.busy||(screen==="lavaPlans"&&!lavaPlanInfo())||(!state.preview&&state.loadError)):state.busy||!hasCurrentPrice()||(!state.preview&&state.loadError)||(screen==="country"&&!state.region)||(screen==="pay"&&!state.preview&&!state.quote);
@@ -2555,8 +2584,8 @@ $("#backBtn").addEventListener("click",()=>setStep(state.step-1));
 if(PWA_CHECKOUT_HOST){
   function checkoutBack(){
     if(state.paymentSubmitting)return;
-    if(state.qrPreviewOpen){closeQrPreview();return}
     if(state.supportOpen){hideSupportSheet();return}
+    if(state.qrPreviewOpen){closeQrPreview();return}
     if(state.inviteOpen){hideInviteSheet();return}
     if(state.renewalOpen){state.renewalOpen=false;render();return}
     if(state.step>0&&!state.pending&&!state.done){setStep(state.step-1);return}
@@ -2564,13 +2593,35 @@ if(PWA_CHECKOUT_HOST){
   }
   window.hskPwaCheckoutBack=checkoutBack;
   $("#pwaCheckoutBackBtn").addEventListener("click",checkoutBack);
+  function parentCheckoutNav(){
+    try{
+      const nav=window.parent!==window&&window.parent.NavBack,layer=nav&&nav.top();
+      return layer&&["hsk-inline-pro","pwa-checkout-layer"].includes(layer.id)?nav:null;
+    }catch(_){return null}
+  }
   let origin=null;
   document.addEventListener("touchstart",function(event){
     if(event.touches.length!==1||event.target.closest("input,textarea,select")){origin=null;return}
     const touch=event.touches[0];origin={x:touch.clientX,y:touch.clientY};
-  },{passive:true});
+    const nav=parentCheckoutNav();
+    if(nav){
+      nav.start({touches:[touch],edgeTarget:event.target,cancelable:event.cancelable,
+        preventDefault:function(){event.preventDefault()}});
+      if(!nav._s){origin=null;return}
+      origin.nav=nav;origin.sx=Number.isFinite(touch.screenX)?touch.screenX:touch.clientX;
+      origin.sy=Number.isFinite(touch.screenY)?touch.screenY:touch.clientY;
+    }
+  },{passive:false});
   document.addEventListener("touchmove",function(event){
-    if(!origin||event.touches.length!==1){origin=null;return}
+    if(!origin)return;
+    if(event.touches.length!==1){if(origin.nav)origin.nav.cancel();origin=null;return}
+    if(origin.nav){
+      const touch=event.touches[0],sx=Number.isFinite(touch.screenX)?touch.screenX:touch.clientX,
+        sy=Number.isFinite(touch.screenY)?touch.screenY:touch.clientY;
+      origin.nav.move({touches:[{clientX:origin.x+sx-origin.sx,clientY:origin.y+sy-origin.sy}],
+        cancelable:event.cancelable,preventDefault:function(){if(event.cancelable)event.preventDefault()}});
+      return;
+    }
     const touch=event.touches[0],dx=touch.clientX-origin.x,dy=Math.abs(touch.clientY-origin.y);
     if(dy>14&&dy>dx){origin=null;return}
     if(dx>18&&dx>dy*1.4&&event.cancelable)event.preventDefault();
@@ -2578,10 +2629,11 @@ if(PWA_CHECKOUT_HOST){
   document.addEventListener("touchend",function(event){
     const start=origin;origin=null;
     if(!start||event.changedTouches.length!==1)return;
+    if(start.nav){start.nav.end();return}
     const touch=event.changedTouches[0],dx=touch.clientX-start.x;
     if(dx>=55&&dx>Math.abs(touch.clientY-start.y)*1.5)checkoutBack();
   },{passive:true});
-  document.addEventListener("touchcancel",function(){origin=null},{passive:true});
+  document.addEventListener("touchcancel",function(){if(origin&&origin.nav)origin.nav.cancel();origin=null},{passive:true});
 }
 $("#renewalBackdrop").addEventListener("click",()=>{state.renewalOpen=false;render()});
 $("#renewalEditBtn").addEventListener("click",()=>{state.renewalOpen=false;render()});

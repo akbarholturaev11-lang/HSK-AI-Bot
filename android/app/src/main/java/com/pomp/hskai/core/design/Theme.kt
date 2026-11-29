@@ -41,7 +41,7 @@ fun PompHskAiTheme(content: @Composable () -> Unit) {
     )
 }
 
-private fun pompColorScheme(
+internal fun pompColorScheme(
     darkTheme: Boolean,
     palette: PompPalette,
 ): ColorScheme = if (darkTheme) {

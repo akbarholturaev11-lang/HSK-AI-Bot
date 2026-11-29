@@ -16,13 +16,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompShapes
+import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.PompTextStyles
 import com.pomp.hskai.core.design.components.HskAnswerOption
 import com.pomp.hskai.core.design.components.HskBubbleText
@@ -60,47 +64,91 @@ import com.pomp.hskai.domain.model.ChoiceKind
 
 /** What the coach says on a question card: the material the learner works on. */
 @Composable
-internal fun LessonChoiceMaterial(card: ChoiceCard, isAudioLoading: Boolean) {
-    when (card.kind) {
-        // A listening question that can be read is not one: the bubble is the
-        // speaker and nothing else, as on the Mini App.
-        ChoiceKind.LISTENING -> ListeningPrompt(isAudioLoading = isAudioLoading)
-        ChoiceKind.GAP_FILL -> {
-            if (card.prompt.isNotBlank()) HskBubbleText(card.prompt)
-            card.sentence?.takeIf { it.isNotBlank() }?.let { sentence ->
-                Spacer(Modifier.height(8.dp))
+internal fun LessonChoiceMaterial(
+    card: ChoiceCard,
+    isAudioLoading: Boolean,
+    onPlayAudio: (String) -> Unit = {},
+) {
+    val listening = card.kind == ChoiceKind.LISTENING
+    val content: @Composable () -> Unit = {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(PompSpacing.Large),
+            verticalArrangement = Arrangement.spacedBy(PompSpacing.Small),
+        ) {
+            when (card.kind) {
+                // Never write the listening answer or its pinyin before grading.
+                ChoiceKind.LISTENING -> ListeningPrompt(isAudioLoading)
+                ChoiceKind.GAP_FILL -> {
+                    if (card.prompt.isNotBlank() && card.prompt != LocalLessonCoachLine.current && card.prompt != card.sentence) {
+                        Text(card.prompt, style = MaterialTheme.typography.bodyLarge, color = PompColors.InkSecondary)
+                    }
+                    card.sentence?.takeIf { it.isNotBlank() }?.let { LessonStimulus(it) }
+                }
+                ChoiceKind.DIALOG_CLOZE -> {
+                    card.prompt.takeIf { it.isNotBlank() && it != LocalLessonCoachLine.current }?.let {
+                        Text(it, style = MaterialTheme.typography.bodyLarge, color = PompColors.InkSecondary)
+                    }
+                    card.lines.forEach { line ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small),
+                        ) {
+                            Text("${line.speaker}:", style = MaterialTheme.typography.bodyLarge, color = PompColors.InkSecondary)
+                            Text(
+                                if (line.isBlank) "＿＿＿" else line.text,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = if (line.isBlank) PompColors.CinnabarInk else PompColors.Ink,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+                else -> LessonStimulus(card.prompt.ifBlank { card.title })
+            }
+        }
+    }
+    if (listening) {
+        Surface(
+            onClick = { onPlayAudio(card.audioText.orEmpty()) },
+            enabled = !isAudioLoading,
+            shape = PompShapes.Medium,
+            color = PompColors.PaperRaised,
+            border = BorderStroke(1.dp, PompColors.Divider),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+        ) {
+            // A visible localized action also supplies the accessible name.
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                content()
                 Text(
-                    text = sentence,
-                    style = PompTextStyles.hanziMedium.copy(fontSize = 24.sp, lineHeight = 32.sp),
-                    color = PompColors.Ink,
+                    stringResource(if (isAudioLoading) R.string.lesson_audio_loading else R.string.lesson_play_audio),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = PompColors.CinnabarInk,
+                    modifier = Modifier.padding(bottom = PompSpacing.Large),
                 )
             }
         }
-        ChoiceKind.DIALOG_CLOZE -> {
-            // The heading already says the instruction; do not repeat it.
-            card.prompt.takeIf { it.isNotBlank() && it != LocalLessonCoachLine.current }?.let {
-                HskBubbleText(it)
-                Spacer(Modifier.height(6.dp))
-            }
-            card.lines.forEach { line ->
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                    Text(
-                        text = "${line.speaker}: ",
-                        fontSize = 15.sp,
-                        lineHeight = 22.sp,
-                        color = PompColors.InkSecondary,
-                    )
-                    Text(
-                        text = if (line.isBlank) "＿＿＿" else line.text,
-                        fontSize = 15.sp,
-                        lineHeight = 22.sp,
-                        color = if (line.isBlank) PompColors.CinnabarDark else PompColors.Ink,
-                    )
-                }
-            }
-        }
-        else -> HskBubbleText(card.prompt.ifBlank { card.title })
+    } else {
+        Surface(
+            shape = PompShapes.Medium,
+            color = PompColors.PaperRaised,
+            border = BorderStroke(1.dp, PompColors.Divider),
+            modifier = Modifier.fillMaxWidth(),
+            content = content,
+        )
     }
+}
+
+@Composable
+internal fun LessonStimulus(text: String) {
+    Text(
+        text = text,
+        style = if (text.any { it.code in 0x3400..0x9FFF }) {
+            PompTextStyles.hanziMedium.copy(fontSize = 28.sp, lineHeight = 40.sp)
+        } else MaterialTheme.typography.titleLarge,
+        color = PompColors.Ink,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 /** The speaker and a still waveform; the whole bubble around it plays the audio. */
@@ -108,7 +156,7 @@ internal fun LessonChoiceMaterial(card: ChoiceCard, isAudioLoading: Boolean) {
 private fun ListeningPrompt(isAudioLoading: Boolean) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(32.dp)) {
             if (isAudioLoading) {
@@ -119,14 +167,14 @@ private fun ListeningPrompt(isAudioLoading: Boolean) {
                 )
             } else {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                    imageVector = ImageVector.vectorResource(R.drawable.ic_phosphor_speaker_high),
                     contentDescription = null,
                     tint = PompColors.Cinnabar,
                     modifier = Modifier.size(30.dp),
                 )
             }
         }
-        Waveform(Modifier.width(112.dp).height(30.dp))
+        Waveform(Modifier.weight(1f).height(32.dp))
     }
 }
 
@@ -169,14 +217,82 @@ internal fun LessonChoiceOptions(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(PompSpacing.Small),
     ) {
         card.options.forEachIndexed { index, option ->
-            HskAnswerOption(
+            LessonAnswerOption(
                 text = option,
                 state = lessonOptionState(index, card.correctIndex, selectedIndex, isAnswered),
                 enabled = !isAnswered,
                 onClick = { onSelect(index) },
+            )
+        }
+    }
+}
+
+/** Neutral, full-width selections; shape and semantics supplement state color. */
+@Composable
+internal fun LessonAnswerOption(
+    text: String,
+    state: LessonOptionState,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val selected = state == LessonOptionState.SELECTED
+    val border = when (state) {
+        LessonOptionState.IDLE -> PompColors.InkSecondary
+        LessonOptionState.SELECTED -> PompColors.Cinnabar
+        LessonOptionState.CORRECT -> PompColors.JadeInk
+        LessonOptionState.WRONG -> PompColors.FlameInk
+    }
+    val background = when (state) {
+        LessonOptionState.IDLE -> PompColors.PaperRaised
+        LessonOptionState.SELECTED -> PompColors.CinnabarSoft
+        LessonOptionState.CORRECT -> PompColors.JadeSoft
+        LessonOptionState.WRONG -> PompColors.FlameSoft
+    }
+    val description = when (state) {
+        LessonOptionState.CORRECT -> stringResource(R.string.cd_answer_correct, text)
+        LessonOptionState.WRONG -> stringResource(R.string.cd_answer_wrong, text)
+        else -> text
+    }
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = PompShapes.Medium,
+        color = background,
+        border = BorderStroke(if (state == LessonOptionState.IDLE) 1.dp else 2.dp, border),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics {
+            this.selected = selected
+            contentDescription = description
+        },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
+        ) {
+            when (state) {
+                LessonOptionState.CORRECT, LessonOptionState.WRONG -> Icon(
+                    if (state == LessonOptionState.CORRECT) ImageVector.vectorResource(R.drawable.ic_phosphor_check_circle) else ImageVector.vectorResource(R.drawable.ic_phosphor_x_circle),
+                    contentDescription = null,
+                    tint = border,
+                    modifier = Modifier.size(24.dp),
+                )
+                else -> RadioButton(
+                    selected = selected,
+                    onClick = null,
+                    colors = RadioButtonDefaults.colors(selectedColor = PompColors.Cinnabar, unselectedColor = PompColors.InkSecondary),
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            Text(
+                text,
+                style = if (text.any { it.code in 0x3400..0x9FFF }) {
+                    PompTextStyles.hanziMedium.copy(fontSize = 24.sp, lineHeight = 32.sp)
+                } else MaterialTheme.typography.bodyLarge,
+                color = PompColors.Ink,
+                modifier = Modifier.weight(1f),
             )
         }
     }
