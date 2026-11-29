@@ -61,7 +61,8 @@ Source references: `NativeLavaCheckout.kt`, `CheckoutChrome.kt`,
 - Native test coverage also retains manual/HSK 3.0 stale receipt/response,
   duplicate starts, optional offer decline, old-backend capability rollout,
   lost-start recovery, session-bound telemetry and delayed-webhook behavior.
-- Final native JVM run: Direct 794/794, Play 719/719, no skips; both variants'
+- Android CI preflight: all nine static interface/name/flavour/Play/string/palette/stroke/dictionary/reference checks and 14 Play artifact-guard cases passed locally. The neutral header reuses existing canonical resource IDs; no translation or channel policy changed.
+- Final native JVM run: Direct 795/795, Play 719/719, no skips; both variants'
   lint checks passed with zero fatal/error findings.
 - Focused latest backend/PostgreSQL/native catalog run: 35 tests and 69
   subtests passed; separate full catalog run: 17 tests and 65 subtests passed.

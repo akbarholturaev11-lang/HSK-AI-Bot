@@ -2103,6 +2103,7 @@
     }
   ],
   "exemptions": [
+    {"path":"android/app/src/direct/java/com/pomp/hskai/feature/subscription/ProCheckoutTelemetry.kt","reason":"CI-only compatibility follow-up: rename the local proof helper to proEventSessionSnapshot so the conservative flavour identifier scanner does not mistake it for a shared declaration. Same session reader/call order, account generation, optional queue, event IDs, endpoint, storage and KPI behavior. Direct/Play builds, unchanged flavour guard and ProCheckoutReporterTest (including same-generation bearer refresh and account replacement) verify this non-behavioral change; no new measurement is introduced."},
     {"path":"app/services/activity_feedback_service.py","reason":"PR #357: the ordinary feedback prepare response adds two localized presentation fields only (reward_hint and dismiss_label); canonical eligibility, reservation, cooldown, prompt attempts, completion, reward, discount, BotFeedback rows and analytics are unchanged. Existing partial platform coverage remains partial. tests/test_android_activity_feedback.py verifies unchanged reward/owner behavior."},
     {
       "path": "app/services/course_adaptive_lesson_service.py",

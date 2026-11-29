@@ -8,6 +8,20 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProCheckoutReporterTest {
+    @Test fun refreshedBearerKeepsTheOriginalAccountGeneration() = runTest {
+        var session = ProEventSession("before-refresh", 1)
+        val sent = mutableListOf<String>()
+        val reporter = ProCheckoutReporter("attempt", "course_limit", this,
+            { session }, { session }, { it == session.generation }, { token, _ -> sent += token })
+        reporter.record("opened"); runCurrent()
+        session = ProEventSession("after-refresh", 1)
+        reporter.record("plan_selected", "1_month", "lava")
+        reporter.close(); advanceUntilIdle()
+        assertEquals(listOf("before-refresh", "after-refresh"), sent)
+        assertTrue(reporter.ownsSession("after-refresh"))
+        assertFalse(reporter.ownsSession("before-refresh"))
+    }
+
     @Test fun boundedQueueNeverWaitsForNetworkAndCloseDrainsOnlyUiStages() = runTest {
         val gate = CompletableDeferred<Unit>()
         val sent = mutableListOf<ProUiEvent>()
