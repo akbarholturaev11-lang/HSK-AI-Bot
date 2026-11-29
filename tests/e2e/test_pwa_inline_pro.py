@@ -12,6 +12,88 @@ STATIC = Path(__file__).resolve().parents[2] / "app/static"
 ORIGIN = "https://hsk-inline-pro-qa.invalid"
 
 
+@pytest.mark.parametrize("lang", ["uz", "ru", "tj"])
+@pytest.mark.parametrize("width", [320, 390, 430])
+def test_owner_header_support_email_and_exit_offer(lang, width):
+    from tests.e2e.test_pwa_inline_pro_routes import _serve, _markup
+    messages = json.loads((STATIC.parents[1] / "localization/ui" / lang / "miniapp.json").read_text())["messages"]
+    course = json.loads((STATIC.parents[1] / "localization/ui" / lang / "course.json").read_text())["messages"]
+    offers, starts = [], []
+
+    def serve(route):
+        path = urlsplit(route.request.url).path
+        if path == "/iphone-pwa/course":
+            route.fulfill(content_type="text/html", body=_markup(path))
+        elif path.endswith("/overview"):
+            data = _overview(); data["lava"]["email"] = ""
+            data["support_url"] = "https://support.example.invalid/contact"
+            route.fulfill(json=data)
+        elif path.endswith("/exit-offer"):
+            offers.append(route.request.post_data_json["action"])
+            route.fulfill(json={"ok":True,"available":True,"accepted":True,"percent":20})
+        elif path.endswith("/lava/start"):
+            starts.append(route.request.post_data_json)
+            route.fulfill(status=500,json={"ok":False})
+        else:
+            _serve(route)
+
+    with playwright.sync_playwright() as pw:
+        browser = getattr(pw, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
+        page = browser.new_page(viewport={"width":width,"height":844}, reduced_motion="reduce")
+        errors=[]; page.on("pageerror", lambda error:errors.append(str(error)))
+        page.route("**/*", serve)
+        page.goto(ORIGIN + "/iphone-pwa/course")
+        page.evaluate("lang=>{window.open=(...args)=>{window.__supportOpen=args};HSKPwaInlinePro.open({source:'v3_locked_lesson',lang})}",lang)
+        root=page.locator("#hsk-inline-pro")
+        root.locator(".hip-plan").first.wait_for()
+        root.locator(".hip-region").select_option("other")
+        assert root.locator(".hip-close").is_visible()
+        assert root.locator(".hip-back").is_hidden()
+        metrics=root.evaluate("""node=>{
+            const brand=node.querySelector('.hip-brand'),range=new Range();range.selectNodeContents(brand);
+            const title=range.getBoundingClientRect(),left=node.querySelector('.hip-close').getBoundingClientRect(),
+              right=node.querySelector('.hip-support').getBoundingClientRect(),bar=node.querySelector('.hip-toolbar').getBoundingClientRect();
+            return {center:Math.abs((title.left+title.right)/2-(bar.left+bar.right)/2),
+              clear:title.left>=left.right&&title.right<=right.left,hit:Math.min(left.width,left.height,right.width,right.height)}
+        }""")
+        assert metrics["center"]<1 and metrics["clear"] and metrics["hit"]>=44,metrics
+
+        def shot(state):
+            output=os.getenv("HSK_QA_SCREENSHOT_DIR")
+            if output and width==390:
+                Path(output).mkdir(parents=True,exist_ok=True)
+                page.screenshot(path=str(Path(output)/f"pwa-{state}-{lang}.png"))
+
+        shot("limit")
+        root.locator(".hip-support").click()
+        assert root.get_attribute("data-screen")=="support"
+        assert root.locator(".hip-close").is_hidden()
+        assert root.locator(".hip-back").is_visible()
+        assert root.get_by_text(course["subscriptionPage.supportText"],exact=True).is_visible()
+        assert page.evaluate("window.__supportOpen===undefined")
+        root.locator(".hip-primary").click()
+        assert page.evaluate("window.__supportOpen")==["https://support.example.invalid/contact","_blank","noopener,noreferrer"]
+        shot("support");root.locator(".hip-back").click()
+        root.locator('[data-plan="12_months"]').click()
+        root.locator(".hip-primary").click()
+        root.locator("input[type=email]").wait_for()
+        assert root.locator(".hip-close").is_hidden()
+        shot("email");root.locator(".hip-back").click()
+        assert root.locator('[data-plan="12_months"]').get_attribute("aria-pressed")=="true"
+        root.locator(".hip-close").click()
+        root.get_by_role("heading",name=messages["ui.subscription.inlinePro.exitTitle"]).wait_for()
+        assert root.get_by_text(messages["ui.subscription.inlinePro.exitText"],exact=True).is_visible()
+        assert root.locator(".hip-close").is_hidden()
+        assert root.locator(".hip-actions .hip-small").count()==0
+        shot("exit");root.locator(".hip-back").click()
+        assert root.locator('[data-plan="12_months"]').get_attribute("aria-pressed")=="true"
+        root.locator(".hip-close").click()
+        root.wait_for(state="hidden")
+        assert offers==["view"] and starts==[]
+        assert not errors,errors
+        browser.close()
+
+
 def _overview(discount=False):
     terms = (
         ("1_month", "10.00"),
@@ -116,12 +198,12 @@ def test_limit_keeps_other_terms_and_real_exit_discount():
         assert page.locator("#hsk-inline-pro .hip-region").is_visible()
         assert page.locator("#hsk-inline-pro .hip-reference-note").count() == 0
         assert page.get_by_role("button", name="Другие тарифы").is_visible()
-        # The title is never covered by the 44px back and close controls.
+        # One centered brand sits between the left navigation and right support.
         no_overlap=page.evaluate("""() => {
-            const h=document.querySelector("#hsk-inline-pro .hip-title").getBoundingClientRect();
-            const a=document.querySelector("#hsk-inline-pro .hip-back").getBoundingClientRect();
-            const b=document.querySelector("#hsk-inline-pro .hip-close").getBoundingClientRect();
-            return h.right <= b.left && h.left >= a.right;
+            const h=document.querySelector("#hsk-inline-pro .hip-brand").getBoundingClientRect();
+            const a=document.querySelector("#hsk-inline-pro .hip-close").getBoundingClientRect();
+            const b=document.querySelector("#hsk-inline-pro .hip-support").getBoundingClientRect();
+            return h.width-128 <= b.left-a.right && Math.abs((h.left+h.right)/2-innerWidth/2)<1;
         }""")
         assert no_overlap
         # The limit retains More, which lists all enabled terms without a provider detour.
@@ -133,6 +215,7 @@ def test_limit_keeps_other_terms_and_real_exit_discount():
         assert page.locator("#hsk-inline-pro .hip-plan .per").count() == 0
         page.locator("#hsk-inline-pro button.hip-plan").nth(1).click()
         assert page.locator("#hsk-inline-pro button.hip-plan").nth(1).get_attribute("aria-pressed") == "true"
+        page.locator("#hsk-inline-pro .hip-back").click()
         page.locator("#hsk-inline-pro .hip-close").click()
         page.get_by_role("button", name="Забрать скидку").wait_for()
         assert page.locator("#hsk-inline-pro .hip-panda").get_attribute("data-pose") == "gift"
@@ -150,7 +233,7 @@ def test_limit_keeps_other_terms_and_real_exit_discount():
         assert ("event", "pwa_pro_plan_selected") in seen
         assert ("event", "pwa_pro_exit_offered") in seen
         assert ("event", "pwa_pro_exit_claimed") in seen
-        page.locator("#hsk-inline-pro .hip-close").click()
+        page.locator("#hsk-inline-pro .hip-back").click()
         assert page.locator("#hsk-inline-pro").is_hidden()
         assert not errors
         browser.close()

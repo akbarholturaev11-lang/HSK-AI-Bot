@@ -1432,7 +1432,9 @@
     "ui.admin_pwa.lavaErr_invalid_promo_code": "Промокод 3–36 символов: латиница, цифры, - и _",
     "ui.admin_pwa.lavaErr_invalid_promo_codes": "Неверный список промокодов",
     "ui.admin_pwa.analyticsAndroidPro": "Путь Android Pro",
-    "ui.admin_pwa.analyticsAndroidProNote": "Окно лимита Android Direct и оплата Lava. Ручные оплаты — в общем пути; старые несвязанные платежи — отдельно."
+    "ui.admin_pwa.analyticsAndroidProNote": "Окно лимита Android Direct и оплата Lava. Ручные оплаты — в общем пути; старые несвязанные платежи — отдельно.",
+    "ui.subscription.inlinePro.exitTitle": "Оформите Pro сейчас",
+    "ui.subscription.inlinePro.exitText": "Оформите Pro сейчас и получите скидку 20% на первый платёж."
   },
   "maps": {
     "ui.course_v3.copy.copy1": {
@@ -3691,6 +3693,34 @@
         },
         "behind": {
           "message": "ui.course_v3.rivalry.templates.behind"
+        }
+      }
+    },
+    "ui.subscription.inlinePro.copy1": {
+      "object": {
+        "exitTitle": {
+          "message": "ui.subscription.inlinePro.exitTitle"
+        },
+        "exitText": {
+          "message": "ui.subscription.inlinePro.exitText"
+        },
+        "supportTitle": {
+          "reference": {
+            "namespace": "course",
+            "key": "subscriptionPage.supportTitle"
+          }
+        },
+        "supportText": {
+          "reference": {
+            "namespace": "course",
+            "key": "subscriptionPage.supportText"
+          }
+        },
+        "supportButton": {
+          "reference": {
+            "namespace": "course",
+            "key": "subscriptionPage.supportButton"
+          }
         }
       }
     }
