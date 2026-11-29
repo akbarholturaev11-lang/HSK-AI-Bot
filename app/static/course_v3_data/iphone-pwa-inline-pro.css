@@ -33,23 +33,26 @@
 
 /* Toolbar: plain icon Back / Close (no card behind them), 44px tap targets,
    no focus ring on open. */
-#hsk-inline-pro .hip-close,#hsk-inline-pro .hip-back{
-  position:absolute;top:calc(var(--hip-safe-t) + 4px);z-index:4;
+#hsk-inline-pro .hip-toolbar{position:relative;flex:0 0 56px;min-height:56px;width:100%;max-width:520px;align-self:center;display:grid;place-items:center}
+#hsk-inline-pro .hip-brand{width:100%;padding:0 64px;text-align:center;color:var(--hip-ink);font-size:24px;line-height:28px;font-weight:900;letter-spacing:-.01em}
+#hsk-inline-pro .hip-close,#hsk-inline-pro .hip-back,#hsk-inline-pro .hip-support{
+  position:absolute;top:4px;z-index:4;
   width:44px;height:44px;min-height:44px;padding:0;
   display:grid;place-items:center;border:0;border-radius:50%;
   background:transparent;color:var(--hip-muted);box-shadow:none;
   font:inherit;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;
   transition:transform .12s ease,color .12s ease;
 }
-#hsk-inline-pro .hip-close:active,#hsk-inline-pro .hip-back:active{transform:scale(.9);color:var(--hip-ink)}
-#hsk-inline-pro .hip-close svg,#hsk-inline-pro .hip-back svg{display:block;width:26px;height:26px}
-#hsk-inline-pro .hip-close{right:16px}
+#hsk-inline-pro .hip-close:active,#hsk-inline-pro .hip-back:active,#hsk-inline-pro .hip-support:active{transform:scale(.9);color:var(--hip-ink)}
+#hsk-inline-pro .hip-close svg,#hsk-inline-pro .hip-back svg,#hsk-inline-pro .hip-support svg{display:block;width:26px;height:26px}
+#hsk-inline-pro .hip-close{left:16px}
+#hsk-inline-pro .hip-support{right:16px}
 #hsk-inline-pro .hip-back{left:16px}
 
 /* Scrollable content (header + body) above a bottom action bar. */
 #hsk-inline-pro .hip-scroll{
   flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
-  padding-top:50px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch
+  padding-top:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch
 }
 #hsk-inline-pro .hip-actions{
   flex:0 0 auto;width:100%;max-width:520px;margin:0 auto;
@@ -233,6 +236,7 @@
    and bottom button: it fills the whole screen edge to edge, and the parent
    Back/X are not stacked on top. The iframe applies the safe areas itself. */
 #hsk-inline-pro[data-screen="manual"] .hip-sheet{padding:0}
+#hsk-inline-pro[data-screen="manual"] .hip-toolbar,
 #hsk-inline-pro[data-screen="manual"] .hip-header,
 #hsk-inline-pro[data-screen="manual"] .hip-back,
 #hsk-inline-pro[data-screen="manual"] .hip-close{display:none}
@@ -270,7 +274,8 @@
   #hsk-inline-pro .hip-body{padding-left:14px;padding-right:14px}
   #hsk-inline-pro .hip-plans{gap:8px}
   #hsk-inline-pro .hip-plan{padding-left:10px;padding-right:10px}
-  #hsk-inline-pro .hip-close{right:10px}
+  #hsk-inline-pro .hip-close{left:10px}
+  #hsk-inline-pro .hip-support{right:10px}
   #hsk-inline-pro .hip-back{left:10px}
 }
 @keyframes hip-page-in{from{opacity:.4;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}

@@ -168,12 +168,13 @@ def test_checkout_cover_is_the_child_first_viewport(browser, language, width):
     fixture.hold = True  # the child's own first paint is before its overview answer
     open_checkout(page, language)
     page.locator(f"{COVER}.is-bars").wait_for()
-    assert page.evaluate(VISIBLE_TEXT_JS, COVER) == ["HSK AI Pro"], "no loading text"
+    assert page.evaluate(VISIBLE_TEXT_JS, COVER) == ["HSK AI PRO"], "no loading text"
     course = messages(language, "course")
     common = messages(language, "common")
     assert page.locator(f"{COVER} .resource-cover-sr").text_content() == course["resourceFrame.loading"]
     assert page.locator(COVER).get_attribute("aria-busy") == "true"
-    assert page.locator(f"{COVER} .pco-back").get_attribute("aria-label") == common["action.back"]
+    # The checkout's first step closes, as the child's own header does (main, PR #363).
+    assert page.locator(f"{COVER} .pco-back").get_attribute("aria-label") == common["action.close"]
     parent = page.evaluate(BOXES_JS, [False, CHECKOUT_COVER])
     fixture.release_checkout()
     wait_revealed(page)
@@ -275,7 +276,7 @@ def test_a_checkout_that_never_paints_shows_the_error_and_retry_recovers(browser
     assert error.locator("p").text_content() == uz["courseLoadError.body"]
     retry = error.locator("[data-checkout-retry]")
     assert retry.text_content() == uz["courseLoadError.btn"]
-    assert page.evaluate(VISIBLE_TEXT_JS, COVER) == ["HSK AI Pro", uz["courseLoadError.body"], uz["courseLoadError.btn"]]
+    assert page.evaluate(VISIBLE_TEXT_JS, COVER) == ["HSK AI PRO", uz["courseLoadError.body"], uz["courseLoadError.btn"]]
     assert page.locator(f"{COVER} .resource-cover-bars").is_hidden()
     assert page.locator(f"{COVER} .pco-back").is_visible()
     held, fixture.checkout_held = fixture.checkout_held, []

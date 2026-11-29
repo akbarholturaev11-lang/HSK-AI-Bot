@@ -1040,8 +1040,9 @@ trial pages, their design, copy and payment logic are unchanged; Telegram's
 
 - **Until the child paints, the layer is the child's first viewport.** It
   opens with the child's own header at the child's positions: the
-  checkout's "HSK AI Pro" title and Back, or the trial's "HSK AI PRO" brand
-  and close. Back and close work at once (`pwaCheckoutBack`, the same path
+  checkout's close, centred "HSK AI PRO" title and help place (main's PWA
+  checkout header since PR #363), or the trial's "HSK AI PRO" brand and
+  close. Back and close work at once (`pwaCheckoutBack`, the same path
   as the edge Back). After 150 ms, bars shaped like the first screen
   appear: for the checkout the help circle, the three step bars, the title
   and text lines and the price box; for the trial the panda's place and
@@ -1110,8 +1111,9 @@ as smoothly as possible. PWA path only; Telegram is unchanged.
   country-selector row (a hidden `select`, so each engine draws its own
   height). Without it the title moved 26 px on Chromium and 9 px on WebKit
   when main's selector arrived.
-- **The checkout cover's title is centred on the 44 px header row,** as
-  main's checkout header now is (9 px before).
+- **The checkout cover follows main's new PWA checkout header** (PR #363):
+  close at the left, the centred "HSK AI PRO" title and help at the right
+  in a 48 px row, within 2 px of the child on both engines.
 - **An owner recheck drops the course's actor only while a sheet is open,**
   so a later preview prefetch does not read its own session.
 

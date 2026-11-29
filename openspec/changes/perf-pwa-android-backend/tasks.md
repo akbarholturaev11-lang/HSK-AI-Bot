@@ -523,8 +523,8 @@ identity.
   speed and smoothness"). The PWA checkout no longer loads the Telegram
   SDK (the page sets `tg` to null there); the sheet is focused after its
   first render; the loading view keeps the country selector's row, and the
-  checkout cover's title follows main's centred header, so nothing moves
-  on either engine. Chromium at 4× CPU: checkout child paint 209 → 134 ms,
+  checkout cover follows main's new PWA checkout header (PR #363), so
+  nothing moves on either engine. Chromium at 4× CPU: checkout child paint 209 → 134 ms,
   sheet first frame 116 → 101 ms (first) and 69 → 46 ms (repeat).
 - [ ] 2.13 PWA condition matrix (design.md, §7). It runs last in group 2,
   after 2.14–2.16.
