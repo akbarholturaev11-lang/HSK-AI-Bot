@@ -4,6 +4,13 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.res.stringResource
+import com.pomp.hskai.R
+import com.pomp.hskai.core.design.PompSpacing
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,13 +20,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,20 +40,19 @@ import com.pomp.hskai.core.design.PompTextStyles
 internal fun FoundationStepPill(index: Int, total: Int, label: String, modifier: Modifier = Modifier) {
     Surface(color = PompColors.CinnabarSoft, shape = RoundedCornerShape(999.dp), modifier = modifier) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(horizontal = PompSpacing.Medium, vertical = PompSpacing.Small),
+            horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = "${index + 1} / ${total.coerceAtLeast(1)}",
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
-                color = PompColors.CinnabarDark,
+                color = PompColors.CinnabarInk,
             )
             if (label.isNotBlank()) Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
-                color = PompColors.CinnabarDark,
-                maxLines = 1,
+                color = PompColors.CinnabarInk,
             )
         }
     }
@@ -63,16 +68,16 @@ internal fun FoundationHero(example: FoundationExample, title: String, text: Str
             textAlign = TextAlign.Center,
         )
         if (example.pinyin.isNotBlank()) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(PompSpacing.Small))
             Text(
                 text = example.pinyin,
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 21.sp, fontWeight = FontWeight.SemiBold),
-                color = PompColors.CinnabarDark,
+                color = PompColors.CinnabarInk,
                 textAlign = TextAlign.Center,
             )
         }
         if (title.isNotBlank()) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium),
@@ -81,10 +86,10 @@ internal fun FoundationHero(example: FoundationExample, title: String, text: Str
             )
         }
         if (text.isNotBlank()) {
-            Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(PompSpacing.Small))
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 22.sp),
+                style = MaterialTheme.typography.bodyLarge,
                 color = PompColors.InkSecondary,
                 textAlign = TextAlign.Center,
             )
@@ -96,18 +101,13 @@ internal fun FoundationHero(example: FoundationExample, title: String, text: Str
 internal fun FoundationCircularAudio(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Surface(
-            color = PompColors.CinnabarDark.copy(alpha = 0.22f),
+            onClick = onClick,
+            color = PompColors.CinnabarSoft,
             shape = CircleShape,
-            modifier = Modifier.size(64.dp).padding(top = 7.dp),
-        ) {}
-        Surface(
-            color = PompColors.Cinnabar,
-            shape = CircleShape,
-            border = BorderStroke(1.dp, PompColors.CinnabarDark.copy(alpha = 0.15f)),
-            modifier = Modifier.size(64.dp).clickable(onClick = onClick),
+            modifier = Modifier.size(64.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.VolumeUp, contentDescription = null, tint = PompColors.Paper, modifier = Modifier.size(27.dp))
+                Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_speaker_high), stringResource(R.string.lesson_play_audio), tint = PompColors.CinnabarInk, modifier = Modifier.size(24.dp))
             }
         }
     }
@@ -119,9 +119,9 @@ internal fun FoundationPartsGrid(
     onPlayExample: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        examples.chunked(2).forEach { rowExamples ->
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PompSpacing.Medium)) {
+        examples.chunked(if (LocalDensity.current.fontScale >= 1.5f) 1 else 2).forEach { rowExamples ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium)) {
                 rowExamples.forEach { example ->
                     FoundationMiniCard(
                         example = example,
@@ -131,7 +131,7 @@ internal fun FoundationPartsGrid(
                         onClick = { if (example.zh.isNotBlank()) onPlayExample(example.zh) },
                     )
                 }
-                if (rowExamples.size == 1) Spacer(Modifier.weight(1f))
+                if (rowExamples.size == 1 && LocalDensity.current.fontScale < 1.5f) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -143,20 +143,20 @@ internal fun FoundationToneGrid(
     onPlayExample: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        examples.take(4).forEach { example ->
-            FoundationMiniCard(
-                example = example,
-                modifier = Modifier.weight(1f),
-                hanziSize = 20,
-                verticalPadding = 13,
-                onClick = {
-                    val text = example.zh.ifBlank { example.pinyin }
-                    if (text.isNotBlank()) onPlayExample(text)
-                },
-            )
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val columns = if (maxWidth < 360.dp || LocalDensity.current.fontScale >= 1.5f) 2 else 4
+        Column(verticalArrangement = Arrangement.spacedBy(PompSpacing.Small)) {
+            examples.take(4).chunked(columns).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small)) {
+                    row.forEach { example ->
+                        FoundationMiniCard(example, Modifier.weight(1f), 24, 12) {
+                            example.zh.ifBlank { example.pinyin }.takeIf { it.isNotBlank() }?.let(onPlayExample)
+                        }
+                    }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
-        repeat((4 - examples.take(4).size).coerceAtLeast(0)) { Spacer(Modifier.weight(1f)) }
     }
 }
 
@@ -169,20 +169,20 @@ internal fun FoundationWinRow(text: String, mastered: Boolean, modifier: Modifie
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 13.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(horizontal = PompSpacing.Medium, vertical = PompSpacing.Medium),
+            horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = Icons.Filled.Check,
+            if (mastered) Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_phosphor_check),
                 contentDescription = null,
                 tint = if (mastered) PompColors.Jade else PompColors.InkSecondary,
-                modifier = Modifier.size(18.dp),
-            )
+                modifier = Modifier.size(24.dp),
+            ) else Spacer(Modifier.size(24.dp))
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-                color = if (mastered) PompColors.Jade else PompColors.InkSecondary,
+                color = if (mastered) PompColors.JadeInk else PompColors.InkSecondary,
             )
         }
     }
@@ -207,16 +207,16 @@ internal fun FoundationSandhiCard(
             )
         }
         if (card.text.isNotBlank()) {
-            Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(PompSpacing.Small))
             Text(
                 text = card.text,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 22.sp),
+                style = MaterialTheme.typography.bodyLarge,
                 color = PompColors.InkSecondary,
                 textAlign = TextAlign.Center,
             )
         }
         if (example != null) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
             if (example.zh.isNotBlank()) Text(
                 text = example.zh,
                 style = PompTextStyles.hanziLarge.copy(fontSize = 72.sp, lineHeight = 76.sp),
@@ -224,48 +224,48 @@ internal fun FoundationSandhiCard(
                 textAlign = TextAlign.Center,
             )
             if (example.pinyin.isNotBlank()) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(PompSpacing.Small))
                 Text(
                     text = example.pinyin,
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 21.sp, fontWeight = FontWeight.SemiBold),
-                    color = PompColors.CinnabarDark,
+                    color = PompColors.CinnabarInk,
                     textAlign = TextAlign.Center,
                 )
             }
             if (example.translation.isNotBlank()) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(PompSpacing.Small))
                 Text(
                     text = example.translation,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 22.sp),
+                    style = MaterialTheme.typography.bodyLarge,
                     color = PompColors.InkSecondary,
                     textAlign = TextAlign.Center,
                 )
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(PompSpacing.Medium))
         Surface(
             color = PompColors.PaperRaised,
             shape = RoundedCornerShape(16.dp),
             border = BorderStroke(1.dp, PompColors.Divider),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.padding(PompSpacing.Large), verticalArrangement = Arrangement.spacedBy(PompSpacing.Small)) {
                 Text(
                     text = "${example?.pinyin.orEmpty()} — $writtenLabel",
                     color = PompColors.InkSecondary,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 22.sp),
+                    style = MaterialTheme.typography.bodyLarge,
                 )
                 Text(
                     text = "${card.naturalPinyin} — $naturalLabel",
                     color = PompColors.InkSecondary,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 22.sp),
+                    style = MaterialTheme.typography.bodyLarge,
                 )
             }
         }
         if (card.audioText.isNotBlank()) {
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
             FoundationCircularAudio(onClick = onPlayAudio)
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(PompSpacing.XSmall))
         }
     }
 }
@@ -282,37 +282,35 @@ private fun FoundationMiniCard(
         color = PompColors.PaperRaised,
         shape = RoundedCornerShape(if (hanziSize >= 40) 16.dp else 13.dp),
         border = BorderStroke(1.dp, PompColors.Divider),
-        modifier = modifier.clickable(onClick = onClick),
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = verticalPadding.dp),
+            modifier = Modifier.padding(horizontal = PompSpacing.Small, vertical = PompSpacing.Medium),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (example.zh.isNotBlank()) Text(
                 text = example.zh,
-                style = PompTextStyles.hanziSmall.copy(fontSize = hanziSize.sp),
+                style = PompTextStyles.hanziSmall.copy(fontSize = hanziSize.sp, lineHeight = (hanziSize * 1.35f).sp),
                 color = PompColors.Ink,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
             )
             if (example.pinyin.isNotBlank()) Text(
                 text = example.pinyin,
                 style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = if (hanziSize >= 40) 14.sp else 10.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                 ),
-                color = PompColors.CinnabarDark,
+                color = PompColors.CinnabarInk,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
             )
             if (example.translation.isNotBlank()) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(PompSpacing.XSmall))
                 Text(
                     text = example.translation,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 16.sp),
                     color = PompColors.InkSecondary,
                     textAlign = TextAlign.Center,
-                    maxLines = 2,
                 )
             }
         }

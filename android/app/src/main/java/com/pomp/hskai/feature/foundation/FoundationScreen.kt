@@ -18,21 +18,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +43,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompSpacing
+import com.pomp.hskai.core.design.PompShapes
+import com.pomp.hskai.feature.lesson.LessonActionButton
+import com.pomp.hskai.feature.lesson.LessonAnswerOption
+import com.pomp.hskai.feature.lesson.LessonOptionState
 import com.pomp.hskai.core.design.PompTextStyles
 import com.pomp.hskai.core.design.components.HskSceneBackground
 import com.pomp.hskai.core.design.components.HskCharacter
@@ -95,12 +99,13 @@ internal fun FoundationScreen(
                 FoundationTopBar(state.progress, state.required, state.cardIndex, state.cards.size, onClose)
                 val card = state.currentCard
                 if (card != null) {
+                    val cardScroll = androidx.compose.runtime.key(card.id) { rememberScrollState() }
                     Column(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 20.dp, vertical = 18.dp),
+                            .verticalScroll(cardScroll)
+                            .padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Large),
                     ) {
                         FoundationCardBody(
                             card = card,
@@ -115,7 +120,7 @@ internal fun FoundationScreen(
                             onPlayText = onPlayText,
                         )
                     }
-                    FoundationFooter(state, card, onAdvance, onRetry)
+                    FoundationFooter(state, card, onAdvance, onRetry, onSubmitBuilder)
                 }
             }
         }
@@ -158,30 +163,27 @@ private fun foundationAssistantContext(state: FoundationUiState): ScreenContext 
 @Composable
 private fun FoundationTopBar(progress: Float, required: Boolean, index: Int, total: Int, onClose: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (required) {
-            Spacer(Modifier.size(42.dp))
+            Spacer(Modifier.size(48.dp))
         } else {
-            HskGlassIconButton(
-                icon = Icons.Filled.Close,
-                contentDescription = null,
-                onClick = onClose,
-                size = 42.dp,
-                iconSize = 20.dp,
-                tint = PompColors.InkSecondary,
-            )
+            IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
+                Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_x), stringResource(R.string.hsk_common_action_close), tint = PompColors.InkSecondary)
+            }
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(PompSpacing.Medium))
         LinearProgressIndicator(
             progress = { progress },
-            modifier = Modifier.weight(1f).height(9.dp),
+            modifier = Modifier.weight(1f).height(8.dp),
             color = PompColors.Cinnabar,
             trackColor = PompColors.Divider,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
         )
-        Spacer(Modifier.width(10.dp))
-        Text(text = "${index + 1}/${total.coerceAtLeast(1)}", style = MaterialTheme.typography.labelLarge, color = PompColors.CinnabarDark)
+        Spacer(Modifier.width(PompSpacing.Medium))
+        Text(text = "${index + 1}/${total.coerceAtLeast(1)}", style = MaterialTheme.typography.labelLarge, color = PompColors.CinnabarInk)
     }
 }
 
@@ -206,23 +208,23 @@ private fun FoundationCardBody(
             text = card.text,
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(PompSpacing.Medium))
         Text(
             text = stringResource(
                 if (state.required) R.string.foundation_required_intro
                 else R.string.foundation_optional_intro,
             ),
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
+            style = MaterialTheme.typography.bodyMedium,
             color = PompColors.InkSecondary,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Small),
         )
         if (card.audioText.isNotBlank()) {
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 FoundationCircularAudio(onClick = onPlayAudio)
             }
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(PompSpacing.XSmall))
         }
         return
     }
@@ -245,7 +247,7 @@ private fun FoundationCardBody(
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = PompColors.Ink,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(PompSpacing.Medium))
         }
         if (card.text.isNotBlank()) {
             Text(
@@ -253,7 +255,7 @@ private fun FoundationCardBody(
                 style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 24.sp),
                 color = PompColors.InkSecondary,
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
         }
         if (card.prompt.isNotBlank()) {
             Text(
@@ -261,7 +263,7 @@ private fun FoundationCardBody(
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = PompColors.Ink,
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
         }
 
     }
@@ -272,15 +274,15 @@ private fun FoundationCardBody(
         }
         if (foundationListeningExampleVisible(state.answerCorrect)) {
             card.example?.let {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(PompSpacing.Medium))
                 FoundationExampleCard(it, false, onPlayAudio)
             }
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(PompSpacing.Large))
     } else if (card.type != "speak") {
         card.example?.let {
             FoundationExampleCard(it, card.audioText.isNotBlank(), onPlayAudio)
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
         }
     }
 
@@ -297,35 +299,28 @@ private fun FoundationCardBody(
                     wrong = wrong,
                     onClick = { onChoose(index) },
                 )
-                Spacer(Modifier.height(9.dp))
+                Spacer(Modifier.height(PompSpacing.Small))
             }
         }
         "builder" -> {
             FlowRow(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small),
+                verticalArrangement = Arrangement.spacedBy(PompSpacing.Small),
             ) {
                 state.builderTokens.forEach { token -> HanziToken(token, onUndoBuilderToken) }
             }
             HorizontalDivider(color = PompColors.Divider)
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
+                verticalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
             ) {
                 card.tokens.forEach { token ->
                     HanziToken(token) { onAddBuilderToken(token) }
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            FoundationAction(
-                enabled = state.builderTokens.size == card.answerTokens.size,
-                onClick = onSubmitBuilder,
-                text = stringResource(R.string.hsk_course_check),
-                secondary = true,
-            )
         }
         "parts" -> {
             FoundationPartsGrid(
@@ -333,7 +328,7 @@ private fun FoundationCardBody(
                 onPlayExample = onPlayText,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
         }
         "tones" -> {
             FoundationToneGrid(
@@ -341,12 +336,12 @@ private fun FoundationCardBody(
                 onPlayExample = onPlayText,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
         }
         "explain" -> {
             card.examples.forEach { example ->
                 FoundationExampleCard(example, false, onPlayAudio)
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(PompSpacing.Medium))
             }
         }
         "speak" -> {
@@ -374,7 +369,7 @@ private fun FoundationCardBody(
                 },
             )
             if (state.pronunciationMessage.isNotBlank()) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(PompSpacing.Medium))
                 Text(
                     text = state.pronunciationMessage,
                     color = if (state.speakingBonus) PompColors.Jade else PompColors.InkSecondary,
@@ -384,7 +379,7 @@ private fun FoundationCardBody(
             }
         }
         "result" -> {
-            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(PompSpacing.Small)) {
                 card.objectives.forEach { objective ->
                     FoundationWinRow(
                         text = objective.label,
@@ -392,12 +387,12 @@ private fun FoundationCardBody(
                     )
                 }
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
         }
     }
 
     if (state.answerCorrect != null && card.explanation.isNotBlank()) {
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(PompSpacing.Large))
         Surface(
             color = if (state.answerCorrect == true) PompColors.JadeSoft else PompColors.FlameSoft,
             shape = RoundedCornerShape(14.dp),
@@ -405,43 +400,44 @@ private fun FoundationCardBody(
         ) {
             Text(
                 text = card.explanation,
-                color = if (state.answerCorrect == true) PompColors.Jade else PompColors.Flame,
+                color = if (state.answerCorrect == true) PompColors.JadeInk else PompColors.FlameInk,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(14.dp),
+                modifier = Modifier.padding(PompSpacing.Large),
             )
         }
     }
 
     if (state.error != null && card.type != "result") {
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(PompSpacing.Medium))
         Text(
             text = stringResource(state.error.messageRes),
             style = MaterialTheme.typography.bodyMedium,
-            color = PompColors.Flame,
+            color = PompColors.FlameInk,
         )
     }
 }
 
 @Composable
 private fun FoundationExampleCard(example: FoundationExample, audio: Boolean, onPlayAudio: () -> Unit) {
-    HskGlassSurface(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        shadowElevation = 6.dp,
+        shape = PompShapes.Medium,
+        color = PompColors.PaperRaised,
+        border = BorderStroke(1.dp, PompColors.Divider),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+            modifier = Modifier.padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Large),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (example.zh.isNotBlank()) Text(example.zh, style = PompTextStyles.hanziLarge, color = PompColors.Ink, textAlign = TextAlign.Center)
-                if (example.pinyin.isNotBlank()) Text(example.pinyin, style = MaterialTheme.typography.bodyMedium, color = PompColors.CinnabarDark)
-                if (example.translation.isNotBlank()) Text(example.translation, style = MaterialTheme.typography.bodyMedium, color = PompColors.InkSecondary, textAlign = TextAlign.Center)
+                if (example.pinyin.isNotBlank()) Text(example.pinyin, style = PompTextStyles.pinyin, color = PompColors.CinnabarInk)
+                if (example.translation.isNotBlank()) Text(example.translation, style = MaterialTheme.typography.bodyLarge, color = PompColors.InkSecondary, textAlign = TextAlign.Center)
             }
             if (audio) {
-                Spacer(Modifier.width(8.dp))
-                Surface(color = PompColors.CinnabarSoft, shape = CircleShape, modifier = Modifier.size(44.dp).clickable(onClick = onPlayAudio)) {
-                    Box(contentAlignment = Alignment.Center) { Icon(Icons.Filled.VolumeUp, contentDescription = null, tint = PompColors.Cinnabar) }
+                Spacer(Modifier.width(PompSpacing.Small))
+                Surface(onClick = onPlayAudio, color = PompColors.CinnabarSoft, shape = CircleShape, modifier = Modifier.size(48.dp)) {
+                    Box(contentAlignment = Alignment.Center) { Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_speaker_high), contentDescription = stringResource(R.string.lesson_play_audio), tint = PompColors.CinnabarInk) }
                 }
             }
         }
@@ -450,61 +446,40 @@ private fun FoundationExampleCard(example: FoundationExample, audio: Boolean, on
 
 @Composable
 private fun FoundationOption(text: String, selected: Boolean, correct: Boolean, wrong: Boolean, onClick: () -> Unit) {
-    val border = when {
-        correct -> PompColors.Jade
-        wrong -> PompColors.Flame
-        selected -> PompColors.Cinnabar
-        else -> PompColors.Divider
-    }
-    if (correct || wrong) {
-        Surface(
-            color = if (correct) PompColors.JadeSoft else PompColors.FlameSoft,
-            shape = RoundedCornerShape(15.dp),
-            border = BorderStroke(if (selected) 2.dp else 1.dp, border),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp).clickable(onClick = onClick),
-        ) {
-            FoundationOptionBody(text = text, correct = correct)
-        }
-    } else {
-        HskGlassSurface(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
-            shape = RoundedCornerShape(15.dp),
-            shadowElevation = 4.dp,
-            borderColor = if (selected) PompColors.Cinnabar else null,
-            onClick = onClick,
-        ) {
-            FoundationOptionBody(text = text, correct = false)
-        }
-    }
-}
-
-@Composable
-private fun FoundationOptionBody(text: String, correct: Boolean) {
-    Row(
-        modifier = Modifier.padding(horizontal = 15.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text, modifier = Modifier.weight(1f), color = PompColors.Ink)
-        if (correct) Icon(Icons.Filled.Check, contentDescription = null, tint = PompColors.Jade)
-    }
+    LessonAnswerOption(
+        text = text,
+        state = when {
+            correct -> LessonOptionState.CORRECT
+            wrong -> LessonOptionState.WRONG
+            selected -> LessonOptionState.SELECTED
+            else -> LessonOptionState.IDLE
+        },
+        // Foundation has always checked on tap and permits a retry after a miss.
+        enabled = true,
+        onClick = onClick,
+    )
 }
 
 @Composable
 private fun HanziToken(text: String, onClick: () -> Unit) {
-    HskGlassSurface(
-        modifier = Modifier.size(54.dp),
-        shape = RoundedCornerShape(12.dp),
-        shadowElevation = 4.dp,
+    Surface(
         onClick = onClick,
+        color = PompColors.PaperRaised,
+        border = BorderStroke(1.dp, PompColors.InkSecondary),
+        shape = PompShapes.Medium,
+        modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp),
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(text, style = PompTextStyles.hanziSmall.copy(fontSize = 22.sp), color = PompColors.Ink)
-        }
+        Text(
+            text,
+            style = PompTextStyles.hanziSmall.copy(fontSize = 24.sp, lineHeight = 32.sp),
+            color = PompColors.Ink,
+            modifier = Modifier.padding(horizontal = PompSpacing.Medium, vertical = PompSpacing.Small),
+        )
     }
 }
 
 @Composable
-private fun FoundationFooter(state: FoundationUiState, card: FoundationCard, onAdvance: () -> Unit, onRetry: () -> Unit) {
+private fun FoundationFooter(state: FoundationUiState, card: FoundationCard, onAdvance: () -> Unit, onRetry: () -> Unit, onSubmitBuilder: () -> Unit) {
     // During pronunciation, the microphone and a quiet skip are the only actions.
     // Continue appears once a real score passes; skip advances without a bonus.
     if (card.type == "speak" && !state.speakingBonus) return
@@ -517,14 +492,21 @@ private fun FoundationFooter(state: FoundationUiState, card: FoundationCard, onA
                 Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                    .padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
             ) {
-                if (resultSaveFailed) {
+                if (card.type == "builder" && state.answerCorrect != true) {
+                    FoundationAction(
+                        enabled = state.builderTokens.size == card.answerTokens.size,
+                        onClick = onSubmitBuilder,
+                        text = stringResource(R.string.hsk_course_check),
+                        secondary = false,
+                    )
+                } else if (resultSaveFailed) {
                     Text(
                         text = stringResource(R.string.foundation_save_error),
                         style = MaterialTheme.typography.bodySmall,
-                        color = PompColors.Flame,
-                        modifier = Modifier.padding(bottom = 10.dp),
+                        color = PompColors.FlameInk,
+                        modifier = Modifier.padding(bottom = PompSpacing.Medium),
                     )
                     FoundationAction(
                         enabled = !state.saving,
@@ -561,38 +543,20 @@ private fun FoundationAction(
     loading: Boolean = false,
     leadingRefresh: Boolean = false,
 ) {
-    Surface(
-        color = when {
-            !enabled -> PompColors.Divider
-            secondary -> PompColors.PaperRaised
-            else -> PompColors.Cinnabar
-        },
-        shape = RoundedCornerShape(14.dp),
-        border = if (secondary) BorderStroke(1.dp, PompColors.Divider) else null,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (loading) {
-                HskBrandLoader(compact = true)
-            } else {
-                if (leadingRefresh) {
-                    Icon(Icons.Filled.Refresh, contentDescription = null, tint = PompColors.CinnabarDark)
-                    Spacer(Modifier.width(7.dp))
-                }
-                Text(text = text, color = if (secondary) PompColors.CinnabarDark else PompColors.Paper, fontWeight = FontWeight.SemiBold)
-            }
-        }
-    }
+    LessonActionButton(
+        text = text,
+        onClick = onClick,
+        enabled = enabled,
+        loading = loading,
+        color = if (secondary) PompColors.PaperRaised else PompColors.Cinnabar,
+        contentColor = if (secondary) PompColors.CinnabarInk else PompColors.OnCinnabar,
+    )
 }
 
 @Composable
 private fun FoundationFailure(onRetry: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier.fillMaxSize().padding(PompSpacing.XLarge),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

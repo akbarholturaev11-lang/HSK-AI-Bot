@@ -2400,6 +2400,10 @@
     ],
     "exemptions": [
       {
+        "target": "android/app/src/main/java/com/pomp/hskai/feature/foundation",
+        "reason": "2026-11-29 owner-requested lesson presentation parity changes only Compose typography, grouping, scalable options, audio controls and the location of the existing builder Check action. FoundationViewModel, grading, persistence, authenticated API calls and existing failures remain unchanged. Foundation monitoring remains not_instrumented; this exemption does not claim new coverage. LessonUiContractTest checks every starter renderer, saving and save-error states across UZ/RU/TJ, both themes, phone widths and 200% type; existing FoundationViewModelTest retains the result contract."
+      },
+      {
         "target": "android/app/src/main/java/com/pomp/hskai/feature/feedback",
         "reason": "PR #357 renders the two server-localized feedback labels and observes the existing 24-hour retry interval in the same live session. The same authenticated prepare and submit calls, questionnaire, reward rules and error behavior remain. No new feedback monitoring signal; previously uninstrumented coverage is not claimed as covered. Regression: ActivityFeedbackViewModelTest and ActivityFeedbackDialogTest."
       },

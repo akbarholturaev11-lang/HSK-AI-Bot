@@ -1,5 +1,10 @@
 package com.pomp.hskai
 
+import com.pomp.hskai.core.design.PompSpacing
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+
 import android.content.ActivityNotFoundException
 import android.app.Activity
 import android.content.Context
@@ -2250,20 +2255,20 @@ internal fun PinyinPicker(
         sheetState = sheetState,
         containerColor = PompColors.PaperRaised,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Small)) {
             Text(
                 text = stringResource(if (onExit != null) R.string.hsk_course_lesson_settings_title else R.string.hsk_course_pinyin_settings_h),
                 style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 color = PompColors.Ink,
             )
-            androidx.compose.foundation.layout.Spacer(Modifier.padding(6.dp))
+            androidx.compose.foundation.layout.Spacer(Modifier.padding(PompSpacing.XSmall))
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 if (onExit != null) {
                     Text(
                         text = stringResource(R.string.hsk_course_pinyin_settings_h),
                         style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
                         color = PompColors.InkSecondary,
-                        modifier = Modifier.padding(vertical = 8.dp),
+                        modifier = Modifier.padding(vertical = PompSpacing.Small),
                     )
                 }
                 PinyinVisibility.entries.forEach { option ->
@@ -2279,20 +2284,35 @@ internal fun PinyinPicker(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 52.dp)
-                            .padding(vertical = 4.dp)
-                            .clickable { onPick(option) },
+                            .padding(vertical = PompSpacing.XSmall)
+                            .semantics { this.selected = selected },
+                        onClick = { onPick(option) },
                     ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
+                            modifier = Modifier.padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
+                        ) {
+                        androidx.compose.material3.RadioButton(
+                            selected = selected,
+                            onClick = null,
+                            colors = androidx.compose.material3.RadioButtonDefaults.colors(
+                                selectedColor = PompColors.Cinnabar,
+                                unselectedColor = PompColors.InkSecondary,
+                            ),
+                        )
                         Text(
                             text = stringResource(labelRes),
                             style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
-                            color = if (selected) PompColors.CinnabarDark else PompColors.Ink,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            color = if (selected) PompColors.CinnabarInk else PompColors.Ink,
+                            modifier = Modifier.weight(1f),
                         )
+                        }
                     }
                 }
             }
             if (onExit != null) {
-                androidx.compose.material3.HorizontalDivider(Modifier.padding(top = 8.dp), color = PompColors.Divider)
+                androidx.compose.material3.HorizontalDivider(Modifier.padding(top = PompSpacing.Small), color = PompColors.Divider)
                 androidx.compose.material3.TextButton(
                     onClick = onExit,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),

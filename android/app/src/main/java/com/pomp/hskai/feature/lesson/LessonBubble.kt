@@ -4,8 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -19,12 +23,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompSpacing
+import androidx.compose.ui.unit.Dp
 
 /*
  * The lesson's own pieces of the stage layout: the ready answer after a wrong
  * one and the questions the learner can take to the AI chat. The bubble, the
- * coach, the heading and the buttons are shared with practice and live in
- * `core/design/components/HskStage.kt`.
+ * coach and actions use the lesson's compact PWA-based composition. Practice
+ * retains its independent stage components in `core/design/components/HskStage.kt`.
  */
 
 /**
@@ -37,14 +43,14 @@ internal fun ReadyAnswer(text: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small),
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(28.dp).clip(RoundedCornerShape(50)).background(PompColors.Cinnabar),
         ) {
             // The same mark the AI chat uses for its own messages.
-            Text("AI", color = PompColors.Paper, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            Text("AI", color = PompColors.OnCinnabar, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
         }
         Surface(
             color = PompColors.PaperRaised,
@@ -53,10 +59,10 @@ internal fun ReadyAnswer(text: String, modifier: Modifier = Modifier) {
         ) {
             Text(
                 text = text,
-                fontSize = 15.sp,
-                lineHeight = 21.sp,
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
                 color = PompColors.Ink,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
             )
         }
     }
@@ -75,7 +81,39 @@ internal fun AskChip(text: String, onClick: () -> Unit) {
             text = text,
             style = MaterialTheme.typography.labelLarge,
             color = PompColors.Ink,
-            modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
+            modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = PompSpacing.Medium, vertical = PompSpacing.Medium),
         )
+    }
+}
+
+/** The official character and one instruction, using the PWA's compact dock. */
+@Composable
+internal fun LessonCoach(
+    character: LessonCharacter,
+    mood: LessonCharacterMood,
+    reaction: LessonCharacterReaction?,
+    reactionKey: Any?,
+    showCharacter: Boolean = true,
+    showBubble: Boolean = true,
+    characterSize: Dp = 72.dp,
+    bubble: @Composable ColumnScope.() -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
+    ) {
+        val stage = Modifier.size(characterSize, characterSize * 1.1f)
+        if (showCharacter) LessonCharacterStage(character, mood, reaction, reactionKey, stage) else Spacer(stage)
+        if (showBubble) {
+            Surface(
+                modifier = Modifier.weight(1f),
+                color = PompColors.PaperRaised,
+                border = androidx.compose.foundation.BorderStroke(1.dp, PompColors.Divider),
+                shape = RoundedCornerShape(topStart = 4.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 16.dp),
+            ) {
+                Column(Modifier.padding(PompSpacing.Medium), content = bubble)
+            }
+        }
     }
 }
