@@ -92,10 +92,10 @@ internal fun nativeProReporter(app: HskAiApplication, attemptId: String, source:
     val auth = app.authRepository
     val openingState = auth.state.value
     val api = app.nativeApi(AndroidProAnalyticsApi::class.java)
-    suspend fun proof(): ProEventSession? = (auth.authenticatedSession() as? ApiResult.Success)?.value
+    suspend fun proEventSessionSnapshot(): ProEventSession? = (auth.authenticatedSession() as? ApiResult.Success)?.value
         ?.let { ProEventSession(it.token, it.generation) }
     return ProCheckoutReporter(attemptId, source, app.applicationScope,
-        initialSession = { if (auth.state.value !== openingState) null else proof().takeIf { auth.state.value === openingState } },
-        session = { proof() }, current = auth::sessionIsCurrent,
+        initialSession = { if (auth.state.value !== openingState) null else proEventSessionSnapshot().takeIf { auth.state.value === openingState } },
+        session = { proEventSessionSnapshot() }, current = auth::sessionIsCurrent,
         send = { token, event -> apiCall(DiagTags.PAYMENT, token) { api.event("Bearer $token", event) } })
 }
