@@ -13,7 +13,7 @@ import java.util.UUID
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Current-device intent only. Passive reads and OS permission never grant consent. */
+/** Durable phone choice; server acknowledgement separately controls delivery. */
 internal class SmartPreferenceBridge(
     private val store: WidgetStore,
     private val session: suspend () -> ApiResult<AuthRepository.AuthenticatedSession>,
@@ -35,7 +35,26 @@ internal class SmartPreferenceBridge(
             ?: return ApiResult.Failure(ApiError.SessionExpired)
         if (!intent.enabled && store.read().epoch == local.epoch) stopLocal()
         queueSync(local.epoch)
-        return sync(local.epoch, enabled)
+        val result = sync(local.epoch, enabled)
+        // The choice is already durable and queued. A temporary delivery refusal
+        // must not turn the switch off or prevent a newer user action.
+        return if (result is ApiResult.Failure && result.error is ApiError.SessionExpired) result
+            else ApiResult.Success(Unit)
+    }
+
+    /** Owner default: one OS permission is enough, unless a saved user OFF exists. */
+    suspend fun enableDefault(expectedEpoch: String, permissionGranted: Boolean) {
+        val local = store.read()
+        if (!permissionGranted || !local.linked || local.epoch != expectedEpoch ||
+            local.studyReminderChoice != null || local.pendingStudyPreference != null) return
+        // Read first so an existing account/device OFF survives an app upgrade.
+        sync(expectedEpoch)
+        val current = store.read()
+        if (current.epoch == expectedEpoch &&
+            store.requestStudyPreference(expectedEpoch, true, isDefault = true) != null) {
+            queueSync(expectedEpoch)
+            sync(expectedEpoch)
+        }
     }
 
     suspend fun sync(expectedEpoch: String? = null, requestedEnabled: Boolean? = null): ApiResult<Unit> = mutex.withLock {
@@ -53,18 +72,6 @@ internal class SmartPreferenceBridge(
         }
         suspend fun failed(error: ApiError): ApiResult<Unit> {
             if (error is ApiError.SessionExpired) invalidate(proof.generation)
-            if ((error as? ApiError.Server)?.code == "smart_account_deletion_pending") {
-                commitCurrent(proof.generation) {
-                    val latest = store.read()
-                    if (latest.epoch == local.epoch) {
-                        latest.pendingStudyPreference?.takeIf { it.enabled }?.let {
-                            store.finishStudyPreference(local.epoch, it.requestId, false)
-                        }
-                        store.reconcileStudyPreference(local.epoch, latest.studyPreferenceRevision, false)
-                        stopLocal()
-                    }
-                }
-            }
             return ApiResult.Failure(error)
         }
         suspend fun stopIfCurrent() {
@@ -80,8 +87,8 @@ internal class SmartPreferenceBridge(
                 if (requestedEnabled) "on" else "off" -> ApiResult.Failure(ApiError.Unknown)
             else -> ApiResult.Success(Unit)
         }
-        // One safe OFF rebase after a definite CAS refusal; uncertain bodies
-        // keep their original UUID/revision. ON is never automatically rebased.
+        // Rebase only definite CAS refusals. Unknown attempts retain the exact
+        // original body. A newer account/device OFF wins over a stale ON.
         for (attempt in 0..1) {
             if (!current()) return@withLock ApiResult.Failure(ApiError.SessionExpired)
             val pref = when (val result = load()) {
@@ -91,13 +98,14 @@ internal class SmartPreferenceBridge(
             if (!pref.valid()) return@withLock ApiResult.Failure(ApiError.Unknown)
             if (!current()) return@withLock ApiResult.Failure(ApiError.SessionExpired)
             val latest = store.read().pendingStudyPreference
-            if (latest?.enabled == true && pref.masterEnabled == false) {
+            if (latest?.isDefault == true && (pref.masterEnabled == false ||
+                pref.channels?.android?.thisDeviceConsent == "off")) {
                 commitCurrent(proof.generation) {
                     store.finishStudyPreference(local.epoch, latest.requestId, false)
                     store.reconcileStudyPreference(local.epoch, pref.revision, false)
                 }
                 stopIfCurrent()
-                return@withLock ApiResult.Failure(ApiError.Server("smart_master_off", R.string.smart_preferences_account_off))
+                return@withLock ApiResult.Success(Unit)
             }
             val observedZone = zone().takeIf { it in ZoneId.getAvailableZoneIds() }
             if (latest == null && pref.timezoneName != null) {
@@ -114,24 +122,31 @@ internal class SmartPreferenceBridge(
             if (latest != null && frozen == null) return@withLock ApiResult.Success(Unit)
             if (frozen == null && observedZone == null) return@withLock ApiResult.Success(Unit)
             val body = if (frozen != null) SmartStudyPreferencePatch(frozen.requestId,
-                frozen.expectedRevision!!, frozen.enabled, frozen.timezoneName)
+                frozen.expectedRevision!!, frozen.enabled, frozen.timezoneName,
+                masterEnabled = frozen.masterEnabled)
                 else SmartStudyPreferencePatch(UUID.randomUUID().toString(), pref.revision, timezoneName = observedZone)
             if (!current()) return@withLock ApiResult.Failure(ApiError.SessionExpired)
             when (val result = patch(bearer, body)) {
                 is ApiResult.Failure -> {
                     if ((result.error as? ApiError.Server)?.code == "smart_revision_conflict") {
-                        if (frozen != null) commitCurrent(proof.generation) {
-                            if (frozen.enabled) store.finishStudyPreference(local.epoch, frozen.requestId, frozen.previousEnabled)
-                            else if (attempt == 0 && store.read().pendingStudyPreference?.requestId == frozen.requestId)
-                                store.requestStudyPreference(local.epoch, false)
-                        }
                         if (frozen?.enabled == true) {
                             val fresh = load()
-                            if (fresh is ApiResult.Success && fresh.value.valid()) commitCurrent(proof.generation) {
-                                store.reconcileStudyPreference(local.epoch, fresh.value.revision, fresh.value.phoneEnabled())
+                            if (fresh is ApiResult.Success && fresh.value.valid()) {
+                                val off = fresh.value.masterEnabled == false ||
+                                    fresh.value.channels?.android?.thisDeviceConsent == "off"
+                                commitCurrent(proof.generation) {
+                                    if (off) {
+                                        store.finishStudyPreference(local.epoch, frozen.requestId, false)
+                                        store.reconcileStudyPreference(local.epoch, fresh.value.revision, false)
+                                    } else store.rebaseStudyPreference(local.epoch, frozen.requestId)
+                                }
+                                if (!off && attempt == 0) continue
                             }
                             stopIfCurrent()
                             return@withLock failed(result.error)
+                        }
+                        if (frozen != null) commitCurrent(proof.generation) {
+                            store.rebaseStudyPreference(local.epoch, frozen.requestId)
                         }
                         if (attempt == 0) continue
                     }
