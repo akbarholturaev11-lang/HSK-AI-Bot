@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 from starlette.requests import Request
-from app.api.pwa_auth import _pwa_inline_html
+from app.api.pwa_auth import _pwa_character_scripts_after_shell, _pwa_inline_html
 
 
 def _version(url):
@@ -109,6 +109,42 @@ class PwaInitialShellTests(unittest.TestCase):
                 self.assertIn(expected, body)
                 self.assertNotIn(b"old-cached-catalog", body)
                 self.assertLess(body.index(expected), body.index(b"iphone-pwa-inline-pro.js"))
+
+    def test_character_scripts_leave_the_pwa_head_and_still_run_before_every_caller(self):
+        # Task 2.9 (design decision 13): no longer parser-blocking before the
+        # shell; same URLs and order, so NXT-011's DEBUG_ASSETS paths hold.
+        tag = re.compile(rb'<script src="/assets/characters/hsk-[a-z-]+\.js\?v=[^"]*"></script>\n')
+        canonical_head = self.canonical.split(b"</head>", 1)[0]
+        block = b"".join(tag.findall(canonical_head))
+        self.assertEqual(block.count(b"<script"), 4)
+        self.assertIn(block, canonical_head, "Telegram keeps today's order")
+        body = _pwa_inline_html(request(), "app/static/course-v3.html", {}).body
+        self.assertEqual(tag.findall(body.split(b"</head>", 1)[0]), [])
+        self.assertEqual(body.count(block), 1)
+        place = body.index(block)
+        self.assertEqual(body.index(b'<script src="/voice-live.js?v='), place + len(block))
+        self.assertLess(body.index(b'class="pwa-initial-shell"'), place)
+        self.assertLess(body.index(b"</nav>"), place)
+        before = body[:place]
+        # No inline code before the new place calls them...
+        self.assertIsNone(re.search(rb"HSKCharacter|HSKStudyPreparing|HSKLessonPresentation", before))
+        # ...and neither does any classic (not deferred) script file before it.
+        for src in re.findall(rb'<script (?![^>]*\b(?:defer|async)\b)[^>]*src="([^"?]+)', before):
+            with self.subTest(script=src):
+                code = Path("app/static" + src.decode()).read_bytes()
+                self.assertIsNone(re.search(rb"HSKCharacter|HSKStudyPreparing|HSKLessonPresentation", code))
+
+    def test_character_scripts_keep_todays_order_when_the_markup_is_not_the_expected_one(self):
+        source = self.canonical
+        cases = {
+            "no anchor": source.replace(b'<script src="/voice-live.js?v=', b'<script src="/voice.js?v='),
+            "a head caller": source.replace(b"</head>", b"<script>HSKCharacters.render()</script></head>", 1),
+            "a missing script": re.sub(rb'<script src="/assets/characters/hsk-study-preparing\.js[^\n]*\n', b"", source),
+        }
+        for name, changed in cases.items():
+            with self.subTest(case=name), self.assertLogs("app.api.pwa_auth", "WARNING") as logs:
+                self.assertEqual(_pwa_character_scripts_after_shell(changed), changed)
+                self.assertIn("pwa_character_scripts_tag_changed", logs.output[0])
 
     def test_inline_response_never_modifies_shared_file(self):
         _pwa_inline_html(request(), "app/static/course-v3.html", {})

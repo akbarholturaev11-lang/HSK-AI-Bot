@@ -1499,6 +1499,81 @@ frame, against the 1.3 baselines:
   no real-PostgreSQL module; its target, box, XP and duplicate tests
   (`test_course_mistake_targets_flow`, `test_course_mistake_service`) pass.
 
+## Launch: the character scripts off the first-frame path (task 2.9)
+
+Design decision 13. PWA course response only.
+
+- **Change.** `_pwa_character_scripts_after_shell` in `app/api/pwa_auth.py`
+  moves the four character scripts out of `<head>`:
+  `hsk-character-pack.js`, `hsk-character-motion.js`,
+  `hsk-study-preparing.js` and `hsk-lesson-presentation.js`.
+  - They go to just before `/voice-live.js`, the first body script after the
+    shell markup, with the same URLs and order. Their stylesheets stay in
+    `<head>`.
+  - The shared `course-v3.html` is not edited (10635 lines), so Telegram
+    keeps today's order.
+  - The file paths are unchanged, so NXT-011's `DEBUG_ASSETS` identity holds.
+- **No caller runs before they arrive.** Every caller is in the app's main
+  script, later in the same document, and classic scripts run in document
+  order:
+  - the lesson and practice entries;
+  - the feedback characters;
+  - the course switch;
+  - the Profile avatar.
+
+  The server also checks that no inline code before the new place names
+  `HSKCharacters`, `HSKCharacterMotion`, `HSKStudyPreparing` or
+  `HSKLessonPresentation`. Otherwise the response keeps today's order and
+  logs `pwa_character_scripts_tag_changed`. It does the same when a tag or
+  the anchor is not the expected one.
+- **Lab, 390 px** (`--parts launch,film --runs 5`, main `25babc5e` before,
+  this change after). Medians, ms:
+
+  | Engine | Reading | Before | After |
+  |---|---|---|---|
+  | Chromium | Cold FCP | 1200 | 964 |
+  | Chromium | Cold shell (filmstrip, map at once / held 3 s) | 1169 / 1158 | 912 / 925 |
+  | Chromium | Cold course ready | 3687 | 3706 |
+  | Chromium | Warm FCP / course ready | 244 / 600 | 244 / 610 |
+  | WebKit | Cold FCP | 2130 | 2145 |
+  | WebKit | Cold shell (map at once / held 3 s) | 2508 / 2124 | 2547 / 2159 |
+  | WebKit | Cold course ready | 3861 | 4039 |
+  | WebKit | Warm FCP / course ready | 214 / 605 | 200 / 589 |
+
+  - **Chromium.** Every cold run now paints in 940–1080 ms. Before, 3 of 5
+    runs took 1200–1308 ms, the slow mode of the 1.3 baseline (1238).
+  - **WebKit.** The head move does not change its cold first paint, as 1.3
+    predicted. Cold course ready is bimodal on both sides: 3827–4044 ms
+    before and 3803–4064 ms after, so the median difference is the mode,
+    not the change.
+  - **Warm launches** are within 2% on both engines.
+  - **Filmstrip.** Every frame from the first paint to course ready shows
+    the shell, cold and warm, with the map at once or held 3 s, on both
+    engines. There are no page errors.
+- **WebKit target (decision 13).** 1.4's real-user p75 first paint is
+  3324 ms (Home Screen with the worker: 3470 ms), above 1500 ms. So, by
+  decision 13, a follow-up traces what holds WebKit's first paint. It is not
+  part of 2.9. The 1.4 reading already shows one cause on real iPhones: the
+  worker's launches get their first byte about 1.1 s later (finding for
+  decision 3).
+- **Tests:**
+  - `tests/test_pwa_initial_shell.py`:
+    - the PWA head has none of the four;
+    - they sit once, in order, after the shell and the nav, right before
+      `/voice-live.js`;
+    - no inline code or classic script file before them names their
+      globals;
+    - the shared file keeps them in `<head>`;
+    - an unexpected markup keeps today's order and logs the warning.
+  - `tests/e2e/test_pwa_initial_shell.py`, on Chromium and WebKit:
+    - with the map held, every frame from the first paint shows the shell,
+      never blank or "…";
+    - with the four scripts held, the shell still paints, and the app code
+      runs only once they arrive.
+  - The e2e `pwa_document()` now applies the same production function, so
+    the lesson, practice-entry, session, grading and trial suites run on
+    this document.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

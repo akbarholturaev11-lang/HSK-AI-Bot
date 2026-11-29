@@ -72,3 +72,109 @@ def test_unified_first_paint_preserves_server_auth_transport_boundaries():
     assert "PWA_PREBOOT_TAB=s;" in HTML
     assert "function boundedSectionRequest(" in HTML
     assert 'if(PWA_COURSE_HOST&&!PROFILE_DETAIL&&!PROFILE_DETAIL_FAILED)' in HTML
+
+
+# Task 2.9 (design decision 13): the real PWA document, whose four character
+# scripts left <head>. Every frame from the first paint until the course is
+# ready shows the shell, and no app code runs before those scripts arrive.
+FRAMES = """(() => {
+  window.__frames = [];
+  const shown = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  (function tick() {
+    const ready = !!document.querySelector('#s-course .node[data-lesson-order]');
+    window.__frames.push({t: performance.now(), body: !!document.body, ready,
+      shell: shown(document.querySelector('#s-course .pwa-initial-shell')),
+      dots: shown(document.querySelector('#s-course > .loading'))});
+    if (!ready) requestAnimationFrame(tick);
+  })();
+})();"""
+FCP = "(performance.getEntriesByName('first-contentful-paint')[0] || {}).startTime ?? null"
+
+
+def held_launch(hold):
+    from tests.e2e.test_pwa_learning_parity import ORIGIN as PWA_ORIGIN, LearningPage
+
+    class HeldLaunch(LearningPage):
+        def __init__(self):
+            super().__init__()
+            self.held = []
+
+        def serve(self, route):
+            path = route.request.url.split("?", 1)[0].split(PWA_ORIGIN, 1)[-1]
+            if (hold == "map" and path == "/api/v3/pwa/map") or (
+                    hold == "characters" and path.startswith("/assets/characters/") and path.endswith(".js")):
+                self.held.append(route)
+            else:
+                super().serve(route)
+
+        def release(self):
+            held, self.held = self.held, []
+            for route in held:
+                LearningPage.serve(self, route)
+
+    return HeldLaunch(), PWA_ORIGIN + "/iphone-pwa/course?lang=uz&onboarded=1"
+
+
+def until(page, ready, timeout_ms=10000):
+    for _ in range(timeout_ms // 50):
+        if ready():
+            return True
+        page.wait_for_timeout(50)
+    return bool(ready())
+
+
+def launch(playwright, hold):
+    fixture, url = held_launch(hold)
+    browser = getattr(playwright, os.environ.get("PWA_E2E_ENGINE", "chromium")).launch()
+    page = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True).new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(FRAMES)
+    page.route("**/*", fixture.serve)
+    page.goto(url, wait_until="commit")
+    return browser, page, fixture, errors
+
+
+def test_a_held_map_shows_the_shell_from_the_first_paint_until_the_course_is_ready():
+    with pw.sync_playwright() as playwright:
+        browser, page, fixture, errors = launch(playwright, "map")
+        try:
+            assert until(page, lambda: fixture.held), "the course map request never started"
+            page.wait_for_timeout(800)
+            fixture.release()
+            page.locator("#s-course .node[data-lesson-order]").first.wait_for(state="attached")
+            fcp = page.evaluate(FCP)
+            frames = page.evaluate("window.__frames")
+            assert fcp is not None
+            # A frame's rAF runs just before its paint, so the first painted
+            # frame is the last one that starts before the paint time.
+            first = max(i for i, frame in enumerate(frames) if frame["t"] <= fcp)
+            painted = [frame for frame in frames[first:] if not frame["ready"]]
+            assert len(painted) >= 10, "the held map kept the shell on screen"
+            assert all(frame["body"] and frame["shell"] and not frame["dots"] for frame in painted), painted
+            assert page.evaluate("typeof HSKLessonPresentation.beginLessonEntry") == "function"
+            assert not errors
+        finally:
+            browser.close()
+
+
+def test_slow_character_scripts_hold_no_first_paint_and_no_app_code_runs_before_them():
+    with pw.sync_playwright() as playwright:
+        browser, page, fixture, errors = launch(playwright, "characters")
+        try:
+            assert until(page, lambda: len(fixture.held) == 4)
+            # The shell paints while all four are still on their way...
+            assert until(page, lambda: page.evaluate(FCP) is not None), "first paint waited for them"
+            assert page.locator("#s-course .pwa-initial-shell").is_visible()
+            page.wait_for_timeout(800)
+            # ...and the app code after them has not run.
+            assert page.evaluate("typeof window.App") == "undefined"
+            assert page.locator("#s-course .node[data-lesson-order]").count() == 0
+            fixture.release()
+            page.locator("#s-course .node[data-lesson-order]").first.wait_for(state="attached")
+            assert page.evaluate("typeof window.App") == "object"
+            assert page.evaluate("""[typeof HSKCharacters.render, typeof HSKCharacterMotion.play,
+                typeof HSKStudyPreparing.render, typeof HSKLessonPresentation.beginLessonEntry]""") == ["function"] * 4
+            assert not errors
+        finally:
+            browser.close()

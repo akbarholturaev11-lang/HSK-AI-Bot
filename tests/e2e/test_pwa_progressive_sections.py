@@ -6,8 +6,10 @@ public bootstrap shell the authenticated delivery injects.
 """
 import ast
 import json
+import logging
 import mimetypes
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -160,7 +162,18 @@ def pwa_document():
     # The first Course shell and all four layout-specific existing tab shells
     # must be present; variant classes are required for geometry fidelity.
     assert source.count('class="pwa-initial-shell') >= 5
-    return source.replace("</head>", css + "</head>", 1).replace(sdk, "", 1)
+    source = source.replace("</head>", css + "</head>", 1).replace(sdk, "", 1)
+    # Task 2.9: production's own move of the four character scripts, run here
+    # without importing the app.
+    move = {"re": re, "logging": logging}
+    nodes = [node for node in tree.body
+             if (isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id.startswith("_PWA_CHARACTER")
+                                                       for t in node.targets))
+             or (isinstance(node, ast.FunctionDef) and node.name == "_pwa_character_scripts_after_shell")]
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), "app/api/pwa_auth.py", "exec"), move)
+    moved = move["_pwa_character_scripts_after_shell"](source.encode("utf-8")).decode("utf-8")
+    assert moved != source, "the character scripts left <head>"
+    return moved
 
 
 def test_course_goal_ring_navigates_and_renders_profile_once():

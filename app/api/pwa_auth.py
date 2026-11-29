@@ -113,6 +113,36 @@ html.hsk-pwa-browser .hsk-pwa-profile-accuracy-loading .hsk-pwa-load-line{height
 @media(prefers-reduced-motion:reduce){html.hsk-pwa-browser .hsk-pwa-section-loading .hsk-pwa-load-line,html.hsk-pwa-browser .hsk-pwa-profile-accuracy-loading .hsk-pwa-load-ring{animation:none}}
 </style>'''
 _PWA_TELEGRAM_SDK_SCRIPT = b'<script src="/assets/telegram-web-app.js?v=20261019-1"></script>'
+# Task 2.9 (design decision 13): the four character scripts are used only by
+# the app code, never by the first-paint shell. On the PWA course response
+# they move from <head>, in the same order and with the same URLs, to just
+# before the first body script after the shell markup, so the shell can paint
+# while they download. The app code that calls them comes later in the same
+# document, and classic scripts run in order, so no call can run before they
+# arrive. Telegram's /course-v3.html keeps today's order.
+_PWA_CHARACTER_SCRIPT_NAMES = (b"character-pack", b"character-motion",
+                               b"study-preparing", b"lesson-presentation")
+_PWA_CHARACTER_SCRIPT_TAG = re.compile(
+    rb'<script src="/assets/characters/hsk-(character-pack|character-motion|study-preparing|lesson-presentation)'
+    rb'\.js\?v=[^"<>]*"></script>\n')
+_PWA_CHARACTER_SCRIPTS_ANCHOR = b'<script src="/voice-live.js?v='
+_PWA_CHARACTER_GLOBALS = re.compile(rb"HSKCharacter|HSKStudyPreparing|HSKLessonPresentation")
+
+
+def _pwa_character_scripts_after_shell(source: bytes) -> bytes:
+    tags = list(_PWA_CHARACTER_SCRIPT_TAG.finditer(source))
+    head_end = source.find(b"</head>")
+    anchor = source.find(_PWA_CHARACTER_SCRIPTS_ANCHOR)
+    block = b"".join(tag.group(0) for tag in tags)
+    if (tuple(tag.group(1) for tag in tags) != _PWA_CHARACTER_SCRIPT_NAMES
+            or source.count(block) != 1 or not 0 <= tags[-1].end() <= head_end
+            or source.count(_PWA_CHARACTER_SCRIPTS_ANCHOR) != 1 or anchor < head_end
+            # Any caller before the new place keeps today's order.
+            or _PWA_CHARACTER_GLOBALS.search(source, 0, anchor)):
+        logging.getLogger(__name__).warning("pwa_character_scripts_tag_changed")
+        return source
+    source = source.replace(block, b"", 1)
+    return source.replace(_PWA_CHARACTER_SCRIPTS_ANCHOR, block + _PWA_CHARACTER_SCRIPTS_ANCHOR, 1)
 
 
 _PWA_INLINE_CACHE: dict[tuple, tuple[bytes, str]] = {}
@@ -169,6 +199,7 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
                 source = source.replace(_PWA_TELEGRAM_SDK_SCRIPT, b"", 1)
             else:
                 logging.getLogger(__name__).warning("pwa_telegram_sdk_tag_changed")
+            source = _pwa_character_scripts_after_shell(source)
             # The new upstream shell is already in shared HTML. Inject CSS
             # only for independent Rating/Friends/Profile loading boundaries.
             source = source.replace(b"</head>", _PWA_PROGRESSIVE_SECTIONS_CSS + b"</head>", 1)

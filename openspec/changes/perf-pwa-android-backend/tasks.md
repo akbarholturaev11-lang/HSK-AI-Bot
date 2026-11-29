@@ -403,7 +403,7 @@ identity.
     the word pages, and never for the centres, `openExam` or `startReview`.
     Lesson entry is ~115 ms sooner on both engines.
 
-- [ ] 2.9 Launch: a shorter path to the first frame (design decision 13).
+- [x] 2.9 Launch: a shorter path to the first frame (design decision 13).
   - Move off the PWA first-frame path only the `<head>` resources that 1.3
     shows cost at least 100 ms of the cold first frame and the shell does
     not need. The character scripts are the first candidates.
@@ -426,6 +426,22 @@ identity.
     flows);
   - Telegram is unchanged (`test_miniapp_smoke.py`), and the lab
     before/after is recorded.
+
+  Status (2026-11-30): done. The contract doc has the behaviour, the lab and
+  the tests ("Launch: the character scripts off the first-frame path").
+  - The PWA course response moves the four scripts from `<head>` to just
+    before `/voice-live.js`. The shared HTML is unchanged, so Telegram keeps
+    today's order.
+  - Every caller is in the app's main script, later in the document. The
+    server keeps today's order if any earlier code names their globals.
+  - Lab, 390 px:
+    - Chromium cold first paint: 1200 → 964 ms;
+    - WebKit cold first paint: unchanged (2130 → 2145 ms);
+    - warm launches: within 2%;
+    - the filmstrip shows the shell from the first paint to course ready.
+  - WebKit target: 1.4's iPhone p75 first paint is 3324 ms, above 1500 ms.
+    By decision 13, a follow-up traces what holds WebKit's first paint. It is
+    not part of 2.9.
 - [x] 2.10 Pull-to-refresh: a spinning ring, region skeletons and one exact
   threshold (design decision 14), in `iphone-pwa-refresh.js` and the tabs'
   existing loaders.
