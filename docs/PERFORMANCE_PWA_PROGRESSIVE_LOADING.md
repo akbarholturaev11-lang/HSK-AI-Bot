@@ -1157,6 +1157,69 @@ ready with the ring gone.
   its request log (`html_status` `200-cancelled`). On an iPhone, whether
   Safari sends the conditional read is to be confirmed on the device.
 
+## Back during an active lesson, test or Mistakes review (task 2.6, sessions)
+
+PWA path only. Telegram keeps today's behaviour, including the test's and the
+review's immediate ✕.
+
+- **Lesson** (`NavBack` in `course-v3.html`, behind `PWA_COURSE_HOST`):
+  - While the lesson (`#flow`) is the top layer, an edge swipe is still
+    claimed but the lesson does not follow the finger: no transform, no
+    scrim.
+  - A completed swipe goes back at once through the same swipe path, which
+    opens the existing "Darsdan chiqasizmi?" confirmation
+    (`App.requestExitFlow`). The browser's own history swipe for the same
+    gesture is still deduplicated.
+  - Browser back and the Telegram BackButton already opened it; a second
+    back closes the question.
+  - Cancel keeps the same card. A confirmed exit keeps the promised resume on
+    both paths:
+    - `saveLessonResume()`: the same card when the part opens again;
+    - `Foundation.pause()`: the same Foundation step.
+- **Test exam and Mistakes review** (owner choice a; the copy approved on
+  2026-11-22):
+  - While an exam's questions or a review's answers are on screen, the ✕,
+    the edge swipe and browser back open one confirmation:
+    - in the test, a bottom sheet built from the page's own card and buttons;
+    - in the review, the style of its limit sheet.
+  - Its copy is in the Mini App catalog (`ui.course_v3_test.exitConfirm`,
+    `ui.course_v3_mistakes.exitConfirm`), with the shared `action.exit`
+    label, in Uzbek, Russian and Tajik. It says the attempt is not saved and
+    promises no resume: the exam's answers live only in memory, and mistake
+    progress is written only by the review's completion.
+  - The practice boot's back (`swipeBack`) closes an open question first, so
+    browser back is one step.
+  - Cancel keeps the same question and the answers so far. A confirmed exit
+    leaves through `exitExam()` or `closeReview()` to the hub, with nothing
+    sent; the next back leaves the hub as today.
+  - Once a result is being saved or shown, nothing is asked. A missing
+    catalog also leaves at once.
+- **Outside a session** nothing changes. A sheet over the course still
+  follows the finger, and a hub's swipe still leaves at once.
+
+`tests/e2e/test_pwa_session_back.py` (Chromium and WebKit, in the
+progressive-browser CI job) checks:
+
+- **Lesson:**
+  - the lesson's transform stays `none` during the gesture;
+  - after the release the confirmation is open on the same card;
+  - cancel keeps the card;
+  - a short swipe asks nothing;
+  - browser back asks, and a second back closes the question;
+  - a confirmed exit resumes the same card, and the Foundation the same
+    step.
+- **Test and review:**
+  - the swipe moves neither the page nor the layer;
+  - the confirmation's copy in all three languages;
+  - cancel keeps the same question and answers;
+  - the ✕ and browser back ask, a second back closes the question;
+  - a confirmed exit returns to the hub with no completion request;
+  - the next back leaves the layer.
+- **Unchanged:**
+  - a sheet over the course follows the finger;
+  - a hub swipe leaves at once;
+  - outside the PWA route, the test's ✕ leaves at once with no question.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

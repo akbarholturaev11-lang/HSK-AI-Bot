@@ -198,12 +198,15 @@
   }
   function swipeBack() {
     if (ready && practiceKind === "test") {
-      if (document.querySelector("#exam.on")) { window.exitExam(); return; }
+      // An exam or review in progress asks first (task 2.6); the open question closes it.
+      if (document.querySelector("#exam-exit:not([hidden])")) { window.keepExam(); return; }
+      if (document.querySelector("#exam.on")) { (window.requestExitExam || window.exitExam)(); return; }
       if (document.querySelector("#placement.on, #empty.on")) { window.showHub(); return; }
     }
     if (ready && practiceKind === "mistakes") {
       if (document.querySelector("#limit:not([hidden])")) { window.closeLimit(); return; }
-      if (document.querySelector("#review:not([hidden])")) { window.closeReview(); return; }
+      if (document.querySelector("#review-exit:not([hidden])")) { window.keepReview(); return; }
+      if (document.querySelector("#review:not([hidden])")) { (window.requestCloseReview || window.closeReview)(); return; }
     }
     back();
   }

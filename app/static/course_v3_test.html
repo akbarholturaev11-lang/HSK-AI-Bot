@@ -7,7 +7,7 @@
 <link rel="icon" href="/assets/hsk-ai-logo-256.png" type="image/png">
   <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261122-34865dd3f1cf"></script>
 <script src="/assets/telegram-web-app.js?v=20261019-1"></script>
-<script src="/course_v3_data/hsk-course-i18n.js?v=20261113-efe520888dad"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-a0dd8c0b1db1"></script>
+<script src="/course_v3_data/hsk-course-i18n.js?v=20261113-efe520888dad"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-c10351423633"></script>
 <script defer src="/audio/words/index.js?v=20261014-offline-1"></script>
 <script defer src="/audio/words/client.js?v=20261014-persist-1"></script>
 <style>
@@ -59,13 +59,15 @@ h1{font-size:23px}
 .pl .mrow.rec .ml{color:var(--cin2);font-weight:500}
 .pl .xp-line{display:inline-block;color:#8A6300;background:var(--goldbg);border-radius:10px;padding:5px 11px;font-weight:600;margin-bottom:14px}
 .pl .review-list{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 16px}.pl .review-list>b{display:block;font-size:13px;margin-bottom:8px}.pl .review-list>div{padding:8px 0;border-top:1px solid var(--line);font-size:12px;line-height:1.4}.pl .review-list>div span,.pl .review-list>div strong,.pl .review-list>div small{display:block}.pl .review-list>div strong{color:var(--jade);margin-top:3px}.pl .review-list>div small{color:var(--cin2);margin-top:2px}
-.pl .cta{width:100%;background:var(--cin);color:#fff;border:none;border-radius:14px;padding:15px;font-family:inherit;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
-.pl .ghost{width:100%;background:none;border:1px solid var(--line);color:var(--ink2);border-radius:14px;padding:13px;font-family:inherit;font-size:14px;font-weight:500}
+.pl .cta,.xc .cta{width:100%;background:var(--cin);color:#fff;border:none;border-radius:14px;padding:15px;font-family:inherit;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px}
+.pl .ghost,.xc .ghost{width:100%;background:none;border:1px solid var(--line);color:var(--ink2);border-radius:14px;padding:13px;font-family:inherit;font-size:14px;font-weight:500}
 .pl .abtn{width:84px;height:84px;border-radius:50%;background:var(--cin);border:none;color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
 .pl .ahint{font-size:13px;color:var(--ink2);margin-top:2px}
 .pl .qzh{font-size:26px;line-height:1.3;margin-top:8px}
 .pl .opt small{display:block;font-size:12px;color:var(--ink2);font-weight:400;margin-top:2px}
 .pl .opt .py{font-size:12px;color:var(--cin2);font-weight:400;margin-left:4px}
+/* PWA exit confirmation during an exam (task 2.6): the page's own sheet, card and buttons. */
+.xc{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}.xc[hidden]{display:none}.xc .bd{position:absolute;inset:0;background:rgba(33,29,23,.45)}.xc .sh{position:relative;background:var(--card);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:24px 20px calc(20px + var(--safe-b));text-align:center}.xc h3{font-size:19px;font-weight:600;margin-bottom:7px}.xc p{font-size:14px;color:var(--ink2);line-height:1.5;margin-bottom:18px}
 </style>
 <link rel="stylesheet" href="/assets/characters/hsk-character-pack.css?v=20260921c">
 <link rel="stylesheet" href="/assets/characters/hsk-character-motion.css?v=20260921c">
@@ -98,7 +100,7 @@ h1{font-size:23px}
 <script defer src="/assets/characters/hsk-study-preparing.js?v=20261009-compact-1"></script>
 <script defer src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
 <script defer src="/assets/characters/hsk-practice-coach.js?v=20260921a"></script>
-<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261123-7e4dc8ee4edd"></script>
+<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261124-4410c08912de"></script>
 <script>
 /* Og'ir skriptlar (`defer`) HTML parse tugagach ishga tushadi. Server
    so'rovlari esa darhol ketadi — shu bilan JS yuklanishi va tarmoq
@@ -386,7 +388,7 @@ function exRender(){
   }
   var opts=(q.options||[]).map(function(o,k){var text=examOptionText(q,o);return '<button class="opt" onclick="exPick('+k+',this)"><span class="k">'+("ABCD"[k]||(k+1))+'</span><span>'+esc(text)+'</span></button>'}).join("");
   var stem=examStem(q);
-  $("exam").innerHTML='<div class="ptop"><button class="ix2" onclick="exitExam()"><i class="ti ti-x"></i></button><div class="pbar"><i style="width:'+Math.round(ei/EQ.length*100)+'%"></i></div><span class="lvtag">HSK '+lv+' · '+Number(EXD.duration_min||0)+' '+L.min+'</span></div>'
+  $("exam").innerHTML='<div class="ptop"><button class="ix2" onclick="requestExitExam()"><i class="ti ti-x"></i></button><div class="pbar"><i style="width:'+Math.round(ei/EQ.length*100)+'%"></i></div><span class="lvtag">HSK '+lv+' · '+Number(EXD.duration_min||0)+' '+L.min+'</span></div>'
     +'<div class="qlead">'+esc(lead)+' · '+EM.q+' '+(ei+1)+' '+EM.of+' '+EQ.length+'</div>'+card
     +(stem?'<div class="qlead" style="text-align:center;margin-top:-6px">'+esc(stem)+'</div>':'')+opts;
 }
@@ -397,6 +399,21 @@ function exPick(k,el){
   setTimeout(function(){ei++;if(ei>=EQ.length){exResult()}else{exRender()}},280);
 }
 function exitExam(){try{stopSpeak()}catch(e){}showHub()}
+/* PWA only (task 2.6): while an exam's questions are on screen, its ✕, the edge swipe and
+   browser back ask first. The answers live only in memory until /api/v3/exams/complete, so
+   the copy promises no resume. Telegram, and a missing catalog, keep the immediate exit. */
+function examActive(){return PWA_TEST_HOST&&$("exam").classList.contains("on")&&!EX_SUBMITTING&&!!$("exam").querySelector(".ptop")}
+function requestExitExam(){
+  var c=examActive()&&(window.HSKAILocaleMap||function(_,f){return f})("ui.course_v3_test.exitConfirm",{uz:{title:"",body:"",keep:"",exit:""},ru:{title:"",body:"",keep:"",exit:""},tj:{title:"",body:"",keep:"",exit:""}})[LANG];
+  if(!c||!c.title||!c.keep||!c.exit)return exitExam();
+  var s=$("exam-exit");
+  if(!s){s=document.createElement("div");s.id="exam-exit";s.className="xc";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");s.setAttribute("aria-labelledby","exam-exit-title");
+    s.innerHTML='<div class="bd" onclick="keepExam()"></div><div class="sh"><h3 id="exam-exit-title"></h3><p></p><button class="cta" onclick="keepExam()"></button><button class="ghost" onclick="confirmExitExam()"></button></div>';document.body.appendChild(s)}
+  s.querySelector("h3").textContent=c.title;s.querySelector("p").textContent=c.body;s.querySelector(".cta").textContent=c.keep;s.querySelector(".ghost").textContent=c.exit;
+  s.hidden=false;try{s.querySelector(".cta").focus({preventScroll:true})}catch(e){}
+}
+function keepExam(){var s=$("exam-exit");if(s)s.hidden=true}
+function confirmExitExam(){keepExam();exitExam()}
 function exResult(){
   submitExam();
 }

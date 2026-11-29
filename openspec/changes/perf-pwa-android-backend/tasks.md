@@ -307,6 +307,11 @@ identity.
   previous scroll kept. Fix only the defects found, adding each layer to
   `test_pwa_swipe_back.py`. Verify: Chromium and WebKit pass, and the swipe
   test's checker entry is unchanged.
+
+  Status (2026-11-24): the active-session part is done (contract doc, "Back
+  during an active lesson, test or Mistakes review"), with
+  `tests/e2e/test_pwa_session_back.py` on Chromium and WebKit; the Telegram
+  smoke has no new failure. The layer audit outside a session is open.
 - [ ] 2.7 Lesson open, exercise advance and lesson finish → result.
   - If 1.3 shows one misses its target, trace it in Chromium and WebKit and
     fix only the top cause.
