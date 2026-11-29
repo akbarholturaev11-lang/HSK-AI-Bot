@@ -22,8 +22,8 @@
 
 ## A notification choice is not delivery eligibility
 
-- Cause: a temporary deletion-pending response discarded pending ON and wrote local OFF; default installs also needed a second app primer. CAS refusal could discard a valid ON after an unrelated preference update.
-- Fix: persist the phone choice separately, keep pending work through temporary refusal, initialize after OS permission, and rebase only definite CAS failures while respecting a newer user OFF. Explicit ON can enable account master through the existing CAS API. Frozen pre-upgrade bodies remain unchanged.
+- Cause: a temporary deletion-pending response discarded pending ON and wrote local OFF; default installs also needed a second app primer. The notification switch was additionally disabled during an unrelated language save. CAS refusal could discard a valid ON after an unrelated preference update.
+- Fix: persist the phone choice separately, keep pending work through temporary refusal, initialize after OS permission, and rebase only definite CAS failures while respecting a newer user OFF. Explicit ON can enable account master through the existing CAS API. Frozen pre-upgrade bodies remain unchanged; the switch stays usable during language and notification writes.
 - Risk: a selected ON is not evidence of successful delivery. Server account/deletion, claim, dedupe and OS permission guards still apply. No public APK release is implied by source promotion.
 - Prevention: `SmartPreferenceBridgeTest` covers OS/default/explicit OFF, offline/deletion retry, lost ACK, unrelated CAS vs concurrent user OFF, old serialized request bodies, and replacement-account races.
 - Analytics Impact: existing authenticated widget/open events and their dedupe/storage remain; preference/delivery conversion metrics remain unavailable rather than inferred from the switch.

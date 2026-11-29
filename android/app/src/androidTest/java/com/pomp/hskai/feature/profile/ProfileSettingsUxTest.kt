@@ -90,10 +90,11 @@ class ProfileSettingsUxTest {
         )
     }
 
-    @Test fun pendingStudyOnCanStillBeTurnedOffUsingTheExistingSwitch() {
+    @Test fun notificationSwitchStaysUsableDuringLanguageAndNotificationSync() {
         val choices = mutableListOf<Boolean>()
         compose.setContent { PompHskAiTheme {
-            Profile(studySettings = ProfileSettingsState(isSavingNotifications = true), onStudyToggle = choices::add)
+            Profile(studySettings = ProfileSettingsState(isSavingNotifications = true,
+                isSavingLanguage = true), onStudyToggle = choices::add)
         } }
         compose.onNodeWithContentDescription(text(R.string.profile_mini_settings)).performClick()
         compose.onNodeWithText(text(R.string.hsk_course_notif)).performClick()
