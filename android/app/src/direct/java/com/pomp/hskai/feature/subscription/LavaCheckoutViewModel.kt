@@ -25,6 +25,7 @@ data class NativeLavaState(
     val plan: String = "", val email: String = "", val mode: String = "subscription",
     val checkoutId: Int = 0, val status: String = "", val paymentUrl: String? = null,
     val launchUrl: String? = null, val error: Boolean = false,
+    val paymentFailed: Boolean = false,
     val offer: ExitReply? = null, val closeRequested: Boolean = false,
     val uncertainStart: Boolean = false,
     val region: String = "",
@@ -74,7 +75,8 @@ class LavaCheckoutViewModel(
                             ?: selected.visiblePlans.firstOrNull()?.plan_type.orEmpty(),
                         email = block?.email?.takeIf(String::isNotBlank) ?: old.email, checkoutId = id,
                         status = old.status.ifBlank { if (id > 0) "pending" else "" },
-                        uncertainStart = false, error = !result.value.ok || (old.mode == "exit_discount" && block == null))
+                        uncertainStart = old.uncertainStart && !result.value.ok,
+                        error = !result.value.ok || (old.mode == "exit_discount" && block == null))
                 }
                 is ApiResult.Failure -> if (current == generation) _state.update { it.copy(loading = false, error = true) }
             }
@@ -101,7 +103,7 @@ class LavaCheckoutViewModel(
         val old = _state.value
         if (old.loading || old.busy || !validCheckoutEmail(old.email) || old.checkoutId > 0 || old.uncertainStart || old.block?.blocked_reason != null ||
             old.visiblePlans.none { it.plan_type == old.plan && it.amount != null }) return
-        _state.update { it.copy(busy = true, error = false) }
+        _state.update { it.copy(busy = true, error = false, paymentFailed = false) }
         viewModelScope.launch {
             when (val reply = repository.start(old.plan, old.email.trim(), old.mode, language,
                 old.currency.takeIf { old.mode == "subscription" && it.isNotBlank() },
@@ -125,14 +127,23 @@ class LavaCheckoutViewModel(
     }
     fun refresh() {
         val old = _state.value
-        if (old.busy || old.checkoutId <= 0) return
+        if (old.busy || old.checkoutId <= 0 || old.status == "paid") return
         _state.update { it.copy(busy = true, error = false) }
         viewModelScope.launch {
             when (val reply = repository.status(old.checkoutId)) {
-                is ApiResult.Success -> _state.update {
+                is ApiResult.Success -> {
                     // A failed/empty response must not replace a previously verified state.
                     val verified = reply.value.ok && reply.value.status in setOf("pending", "paid", "failed", "cancelled", "expired")
-                    it.copy(busy = false, status = if (verified) reply.value.status else it.status, error = !verified)
+                    if (verified && reply.value.status in setOf("failed", "cancelled", "expired")) {
+                        telemetry?.record("checkout_failed", old.plan, "lava")
+                        // Like PWA, return to canonical plans within this attempt. A failed
+                        // read must keep new starts fenced until overview is acknowledged.
+                        _state.update { it.copy(busy = false, checkoutId = 0, status = "",
+                            paymentUrl = null, launchUrl = null, paymentFailed = true, uncertainStart = true) }
+                        load()
+                    } else _state.update {
+                        it.copy(busy = false, status = if (verified) reply.value.status else it.status, error = !verified)
+                    }
                 }
                 is ApiResult.Failure -> _state.update { it.copy(busy = false, error = true) }
             }
