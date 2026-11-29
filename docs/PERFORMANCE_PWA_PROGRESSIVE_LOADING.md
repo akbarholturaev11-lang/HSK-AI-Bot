@@ -1333,6 +1333,28 @@ kept the place, and Telegram is unchanged.
 
 Without the fix, it fails on WebKit: the course is at 0 px.
 
+## Lesson open, advance and finish (task 2.7)
+
+Lab on 2026-11-29 (`--parts flows`, 390 px, median of 3 runs per engine;
+Chromium at 4× CPU), against the 1.3 baselines. Every action meets its
+target, so nothing is changed: the finish keeps today's hidden button while
+`lesson/complete` runs, with no optimistic XP, rank or streak.
+
+| Action | Chromium, 1.3 → now | WebKit, 1.3 → now | Target Chromium / WebKit |
+|---|---|---|---|
+| Lesson open → first card | 828 → 693 | 810 → 672 | 911 / 891 |
+| Exercise advance | 29 → 29 | 26 → 25 | 32 / 29 |
+| Lesson finish → result | 337 → 350 | 231 → 244 | 371 / 254 |
+
+- **Lesson open is about 140 ms faster** since 2.8: the panda waits for a
+  slow start and the PWA has no 720 ms minimum.
+- **The fixture answers `lesson/complete` at once.** Production's server
+  time (p95 ≈490–670 ms) adds to the finish on a phone.
+- **Suites:** `test_pwa_learning_parity.py` (unit and e2e) passes.
+  `test_lesson_streak_celebration.py` passes except the checkpoint case,
+  which fails the same way on main (`07d515a0`): the Telegram Mini App now
+  opens the limit overlay, not `#paywall`.
+
 ## Root-tab live peek (task 2.5)
 
 Design decision 6, owner choice (a). PWA path only (`PWA_COURSE_HOST`), in

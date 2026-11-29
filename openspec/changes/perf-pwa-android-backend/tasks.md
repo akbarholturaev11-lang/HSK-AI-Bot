@@ -337,7 +337,7 @@ identity.
   put the course at the top. It is fixed in `NavBack.onPop` (PWA only), with
   a regression test for the four affected layers in `test_pwa_swipe_back.py`.
   The swipe test's checker entry is unchanged.
-- [ ] 2.7 Lesson open, exercise advance and lesson finish → result.
+- [x] 2.7 Lesson open, exercise advance and lesson finish → result.
   - If 1.3 shows one misses its target, trace it in Chromium and WebKit and
     fix only the top cause.
   - For finish → result, the only allowed change is the save state: the
@@ -348,6 +348,9 @@ identity.
   Verify: lab before/after, and the existing lesson e2e and unit suites pass
   (`test_lesson_streak_celebration.py`, `test_pwa_learning_parity.py`).
   Otherwise record "meets target".
+
+  Status (2026-11-29): meets target; no code change. See "Lesson open,
+  advance and finish" in `docs/PERFORMANCE_PWA_PROGRESSIVE_LOADING.md`.
 
 - [x] 2.8 Panda only for a slow session start; skeletons for the hubs (design
   decision 9).
