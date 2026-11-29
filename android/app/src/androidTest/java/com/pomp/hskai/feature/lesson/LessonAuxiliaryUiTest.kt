@@ -36,6 +36,7 @@ import com.pomp.hskai.core.settings.PinyinVisibility
 import java.io.File
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -52,8 +53,18 @@ class LessonAuxiliaryUiTest {
     private var pinyin by mutableStateOf(PinyinVisibility.ALL)
     private var closes = 0
     private val evidence = File(base.getExternalFilesDir(null), "lesson-ui-qa")
+    private var originalConfiguration: Configuration? = null
 
-    @Test fun settingsAndWriterSheetsFitAndDismissWithoutLosingTheirContext() {
+    @After @Suppress("DEPRECATION") fun restoreHostConfiguration() {
+        originalConfiguration?.let { original ->
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                compose.activity.resources.updateConfiguration(original, compose.activity.resources.displayMetrics)
+            }
+        }
+    }
+
+    @Test @Suppress("DEPRECATION") fun settingsAndWriterSheetsFitAndDismissWithoutLosingTheirContext() {
+        originalConfiguration = Configuration(compose.activity.resources.configuration)
         evidence.mkdirs()
         compose.setContent {
             val configuration = Configuration(LocalConfiguration.current).apply {
@@ -88,7 +99,14 @@ class LessonAuxiliaryUiTest {
         }
         val records = mutableListOf<String>()
         for (locale in listOf("uz", "ru", "tg")) for (night in listOf(false, true)) for (large in listOf(false, true)) {
-            compose.runOnIdle { language = locale; dark = night; scale = if (large) 2f else 1f }
+            compose.runOnIdle {
+                language = locale; dark = night; scale = if (large) 2f else 1f
+                // Native dialog windows obtain resources from their Activity.
+                val config = Configuration(originalConfiguration!!).apply {
+                    setLocale(Locale.forLanguageTag(locale)); fontScale = scale
+                }
+                compose.activity.resources.updateConfiguration(config, compose.activity.resources.displayMetrics)
+            }
             for (name in listOf("settings", "writer-loading", "writer-fallback", "writer-strokes", "exit-guard")) {
                 compose.runOnIdle { sheet = name }
                 compose.waitUntil(5_000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty() }

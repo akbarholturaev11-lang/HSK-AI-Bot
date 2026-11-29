@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskCelebrationEmblem
 import com.pomp.hskai.core.design.components.HskCelebrationStage
 import com.pomp.hskai.core.design.components.HskCinematicEntrance
@@ -222,7 +224,8 @@ private fun RevealedScene(
             CelebrationScene.RANK_UP -> LessonCharacter.Panda
             CelebrationScene.STREAK -> null
         }
-        if (corner != null) {
+        val inlineCharacter = LocalDensity.current.fontScale >= 1.5f
+        if (corner != null && !inlineCharacter) {
             LessonCharacterStage(
                 character = corner,
                 mood = LessonCharacterMood.Celebrate,
@@ -267,6 +270,20 @@ private fun RevealedScene(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
+                        // At large type the character belongs to the scroll content;
+                        // a fixed overlay would cover headings and review feedback.
+                        if (corner != null && inlineCharacter) {
+                            LessonCharacterStage(
+                                character = corner,
+                                mood = LessonCharacterMood.Celebrate,
+                                reaction = LessonCharacterReaction.Pop,
+                                reactionKey = scene,
+                                modifier = Modifier
+                                    .align(Alignment.End)
+                                    .padding(bottom = PompSpacing.Small)
+                                    .size(84.dp),
+                            )
+                        }
                         when (scene) {
                             CelebrationScene.COMPLETE ->
                                 CompletionScene(outcome, isCheckpoint, showTodayPlanHint)
@@ -318,7 +335,7 @@ private fun CompletionScene(
                 color = HskStageInkOn,
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 14.dp),
+                modifier = Modifier.padding(top = PompSpacing.Large),
             )
         }
         if (learningResult != null) {
@@ -337,30 +354,24 @@ private fun CompletionScene(
             }
         }
         HskReveal(delayMillis = 250) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 18.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                StatTile(
-                    label = stringResource(R.string.hsk_course_level_stats_xp),
-                    value = if (outcome.duplicate) "0" else "${gamification.awardedXp}",
-                    accent = PompColors.Gold,
-                    modifier = Modifier.weight(1f),
-                )
-                if (accuracy >= 0) StatTile(
-                    label = stringResource(R.string.hsk_course_level_stats_acc),
-                    value = "$accuracy%",
-                    accent = PompColors.Jade,
-                    modifier = Modifier.weight(1f),
-                )
-                StatTile(
-                    label = stringResource(R.string.hsk_course_level_stats_time),
-                    value = formatElapsed(outcome.elapsedSeconds),
-                    accent = PompColors.Blue,
-                    modifier = Modifier.weight(1f),
-                )
+            val metrics = buildList {
+                add(Triple(stringResource(R.string.hsk_course_level_stats_xp), if (outcome.duplicate) "0" else "${gamification.awardedXp}", PompColors.Gold))
+                if (accuracy >= 0) add(Triple(stringResource(R.string.hsk_course_level_stats_acc), "$accuracy%", PompColors.Jade))
+                add(Triple(stringResource(R.string.hsk_course_level_stats_time), formatElapsed(outcome.elapsedSeconds), PompColors.Blue))
+            }
+            val metricsModifier = Modifier.fillMaxWidth().padding(top = PompSpacing.Large)
+            if (LocalDensity.current.fontScale >= 1.5f) {
+                Column(metricsModifier, verticalArrangement = Arrangement.spacedBy(PompSpacing.Small)) {
+                    metrics.forEach { (label, value, accent) ->
+                        StatTile(label, value, accent, Modifier.fillMaxWidth())
+                    }
+                }
+            } else {
+                Row(metricsModifier, horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small)) {
+                    metrics.forEach { (label, value, accent) ->
+                        StatTile(label, value, accent, Modifier.weight(1f))
+                    }
+                }
             }
         }
         if (gamification.league.isNotBlank()) {
@@ -384,9 +395,9 @@ private fun LearningResultBlock(result: LessonLearningResult, showTodayPlanHint:
             .fillMaxWidth()
             .padding(top = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(PompSpacing.Small),
     ) {
-        if (result.title.isNotBlank()) {
+        if (result.title.isNotBlank() && result.title != stringResource(R.string.lesson_done_title)) {
             Text(
                 text = result.title,
                 style = MaterialTheme.typography.titleMedium,
@@ -408,7 +419,7 @@ private fun LearningResultBlock(result: LessonLearningResult, showTodayPlanHint:
                 text = stringResource(R.string.hsk_course_learning_result_review),
                 style = MaterialTheme.typography.labelLarge,
                 color = HskStageInkOn,
-                modifier = Modifier.padding(top = 6.dp),
+                modifier = Modifier.padding(top = PompSpacing.Small),
             )
             Text(
                 text = review.prompt,
@@ -489,7 +500,7 @@ private fun formatElapsed(seconds: Int): String {
 @Composable
 private fun StatTile(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(PompSpacing.Medium),
         color = HskStageTile,
         border = BorderStroke(2.dp, accent),
         modifier = modifier,
@@ -497,21 +508,21 @@ private fun StatTile(label: String, value: String, accent: Color, modifier: Modi
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = accent,
+                style = MaterialTheme.typography.labelLarge,
+                color = HskStageInkOn,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(accent.copy(alpha = 0.16f))
-                    .padding(vertical = 5.dp),
+                    .padding(horizontal = PompSpacing.XSmall, vertical = PompSpacing.Small),
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleMedium,
                 color = HskStageInkOn,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(vertical = 10.dp),
+                modifier = Modifier.padding(PompSpacing.Medium),
             )
         }
     }
@@ -549,7 +560,7 @@ private fun RankUpScene(rankUp: LessonRankUp, board: LessonRankBoard?) {
                 textAlign = TextAlign.Center,
             )
             if (board != null) {
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(PompSpacing.Large))
                 val slide = remember { Animatable(0f) }
                 LaunchedEffect(Unit) {
                     delay(RANK_SLIDE_DELAY_MS)
@@ -591,17 +602,17 @@ private fun RankRow(row: LessonRankRow, modifier: Modifier = Modifier) {
         color = if (row.isMe) PompColors.LightCinnabar else HskStageTile,
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 6.dp),
+            .padding(bottom = PompSpacing.XSmall),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 13.dp, vertical = 11.dp),
+            modifier = Modifier.padding(PompSpacing.Medium),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(11.dp),
+            horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
         ) {
             Text(
                 text = "${row.rank}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (row.isMe) Color.White else HskStageInkMuted,
+                color = if (row.isMe) PompColors.LightOnCinnabar else HskStageInkMuted,
                 fontWeight = FontWeight.SemiBold,
             )
             Surface(
@@ -620,7 +631,7 @@ private fun RankRow(row: LessonRankRow, modifier: Modifier = Modifier) {
             Text(
                 text = row.name,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (row.isMe) Color.White else HskStageInkOn,
+                color = if (row.isMe) PompColors.LightOnCinnabar else HskStageInkOn,
                 fontWeight = if (row.isMe) FontWeight.SemiBold else FontWeight.Normal,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -629,7 +640,7 @@ private fun RankRow(row: LessonRankRow, modifier: Modifier = Modifier) {
             Text(
                 text = "${row.xp}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (row.isMe) Color.White else HskStageInkMuted,
+                color = if (row.isMe) PompColors.LightOnCinnabar else HskStageInkMuted,
                 fontWeight = FontWeight.SemiBold,
             )
         }

@@ -1,7 +1,11 @@
 package com.pomp.hskai.feature.lesson
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.components.HskStageInk
+import com.pomp.hskai.core.design.components.HskStageInkOn
+import com.pomp.hskai.core.design.components.HskStageTile
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -38,5 +42,17 @@ class LessonContrastTest {
                 assertTrue("dark=$dark $role: $contrast", contrast >= 4.5)
             }
         }
+    }
+
+    @Test fun celebrationLabelsAndOwnRankRemainReadableOnTheirActualSurfaces() {
+        for (dark in listOf(false, true)) {
+            val palette = PompColors.paletteFor(dark)
+            val tile = HskStageTile.compositeOver(HskStageInk)
+            for (accent in listOf(palette.gold, palette.jade, palette.blue)) {
+                val header = accent.copy(alpha = .16f).compositeOver(tile)
+                assertTrue("celebration label dark=$dark", ratio(HskStageInkOn, header) >= 4.5)
+            }
+        }
+        assertTrue("own rank", ratio(PompColors.LightOnCinnabar, PompColors.LightCinnabar) >= 4.5)
     }
 }

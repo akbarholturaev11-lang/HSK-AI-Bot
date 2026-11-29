@@ -2,13 +2,15 @@
 
 Cause: the old stage split the instruction, material and answers with expanding
 space. Fixed picture-card heights and small text/controls could clip or become
-hard to use with native font scaling. The picture's accessibility description
-also contained its meaning before the visible answer was revealed.
+hard to use with native font scaling. Decorative celebration overlays could
+cover large headings or review text, and accent-colored metric labels were
+hard to read on the dark celebration stage.
 
 Fix: group one compact official coach with the learning material in a per-card
 scroll region; pin the existing Check/Continue action. Use the native 48 dp
 minimum and semantic text colors. Measure picture reveal content at the current
-font scale. Remove pre-reveal answer semantics and keep listening transcripts,
+font scale. Keep the picture stimulus accessible in the learner language; hide
+its Chinese answer and pinyin until scoring. Keep listening transcripts,
 pinyin and writing shortcuts hidden until their appropriate teaching stage.
 
 Risk: layout changes must not change answer/token order, reveal timing, grading,
@@ -19,7 +21,8 @@ Prevention: `LessonUiContractTest` exercises real Compose lesson, adaptive and
 Starter 0 renderers, checks measured click targets and text layout, and exports
 top/scroll-end screenshots across UZ/RU/TJ, light/dark, phone sizes and 200%
 type. Focused assertions cover selection before grading, exact builder tokens,
-hidden listening transcripts and hidden picture accessibility answers.
+hidden listening transcripts and the accessible picture stimulus without its
+hidden Chinese answer.
 `LessonAuxiliaryUiTest` covers real settings/writer sheets and native Back;
 `LessonContrastTest` checks actual theme token pairs. Fixture screenshots do not
 establish microphone/provider, backend-account or physical-device acceptance.
@@ -29,3 +32,12 @@ in a moving keyed group reproducibly crashed the speak → result transition wit
 a Compose SlotTable error. Keep the controller stable and reset it with
 `LaunchedEffect(card.id)`. The screenshot matrix must traverse all starter types
 in sequence, including speak → result, rather than mount each type independently.
+
+Native dialog QA must apply and restore the fixture Activity resource locale;
+changing only a child LocalContext does not localize a new native dialog window.
+
+Completion QA also traverses checkpoint, streak, named/fallback rank and learning
+review scenes at every profile. Large-type celebration characters scroll with
+the content rather than covering it; metric labels use readable neutral ink,
+and the learning-result heading is not repeated. Award/accuracy/rank calculations
+and the server-confirmed scene queue stay unchanged.

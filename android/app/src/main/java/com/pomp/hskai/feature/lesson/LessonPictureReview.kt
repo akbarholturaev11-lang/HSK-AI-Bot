@@ -65,7 +65,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -402,7 +401,10 @@ private fun PictureStackCard(
                     Text(
                         text = word.image,
                         fontSize = 96.sp,
-                        modifier = Modifier.clearAndSetSemantics {},
+                        lineHeight = 120.sp,
+                        // The picture's meaning is the question stimulus, not
+                        // the hidden Chinese pronunciation being assessed.
+                        modifier = Modifier.semantics { contentDescription = word.meaning },
                     )
                 }
             } else {

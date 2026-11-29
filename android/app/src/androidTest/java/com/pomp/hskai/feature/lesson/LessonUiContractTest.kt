@@ -154,13 +154,13 @@ class LessonUiContractTest {
         compose.onAllNodesWithText("nǐ hǎo").assertCountEquals(1)
     }
 
-    @Test fun pictureHasNoHiddenAnswerInAccessibilityBeforeReveal() {
+    @Test fun pictureKeepsItsStimulusAccessibleWithoutRevealingTheChineseAnswer() {
         val card = PictureReviewCard("picture", listOf(PictureWord("苹果", "píngguǒ", "apple", "🍎")))
         ui = state(card).copy(pictureDeck = PictureDeckState(listOf(0)))
         render(); waitForEntry()
         compose.onAllNodesWithText("苹果").assertCountEquals(0)
         compose.onAllNodesWithText("píngguǒ").assertCountEquals(0)
-        compose.onAllNodesWithContentDescription("apple").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("apple").assertCountEquals(1)
         compose.runOnIdle { ui = ui.copy(pictureDeck = ui.pictureDeck!!.copy(phase = PicturePhase.Reveal(true))) }
         compose.waitUntil(5_000) { compose.onAllNodesWithText("苹果").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("苹果").assertIsDisplayed()
@@ -246,6 +246,70 @@ class LessonUiContractTest {
         for (index in overflowing) {
             scrolls[index].performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -10_000f) }
         }
+    }
+
+    @Test fun completionScenesHaveNativeEvidenceIncludingStreakRankAndLearningReview() {
+        evidence.mkdirs(); ui = state(choice()); render(); waitForEntry()
+        val records = mutableListOf<String>()
+        val result = LessonOutcome.Completed(4, 5, false,
+            com.pomp.hskai.data.api.CourseGamificationDto(awardedXp = 20), elapsedSeconds = 95)
+        val board = LessonRankBoard(listOf(
+            LessonRankRow(9, "A", "Aziza", 240, false),
+            LessonRankRow(10, "M", "Malika", 220, true),
+            LessonRankRow(11, "B", "Bobur", 210, false),
+        ), "Bobur")
+        for (language in listOf("uz", "ru", "tg")) for (night in listOf(false, true)) for (preset in 0..3) {
+            val large = preset == 3
+            val phoneWidth = listOf(320, 390, 430, 320)[preset]
+            compose.runOnIdle {
+                locale = language; dark = night; width = phoneWidth
+                height = if (phoneWidth == 320) 640 else if (phoneWidth == 390) 780 else 860
+                fontScale = if (large) 2f else 1f
+            }
+            val context = base.createConfigurationContext(Configuration(base.resources.configuration).apply {
+                setLocale(Locale.forLanguageTag(language))
+            })
+            val continueText = context.getString(R.string.hsk_common_action_continue)
+            val backText = context.getString(R.string.lesson_back_to_course)
+            val review = LessonLearningResult(
+                context.getString(R.string.lesson_done_title), "你好 · nǐ hǎo",
+                com.pomp.hskai.data.api.CourseLearningReviewDto("我每天____中文。", "我每天学习中文。"),
+            )
+            for (name in listOf("completed", "completed-checkpoint", "completed-learning-review", "completed-streak", "completed-rank", "completed-rank-fallback")) {
+                val outcome = when (name) {
+                    "completed-streak" -> result.copy(gamification = result.gamification.copy(streak = 7, previousStreak = 6, longestStreak = 7, streakUpdated = true))
+                    "completed-rank", "completed-rank-fallback" -> result.copy(rankBefore = 12, rankAfter = 10)
+                    "completed-learning-review" -> result.copy(learningResult = review)
+                    else -> result
+                }
+                compose.runOnIdle {
+                    // Leave the celebration branch so even the same outcome starts a fresh queue.
+                    ui = state(choice())
+                }
+                compose.waitForIdle()
+                compose.runOnIdle {
+                    val lessonState = state(choice())
+                    ui = lessonState.copy(
+                        lesson = lessonState.lesson!!.copy(isCheckpoint = name == "completed-checkpoint"),
+                        outcome = outcome,
+                        rankBoard = if (name == "completed-rank") board else null,
+                    )
+                }
+                compose.waitForIdle()
+                if (name in setOf("completed-streak", "completed-rank", "completed-rank-fallback")) {
+                    compose.waitUntil(5_000) { compose.onAllNodesWithText(continueText).fetchSemanticsNodes().isNotEmpty() }
+                    compose.onNodeWithText(continueText).performClick()
+                    compose.waitUntil(5_000) { compose.onAllNodesWithText(backText).fetchSemanticsNodes().isNotEmpty() }
+                }
+                compose.waitForIdle()
+                if (name == "completed-learning-review") {
+                    compose.onAllNodesWithText(context.getString(R.string.lesson_done_title)).assertCountEquals(1)
+                }
+                capture("$language-${if (night) "dark" else "light"}-${phoneWidth}-${if (large) "200" else "100"}-$name", records)
+            }
+        }
+        File(evidence, "screens-completion.txt").writeText(records.joinToString("\n"))
+        assertTrue(records.size >= 144)
     }
 
 
