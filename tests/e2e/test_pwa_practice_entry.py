@@ -93,8 +93,11 @@ class PracticePage(ScreenPage):
         kind = path.rsplit("/", 1)[-1]
         if path.startswith("/iphone-pwa/practice/") and kind in PAGES:
             source = (STATIC / PAGES[kind]).read_bytes()
+            # As the route: the shared checkout presentation, then the sheet.
+            presentation = b"" if b"/hsk-subscription-presentation.js?" in source else \
+                b'<script src="/course_v3_data/hsk-subscription-presentation.js?v=e2e"></script>\n'
             route.fulfill(content_type="text/html; charset=utf-8",
-                          body=source.replace(b"</body>", inline_pro_html() + b"</body>", 1),
+                          body=source.replace(b"</body>", presentation + inline_pro_html() + b"</body>", 1),
                           headers={"X-Frame-Options": "SAMEORIGIN", "Content-Security-Policy": "frame-ancestors 'self'"})
         elif path == "/api/v3/pwa/practice/profile":
             route.fulfill(json={"ok": True, "level": "hsk1", "completed_lessons": 40})
