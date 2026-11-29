@@ -34,7 +34,10 @@ class NativeLavaCheckoutTest {
         @Volatile var starts = 0
         @Volatile var cancels = 0
         var afterCancel: LavaOverview? = null
-        override suspend fun providerOverview(auth: String, body: LavaContext) = afterCancel?.takeIf { cancels > 0 }?.let { Response.success(it) } ?: reply.await()
+        var afterFailure: LavaOverview? = null
+        override suspend fun providerOverview(auth: String, body: LavaContext) =
+            (afterCancel?.takeIf { cancels > 0 } ?: afterFailure?.takeIf { statusValue == "failed" })
+                ?.let { Response.success(it) } ?: reply.await()
         override suspend fun start(auth: String, body: LavaStart): Response<LavaReply> { starts++; return Response.success(LavaReply(ok = false)) }
         override suspend fun status(auth: String, body: LavaId): Response<LavaReply> {
             checks++
@@ -175,14 +178,20 @@ class NativeLavaCheckoutTest {
     }
 
     @Test fun providerFailureStaysRecoverableWithoutInventedSuccess() {
-        val api = Fake(); show(api); ready(api, pending = 7)
+        val api = Fake(); show(api); ready(api, email = "learner@example.com", pending = 7)
         compose.waitUntil(5_000) { api.checks >= 1 }
+        api.afterFailure = LavaOverview(true, LavaBlock(mode = "both", plans = plans, email = "learner@example.com"))
         api.statusValue = "failed"
         compose.onNodeWithText(context.getString(R.string.lava_check)).performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText(context.getString(R.string.sub_pro_rejected_title)).fetchSemanticsNodes().isNotEmpty() }
         screenshot("checkout-provider-failed")
+        compose.onNodeWithText("10.00 USD").assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.lava_check)).assertDoesNotExist()
+        assertEquals(0, api.starts)
         compose.onNodeWithTag("checkout-support").assertIsDisplayed()
-        compose.onNodeWithContentDescription(context.getString(R.string.action_back)).assertIsDisplayed()
+        compose.onNodeWithContentDescription(context.getString(R.string.action_close)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.lava_pay)).performClick()
+        compose.waitUntil(5_000) { api.starts == 1 }
     }
 
     @Test fun knownEmailSkipsTheEmailStep() {

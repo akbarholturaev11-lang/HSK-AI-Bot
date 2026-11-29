@@ -83,6 +83,9 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     val setAllPlans: (Boolean) -> Unit = { if (allPlansOverride == null) localAllPlans = it; onAllPlansChange?.invoke(it) }
     var emailStep by rememberSaveable(origin) { mutableStateOf(false) }
     var emailInvalid by rememberSaveable(origin) { mutableStateOf(false) }
+    LaunchedEffect(state.paymentFailed) {
+        if (state.paymentFailed) { emailStep = false; emailInvalid = false }
+    }
     var emailFocused by remember { mutableStateOf(false) }
     var manual by rememberSaveable(origin) { mutableStateOf(false) }
     val block = state.block
@@ -115,7 +118,7 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     val automaticManual = block?.prefersManual(effectiveRegion) == true
     if ((canUseManual && (routeOverride == "manual" ||
             (routeOverride != "lava" && (manual || automaticManual)))) ||
-        (!state.loading && block == null && state.mode == "subscription")) return NativeLavaRoute(false, state.providerEntryId)
+        (!state.loading && block == null && state.mode == "subscription" && !state.uncertainStart)) return NativeLavaRoute(false, state.providerEntryId)
     if (block?.mode == "manual_only" && block.subscription == null && state.checkoutId == 0 &&
         block.blocked_reason == null && !state.error) return NativeLavaRoute(false, state.providerEntryId)
     var supportOpen by remember { mutableStateOf(false) }
@@ -268,7 +271,8 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                             color = com.pomp.hskai.core.design.ProColors.Muted)
                     }
                 }
-                if (state.uncertainStart) Text(stringResource(R.string.lava_uncertain), color = com.pomp.hskai.core.design.ProColors.Muted)
+                if (state.paymentFailed) Text(stringResource(R.string.sub_pro_rejected_title), color = MaterialTheme.colorScheme.error)
+                if (state.uncertainStart && !state.paymentFailed) Text(stringResource(R.string.lava_uncertain), color = com.pomp.hskai.core.design.ProColors.Muted)
                 if (state.error) {
                     Text(stringResource(R.string.lava_error), color = MaterialTheme.colorScheme.error)
                     TextButton(onClick = { if (state.checkoutId > 0) model.refresh() else model.load() }, enabled = !state.busy) {

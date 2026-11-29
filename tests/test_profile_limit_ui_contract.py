@@ -178,14 +178,19 @@ class MiniAppUnifiedLimitSheetTests(unittest.TestCase):
 
 
 class AndroidLimitParityTests(unittest.TestCase):
-    def test_android_uses_a_bottom_sheet_with_one_cta(self):
+    def test_android_uses_full_screen_channel_checkout_and_one_neutral_cta(self):
         overlay = Path(
             "android/app/src/main/java/com/pomp/hskai/feature/limit/SectionLimitOverlay.kt"
         ).read_text(encoding="utf-8")
-        self.assertIn("RoundedCornerShape(topStart = 28.dp", overlay)
-        self.assertIn('Text("会"', overlay)
-        self.assertIn("limit_sheet_heading", overlay)
-        self.assertIn("limitOfferCopy(sourceKey)", overlay)
+        self.assertIn("if (ChannelLimitCheckout(sourceKey, limit, onClose, modifier)) return", overlay)
+        self.assertIn("usePlatformDefaultWidth = false, decorFitsSystemWindows = false", overlay)
+        self.assertIn("LimitDialogInsets()", overlay)
+        self.assertIn("fillMaxSize().background(ProColors.Paper).safeDrawingPadding()", overlay)
+        self.assertIn("ProPanda(Modifier.size(148.dp))", overlay)
+        self.assertIn("Icon(Icons.Default.HeadsetMic", overlay)
+        self.assertIn('Modifier.size(48.dp).testTag("limit-support")', overlay)
+        self.assertEqual(overlay.count("Button(onClick = limit.actions.onRecheck"), 1)
+        self.assertIn("R.string.play_limit_check_access", overlay)
         self.assertIn("onClick = onClose", overlay)
         self.assertNotIn("onStartTrial", overlay)
         self.assertNotIn("secondaryLabel =", overlay)

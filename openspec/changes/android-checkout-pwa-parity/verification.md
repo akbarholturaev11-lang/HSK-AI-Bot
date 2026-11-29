@@ -33,7 +33,7 @@ Source references: `NativeLavaCheckout.kt`, `CheckoutChrome.kt`,
 | Email, invalid | Localized field error on IME/blur/CTA; zero start calls. Valid model guard remains authoritative. | `email-error` |
 | Lava pending | Honest server-pending state; foreground return polls the same invoice. Background stops polling. No redirect-created success. | `provider-pending` |
 | Lava paid | Celebrating PWA pose and return action only after acknowledged server status. | `provider-paid` |
-| Lava failed | Explicit failed state and recovery/support actions, with Back. No invented paid result. | `provider-failed` |
+| Lava failed | Acknowledged failure clears the old invoice/link and returns to canonical plans with an honest error, first-page X and support. Draft/attempt persist; zero new starts before an explicit tap. | `provider-failed` |
 | Exit offer | PWA gift pose, owner marketing in UZ/RU/TJ, claim and decline, no small footer. One Back preserves draft; explicit decline closes without claim/start. | `exit-offer-uz-1.0`, `exit-offer-ru-1.0`, `exit-offer-tg-1.0` |
 | Active automatic subscription | Actual renewal status and formatted paid-through date; no raw ISO timestamp or repeated brand heading. | `renewal-active` |
 | Cancellation confirmation | Same paper/ink/accent palette; Back makes zero cancellation calls, confirmation makes one. | `renewal-confirm` |
@@ -53,6 +53,7 @@ Source references: `NativeLavaCheckout.kt`, `CheckoutChrome.kt`,
 
 - `android/tools/capture_checkout_audit.py --variant direct`: 43/43 passed
   on the owned Android 16/API 36 emulator; 45 named native screenshots.
+- Latest Direct recovery run: `/tmp/hsk-android-retry-direct-final/`, 43/43 passed and 45 screenshots. The updated `provider-failed` image was individually re-inspected; it replaces the earlier retained-invoice state. JVM recovery tests also pin failed overview reads and `ok=false` fences.
 - Same command with `--variant play`: 5/5 passed; six retained screenshots.
 - `android/tools/audit_checkout_pwa_reference.py --engine chromium|webkit`:
   17 reference states per engine, zero page errors and no horizontal overflow.
@@ -62,7 +63,7 @@ Source references: `NativeLavaCheckout.kt`, `CheckoutChrome.kt`,
   duplicate starts, optional offer decline, old-backend capability rollout,
   lost-start recovery, session-bound telemetry and delayed-webhook behavior.
 - Android CI preflight: all nine static interface/name/flavour/Play/string/palette/stroke/dictionary/reference checks and 14 Play artifact-guard cases passed locally. The neutral header reuses existing canonical resource IDs; no translation or channel policy changed.
-- Final native JVM run: Direct 795/795, Play 719/719, no skips; both variants'
+- Final native JVM run: Direct 798/798, Play 719/719, no skips; both variants'
   lint checks passed with zero fatal/error findings.
 - Focused latest backend/PostgreSQL/native catalog run: 35 tests and 69
   subtests passed; separate full catalog run: 17 tests and 65 subtests passed.
@@ -73,7 +74,7 @@ Source references: `NativeLavaCheckout.kt`, `CheckoutChrome.kt`,
 Analytics Impact: Android mirrors the existing PWA account+attempt,
 first-stage-cohort and maximum-reached-stage calculation. UI events are
 authenticated/deduplicated; invoice start and paid are server/ledger-owned.
-Actual PG native bearer → event → invoice → ledger/refund → Admin tests cover
+Failure recovery reuses `checkout_failed` and the original attempt; a new invoice still needs an explicit tap and is attributed by the server. Actual PG native bearer → event → invoice → ledger/refund → Admin tests cover
 this path. Missing attribution, historical invoices and reversals remain
 explicit. This does not certify every legacy Android analytics flow.
 
