@@ -330,6 +330,34 @@ class MistakeTargetsFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(second["duplicate"])
         self.assertEqual(first["session"]["questions"], second["session"]["questions"])
 
+    async def test_local_grading_keys_come_only_on_request_and_agree_with_the_server(self):
+        """NXT-001 2.11: only the PWA asks for keys; the questions and grading are unchanged."""
+        await self.record(lesson_items(("lesson:hsk1:1:section:1:card:3", 0)))
+        async with self.factory() as session:
+            plain = await self.service(session).start_review(777, access_ref="key-ref-000001", formats=ALL_FORMATS)
+        self.assertTrue(plain["ok"], plain)
+        self.assertFalse(any("key" in question for question in plain["session"]["questions"]))
+        async with self.factory() as session:
+            keyed = await self.service(session).start_review(
+                777, access_ref="key-ref-000001", formats=ALL_FORMATS, local_grading=True,
+            )
+        self.assertTrue(keyed["duplicate"])
+        self.assertEqual(
+            [{name: value for name, value in question.items() if name != "key"}
+             for question in keyed["session"]["questions"]],
+            plain["session"]["questions"],
+        )
+        for public in keyed["session"]["questions"]:
+            key = public["key"]
+            answer = key["answer_tokens"] if "answer_tokens" in key else key["answer_index"]
+            async with self.factory() as session:
+                result = await self.service(session).answer_review_question(
+                    777, session_id=keyed["session"]["id"], question_id=public["id"], selected_index=answer,
+                )
+            self.assertTrue(result["correct"], public["id"])
+            self.assertEqual((result["correct_answer"], result["explanation"]),
+                             (key["correct_answer"], key["explanation"]))
+
     async def test_many_targets_are_interleaved(self):
         items = lesson_items(
             ("lesson:hsk1:1:section:1:card:3", 0),

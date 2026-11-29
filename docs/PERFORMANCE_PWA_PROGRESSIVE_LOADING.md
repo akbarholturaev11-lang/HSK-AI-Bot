@@ -1426,6 +1426,78 @@ throttled and reports no long tasks.
 - **Cancel:** a short drag and a system cancel leave everything as it was.
 - **Reduced motion:** no peek, no follow, one step back.
 
+## Answers graded on the device (task 2.11)
+
+Design decision 15, owner choice (a). PWA only (`PWA_COURSE_HOST`,
+`PWA_MISTAKES_HOST`). Telegram and Android keep server grading.
+
+- **Key.** The adaptive plan and the Mistakes review start take
+  `local_grading: true`. Only then does each question carry `key`: the
+  choice index or the builder's token order, with `correct_answer` and
+  `explanation`. One serializer builds it,
+  `mistake_drill_factory.public_question(..., local_grading=True)`, from the
+  same question the server grades. An old request gets today's shape.
+- **Grading.** `localGrade` is the same function in `course-v3.html` and
+  `course_v3_mistakes.html`. It normalises text like the server
+  (`re.sub(r"\s+", " ", s).strip()[:200]`) and needs a builder answer to use
+  every shown token, so it never grades an answer the server would refuse.
+  Feedback is drawn in the same task as the tap.
+- **Recording.** The server re-grades every answer against its own snapshot.
+  The first answer stays final, and targets, boxes and XP come from the
+  server only. The device sends its verdict as `local_correct`. The server
+  never uses it, and only logs a warning when it differs
+  (`Local grading mismatch (<surface>, <kind>): <item>`).
+  - Personal review: the answer is posted at once. A failure goes into the
+    existing outbox, which is sent at the next plan load and after
+    `lesson/complete` settles.
+  - Mistakes review: answers are posted one by one, in order. Finish waits
+    until all are recorded. On a failure it shows the existing error, and
+    Finish again is the retry.
+
+Lab on 2026-11-29 (`--parts answers`, 390 px, median of 3 runs per engine;
+Chromium at 4× CPU, 150 ms latency). Answer tap to the feedback's first
+frame, against the 1.3 baselines:
+
+| Action | Chromium, 1.3 → now | WebKit, 1.3 → now | Target Chromium / WebKit |
+|---|---|---|---|
+| Personal review answer, server now | 184 → 25 | 190 → 22 | 200 / 200 |
+| Personal review answer, server held 1 s | **1192** → 24 | **1198** → 23 | 200 / 200 |
+| Mistakes review answer, server now | 192 → 26 | 198 → 28 | 200 / 200 |
+| Mistakes review answer, server held 1 s | **1191** → 22 | **1196** → 28 | 200 / 200 |
+
+- **The feedback no longer waits for the network.** Before, even an
+  instant server cost one round trip. The lab fixture now returns keys as
+  the server does (`local_grading: true` in the request).
+- **On a phone** the Mistakes Finish can still wait for the last answers'
+  round trips. Today it waited for the same requests, one per tap.
+
+**Tests:**
+
+- `tests/test_local_grading_parity.py` (in the CI adaptive step):
+  - the page grader and both server graders (adaptive `_grade`, Mistakes
+    `answer_review_question`) give the same verdict for every answer to every
+    factory format: words, sentences, authored gap and dialog questions, and
+    replays;
+  - whitespace is normalised the same way;
+  - an old request gets no key.
+- `tests/test_course_adaptive_pwa.js`: PWA feedback before the reply, the
+  outbox, and the builder; Telegram sends no `local_grading`.
+- `tests/e2e/test_pwa_local_grading.py` (Chromium and WebKit):
+  - with the answer held, feedback within one frame and the lesson or review
+    goes on;
+  - with the answer failing, the personal review sends it after
+    `lesson/complete`;
+  - the Mistakes review completes only once every answer is recorded, in
+    order.
+- API and service tests:
+  - the flag reaches both services;
+  - a mismatch is only logged;
+  - a key answer is graded right by the server.
+- Real PostgreSQL: `test_course_adaptive_lesson_service` passes, including
+  the duplicate-answer and shared-plan lock tests. The Mistakes service has
+  no real-PostgreSQL module; its target, box, XP and duplicate tests
+  (`test_course_mistake_targets_flow`, `test_course_mistake_service`) pass.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

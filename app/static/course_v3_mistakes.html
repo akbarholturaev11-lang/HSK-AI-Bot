@@ -322,7 +322,7 @@ function clearReviewAccessRef(){REVIEW_REF_MEMORY="";try{sessionStorage.removeIt
 function startReview(adSupported){
   if(busy())return;RV={loading:true};
   var accessRef=reviewAccessRef(true);
-  mistakesPost("/api/miniapp/mistakes/review/start",{ad_supported:false,access_ref:accessRef,category:ACTIVE_CAT==="all"?null:ACTIVE_CAT,formats:SUPPORTED_FORMATS,language:LANG})
+  mistakesPost("/api/miniapp/mistakes/review/start",{ad_supported:false,access_ref:accessRef,category:ACTIVE_CAT==="all"?null:ACTIVE_CAT,formats:SUPPORTED_FORMATS,language:LANG,local_grading:PWA_MISTAKES_HOST||undefined})
   .then(function(r){return r.json().then(function(d){return{status:r.status,d:d}})})
   .then(function(res){
     var d=res.d||{};
@@ -355,6 +355,7 @@ function requestCloseReview(){
 }
 function keepReview(){var s=$("review-exit");if(s)s.hidden=true}
 function confirmCloseReview(){keepReview();closeReview()}
+/* NXT-001 2.11 local-grade: the server's rule for a question's key (mistake_drill_factory.grading_key); the server re-grades every recorded answer. The same function is in course-v3.html and course_v3_mistakes.html, checked by one parity test. */function localGrade(q,answer){var k=q&&q.key;if(!k||typeof k!=="object")return null;var n=function(v){return Array.from(String(v==null?"":v).replace(/[\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/g," ").replace(/^ | $/g,"")).slice(0,200).join("")};if(Array.isArray(k.answer_tokens)){if(!Array.isArray(answer)||!answer.length||!Array.isArray(q.tokens))return null;var s=answer.slice(0,30).map(n),t=q.tokens.slice(0,30).map(n),e=k.answer_tokens.slice(0,30).map(n);if(s.some(function(v){return!v})||s.length!==t.length||s.slice().sort().join("\n")!==t.slice().sort().join("\n"))return null;return{correct:s.length===e.length&&s.every(function(v,i){return v===e[i]}),selected_tokens:s,correct_answer:String(k.correct_answer||""),explanation:String(k.explanation||"")}}if(typeof answer!=="number"||!Number.isInteger(answer)||!Number.isInteger(k.answer_index)||!Array.isArray(q.options)||answer<0||answer>=q.options.length||k.answer_index<0||k.answer_index>=q.options.length)return null;return{correct:answer===k.answer_index,selected_index:answer,correct_index:k.answer_index,correct_answer:String(k.correct_answer||""),explanation:String(k.explanation||"")}}/* local-grade:end */
 /* Bu sahifa ko'rsata oladigan mashq turlari — server faqat shularni beradi. */
 var SUPPORTED_FORMATS=["meaning_choice","hanzi_choice","hanzi_from_pinyin","pinyin_choice","listening_choice","listening_pinyin","sentence_listening","sentence_meaning","gap_fill","dialog_choice","correct_choice","sentence_builder","listen_builder"];
 var LISTEN_FORMATS=["listening_choice","listening_pinyin","sentence_listening","listen_builder"];
@@ -448,38 +449,72 @@ function builderClear(){if(RV.locked)return;RV.builder=[];renderBuilderState()}
 function submitBuilder(){
   var q=RV.questions[RV.idx];if(RV.locked||!q||RV.builder.length!==q.tokens.length)return;RV.locked=true;renderBuilderState();
   var selected=RV.builder.map(function(x){return x.v});
+  var local=localAnswer(q,selected,{session_id:RV.session,question_id:q.id,selected_index:selected});
+  if(local){RV.answers.push({question_id:q.id,selected_tokens:local.selected_tokens});showBuilderResult(q,local);return}
   mistakesPost("/api/miniapp/mistakes/review/answer",{session_id:RV.session,question_id:q.id,selected_index:selected})
   .then(function(r){return r.json()}).then(function(d){
     if(!d||!d.ok||!Array.isArray(d.selected_tokens))throw new Error("answer_failed");
-    RV.answers.push({question_id:q.id,selected_tokens:d.selected_tokens});var correct=!!d.correct;haptic(correct?"success":"error");
-    if(window.PracticeCoach)PracticeCoach.answer(coachFor(q.category),correct,correct?L.correct:L.wrong);
-    var explanation=String(d.explanation||""),ex=explanation&&explanation!==String(d.correct_answer||"")?'<div class="ex">'+esc(explanation)+'</div>':"";
-    $("rv-fb").innerHTML='<div class="rv-fb '+(correct?"ok":"no")+'"><b><i class="ti ti-'+(correct?"circle-check":"alert-circle")+'"></i> '+(correct?L.correct:L.wrong)+'</b>'+(correct?"":'<div>'+L.exp+': '+esc(d.correct_answer||"")+'</div>')+ex+'</div>';
-    var last=RV.idx>=RV.questions.length-1;$("rv-foot").innerHTML='<button onclick="nextQuestion()">'+(last?'<i class="ti ti-check"></i> '+L.finish:L.next+' <i class="ti ti-arrow-right"></i>')+'</button>';
+    RV.answers.push({question_id:q.id,selected_tokens:d.selected_tokens});showBuilderResult(q,d);
   }).catch(function(){RV.locked=false;renderBuilderState();alert(L.err)});
+}
+function showBuilderResult(q,d){
+  var correct=!!d.correct;haptic(correct?"success":"error");
+  if(window.PracticeCoach)PracticeCoach.answer(coachFor(q.category),correct,correct?L.correct:L.wrong);
+  var explanation=String(d.explanation||""),ex=explanation&&explanation!==String(d.correct_answer||"")?'<div class="ex">'+esc(explanation)+'</div>':"";
+  $("rv-fb").innerHTML='<div class="rv-fb '+(correct?"ok":"no")+'"><b><i class="ti ti-'+(correct?"circle-check":"alert-circle")+'"></i> '+(correct?L.correct:L.wrong)+'</b>'+(correct?"":'<div>'+L.exp+': '+esc(d.correct_answer||"")+'</div>')+ex+'</div>';
+  var last=RV.idx>=RV.questions.length-1;$("rv-foot").innerHTML='<button onclick="nextQuestion()">'+(last?'<i class="ti ti-check"></i> '+L.finish:L.next+' <i class="ti ti-arrow-right"></i>')+'</button>';
 }
 
 function pickOption(i){
   var q=RV.questions[RV.idx];if(RV.locked)return;RV.locked=true;
   var btns=$("rv-opts").querySelectorAll(".rv-opt");
   for(var k=0;k<btns.length;k++)btns[k].disabled=true;
+  var local=localAnswer(q,i,{session_id:RV.session,question_id:q.id,selected_index:i});
+  if(local){RV.answers.push({question_id:q.id,selected_index:i});showOptionResult(q,btns,local);return}
   mistakesPost("/api/miniapp/mistakes/review/answer",{session_id:RV.session,question_id:q.id,selected_index:i})
   .then(function(r){return r.json()}).then(function(d){
     if(!d||!d.ok)throw new Error("answer_failed");
-    var chosen=Number(d.selected_index),correctIndex=Number(d.correct_index),correct=!!d.correct;
+    var chosen=Number(d.selected_index),correctIndex=Number(d.correct_index);
     if(!Number.isInteger(chosen)||!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>=q.options.length)throw new Error("answer_invalid");
     RV.answers.push({question_id:q.id,selected_index:chosen});
-    haptic(correct?"success":"error");
-    if(window.PracticeCoach)PracticeCoach.answer(coachFor(q.category),correct,correct?L.correct:L.wrong);
-    for(var j=0;j<btns.length;j++){var bi=+btns[j].getAttribute("data-i");
-      if(bi===correctIndex)btns[j].classList.add("ok");else if(bi===chosen)btns[j].classList.add("no");}
-    var explanation=String(d.explanation||"");
-    var ex=explanation&&explanation!==String(d.correct_answer||"")?'<div class="ex">'+esc(explanation)+'</div>':"";
-    $("rv-fb").innerHTML='<div class="rv-fb '+(correct?"ok":"no")+'"><b><i class="ti ti-'+(correct?"circle-check":"alert-circle")+'"></i> '+(correct?L.correct:L.wrong)+'</b>'+(correct?"":'<div>'+L.exp+': '+esc(d.correct_answer||q.options[correctIndex])+'</div>')+ex+'</div>';
-    var last=RV.idx>=RV.questions.length-1;
-    $("rv-foot").innerHTML='<button onclick="nextQuestion()">'+(last?'<i class="ti ti-check"></i> '+L.finish:L.next+' <i class="ti ti-arrow-right"></i>')+'</button>';
+    showOptionResult(q,btns,d);
   }).catch(function(){RV.locked=false;for(var j=0;j<btns.length;j++)btns[j].disabled=false;alert(L.err)});
 }
+function showOptionResult(q,btns,d){
+  var chosen=Number(d.selected_index),correctIndex=Number(d.correct_index),correct=!!d.correct;
+  haptic(correct?"success":"error");
+  if(window.PracticeCoach)PracticeCoach.answer(coachFor(q.category),correct,correct?L.correct:L.wrong);
+  for(var j=0;j<btns.length;j++){var bi=+btns[j].getAttribute("data-i");
+    if(bi===correctIndex)btns[j].classList.add("ok");else if(bi===chosen)btns[j].classList.add("no");}
+  var explanation=String(d.explanation||"");
+  var ex=explanation&&explanation!==String(d.correct_answer||"")?'<div class="ex">'+esc(explanation)+'</div>':"";
+  $("rv-fb").innerHTML='<div class="rv-fb '+(correct?"ok":"no")+'"><b><i class="ti ti-'+(correct?"circle-check":"alert-circle")+'"></i> '+(correct?L.correct:L.wrong)+'</b>'+(correct?"":'<div>'+L.exp+': '+esc(d.correct_answer||q.options[correctIndex])+'</div>')+ex+'</div>';
+  var last=RV.idx>=RV.questions.length-1;
+  $("rv-foot").innerHTML='<button onclick="nextQuestion()">'+(last?'<i class="ti ti-check"></i> '+L.finish:L.next+' <i class="ti ti-arrow-right"></i>')+'</button>';
+}
+/* NXT-001 2.11 (PWA): with a key from the server, an answer is graded on the device and its
+   feedback shows at once. The answers are recorded in order in the background, each with the
+   verdict shown (the server re-grades and only logs a mismatch). review/complete first waits
+   until all of them are committed; Telegram keeps server grading. */
+function localAnswer(q,answer,body){
+  if(!PWA_MISTAKES_HOST||!RV)return null;
+  var graded=localGrade(q,answer);if(!graded)return null;
+  body.local_correct=graded.correct;(RV.unsent=RV.unsent||[]).push(body);reviewFlush(RV);
+  return graded;
+}
+function reviewFlush(rv){
+  if(rv.flushing)return rv.flushing;
+  function step(){
+    if(!rv.unsent||!rv.unsent.length)return true;
+    return mistakesPost("/api/miniapp/mistakes/review/answer",rv.unsent[0]).then(function(r){return r.json()}).then(function(d){
+      if(!d||!d.ok)throw new Error("answer_failed");
+      rv.unsent.shift();return step();
+    });
+  }
+  rv.flushing=Promise.resolve().then(step).then(function(){return true},function(){return false}).then(function(ok){rv.flushing=null;return ok});
+  return rv.flushing;
+}
+function reviewCommitted(rv){return reviewFlush(rv).then(function(ok){return ok&&rv.unsent.length?reviewCommitted(rv):ok})}
 function nextQuestion(){
   RV.locked=false;
   if(RV.idx>=RV.questions.length-1){finishReview();return}
@@ -491,12 +526,18 @@ function finishReview(){
   RV.loading=true;
   $("rv-fill").style.width="100%";
   $("rv-foot").innerHTML='<button disabled>'+L.loading+'</button>';
-  mistakesPost("/api/miniapp/mistakes/review/complete",{session_id:RV.session,answers:RV.answers})
-  .then(function(r){return r.json()}).then(function(d){
-    if(!d||!d.ok){alert(L.err);closeReview();location.reload();return}
-    clearReviewAccessRef();
-    renderResult(d);
-  }).catch(function(){alert(L.err);closeReview();location.reload()});
+  var rv=RV;
+  (rv.unsent?reviewCommitted(rv):Promise.resolve(true)).then(function(committed){
+    if(RV!==rv)return;
+    /* 2.11: an answer that cannot be committed keeps the session on the device; Finish retries. */
+    if(!committed){rv.loading=false;alert(L.err);$("rv-foot").innerHTML='<button onclick="finishReview()"><i class="ti ti-check"></i> '+L.finish+'</button>';return}
+    mistakesPost("/api/miniapp/mistakes/review/complete",{session_id:rv.session,answers:rv.answers})
+    .then(function(r){return r.json()}).then(function(d){
+      if(!d||!d.ok){alert(L.err);closeReview();location.reload();return}
+      clearReviewAccessRef();
+      renderResult(d);
+    }).catch(function(){alert(L.err);closeReview();location.reload()});
+  });
 }
 function renderResult(d){
   var xp=(d.reward&&d.reward.awarded_xp)||0;

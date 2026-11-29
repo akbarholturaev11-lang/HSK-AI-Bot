@@ -342,6 +342,8 @@ class PwaMistakeStart(BaseModel):
     category: Literal["all", "word", "grammar", "character", "pronunciation"] | None = None
     formats: list[str] | None = None
     language: Literal["uz", "ru", "tj"] | None = None
+    # NXT-001 2.11: the review grades on the device; each question carries its key.
+    local_grading: bool = False
 
 
 class PwaMistakeAnswer(BaseModel):
@@ -349,6 +351,8 @@ class PwaMistakeAnswer(BaseModel):
     session_id: str
     question_id: str
     selected_index: int | list[str]
+    # NXT-001 2.11: the device's verdict, never trusted; a mismatch is logged.
+    local_correct: bool | None = None
 
 
 class PwaMistakeComplete(BaseModel):
@@ -934,7 +938,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     actor, ad_supported=False,
                     access_ref=payload.access_ref, category=payload.category,
                     formats=payload.formats, language=payload.language,
-                    analytics_client="iphone_pwa",
+                    analytics_client="iphone_pwa", local_grading=payload.local_grading,
                 )
             err = result.get("error")
             status = (200 if result.get("ok") else 403 if err in {
@@ -947,6 +951,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
 
     @router.post("/api/v3/pwa/mistakes/review/answer")
     async def pwa_mistake_review_answer(request: Request):
+        from app.services import mistake_drill_factory as drills
         from app.services.course_mistake_service import CourseMistakeService
         try:
             require_same_origin(request, settings_obj)
@@ -970,6 +975,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     selected_index=payload.selected_index,
                     analytics_client="iphone_pwa",
                 )
+            drills.log_local_grading_mismatch(
+                "iphone_pwa", "mistakes", payload.question_id, payload.local_correct, result,
+            )
             return JSONResponse(
                 result, status_code=200 if result.get("ok") else 400,
                 headers=_NO_STORE,

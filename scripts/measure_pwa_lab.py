@@ -604,6 +604,15 @@ def flow_fixture(lang: str = "uz"):
         return {"id": "mistake-review:lab", "version": 2, "category": "all",
                 "targets": len(questions), "questions": questions}
 
+    def with_keys(payload, keyed):
+        # Like mistake_drill_factory.public_question(local_grading=True): option 0 is right here.
+        if keyed:
+            payload = json.loads(json.dumps(payload))
+            for item in payload.get("items") or payload.get("questions") or []:
+                question = item.get("question", item)
+                question["key"] = {"answer_index": 0, "correct_answer": question["options"][0], "explanation": ""}
+        return payload
+
     def adaptive_plan():
         # The shape CourseAdaptiveLessonService returns: one meaning_choice item per slot.
         words = [w for w in json.loads((STATIC / "course_v3_data/hsk1/lesson_01.json").read_text())
@@ -719,7 +728,8 @@ def flow_fixture(lang: str = "uz"):
             elif path == "/api/v3/pwa/exams/start":
                 route.fulfill(json={"ok": True, "duplicate": False, "session": self.exam})
             elif path == "/api/v3/pwa/mistakes/review/start":
-                route.fulfill(json={"ok": True, "duplicate": False, "session": self.review})
+                route.fulfill(json={"ok": True, "duplicate": False, "session": with_keys(
+                    self.review, (request.post_data_json or {}).get("local_grading") is True)})
             elif path == "/api/v3/pwa/voice/session/start":
                 route.fulfill(json={"ok": True, "session_id": "voice-lab", "live_available": False,
                                     "course_context": {"words": [], "review_words": []},
@@ -739,8 +749,9 @@ def flow_fixture(lang: str = "uz"):
             elif path == "/api/v3/pwa/subscription/overview":
                 route.fulfill(json=overview())
             elif path == "/api/v3/pwa/adaptive/plan":
+                keyed = (request.post_data_json or {}).get("local_grading") is True
                 route.fulfill(json={"ok": True, "enabled": self.adaptive_enabled,
-                                    "plan": adaptive_plan() if self.adaptive_enabled else None})
+                                    "plan": with_keys(adaptive_plan(), keyed) if self.adaptive_enabled else None})
             elif path == "/api/v3/pwa/adaptive/answer":
                 picked = (request.post_data_json or {}).get("selected_index")
                 route.fulfill(json={"ok": True, "correct": picked == 0, "correct_index": 0,

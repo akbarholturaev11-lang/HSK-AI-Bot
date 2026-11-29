@@ -467,7 +467,7 @@ identity.
   the tab's skeleton 420–480 → 14–17; release to settled 1936–2160 →
   614–617 (the 600 ms minimum spin). The version check is a 304 without a
   body (Chromium); on the iPhone it is to be confirmed on the device.
-- [ ] 2.11 Answers graded on the device in the in-lesson personal review and
+- [x] 2.11 Answers graded on the device in the in-lesson personal review and
   the Mistakes review (design decision 15; owner choice (a) on 2026-11-23
   covers both).
   - **Server:** when the request declares local grading, the adaptive plan
@@ -495,6 +495,9 @@ identity.
     duplicate-answer results;
   - an old client request without the field gets no key;
   - the analytics and monitoring checker and the Mini App smoke tests pass.
+
+  Status (2026-11-29): done. See "Answers graded on the device" in
+  `docs/PERFORMANCE_PWA_PROGRESSIVE_LOADING.md`.
 - [x] 2.12 Pro, trial and limit windows (design decision 16; PWA only).
   - Sheet: no loading text; as many skeleton plans as the server last
     returned; the course page's actor is reused; a repeat open shows the

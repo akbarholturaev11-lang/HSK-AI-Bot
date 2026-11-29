@@ -6337,7 +6337,7 @@ function cardPictureReview(c){
    odatdagidek davom etadi. Joylashuv qoidasi serverdagi `placement_slots`. */
 var ADAPTIVE_FORMATS=["meaning_choice","hanzi_choice","hanzi_from_pinyin","pinyin_choice","listening_choice","listening_pinyin","sentence_listening","sentence_meaning","gap_fill","dialog_choice","correct_choice","sentence_builder","listen_builder"];
 var ADAPTIVE_BUILDERS=["sentence_builder","listen_builder"];
-var ADAPTIVE_OUTBOX_MAX=10,ADAPTIVE_OUTBOX_TTL_MS=36*60*60*1000;
+var ADAPTIVE_OUTBOX_MAX=10,ADAPTIVE_OUTBOX_TTL_MS=36*60*60*1000;/* NXT-001 2.11 local-grade: the server's rule for a question's key (mistake_drill_factory.grading_key); the server re-grades every recorded answer. The same function is in course-v3.html and course_v3_mistakes.html, checked by one parity test. */function localGrade(q,answer){var k=q&&q.key;if(!k||typeof k!=="object")return null;var n=function(v){return Array.from(String(v==null?"":v).replace(/[\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/g," ").replace(/^ | $/g,"")).slice(0,200).join("")};if(Array.isArray(k.answer_tokens)){if(!Array.isArray(answer)||!answer.length||!Array.isArray(q.tokens))return null;var s=answer.slice(0,30).map(n),t=q.tokens.slice(0,30).map(n),e=k.answer_tokens.slice(0,30).map(n);if(s.some(function(v){return!v})||s.length!==t.length||s.slice().sort().join("\n")!==t.slice().sort().join("\n"))return null;return{correct:s.length===e.length&&s.every(function(v,i){return v===e[i]}),selected_tokens:s,correct_answer:String(k.correct_answer||""),explanation:String(k.explanation||"")}}if(typeof answer!=="number"||!Number.isInteger(answer)||!Number.isInteger(k.answer_index)||!Array.isArray(q.options)||answer<0||answer>=q.options.length||k.answer_index<0||k.answer_index>=q.options.length)return null;return{correct:answer===k.answer_index,selected_index:answer,correct_index:k.answer_index,correct_answer:String(k.correct_answer||""),explanation:String(k.explanation||"")}}/* local-grade:end */
 var Adaptive={token:0,plan:null,slots:{},card:null};
 function adaptiveText(key){
   var F={label:{uz:"Shaxsiy takror",ru:"Личное повторение",tj:"Такрори шахсӣ"},
@@ -6390,7 +6390,7 @@ function adaptiveLoad(level,lessonOrder){
   adaptiveFlushOutbox();
   var ctrl=window.AbortController?new AbortController():null;
   var timer=setTimeout(function(){if(ctrl)ctrl.abort()},6000);
-  _apiPost("/api/v3/adaptive/plan",{level:level,lesson_order:lessonOrder,formats:ADAPTIVE_FORMATS,language:LANG},{signal:ctrl&&ctrl.signal})
+  _apiPost("/api/v3/adaptive/plan",{level:level,lesson_order:lessonOrder,formats:ADAPTIVE_FORMATS,language:LANG,local_grading:PWA_COURSE_HOST||undefined},{signal:ctrl&&ctrl.signal}) /* 2.11: the PWA grades on the device; Telegram keeps server grading. */
     .then(function(r){return r.ok?r.json():null})
     .then(function(d){
       clearTimeout(timer);
@@ -6449,7 +6449,7 @@ function adaptivePick(k){
   adaptiveSubmit(card,{selected_index:k});
 }
 function adaptiveSubmit(card,answer){
-  var body={plan_id:card.plan,item_id:card.item.id};for(var key in answer)body[key]=answer[key];
+  var body={plan_id:card.plan,item_id:card.item.id};for(var key in answer)body[key]=answer[key];var local=PWA_COURSE_HOST?localGrade(card.item.question,"selected_tokens" in answer?answer.selected_tokens:answer.selected_index):null;if(local){body.local_correct=local.correct;adaptiveFeedback(local)} /* 2.11: feedback at once; the answer is recorded in the background, a failure goes to the outbox. */
   var ctrl=window.AbortController?new AbortController():null;
   var timer=setTimeout(function(){if(ctrl)ctrl.abort()},8000);
   _apiPost("/api/v3/adaptive/answer",body,{signal:ctrl&&ctrl.signal})
@@ -6459,14 +6459,14 @@ function adaptiveSubmit(card,answer){
       return r.json().catch(function(){return{}});
     })
     .then(function(d){
-      if(Adaptive.card!==card)return;
+      if(local||Adaptive.card!==card)return;
       /* Rad etilgan javob (eskirgan reja, flag o'chdi) — darsni to'xtatmaymiz. */
       if(!d||d.ok!==true){adaptiveContinue();return}
       adaptiveFeedback(d);
     })
     .catch(function(){
       clearTimeout(timer);
-      if(Adaptive.card!==card)return;
+      if(local){adaptiveQueue(body);return}if(Adaptive.card!==card)return;
       adaptiveQueue(body);
       adaptiveBar(null,adaptiveText("savedOffline"),"");
     });
@@ -6863,7 +6863,7 @@ function flowDone(){
         result&&Object.prototype.hasOwnProperty.call(result,"review");
       applyLessonDone(cur,d,showLearningResult);
     })
-    .catch(function(){showLessonCompleteRetry(serverSaveErrorText())});
+    .catch(function(){showLessonCompleteRetry(serverSaveErrorText())}).then(function(){if(PWA_COURSE_HOST)adaptiveFlushOutbox()}); /* 2.11: answers kept on the device are sent once lesson/complete has settled. */
 }
 
 /* ---------- Mashq ---------- */

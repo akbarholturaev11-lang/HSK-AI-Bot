@@ -2107,7 +2107,7 @@
     {"path":"app/services/activity_feedback_service.py","reason":"PR #357: the ordinary feedback prepare response adds two localized presentation fields only (reward_hint and dismiss_label); canonical eligibility, reservation, cooldown, prompt attempts, completion, reward, discount, BotFeedback rows and analytics are unchanged. Existing partial platform coverage remains partial. tests/test_android_activity_feedback.py verifies unchanged reward/owner behavior."},
     {
       "path": "app/services/course_adaptive_lesson_service.py",
-      "reason": "HSK exam text_choice single-gap mistakes now retain their original grammar-in-context skill instead of being counted as generic meaning errors. Existing adaptive_review plan/answer event names, signed actor, storage, event timing, KPI denominators, and Admin projections are unchanged. The existing skill attribute now reflects the corrected error category; focused adaptive and mistake-target regression tests cover the revised selection and existing event writers."
+      "reason": "NXT-001 2.11: when the PWA sends local_grading, the response also carries each question's grading key (mistake_drill_factory.public_question); an answer may carry local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The adaptive_review plan and answer events, their names, signed actor, storage, timing, the server grading, first-answer-final rule and XP are unchanged; old requests get today's response."
     },
     {
       "path": "app/main.py",
@@ -2132,6 +2132,14 @@
     {
       "path": "app/services/voice_practice_service.py",
       "reason": "UIUX-008 returns an unclear result for an empty or noisy pronunciation transcript before scoring, so such a try writes no word mastery or mistake. Scored attempts, quota accounting and the voice_started/voice_completed session events are unchanged; no analytics event writer sits on the changed path."
+    },
+    {
+      "path": "app/api/course_adaptive.py",
+      "reason": "NXT-001 2.11: when the PWA sends local_grading, the response also carries each question's grading key (mistake_drill_factory.public_question); an answer may carry local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The routes, actor resolution, adaptive_review and lesson events and their payloads are unchanged."
+    },
+    {
+      "path": "app/services/course_mistake_service.py",
+      "reason": "NXT-001 2.11: when the PWA sends local_grading, the response also carries each question's grading key (mistake_drill_factory.public_question); an answer may carry local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The mistake_review_started, answered and completed events, the server re-grading against the stored snapshot, targets, boxes and XP are unchanged; Telegram and old requests get no key."
     }
   ],
   "monitoring": {
@@ -2470,7 +2478,11 @@
       },
       {
         "target": "/api/v3/pwa/mistakes/review/start",
-        "reason": "The existing request now accepts the shipped browser capability list up to the shared 40-item bound. It uses the same authenticated mistake review service and existing load failure reporting. Full server mistake-review Inbox coverage remains partial."
+        "reason": "NXT-001 2.11: when the PWA sends local_grading, the response also carries each question's grading key (mistake_drill_factory.public_question); an answer may carry local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The request also keeps the shipped browser capability list up to the shared 40-item bound. The same authenticated mistake review service and existing load failure reporting are used; full server mistake-review monitoring remains partial."
+      },
+      {
+        "target": "/api/v3/pwa/mistakes/review/answer",
+        "reason": "NXT-001 2.11: when the PWA sends local_grading, the response also carries each question's grading key (mistake_drill_factory.public_question); an answer may carry local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The answer is recorded and graded by the same service call as before. The same authenticated mistake review service and existing load failure reporting are used; full server mistake-review monitoring remains partial."
       },
       {
         "target": "/api/v3/pwa/subscription/overview",

@@ -3101,11 +3101,14 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(start.await_args.args[0].id, 1)
             self.assertIs(start.await_args.kwargs["ad_supported"], False)
             self.assertEqual(start.await_args.kwargs["formats"], formats)
+            self.assertIs(start.await_args.kwargs["local_grading"], False)
             excessive = await self.client.post(
                 start_url, headers=headers, json={**payload, "formats": [formats[0]] * 41},
             )
             self.assertEqual(excessive.status_code, 422)
             start.assert_awaited_once()
+            await self.client.post(start_url, headers=headers, json={**payload, "local_grading": True})
+            self.assertIs(start.await_args.kwargs["local_grading"], True)
             start.return_value = {"ok": False, "error": "free_feature_limit_reached"}
             limited = await self.client.post(start_url, headers=headers, json=payload)
             self.assertEqual(limited.status_code, 403)
@@ -3116,6 +3119,15 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(marked.status_code, 200, marked.text)
             self.assertEqual(answer.await_args.args[0].id, 1)
+            with self.assertLogs("app.services.mistake_drill_factory", "WARNING") as logged:
+                checked = await self.client.post(
+                    "/api/v3/pwa/mistakes/review/answer", headers=headers,
+                    json={"session_id": "review-1", "question_id": "q1", "selected_index": 1,
+                          "local_correct": False},
+                )
+            self.assertEqual(checked.json(), {"ok": True, "selected_index": 1, "correct": True})
+            self.assertIn("(iphone_pwa, mistakes): q1", logged.output[0])
+            self.assertNotIn("local_correct", answer.await_args.kwargs)
             graded = await self.client.post(
                 "/api/v3/pwa/mistakes/review/complete", headers=headers,
                 json={"session_id": "review-1", "answers": []},

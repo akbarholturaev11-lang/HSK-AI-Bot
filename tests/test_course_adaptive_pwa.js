@@ -292,6 +292,56 @@ async function main() {
     assert.match(h.$("#f-bar").className, /show ok/);
   }
 
+  // 8) NXT-001 2.11: with a key the PWA grades on the device. Feedback shows in
+  //    the tap's own task; the answer is recorded in the background, and a
+  //    failure goes to the outbox even after the learner moved on.
+  {
+    const key = { answer_index: 1, correct_answer: "好", explanation: "" };
+    const h = harness();
+    await loadPlan(h, plan([item(1, "meaning_choice", { key }), item(2, "sentence_builder",
+      { options: undefined, tokens: ["是", "我", "学生"], key: { answer_tokens: ["我", "是", "学生"], correct_answer: "我是学生", explanation: "" } })]));
+    assert.equal(h.posts[0].body.local_grading, true, "the PWA declares local grading");
+    h.Flow.i = 2;
+    h.run("Flow.next()");
+    h.respond.answer = new Error("offline");
+    h.$("#f-body").querySelectorAll(".opt")[0].onclick();
+    assert.match(h.$("#f-bar").className, /show no/, "feedback before any reply");
+    assert.match(h.$("#f-msg").innerHTML, /To'g'ri javob: 好/);
+    const options = h.$("#f-body").querySelectorAll(".opt");
+    assert.ok(options[1].classList.contains("sel") && options[0].classList.contains("bad"));
+    h.$("#f-barbtn").onclick();
+    await settle();
+    assert.deepEqual(h.outbox().map((e) => e.body), [{ plan_id: 41, item_id: "a1:11:meaning_choice", selected_index: 0, local_correct: false }],
+      "the failed answer is kept for the next flush, with the device's verdict for the server's log");
+    assert.doesNotMatch(h.$("#f-msg").innerHTML, /internet qaytganda/);
+
+    h.run("Flow.next()");
+    h.respond.answer = [200, { ok: true, correct: true }];
+    const bank = () => h.$("#ad-bank").querySelectorAll("button");
+    for (const i of ["0", "1", "2"]) bank().find((b) => b.dataset.i === i).onclick();
+    assert.match(h.$("#f-bar").className, /show no/, "是我学生 is wrong on the device at once");
+    await settle();
+    assert.match(h.$("#f-bar").className, /show no/, "the server's reply never changes the feedback shown");
+    const sent = h.posts.filter((p) => p.url.endsWith("/answer")).pop().body;
+    assert.deepEqual(sent, { plan_id: 41, item_id: "a2:12:sentence_builder", selected_tokens: ["是", "我", "学生"], local_correct: false });
+  }
+
+  // 9) Telegram keeps server grading, even if a key were present.
+  {
+    const h = harness();
+    h.run("PWA_COURSE_HOST = false; INIT_DATA = \"telegram-init\"");
+    await loadPlan(h, plan([item(1, "meaning_choice", { key: { answer_index: 1, correct_answer: "好", explanation: "" } })]));
+    assert.equal("local_grading" in h.posts[0].body, false);
+    h.Flow.i = 2;
+    h.run("Flow.next()");
+    h.respond.answer = [200, { ok: true, correct: true, correct_index: 1, selected_index: 1 }];
+    h.$("#f-body").querySelectorAll(".opt")[1].onclick();
+    assert.doesNotMatch(h.$("#f-bar").className, /show/, "no feedback before the server's reply");
+    await settle();
+    assert.match(h.$("#f-bar").className, /show ok/);
+    assert.equal("local_correct" in h.posts.filter((p) => p.url.endsWith("/answer")).pop().body, false);
+  }
+
   console.log("course adaptive PWA module: ok");
 }
 
