@@ -160,6 +160,9 @@ def probe(page):
     return page.evaluate("window.__p")
 
 
+SAMPLING_SLACK_MS = 100
+
+
 def first_on(events):
     return next((t for on, t in events if on), None)
 
@@ -225,8 +228,9 @@ def test_a_word_start_follows_the_rule_whatever_its_speed_and_a_ready_page_shows
     page.wait_for_timeout(100)
     p = probe(page)
     shown_at = first_on(p["panda"])
-    if p["revealed"] - opened < 300:
-        assert shown_at is None, p
+    if shown_at is None:
+        # A fast start; the probe sees the reveal on the next frame, which a slow runner draws late.
+        assert p["revealed"] - opened < 300 + SAMPLING_SLACK_MS, p
     else:
         assert shown_at - opened >= 299 and p["revealed"] - shown_at >= 290, p
     assert_one_loader(page)

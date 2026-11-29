@@ -165,6 +165,15 @@ class AdaptiveLessonPage(LessonPage):
             super().serve(route)
 
 
+def until(page, ready, timeout_ms=5000):
+    """Poll a fixture list: route handlers run between Playwright calls."""
+    for _ in range(timeout_ms // 100):
+        if ready():
+            return True
+        page.wait_for_timeout(100)
+    return bool(ready())
+
+
 def open_adaptive_lesson(browser, fixture):
     page = fixture.open(browser)
     errors = []
@@ -183,7 +192,7 @@ def test_personal_review_feedback_comes_at_once_and_the_lesson_continues(browser
     page, errors = open_adaptive_lesson(browser, fixture)
     tap = page.evaluate(TAP_JS, "#f-body .opt[data-k='1']")
     assert tap["ms"] <= 200 and "show no" in tap["bar"], tap
-    assert fixture.held, "the answer is still on its way"
+    assert until(page, lambda: fixture.held), "the answer is still on its way"
     page.locator("#f-barbtn").click()
     page.wait_for_function("Adaptive.card === null && Flow.i === 2 && document.querySelector('#flow.on')")
     assert "Shaxsiy" not in (page.locator("#f-stage").text_content() or "")
@@ -205,10 +214,7 @@ def test_personal_review_failure_is_sent_once_the_lesson_is_saved(browser):
                                                  "selected_index": 0, "local_correct": True}
     fixture.mode = "ok"
     page.evaluate("Flow.exitRequired = []; flowDone()")
-    for _ in range(50):
-        if fixture.lesson_completions:
-            break
-        page.wait_for_timeout(100)
+    assert until(page, lambda: fixture.lesson_completions)
     page.wait_for_timeout(300)
     assert fixture.adaptive_answers == [], "nothing is sent before lesson/complete settles"
     route = fixture.lesson_completions.pop()

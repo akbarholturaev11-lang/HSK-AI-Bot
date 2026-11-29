@@ -313,10 +313,9 @@ def test_only_a_newer_page_reloads_once(browser):
     assert fixture.documents[1][1] == fixture.documents[0][1]
     assert fixture.documents[1][1] != page.url
     fixture.modified = NEWER
-    page.evaluate("App.show('profile')")
-    page.evaluate("window.scrollTo(0, 0)")
+    on_tab(page, "profile")
     with page.expect_navigation(wait_until="domcontentloaded"):
-        page.evaluate(PULL_JS, [[60, 120, 180], True])
+        assert page.evaluate(PULL_JS, [[60, 120, 180], True])["state"] == "armed"
     page.wait_for_function("window.MAP && MAP.authenticated")
     page.wait_for_timeout(1500)
     kinds = [kind for kind, _ in fixture.documents]

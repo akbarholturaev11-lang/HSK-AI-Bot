@@ -861,9 +861,10 @@ its panda at once and its 720 ms lesson minimum. No new copy.
   same timing.
 - **First open of a word page:** the course entry shows only Back for the
   first 300 ms, then the panda. The frame is revealed when the child is
-  ready, but not sooner than 300 ms after the panda appeared. Behind the
-  hidden frame the child's own loader takes no part, so the learner sees one
-  loader at a time.
+  ready, but not sooner than 300 ms after the panda's first frame (counted
+  from the frame, not the insert, so a slow phone still shows it 300 ms;
+  CI WebKit showed 275–285 ms before this). Behind the hidden frame the
+  child's own loader takes no part, so the learner sees one loader at a time.
 - **Test and Mistakes centres:** no panda. Until the child paints, the
   course draws the centre's first viewport (`PRACTICE_COVER` and
   `practiceCover` in `course-v3.html`), the same way as the Dictionary

@@ -40,7 +40,8 @@ class CourseMobilePracticeContractTests(unittest.TestCase):
         # pages only after 300 ms, and the Test and Mistakes centres never.
         self.assertIn('entry.className="pwa-practice-entry";'
                       'entry.innerHTML=word||PRACTICE_COVER[kind]?"":renderStudyPreparing();', SOURCE)
-        self.assertIn('entry.insertAdjacentHTML("afterbegin",renderStudyPreparing());current.pandaAt=Date.now()},300)', SOURCE)
+        self.assertIn('entry.insertAdjacentHTML("afterbegin",renderStudyPreparing());current.pandaAt=Date.now();'
+                      'requestAnimationFrame(function(){current.pandaAt=Date.now()})},300)', SOURCE)
         self.assertEqual(SOURCE.count('=renderStudyPreparing();'), 2)
 
     def test_unauthenticated_practice_cannot_skip_the_server_gate(self):

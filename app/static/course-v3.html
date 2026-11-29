@@ -8574,7 +8574,7 @@ var RESOURCE=(function(){
     return closePracticeFrame(child);
   }
   function revealPracticeFrame(child){
-    if(!isPracticeFrame(child)||PRACTICE.entry.hidden)return;var current=PRACTICE,left=current.pandaAt?300-(Date.now()-current.pandaAt):0;clearTimeout(current.pandaTimer);if(left>0){clearTimeout(current.revealTimer);current.revealTimer=setTimeout(function(){current.pandaAt=0;if(PRACTICE===current)revealPracticeFrame(child)},left);return}clearTimeout(current.coverTimer);if(current.cover)clearTimeout(current.cover._bars);
+    if(!isPracticeFrame(child)||PRACTICE.entry.hidden)return;var current=PRACTICE,left=current.pandaAt?300-(Date.now()-current.pandaAt):0;clearTimeout(current.pandaTimer);if(left>0){clearTimeout(current.revealTimer);current.revealTimer=setTimeout(function(){if(PRACTICE===current)revealPracticeFrame(child)},left);return}clearTimeout(current.coverTimer);if(current.cover)clearTimeout(current.cover._bars);
     PRACTICE.entry.hidden=true;PRACTICE.frame.hidden=false;PRACTICE.layer.classList.toggle("pwa-practice-dark",PRACTICE.feature==="voice"); syncPracticeChrome();
     PRACTICE.frame.focus({preventScroll:true});
   }
@@ -8607,7 +8607,7 @@ var RESOURCE=(function(){
     backButton.setAttribute("aria-label",commonMessage("action.back",""));backButton.innerHTML='<i class="ti ti-arrow-left" aria-hidden="true"></i>';
     backButton.onclick=practiceBack;var cover=PRACTICE_COVER[kind]?practiceCover(kind,backButton):null;entry.appendChild(cover||backButton);
     var background=Array.from(wrap.children).filter(function(node){return !node.inert});
-    PRACTICE={layer:layer,entry:entry,frame:frame,background:background,focus:document.activeElement,feature:kind,cover:cover};var current=PRACTICE;if(word)current.pandaTimer=setTimeout(function(){if(PRACTICE!==current||entry.hidden)return;entry.insertAdjacentHTML("afterbegin",renderStudyPreparing());current.pandaAt=Date.now()},300);if(cover)current.coverTimer=setTimeout(function(){practiceCoverError(current)},20000);
+    PRACTICE={layer:layer,entry:entry,frame:frame,background:background,focus:document.activeElement,feature:kind,cover:cover};var current=PRACTICE;if(word)current.pandaTimer=setTimeout(function(){if(PRACTICE!==current||entry.hidden)return;entry.insertAdjacentHTML("afterbegin",renderStudyPreparing());current.pandaAt=Date.now();requestAnimationFrame(function(){current.pandaAt=Date.now()})},300); /* 2.8: the 300 ms stay counts from the panda's first frame, so a slow phone still shows it 300 ms. */if(cover)current.coverTimer=setTimeout(function(){practiceCoverError(current)},20000);
     background.forEach(function(node){node.inert=true});
     frame.title=label;frame.hidden=true;frame.dataset.practiceKind=PRACTICE.feature;
     if(/^\/iphone-pwa\/practice\/(?:pronunciation|voice)$/.test(target.pathname))frame.allow="microphone 'self'";
