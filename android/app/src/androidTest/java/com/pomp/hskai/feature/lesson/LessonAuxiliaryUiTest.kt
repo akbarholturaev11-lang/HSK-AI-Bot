@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -60,7 +61,7 @@ class LessonAuxiliaryUiTest {
             }
             val local = base.createConfigurationContext(configuration)
             val density = LocalDensity.current.density
-            PompColors.useDarkTheme(dark)
+            SideEffect { PompColors.useDarkTheme(dark) }
             CompositionLocalProvider(LocalContext provides local, LocalConfiguration provides configuration,
                 LocalDensity provides Density(density, scale), LocalActivityResultRegistryOwner provides compose.activity) {
                 MaterialTheme(colorScheme = pompColorScheme(dark, PompColors.paletteFor(dark)), typography = PompTypography) {
@@ -101,7 +102,7 @@ class LessonAuxiliaryUiTest {
                 val prefix = "$locale-${if (night) "dark" else "light"}-${if (large) "200" else "100"}-$name"
                 fun save(suffix: String) {
                     val file = "$prefix-$suffix.png"
-                    compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap().let { bitmap ->
+                    compose.onNode(isDialog()).captureToImage().asAndroidBitmap().let { bitmap ->
                         File(evidence, file).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                     }
                     records += file
@@ -113,8 +114,7 @@ class LessonAuxiliaryUiTest {
                 }
                 save("bottom")
                 val before = closes
-                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
-                    .performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
                 if (name == "exit-guard") {
                     compose.waitUntil(5_000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
                     assertEquals(before, closes)

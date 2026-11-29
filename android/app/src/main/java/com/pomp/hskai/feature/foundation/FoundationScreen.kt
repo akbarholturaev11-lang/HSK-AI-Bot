@@ -99,7 +99,8 @@ internal fun FoundationScreen(
                 FoundationTopBar(state.progress, state.required, state.cardIndex, state.cards.size, onClose)
                 val card = state.currentCard
                 if (card != null) {
-                    val cardScroll = androidx.compose.runtime.key(card.id) { rememberScrollState() }
+                    val cardScroll = rememberScrollState()
+                    androidx.compose.runtime.LaunchedEffect(card.id) { cardScroll.scrollTo(0) }
                     Column(
                         modifier = Modifier
                             .weight(1f)

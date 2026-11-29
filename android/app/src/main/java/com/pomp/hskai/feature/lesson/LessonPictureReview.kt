@@ -535,13 +535,6 @@ internal fun LessonMicButton(
     val micShape = RoundedCornerShape(20.dp)
     val micColor = if (isRecording) PompColors.CinnabarInk else PompColors.Cinnabar
     Box(modifier = Modifier.padding(bottom = PompSpacing.Small)) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .offset(y = 6.dp)
-                .clip(micShape)
-                .background(if (enabled) PompColors.CinnabarInk else PompColors.Divider),
-        )
         Surface(
             onClick = {
                 val granted = ContextCompat.checkSelfPermission(
@@ -564,7 +557,7 @@ internal fun LessonMicButton(
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_phosphor_microphone),
                     contentDescription = stringResource(R.string.hsk_course_course_voice_inline_a11y_mic),
-                    tint = PompColors.Paper,
+                    tint = if (isRecording) PompColors.Paper else PompColors.OnCinnabar,
                     modifier = Modifier.size(36.dp),
                 )
             }

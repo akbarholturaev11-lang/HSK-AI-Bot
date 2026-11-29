@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -72,7 +73,7 @@ class LessonUiContractTest {
             }
             val local = base.createConfigurationContext(config)
             val density = LocalDensity.current.density
-            PompColors.useDarkTheme(dark)
+            SideEffect { PompColors.useDarkTheme(dark) }
             CompositionLocalProvider(LocalContext provides local, LocalConfiguration provides config,
                 LocalDensity provides Density(density, fontScale), LocalActivityResultRegistryOwner provides compose.activity) {
                 MaterialTheme(colorScheme = pompColorScheme(dark, PompColors.paletteFor(dark)), typography = PompTypography) {
@@ -176,9 +177,18 @@ class LessonUiContractTest {
                 height = phoneHeight; fontScale = if (large) 2f else 1f
             }
             for ((name, next) in scenarios(language)) {
-                compose.runOnIdle { ui = next }
+                val gradedChoice = next.currentCard as? ChoiceCard
+                val verdict = next.answer as? AnswerState.Checked
+                compose.runOnIdle {
+                    ui = if (gradedChoice != null && verdict != null) next.copy(answer = AnswerState.Unanswered) else next
+                }
                 if (!next.isLoading && next.currentCard != null && next.outcome is LessonOutcome.InProgress && next.adaptive == null) waitForEntry()
                 compose.waitForIdle()
+                if (gradedChoice != null && verdict != null) {
+                    val picked = if (verdict.isCorrect) gradedChoice.correctIndex else (gradedChoice.correctIndex + 1) % gradedChoice.options.size
+                    compose.onNodeWithText(gradedChoice.options[picked]).performScrollTo().performClick()
+                    compose.runOnIdle { ui = next }
+                }
                 (next.currentCard as? NewWordCard)?.let { word ->
                     compose.waitUntil(4_000) { compose.onAllNodesWithText(word.meaning).fetchSemanticsNodes().isNotEmpty() }
                 }

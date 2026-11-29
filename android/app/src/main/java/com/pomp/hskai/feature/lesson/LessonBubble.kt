@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -47,10 +48,12 @@ internal fun ReadyAnswer(text: String, modifier: Modifier = Modifier) {
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(28.dp).clip(RoundedCornerShape(50)).background(PompColors.Cinnabar),
+            modifier = Modifier.sizeIn(minWidth = 28.dp, minHeight = 28.dp)
+                .clip(RoundedCornerShape(50)).background(PompColors.Cinnabar),
         ) {
             // The same mark the AI chat uses for its own messages.
-            Text("AI", color = PompColors.OnCinnabar, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            Text("AI", color = PompColors.OnCinnabar, style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold, modifier = Modifier.padding(PompSpacing.XSmall))
         }
         Surface(
             color = PompColors.PaperRaised,

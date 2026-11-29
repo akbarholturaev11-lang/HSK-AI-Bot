@@ -237,7 +237,7 @@ private fun LessonAdaptiveMaterial(
             }
         }
         if (question.sentence.isNotBlank() && (!listening || question.sentence != question.audioText)) {
-            Text(question.sentence, style = PompTextStyles.hanziMedium, color = PompColors.Ink)
+            LessonStimulus(question.sentence)
         }
         if (!listening && question.pinyin.isNotBlank()) {
             Text(question.pinyin, style = PompTextStyles.pinyin, color = PompColors.CinnabarInk)

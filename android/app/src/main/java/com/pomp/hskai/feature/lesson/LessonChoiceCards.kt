@@ -139,7 +139,7 @@ internal fun LessonChoiceMaterial(
 }
 
 @Composable
-private fun LessonStimulus(text: String) {
+internal fun LessonStimulus(text: String) {
     Text(
         text = text,
         style = if (text.any { it.code in 0x3400..0x9FFF }) {

@@ -23,3 +23,9 @@ hidden listening transcripts and hidden picture accessibility answers.
 `LessonAuxiliaryUiTest` covers real settings/writer sheets and native Back;
 `LessonContrastTest` checks actual theme token pairs. Fixture screenshots do not
 establish microphone/provider, backend-account or physical-device acceptance.
+
+Native Starter 0 transition regression: replacing only the saved scroll controller
+in a moving keyed group reproducibly crashed the speak → result transition with
+a Compose SlotTable error. Keep the controller stable and reset it with
+`LaunchedEffect(card.id)`. The screenshot matrix must traverse all starter types
+in sequence, including speak → result, rather than mount each type independently.

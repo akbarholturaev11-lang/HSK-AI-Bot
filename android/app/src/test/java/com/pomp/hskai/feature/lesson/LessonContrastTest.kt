@@ -28,6 +28,7 @@ class LessonContrastTest {
                 "correct" to (p.jadeInk to p.jadeSoft),
                 "wrong" to (p.flameInk to p.flameSoft),
                 "primary" to (p.onCinnabar to p.cinnabar),
+                "recording microphone" to (p.paper to p.cinnabarInk),
                 "continue correct" to (p.onJade to p.jade),
                 "continue wrong" to (p.onFlame to p.flame),
                 "disabled label" to (p.ink to p.divider),
