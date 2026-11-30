@@ -139,6 +139,20 @@ class NativeLavaCheckoutTest {
         assertFalse(events.any { it in setOf("checkout_started", "checkout_paid", "dismissed") })
     }
 
+    /** NXT-001 3.7: the limit offer shows its panda, title and plan placeholders at once, no spinner. */
+    @Test fun limitLoadingShowsTheOfferAtOnceWithoutASpinner() {
+        val api = Fake(); show(api, limit = true)
+        compose.onNodeWithTag("limit-panda").assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.checkout_limit_title)).assertIsDisplayed()
+        compose.onAllNodesWithTag(com.pomp.hskai.core.design.components.HSK_SKELETON_TAG, useUnmergedTree = true)
+            .onFirst().assertExists()
+        compose.onAllNodes(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo,
+            androidx.compose.ui.semantics.ProgressBarRangeInfo.Indeterminate))
+            .assertCountEquals(0)
+        ready(api)
+        compose.onNodeWithTag("limit-panda").assertIsDisplayed()
+    }
+
     @Test fun limitLoadingKeepsThePrimaryGridAnchor() {
         val api = Fake(); show(api, limit = true)
         val loading = compose.onNodeWithTag("provider-plans").fetchSemanticsNode().boundsInRoot
