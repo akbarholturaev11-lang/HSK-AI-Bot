@@ -577,7 +577,7 @@ identity.
 
   Verify: the matrix in the contract doc shows each PWA cell with a test
   name or the task that owns it.
-- [ ] 2.14 Icons on a first launch (owner, 2026-11-23; 1.3 finding 1).
+- [x] 2.14 Icons on a first launch (owner, 2026-11-23; 1.3 finding 1).
   - On the PWA path, replace the cdnjs Tabler stylesheet and its 870 KB font
     with a subset that holds only the icons the learner pages use. Serve it
     from the app as a versioned, immutable asset, with a short
@@ -593,6 +593,26 @@ identity.
   - every `ti-` icon used on the learner pages renders from the subset;
   - the i18n and asset-version guards pass, and Telegram is unchanged
     (`test_miniapp_smoke.py`).
+
+  Status (2026-11-30): done. Contract doc, "Icons on a first launch: the
+  app's own icon subset".
+  - The six PWA pages get `/course_v3_data/hsk-pwa-icons.css` in place of
+    the cdnjs stylesheet. Its font holds the 179 icons the learner pages
+    use, in 35 KB (was 870 KB), with `font-display: block`.
+  - An icon outside the subset falls back to the full cdnjs font, which
+    only icon code points can fetch.
+  - `scripts/build_pwa_icon_subset.py` builds it and draws every kept
+    character with both fonts in Chromium and WebKit: 0 pixel differences.
+    Its `--check` runs in the performance contract workflow.
+  - Lab, 390 px: on a cold launch the icons are visible at 3.25 s
+    (Chromium, was 8.22 s) and 3.66 s (WebKit, was 8.75 s), before course
+    ready on both. First paint, course ready and warm launches are within
+    10%.
+  - WebKit filmstrip with the map held 3 s: the first frame now comes about
+    0.4 s later in most runs. The full font brings the earlier frame back;
+    the subset alone does not cause it. This is recorded as a lead for the
+    WebKit first-paint follow-up (decision 13).
+  - Telegram smoke: the same 29 failures as main, the identical list.
 - [ ] 2.15 The worker's warm-up waits for the first launch (owner,
   2026-11-23; 1.3 finding 2).
   - The course posts `hsk-pwa-warm` only after the launch has finished:

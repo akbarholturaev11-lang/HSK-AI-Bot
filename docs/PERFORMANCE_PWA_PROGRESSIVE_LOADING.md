@@ -1574,6 +1574,106 @@ Design decision 13. PWA course response only.
     the lesson, practice-entry, session, grading and trial suites run on
     this document.
 
+## Icons on a first launch: the app's own icon subset (task 2.14)
+
+1.3 finding 1. PWA responses only: the course and the five practice pages.
+
+- **Change.** `_pwa_inline_html` in `app/api/pwa_auth.py` swaps the cdnjs
+  Tabler 3.30.0 stylesheet for `/course_v3_data/hsk-pwa-icons.css`.
+  - The app serves the stylesheet and `hsk-pwa-icons.woff2` from the
+    `course_v3_data` allowlist in `app/main.py`, versioned and immutable
+    like the other course assets.
+  - The shared HTML files are not edited, so Telegram keeps the cdnjs
+    stylesheet.
+- **The subset.** `scripts/build_pwa_icon_subset.py` builds both files from
+  the pinned 3.30.0 files. It checks their SHA-256 first.
+  - The font keeps the glyphs of every icon the learner pages use: each
+    `ti-<name>` in the six pages and the local scripts they load, plus every
+    quoted Tabler name in our own scripts, because some pages build the
+    class from a string (`'ti-'+icon`). Today that is 179 icons in 35 KB,
+    against 870 KB for the whole set.
+  - It also keeps the font's 37 text characters (0–9, `_`, a–z), so text
+    inside an icon element draws as before.
+  - The outlines, advances and font metrics are the source's own. The CSS
+    keeps every one of Tabler's 5918 `.ti-*` rules, so size and colour are
+    as before.
+  - **Position.** The source's `head` flag says each glyph's left side
+    bearing equals its left edge, but its `hmtx` says 0. fontTools clears
+    that flag on save, and then both engines drew every icon shifted left
+    by its left edge (180 of 216 characters differed). The build sets each
+    bearing to the glyph's left edge, so the flag holds again.
+  - **The build checks its own output.** It draws every kept character at
+    100 px with the source font and with the subset, in Chromium and WebKit,
+    and writes nothing unless every pixel and width is identical. Today: 216
+    characters, 0 differences on both engines.
+  - The face has `font-display: block`, as the issue asked, so no icon
+    shows as "□".
+- **A missing icon never shows as an empty slot.** The `.ti` rule names the
+  subset first and the full cdnjs font second. The second face covers only
+  Tabler's icon code points (`U+ea02-10137`), so the browser fetches the
+  full font only when a page draws an icon the subset lacks. Spaces and
+  other text never fetch it.
+- **CI check.** `build_pwa_icon_subset.py --check` runs in the performance
+  contract workflow. It fails when a learner page uses a `ti-<name>` icon
+  that the subset lacks, or when the stylesheet's font token no longer
+  matches the font file. A new icon means a rebuild; the build needs the
+  pinned files, `fonttools` and `brotli`.
+- **Lab, 390 px** (`--parts launch,film --runs 5`; before = this branch
+  with 2.9, after = this change). Medians, ms:
+
+  | Engine | Reading | Before | After |
+  |---|---|---|---|
+  | Chromium | Cold icons visible | 8222 | 3254 |
+  | Chromium | Cold first paint / course ready | 964 / 3706 | 956 / 3634 |
+  | Chromium | Warm first paint / course ready / icons | 244 / 610 / 279 | 244 / 613 / 280 |
+  | WebKit | Cold icons visible | 8746 | 3657 |
+  | WebKit | Cold first paint / course ready | 2145 / 4039 | 2158 / 3916 |
+  | WebKit | Warm first paint / course ready / icons | 200 / 589 / 231 | 213 / 619 / 254 |
+
+  - **Icons.** On a cold launch they are now visible before the course is
+    ready on both engines, about 5 s sooner. Every cold run is within
+    3.23–3.27 s (Chromium) and 3.48–3.67 s (WebKit).
+  - **Warm launches** stay within 10% of the 1.3 baseline. WebKit's are
+    13–30 ms slower: the stylesheet and font now come from the worker's
+    cache, not the browser's.
+  - **Size.** A cold launch downloads about 835 KB less. The same-origin count
+    rises from 685 to 720 KB, because the 35 KB font is now same-origin.
+  - **Warm-up.** It finishes sooner: 26.0 → 21.9 s (Chromium) and
+    32.8 → 27.9 s (WebKit), since the 870 KB font no longer shares the link.
+  - **Filmstrip.** Every frame from the first paint to course ready shows
+    the shell, cold and warm, with the map at once or held 3 s, on both
+    engines. There are no page errors.
+- **WebKit, map held 3 s (filmstrip only).** The shell's first frame now
+  comes at 2.33–2.69 s in 9 of 10 runs. Before, it came at 2.12–2.16 s in 8
+  of 10 runs (two interleaved sets each).
+  - With the subset stylesheet but the full font, the fast frame returns in
+    10 of 10 runs.
+  - Applying the icon stylesheet only after the first paint does not bring
+    it back. Neither does a 400 ms delay of the first body script.
+  - So the early frame came from the 870 KB download sharing the link
+    before the first paint, not from the subset. What that download delays
+    is not identified.
+  - Not affected: the cold launch reading above, where WebKit paints at
+    2.12–2.20 s in every run before and after, and the filmstrip with the
+    map at once.
+  - This is a lead for the WebKit first-paint follow-up (decision 13). In
+    the filmstrip, a slow first frame also means course content about 1 s
+    later, before and after this change.
+- **Tests:**
+  - `tests/test_pwa_initial_shell.py`:
+    - each of the six PWA pages references the subset once, with the
+      stylesheet's own token, and no cdnjs stylesheet;
+    - each shared file keeps the cdnjs stylesheet once (Telegram);
+    - the CI check passes, the CSS keeps the 5918 rules and both faces,
+      and the font stays under 60 KB.
+  - `tests/test_telegram_sdk_asset.py`: the real route serves both files
+    with their types, `immutable` and the exact bytes.
+  - `tests/e2e/test_pwa_initial_shell.py`, on Chromium and WebKit: every
+    icon the learner pages use draws 1 em wide from the subset, with no
+    cdnjs request. An icon outside the subset then fetches the full font.
+  - The e2e `pwa_document()` applies the same swap, so the other PWA suites
+    run with the subset.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.
