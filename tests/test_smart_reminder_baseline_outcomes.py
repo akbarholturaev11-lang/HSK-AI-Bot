@@ -275,13 +275,20 @@ class OutcomeChecks:
         self.assertIsNone(result["observed_d7_percent_lower_bound"])
 
     async def test_purged_latest_entry_still_delays_whole_cohort_final_rate(self):
+        # The second entry needs a later day of the same cohort month. On the
+        # month's last day there is none, so the first entry moves a day back.
+        last_day=(self.now+timedelta(days=1)).month!=self.now.month
+        if last_day: self.observer.settings.SMART_REMINDER_ANALYSIS_ENABLED=False
         job=await self.enroll()
+        first_at=self.now-timedelta(days=1) if last_day else self.now
+        if last_day: await self.analysis.capture_job(1,await self.clone_job(job,uid=1,at=first_at))
         next_month=(self.month.replace(day=28)+timedelta(days=4)).replace(day=1)
         end=datetime.combine(next_month,datetime.min.time(),timezone.utc)
         second=await self.clone_job(job,at=end-timedelta(minutes=6))
         self.q.tick=end
         await self.analysis.capture_job(2,second)
-        _,first_end=windows(self.now,"Etc/UTC")
+        self.assertEqual(_utc((await self.rows(MEMBER))[0]["entered_at"]),first_at)
+        _,first_end=windows(first_at,"Etc/UTC")
         self.report_now=max(first_end,end)
         self.assertLess(self.report_now,_utc((await self.rows(TOTAL))[0]["matures_at"]))
         await self.observe()
