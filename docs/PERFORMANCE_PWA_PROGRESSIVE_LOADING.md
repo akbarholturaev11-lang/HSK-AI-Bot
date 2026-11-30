@@ -1976,6 +1976,68 @@ Neither is built here.
 a live-voice timing test. It does not call the profile, and it passes when
 run alone.
 
+## Network gap and launch payload sizes (task 4.4)
+
+No code change and no infrastructure change. These are readings.
+
+**Client wait against server time.** The client figure is the 1.4 beacon
+`ttfb` (navigation `responseStart`). It comes from 83 PWA launches,
+2026-11-24 to 2026-11-30, every one with HTML `200`. The 9 launches with
+`ttfb` 0 (the worker-answered case) are left out. The server figure is
+Railway's time for `GET /iphone-pwa/course` over the same 7 days: p50
+57–60 ms, p95 102–114 ms (one day reached 145 ms).
+
+| Group | Launches | Client `ttfb` p50 / p75 / p95 | Gap at p50 (client − server) |
+|---|---|---|---|
+| All | 74 | 1248 / 1722 / 3432 | 1.19 s |
+| Home Screen, worker (`sw=1`) | 51 | 1599 / 1961 / 7418 | 1.54 s |
+| Home Screen, no worker | 8 | 486 / 978 / 1390 | 0.43 s |
+| Browser, no worker | 14 | 570 / 708 / 896 | 0.51 s |
+| Browser, worker | 1 | 595 | 0.54 s |
+
+The server's p95 (114 ms) is a small part of every group's p75.
+
+**The gap is over 500 ms, so here is the evidence for the owner's edge
+decision.** It has two parts:
+1. **The worker takeover on the Home Screen, about 1.1 s.** It is the
+   difference between the worker and no-worker Home Screen groups (1.4's
+   finding, decision 13). It happens on the phone before the request leaves.
+   An edge or CDN would not remove it.
+2. **The network, about 0.4–0.5 s, on every launch.** This is the gap with
+   no worker.
+   - The service and its database run in Railway's `sfo` region (US West).
+   - Every sampled request entered Railway at the `us-west2` edge. A filter
+     for any other edge returned none.
+   - The learners use UZ, TJ and RU, so every request crosses from Central
+     Asia or Russia to the US West coast. A new connection needs several of
+     those round trips before the first byte.
+
+   Two options are open, both owner decisions:
+   - serve the course HTML and static files from an edge or CDN near the
+     learners;
+   - move the service and its database to a closer Railway region.
+
+   Either would shorten these round trips. API calls would still go to the
+   origin unless the service moves.
+
+**Launch API answer sizes.** These are the real routes, read through the
+production `GZipMiddleware` (level 9, 1 KB minimum). The account is a test
+account with a Pro subscription. Map requests with `lang` set to UZ, RU and TJ
+gave the same sizes.
+
+| Answer | Raw | gzip | Share of a cold launch (720 KB) |
+|---|---|---|---|
+| `GET /api/v3/pwa-auth/session` | 0.1 KB | 0.1 KB (under 1 KB, sent plain) | <0.1% |
+| `POST /api/v3/pwa/map`, HSK 1, 0 or 12 lessons done | 29.0–29.5 KB | 4.9–5.0 KB | 0.7% |
+| `POST /api/v3/pwa/map`, HSK 4, 30 lessons done | 76.7 KB | 12.4 KB | 1.7% |
+| `GET /api/v3/pwa/profile` | 2.2 KB | 0.8 KB | 0.1% |
+
+The cold launch is 720 KB of same-origin bytes (task 2.14). No API answer
+comes near 20% of it, so none becomes a follow-up. The largest single
+launch answer is the course HTML itself, 246 KB compressed. Every Home
+Screen worker launch downloads it in full (1.4: `kb` p50 297, never a
+`304`). That is already 1.4's open owner decision, not a new one.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

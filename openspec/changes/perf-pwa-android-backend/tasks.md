@@ -844,7 +844,7 @@ identity.
   tests pass, 194 of 195; the one failure is a live-voice timing test that
   passes alone. Contract doc, "Profile: the 3.3 s spike and slow first opens
   (task 4.3)".
-- [ ] 4.4 Network gap and payload sizes.
+- [x] 4.4 Network gap and payload sizes.
   - With 7 days of 1.4 beacons, compare client TTFB p75 to server p95 per
     platform.
   - Record the gzip size of the launch-path API responses: session, course
@@ -856,6 +856,17 @@ identity.
   - There is no infrastructure change in this change.
 
   Verify: the numbers are recorded in the contract doc.
+
+  Status (2026-12-01): recorded, with no code or infrastructure change.
+  Across 83 launches the client `ttfb` p50 is 1248 ms. The server p50 for
+  the course HTML is about 60 ms, so the p50 gap is 1.19 s. About 1.1 s of
+  it is the Home Screen worker takeover (1.4, decision 13); an edge would
+  not fix that part. The other 0.4–0.5 s is the network: the service runs in
+  Railway's `sfo` region, and every request enters at `us-west2`. The
+  evidence for an edge, CDN or region decision is written for the owner.
+  gzip sizes: session 0.1 KB, course map 4.9–12.4 KB, profile 0.8 KB. No
+  answer is near 20% of the 720 KB cold launch, so there is no follow-up.
+  Contract doc, "Network gap and launch payload sizes (task 4.4)".
 - [ ] 4.5 External calls and AI responsiveness (design decision 10).
   - From `railway logs --http`, record p50/p95 for the learner AI endpoints
     named in design decision 10 (voice message, pronounce, Android
