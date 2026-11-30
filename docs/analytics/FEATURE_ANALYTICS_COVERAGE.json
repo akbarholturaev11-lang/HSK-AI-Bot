@@ -2119,7 +2119,7 @@
     },
     {
       "path": "app/api/miniapp_entitlements.py",
-      "reason": "UIUX-008 only adds an optional lesson_plan field to the lesson response after every access decision (feature flag off by default; the helper never raises and returns the unchanged lesson on any failure). No event writer, entitlement, grading or KPI behavior changes; lesson start and access events are unchanged."
+      "reason": "UIUX-008 only adds an optional lesson_plan field to the lesson response after every access decision (feature flag off by default; the helper never raises and returns the unchanged lesson on any failure). No event writer, entitlement, grading or KPI behavior changes; lesson start and access events are unchanged. 2026-11-30 (NXT-001 4.2): _start_lesson_for_user passes limit_hit_in_transaction=True, so a denied start records the same once-a-day limit_hit (same event name, source, payload and owner) in its own transaction under a savepoint instead of a second connection that waited on the start's user row lock. The limit decision, response, lesson events and other callers are unchanged; tests/test_limit_hit_deferred_analytics.py proves one row per day on PostgreSQL, also for two denials at once."
     },
     {
       "path": "app/services/android_course_service.py",
