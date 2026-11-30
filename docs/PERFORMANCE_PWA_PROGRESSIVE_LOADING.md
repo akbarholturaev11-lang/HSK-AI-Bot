@@ -1757,6 +1757,76 @@ on 2026-11-30 (`8197776f`), on Chromium and WebKit where the test takes
 - The cells owned by 2.3, 2.4, 2.5 and 2.8 are also covered by each task's
   own verification, recorded in its section above.
 
+## Lesson completion: the rank window, not the whole league (task 4.1)
+
+`POST /api/v3/lesson/complete` (Telegram and PWA share
+`_v3_complete_lesson_for_canonical_actor`) read the weekly rank twice, before
+and after the XP award. Each read was the full `leaderboard()`: the profile
+snapshot (three reads) and then every learner with a Mini App profile, sorted
+in Python, only to keep one number and, on a rank-up, three rows.
+
+Now both reads use `CourseGamificationService.rank_window`. It ranks the same
+league with the same order (`weekly_xp desc, user id asc`) through
+`row_number()` in a CTE and returns only the user's row, or the user and the
+two neighbours after the award. The response is unchanged: `rank_before`,
+`rank_after` and `rank_up_board` with the same row keys. `leaderboard()` and
+`rank_window` share the league query and the row builder, so they cannot
+drift. The first-known-rank write (`last_known_rank`) is kept. Progress, XP
+and streak still commit in the one transaction.
+
+**Measured** on local PostgreSQL 15, 5 completions per league size, 10 XP
+events per learner this week, medians (scratch harness, not committed):
+
+| Learners | Before: completion / both rank reads | After |
+|---|---|---|
+| 500 | 22.0 ms / 11.4 ms | 17.1 ms / 6.7 ms |
+| 2000 | 56.2 ms / 38.3 ms | 29.2 ms / 16.0 ms |
+| 5000 | 99.9 ms / 78.6 ms | 56.3 ms / 42.7 ms |
+
+At 1 and 5 learners the completion takes about 12 ms both before and after.
+Statements per completion: 49 before, 43 after (the rank reads went from 6 + 6
+to 3 + 3). The award is 22 of the 43, mostly analytics events; that is outside
+4.1.
+
+**EXPLAIN ANALYZE** (5000 learners): one WindowAgg over the league. The cost
+is the weekly HashAggregate over `course_xp_events` and its sort.
+`course_xp_events.week_start` is already indexed. The plan's sequential scan
+appears only because every seeded event is in the current week, so no index
+was added.
+
+**Production baseline** (Railway HTTP metrics, 7 days to 2026-11-30):
+`/api/v3/lesson/complete` daily p50 194–247 ms, p95 217–1098 ms;
+`/api/v3/pwa/lesson/complete` p50 164–339 ms. The after-deploy p50/p95 is
+still to be read.
+
+**Tests** (2026-11-30):
+- `tests/test_lesson_complete_rank_window.py`, on SQLite and, with
+  `PWA_PARITY_TEST_DATABASE_URL`, on real PostgreSQL:
+  - for leagues of 1, 5 and 500 with ties, learners without XP this week and
+    without a progress row, `rank_window` gives the same rank and neighbour
+    rows as the full leaderboard;
+  - across three awards, the same rank before and after, rank-up decision and
+    board;
+  - the first known rank is stored as before;
+  - a real completion never calls `leaderboard()`, returns the same
+    `rank_before`, `rank_after` and `rank_up_board`, makes exactly two rank
+    reads of at most three statements and three rows each, and issues the
+    same number of statements for 5 and 500 learners. Against the old code it
+    fails.
+- CI: the SQLite cases join the "course context" unittest step; the
+  PostgreSQL cases join the PostgreSQL step, which rejects skips.
+- The 21 backend modules that touch the rating or the completion (544 tests,
+  including those named in 4.1), `test_analytics_platform_chain` on
+  PostgreSQL, and the whole CI PostgreSQL step (92 cases, 0 skipped) passed.
+  The one failure, `test_miniapp_lesson_rank_up::test_checkpoint_celebration_returns_to_original_checkout_flow`,
+  reads only `course-v3.html` and is the known failure on main.
+- Android `CourseRepositoryTest` was not run here: Android belongs to another
+  agent. The JSON it reads is unchanged.
+
+**Not changed:** `AndroidCourseService._safe_rank` still reads the full
+leaderboard for the Android API. It is the Android path, so it is left to its
+owner; `rank_window` can replace it the same way.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

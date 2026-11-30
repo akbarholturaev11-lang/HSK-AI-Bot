@@ -801,6 +801,17 @@ identity.
     (2026-11-22), so compare it with main and do not count it as a new
     failure.
   - production p50/p95 after deploy.
+
+  Status (2026-11-30): the code and tests are done; the production reading
+  after deploy is pending. Both rank reads now use one bounded
+  `rank_window` query. At 5000 learners the completion went from 99.9 ms to
+  56.3 ms on local PostgreSQL, and from 49 to 43 statements. EXPLAIN showed
+  no index is needed. The parity and query-count test is
+  `tests/test_lesson_complete_rank_window.py`, in CI on SQLite and real
+  PostgreSQL. The named tests pass, apart from the known main failure. The
+  Android `CourseRepositoryTest` is left to the Android owner; the JSON is
+  unchanged. Contract doc, "Lesson completion: the rank window, not the
+  whole league (task 4.1)".
 - [ ] 4.2 `POST /api/v3/lesson/start` p90 ≈400 ms against p50 ≈62 ms. Find the
   slow mode (content load, cache miss or lock) from `railway logs --http` and a
   cold/warm timing test. Fix only if the cause is in the app. Verify:
