@@ -790,7 +790,8 @@ def wait_icons(page, timeout: int = 60000):
 
 
 # The service worker's background warm-up (app/static/iphone-pwa-sw.js): the course posts
-# "hsk-pwa-warm" 3 s after its load; the worker fetches about 1.4 MB of dictionary and practice
+# "hsk-pwa-warm" once its first launch is done (2.15: course ready, icons drawn, and no sooner
+# than 3 s after its load); the worker fetches about 1.4 MB of dictionary and practice
 # files and then writes this stamp. Action contexts drop that message (NO_WARM_UP), so a first
 # open always means files not yet cached and a quiet link. ``settle`` times the warm-up itself.
 NO_WARM_UP = r"""(function(){if(!window.ServiceWorker)return;var post=ServiceWorker.prototype.postMessage;
@@ -808,7 +809,7 @@ def settle(page, server, timeout_s: float = 120) -> dict:
     """Wait for the service worker's background warm-up and report when it was done.
 
     On a first launch, and once every 12 h, it fetches about 1.4 MB of dictionary and
-    practice files, starting 3 s after the page's load.
+    practice files, starting after the first launch (no sooner than 3 s after the page's load).
     """
     start, at = time.time(), None
     while time.time() - start < timeout_s:
@@ -842,7 +843,7 @@ def steady(page, server) -> dict:
 
 
 def wait_controlled(page, timeout: int = 30000) -> None:
-    """The service worker registers 3 s after the course's load and then controls the page.
+    """The service worker registers with the warm-up (after the first launch) and then controls the page.
 
     Actions start once it does, so no action straddles the switch.
     """

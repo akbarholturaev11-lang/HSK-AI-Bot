@@ -403,7 +403,7 @@ identity.
     the word pages, and never for the centres, `openExam` or `startReview`.
     Lesson entry is ~115 ms sooner on both engines.
 
-- [ ] 2.9 Launch: a shorter path to the first frame (design decision 13).
+- [x] 2.9 Launch: a shorter path to the first frame (design decision 13).
   - Move off the PWA first-frame path only the `<head>` resources that 1.3
     shows cost at least 100 ms of the cold first frame and the shell does
     not need. The character scripts are the first candidates.
@@ -426,6 +426,22 @@ identity.
     flows);
   - Telegram is unchanged (`test_miniapp_smoke.py`), and the lab
     before/after is recorded.
+
+  Status (2026-11-30): done. The contract doc has the behaviour, the lab and
+  the tests ("Launch: the character scripts off the first-frame path").
+  - The PWA course response moves the four scripts from `<head>` to just
+    before `/voice-live.js`. The shared HTML is unchanged, so Telegram keeps
+    today's order.
+  - Every caller is in the app's main script, later in the document. The
+    server keeps today's order if any earlier code names their globals.
+  - Lab, 390 px:
+    - Chromium cold first paint: 1200 → 964 ms;
+    - WebKit cold first paint: unchanged (2130 → 2145 ms);
+    - warm launches: within 2%;
+    - the filmstrip shows the shell from the first paint to course ready.
+  - WebKit target: 1.4's iPhone p75 first paint is 3324 ms, above 1500 ms.
+    By decision 13, a follow-up traces what holds WebKit's first paint. It is
+    not part of 2.9.
 - [x] 2.10 Pull-to-refresh: a spinning ring, region skeletons and one exact
   threshold (design decision 14), in `iphone-pwa-refresh.js` and the tabs'
   existing loaders.
@@ -550,7 +566,7 @@ identity.
   checkout cover follows main's new PWA checkout header (PR #363), so
   nothing moves on either engine. Chromium at 4× CPU: checkout child paint 209 → 134 ms,
   sheet first frame 116 → 101 ms (first) and 69 → 46 ms (repeat).
-- [ ] 2.13 PWA condition matrix (design.md, §7). It runs last in group 2,
+- [x] 2.13 PWA condition matrix (design.md, §7). It runs last in group 2,
   after 2.14–2.16.
   - For every PWA cell marked ✔, run the named test once on this branch and
     record it.
@@ -561,7 +577,17 @@ identity.
 
   Verify: the matrix in the contract doc shows each PWA cell with a test
   name or the task that owns it.
-- [ ] 2.14 Icons on a first launch (owner, 2026-11-23; 1.3 finding 1).
+
+  **Status (2026-11-30):** done. The contract doc's "Condition matrix (task
+  2.13)" names a test or an owning task for every PWA cell; background and
+  process death stays "not applicable" (the browser owns the lifecycle).
+  - Every named test ran once on `8197776f` and passed: 22 e2e cases on
+    Chromium and on WebKit, 5 Chromium-only cases, 49 unit cases and the two
+    Node suites.
+  - Cold and warm start, slow network and the 4× CPU cell cite the 2.15 lab
+    run on this branch.
+  - No test was added.
+- [x] 2.14 Icons on a first launch (owner, 2026-11-23; 1.3 finding 1).
   - On the PWA path, replace the cdnjs Tabler stylesheet and its 870 KB font
     with a subset that holds only the icons the learner pages use. Serve it
     from the app as a versioned, immutable asset, with a short
@@ -577,7 +603,27 @@ identity.
   - every `ti-` icon used on the learner pages renders from the subset;
   - the i18n and asset-version guards pass, and Telegram is unchanged
     (`test_miniapp_smoke.py`).
-- [ ] 2.15 The worker's warm-up waits for the first launch (owner,
+
+  Status (2026-11-30): done. Contract doc, "Icons on a first launch: the
+  app's own icon subset".
+  - The six PWA pages get `/course_v3_data/hsk-pwa-icons.css` in place of
+    the cdnjs stylesheet. Its font holds the 179 icons the learner pages
+    use, in 35 KB (was 870 KB), with `font-display: block`.
+  - An icon outside the subset falls back to the full cdnjs font, which
+    only icon code points can fetch.
+  - `scripts/build_pwa_icon_subset.py` builds it and draws every kept
+    character with both fonts in Chromium and WebKit: 0 pixel differences.
+    Its `--check` runs in the performance contract workflow.
+  - Lab, 390 px: on a cold launch the icons are visible at 3.25 s
+    (Chromium, was 8.22 s) and 3.66 s (WebKit, was 8.75 s), before course
+    ready on both. First paint, course ready and warm launches are within
+    10%.
+  - WebKit filmstrip with the map held 3 s: the first frame now comes about
+    0.4 s later in most runs. The full font brings the earlier frame back;
+    the subset alone does not cause it. This is recorded as a lead for the
+    WebKit first-paint follow-up (decision 13).
+  - Telegram smoke: the same 29 failures as main, the identical list.
+- [x] 2.15 The worker's warm-up waits for the first launch (owner,
   2026-11-23; 1.3 finding 2).
   - The course posts `hsk-pwa-warm` only after the launch has finished:
     course ready, the icons visible, and the page idle. Today it posts 3 s
@@ -590,6 +636,21 @@ identity.
   - the warm-up still writes its stamp, and a returning learner's first
     Dictionary open stays within its 1.3 target;
   - the existing service worker tests pass.
+
+  Status (2026-11-30): done. Contract doc, "The worker's warm-up waits for
+  the first launch".
+  - The course posts `hsk-pwa-warm` and registers the worker only after:
+    3 s after `load` (as before), course ready, the icons drawn (at most
+    10 s after ready), then idle. A launch that never gets ready warms 30 s
+    after `load`. The list, the stamp, the cache and the worker are
+    unchanged.
+  - Lab, 390 px: course ready, icons and warm-up end are unchanged with the
+    map at once, because after 2.14 a quick launch is already done by
+    `load` + 3 s. The stamp is written in every run. A returning learner's
+    first Dictionary open is 365 ms (Chromium) and 247 ms (WebKit), within
+    its 1.3 target.
+  - Three new browser tests on both engines; two of them fail on the old
+    code.
 - [x] 2.16 Rating repeat open shows the list it already has (owner,
   2026-11-23; 1.3 finding 4).
   - A repeat open of Rating shows the verified leaderboard already in memory
