@@ -2140,6 +2140,10 @@
     {
       "path": "app/services/course_mistake_service.py",
       "reason": "NXT-001 2.11: when the PWA sends local_grading, the response also carries each question's grading key (mistake_drill_factory.public_question); an answer may carry local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The mistake_review_started, answered and completed events, the server re-grading against the stored snapshot, targets, boxes and XP are unchanged; Telegram and old requests get no key."
+    },
+    {
+      "path": "app/api/android_features.py",
+      "reason": "NXT-001 3.7: the Android Mistakes review start request may send local_grading, passed to the existing CourseMistakeService.start_review so each question carries its grading key; the answer request may send local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The same verified Bearer actor, the analytics_client android, the mistake_review_started, answered and completed event writers, server re-grading against the stored snapshot, targets, boxes and XP are unchanged; an older Android build that omits both fields gets today's response. tests/test_android_mistake_review_local_grading.py covers the pass-through, the absent-field default and the unchanged verdict."
     }
   ],
   "monitoring": {
