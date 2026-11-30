@@ -123,13 +123,14 @@ def until(page, ready, timeout_ms=10000):
     return bool(ready())
 
 
-def launch(playwright, hold):
+def launch(playwright, hold, *init_scripts):
     fixture, url = held_launch(hold)
     browser = getattr(playwright, os.environ.get("PWA_E2E_ENGINE", "chromium")).launch()
     page = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True).new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.add_init_script(FRAMES)
+    for script in (FRAMES,) + init_scripts:
+        page.add_init_script(script)
     page.route("**/*", fixture.serve)
     page.goto(url, wait_until="commit")
     return browser, page, fixture, errors
@@ -225,5 +226,77 @@ def test_every_learner_icon_draws_from_the_app_subset_and_a_missing_one_falls_ba
             page.evaluate(DRAW_ICONS, ["abacus"])
             assert until(page, lambda: any(url.endswith("/fonts/tabler-icons.woff2?v3.30.0") for url in cdn), 5000), cdn
             assert not errors
+        finally:
+            browser.close()
+
+
+# Task 2.15: the worker's warm-up (and its registration) waits for the first
+# launch: 3 s after load as before, the course ready and its icons drawn. The
+# e2e origin is plain http, so the probe stands in for the worker API and
+# records the moment the course asks to register the worker.
+WARM_PROBE = """(() => {
+  window.__warm = null; window.__loadAt = null;
+  addEventListener('load', () => { window.__loadAt = performance.now(); }, {once: true});
+  Object.defineProperty(window, 'isSecureContext', {get: () => true, configurable: true});
+  const never = new Promise(() => {});
+  const worker = {controller: null, ready: never, getRegistration: () => Promise.resolve(undefined),
+    register() {
+      let icons = false;
+      try { document.fonts.forEach(f => { if (/tabler/i.test(f.family) && f.status === 'loaded') icons = true; }); } catch (e) {}
+      window.__warm = {t: performance.now(), icons,
+        ready: !!document.querySelector('#s-course .node[data-lesson-order]')};
+      return never;
+    }};
+  Object.defineProperty(Navigator.prototype, 'serviceWorker', {get: () => worker, configurable: true});
+})();"""
+
+
+def warm_launch(playwright, hold):
+    browser, page, fixture, errors = launch(playwright, hold, WARM_PROBE)
+    assert until(page, lambda: page.evaluate("window.__loadAt") is not None, 15000), "no load event"
+    return browser, page, fixture, errors
+
+
+def test_the_warm_up_waits_for_a_held_map_and_the_icons():
+    with pw.sync_playwright() as playwright:
+        browser, page, fixture, errors = warm_launch(playwright, "map")
+        try:
+            load = page.evaluate("window.__loadAt")
+            # Today's rule alone would start it 3 s after load.
+            page.wait_for_timeout(max(0, int(load + 4500 - page.evaluate("performance.now()"))))
+            assert page.evaluate("window.__warm") is None, "the warm-up started before the course was ready"
+            fixture.release()
+            page.locator("#s-course .node[data-lesson-order]").first.wait_for(state="attached")
+            assert until(page, lambda: page.evaluate("window.__warm") is not None, 8000)
+            warm = page.evaluate("window.__warm")
+            assert warm["ready"] and warm["icons"], warm
+            assert not errors
+        finally:
+            browser.close()
+
+
+def test_the_warm_up_keeps_its_3_s_after_load_on_a_quick_launch():
+    with pw.sync_playwright() as playwright:
+        browser, page, fixture, errors = warm_launch(playwright, None)
+        try:
+            assert until(page, lambda: page.evaluate("window.__warm") is not None, 12000)
+            warm, load = page.evaluate("window.__warm"), page.evaluate("window.__loadAt")
+            assert warm["ready"] and warm["icons"], warm
+            assert warm["t"] >= load + 3000, (warm, load)
+            assert not errors
+        finally:
+            browser.close()
+
+
+def test_a_launch_that_never_gets_ready_still_warms_30_s_after_load():
+    with pw.sync_playwright() as playwright:
+        browser, page, fixture, errors = warm_launch(playwright, "map")
+        try:
+            load = page.evaluate("window.__loadAt")
+            page.wait_for_timeout(max(0, int(load + 8000 - page.evaluate("performance.now()"))))
+            assert page.evaluate("window.__warm") is None
+            assert until(page, lambda: page.evaluate("window.__warm") is not None, 26000)
+            warm = page.evaluate("window.__warm")
+            assert not warm["ready"] and warm["t"] >= load + 30000, (warm, load)
         finally:
             browser.close()

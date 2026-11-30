@@ -1674,6 +1674,57 @@ Design decision 13. PWA course response only.
   - The e2e `pwa_document()` applies the same swap, so the other PWA suites
     run with the subset.
 
+## The worker's warm-up waits for the first launch (task 2.15)
+
+1.3 finding 2. PWA course only (`PWA_COURSE_HOST`); Telegram never runs this
+code.
+
+- **Change.** In `course-v3.html` the course now posts `hsk-pwa-warm`, and
+  registers the worker, only when all of these hold:
+  - 3 s after `load`, as before, so it never starts sooner than today;
+  - the course is ready (the same point that 1.4's launch beacon marks);
+  - the icons are drawn (a loaded Tabler face), or 10 s after course ready
+    if they never load;
+  - then the page is idle (`requestIdleCallback`, 4 s timeout, as before).
+- **A launch that never gets ready** (a failed or held map) still warms
+  30 s after `load`, so the worker is always registered.
+- **Unchanged:** the warm-up list, its 12 h stamp, its cache and the
+  worker. The edit is line-neutral (10635 lines).
+- **Why it matters after 2.14.** With the 35 KB icon font, a quick launch
+  is already done before `load` + 3 s, so the lab with the map at once shows
+  no difference. The rule now holds on slow launches too, where the map or
+  the icons arrive after `load` + 3 s; before, the 1.6–2.0 MB warm-up then
+  shared the link with them.
+- **Lab, 390 px** (`--parts launch,layers --runs 5`; before = 2.14). Medians,
+  ms:
+
+  | Engine | Reading | Before | After |
+  |---|---|---|---|
+  | Chromium | Cold course ready / icons | 3666 / 3256 | 3658 / 3261 |
+  | Chromium | Warm-up done | 21914 | 21704 |
+  | Chromium | Dictionary, returning learner | 361 | 365 |
+  | WebKit | Cold course ready / icons | 3932 / 3630 | 3899 / 4024 |
+  | WebKit | Warm-up done | 27842 | 27860 |
+  | WebKit | Dictionary, returning learner | 247 | 247 |
+
+  - The warm-up still writes its stamp in every run.
+  - A returning learner's first Dictionary open is within its 1.3 target
+    (381 ms Chromium, 290 ms WebKit).
+  - WebKit's cold icons are bimodal, 3.43–3.72 s or 4.02–4.15 s, before and
+    after. The 4024 ms median is that mode: two more interleaved sets of
+    five gave medians of 3470 and 3632 ms before, and 3654 and 3599 ms
+    after.
+- **Tests:** `tests/e2e/test_pwa_initial_shell.py`, on Chromium and WebKit.
+  A probe stands in for the worker API (the e2e origin is plain http) and
+  records when the course registers it:
+  - with the map held past `load` + 3 s, nothing starts until the course is
+    ready, and the warm-up then starts with the icons drawn;
+  - a quick launch still starts no sooner than 3 s after `load`;
+  - a launch that never gets ready starts it at 30 s after `load`, not
+    before 8 s.
+
+  The first and third fail on the old code.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

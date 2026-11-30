@@ -613,7 +613,7 @@ identity.
     the subset alone does not cause it. This is recorded as a lead for the
     WebKit first-paint follow-up (decision 13).
   - Telegram smoke: the same 29 failures as main, the identical list.
-- [ ] 2.15 The worker's warm-up waits for the first launch (owner,
+- [x] 2.15 The worker's warm-up waits for the first launch (owner,
   2026-11-23; 1.3 finding 2).
   - The course posts `hsk-pwa-warm` only after the launch has finished:
     course ready, the icons visible, and the page idle. Today it posts 3 s
@@ -626,6 +626,21 @@ identity.
   - the warm-up still writes its stamp, and a returning learner's first
     Dictionary open stays within its 1.3 target;
   - the existing service worker tests pass.
+
+  Status (2026-11-30): done. Contract doc, "The worker's warm-up waits for
+  the first launch".
+  - The course posts `hsk-pwa-warm` and registers the worker only after:
+    3 s after `load` (as before), course ready, the icons drawn (at most
+    10 s after ready), then idle. A launch that never gets ready warms 30 s
+    after `load`. The list, the stamp, the cache and the worker are
+    unchanged.
+  - Lab, 390 px: course ready, icons and warm-up end are unchanged with the
+    map at once, because after 2.14 a quick launch is already done by
+    `load` + 3 s. The stamp is written in every run. A returning learner's
+    first Dictionary open is 365 ms (Chromium) and 247 ms (WebKit), within
+    its 1.3 target.
+  - Three new browser tests on both engines; two of them fail on the old
+    code.
 - [x] 2.16 Rating repeat open shows the list it already has (owner,
   2026-11-23; 1.3 finding 4).
   - A repeat open of Rating shows the verified leaderboard already in memory
