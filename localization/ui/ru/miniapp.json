@@ -241,6 +241,9 @@
     "ui.course_v3_mistakes.exitConfirm.title": "Прервать работу над ошибками?",
     "ui.course_v3_mistakes.exitConfirm.body": "Результат этой попытки не сохранится.",
     "ui.course_v3_mistakes.exitConfirm.keep": "Продолжить",
+    "ui.course_v3_practice.exitConfirm.title": "Выйти из практики?",
+    "ui.course_v3_practice.exitConfirm.body": "Можно начать заново в любое время.",
+    "ui.course_v3_practice.exitConfirm.keep": "Продолжить практику",
     "ui.hsk_lugat.lbl.copy1": "Следующее слово",
     "ui.hsk_lugat.disclosure.copy1": "Эти ассоциации помогают запомнить знаки в составе слова и не описывают происхождение самого слова.",
     "ui.hsk_lugat.recall.copy1": "Произнесите пиньинь, вспомните значение с закрытым словом, затем восстановите слово по значению.",
@@ -2882,6 +2885,25 @@
         },
         "keep": {
           "message": "ui.course_v3_mistakes.exitConfirm.keep"
+        },
+        "exit": {
+          "reference": {
+            "namespace": "common",
+            "key": "action.exit"
+          }
+        }
+      }
+    },
+    "ui.course_v3_practice.exitConfirm": {
+      "object": {
+        "title": {
+          "message": "ui.course_v3_practice.exitConfirm.title"
+        },
+        "body": {
+          "message": "ui.course_v3_practice.exitConfirm.body"
+        },
+        "keep": {
+          "message": "ui.course_v3_practice.exitConfirm.keep"
         },
         "exit": {
           "reference": {
