@@ -103,6 +103,7 @@ html.hsk-pwa-practice .hsk-pwa-exit-panda{width:84px;margin:0 auto 8px}
 html.hsk-pwa-practice .hsk-pwa-exit-panda:empty{display:none}
 html.hsk-pwa-practice .hsk-pwa-exit-panda svg{display:block;width:100%;height:auto}
 html.hsk-pwa-practice .hsk-pwa-exit h2{margin:0 0 6px;font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink,#211D17)}
+html.hsk-pwa-practice .hsk-pwa-exit h2:focus{outline:none} /* focused by script for screen readers; not a control */
 html.hsk-pwa-practice .hsk-pwa-exit p{margin:0 auto 20px;max-width:300px;font-size:15px;line-height:1.45;color:var(--ink2,#665D50)}
 html.hsk-pwa-practice .hsk-pwa-exit button{display:flex;align-items:center;justify-content:center;width:100%;border:0;font-family:inherit;cursor:pointer}
 html.hsk-pwa-practice .hsk-pwa-exit-keep{min-height:52px;border-radius:16px;background:var(--cin,#E04A40);color:#160C09;font-size:16px;font-weight:600}

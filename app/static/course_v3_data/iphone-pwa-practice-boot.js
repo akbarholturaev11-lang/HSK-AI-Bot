@@ -230,7 +230,7 @@
       exitSheet.setAttribute("aria-modal", "true");
       exitSheet.setAttribute("aria-labelledby", "hsk-pwa-exit-title");
       exitSheet.innerHTML = '<div class="hsk-pwa-exit-bd"></div><div class="hsk-pwa-exit-sh">' +
-        '<div class="hsk-pwa-exit-panda" aria-hidden="true"></div><h2 id="hsk-pwa-exit-title"></h2><p></p>' +
+        '<div class="hsk-pwa-exit-panda" aria-hidden="true"></div><h2 id="hsk-pwa-exit-title" tabindex="-1"></h2><p></p>' +
         '<button type="button" class="hsk-pwa-exit-keep"></button>' +
         '<button type="button" class="hsk-pwa-exit-leave"></button></div>';
       exitSheet.querySelector(".hsk-pwa-exit-bd").addEventListener("click", keepSession);
@@ -245,7 +245,7 @@
     exitSheet.querySelector(".hsk-pwa-exit-keep").textContent = c.keep;
     exitSheet.querySelector(".hsk-pwa-exit-leave").textContent = c.exit;
     exitSheet.hidden = false;
-    exitSheet.querySelector(".hsk-pwa-exit-keep").focus({preventScroll:true});
+    exitSheet.querySelector("h2").focus({preventScroll:true}); // the title, as course-v3 sheets do (focusSheetStart)
   }
   // What Back does now: one step inside the page, or null when it leaves.
   function innerBack() {
