@@ -355,6 +355,10 @@ class AdFullscreenPlacementContractTests(unittest.TestCase):
         self.assertIn("val Cta: Color get() = PompColors.Cinnabar", pro)
         self.assertIn("val OnCta: Color get() = PompColors.OnCinnabar", pro)
         self.assertIn("val CtaDeep: Color get() = PompColors.CinnabarInk", pro)
+        tokens_android = Path("android/app/src/main/java/com/pomp/hskai/core/design/Color.kt").read_text(encoding="utf-8")
+        self.assertIn("val LightCinnabar = Color(0xFFE04A40)", tokens_android)
+        self.assertIn("val LightCinnabarInk = Color(0xFFB23530)", tokens_android)
+        self.assertIn("val LightOnCinnabar = Color(0xFF160C09)", tokens_android)
         self.assertNotIn("#D2766B", ADS)
         self.assertNotIn("Color(0xFFD2766B)", android)
 

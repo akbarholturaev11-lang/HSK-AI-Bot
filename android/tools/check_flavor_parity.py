@@ -27,7 +27,7 @@ FLAVOURS = ("play", "direct")
 STRING_NAME = re.compile(r'<string\s+name="([^"]+)"')
 
 
-def flavour_declarations(flavour: str) -> dict[str, set[str]]:
+def flavour_declarations(flavour: str, type_names: set[str]) -> dict[str, set[str]]:
     """Maps each declaration in a flavour's sources to its parameter names."""
     root = SRC / flavour
     found: dict[str, set[str]] = {}
@@ -37,12 +37,15 @@ def flavour_declarations(flavour: str) -> dict[str, set[str]]:
             block = balanced_parens(text, match.end() - 1)
             if not block:
                 continue
-            found[match.group(1)] = set(PARAM.findall(top_level_pieces(block)))
+            name = match.group(1)
+            if not match.group(0).startswith("fun"):
+                type_names.add(name)
+            found[name] = set(PARAM.findall(top_level_pieces(block)))
     return found
 
 
-def names_used_by_shared_sources() -> set[str]:
-    """Every identifier the flavour-independent sources mention.
+def names_used_by_shared_sources() -> tuple[set[str], set[str]]:
+    """Shared identifiers and possible function references.
 
     A flavour is free to have declarations of its own — the subscription
     handoff exists only in `direct` and that is the whole point. Parity is
@@ -50,10 +53,17 @@ def names_used_by_shared_sources() -> set[str]:
     are the names that must resolve in both builds.
     """
     used: set[str] = set()
+    calls: set[str] = set()
     for path in sorted((SRC / "main").rglob("*.kt")):
         text = strip_comments(path.read_text(encoding="utf-8"))
         used.update(re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\b", text))
-    return used
+        # Bare variables can share a name with a flavour-local function. A
+        # function dependency needs a call, callable reference, or import.
+        # Keep generic calls, trailing lambdas and explicit imports too.
+        calls.update(re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*(?=[(<{])", text))
+        calls.update(re.findall(r"::\s*([A-Za-z_][A-Za-z0-9_]*)", text))
+        calls.update(re.findall(r"(?m)^\s*import\s+[\w.]*\.([A-Za-z_][A-Za-z0-9_]*)\b", text))
+    return used, calls
 
 
 def strings_of(source_set: str) -> set[str]:
@@ -92,7 +102,8 @@ def main() -> int:
         print(f"no sources for flavour(s): {', '.join(missing_root)}")
         return 1
 
-    declared = {f: flavour_declarations(f) for f in FLAVOURS}
+    type_names: set[str] = set()
+    declared = {f: flavour_declarations(f, type_names) for f in FLAVOURS}
     play, direct = declared["play"], declared["direct"]
     # A name the shared sources also DECLARE is their own — `Factory`,
     # `create` and the like exist all over the app. Only names the shared
@@ -100,7 +111,8 @@ def main() -> int:
     from check_named_arguments import declarations
 
     own = set(declarations(sorted((SRC / "main").rglob("*.kt"))))
-    shared = ((set(play) | set(direct)) & names_used_by_shared_sources()) - own
+    used, calls = names_used_by_shared_sources()
+    shared = ((set(play) | set(direct)) & ((used & type_names) | calls)) - own
 
     problems = 0
     for name in sorted(shared):
