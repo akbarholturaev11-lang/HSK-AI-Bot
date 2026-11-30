@@ -1897,6 +1897,85 @@ second-connection write.
 
 **Production** p90 after deploy is still to be read.
 
+## Profile: the 3.3 s spike and slow first opens (task 4.3)
+
+**The logs.** Railway HTTP logs, 2026-11-23 to 2026-11-30, about 70 calls of
+`GET /api/v3/pwa/profile`. All returned 200. The daily p50 was 66–137 ms.
+There were two separate slow modes.
+
+**The 3.3 s spike was a server-wide stall, not the profile.** It happened
+once, at 2026-11-24 08:43 UTC. Five requests from two unrelated learners
+finished within the same 0.4 s, after waiting 3.3–8.3 s:
+- the profile;
+- two course map loads (an earlier one was abandoned by the client after
+  7.6 s);
+- a Mini App event write;
+- an adaptive answer.
+
+At the same time, session and status reads stayed at 12–83 ms. Two Smart
+analysis jobs logged `reason=timeout` in the same seconds. No deploy was
+near. The cause was outside the profile code: the requests waited on the
+database, and that wait was not inside one request. The same learner's next
+profile, 48 s later, took 79 ms.
+
+**Seven isolated slow opens, 285–845 ms.** Railway's upstream time shows the
+time was spent on the server, not on the network. No other request from the
+same learner ran at the same time, and no background job logged anything. In
+every case, the same learner's profile took 45–105 ms just before or after.
+So the cause is not a lock, and not the size of the history on its own.
+
+**The likely cause: a cold read of the answer history.** The accuracy rings
+(`CourseAnswerAccuracyService.summarize`) read every graded answer event of
+the learner, with its payload, on every open. Learners' events are
+interleaved in `course_miniapp_events`, so each answer sits on its own table
+page. The first open after a while has to fetch one page per answer from
+storage. Later opens find them in memory.
+
+Local PostgreSQL 15, 572 answers spread like production (300 learners
+interleaved), after a server restart:
+
+| Read | Pages fetched | Time |
+|---|---|---|
+| Cold | 579 | 78 ms |
+| Warm | 0 (593 in memory) | 1.5 ms |
+
+The local disk is an SSD, with the files likely still in the OS cache. On
+network storage, 579 single page reads match the 285–845 ms opens. The
+production database was not inspected, so this is the best-supported
+cause, not a proven one.
+
+**Profile cost, warm, local PostgreSQL** (`get_profile_payload`, 29
+statements in every case):
+
+| Graded answers of the learner | Whole payload | Accuracy step |
+|---|---|---|
+| 0 | 8 ms | 0.6 ms |
+| 500 | 10 ms | 2.9 ms |
+| 2500 | 24 ms | 14.5 ms |
+| 7144 | 50 ms | 41 ms |
+
+Entitlements take 17 of the 29 statements (4 ms), and the rest are single
+reads.
+
+**No code change.** The learner already sees the profile header, navigation
+and account controls at once. The stats and the accuracy rings wait behind
+their own placeholders ("Implementation / verification checkpoints" and
+task 2.10). Two fixes are possible, and both are the owner's decision:
+- store running answer totals per learner, which needs a migration, a
+  backfill and a change in every graded-answer write;
+- or a product change to what the rings count.
+
+Neither is built here.
+
+**Tests** (2026-12-01): the profile tests pass, 194 of 195. These are
+`test_profile_answer_accuracy`, `test_pwa_browser_auth`,
+`test_native_account_learning`, `test_native_account_acceptance`,
+`test_telegram_link_acceptance`, `test_iphone_pwa_navigation_contract` and
+`test_monitoring_routes`. The one failure,
+`test_pwa_live_voice_requires_origin_cookie_csrf_flag_and_session_owner`, is
+a live-voice timing test. It does not call the profile, and it passes when
+run alone.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

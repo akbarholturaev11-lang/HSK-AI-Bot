@@ -830,6 +830,20 @@ identity.
 - [ ] 4.3 `GET /api/v3/pwa/profile` p99 spike of 3.4 s. Find the slow call in
   the HTTP logs. Fix it, or record that the cause is external. Verify: the
   existing profile tests pass, and production p99 after deploy.
+
+  Status (2026-12-01): the cause is recorded; there is no code change. The
+  fix is the owner's decision. The 3.3 s spike happened once, at
+  2026-11-24 08:43 UTC. It was a server-wide database wait: five requests
+  from two learners finished in the same 0.4 s, and Smart jobs timed out.
+  The other slow opens (285–845 ms) were on the server. The same learner
+  took 45–105 ms just before or after. The likely cause is a cold read of
+  the learner's whole answer history for the accuracy rings, one table page
+  per answer: locally 579 page reads, 78 ms cold, 1.5 ms warm. The UI
+  already keeps the profile header real while the rings load. A real fix
+  needs stored answer totals, which is a new stored aggregate. The profile
+  tests pass, 194 of 195; the one failure is a live-voice timing test that
+  passes alone. Contract doc, "Profile: the 3.3 s spike and slow first opens
+  (task 4.3)".
 - [ ] 4.4 Network gap and payload sizes.
   - With 7 days of 1.4 beacons, compare client TTFB p75 to server p95 per
     platform.
