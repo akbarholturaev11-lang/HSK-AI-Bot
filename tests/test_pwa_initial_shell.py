@@ -146,6 +146,35 @@ class PwaInitialShellTests(unittest.TestCase):
                 self.assertEqual(_pwa_character_scripts_after_shell(changed), changed)
                 self.assertIn("pwa_character_scripts_tag_changed", logs.output[0])
 
+    def test_pwa_pages_draw_icons_from_the_app_subset_and_telegram_keeps_cdnjs(self):
+        # Task 2.14: the course and the five practice pages, PWA response only.
+        cdn = b"https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/tabler-icons.min.css"
+        subset = re.compile(rb"/course_v3_data/hsk-pwa-icons\.css\?v=\d{8}-([0-9a-f]{12})")
+        css = Path("app/static/course_v3_data/hsk-pwa-icons.css").read_bytes()
+        digest = hashlib.sha1(b"blob " + str(len(css)).encode() + b"\0" + css).hexdigest()[:12]
+        for name in ("course-v3.html", "course_v3_test.html", "course_v3_memorize.html",
+                     "course_v3_pronunciation.html", "course_v3_recognition.html", "course_v3_mistakes.html"):
+            with self.subTest(page=name):
+                shared = Path("app/static", name).read_bytes()
+                self.assertEqual(shared.count(cdn), 1, "Telegram keeps the cdnjs stylesheet")
+                body = _pwa_inline_html(request(), "app/static/" + name, {}).body
+                self.assertNotIn(cdn, body)
+                self.assertEqual([m.group(1).decode() for m in subset.finditer(body)], [digest])
+
+    def test_icon_subset_holds_every_learner_icon_and_keeps_every_tabler_rule(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("build_pwa_icon_subset",
+                                                      "scripts/build_pwa_icon_subset.py")
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        self.assertEqual(builder.check(), [])
+        css = Path("app/static/course_v3_data/hsk-pwa-icons.css").read_text(encoding="utf-8")
+        self.assertEqual(len(builder.RULE.findall(css)), 5918, "same .ti-* rules as Tabler 3.30.0")
+        self.assertIn('font-family:"tabler-icons-pwa","tabler-icons" !important', css)
+        self.assertEqual(css.count("font-display:block"), 2)
+        self.assertIn("https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/fonts/tabler-icons.woff2", css)
+        self.assertLess(Path("app/static/course_v3_data/hsk-pwa-icons.woff2").stat().st_size, 60_000)
+
     def test_inline_response_never_modifies_shared_file(self):
         _pwa_inline_html(request(), "app/static/course-v3.html", {})
         self.assertEqual(Path("app/static/course-v3.html").read_bytes(), self.canonical)

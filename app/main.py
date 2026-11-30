@@ -2548,6 +2548,9 @@ COURSE_V3_PUBLIC_MAP_FILES = frozenset({
 async def course_v3_data_file(filename: str):
     public_assets = {
         "design-tokens.css": "text/css",
+        # NXT-001 2.14: the learner PWA's Tabler icon subset.
+        "hsk-pwa-icons.css": "text/css",
+        "hsk-pwa-icons.woff2": "font/woff2",
         "iphone-pwa-glass.css": "text/css",
         "iphone-pwa-inline-pro.css": "text/css",
         **dict.fromkeys(("iphone-pwa-inline-pro.js", "iphone-pwa-inline-pro-bridge.js",

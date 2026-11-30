@@ -166,14 +166,18 @@ def pwa_document():
     # Task 2.9: production's own move of the four character scripts, run here
     # without importing the app.
     move = {"re": re, "logging": logging}
+    names = ("_PWA_CHARACTER", "_TABLER_CDN_CSS", "_PWA_ICONS_CSS")
     nodes = [node for node in tree.body
-             if (isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id.startswith("_PWA_CHARACTER")
+             if (isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id.startswith(names)
                                                        for t in node.targets))
              or (isinstance(node, ast.FunctionDef) and node.name == "_pwa_character_scripts_after_shell")]
     exec(compile(ast.Module(body=nodes, type_ignores=[]), "app/api/pwa_auth.py", "exec"), move)
     moved = move["_pwa_character_scripts_after_shell"](source.encode("utf-8")).decode("utf-8")
     assert moved != source, "the character scripts left <head>"
-    return moved
+    # Task 2.14: the app's icon subset instead of the cdnjs stylesheet.
+    cdn, icons = move["_TABLER_CDN_CSS"].decode(), move["_PWA_ICONS_CSS"].decode()
+    assert moved.count(cdn) == 1
+    return moved.replace(cdn, icons)
 
 
 def test_course_goal_ring_navigates_and_renders_profile_once():

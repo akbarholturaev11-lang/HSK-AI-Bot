@@ -178,3 +178,52 @@ def test_slow_character_scripts_hold_no_first_paint_and_no_app_code_runs_before_
             assert not errors
         finally:
             browser.close()
+
+
+def icon_builder():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_pwa_icon_subset", "scripts/build_pwa_icon_subset.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    return builder
+
+
+ICON_FACES = """() => { const out = []; document.fonts.forEach(f => out.push([f.family.replace(/"/g, ''), f.status]));
+  return out; }"""
+DRAW_ICONS = """async names => {
+  const box = document.createElement('div');
+  box.id = 'icon-probe';
+  box.style.cssText = 'position:fixed;left:0;top:0;font-size:20px;line-height:1;white-space:nowrap';
+  box.innerHTML = names.map(n => '<i class="ti ti-' + n + '"></i>').join('');
+  document.body.appendChild(box);
+  await document.fonts.ready;
+  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  return [...box.children].map(i => Math.round(i.getBoundingClientRect().width * 10) / 10);
+}"""
+
+
+def test_every_learner_icon_draws_from_the_app_subset_and_a_missing_one_falls_back():
+    # Task 2.14: no request to cdnjs for any icon the learner pages use; an
+    # icon outside the subset still asks for the full cdnjs font.
+    builder = icon_builder()
+    rules = dict(builder.RULE.findall(builder.OUT_CSS.read_text(encoding="utf-8")))
+    classes, quoted = builder.used_icons(set(rules))
+    used = sorted(set(classes) | quoted)
+    assert len(classes) >= 70 and "abacus" not in used
+    with pw.sync_playwright() as playwright:
+        browser, page, fixture, errors = launch(playwright, None)
+        cdn = []
+        page.on("request", lambda req: "cdnjs.cloudflare.com" in req.url and cdn.append(req.url))
+        try:
+            page.locator("#s-course .node[data-lesson-order]").first.wait_for(state="attached")
+            widths = page.evaluate(DRAW_ICONS, used)
+            assert ["tabler-icons-pwa", "loaded"] in page.evaluate(ICON_FACES)
+            # Every Tabler glyph is 1 em wide: each icon is drawn by the font.
+            assert set(widths) == {20.0}, dict(zip(used, widths))
+            page.wait_for_timeout(300)
+            assert cdn == [], cdn
+            page.evaluate(DRAW_ICONS, ["abacus"])
+            assert until(page, lambda: any(url.endswith("/fonts/tabler-icons.woff2?v3.30.0") for url in cdn), 5000), cdn
+            assert not errors
+        finally:
+            browser.close()
