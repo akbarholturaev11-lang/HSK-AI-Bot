@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
@@ -866,6 +867,7 @@ private fun AppRoot(
             var openChallenge by remember { mutableStateOf<ChallengeDto?>(null) }
             var ratingChallengesOpen by rememberSaveable { mutableStateOf(false) }
             var ratingUserOpen by remember { mutableStateOf<RatingEntryDto?>(null) }
+            val tabsState = rememberSaveableStateHolder()
             var selectedTab by remember { mutableStateOf(MainTab.COURSE) }
             // This flag is only valid while Profile is mounted. Do not restore it
             // if Activity recreation returns to the Course tab instead.
@@ -1601,7 +1603,10 @@ private fun AppRoot(
                     selectedTab = MainTab.COURSE
                 }
 
-                Box(Modifier.fillMaxSize()) {
+                // NXT-001 3.4: a full-screen step (a drill, a rating profile, a
+                // lesson, the dictionary) replaces the tabs; this keeps their
+                // saved state (list scroll, an open group) for the way back.
+                tabsState.SaveableStateProvider("main-tabs") { Box(Modifier.fillMaxSize()) {
                     MainScaffold(
                         selectedTab = selectedTab,
                         onTabSelected = {
@@ -2005,7 +2010,7 @@ private fun AppRoot(
                             onOpenLink = { url -> openExternal(context, url) },
                         )
                     }
-                }
+                } }
             }
 
             if (courseState.isSwitchingTrack) {

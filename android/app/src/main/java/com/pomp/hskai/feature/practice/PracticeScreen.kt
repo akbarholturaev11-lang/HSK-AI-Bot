@@ -56,6 +56,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -133,6 +134,7 @@ fun PracticeScreen(
     modifier: Modifier = Modifier,
 ) {
     var mistakesOpen by rememberSaveable { mutableStateOf(false) }
+    val homeState = rememberSaveableStateHolder()
     AssistantScreen(
         practiceAssistantContext(state, level, mistakesOpen),
         bottomBar = !state.isImmersive,
@@ -196,7 +198,10 @@ fun PracticeScreen(
                     onSelectCategory = onSelectMistakeCategory,
                 )
             }
-            else -> PracticeHome(
+            // NXT-001 3.4: a run, a result or the Mistakes list takes the
+            // home's place; its saved scroll and open group (Test Centre)
+            // come back with it, so leaving those is one step back.
+            else -> homeState.SaveableStateProvider("practice-home") { PracticeHome(
                 state = state,
                 level = level,
                 language = language,
@@ -214,7 +219,7 @@ fun PracticeScreen(
                 offline = offline,
                 hsk30Locked = hsk30Locked,
                 onUnlockHsk30 = onUnlockHsk30,
-            )
+            ) }
         }
 
         val spent = state.error as? ApiError.LimitReached
