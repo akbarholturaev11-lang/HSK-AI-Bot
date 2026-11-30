@@ -27,6 +27,7 @@ on:
       - "app/services/course_p3_grammar_localization.py"
       - "app/services/entitlements/lesson_access.py"
       - "app/services/entitlements/engine.py"
+      - "tests/test_limit_hit_deferred_analytics.py"
       - "app/services/desktop_course_service.py"
       - "app/services/account_identity.py"
       - "app/services/ai_usage_budget_service.py"
@@ -445,6 +446,7 @@ jobs:
             tests/test_native_account_concurrency.py \
             tests/test_miniapp_course_map_concurrency.py \
             tests/test_lesson_complete_rank_window.py::PostgreSQLRankWindowTests \
+            tests/test_limit_hit_deferred_analytics.py::LessonStartLimitHitPostgreSQLTests \
             tests/test_native_course_lesson_locking.py \
             tests/test_native_oauth_lifecycle.py::NativeOAuthConcurrencyTests \
             tests/test_telegram_identity_link.py::TelegramIdentityConcurrencyTests \

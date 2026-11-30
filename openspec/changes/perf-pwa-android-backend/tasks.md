@@ -816,6 +816,17 @@ identity.
   slow mode (content load, cache miss or lock) from `railway logs --http` and a
   cold/warm timing test. Fix only if the cause is in the app. Verify:
   production p90 after deploy, or a recorded external cause.
+
+  Status (2026-11-30): the cause is found and fixed; the production reading
+  after deploy is pending. All 28 denied starts in 7 days took 383–431 ms,
+  against a p50 of 59 ms for allowed starts. The cause is a lock: the
+  `limit_hit` write on a second connection waited for the start's own user
+  row lock, so each denial spent the whole 350 ms budget. The start now
+  records it in its own transaction. A denied start takes 3 ms instead of
+  357 ms on local PostgreSQL, and two denials at once record one row. The test
+  is `tests/test_limit_hit_deferred_analytics.py`, in the CI PostgreSQL step.
+  Contract doc, "Lesson start: a denied start no longer waits 350 ms
+  (task 4.2)".
 - [ ] 4.3 `GET /api/v3/pwa/profile` p99 spike of 3.4 s. Find the slow call in
   the HTTP logs. Fix it, or record that the cause is external. Verify: the
   existing profile tests pass, and production p99 after deploy.

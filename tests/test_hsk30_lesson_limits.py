@@ -226,6 +226,7 @@ class Hsk30LessonLimitTests(unittest.IsolatedAsyncioTestCase):
             A.LESSON_START,
             ref="lesson:nhsk1:3",
             notify_bot=None,
+            limit_hit_in_transaction=False,
         )
         self.assertFalse(result["allowed"])
         self.assertEqual("free_feature_limit_reached", result["error"])

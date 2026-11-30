@@ -1827,6 +1827,76 @@ still to be read.
 leaderboard for the Android API. It is the Android path, so it is left to its
 owner; `rank_window` can replace it the same way.
 
+## Lesson start: a denied start no longer waits 350 ms (task 4.2)
+
+**The slow mode.** Railway HTTP logs, 2026-11-23 to 2026-11-30, 215 calls of
+`POST /api/v3/lesson/start`:
+
+| Response | Calls | p50 | p90 | Fastest |
+|---|---|---|---|---|
+| 200 (allowed) | 187 | 59 ms | 193 ms | 24 ms |
+| 403 (denied) | 28 | 399 ms | 431 ms | 383 ms |
+
+All 28 denials took at least 383 ms. They are the 13% that make the
+route's p90 about 400 ms. It is not a cache miss: the time since the previous
+start does not separate slow from fast calls, and the nhsk2 grammar patch
+takes about 2 ms (0.7 s once per process for its catalog).
+
+**The cause is in the app.** A start locks the user's row
+(`get_by_telegram_id_for_update`, then `LessonAccessService.status`). On a
+denial, `EntitlementEngine._record_limit_hit` writes `limit_hit` on a second
+connection and waits up to 350 ms (`LIMIT_HIT_ANALYTICS_TIMEOUT_SECONDS`).
+That row references the user, so its foreign-key check waits for the start's
+row lock. `pg_stat_activity` shows the `INSERT INTO conversion_funnel_events`
+waiting on a `Lock`. So the write can never finish inside the budget: every
+first denial of the day spent the whole 350 ms, and the row landed after the
+commit.
+
+**The fix.** `_start_lesson_for_user` (Telegram and PWA) commits after every
+decision. It now asks `LessonAccessService.status(...,
+limit_hit_in_transaction=True)`, and the engine records `limit_hit` in the
+start's own transaction under a savepoint. This is the pattern of
+`ConversionFunnelService.record_in_transaction`, written for the same lock
+problem in trial activation. The row lands with the commit, before the
+response. The row lock also makes the once-a-day check exact: two denied
+starts at the same moment record one `limit_hit`. With the old second
+connection they could record two. A failing analytics write still never
+changes the limit decision. Every other caller keeps the old path; the
+default is off.
+
+**Measured** on local PostgreSQL 15, `LessonAccessService.status` on a denied
+start: 357 ms before, 3 ms after. Allowed starts are unchanged at 3–11 ms.
+Twenty learners each made two denied starts at once, and twenty each made
+three back-to-back: one `limit_hit` per learner. The first denial in a fresh
+process also pays a one-time lazy import (`app/bot/utils/i18n.py`, about
+0.2–0.4 s), before and after; it is not the production mode.
+
+**Tests** (2026-11-30):
+- `tests/test_limit_hit_deferred_analytics.py`:
+  - `LessonStartLimitHitPostgreSQLTests` runs on real PostgreSQL and is in
+    the CI PostgreSQL step. With a 3 s budget, a denied start returns in
+    under 1 s and its `limit_hit` is already stored, once. Two denied starts
+    at once store one row. Against the old code, the first case waits 3.26 s
+    and the second stores two rows.
+  - A source check keeps `_start_lesson_for_user` passing the flag and
+    committing after it.
+- The 33 modules that touch lesson start, limits or `limit_hit` passed: 748
+  tests. The whole CI PostgreSQL step passed: 94 cases, 0 skipped.
+
+**Not changed, same wait on a denial.** A denied consume also locks the
+user's row on these paths, and on each of them a denial waits for the 350 ms
+budget too:
+- the lesson-complete limit check in `main.py`;
+- the desktop/Android native course service;
+- the bot's trial lesson;
+- the PWA practice gate.
+
+Those that commit after the denial can take the same flag. The legacy
+lesson-flow service returns without a commit, so it must keep the
+second-connection write.
+
+**Production** p90 after deploy is still to be read.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.
