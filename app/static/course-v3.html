@@ -2325,13 +2325,13 @@ function verifyPwaReturn(){
     if(error&&error.message==="pwa_session_invalid")location.replace("/iphone-pwa");
   });
 }
-if(PWA_COURSE_HOST){
+var pwaWarmAfterLaunch=null;if(PWA_COURSE_HOST){
   window.addEventListener("pageshow",function(ev){if(ev.persisted)verifyPwaReturn()});
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState==="visible")verifyPwaReturn();
   });
-  // Version-pinned dictionary/practice assets: Cache First in the worker and
-  // a sequential background warm once the course is idle. Never on first paint.
+  // Version-pinned dictionary/practice assets: Cache First in the worker and a sequential
+  // background warm. NXT-001 2.15: it and the worker's registration wait for the first launch: 3 s after load (as before), the course ready, its icons drawn (at most 10 s after ready) and idle. A launch that never gets ready still warms 30 s after load.
   (function warmPwaStaticCache(){
     if(!window.isSecureContext||!navigator.serviceWorker)return;
     function start(){
@@ -2341,11 +2341,11 @@ if(PWA_COURSE_HOST){
         if(reg&&reg.active)reg.active.postMessage({type:"hsk-pwa-warm"});
       }).catch(function(){});
     }
-    window.addEventListener("load",function(){
-      setTimeout(function(){
-        if(typeof requestIdleCallback==="function")requestIdleCallback(start,{timeout:4000});else start();
-      },3000);
-    },{once:true});
+    var warm={load:false,ready:0,done:false,cap:0};
+    function go(){if(warm.done)return;warm.done=true;clearTimeout(warm.cap);if(typeof requestIdleCallback==="function")requestIdleCallback(start,{timeout:4000});else start()}
+    function iconsDrawn(){var ok=false;try{document.fonts.forEach(function(f){if(/tabler/i.test(f.family)&&f.status==="loaded")ok=true})}catch(e){ok=true}return ok}
+    function check(){if(!warm.done&&warm.load&&warm.ready){if(iconsDrawn()||Date.now()-warm.ready>=10000)go();else setTimeout(check,250)}}
+    pwaWarmAfterLaunch=function(){if(!warm.ready){warm.ready=Date.now();check()}};window.addEventListener("load",function(){setTimeout(function(){warm.load=true;check()},3000);warm.cap=setTimeout(go,30000)},{once:true});
   })();
 }
 // Real-user launch timing (perf task 1.4), PWA only. One clientlog beacon per
@@ -10285,7 +10285,7 @@ var finishHskLaunchSplash=(function(){
     var sp=bootParams;
     var tab=PWA_COURSE_HOST&&PWA_PREBOOT_TAB||sp.get("tab")||"course";PWA_PREBOOT_TAB=null;App.show(tab);
     finishHskLaunchSplash();
-    if(pwaLaunchTiming)pwaLaunchTiming.ready();
+    if(pwaLaunchTiming)pwaLaunchTiming.ready();if(pwaWarmAfterLaunch)pwaWarmAfterLaunch();
     var initialLesson=Number(sp.get("lesson")||0);
     // resume=1: aniq lesson berilmagan bo'lsa, server progresidan JORIY qismni
     // (status==="current") topib darhol ochamiz — botdagi "Davom" / profil

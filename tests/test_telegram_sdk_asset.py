@@ -68,6 +68,19 @@ class TelegramSdkAssetTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIn(media_type, response.headers["content-type"])
                     self.assertEqual(response.content, (ROOT / "app/static" / path.lstrip("/")).read_bytes())
 
+    async def test_pwa_icon_subset_is_served_immutable_with_its_own_type(self):
+        # NXT-001 2.14: the stylesheet and font the PWA response references.
+        from app.main import app
+
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            for name, media_type in (("hsk-pwa-icons.css", "text/css"), ("hsk-pwa-icons.woff2", "font/woff2")):
+                with self.subTest(asset=name):
+                    response = await client.get(f"/course_v3_data/{name}?v=20261130-test")
+                    self.assertEqual(response.status_code, 200)
+                    self.assertIn(media_type, response.headers["content-type"])
+                    self.assertIn("immutable", response.headers["cache-control"])
+                    self.assertEqual(response.content, (ROOT / "app/static/course_v3_data" / name).read_bytes())
+
     async def test_public_asset_allowlist_keeps_lesson_exam_and_unknown_files_private(self):
         from app.main import app
 

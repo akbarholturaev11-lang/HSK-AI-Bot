@@ -50,7 +50,7 @@ This requirement is **retroactive**: every currently implemented learner PWA scr
 - [x] Authenticated PWA Rating at **zero users** now keeps the actual podium/Top-5/empty-result layout with a 305px reserved neutral content region (no fabricated users, no infinite spinner). Telegram Mini App retains its prior empty state. Extended 320/390/430px real browser geometry regression for 0/1/4 users; newest CI pending.
 - [x] Verify EVERY existing PWA screen at 320/390/430px on Chromium/WebKit, reduced motion, slow/failed requests, partial/ready transitions, account switch and real mobile Safari. Compare actual DOM anchors and CLS; mere presence of placeholder does not close a screen. **Closed by task 1.3 (2026-11-23), with the rest owned:**
   - Timed on Chromium and WebKit on the slow-network lab profile: the launch and every root tab at 320/390/430 px; every layer, practice page and session at 390 px (baselines below). The geometry regressions hold the DOM anchors at the three widths.
-  - Reduced motion, failed requests and account switch, per screen: the condition matrix (OpenSpec task 2.13) names each one's test or owning task.
+  - Reduced motion, failed requests and account switch, per screen: the condition matrix (OpenSpec task 2.13, "Condition matrix" below) names each one's test or owning task, and each named test passed on 2026-11-30.
   - Real mobile Safari: owner device QA (task 5.1).
 - [x] Push status owner revalidation changed `iphone-pwa-notices.js` bytes; the Service Worker cache-first script reference in `course-v3.html` now includes the exact new Git-blob content digest (`?v=20261109-43bdd79d0370`) so installed PWA clients cannot keep stale script bytes. Existing asset-version CI contract retained.
 - [x] Confirmed existing iPhone PWA Push status had a late-response owner-switch gap (unlike Inbox feed). After reading Push status, revalidate current cookie session owner before setting any Push UI; redirect on changed owner. Added deterministic delayed-status account-switch regression to `tests/test_pwa_notices_ui.js`. Latest-head CI pending.
@@ -602,7 +602,8 @@ design ("Decisions on the 1.3 findings"):
 **Still open after 1.3:**
 - Real Safari on an iPhone (5.1) and real-user timing (1.4).
 - Reduced motion, failed requests and account switch per screen: the
-  condition matrix (2.13) names each one's test or owning task.
+  condition matrix (2.13, "Condition matrix" below) names each one's test
+  or owning task.
 - Not timed: the Friends sub-tab, and the shimmer inside the Phrases child.
 - "After" readings: each group 2 task records its own, with this harness and
   these targets.
@@ -1498,6 +1499,263 @@ frame, against the 1.3 baselines:
   the duplicate-answer and shared-plan lock tests. The Mistakes service has
   no real-PostgreSQL module; its target, box, XP and duplicate tests
   (`test_course_mistake_targets_flow`, `test_course_mistake_service`) pass.
+
+## Launch: the character scripts off the first-frame path (task 2.9)
+
+Design decision 13. PWA course response only.
+
+- **Change.** `_pwa_character_scripts_after_shell` in `app/api/pwa_auth.py`
+  moves the four character scripts out of `<head>`:
+  `hsk-character-pack.js`, `hsk-character-motion.js`,
+  `hsk-study-preparing.js` and `hsk-lesson-presentation.js`.
+  - They go to just before `/voice-live.js`, the first body script after the
+    shell markup, with the same URLs and order. Their stylesheets stay in
+    `<head>`.
+  - The shared `course-v3.html` is not edited (10635 lines), so Telegram
+    keeps today's order.
+  - The file paths are unchanged, so NXT-011's `DEBUG_ASSETS` identity holds.
+- **No caller runs before they arrive.** Every caller is in the app's main
+  script, later in the same document, and classic scripts run in document
+  order:
+  - the lesson and practice entries;
+  - the feedback characters;
+  - the course switch;
+  - the Profile avatar.
+
+  The server also checks that no inline code before the new place names
+  `HSKCharacters`, `HSKCharacterMotion`, `HSKStudyPreparing` or
+  `HSKLessonPresentation`. Otherwise the response keeps today's order and
+  logs `pwa_character_scripts_tag_changed`. It does the same when a tag or
+  the anchor is not the expected one.
+- **Lab, 390 px** (`--parts launch,film --runs 5`, main `25babc5e` before,
+  this change after). Medians, ms:
+
+  | Engine | Reading | Before | After |
+  |---|---|---|---|
+  | Chromium | Cold FCP | 1200 | 964 |
+  | Chromium | Cold shell (filmstrip, map at once / held 3 s) | 1169 / 1158 | 912 / 925 |
+  | Chromium | Cold course ready | 3687 | 3706 |
+  | Chromium | Warm FCP / course ready | 244 / 600 | 244 / 610 |
+  | WebKit | Cold FCP | 2130 | 2145 |
+  | WebKit | Cold shell (map at once / held 3 s) | 2508 / 2124 | 2547 / 2159 |
+  | WebKit | Cold course ready | 3861 | 4039 |
+  | WebKit | Warm FCP / course ready | 214 / 605 | 200 / 589 |
+
+  - **Chromium.** Every cold run now paints in 940–1080 ms. Before, 3 of 5
+    runs took 1200–1308 ms, the slow mode of the 1.3 baseline (1238).
+  - **WebKit.** The head move does not change its cold first paint, as 1.3
+    predicted. Cold course ready is bimodal on both sides: 3827–4044 ms
+    before and 3803–4064 ms after, so the median difference is the mode,
+    not the change.
+  - **Warm launches** are within 2% on both engines.
+  - **Filmstrip.** Every frame from the first paint to course ready shows
+    the shell, cold and warm, with the map at once or held 3 s, on both
+    engines. There are no page errors.
+- **WebKit target (decision 13).** 1.4's real-user p75 first paint is
+  3324 ms (Home Screen with the worker: 3470 ms), above 1500 ms. So, by
+  decision 13, a follow-up traces what holds WebKit's first paint. It is not
+  part of 2.9. The 1.4 reading already shows one cause on real iPhones: the
+  worker's launches get their first byte about 1.1 s later (finding for
+  decision 3).
+- **Tests:**
+  - `tests/test_pwa_initial_shell.py`:
+    - the PWA head has none of the four;
+    - they sit once, in order, after the shell and the nav, right before
+      `/voice-live.js`;
+    - no inline code or classic script file before them names their
+      globals;
+    - the shared file keeps them in `<head>`;
+    - an unexpected markup keeps today's order and logs the warning.
+  - `tests/e2e/test_pwa_initial_shell.py`, on Chromium and WebKit:
+    - with the map held, every frame from the first paint shows the shell,
+      never blank or "…";
+    - with the four scripts held, the shell still paints, and the app code
+      runs only once they arrive.
+  - The e2e `pwa_document()` now applies the same production function, so
+    the lesson, practice-entry, session, grading and trial suites run on
+    this document.
+
+## Icons on a first launch: the app's own icon subset (task 2.14)
+
+1.3 finding 1. PWA responses only: the course and the five practice pages.
+
+- **Change.** `_pwa_inline_html` in `app/api/pwa_auth.py` swaps the cdnjs
+  Tabler 3.30.0 stylesheet for `/course_v3_data/hsk-pwa-icons.css`.
+  - The app serves the stylesheet and `hsk-pwa-icons.woff2` from the
+    `course_v3_data` allowlist in `app/main.py`, versioned and immutable
+    like the other course assets.
+  - The shared HTML files are not edited, so Telegram keeps the cdnjs
+    stylesheet.
+- **The subset.** `scripts/build_pwa_icon_subset.py` builds both files from
+  the pinned 3.30.0 files. It checks their SHA-256 first.
+  - The font keeps the glyphs of every icon the learner pages use: each
+    `ti-<name>` in the six pages and the local scripts they load, plus every
+    quoted Tabler name in our own scripts, because some pages build the
+    class from a string (`'ti-'+icon`). Today that is 179 icons in 35 KB,
+    against 870 KB for the whole set.
+  - It also keeps the font's 37 text characters (0–9, `_`, a–z), so text
+    inside an icon element draws as before.
+  - The outlines, advances and font metrics are the source's own. The CSS
+    keeps every one of Tabler's 5918 `.ti-*` rules, so size and colour are
+    as before.
+  - **Position.** The source's `head` flag says each glyph's left side
+    bearing equals its left edge, but its `hmtx` says 0. fontTools clears
+    that flag on save, and then both engines drew every icon shifted left
+    by its left edge (180 of 216 characters differed). The build sets each
+    bearing to the glyph's left edge, so the flag holds again.
+  - **The build checks its own output.** It draws every kept character at
+    100 px with the source font and with the subset, in Chromium and WebKit,
+    and writes nothing unless every pixel and width is identical. Today: 216
+    characters, 0 differences on both engines.
+  - The face has `font-display: block`, as the issue asked, so no icon
+    shows as "□".
+- **A missing icon never shows as an empty slot.** The `.ti` rule names the
+  subset first and the full cdnjs font second. The second face covers only
+  Tabler's icon code points (`U+ea02-10137`), so the browser fetches the
+  full font only when a page draws an icon the subset lacks. Spaces and
+  other text never fetch it.
+- **CI check.** `build_pwa_icon_subset.py --check` runs in the performance
+  contract workflow. It fails when a learner page uses a `ti-<name>` icon
+  that the subset lacks, or when the stylesheet's font token no longer
+  matches the font file. A new icon means a rebuild; the build needs the
+  pinned files, `fonttools` and `brotli`.
+- **Lab, 390 px** (`--parts launch,film --runs 5`; before = this branch
+  with 2.9, after = this change). Medians, ms:
+
+  | Engine | Reading | Before | After |
+  |---|---|---|---|
+  | Chromium | Cold icons visible | 8222 | 3254 |
+  | Chromium | Cold first paint / course ready | 964 / 3706 | 956 / 3634 |
+  | Chromium | Warm first paint / course ready / icons | 244 / 610 / 279 | 244 / 613 / 280 |
+  | WebKit | Cold icons visible | 8746 | 3657 |
+  | WebKit | Cold first paint / course ready | 2145 / 4039 | 2158 / 3916 |
+  | WebKit | Warm first paint / course ready / icons | 200 / 589 / 231 | 213 / 619 / 254 |
+
+  - **Icons.** On a cold launch they are now visible before the course is
+    ready on both engines, about 5 s sooner. Every cold run is within
+    3.23–3.27 s (Chromium) and 3.48–3.67 s (WebKit).
+  - **Warm launches** stay within 10% of the 1.3 baseline. WebKit's are
+    13–30 ms slower: the stylesheet and font now come from the worker's
+    cache, not the browser's.
+  - **Size.** A cold launch downloads about 835 KB less. The same-origin count
+    rises from 685 to 720 KB, because the 35 KB font is now same-origin.
+  - **Warm-up.** It finishes sooner: 26.0 → 21.9 s (Chromium) and
+    32.8 → 27.9 s (WebKit), since the 870 KB font no longer shares the link.
+  - **Filmstrip.** Every frame from the first paint to course ready shows
+    the shell, cold and warm, with the map at once or held 3 s, on both
+    engines. There are no page errors.
+- **WebKit, map held 3 s (filmstrip only).** The shell's first frame now
+  comes at 2.33–2.69 s in 9 of 10 runs. Before, it came at 2.12–2.16 s in 8
+  of 10 runs (two interleaved sets each).
+  - With the subset stylesheet but the full font, the fast frame returns in
+    10 of 10 runs.
+  - Applying the icon stylesheet only after the first paint does not bring
+    it back. Neither does a 400 ms delay of the first body script.
+  - So the early frame came from the 870 KB download sharing the link
+    before the first paint, not from the subset. What that download delays
+    is not identified.
+  - Not affected: the cold launch reading above, where WebKit paints at
+    2.12–2.20 s in every run before and after, and the filmstrip with the
+    map at once.
+  - This is a lead for the WebKit first-paint follow-up (decision 13). In
+    the filmstrip, a slow first frame also means course content about 1 s
+    later, before and after this change.
+- **Tests:**
+  - `tests/test_pwa_initial_shell.py`:
+    - each of the six PWA pages references the subset once, with the
+      stylesheet's own token, and no cdnjs stylesheet;
+    - each shared file keeps the cdnjs stylesheet once (Telegram);
+    - the CI check passes, the CSS keeps the 5918 rules and both faces,
+      and the font stays under 60 KB.
+  - `tests/test_telegram_sdk_asset.py`: the real route serves both files
+    with their types, `immutable` and the exact bytes.
+  - `tests/e2e/test_pwa_initial_shell.py`, on Chromium and WebKit: every
+    icon the learner pages use draws 1 em wide from the subset, with no
+    cdnjs request. An icon outside the subset then fetches the full font.
+  - The e2e `pwa_document()` applies the same swap, so the other PWA suites
+    run with the subset.
+
+## The worker's warm-up waits for the first launch (task 2.15)
+
+1.3 finding 2. PWA course only (`PWA_COURSE_HOST`); Telegram never runs this
+code.
+
+- **Change.** In `course-v3.html` the course now posts `hsk-pwa-warm`, and
+  registers the worker, only when all of these hold:
+  - 3 s after `load`, as before, so it never starts sooner than today;
+  - the course is ready (the same point that 1.4's launch beacon marks);
+  - the icons are drawn (a loaded Tabler face), or 10 s after course ready
+    if they never load;
+  - then the page is idle (`requestIdleCallback`, 4 s timeout, as before).
+- **A launch that never gets ready** (a failed or held map) still warms
+  30 s after `load`, so the worker is always registered.
+- **Unchanged:** the warm-up list, its 12 h stamp, its cache and the
+  worker. The edit is line-neutral (10635 lines).
+- **Why it matters after 2.14.** With the 35 KB icon font, a quick launch
+  is already done before `load` + 3 s, so the lab with the map at once shows
+  no difference. The rule now holds on slow launches too, where the map or
+  the icons arrive after `load` + 3 s; before, the 1.6–2.0 MB warm-up then
+  shared the link with them.
+- **Lab, 390 px** (`--parts launch,layers --runs 5`; before = 2.14). Medians,
+  ms:
+
+  | Engine | Reading | Before | After |
+  |---|---|---|---|
+  | Chromium | Cold course ready / icons | 3666 / 3256 | 3658 / 3261 |
+  | Chromium | Warm-up done | 21914 | 21704 |
+  | Chromium | Dictionary, returning learner | 361 | 365 |
+  | WebKit | Cold course ready / icons | 3932 / 3630 | 3899 / 4024 |
+  | WebKit | Warm-up done | 27842 | 27860 |
+  | WebKit | Dictionary, returning learner | 247 | 247 |
+
+  - The warm-up still writes its stamp in every run.
+  - A returning learner's first Dictionary open is within its 1.3 target
+    (381 ms Chromium, 290 ms WebKit).
+  - WebKit's cold icons are bimodal, 3.43–3.72 s or 4.02–4.15 s, before and
+    after. The 4024 ms median is that mode: two more interleaved sets of
+    five gave medians of 3470 and 3632 ms before, and 3654 and 3599 ms
+    after.
+- **Tests:** `tests/e2e/test_pwa_initial_shell.py`, on Chromium and WebKit.
+  A probe stands in for the worker API (the e2e origin is plain http) and
+  records when the course registers it:
+  - with the map held past `load` + 3 s, nothing starts until the course is
+    ready, and the warm-up then starts with the icons drawn;
+  - a quick launch still starts no sooner than 3 s after `load`;
+  - a launch that never gets ready starts it at 30 s after `load`, not
+    before 8 s.
+
+  The first and third fail on the old code.
+
+## Condition matrix (task 2.13)
+
+The PWA column of the design's §7 matrix. Each cell names its test, or the
+task whose verification covers it. Every named test ran once on this branch
+on 2026-11-30 (`8197776f`), on Chromium and WebKit where the test takes
+`PWA_E2E_ENGINE`, and passed. 2.13 adds no test.
+
+| Condition | PWA test, or the task that owns it |
+|---|---|
+| Cold / warm start | Lab 1.1: `measure_pwa_lab.py --parts launch` (cold and warm pairs). The 2.15 run on this branch (5 cold and warm pairs per engine, 390 px; later commits change only tests), medians: Chromium cold first paint 964 ms, course ready 3658 ms; warm 244 ms and 612 ms. WebKit cold 2192 ms and 3899 ms; warm 214 ms and 613 ms. No page errors. |
+| Slow network | Lab profile 1.1: the 1.6 Mbps shaped link with production gzip and cache headers. `tests/test_measure_pwa_lab.py` keeps the profile in CI; every lab reading in this document uses it. |
+| Background, process death, resume | Not applicable: the browser owns the page lifecycle. |
+| Intermittent network, timeout | Friends answering 503, then Retry, and Voice's stalled GET timing out at 10 s: `test_pwa_progressive_sections.py::test_course_ready_while_rating_referrals_and_profile_stats_load_independently`. Settings Push held status: `tests/test_pwa_notices_ui.js`. Inbox (2.3): `test_pwa_inbox_states.py::test_error_keeps_its_text_and_retries_in_place`. Embedded layers, 20 s (2.4): `test_pwa_layer_cover.py::test_a_child_that_never_paints_shows_the_error_and_retry_recovers`. |
+| Request failure → retry | Practice: `test_practice_bootstrap.py::test_failed_gate_keeps_retry_after_late_helper_and_rechecks_permission`. Friends and Settings: the tests above. Rating: `test_pwa_progressive_sections.py::test_rating_retry_keeps_podium_and_rows_in_place`. Inbox (2.3): the test above. Dictionary and Phrases (2.4): `test_pwa_layer_cover.py::test_a_failed_child_request_shows_the_error_at_once`. Practice boot and hubs (2.8): `test_pwa_practice_entry.py::test_the_boot_fallback_offers_retry_after_20_s_and_retry_recovers`, `::test_a_hub_that_never_paints_shows_the_error_after_20_s_and_retry_recovers` and `::test_a_failed_hub_request_shows_the_error_and_retry_recovers`. |
+| Offline recovery | The cached-shell contract. The course document keeps one shell with a private ETag (`tests/test_pwa_initial_shell.py`) and answers 304 on revalidation (`tests/test_measure_pwa_lab.py`). The worker caches only versioned same-origin assets (`tests/test_iphone_pwa_asset_versions.py`). A transient map failure recovers without retrying sign-in (`test_pwa_progressive_shell.py::test_first_pwa_course_map_recovers_transient_failure_but_never_retries_auth`). |
+| Large lists | Dictionary virtual list guard: `tests/test_dictionary_virtual_list.js` and `tests/e2e/test_dictionary_virtual_list.py` (`dictionary-performance-guard.yml`). Mistakes paging by `limit=30&offset`: `test_pwa_browser_auth.py::test_pwa_mistakes_review_reuses_canonical_engine_and_scored_xp`; its list placeholders (2.8): `test_pwa_practice_entry.py::test_the_mistakes_list_loads_under_row_placeholders_on_open_and_on_a_category`. |
+| Session / account change | Practice actor check: `test_pwa_browser_auth.py::test_practice_frames_require_verified_actor_and_allow_only_same_origin`. Inbox owner switch, kept in 2.3: `tests/test_pwa_notices_ui.js` and `test_pwa_browser_auth.py::test_account_switch_keeps_dual_inbox_and_receipt_owner_isolated`. Diagnostics: `test_pwa_diagnostics.py::test_switch_and_unauthorized_response_drop_only_that_owner`. |
+| Reduced motion | Root-tab peek (2.5): `test_pwa_swipe_back.py::test_root_tab_drag_with_reduced_motion_has_no_peek_and_goes_back_one_step`. Panda rule (2.8): `test_pwa_practice_entry.py::test_pwa_lesson_entry_ready_within_300_ms_opens_with_no_panda` and `::test_pwa_lesson_entry_shows_the_panda_at_300_ms_for_at_least_300_ms`, each with and without reduced motion. Also Inbox rows (2.3): `test_pwa_inbox_states.py::test_rows_fade_in_unless_reduced_motion`. |
+| Weak device | 4× CPU lab: every Chromium lab run uses a 4× CPU slowdown (WebKit has no throttle in Playwright), including the launch run above. |
+
+**Run on this branch** (`8197776f`, 2026-11-30):
+- e2e: the 15 named browser tests (22 cases with their parameters) passed on
+  Chromium and on WebKit. The Chromium-only ones (map recovery, Practice gate
+  retry, Dictionary virtual list: 5 cases) passed.
+- Unit: `test_measure_pwa_lab`, `test_iphone_pwa_asset_versions` and
+  `test_pwa_initial_shell` (46), and the three named `test_pwa_browser_auth`
+  cases, passed.
+- Node: `test_pwa_notices_ui.js` and `test_dictionary_virtual_list.js` passed.
+- The cells owned by 2.3, 2.4, 2.5 and 2.8 are also covered by each task's
+  own verification, recorded in its section above.
 
 ## Backend course-map template cache
 
