@@ -566,7 +566,7 @@ identity.
   checkout cover follows main's new PWA checkout header (PR #363), so
   nothing moves on either engine. Chromium at 4× CPU: checkout child paint 209 → 134 ms,
   sheet first frame 116 → 101 ms (first) and 69 → 46 ms (repeat).
-- [ ] 2.13 PWA condition matrix (design.md, §7). It runs last in group 2,
+- [x] 2.13 PWA condition matrix (design.md, §7). It runs last in group 2,
   after 2.14–2.16.
   - For every PWA cell marked ✔, run the named test once on this branch and
     record it.
@@ -577,6 +577,16 @@ identity.
 
   Verify: the matrix in the contract doc shows each PWA cell with a test
   name or the task that owns it.
+
+  **Status (2026-11-30):** done. The contract doc's "Condition matrix (task
+  2.13)" names a test or an owning task for every PWA cell; background and
+  process death stays "not applicable" (the browser owns the lifecycle).
+  - Every named test ran once on `8197776f` and passed: 22 e2e cases on
+    Chromium and on WebKit, 5 Chromium-only cases, 49 unit cases and the two
+    Node suites.
+  - Cold and warm start, slow network and the 4× CPU cell cite the 2.15 lab
+    run on this branch.
+  - No test was added.
 - [x] 2.14 Icons on a first launch (owner, 2026-11-23; 1.3 finding 1).
   - On the PWA path, replace the cdnjs Tabler stylesheet and its 870 KB font
     with a subset that holds only the icons the learner pages use. Serve it

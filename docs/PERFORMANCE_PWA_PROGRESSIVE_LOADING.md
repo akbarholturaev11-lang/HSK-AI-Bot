@@ -50,7 +50,7 @@ This requirement is **retroactive**: every currently implemented learner PWA scr
 - [x] Authenticated PWA Rating at **zero users** now keeps the actual podium/Top-5/empty-result layout with a 305px reserved neutral content region (no fabricated users, no infinite spinner). Telegram Mini App retains its prior empty state. Extended 320/390/430px real browser geometry regression for 0/1/4 users; newest CI pending.
 - [x] Verify EVERY existing PWA screen at 320/390/430px on Chromium/WebKit, reduced motion, slow/failed requests, partial/ready transitions, account switch and real mobile Safari. Compare actual DOM anchors and CLS; mere presence of placeholder does not close a screen. **Closed by task 1.3 (2026-11-23), with the rest owned:**
   - Timed on Chromium and WebKit on the slow-network lab profile: the launch and every root tab at 320/390/430 px; every layer, practice page and session at 390 px (baselines below). The geometry regressions hold the DOM anchors at the three widths.
-  - Reduced motion, failed requests and account switch, per screen: the condition matrix (OpenSpec task 2.13) names each one's test or owning task.
+  - Reduced motion, failed requests and account switch, per screen: the condition matrix (OpenSpec task 2.13, "Condition matrix" below) names each one's test or owning task, and each named test passed on 2026-11-30.
   - Real mobile Safari: owner device QA (task 5.1).
 - [x] Push status owner revalidation changed `iphone-pwa-notices.js` bytes; the Service Worker cache-first script reference in `course-v3.html` now includes the exact new Git-blob content digest (`?v=20261109-43bdd79d0370`) so installed PWA clients cannot keep stale script bytes. Existing asset-version CI contract retained.
 - [x] Confirmed existing iPhone PWA Push status had a late-response owner-switch gap (unlike Inbox feed). After reading Push status, revalidate current cookie session owner before setting any Push UI; redirect on changed owner. Added deterministic delayed-status account-switch regression to `tests/test_pwa_notices_ui.js`. Latest-head CI pending.
@@ -602,7 +602,8 @@ design ("Decisions on the 1.3 findings"):
 **Still open after 1.3:**
 - Real Safari on an iPhone (5.1) and real-user timing (1.4).
 - Reduced motion, failed requests and account switch per screen: the
-  condition matrix (2.13) names each one's test or owning task.
+  condition matrix (2.13, "Condition matrix" below) names each one's test
+  or owning task.
 - Not timed: the Friends sub-tab, and the shimmer inside the Phrases child.
 - "After" readings: each group 2 task records its own, with this harness and
   these targets.
@@ -1724,6 +1725,37 @@ code.
     before 8 s.
 
   The first and third fail on the old code.
+
+## Condition matrix (task 2.13)
+
+The PWA column of the design's §7 matrix. Each cell names its test, or the
+task whose verification covers it. Every named test ran once on this branch
+on 2026-11-30 (`8197776f`), on Chromium and WebKit where the test takes
+`PWA_E2E_ENGINE`, and passed. 2.13 adds no test.
+
+| Condition | PWA test, or the task that owns it |
+|---|---|
+| Cold / warm start | Lab 1.1: `measure_pwa_lab.py --parts launch` (cold and warm pairs). The 2.15 run on this branch (5 cold and warm pairs per engine, 390 px; later commits change only tests), medians: Chromium cold first paint 964 ms, course ready 3658 ms; warm 244 ms and 612 ms. WebKit cold 2192 ms and 3899 ms; warm 214 ms and 613 ms. No page errors. |
+| Slow network | Lab profile 1.1: the 1.6 Mbps shaped link with production gzip and cache headers. `tests/test_measure_pwa_lab.py` keeps the profile in CI; every lab reading in this document uses it. |
+| Background, process death, resume | Not applicable: the browser owns the page lifecycle. |
+| Intermittent network, timeout | Friends answering 503, then Retry, and Voice's stalled GET timing out at 10 s: `test_pwa_progressive_sections.py::test_course_ready_while_rating_referrals_and_profile_stats_load_independently`. Settings Push held status: `tests/test_pwa_notices_ui.js`. Inbox (2.3): `test_pwa_inbox_states.py::test_error_keeps_its_text_and_retries_in_place`. Embedded layers, 20 s (2.4): `test_pwa_layer_cover.py::test_a_child_that_never_paints_shows_the_error_and_retry_recovers`. |
+| Request failure → retry | Practice: `test_practice_bootstrap.py::test_failed_gate_keeps_retry_after_late_helper_and_rechecks_permission`. Friends and Settings: the tests above. Rating: `test_pwa_progressive_sections.py::test_rating_retry_keeps_podium_and_rows_in_place`. Inbox (2.3): the test above. Dictionary and Phrases (2.4): `test_pwa_layer_cover.py::test_a_failed_child_request_shows_the_error_at_once`. Practice boot and hubs (2.8): `test_pwa_practice_entry.py::test_the_boot_fallback_offers_retry_after_20_s_and_retry_recovers`, `::test_a_hub_that_never_paints_shows_the_error_after_20_s_and_retry_recovers` and `::test_a_failed_hub_request_shows_the_error_and_retry_recovers`. |
+| Offline recovery | The cached-shell contract. The course document keeps one shell with a private ETag (`tests/test_pwa_initial_shell.py`) and answers 304 on revalidation (`tests/test_measure_pwa_lab.py`). The worker caches only versioned same-origin assets (`tests/test_iphone_pwa_asset_versions.py`). A transient map failure recovers without retrying sign-in (`test_pwa_progressive_shell.py::test_first_pwa_course_map_recovers_transient_failure_but_never_retries_auth`). |
+| Large lists | Dictionary virtual list guard: `tests/test_dictionary_virtual_list.js` and `tests/e2e/test_dictionary_virtual_list.py` (`dictionary-performance-guard.yml`). Mistakes paging by `limit=30&offset`: `test_pwa_browser_auth.py::test_pwa_mistakes_review_reuses_canonical_engine_and_scored_xp`; its list placeholders (2.8): `test_pwa_practice_entry.py::test_the_mistakes_list_loads_under_row_placeholders_on_open_and_on_a_category`. |
+| Session / account change | Practice actor check: `test_pwa_browser_auth.py::test_practice_frames_require_verified_actor_and_allow_only_same_origin`. Inbox owner switch, kept in 2.3: `tests/test_pwa_notices_ui.js` and `test_pwa_browser_auth.py::test_account_switch_keeps_dual_inbox_and_receipt_owner_isolated`. Diagnostics: `test_pwa_diagnostics.py::test_switch_and_unauthorized_response_drop_only_that_owner`. |
+| Reduced motion | Root-tab peek (2.5): `test_pwa_swipe_back.py::test_root_tab_drag_with_reduced_motion_has_no_peek_and_goes_back_one_step`. Panda rule (2.8): `test_pwa_practice_entry.py::test_pwa_lesson_entry_ready_within_300_ms_opens_with_no_panda` and `::test_pwa_lesson_entry_shows_the_panda_at_300_ms_for_at_least_300_ms`, each with and without reduced motion. Also Inbox rows (2.3): `test_pwa_inbox_states.py::test_rows_fade_in_unless_reduced_motion`. |
+| Weak device | 4× CPU lab: every Chromium lab run uses a 4× CPU slowdown (WebKit has no throttle in Playwright), including the launch run above. |
+
+**Run on this branch** (`8197776f`, 2026-11-30):
+- e2e: the 15 named browser tests (22 cases with their parameters) passed on
+  Chromium and on WebKit. The Chromium-only ones (map recovery, Practice gate
+  retry, Dictionary virtual list: 5 cases) passed.
+- Unit: `test_measure_pwa_lab`, `test_iphone_pwa_asset_versions` and
+  `test_pwa_initial_shell` (46), and the three named `test_pwa_browser_auth`
+  cases, passed.
+- Node: `test_pwa_notices_ui.js` and `test_dictionary_virtual_list.js` passed.
+- The cells owned by 2.3, 2.4, 2.5 and 2.8 are also covered by each task's
+  own verification, recorded in its section above.
 
 ## Backend course-map template cache
 
