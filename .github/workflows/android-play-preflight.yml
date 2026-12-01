@@ -1,19 +1,84 @@
 name: Android Play preflight
 
-# Deliberately manual. This builds a signed Play AAB for review, but NEVER
-# uploads it to Google Play or publishes the direct APK to R2.
+# Deliberately manual. Build-only is the default. Upload requires explicit
+# owner release confirmation and the repository upload enable switch. No R2 publish.
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Build, read-only API check, or explicitly submit a Play release
+        type: choice
+        options:
+          - build-only
+          - auth-check
+          - closed-testing
+          - production
+        default: build-only
+        required: true
+      expected_version_code:
+        description: Exact approved versionCode (required for release modes)
+        type: string
+        default: ""
+      confirmation:
+        description: Type PUBLISH alpha or PUBLISH production after reviewing the release and Console
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
+concurrency:
+  group: android-play-release
+  cancel-in-progress: false
+
 jobs:
+  auth-check:
+    if: ${{ inputs.mode == 'auth-check' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: google-github-actions/auth@v2
+        id: play_auth
+        with:
+          credentials_json: ${{ secrets.ANDROID_PLAY_UPLOAD_SERVICE_ACCOUNT_JSON }}
+          create_credentials_file: false
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Verify Play access without creating an edit
+        env:
+          PLAY_TOKEN: ${{ steps.play_auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 30 \
+            --header "Authorization: Bearer $PLAY_TOKEN" \
+            "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.pomp.hskai/tracks/alpha/releases" \
+            > "$RUNNER_TEMP/play-auth-check.json"
+          python3 -c 'import json,sys; assert isinstance(json.load(open(sys.argv[1]))["releases"], list)' "$RUNNER_TEMP/play-auth-check.json"
+          echo "Google Play alpha read-only access verified. No edit created."
+
   signed-play:
+    if: ${{ inputs.mode != 'auth-check' }}
     name: Verify signed Play and direct packages
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      - name: Validate release authorization before building
+        env:
+          MODE: ${{ inputs.mode }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          EXPECTED_CODE: ${{ inputs.expected_version_code }}
+          UPLOAD_ENABLED: ${{ vars.ANDROID_PLAY_UPLOAD_ENABLED }}
+          PRODUCTION_ENABLED: ${{ vars.ANDROID_PLAY_PRODUCTION_ENABLED }}
+        run: |
+          set -euo pipefail
+          if [[ "$MODE" == build-only ]]; then exit 0; fi
+          [[ "$GITHUB_REF" == refs/heads/main && "$UPLOAD_ENABLED" == true ]]
+          [[ "$EXPECTED_CODE" =~ ^[1-9][0-9]*$ ]]
+          case "$MODE" in
+            closed-testing) [[ "$CONFIRMATION" == "PUBLISH alpha" ]] ;;
+            production) [[ "$PRODUCTION_ENABLED" == true && "$CONFIRMATION" == "PUBLISH production" ]] ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/checkout@v4
 
       - name: Validate committed Gradle wrapper
@@ -43,7 +108,7 @@ jobs:
 
       # Runs actual Compose navigation, HSK 3.0 access and direct-only
       # checkout regressions on both distribution variants. This preflight
-      # never publishes either artifact.
+      # does not publish either artifact before all checks pass.
       - name: Emulator regression suite for Play and direct
         uses: ./.github/actions/android-flow-regressions
         timeout-minutes: 25
@@ -160,6 +225,34 @@ jobs:
             ${{ runner.temp }}/play-artifact-readiness.json
           if-no-files-found: error
           retention-days: 7
+
+      - name: Authenticate to Google Play only for approved uploads
+        if: ${{ inputs.mode == 'closed-testing' || inputs.mode == 'production' }}
+        uses: google-github-actions/auth@v2
+        id: upload_auth
+        with:
+          credentials_json: ${{ secrets.ANDROID_PLAY_UPLOAD_SERVICE_ACCOUNT_JSON }}
+          create_credentials_file: false
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+
+      - name: Submit the exact verified AAB
+        if: ${{ inputs.mode == 'closed-testing' || inputs.mode == 'production' }}
+        env:
+          MODE: ${{ inputs.mode }}
+          EXPECTED_CODE: ${{ inputs.expected_version_code }}
+          PLAY_TOKEN: ${{ steps.upload_auth.outputs.access_token }}
+          AAB_PATH: ${{ steps.signed.outputs.aab }}
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            closed-testing) track=alpha ;;
+            production) track=production ;;
+            *) exit 1 ;;
+          esac
+          python3 scripts/android_submit_play_release.py \
+            --track "$track" --version-code "$EXPECTED_CODE" \
+            --aab "$AAB_PATH" --report "$RUNNER_TEMP/play-artifact-readiness.json"
 
       - name: Remove temporary keystore
         if: always()
