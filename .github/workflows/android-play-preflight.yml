@@ -1,9 +1,11 @@
-name: Android Play preflight
+name: Android 1.7.31 owner QA APKs
 
 # Deliberately manual. This builds a signed Play AAB for review, but NEVER
 # uploads it to Google Play or publishes the direct APK to R2.
 on:
   workflow_dispatch:
+  push:
+    branches: ["qa/play-direct-apk-1.7.31-62"]
 
 permissions:
   contents: read
@@ -158,6 +160,29 @@ jobs:
           path: |
             ${{ steps.signed.outputs.aab }}
             ${{ runner.temp }}/play-artifact-readiness.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Prepare exact version 62 QA APKs
+        run: |
+          set -euo pipefail
+          build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          mkdir -p "$RUNNER_TEMP/qa-apks"
+          for flavor in play direct; do
+            mapfile -d '' -t apks < <(find "android/app/build/outputs/apk/$flavor/release" -maxdepth 1 -name '*.apk' -print0)
+            [[ "${#apks[@]}" == 1 ]]
+            badging="$("$build_tools/aapt2" dump badging "${apks[0]}")"
+            [[ "$badging" == *"versionCode='62'"* && "$badging" == *"versionName='1.7.31'"* ]]
+            cp "${apks[0]}" "$RUNNER_TEMP/qa-apks/hsk-ai-1.7.31-62-$flavor-release.apk"
+          done
+          cd "$RUNNER_TEMP/qa-apks"
+          sha256sum *.apk > SHA256SUMS.txt
+
+      - name: Save Play and Direct APKs for owner QA only
+        uses: actions/upload-artifact@v4
+        with:
+          name: hsk-ai-1.7.31-62-owner-qa-apks
+          path: ${{ runner.temp }}/qa-apks/
           if-no-files-found: error
           retention-days: 7
 
