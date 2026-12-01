@@ -1783,6 +1783,287 @@ on 2026-11-30 (`8197776f`), on Chromium and WebKit where the test takes
 - The cells owned by 2.3, 2.4, 2.5 and 2.8 are also covered by each task's
   own verification, recorded in its section above.
 
+## Lesson completion: the rank window, not the whole league (task 4.1)
+
+`POST /api/v3/lesson/complete` (Telegram and PWA share
+`_v3_complete_lesson_for_canonical_actor`) read the weekly rank twice, before
+and after the XP award. Each read was the full `leaderboard()`: the profile
+snapshot (three reads) and then every learner with a Mini App profile, sorted
+in Python, only to keep one number and, on a rank-up, three rows.
+
+Now both reads use `CourseGamificationService.rank_window`. It ranks the same
+league with the same order (`weekly_xp desc, user id asc`) through
+`row_number()` in a CTE and returns only the user's row, or the user and the
+two neighbours after the award. The response is unchanged: `rank_before`,
+`rank_after` and `rank_up_board` with the same row keys. `leaderboard()` and
+`rank_window` share the league query and the row builder, so they cannot
+drift. The first-known-rank write (`last_known_rank`) is kept. Progress, XP
+and streak still commit in the one transaction.
+
+**Measured** on local PostgreSQL 15, 5 completions per league size, 10 XP
+events per learner this week, medians (scratch harness, not committed):
+
+| Learners | Before: completion / both rank reads | After |
+|---|---|---|
+| 500 | 22.0 ms / 11.4 ms | 17.1 ms / 6.7 ms |
+| 2000 | 56.2 ms / 38.3 ms | 29.2 ms / 16.0 ms |
+| 5000 | 99.9 ms / 78.6 ms | 56.3 ms / 42.7 ms |
+
+At 1 and 5 learners the completion takes about 12 ms both before and after.
+Statements per completion: 49 before, 43 after (the rank reads went from 6 + 6
+to 3 + 3). The award is 22 of the 43, mostly analytics events; that is outside
+4.1.
+
+**EXPLAIN ANALYZE** (5000 learners): one WindowAgg over the league. The cost
+is the weekly HashAggregate over `course_xp_events` and its sort.
+`course_xp_events.week_start` is already indexed. The plan's sequential scan
+appears only because every seeded event is in the current week, so no index
+was added.
+
+**Production baseline** (Railway HTTP metrics, 7 days to 2026-11-30):
+`/api/v3/lesson/complete` daily p50 194–247 ms, p95 217–1098 ms;
+`/api/v3/pwa/lesson/complete` p50 164–339 ms. The after-deploy p50/p95 is
+still to be read.
+
+**Tests** (2026-11-30):
+- `tests/test_lesson_complete_rank_window.py`, on SQLite and, with
+  `PWA_PARITY_TEST_DATABASE_URL`, on real PostgreSQL:
+  - for leagues of 1, 5 and 500 with ties, learners without XP this week and
+    without a progress row, `rank_window` gives the same rank and neighbour
+    rows as the full leaderboard;
+  - across three awards, the same rank before and after, rank-up decision and
+    board;
+  - the first known rank is stored as before;
+  - a real completion never calls `leaderboard()`, returns the same
+    `rank_before`, `rank_after` and `rank_up_board`, makes exactly two rank
+    reads of at most three statements and three rows each, and issues the
+    same number of statements for 5 and 500 learners. Against the old code it
+    fails.
+- CI: the SQLite cases join the "course context" unittest step; the
+  PostgreSQL cases join the PostgreSQL step, which rejects skips.
+- The 21 backend modules that touch the rating or the completion (544 tests,
+  including those named in 4.1), `test_analytics_platform_chain` on
+  PostgreSQL, and the whole CI PostgreSQL step (92 cases, 0 skipped) passed.
+  The one failure, `test_miniapp_lesson_rank_up::test_checkpoint_celebration_returns_to_original_checkout_flow`,
+  reads only `course-v3.html` and is the known failure on main.
+- Android `CourseRepositoryTest` was not run here: Android belongs to another
+  agent. The JSON it reads is unchanged.
+
+**Not changed:** `AndroidCourseService._safe_rank` still reads the full
+leaderboard for the Android API. It is the Android path, so it is left to its
+owner; `rank_window` can replace it the same way.
+
+## Lesson start: a denied start no longer waits 350 ms (task 4.2)
+
+**The slow mode.** Railway HTTP logs, 2026-11-23 to 2026-11-30, 215 calls of
+`POST /api/v3/lesson/start`:
+
+| Response | Calls | p50 | p90 | Fastest |
+|---|---|---|---|---|
+| 200 (allowed) | 187 | 59 ms | 193 ms | 24 ms |
+| 403 (denied) | 28 | 399 ms | 431 ms | 383 ms |
+
+All 28 denials took at least 383 ms. They are the 13% that make the
+route's p90 about 400 ms. It is not a cache miss: the time since the previous
+start does not separate slow from fast calls, and the nhsk2 grammar patch
+takes about 2 ms (0.7 s once per process for its catalog).
+
+**The cause is in the app.** A start locks the user's row
+(`get_by_telegram_id_for_update`, then `LessonAccessService.status`). On a
+denial, `EntitlementEngine._record_limit_hit` writes `limit_hit` on a second
+connection and waits up to 350 ms (`LIMIT_HIT_ANALYTICS_TIMEOUT_SECONDS`).
+That row references the user, so its foreign-key check waits for the start's
+row lock. `pg_stat_activity` shows the `INSERT INTO conversion_funnel_events`
+waiting on a `Lock`. So the write can never finish inside the budget: every
+first denial of the day spent the whole 350 ms, and the row landed after the
+commit.
+
+**The fix.** `_start_lesson_for_user` (Telegram and PWA) commits after every
+decision. It now asks `LessonAccessService.status(...,
+limit_hit_in_transaction=True)`, and the engine records `limit_hit` in the
+start's own transaction under a savepoint. This is the pattern of
+`ConversionFunnelService.record_in_transaction`, written for the same lock
+problem in trial activation. The row lands with the commit, before the
+response. The row lock also makes the once-a-day check exact: two denied
+starts at the same moment record one `limit_hit`. With the old second
+connection they could record two. A failing analytics write still never
+changes the limit decision. Every other caller keeps the old path; the
+default is off.
+
+**Measured** on local PostgreSQL 15, `LessonAccessService.status` on a denied
+start: 357 ms before, 3 ms after. Allowed starts are unchanged at 3–11 ms.
+Twenty learners each made two denied starts at once, and twenty each made
+three back-to-back: one `limit_hit` per learner. The first denial in a fresh
+process also pays a one-time lazy import (`app/bot/utils/i18n.py`, about
+0.2–0.4 s), before and after; it is not the production mode.
+
+**Tests** (2026-11-30):
+- `tests/test_limit_hit_deferred_analytics.py`:
+  - `LessonStartLimitHitPostgreSQLTests` runs on real PostgreSQL and is in
+    the CI PostgreSQL step. With a 3 s budget, a denied start returns in
+    under 1 s and its `limit_hit` is already stored, once. Two denied starts
+    at once store one row. Against the old code, the first case waits 3.26 s
+    and the second stores two rows.
+  - A source check keeps `_start_lesson_for_user` passing the flag and
+    committing after it.
+- The 33 modules that touch lesson start, limits or `limit_hit` passed: 748
+  tests. The whole CI PostgreSQL step passed: 94 cases, 0 skipped.
+
+**Not changed, same wait on a denial.** A denied consume also locks the
+user's row on these paths, and on each of them a denial waits for the 350 ms
+budget too:
+- the lesson-complete limit check in `main.py`;
+- the desktop/Android native course service;
+- the bot's trial lesson;
+- the PWA practice gate.
+
+Those that commit after the denial can take the same flag. The legacy
+lesson-flow service returns without a commit, so it must keep the
+second-connection write.
+
+**Production** p90 after deploy is still to be read.
+
+## Profile: the 3.3 s spike and slow first opens (task 4.3)
+
+**The logs.** Railway HTTP logs, 2026-11-23 to 2026-11-30, about 70 calls of
+`GET /api/v3/pwa/profile`. All returned 200. The daily p50 was 66–137 ms.
+There were two separate slow modes.
+
+**The 3.3 s spike was a server-wide stall, not the profile.** It happened
+once, at 2026-11-24 08:43 UTC. Five requests from two unrelated learners
+finished within the same 0.4 s, after waiting 3.3–8.3 s:
+- the profile;
+- two course map loads (an earlier one was abandoned by the client after
+  7.6 s);
+- a Mini App event write;
+- an adaptive answer.
+
+At the same time, session and status reads stayed at 12–83 ms. Two Smart
+analysis jobs logged `reason=timeout` in the same seconds. No deploy was
+near. The cause was outside the profile code: the requests waited on the
+database, and that wait was not inside one request. The same learner's next
+profile, 48 s later, took 79 ms.
+
+**Seven isolated slow opens, 285–845 ms.** Railway's upstream time shows the
+time was spent on the server, not on the network. No other request from the
+same learner ran at the same time, and no background job logged anything. In
+every case, the same learner's profile took 45–105 ms just before or after.
+So the cause is not a lock, and not the size of the history on its own.
+
+**The likely cause: a cold read of the answer history.** The accuracy rings
+(`CourseAnswerAccuracyService.summarize`) read every graded answer event of
+the learner, with its payload, on every open. Learners' events are
+interleaved in `course_miniapp_events`, so each answer sits on its own table
+page. The first open after a while has to fetch one page per answer from
+storage. Later opens find them in memory.
+
+Local PostgreSQL 15, 572 answers spread like production (300 learners
+interleaved), after a server restart:
+
+| Read | Pages fetched | Time |
+|---|---|---|
+| Cold | 579 | 78 ms |
+| Warm | 0 (593 in memory) | 1.5 ms |
+
+The local disk is an SSD, with the files likely still in the OS cache. On
+network storage, 579 single page reads match the 285–845 ms opens. The
+production database was not inspected, so this is the best-supported
+cause, not a proven one.
+
+**Profile cost, warm, local PostgreSQL** (`get_profile_payload`, 29
+statements in every case):
+
+| Graded answers of the learner | Whole payload | Accuracy step |
+|---|---|---|
+| 0 | 8 ms | 0.6 ms |
+| 500 | 10 ms | 2.9 ms |
+| 2500 | 24 ms | 14.5 ms |
+| 7144 | 50 ms | 41 ms |
+
+Entitlements take 17 of the 29 statements (4 ms), and the rest are single
+reads.
+
+**No code change.** The learner already sees the profile header, navigation
+and account controls at once. The stats and the accuracy rings wait behind
+their own placeholders ("Implementation / verification checkpoints" and
+task 2.10). Two fixes are possible, and both are the owner's decision:
+- store running answer totals per learner, which needs a migration, a
+  backfill and a change in every graded-answer write;
+- or a product change to what the rings count.
+
+Neither is built here.
+
+**Tests** (2026-12-01): the profile tests pass, 194 of 195. These are
+`test_profile_answer_accuracy`, `test_pwa_browser_auth`,
+`test_native_account_learning`, `test_native_account_acceptance`,
+`test_telegram_link_acceptance`, `test_iphone_pwa_navigation_contract` and
+`test_monitoring_routes`. The one failure,
+`test_pwa_live_voice_requires_origin_cookie_csrf_flag_and_session_owner`, is
+a live-voice timing test. It does not call the profile, and it passes when
+run alone.
+
+## Network gap and launch payload sizes (task 4.4)
+
+No code change and no infrastructure change. These are readings.
+
+**Client wait against server time.** The client figure is the 1.4 beacon
+`ttfb` (navigation `responseStart`). It comes from 83 PWA launches,
+2026-11-24 to 2026-11-30, every one with HTML `200`. The 9 launches with
+`ttfb` 0 (the worker-answered case) are left out. The server figure is
+Railway's time for `GET /iphone-pwa/course` over the same 7 days: p50
+57–60 ms, p95 102–114 ms (one day reached 145 ms).
+
+| Group | Launches | Client `ttfb` p50 / p75 / p95 | Gap at p50 (client − server) |
+|---|---|---|---|
+| All | 74 | 1248 / 1722 / 3432 | 1.19 s |
+| Home Screen, worker (`sw=1`) | 51 | 1599 / 1961 / 7418 | 1.54 s |
+| Home Screen, no worker | 8 | 486 / 978 / 1390 | 0.43 s |
+| Browser, no worker | 14 | 570 / 708 / 896 | 0.51 s |
+| Browser, worker | 1 | 595 | 0.54 s |
+
+The server's p95 (114 ms) is a small part of every group's p75.
+
+**The gap is over 500 ms, so here is the evidence for the owner's edge
+decision.** It has two parts:
+1. **The worker takeover on the Home Screen, about 1.1 s.** It is the
+   difference between the worker and no-worker Home Screen groups (1.4's
+   finding, decision 13). It happens on the phone before the request leaves.
+   An edge or CDN would not remove it.
+2. **The network, about 0.4–0.5 s, on every launch.** This is the gap with
+   no worker.
+   - The service and its database run in Railway's `sfo` region (US West).
+   - Every sampled request entered Railway at the `us-west2` edge. A filter
+     for any other edge returned none.
+   - The learners use UZ, TJ and RU, so every request crosses from Central
+     Asia or Russia to the US West coast. A new connection needs several of
+     those round trips before the first byte.
+
+   Two options are open, both owner decisions:
+   - serve the course HTML and static files from an edge or CDN near the
+     learners;
+   - move the service and its database to a closer Railway region.
+
+   Either would shorten these round trips. API calls would still go to the
+   origin unless the service moves.
+
+**Launch API answer sizes.** These are the real routes, read through the
+production `GZipMiddleware` (level 9, 1 KB minimum). The account is a test
+account with a Pro subscription. Map requests with `lang` set to UZ, RU and TJ
+gave the same sizes.
+
+| Answer | Raw | gzip | Share of a cold launch (720 KB) |
+|---|---|---|---|
+| `GET /api/v3/pwa-auth/session` | 0.1 KB | 0.1 KB (under 1 KB, sent plain) | <0.1% |
+| `POST /api/v3/pwa/map`, HSK 1, 0 or 12 lessons done | 29.0–29.5 KB | 4.9–5.0 KB | 0.7% |
+| `POST /api/v3/pwa/map`, HSK 4, 30 lessons done | 76.7 KB | 12.4 KB | 1.7% |
+| `GET /api/v3/pwa/profile` | 2.2 KB | 0.8 KB | 0.1% |
+
+The cold launch is 720 KB of same-origin bytes (task 2.14). No API answer
+comes near 20% of it, so none becomes a follow-up. The largest single
+launch answer is the course HTML itself, 246 KB compressed. Every Home
+Screen worker launch downloads it in full (1.4: `kb` p50 297, never a
+`304`). That is already 1.4's open owner decision, not a new one.
+
 ## Backend course-map template cache
 
 - Cache only seven public, static level templates in bounded process memory. Key on file metadata so changed files invalidate automatically.

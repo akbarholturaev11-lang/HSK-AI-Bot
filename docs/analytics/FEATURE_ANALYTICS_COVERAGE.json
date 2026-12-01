@@ -2111,7 +2111,7 @@
     },
     {
       "path": "app/main.py",
-      "reason": "The Mini App app_error handler adds a content-free diagnostic path. Existing signed lesson, activity and conversion event writers are unchanged; the Telegram diagnostic chain verifies no course or conversion KPI writes. The authenticated PWA lesson completion includes an optional first-part display block after save. Canonical ownership, course event identity, write order, activation and return denominators are unchanged. Corrections are excluded from telemetry; the PostgreSQL platform course chain verifies existing projections. HSK30 map denial now includes the existing read-only expiry notice for the authenticated owner; no change to the 403, progress, lesson payload, analytics writers or denominators. Existing map monitoring and owner checks are retained; regression in test_v3_hsk30_map_access.py and test_hsk30_rejection_recovery.py."
+      "reason": "The Mini App app_error handler adds a content-free diagnostic path. Existing signed lesson, activity and conversion event writers are unchanged; the Telegram diagnostic chain verifies no course or conversion KPI writes. The authenticated PWA lesson completion includes an optional first-part display block after save. Canonical ownership, course event identity, write order, activation and return denominators are unchanged. Corrections are excluded from telemetry; the PostgreSQL platform course chain verifies existing projections. HSK30 map denial now includes the existing read-only expiry notice for the authenticated owner; no change to the 403, progress, lesson payload, analytics writers or denominators. Existing map monitoring and owner checks are retained; regression in test_v3_hsk30_map_access.py and test_hsk30_rejection_recovery.py. 2026-11-30 (NXT-001 4.1): lesson completion reads the weekly rank before and after the award through CourseGamificationService.rank_window (the user's row, then the user and two neighbours) instead of the full leaderboard. The award and its xp_earned, league_points_earned and streak_updated events, the lesson_completed event, rank_before, rank_after and rank_up_board are unchanged; tests/test_lesson_complete_rank_window.py checks parity on SQLite and PostgreSQL."
     },
     {
       "path": "app/api/pwa_auth.py",
@@ -2119,7 +2119,7 @@
     },
     {
       "path": "app/api/miniapp_entitlements.py",
-      "reason": "UIUX-008 only adds an optional lesson_plan field to the lesson response after every access decision (feature flag off by default; the helper never raises and returns the unchanged lesson on any failure). No event writer, entitlement, grading or KPI behavior changes; lesson start and access events are unchanged."
+      "reason": "UIUX-008 only adds an optional lesson_plan field to the lesson response after every access decision (feature flag off by default; the helper never raises and returns the unchanged lesson on any failure). No event writer, entitlement, grading or KPI behavior changes; lesson start and access events are unchanged. 2026-11-30 (NXT-001 4.2): _start_lesson_for_user passes limit_hit_in_transaction=True, so a denied start records the same once-a-day limit_hit (same event name, source, payload and owner) in its own transaction under a savepoint instead of a second connection that waited on the start's user row lock. The limit decision, response, lesson events and other callers are unchanged; tests/test_limit_hit_deferred_analytics.py proves one row per day on PostgreSQL, also for two denials at once."
     },
     {
       "path": "app/services/android_course_service.py",
@@ -2131,7 +2131,7 @@
     },
     {
       "path": "app/services/voice_practice_service.py",
-      "reason": "UIUX-008 returns an unclear result for an empty or noisy pronunciation transcript before scoring, so such a try writes no word mastery or mistake. Scored attempts, quota accounting and the voice_started/voice_completed session events are unchanged; no analytics event writer sits on the changed path."
+      "reason": "UIUX-008 returns an unclear result for an empty or noisy pronunciation transcript before scoring, so such a try writes no word mastery or mistake. Scored attempts, quota accounting and the voice_started/voice_completed session events are unchanged; no analytics event writer sits on the changed path. 2026-12-01 (NXT-001 4.5): upload turns, pronunciation scoring and Live turn evaluation commit before each AI call, and an upload turn writes its transcription usage row after the reply call instead of before it. The same ai_usage_events rows (source, model, tokens, cost, owner) are written; a failed reply still writes none. Access decisions, quotas, the voice_started/voice_completed events and responses are unchanged; tests/test_voice_practice_ai_transaction.py checks the stored rows on SQLite and PostgreSQL."
     },
     {
       "path": "app/api/course_adaptive.py",
@@ -2140,6 +2140,10 @@
     {
       "path": "app/services/course_mistake_service.py",
       "reason": "NXT-001 2.11: when the PWA sends local_grading, the response also carries each question's grading key (mistake_drill_factory.public_question); an answer may carry local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The mistake_review_started, answered and completed events, the server re-grading against the stored snapshot, targets, boxes and XP are unchanged; Telegram and old requests get no key."
+    },
+    {
+      "path": "app/services/course_gamification_service.py",
+      "reason": "NXT-001 4.1 adds rank_window, which ranks the same weekly league in SQL and returns only the user's row or the user and two neighbours; leaderboard() now shares its league query and row builder. award(), snapshot(), the XP rules and the xp_earned, league_points_earned and streak_updated events are unchanged; tests/test_lesson_complete_rank_window.py and tests/test_course_gamification_service.py cover the rows and the rewards."
     },
     {
       "path": "app/services/lava/checkout.py",
@@ -2457,8 +2461,8 @@
       },
       {
         "target": "app/services/ai_provider.py",
-        "sha256": "911b221ae56f26dad6e2a4fc03f4c64fbf5377d0b2d6951592211279ca1dee4c",
-        "reason": "Reports terminal provider errors before rethrowing them; provider selection, fallback and responses are unchanged. The Chat and Voice server cells remain partial until each has its own failure-to-Inbox proof."
+        "sha256": "553a588d4b1c124e4212dc70dc10726542829729934155f3e85a0365a7557a5e",
+        "reason": "Reports terminal provider errors before rethrowing them; provider selection, fallback and responses are unchanged. The Chat and Voice server cells remain partial until each has its own failure-to-Inbox proof. 2026-12-01 (NXT-001 4.5): the OpenAI fallback client gets the primary's timeout (AI_PRIMARY_TIMEOUT_SECONDS) and an explicit retry count of 2, instead of the SDK's 600 s default; the Gemini client keeps its timeout and the same 2 retries it already had. Provider order, error reporting and responses are unchanged; tests/test_ai_provider.py checks the configured values."
       },
       {
         "target": "app/static/course_v3_data/li-onboarding-runtime.js",

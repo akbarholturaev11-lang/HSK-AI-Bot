@@ -801,14 +801,50 @@ identity.
     (2026-11-22), so compare it with main and do not count it as a new
     failure.
   - production p50/p95 after deploy.
+
+  Status (2026-11-30): the code and tests are done; the production reading
+  after deploy is pending. Both rank reads now use one bounded
+  `rank_window` query. At 5000 learners the completion went from 99.9 ms to
+  56.3 ms on local PostgreSQL, and from 49 to 43 statements. EXPLAIN showed
+  no index is needed. The parity and query-count test is
+  `tests/test_lesson_complete_rank_window.py`, in CI on SQLite and real
+  PostgreSQL. The named tests pass, apart from the known main failure. The
+  Android `CourseRepositoryTest` is left to the Android owner; the JSON is
+  unchanged. Contract doc, "Lesson completion: the rank window, not the
+  whole league (task 4.1)".
 - [ ] 4.2 `POST /api/v3/lesson/start` p90 ≈400 ms against p50 ≈62 ms. Find the
   slow mode (content load, cache miss or lock) from `railway logs --http` and a
   cold/warm timing test. Fix only if the cause is in the app. Verify:
   production p90 after deploy, or a recorded external cause.
+
+  Status (2026-11-30): the cause is found and fixed; the production reading
+  after deploy is pending. All 28 denied starts in 7 days took 383–431 ms,
+  against a p50 of 59 ms for allowed starts. The cause is a lock: the
+  `limit_hit` write on a second connection waited for the start's own user
+  row lock, so each denial spent the whole 350 ms budget. The start now
+  records it in its own transaction. A denied start takes 3 ms instead of
+  357 ms on local PostgreSQL, and two denials at once record one row. The test
+  is `tests/test_limit_hit_deferred_analytics.py`, in the CI PostgreSQL step.
+  Contract doc, "Lesson start: a denied start no longer waits 350 ms
+  (task 4.2)".
 - [ ] 4.3 `GET /api/v3/pwa/profile` p99 spike of 3.4 s. Find the slow call in
   the HTTP logs. Fix it, or record that the cause is external. Verify: the
   existing profile tests pass, and production p99 after deploy.
-- [ ] 4.4 Network gap and payload sizes.
+
+  Status (2026-12-01): the cause is recorded; there is no code change. The
+  fix is the owner's decision. The 3.3 s spike happened once, at
+  2026-11-24 08:43 UTC. It was a server-wide database wait: five requests
+  from two learners finished in the same 0.4 s, and Smart jobs timed out.
+  The other slow opens (285–845 ms) were on the server. The same learner
+  took 45–105 ms just before or after. The likely cause is a cold read of
+  the learner's whole answer history for the accuracy rings, one table page
+  per answer: locally 579 page reads, 78 ms cold, 1.5 ms warm. The UI
+  already keeps the profile header real while the rings load. A real fix
+  needs stored answer totals, which is a new stored aggregate. The profile
+  tests pass, 194 of 195; the one failure is a live-voice timing test that
+  passes alone. Contract doc, "Profile: the 3.3 s spike and slow first opens
+  (task 4.3)".
+- [x] 4.4 Network gap and payload sizes.
   - With 7 days of 1.4 beacons, compare client TTFB p75 to server p95 per
     platform.
   - Record the gzip size of the launch-path API responses: session, course
@@ -820,6 +856,17 @@ identity.
   - There is no infrastructure change in this change.
 
   Verify: the numbers are recorded in the contract doc.
+
+  Status (2026-12-01): recorded, with no code or infrastructure change.
+  Across 83 launches the client `ttfb` p50 is 1248 ms. The server p50 for
+  the course HTML is about 60 ms, so the p50 gap is 1.19 s. About 1.1 s of
+  it is the Home Screen worker takeover (1.4, decision 13); an edge would
+  not fix that part. The other 0.4–0.5 s is the network: the service runs in
+  Railway's `sfo` region, and every request enters at `us-west2`. The
+  evidence for an edge, CDN or region decision is written for the owner.
+  gzip sizes: session 0.1 KB, course map 4.9–12.4 KB, profile 0.8 KB. No
+  answer is near 20% of the 720 KB cold launch, so there is no follow-up.
+  Contract doc, "Network gap and launch payload sizes (task 4.4)".
 - [ ] 4.5 External calls and AI responsiveness (design decision 10).
   - From `railway logs --http`, record p50/p95 for the learner AI endpoints
     named in design decision 10 (voice message, pronounce, Android
@@ -839,6 +886,21 @@ identity.
   - the unit test;
   - the existing AI service tests pass;
   - the numbers are recorded in the contract doc.
+
+  Status (2026-12-01): partly done; the box stays open.
+  - Done: the lock fix and the fallback bounds. Voice upload turns,
+    pronunciation scoring and Live turn evaluation held an open transaction
+    through every AI call. An upload turn also held the AI budget row and a
+    key lock on the user row through the reply call. They now commit before
+    the AI call and write both usage rows after both calls.
+    `tests/test_voice_practice_ai_transaction.py` checks this on SQLite and
+    PostgreSQL and fails on the old code. The OpenAI fallback now uses the
+    primary's 30 s timeout and 2 retries instead of the SDK's 600 s. The test
+    for this is in `tests/test_ai_provider.py`. The 23 voice and AI test
+    modules pass (422 tests).
+  - Not done: the production p50/p95 and fallback share, the check of the
+    other external bounds, and the time to first useful response. Nothing
+    is recorded in the contract doc yet.
 - [ ] 4.6 Inbox feed after Smart reminders (#349). Each Smart row now
   resolves its template with its own `notification_templates` query, up to
   20 per page.
