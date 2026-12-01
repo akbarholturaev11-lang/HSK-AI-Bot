@@ -172,6 +172,17 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Acceptance: PWA (Chromium + WebKit) va Android'da real ekran screenshotlari, reduced-motion holati, `tests/test_launch_mark_pro_panda_contract.py` "not wired" tekshiruvi ulangan holatga moslab yangilanadi, Pro/Trial e2e va Android CI o‘tadi; `Analytics Impact` / `Monitoring Impact` bahosi.
 - Implementation: Komponentlar va ulash yo‘riqnomasi — `docs/design/LAUNCH_MARK_AND_PRO_PANDA.md`, PR #348.
 
+### NXT-015 — HSK AI Creator Program: blogerlar bilan hamkorlik piloti
+- Status: PLANNED
+- Added: 2026-12-02
+- Priority: normal (pilot; egasi boshlashga alohida ruxsat beradi)
+- Goal: Mos, haqiqiy auditoriyaga ega kontent mualliflari orqali HSK AI'ni tanitish, sifatli yangi o'quvchilar va to'lovchi mijozlarni jalb qilish.
+- Scope: Mos blogerlarga bir martalik 30 kunlik bepul Pro; obunachilar soni yagona yoki majburiy minimal mezon bo'lmasin. Auditoriya mavzuga mosligi, oxirgi 10 ta post median ko'rilishi (platformaga mos reach), haqiqiy izoh/reaksiyalar, kontent muntazamligi va obunachilar soni birgalikda baholansin. Kichik, lekin faol va mos auditoriya ham qabul qilinishi mumkin. Dastlab qo'lda tekshiriladigan cheklangan pilot; mavjud referral va Pro grant imkoniyatlarini audit qilib, PWA/Android uchun shaxsiy referral havolasini sinash. Birinchi 30 kun uchun reklama yoki ijobiy sharh majburiy emas; hamkorlik va bepul access oshkor qilinsin. Keyingi Pro uzaytirilishi haqiqiy natijalarga bog'lansin. To'lovdan komissiya varianti, baholash chegaralari va pilot limiti alohida iqtisodiy tekshiruv hamda egasi tasdig'idan keyin belgilanadi.
+- Risks / open questions: Soxta auditoriya, self-referral, takroriy bepul Pro, AI/API va support tannarxi, refund/double-credit, iOS/Android install/login handoff'da referral attribution yo'qolishi, payment/entitlement siyosati va reklama oshkoraligi. Katta avtomatlashtirish yoki yangi infratuzilma pilotdan oldin qurilmasin.
+- Acceptance: 30 kunlik pilotda tasdiqlangan hamkorlar, real postlar, unique referral click, yangi canonical account, first lesson, D7 retention va tasdiqlangan to'lov/refund ko'rsatkichlari o'lchansin; bepul Pro, komissiya (agar tasdiqlansa) va operatsion xarajatlar bilan CAC/marja baholansin. Attribution yo'q bo'lsa unknown deb qayd etilsin. Masshtablash faqat natija va egasi tasdig'i asosida.
+- Implementation: Faqat kelgusi ish sifatida qayd etildi; kod, Pro grant, outreach yoki payment siyosati o'zgartirilmagan.
+
+
 <!-- Yozuv namunasi (vazifa emas):
 
 ### NXT-XXX — Qisqa nom
