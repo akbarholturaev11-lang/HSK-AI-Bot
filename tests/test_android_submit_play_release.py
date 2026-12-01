@@ -3,6 +3,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+
+from scripts import android_submit_play_release as publisher
 
 from scripts.android_submit_play_release import BASE, PACKAGE, PUBLISHED, ReleaseError, submit, verify_artifact
 
@@ -43,6 +46,21 @@ class FakePlay:
 
 
 class PlaySubmissionTests(unittest.TestCase):
+    def test_auth_check_reads_alpha_without_any_edit(self):
+        api = FakePlay()
+        with patch("sys.argv", ["publisher", "--auth-check"]), \
+                patch.object(publisher, "service_account_token", return_value="fake"), \
+                patch.object(publisher, "api_client", return_value=api):
+            self.assertEqual(publisher.main(), 0)
+        self.assertEqual(api.calls, [("GET", BASE + "/tracks/alpha/releases", {})])
+
+    def test_auth_check_failure_never_falls_through_to_submission(self):
+        with patch("sys.argv", ["publisher", "--auth-check"]), \
+                patch.object(publisher, "service_account_token", side_effect=ReleaseError("denied")), \
+                patch.object(publisher, "submit") as submit_mock:
+            self.assertEqual(publisher.main(), 1)
+        submit_mock.assert_not_called()
+
     def test_submit_only_exact_track_and_never_cancel_review(self):
         for track in ("alpha", "production"):
             with self.subTest(track=track):
