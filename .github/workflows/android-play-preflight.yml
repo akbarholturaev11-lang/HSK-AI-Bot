@@ -105,6 +105,8 @@ jobs:
           python3 tools/check_flavor_parity.py
           python3 tools/check_strings_translated.py
           python3 -m unittest discover -s ../tests -p test_android_play_artifact_guard.py
+          cd ..
+          python3 -m unittest discover -s tests -p test_android_submit_play_release.py
 
       # Runs actual Compose navigation, HSK 3.0 access and direct-only
       # checkout regressions on both distribution variants. This preflight
