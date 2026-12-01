@@ -40,14 +40,15 @@ def test_shell_renders_without_api_and_preserves_telegram_launch(pwa):
             assert page.locator("#s-course .pwa-initial-shell").is_visible()
             assert page.locator("#nav").is_visible()
             assert page.locator("#nav button").count() == 5
-            assert page.locator("#s-course .pwa-skel-card").count() == 2
-            assert page.locator("#s-course .pwa-skel-node").count() == 3
-            logo = page.locator("#s-course .pwa-first-logo")
-            assert logo.count() == 1
-            assert logo.get_attribute("fetchpriority") == "high"
-            assert logo.get_attribute("loading") == "eager"
-            assert logo.get_attribute("width") == "48"
-            assert logo.get_attribute("height") == "48"
+            # Same parts as the real course screen: header (level, two chips,
+            # goal ring), plan card, foundation card, two lesson bars, path.
+            assert page.locator("#s-course .pcs-head .pcs-chip").count() == 2
+            assert page.locator("#s-course .pcs-head .pcs-ring").count() == 1
+            assert page.locator("#s-course .pcs-plan .pcs-tnode").count() == 3
+            assert page.locator("#s-course .pcs-found").count() == 1
+            assert page.locator("#s-course .pcs-uban").count() == 2
+            assert page.locator("#s-course .pcs-node").count() == 6
+            assert page.locator("#s-course .pwa-first-logo").count() == 0
             assert page.evaluate("""() => {
               const s=document.querySelector('#s-course .pwa-initial-shell');
               return s.getBoundingClientRect().height >= 500;
