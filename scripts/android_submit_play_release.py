@@ -87,7 +87,8 @@ def api_client(token):
 
 def check_published_track(request, track):
     result = request("GET", f"{BASE}/tracks/{track}/releases")
-    releases = result.get("releases")
+    require(isinstance(result, dict) and set(result) <= {"releases"}, "Unexpected live release response")
+    releases = result.get("releases", [])
     require(isinstance(releases, list), "Unexpected live release response")
     for item in releases:
         require(item.get("track") == track, "Unexpected release track")
