@@ -169,6 +169,83 @@ Apple has no native Android SDK, so Sign in with Apple runs in a Custom Tab
 against an Apple **Services ID** configured on the server. The app never holds
 an Apple secret and needs no extra configuration for it.
 
+## Lab: local backend, measurements and UiAutomator tests
+
+The NXT-001 group 3 measurements and the reliability tests in `lab/` run a
+QA release build against the real backend on this machine. Nothing leaves
+the machine: the database is a scratch Postgres on loopback, the TLS CA is
+made for the lab, and the accounts are synthetic Telegram ids
+990000000–990000999 (the tools refuse any other id). Keep the lab
+directory below outside the repository.
+
+**1. Certificates and the signing secret** (once):
+
+```bash
+LAB=~/hsk-lab-tls && mkdir -p $LAB && cd $LAB
+openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=HSK AI lab CA" \
+  -addext basicConstraints=critical,CA:TRUE -keyout ca.key -out ca.pem
+openssl req -newkey rsa:2048 -nodes -subj "/CN=10.0.2.2" -keyout server.key -out server.csr
+printf 'subjectAltName=IP:10.0.2.2,IP:127.0.0.1,DNS:localhost\nextendedKeyUsage=serverAuth\n' > ext.cnf
+openssl x509 -req -in server.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 30 \
+  -extfile ext.cnf -out server.pem
+openssl rand -hex 32 > signing.secret
+```
+
+**2. The QA release build that trusts that CA.** `POMP_QA_TRUSTED_CA` adds
+the CA to the trust anchors of QA variants only: it requires
+`POMP_QA_API_ORIGIN`, and a QA invocation builds no production variant, so
+no store or production APK can trust it. `play` and `direct` share the
+package `com.pomp.hskai.qa`, so `adb install -r` switches flavour and keeps
+the signed-in account.
+
+```bash
+./gradlew :app:assembleDirectQaRelease :app:assemblePlayQaRelease \
+  -PPOMP_QA_API_ORIGIN=https://10.0.2.2:8443 -PPOMP_QA_RELEASE=1 \
+  -PPOMP_QA_TRUSTED_CA=$LAB/ca.pem
+```
+
+**3. The backend** (repository root, project virtualenv, an empty scratch
+database on `127.0.0.1`):
+
+```bash
+DB=postgresql+asyncpg://postgres@127.0.0.1:55439/hsk_android_lab
+.venv/bin/python android/tools/lab/lab_backend.py --database-url $DB \
+  --signing-secret $LAB/signing.secret serve --tls-dir $LAB --adaptive --hold-file $LAB/hold.txt
+.venv/bin/python android/tools/lab/lab_backend.py --database-url $DB \
+  --signing-secret $LAB/signing.secret approver --serial emulator-5554
+```
+
+- `serve` logs one `REQ` line per answered request and one `BYTES` line with
+  its payload size; a Course open is counted from these lines.
+- `--hold-file`: while the file exists, a request whose path starts with one
+  of its lines waits until the file is removed (at most 60 s). This is the
+  "server held" case: `echo /api/v3/android/mistakes/review/answer > $LAB/hold.txt`.
+- `approver` stands in for the bot: a lab test (or you, with
+  `adb shell log -t HskLab "approve 990000001 Lab A"`) asks for an account and
+  it approves the device's pending Telegram link as that account.
+- `seed-mistakes --telegram-id 990000001` records wrong answers on real
+  lesson cards through the lesson service, for Mistakes review and the
+  personal review.
+
+**4. Accounts.** Sign the QA build in through Telegram with the approver,
+once as `Lab A` and once (after "Bu qurilmani uzish") as `Lab B`, choose
+different course levels and the Uzbek interface: the lab tests find screens
+by their Uzbek text.
+
+**5. The UiAutomator tests** live in `lab/`, an app of their own, so the
+HSK AI process can be killed underneath them. They are included only with
+`-PPOMP_LAB_TESTS=1`, so CI and normal builds never see them:
+
+```bash
+./gradlew -PPOMP_LAB_TESTS=1 :lab:connectedDebugAndroidTest
+```
+
+`ProcessDeathTest` (Home, `am kill`, relaunch on Course and in a lesson),
+`AccountSwitchTest` (unlink, sign in as the other lab account, nothing of
+the first is ever drawn) and `AutomaticReconnectTest` (airplane mode on,
+then off, the offline banner clears without a tap). Results and the
+measurement tables are in `ANDROID_CONTEXT.md`.
+
 ## Release signing
 
 Never committed. Provide either `android/keystore.properties`:

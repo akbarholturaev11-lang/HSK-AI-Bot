@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pomp.hskai.core.design.PompColors
@@ -104,6 +105,9 @@ fun HskListSkeletonRow(
     }
 }
 
+/** Tests find a screen's loading placeholders by this tag. */
+const val HSK_SKELETON_TAG = "hsk-skeleton"
+
 @Composable
 fun HskContentSkeleton(
     rows: Int,
@@ -112,7 +116,7 @@ fun HskContentSkeleton(
     leadingCircle: Boolean = true,
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier.testTag(HSK_SKELETON_TAG),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         repeat(rows.coerceAtLeast(1)) {
@@ -123,6 +127,12 @@ fun HskContentSkeleton(
             )
         }
     }
+}
+
+/** One placeholder bar or circle, for a skeleton that copies a screen's own header. */
+@Composable
+fun HskSkeletonBlock(modifier: Modifier, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(999.dp)) {
+    SkeletonBlock(modifier, if (PompColors.IsDark) 0.40f else 0.56f, shape)
 }
 
 @Composable

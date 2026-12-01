@@ -42,6 +42,7 @@ data class CourseUiState(
 /** One server course map owns path, daily plan, XP, streak and reward state. */
 class CourseViewModel(
     private val repository: CourseRepository,
+    private val elapsedMillis: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CourseUiState())
@@ -51,8 +52,25 @@ class CourseViewModel(
     private var lastTrackSwitchRequest: TrackSwitchRequest? = null
     private var pendingTrackConfirmation: TrackSwitchRequest? = null
     private var refreshQueued = false
+    private var freshMapAtMillis: Long? = null
 
     init {
+        load()
+    }
+
+    /**
+     * The Course tab coming into view is not news from the server (NXT-001
+     * 3.5). It joins a read already in flight and leaves alone a map that
+     * landed a moment ago, so a cold start, the first map's level arriving or
+     * a quick tab hop costs no second GET. A change the learner or the server
+     * just made (payment, lesson, track switch, back online) still calls
+     * [load], which queues one more read behind the one in flight.
+     */
+    fun refreshOnShow() {
+        val current = _state.value
+        if (current.isRefreshing || current.isSwitchingTrack) return
+        val freshAt = freshMapAtMillis
+        if (freshAt != null && elapsedMillis() - freshAt < SHOW_REFRESH_WINDOW_MILLIS) return
         load()
     }
 
@@ -114,6 +132,9 @@ class CourseViewModel(
                     if (confirmTrackSwitch != null && confirmationError == null) {
                         pendingTrackConfirmation = null
                     }
+                    freshMapAtMillis = if (!result.value.isStale && confirmationError == null) {
+                        elapsedMillis()
+                    } else null
                     _state.update { current ->
                         val previous = current.snapshot
                         val unlockedOrder = if (
@@ -144,6 +165,7 @@ class CourseViewModel(
                 }
 
                 is ApiResult.Failure -> _state.update {
+                    freshMapAtMillis = null
                     it.copy(
                         isLoading = false,
                         isRefreshing = false,
@@ -310,6 +332,11 @@ class CourseViewModel(
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
             CourseViewModel(repository) as T
+    }
+
+    companion object {
+        /** A map this young already is the server's answer to "show Course". */
+        const val SHOW_REFRESH_WINDOW_MILLIS = 3_000L
     }
 }
 

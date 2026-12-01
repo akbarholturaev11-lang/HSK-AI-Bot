@@ -84,6 +84,7 @@ from app.services.desktop_auth_service import DesktopAuthError, DesktopAuthServi
 from app.services.desktop_subscription_service import DesktopSubscriptionError, DesktopSubscriptionService
 from app.services.entitlements.state import has_full_access, resolve_state
 from app.services.miniapp_hint_service import MiniAppHintService
+from app.services import mistake_drill_factory as drills
 from app.services.ad_placement_service import (
     AD_PLACEMENTS,
     AUDIENCE_FREE_ONLY,
@@ -456,6 +457,8 @@ class AndroidMistakeReviewStartRequest(BaseModel):
         default=None, max_length=40
     )
     language: str | None = Field(default=None, max_length=8)
+    # NXT-001 3.7: the review grades on the device; each question carries its key.
+    local_grading: bool = False
 
 
 class AndroidMistakeReviewAnswerRequest(BaseModel):
@@ -468,6 +471,8 @@ class AndroidMistakeReviewAnswerRequest(BaseModel):
     selected_tokens: list[Annotated[str, StringConstraints(max_length=200)]] | None = Field(
         default=None, max_length=30
     )
+    # NXT-001 3.7: the device's verdict, never trusted; a mismatch is logged.
+    local_correct: bool | None = None
 
     @model_validator(mode="after")
     def _one_answer(self):
@@ -1594,6 +1599,7 @@ def create_android_features_router(
                     formats=payload.formats,
                     language=payload.language,
                     analytics_client="android",
+                    local_grading=payload.local_grading,
                 )
             return _service_response(result)
         except (DesktopAuthError, AndroidFeatureError) as exc:
@@ -1621,6 +1627,9 @@ def create_android_features_router(
                     ),
                     analytics_client="android",
                 )
+            drills.log_local_grading_mismatch(
+                "android", "mistakes", payload.question_id, payload.local_correct, result,
+            )
             return _service_response(result)
         except (DesktopAuthError, AndroidFeatureError) as exc:
             return _error_response(exc)
