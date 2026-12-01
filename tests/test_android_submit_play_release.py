@@ -122,5 +122,30 @@ class PlaySubmissionTests(unittest.TestCase):
                 verify_artifact(aab, report, 72)
 
 
+class PlaySourceRunTests(unittest.TestCase):
+    def setUp(self):
+        from scripts.android_verify_play_source_run import verify_source
+        self.verify_source = verify_source
+        self.repo = "owner/repo"
+        self.sha = "a" * 40
+        self.run = {"id": 123, "path": ".github/workflows/android-play-preflight.yml",
+                    "event": "workflow_dispatch", "status": "completed", "conclusion": "success",
+                    "head_sha": self.sha, "head_repository": {"full_name": self.repo},
+                    "head_branch": "release/play-closed-testing-1.7.31"}
+
+    def test_exact_approved_preflight_accepted(self):
+        self.verify_source(self.run, self.repo, "123", self.sha)
+
+    def test_untrusted_or_incomplete_run_rejected(self):
+        for key, value in (("id", 124), ("path", ".github/workflows/other.yml"),
+                           ("event", "pull_request"), ("status", "in_progress"),
+                           ("conclusion", "failure"), ("head_sha", "b" * 40),
+                           ("head_repository", {"full_name": "fork/repo"}),
+                           ("head_branch", "feature/untrusted")):
+            with self.subTest(key=key):
+                with self.assertRaises(ValueError):
+                    self.verify_source(dict(self.run, **{key: value}), self.repo, "123", self.sha)
+
+
 if __name__ == "__main__":
     unittest.main()
