@@ -243,7 +243,7 @@ fun ProfileScreen(
             modifier = Modifier.fillMaxSize().testTag("profile-refresh"),
         ) {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().testTag("profile-list"),
                 state = profileListState,
                 contentPadding = PaddingValues(
                     start = 16.dp,

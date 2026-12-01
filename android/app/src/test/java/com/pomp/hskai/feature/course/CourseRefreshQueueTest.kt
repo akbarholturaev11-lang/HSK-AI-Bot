@@ -91,12 +91,12 @@ class CourseRefreshQueueTest {
             }
         } as AndroidCourseApi
 
-        fun model() = CourseViewModel(CourseRepository(
+        fun model(clock: () -> Long = { System.nanoTime() / 1_000_000 }) = CourseViewModel(CourseRepository(
             api = api,
             accessToken = { ApiResult.Success("test-token") },
             dao = QueueCourseMapDao(),
             json = Json { ignoreUnknownKeys = true },
-        ))
+        ), elapsedMillis = clock)
     }
 
     private class QueueCourseMapDao : CourseMapDao {
@@ -277,5 +277,68 @@ class CourseRefreshQueueTest {
         assertEquals(4, f.mapCalls)
         assertEquals(1, f.switchRequests.size)
         assertEquals(CourseTrackSwitchCompletion("hsk30", "nhsk3"), vm.state.value.completedTrackSwitch)
+    }
+    // NXT-001 3.5: the cold-start burst (ViewModel init, Course tab effect,
+    // the first map's level arriving) used to cost two or three map GETs.
+    @Test fun showingCourseJoinsTheReadInFlightAndSkipsAMapThatJustLanded() = runTest(dispatcher) {
+        val f = Fixture()
+        var now = 10_000L
+        val first = f.nextMap()
+        val vm = f.model { now }
+        runCurrent()
+        repeat(5) { vm.refreshOnShow() }
+        runCurrent()
+        assertEquals(1, f.mapCalls)
+
+        first.complete(Response.success(map("hsk1")))
+        runCurrent()
+        assertFalse(vm.state.value.isRefreshing)
+        now += CourseViewModel.SHOW_REFRESH_WINDOW_MILLIS - 1
+        vm.refreshOnShow()
+        runCurrent()
+        assertEquals("a map that just landed answers the tab", 1, f.mapCalls)
+
+        val later = f.nextMap()
+        now += 1
+        vm.refreshOnShow()
+        runCurrent()
+        assertEquals("an older map is re-read when Course is shown", 2, f.mapCalls)
+        later.complete(Response.success(map("hsk1")))
+        runCurrent()
+        assertFalse(vm.state.value.isRefreshing)
+    }
+
+    @Test fun showingCourseAfterAFailedReadTriesAgainAtOnce() = runTest(dispatcher) {
+        val f = Fixture()
+        val now = 10_000L
+        f.nextMap().complete(Response.success(map("hsk1")))
+        val vm = f.model { now }
+        runCurrent()
+        f.nextMap().completeExceptionally(IOException("offline"))
+        vm.load()
+        runCurrent()
+        assertTrue(vm.state.value.isStale)
+
+        f.nextMap().complete(Response.success(map("hsk1")))
+        vm.refreshOnShow()
+        runCurrent()
+        assertEquals(3, f.mapCalls)
+        assertFalse(vm.state.value.isStale)
+    }
+
+    @Test fun aChangeTheLearnerMadeStillQueuesBehindTheShowRefresh() = runTest(dispatcher) {
+        val f = Fixture()
+        val older = f.nextMap()
+        val approved = f.nextMap()
+        val vm = f.model { 10_000L }
+        runCurrent()
+        vm.refreshOnShow()
+        vm.load()
+        older.complete(Response.success(map(allowed = false)))
+        runCurrent()
+        approved.complete(Response.success(map(allowed = true)))
+        runCurrent()
+        assertEquals(2, f.mapCalls)
+        assertTrue(vm.state.value.map!!.hsk30!!.access.allowed)
     }
 }

@@ -8,8 +8,10 @@ import com.pomp.hskai.data.api.AdaptivePlanRequestDto
 import com.pomp.hskai.data.api.AndroidAdaptiveApi
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What became of one personal review answer. */
@@ -43,6 +45,8 @@ class AdaptiveLessonRepository(
     private data class Pending(val body: AdaptiveAnswerRequestDto, val at: Long)
 
     private val outbox = mutableListOf<Pending>()
+    // Phone-graded answers whose own request is still on its way; a flush leaves them be.
+    private val inFlight = mutableSetOf<Pair<Long, String>>()
     private val lock = Mutex()
 
     /** Null when the feature is off for this learner, or on any failure. */
@@ -53,7 +57,7 @@ class AdaptiveLessonRepository(
             val response = withTimeoutOrNull(planTimeoutMillis) {
                 api.plan(
                     authorization = "Bearer $token",
-                    body = AdaptivePlanRequestDto(level, lessonOrder, MISTAKE_REVIEW_FORMATS, language),
+                    body = AdaptivePlanRequestDto(level, lessonOrder, MISTAKE_REVIEW_FORMATS, language, localGrading = true),
                 )
             } ?: return null
             val body = response.body()
@@ -65,29 +69,61 @@ class AdaptiveLessonRepository(
         }
     }
 
+    /**
+     * Records one answer. With [localCorrect] the phone has already shown its
+     * verdict (NXT-001 3.7), so the caller does not wait on this; the server
+     * still grades it and its verdict alone counts.
+     */
     suspend fun answer(
         planId: Long,
         itemId: String,
         selectedIndex: Int? = null,
         selectedTokens: List<String>? = null,
+        localCorrect: Boolean? = null,
     ): AdaptiveAnswerOutcome {
-        val body = AdaptiveAnswerRequestDto(planId, itemId, selectedIndex, selectedTokens)
-        val token = (accessToken() as? ApiResult.Success)?.value
-        if (token == null) {
-            queue(body)
-            return AdaptiveAnswerOutcome.Saved
-        }
-        return when (val sent = send(token, body)) {
-            null -> {
+        val body = AdaptiveAnswerRequestDto(planId, itemId, selectedIndex, selectedTokens, localCorrect)
+        // A phone-graded answer is already on screen and nobody waits for it:
+        // it sits in the outbox until the server has it, so leaving the lesson
+        // while it is in flight cannot lose it. A repeat is idempotent.
+        val graded = localCorrect != null
+        if (graded) lock.withLock { inFlight += body.key() }
+        try {
+            if (graded) queue(body)
+            val token = (accessToken() as? ApiResult.Success)?.value
+            if (token == null) {
                 queue(body)
-                AdaptiveAnswerOutcome.Saved
+                return AdaptiveAnswerOutcome.Saved
             }
-            else -> sent
+            return when (val sent = send(token, body)) {
+                null -> {
+                    queue(body)
+                    AdaptiveAnswerOutcome.Saved
+                }
+                else -> {
+                    if (graded) settle(body)
+                    sent
+                }
+            }
+        } finally {
+            if (graded) withContext(NonCancellable) { lock.withLock { inFlight -= body.key() } }
         }
     }
 
+    private fun AdaptiveAnswerRequestDto.key() = planId to itemId
+
     /** Answers still waiting; for tests and diagnostics only. */
     suspend fun pendingCount(): Int = lock.withLock { outbox.size }
+
+    /**
+     * Sends what the outbox holds. Called once a lesson's completion has
+     * settled (NXT-001 3.7), besides the flush before every plan. Quiet: a
+     * failure keeps the answers for the next flush.
+     */
+    suspend fun flushPending() {
+        if (lock.withLock { outbox.isEmpty() }) return
+        val token = (accessToken() as? ApiResult.Success)?.value ?: return
+        flush(token)
+    }
 
     /** Null means "try again later"; anything else is final. */
     private suspend fun send(token: String, body: AdaptiveAnswerRequestDto): AdaptiveAnswerOutcome? = try {
@@ -112,11 +148,17 @@ class AdaptiveLessonRepository(
         while (outbox.size > OUTBOX_MAX) outbox.removeAt(0)
     }
 
+    private suspend fun settle(body: AdaptiveAnswerRequestDto) = lock.withLock {
+        outbox.removeAll { it.body.planId == body.planId && it.body.itemId == body.itemId }
+    }
+
     private suspend fun flush(token: String) {
         val pending = lock.withLock {
             val fresh = outbox.filter { now() - it.at < OUTBOX_TTL_MILLIS }
+            val busy = fresh.filter { it.body.key() in inFlight }
             outbox.clear()
-            fresh
+            outbox += busy
+            fresh - busy.toSet()
         }
         if (pending.isEmpty()) return
         val keep = pending.filter { send(token, it.body) == null }

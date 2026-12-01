@@ -11,6 +11,7 @@ import com.pomp.hskai.data.api.ExamCompleteResponse
 import com.pomp.hskai.data.api.ExamSessionDto
 import com.pomp.hskai.data.api.MistakeReviewAnswerResponse
 import com.pomp.hskai.data.api.MistakeReviewCompleteResponse
+import com.pomp.hskai.data.api.MistakeReviewQuestionDto
 import com.pomp.hskai.data.api.MistakeReviewSessionDto
 import com.pomp.hskai.data.api.MistakeSummaryDto
 import com.pomp.hskai.data.api.MistakeTargetDto
@@ -19,7 +20,10 @@ import com.pomp.hskai.data.api.PracticeCompleteResponse
 import com.pomp.hskai.data.api.PracticeSessionDto
 import com.pomp.hskai.data.repository.CourseRepository
 import com.pomp.hskai.data.repository.FeatureRepository
+import com.pomp.hskai.data.repository.LocalGrading
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -147,6 +151,23 @@ class PracticeViewModel(
     val state: StateFlow<PracticeUiState> = _state.asStateFlow()
 
     private var reviewAudioJob: Job? = null
+
+    /** NXT-001 3.7: one phone-graded review answer the server does not have yet. */
+    private data class UnsentReviewAnswer(
+        val sessionId: String,
+        val questionId: String,
+        val selectedIndex: Int?,
+        val selectedTokens: List<String>?,
+        val localCorrect: Boolean,
+    )
+
+    /** What one pass over the unsent answers achieved; [error] is null once all are committed. */
+    private data class ReviewFlush(val error: ApiError?, val stale: Boolean = false)
+
+    // Phone-graded answers of the running review, in answer order. Only the
+    // main thread touches them, like the rest of this model's state.
+    private val reviewUnsent = ArrayDeque<UnsentReviewAnswer>()
+    private var reviewFlush: Deferred<ReviewFlush>? = null
     private var mistakesLoaded = false
     private var mistakesLoadInFlight = false
     private var courseLevel: String? = null
@@ -163,6 +184,7 @@ class PracticeViewModel(
         val reloadMistakes = mistakesLoaded || mistakesLoadInFlight
         courseGeneration++
         stopReviewAudio()
+        dropUnsentReviewAnswers()
         lastAttempt = null
         lastExamAttempt = null
         lastMistakeReviewAccessRef = null
@@ -629,6 +651,7 @@ class PracticeViewModel(
         lastExamAttempt = null
         lastMistakeReviewAccessRef = resolvedAccessRef
         stopReviewAudio()
+        dropUnsentReviewAnswers()
         _state.update {
             it.copy(
                 isStarting = true,
@@ -670,6 +693,7 @@ class PracticeViewModel(
         if (current.reviewFeedback != null || current.reviewSelectedIndex != null) return
         val session = current.reviewSession ?: return
         val question = session.questions.getOrNull(current.reviewIndex) ?: return
+        if (answerReviewOnPhone(session.id, question, index, null)) return
         val generation = courseGeneration
         _state.update { it.copy(reviewSelectedIndex = index, error = null) }
         viewModelScope.launch {
@@ -708,6 +732,7 @@ class PracticeViewModel(
         val session = current.reviewSession ?: return
         val question = session.questions.getOrNull(current.reviewIndex) ?: return
         if (!question.isBuilder || tokens.size != question.tokens.size) return
+        if (answerReviewOnPhone(session.id, question, null, tokens)) return
         val generation = courseGeneration
         _state.update { it.copy(reviewSelectedTokens = tokens, error = null) }
         viewModelScope.launch {
@@ -737,6 +762,93 @@ class PracticeViewModel(
                 }
             }
         }
+    }
+
+    /**
+     * NXT-001 3.7 (design decision 15): with the question's key, the answer is
+     * graded here with the server's exact rule and its feedback shows at once.
+     * It is then recorded in order in the background with the verdict shown;
+     * the server re-grades it, keeps the first answer and alone decides the
+     * learning state and XP. False: no key, so the server grades it as before.
+     */
+    private fun answerReviewOnPhone(
+        sessionId: String,
+        question: MistakeReviewQuestionDto,
+        selectedIndex: Int?,
+        selectedTokens: List<String>?,
+    ): Boolean {
+        val verdict = LocalGrading.grade(question, selectedIndex, selectedTokens) ?: return false
+        val feedback = MistakeReviewAnswerResponse(
+            ok = true,
+            questionId = question.id,
+            selectedIndex = selectedIndex ?: -1,
+            correct = verdict.correct,
+            correctIndex = verdict.correctIndex,
+            correctAnswer = verdict.correctAnswer,
+            explanation = verdict.explanation,
+            selectedTokens = selectedTokens.orEmpty(),
+        )
+        _state.update {
+            it.copy(
+                reviewSelectedIndex = selectedIndex,
+                reviewSelectedTokens = selectedTokens,
+                reviewFeedback = feedback,
+                // v3 grades from the server's own record; a built sentence's index is bookkeeping.
+                reviewAnswers = it.reviewAnswers + (question.id to (selectedIndex ?: 0)),
+                reviewStreak = if (verdict.correct) it.reviewStreak + 1 else 0,
+                error = null,
+            )
+        }
+        reviewUnsent.addLast(UnsentReviewAnswer(sessionId, question.id, selectedIndex, selectedTokens, verdict.correct))
+        flushReviewAnswers()
+        return true
+    }
+
+    /** Sends the unsent answers in order, one at a time; stops at the first that fails. */
+    private fun flushReviewAnswers(): Deferred<ReviewFlush> {
+        reviewFlush?.takeIf { it.isActive }?.let { return it }
+        val generation = courseGeneration
+        return viewModelScope.async {
+            var outcome = ReviewFlush(error = null)
+            while (reviewUnsent.isNotEmpty()) {
+                val next = reviewUnsent.first()
+                val result = courseRequest(generation) {
+                    repository.answerMistakeReview(
+                        sessionId = next.sessionId,
+                        questionId = next.questionId,
+                        selectedIndex = next.selectedIndex,
+                        selectedTokens = next.selectedTokens,
+                        localCorrect = next.localCorrect,
+                    )
+                }
+                outcome = when {
+                    result == null -> ReviewFlush(error = null, stale = true)
+                    result is ApiResult.Failure -> ReviewFlush(result.error)
+                    !(result as ApiResult.Success).value.ok -> ReviewFlush(ApiError.Unknown)
+                    else -> {
+                        if (reviewUnsent.firstOrNull() === next) reviewUnsent.removeFirst()
+                        continue
+                    }
+                }
+                break
+            }
+            outcome
+        }.also { reviewFlush = it }
+    }
+
+    /** Waits until every answer of the review is committed; the first failure ends the wait. */
+    private suspend fun reviewAnswersCommitted(): ReviewFlush {
+        while (true) {
+            val flushed = flushReviewAnswers().await()
+            if (flushed.error != null || flushed.stale || reviewUnsent.isEmpty()) return flushed
+        }
+    }
+
+    /** The learner left the review, or another one or another course began. */
+    private fun dropUnsentReviewAnswers() {
+        reviewFlush?.cancel()
+        reviewFlush = null
+        reviewUnsent.clear()
     }
 
     /** A listening exercise speaks as soon as it opens; the speaker stays for a replay. */
@@ -769,6 +881,15 @@ class PracticeViewModel(
         val generation = courseGeneration
         _state.update { it.copy(isCompleting = true, error = null) }
         viewModelScope.launch {
+            // NXT-001 3.7: completion first waits until the phone-graded
+            // answers are committed. A failure keeps the session here with the
+            // existing error, and Finish tries again.
+            val committed = reviewAnswersCommitted()
+            if (committed.stale || generation != courseGeneration) return@launch
+            committed.error?.let { error ->
+                _state.update { it.copy(isCompleting = false, error = error) }
+                return@launch
+            }
             when (
                 val result = courseRequest(generation) {
                     repository.completeMistakeReview(
@@ -790,6 +911,7 @@ class PracticeViewModel(
 
     fun resetReview() {
         stopReviewAudio()
+        dropUnsentReviewAnswers()
         _state.update {
             it.copy(
                 reviewSession = null,

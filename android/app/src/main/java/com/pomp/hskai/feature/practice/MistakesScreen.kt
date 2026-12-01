@@ -564,9 +564,10 @@ private fun MistakesState(
  * A mistake, asked again, in the lesson's stage layout: the question as the
  * heading, the coach beside its material, full-width answers, Tekshirish.
  *
- * The verdict is the server's. A tap only picks; Tekshirish sends the pick —
- * the same request as before, one tap later — and the panel with the right
- * answer and its explanation comes up when the reply lands.
+ * A tap only picks; Tekshirish answers. When the question carries its key
+ * (NXT-001 3.7) the phone grades it with the server's rule and the panel with
+ * the right answer comes up at once, while the answer is recorded in the
+ * background. Without a key the panel waits for the server's reply as before.
  */
 @Composable
 internal fun MistakesReviewRun(

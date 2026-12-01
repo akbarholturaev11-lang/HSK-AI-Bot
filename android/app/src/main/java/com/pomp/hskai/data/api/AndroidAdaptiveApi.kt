@@ -32,6 +32,8 @@ data class AdaptivePlanRequestDto(
     @SerialName("lesson_order") val lessonOrder: Int,
     @SerialName("formats") val formats: List<String>,
     @SerialName("language") val language: String,
+    /** NXT-001 3.7: the plan's questions carry their `key`, so the phone grades at once. */
+    @SerialName("local_grading") val localGrading: Boolean = false,
 )
 
 @Serializable
@@ -67,6 +69,8 @@ data class AdaptiveAnswerRequestDto(
     @SerialName("item_id") val itemId: String,
     @SerialName("selected_index") val selectedIndex: Int? = null,
     @SerialName("selected_tokens") val selectedTokens: List<String>? = null,
+    /** The verdict this phone showed. The server never uses it; a mismatch is only logged. */
+    @SerialName("local_correct") val localCorrect: Boolean? = null,
 )
 
 @Serializable

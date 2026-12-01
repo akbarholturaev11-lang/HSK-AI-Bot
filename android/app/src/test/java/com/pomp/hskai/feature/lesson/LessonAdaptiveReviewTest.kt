@@ -10,6 +10,7 @@ import com.pomp.hskai.data.api.AdaptivePlanRequestDto
 import com.pomp.hskai.data.api.AdaptivePlanResponseDto
 import com.pomp.hskai.data.api.AndroidAdaptiveApi
 import com.pomp.hskai.data.api.AndroidCourseApi
+import com.pomp.hskai.data.api.MistakeReviewKeyDto
 import com.pomp.hskai.data.api.MistakeReviewQuestionDto
 import com.pomp.hskai.data.repository.AdaptiveLessonRepository
 import com.pomp.hskai.data.repository.CourseRepository
@@ -22,6 +23,7 @@ import com.pomp.hskai.domain.model.MatchPairsCard
 import com.pomp.hskai.domain.model.SentenceBuilderCard
 import com.pomp.hskai.domain.model.UnsupportedCard
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -42,7 +44,7 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.Response
 
-private fun adaptivePlan(count: Int, lessonOrder: Int = 1) = AdaptivePlanResponseDto(
+private fun adaptivePlan(count: Int, lessonOrder: Int = 1, keyed: Boolean = false) = AdaptivePlanResponseDto(
     ok = true,
     enabled = true,
     plan = AdaptivePlanDto(
@@ -58,6 +60,7 @@ private fun adaptivePlan(count: Int, lessonOrder: Int = 1) = AdaptivePlanRespons
                 skill = "meaning",
                 question = MistakeReviewQuestionDto(
                     id = "q$slot", prompt = "Choose", options = listOf("你", "好", "我"), format = "meaning_choice",
+                    key = if (keyed) MistakeReviewKeyDto(answerIndex = 0, correctAnswer = "你", explanation = "nǐ") else null,
                 ),
             )
         },
@@ -197,7 +200,7 @@ class LessonAdaptiveReviewTest {
         assertEquals(offOutcome.correct to offOutcome.graded, onOutcome.correct to onOutcome.graded)
 
         val request = adaptiveApi.plans.single()
-        assertEquals(AdaptivePlanRequestDto("hsk1", 1, MISTAKE_REVIEW_FORMATS, "uz"), request)
+        assertEquals(AdaptivePlanRequestDto("hsk1", 1, MISTAKE_REVIEW_FORMATS, "uz", localGrading = true), request)
         assertEquals(listOf(41L, 41L, 41L), adaptiveApi.answers.map { it.planId })
         assertTrue(adaptiveApi.answers.all { it.selectedIndex == 1 && it.selectedTokens == null })
     }
@@ -291,7 +294,9 @@ class LessonAdaptiveReviewTest {
         adaptiveApi.onAnswer = { Response.success(AdaptiveAnswerResponseDto(ok = true, itemId = it.itemId, duplicate = true)) }
         repository.plan("hsk1", 2, "uz")
         assertEquals(0, repository.pendingCount())
-        assertEquals(List(3) { "a1:11:meaning_choice" }, adaptiveApi.answers.map { it.itemId })
+        // Sent four times: the answer itself, once after the completion settled
+        // (NXT-001 3.7), then before each of the two plans.
+        assertEquals(List(4) { "a1:11:meaning_choice" }, adaptiveApi.answers.map { it.itemId })
         assertTrue(adaptiveApi.answers.all { it.selectedIndex == 2 })
     }
 
@@ -310,6 +315,80 @@ class LessonAdaptiveReviewTest {
         repository.plan("hsk1", 1, "uz")
         assertEquals("expired answers are dropped unsent", sent, adaptiveApi.answers.size)
         assertEquals(0, repository.pendingCount())
+    }
+
+    @Test
+    fun `a keyed review shows right or wrong at once while the answer request is held`() = runTest(dispatcher) {
+        val held = CompletableDeferred<Unit>()
+        val adaptiveApi = FakeAdaptiveApi(onPlan = { Response.success(adaptivePlan(2, keyed = true)) })
+        adaptiveApi.onAnswer = { body ->
+            Response.success(AdaptiveAnswerResponseDto(ok = true, itemId = body.itemId, correct = body.selectedIndex == 0, correctIndex = 0))
+        }
+        val repository = adaptiveRepository(heldApi(adaptiveApi, held))
+        val api = FakeLessonApi()
+        val model = viewModel(api, repository)
+        advanceUntilIdle()
+        val verdicts = mutableListOf<Boolean>()
+        val shownItems = mutableListOf<String>()
+        playDeck(model) { review ->
+            val before = model.state.value.official()
+            model.answerAdaptive(selectedIndex = if (verdicts.isEmpty()) 2 else 0)
+            val shown = model.state.value.adaptive
+            assertNotNull("no frame waits for the network", shown?.feedback)
+            assertFalse(shown!!.checking)
+            assertFalse(shown.savedOffline)
+            assertEquals(0, shown.feedback!!.correctIndex)
+            assertEquals("你", shown.feedback!!.correctAnswer)
+            verdicts += shown.feedback!!.correct
+            assertEquals("a review still moves no official number", before, model.state.value.official())
+            model.continueAdaptive()
+            assertNull(model.state.value.adaptive)
+            shownItems += review.item.id
+        }
+        assertEquals(listOf(false, true), verdicts)
+        assertEquals(shownItems, adaptiveApi.answers.map { it.itemId })
+        assertTrue("the lesson went on while both answers were held", model.state.value.outcome is LessonOutcome.Completed)
+        assertEquals(1, api.completions.size)
+        assertEquals("the flush after completion does not repeat an answer in flight",
+            listOf(false, true), adaptiveApi.answers.map { it.localCorrect })
+        assertEquals("held answers wait in the outbox", 2, repository.pendingCount())
+        held.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(0, repository.pendingCount())
+    }
+
+    @Test
+    fun `a failed keyed recording is sent again once the completion has settled`() = runTest(dispatcher) {
+        val adaptiveApi = FakeAdaptiveApi(
+            onPlan = { Response.success(adaptivePlan(1, keyed = true)) },
+            onAnswer = { throw IOException("offline") },
+        )
+        val repository = adaptiveRepository(adaptiveApi)
+        val api = FakeLessonApi()
+        val model = viewModel(api, repository)
+        advanceUntilIdle()
+        playDeck(model) {
+            model.answerAdaptive(selectedIndex = 0)
+            advanceUntilIdle()
+            assertTrue(model.state.value.adaptive!!.feedback!!.correct)
+            assertFalse("a failed recording never stops the lesson", model.state.value.adaptive!!.savedOffline)
+            adaptiveApi.onAnswer = { body -> Response.success(AdaptiveAnswerResponseDto(ok = true, itemId = body.itemId, correct = true)) }
+            model.continueAdaptive()
+        }
+        assertTrue(model.state.value.outcome is LessonOutcome.Completed)
+        assertEquals(0, repository.pendingCount())
+        assertEquals(List(2) { "a1:11:meaning_choice" }, adaptiveApi.answers.map { it.itemId })
+        assertTrue(adaptiveApi.answers.all { it.localCorrect == true })
+    }
+
+    /** The same fake, with every answer request held until [gate] opens. */
+    private fun heldApi(inner: FakeAdaptiveApi, gate: CompletableDeferred<Unit>) = object : AndroidAdaptiveApi {
+        override suspend fun plan(authorization: String, body: AdaptivePlanRequestDto) = inner.plan(authorization, body)
+        override suspend fun answer(authorization: String, body: AdaptiveAnswerRequestDto): Response<AdaptiveAnswerResponseDto> {
+            inner.answers += body
+            gate.await()
+            return inner.onAnswer(body)
+        }
     }
 
     @Test
