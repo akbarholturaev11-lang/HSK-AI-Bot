@@ -19,7 +19,7 @@ from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.user import User
 from app.repositories.user_repo import UserRepository
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
-from app.services.smart_reminder_analysis import RAW_RETENTION
+from app.services.smart_reminder_analysis import RAW_RETENTION, RECONCILIATION_RECHECK
 from app.services.smart_reminder_baseline import MEMBER, TOTAL, VERSION, SmartReminderBaselineService, windows
 from app.services.smart_reminder_policy import day_window
 from app.services.smart_reminder_preferences import _utc
@@ -47,6 +47,7 @@ class BaselineChecks:
             def migrate(sync):
                 with Operations.context(MigrationContext.configure(sync)):
                     schema.baseline_migration.upgrade();schema.baseline_outcomes_migration.upgrade()
+                    schema.baseline_recheck_migration.upgrade()
             await c.run_sync(migrate)
 
     async def asyncTearDown(self):
@@ -309,8 +310,10 @@ class BaselineChecks:
         before=[await self.rows(t) for t in tables]
         def cycle(c):
             with Operations.context(MigrationContext.configure(c)):
+                schema.baseline_recheck_migration.downgrade()
                 schema.baseline_outcomes_migration.downgrade();schema.baseline_migration.downgrade()
                 schema.baseline_migration.upgrade();schema.baseline_outcomes_migration.upgrade()
+                schema.baseline_recheck_migration.upgrade()
             return compare_metadata(MigrationContext.configure(c),Base.metadata)
         async with self.q.engine.begin() as c: self.assertEqual(await c.run_sync(cycle),[])
         self.assertEqual(before,[await self.rows(t) for t in tables])
@@ -353,6 +356,62 @@ class BaselineChecks:
         self.assertEqual((result["status"],result["cohort_accounts"]),("observed_lower_bounds",129))
         self.assertEqual((result["observed_accounts"],result["aggregation_pending_accounts"]),(129,0))
         self.assertEqual(result["observed_d7_percent_lower_bound"],0)
+
+    async def test_worker_page_skips_immature_until_frozen_local_d7_including_dst(self):
+        await self.enroll()
+        entry=datetime(2026,3,7,5,30,tzinfo=UTC)
+        async with self.q.sessions.begin() as s:
+            await s.execute(update(MEMBER).values(entered_at=entry,timezone_name="America/New_York"))
+        _mature_start,matures=windows(entry,"America/New_York")
+        worker=SmartReminderBaselineService(self.q.sessions,clock=lambda:self.report_now)
+        self.report_now=matures-timedelta(microseconds=1)
+        pending=await worker.aggregation_work_page(limit=128)
+        self.assertEqual((pending.items,pending.has_more,pending.cursor_after),(((1,False),),False,1))
+        member=(await self.rows(MEMBER))[0]
+        self.assertEqual((_utc(member["entered_at"]),member["timezone_name"],member["observed_at"]),
+            (entry,"America/New_York",None))
+        self.report_now=matures
+        due=await worker.aggregation_work_page(limit=128)
+        self.assertEqual((due.items,due.has_more,due.cursor_after),(((1,True),),False,1))
+
+    async def test_observed_member_rechecks_only_after_six_hours_and_catches_late_learning(self):
+        await self.enroll()
+        _,matures=windows(self.now,"Etc/UTC")
+        self.report_now=matures
+        worker=SmartReminderBaselineService(self.q.sessions,clock=lambda:self.report_now)
+        self.assertEqual(await worker.observe_member(1),1)
+        member=(await self.rows(MEMBER))[0]
+        self.assertEqual(_utc(member["observed_at"]),matures)
+        self.assertEqual(_utc(member["last_reconciled_at"]),matures)
+
+        await self.unit(self.now+timedelta(hours=1))
+        self.report_now=matures+RECONCILIATION_RECHECK-timedelta(microseconds=1)
+        not_due=await worker.aggregation_work_page(limit=128)
+        self.assertEqual(not_due.items,((1,False),))
+        with patch("app.services.smart_reminder_baseline.read_account_learning",
+                   side_effect=AssertionError("source history reread before the recheck interval")):
+            self.assertEqual(await worker.observe_member(1),0)
+        self.report_now=matures+RECONCILIATION_RECHECK
+        due=await worker.aggregation_work_page(limit=128)
+        self.assertEqual(due.items,((1,True),))
+        self.assertEqual(await worker.observe_member(1),1)
+        member=(await self.rows(MEMBER))[0]
+        self.assertEqual(_utc(member["observed_at"]),matures)
+        self.assertEqual(_utc(member["last_reconciled_at"]),self.report_now)
+        self.assertEqual((member["observed_active_days"],member["observed_units"]),(1,1))
+
+    async def test_populated_recheck_timestamp_refuses_destructive_downgrade(self):
+        await self.enroll()
+        _,matures=windows(self.now,"Etc/UTC")
+        self.report_now=matures
+        self.assertEqual(await self.baseline.observe_member(1),1)
+        def downgrade(connection):
+            with Operations.context(MigrationContext.configure(connection)):
+                schema.baseline_recheck_migration.downgrade()
+        async with self.q.engine.begin() as connection:
+            with self.assertRaisesRegex(RuntimeError,"Refusing populated Smart baseline recheck downgrade"):
+                await connection.run_sync(downgrade)
+        self.assertIsNotNone((await self.rows(MEMBER))[0]["last_reconciled_at"])
 
     async def test_current_timezone_changes_do_not_move_frozen_d7(self):
         await self.enroll()

@@ -40,7 +40,10 @@ class ObserverTests(unittest.IsolatedAsyncioTestCase):
         observer.service.capture_job = AsyncMock(side_effect=RuntimeError("synthetic-private-proof"))
         with self.assertLogs("app.services.smart_reminder_analysis", level="WARNING") as logs:
             self.assertIsNone(await observer.capture_job(1, "job"))
-        self.assertEqual(logs.output, ["WARNING:app.services.smart_reminder_analysis:Smart analysis capture unavailable"])
+        self.assertRegex(logs.output[0], r"Smart analysis capture unavailable; reason=failure phase=starting "
+            r"elapsed_ms=\d+ pool_wait_ms=0 sql_ms=0 lock_held_ms=0 statements=0 operation=capture "
+            r"failure_phase=none$")
+        self.assertNotIn("synthetic-private-proof", logs.output[0])
 
     async def test_capture_timeout_cleans_up_and_parent_cancellation_propagates(self):
         observer = SmartReminderAnalysisObserver(SimpleNamespace(SMART_REMINDER_ANALYSIS_ENABLED=True), Mock(), timeout=.01)

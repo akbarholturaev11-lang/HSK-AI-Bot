@@ -9,7 +9,8 @@ from sqlalchemy import event, insert, select, update
 
 from app.db.models.user import User
 from app.services.smart_reminder_analysis import (
-    AnalysisOwnerBusy, AnalysisSourcePage, EVENT, MONTHLY, RAW_RETENTION,
+    AnalysisOwnerBusy, AnalysisSourcePage, CHECKPOINT, EVENT, MONTHLY,
+    RAW_RETENTION, RECONCILIATION_RECHECK,
     SmartReminderAnalysisObserver, SmartReminderAnalysisService,
 )
 from tests import test_smart_reminder_analysis as fixture
@@ -38,7 +39,8 @@ class ReconciliationWorkerTests(unittest.IsolatedAsyncioTestCase):
                         raise asyncio.TimeoutError
                     return result
                 if baseline:
-                    observer.baseline.aggregation_page = AsyncMock(return_value=((1, 2, 3), False))
+                    observer.baseline.aggregation_work_page = AsyncMock(return_value=SimpleNamespace(
+                        items=((1, True), (2, True), (3, True)), has_more=False, cursor_after=3))
                     observer.baseline.observe_member = capture
                     tick = observer.baseline_tick
                 else:
@@ -75,7 +77,9 @@ class ReconciliationWorkerTests(unittest.IsolatedAsyncioTestCase):
             first = await observer.reconcile_tick()
         self.assertEqual(first, dict(examined=1, inserted_facts=0, unavailable=1, deferred=0, pass_finished=False))
         self.assertTrue(cleaned.is_set())
-        self.assertEqual(logs.output, ["WARNING:app.services.smart_reminder_analysis:Smart analysis reconciliation capture unavailable; reason=timeout"])
+        self.assertRegex(logs.output[0], r"Smart analysis reconciliation capture unavailable; reason=timeout "
+            r"phase=starting elapsed_ms=\d+ pool_wait_ms=0 sql_ms=0 lock_held_ms=0 statements=0 "
+            r"operation=reconciliation_capture failure_phase=none")
         self.assertEqual(await observer.reconcile_tick(), dict(examined=1, inserted_facts=1, unavailable=0, deferred=0, pass_finished=True))
         observer.service.capture_job = AsyncMock(return_value=0)
         await observer.reconcile_tick()
@@ -91,15 +95,33 @@ class ReconciliationWorkerTests(unittest.IsolatedAsyncioTestCase):
             result = await observer.reconcile_tick()
         self.assertEqual(result, dict(examined=2, inserted_facts=0, unavailable=1,
                                       deferred=1, pass_finished=True))
-        self.assertEqual([line for line in logs.output if line.startswith("WARNING:")],
-            ["WARNING:app.services.smart_reminder_analysis:Smart analysis reconciliation capture unavailable"])
+        warnings = [line for line in logs.output if line.startswith("WARNING:")]
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("reason=failure phase=starting", warnings[0])
         self.assertIn("examined=2 inserted_facts=0 deferred=1 unavailable=1", logs.output[-1])
         self.assertNotIn("synthetic-private-proof", str(logs.output))
+
+    async def test_baseline_worker_skips_immature_members_and_advances_page_cursor(self):
+        observer = self.observer()
+        observer.baseline.aggregation_work_page = AsyncMock(side_effect=(
+            SimpleNamespace(items=((1, False), (2, False)), has_more=True, cursor_after=2),
+            SimpleNamespace(items=((3, True),), has_more=False, cursor_after=3),
+        ))
+        observer.baseline.observe_member = AsyncMock(return_value=1)
+        first = await observer.baseline_tick()
+        self.assertFalse(first["pass_finished"])
+        self.assertEqual(observer._baseline_after, 2)
+        observer.baseline.observe_member.assert_not_awaited()
+        second = await observer.baseline_tick()
+        self.assertTrue(second["pass_finished"])
+        self.assertEqual(observer.baseline.observe_member.await_args.args, (3,))
+        self.assertIsNone(observer._baseline_after)
 
     async def test_worker_query_failure_is_sanitized_and_retention_is_independent(self):
         observer = self.observer(interval=.001)
         observer.service.retention = AsyncMock(side_effect=AssertionError("unrelated retention"))
-        observer.baseline.aggregation_page = AsyncMock(return_value=((), False))
+        observer.baseline.aggregation_work_page = AsyncMock(return_value=
+            SimpleNamespace(items=(), has_more=False, cursor_after=None))
         async def tick():
             if observer.reconcile_tick.await_count == 1:
                 raise RuntimeError("synthetic-private-proof")
@@ -109,7 +131,7 @@ class ReconciliationWorkerTests(unittest.IsolatedAsyncioTestCase):
             await asyncio.wait_for(observer.run_reconciliation(), 1)
         self.assertEqual(logs.output, ["WARNING:app.services.smart_reminder_analysis:Smart analysis reconciliation unavailable"])
         self.assertEqual(observer.reconcile_tick.await_count, 2)
-        observer.baseline.aggregation_page.assert_awaited_once()
+        observer.baseline.aggregation_work_page.assert_awaited_once()
         observer.service.retention.assert_not_awaited()
 
     async def test_parent_cancellation_propagates_and_does_not_advance_unfinished_work(self):
@@ -191,10 +213,26 @@ class ReconciliationSourceChecks:
         self.assertEqual(sum(r["fact_count"] for r in await self.case.rows(MONTHLY)), 3)
         self.assertEqual(await self.snapshot(), before)
 
+    async def test_checkpoint_is_atomic_durable_and_due_at_six_hour_boundary(self):
+        self.assertEqual(await self.case.capture(), 1)
+        checkpoint = (await self.case.rows(CHECKPOINT))[0]
+        self.assertEqual(checkpoint["job_id"], self.native.job_id)
+        self.assertEqual((await self.observer.service.reconciliation_page()).sources, ())
+        self.case.moment += RECONCILIATION_RECHECK - timedelta(microseconds=1)
+        self.assertEqual((await self.observer.service.reconciliation_page()).sources, ())
+        self.case.moment += timedelta(microseconds=1)
+        self.assertEqual((await self.observer.service.reconciliation_page()).sources,
+            ((1, self.native.job_id),))
+        restarted = SmartReminderAnalysisObserver(self.observer.settings, self.sessions, clock=lambda: self.case.moment)
+        self.assertEqual((await restarted.reconcile_tick())["inserted_facts"], 0)
+        self.assertEqual(len(await self.case.rows(CHECKPOINT)), 1)
+
     async def test_partial_capture_and_restart_only_add_missing_source_stages(self):
         self.assertEqual(await self.case.capture(), 1)
         grant = await self.native.claim()
         await self.native.receipt(grant, "client_outcome_unknown")
+        self.assertEqual((await self.observer.service.reconciliation_page()).sources, ())
+        self.case.moment += RECONCILIATION_RECHECK
         self.assertEqual((await self.observer.reconcile_tick())["inserted_facts"], 2)
         restarted = SmartReminderAnalysisObserver(self.observer.settings, self.sessions, clock=lambda: self.case.moment)
         self.assertEqual((await restarted.reconcile_tick())["inserted_facts"], 0)
@@ -208,6 +246,7 @@ class ReconciliationSourceChecks:
         grant = await self.native.claim()
         await self.native.receipt(grant)
         self.assertEqual(await self.observer.reconcile_tick(), dict(examined=1, inserted_facts=1, unavailable=0, deferred=0, pass_finished=True))
+        self.case.moment += RECONCILIATION_RECHECK
         self.assertEqual((await self.observer.reconcile_tick())["inserted_facts"], 2)
         self.assertEqual((await self.observer.reconcile_tick())["inserted_facts"], 0)
         self.assertEqual({r["job_id"] for r in await self.case.rows(EVENT)}, {self.native.job_id, other})
@@ -269,6 +308,7 @@ class ReconciliationSourceChecks:
         await self.case.analysis.retention(execute=True)
         self.assertEqual((await self.observer.reconcile_tick())["inserted_facts"], 0)
         self.assertEqual(await self.case.rows(EVENT), [])
+        self.assertEqual(await self.case.rows(CHECKPOINT), [])
         self.assertEqual(sum(r["fact_count"] for r in await self.case.rows(MONTHLY)), 1)
         self.assertEqual(len(await self.case.rows(fixture.JOB)), 1)
 

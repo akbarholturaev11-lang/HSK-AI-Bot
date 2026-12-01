@@ -20,16 +20,27 @@ from app.db.models.course_miniapp_event import (
     CourseMiniAppEvent, SMART_PRACTICE_SOURCE, SMART_PRACTICE_STARTED, SMART_PRACTICE_SCORED,
 )
 from app.db.models.smart_reminder import SmartReminderAndroidGrant, SmartReminderAttempt, SmartReminderJob
-from app.db.models.smart_reminder_analysis import SmartReminderAnalysisEvent, SmartReminderAnalysisMonthly, SmartReminderReservationObservation
+from app.db.models.smart_reminder_analysis import (
+    SmartReminderAnalysisCheckpoint, SmartReminderAnalysisEvent,
+    SmartReminderAnalysisMonthly, SmartReminderReservationObservation,
+)
 from app.db.models.user import User
 from app.services.smart_reminder_policy import _aware_utc, day_window
 from app.services.smart_reminder_preferences import _utc
 from app.services.smart_reminder_shadow_queue import QUEUE_VERSION, ReservationObservation
+from app.services.smart_reminder_analysis_diagnostics import (
+    diagnostic_scope, mark_owner_lock_acquired, reason_for, set_phase, slow_timing_fields,
+    timing_fields, transaction,
+)
 
 EVENT = SmartReminderAnalysisEvent.__table__
 MONTHLY = SmartReminderAnalysisMonthly.__table__
 RESERVATION = SmartReminderReservationObservation.__table__
+CHECKPOINT = SmartReminderAnalysisCheckpoint.__table__
 RAW_RETENTION = timedelta(days=90)  # Owner D21; not operational grant/day/OFF retention.
+RECONCILIATION_RECHECK = timedelta(hours=6)
+WORKER_STATEMENT_TIMEOUT_MS = 1500
+WORKER_LOCK_TIMEOUT_MS = 750
 RETURN_WINDOW = timedelta(hours=24)  # Owner-selected elapsed measurement window, not cadence.
 MAX_BATCH = 128  # Bounded work, not product cadence or experiment calibration.
 UNAVAILABLE_OUTCOMES = ("verified_shown", "read", "opened", "attributed_server_learning")
@@ -231,7 +242,7 @@ class SmartReminderAnalysisService:
             return unavailable("learning_contact_unconfirmed")
         return start, end, boundaries, None
 
-    async def _learning_evidence(self, session, job, attempts, grants, now):
+    async def _learning_evidence(self, session, job, attempts, grants, now, *, completed_parts=None):
         """Reuse the same owned, locked source scope for projection and capture."""
         from app.services.smart_reminder_policy_context import read_scored_activity, read_verified_learning
         start, end, boundaries, reason = self._contact_scope(job, attempts, grants, now)
@@ -240,8 +251,9 @@ class SmartReminderAnalysisService:
         channel = job["selected_channel"]
         reference = f"v3-part:{job['course_key']}:{job['lesson_order']}:complete"
         boundary = min(boundaries.values())
+        learning_args = {"completed_parts": completed_parts} if completed_parts is not None else {}
         evidence = await read_verified_learning(session, job["user_id"], level=job["course_key"],
-            history_since=start, observed_at=min(now, end))
+            history_since=start, observed_at=min(now, end), **learning_args)
         studies = tuple(sorted((s for s in evidence.studies if boundary < s.accepted_at < end and
             s.accepted_at <= now), key=lambda s: (s.accepted_at, s.reference)))
         keys = {_event_key(aid, "client_reported_open"): at for aid, at in boundaries.items()}
@@ -270,7 +282,7 @@ class SmartReminderAnalysisService:
             first_active_study_at=active[0] if active else None,
             first_active_study_after_report_at=active_after_report[0] if active_after_report else None), studies
 
-    async def _return_evidence(self, session, job, attempts, grants, now):
+    async def _return_evidence(self, session, job, attempts, grants, now, *, completed_parts=None):
         from app.services.smart_reminder_policy_context import read_scored_activity, read_verified_learning
         start, _day_end, boundaries, reason = self._contact_scope(job, attempts, grants, now)
         if reason is not None:
@@ -278,8 +290,9 @@ class SmartReminderAnalysisService:
         boundary = min(boundaries.values())
         end = boundary + RETURN_WINDOW
         observed = min(now, end)
+        learning_args = {"completed_parts": completed_parts} if completed_parts is not None else {}
         learning = await read_verified_learning(session, job["user_id"], level=job["course_key"],
-            history_since=start, observed_at=observed, evidence_at=now)
+            history_since=start, observed_at=observed, evidence_at=now, **learning_args)
         activity = await read_scored_activity(session, job["user_id"], level=job["course_key"],
             history_since=boundary, observed_at=observed)
         studies = tuple(sorted((s for s in learning.studies if boundary < s.accepted_at <= observed),
@@ -300,29 +313,76 @@ class SmartReminderAnalysisService:
             raise RuntimeError("Unsupported Smart analysis dialect")
         return (pg_insert if dialect == "postgresql" else sqlite_insert)(table)
 
-    async def _fact(self, session, job, source_id, stage, at, channel, now, *, reason=None):
+    @staticmethod
+    def _fact_values(job, source_id, stage, at, channel, now, *, reason=None):
         if at is None or channel not in {"none", "telegram", "android", "pwa"}:
-            return 0
+            return None
         at = _utc(at)
         if not now - RAW_RETENTION < at <= now:
-            return 0  # Expired replay cannot resurrect detail or increment totals.
-        key = _event_key(source_id, stage)
-        inserted = await session.scalar(self._insert(session, EVENT).values(user_id=job["user_id"],
-            event_key=key, job_id=job["id"], stage=stage, channel=channel,
-            reason_code=reason or "stored_" + stage, occurred_at=at, expires_at=at + RAW_RETENTION)
+            return None  # Expired replay cannot resurrect detail or increment totals.
+        return {"user_id": job["user_id"], "event_key": _event_key(source_id, stage),
+            "job_id": job["id"], "stage": stage, "channel": channel,
+            "reason_code": reason or "stored_" + stage,
+            "occurred_at": at, "expires_at": at + RAW_RETENTION}
+
+    def _queue_fact(self, facts, job, source_id, stage, at, channel, now, *, reason=None):
+        row = self._fact_values(job, source_id, stage, at, channel, now, reason=reason)
+        if row is not None:
+            facts.append(row)
+
+    async def _write_fact_batch(self, session, facts):
+        """Insert bounded chunks; totals advance only for returned new facts."""
+        inserted = []
+        for offset in range(0, len(facts), 64):
+            chunk = facts[offset:offset + 64]
+            result = await session.execute(self._insert(session, EVENT).values(chunk)
+                .on_conflict_do_nothing(index_elements=["user_id", "event_key"])
+                .returning(EVENT.c.stage, EVENT.c.channel, EVENT.c.occurred_at))
+            inserted.extend(result.all())
+        if not inserted:
+            return 0
+        buckets = {}
+        for row in inserted:
+            month = _utc(row.occurred_at).date().replace(day=1)
+            key = (month, row.stage, row.channel)
+            buckets[key] = buckets.get(key, 0) + 1
+        statement = self._insert(session, MONTHLY).values([
+            {"month": month, "stage": stage, "channel": channel, "fact_count": count}
+            for (month, stage, channel), count in buckets.items()
+        ])
+        await session.execute(statement.on_conflict_do_update(
+            index_elements=["month", "stage", "channel"],
+            set_={"fact_count": MONTHLY.c.fact_count + statement.excluded.fact_count}))
+        return len(inserted)
+
+    async def _fact(self, session, job, source_id, stage, at, channel, now, *, reason=None):
+        row = self._fact_values(job, source_id, stage, at, channel, now, reason=reason)
+        if row is None:
+            return 0
+        inserted = await session.scalar(self._insert(session, EVENT).values(row)
             .on_conflict_do_nothing(index_elements=["user_id", "event_key"]).returning(EVENT.c.event_key))
         if inserted is None:
             return 0
-        month = at.date().replace(day=1)
+        month = row["occurred_at"].date().replace(day=1)
         await session.execute(self._insert(session, MONTHLY).values(month=month, stage=stage,
             channel=channel, fact_count=1).on_conflict_do_update(index_elements=["month", "stage", "channel"],
                 set_={"fact_count": MONTHLY.c.fact_count + 1}))
         return 1
 
+    async def _mark_checkpoint(self, session, job_id, now):
+        await session.execute(self._insert(session, CHECKPOINT).values(job_id=job_id, checked_at=now)
+            .on_conflict_do_update(index_elements=["job_id"], set_={"checked_at": now}))
+
     async def capture_job(self, user_id, job_id, *, skip_locked=False):
         """Capture committed sources; background scans may defer a busy owner."""
-        async with self.sessions.begin() as session:
+        async with self.sessions() as session, transaction(session):
             with session.no_autoflush:
+                facts = []
+                if session.bind.dialect.name == "postgresql":
+                    set_phase("database_setup")
+                    await session.execute(text("SET LOCAL statement_timeout = '1500ms'"))
+                    await session.execute(text("SET LOCAL lock_timeout = '750ms'"))
+                set_phase("owner_lock")
                 owner_row = (await session.execute(select(User.id, User.status).where(
                     User.id == user_id).with_for_update(skip_locked=skip_locked))).one_or_none()
                 if owner_row is None:
@@ -331,12 +391,14 @@ class SmartReminderAnalysisService:
                         # and let the cursor revisit it on the next durable pass.
                         raise AnalysisOwnerBusy
                     return 0
+                mark_owner_lock_acquired()
                 owner = owner_row.id
                 pending = await session.scalar(select(AccountDeletionRequest.id).where(
                     AccountDeletionRequest.status == "submitted", or_(AccountDeletionRequest.user_id == owner,
                         AccountDeletionRequest.active_user_id == owner)).limit(1))
                 if pending is not None:
                     return 0
+                set_phase("source_locks")
                 job = (await session.execute(select(SmartReminderJob.__table__).where(
                     SmartReminderJob.id == job_id, SmartReminderJob.user_id == owner).with_for_update())).mappings().one_or_none()
                 if job is None:
@@ -357,20 +419,26 @@ class SmartReminderAnalysisService:
                         await enroll_baseline(session, owner, self.now(), self._insert)
                     stage = _shadow_stage(job)
                     if attempts or stage is None:
+                        await self._mark_checkpoint(session, job_id, self.now())
                         return 0
-                    return await self._fact(session, job, job_id, stage, job["updated_at"], "none", self.now(),
+                    set_phase("fact_writes")
+                    self._queue_fact(facts, job, job_id, stage, job["updated_at"], "none", self.now(),
                         reason=job["reason_code"])
+                    count = await self._write_fact_batch(session, facts)
+                    await self._mark_checkpoint(session, job_id, self.now())
+                    return count
                 grants = (await session.execute(select(SmartReminderAndroidGrant.__table__).where(
                     SmartReminderAndroidGrant.job_id == job_id, SmartReminderAndroidGrant.user_id == owner))).mappings().all()
                 now = self.now()  # Resample after waiting on the canonical owner.
-                count = await self._fact(session, job, job_id, "reserved", job["created_at"],
+                set_phase("fact_writes")
+                self._queue_fact(facts, job, job_id, "reserved", job["created_at"],
                     job["selected_channel"] or "none", now)
                 if job["state"] in {"cancelled", "expired"}:
                     reason = job["reason_code"] if job["reason_code"] in TERMINAL_GUARD_REASONS[channel] else None
-                    count += await self._fact(session, job, job_id, job["state"], job["updated_at"],
+                    self._queue_fact(facts, job, job_id, job["state"], job["updated_at"],
                         job["selected_channel"] or "none", now, reason=reason)
                 for attempt in attempts:
-                    count += await self._fact(session, job, attempt["id"], "in_flight",
+                    self._queue_fact(facts, job, attempt["id"], "in_flight",
                         attempt["started_at"], attempt["channel"], now)
                     stage = {"provider_accepted": "provider_accepted", "unknown": "outcome_unknown",
                         "definite_failure": "definite_failure"}.get(attempt["state"])
@@ -382,36 +450,47 @@ class SmartReminderAnalysisService:
                                 "client_posted_unverified": "client_posted_unverified", "client_outcome_unknown": "unknown"}
                             if expected.get(grant["receipt_outcome"]) == attempt["state"]:
                                 stage = "outcome_unknown" if attempt["state"] == "unknown" else attempt["state"]
-                                count += await self._fact(session, job, attempt["id"], stage,
+                                self._queue_fact(facts, job, attempt["id"], stage,
                                     grant["received_at"], "android", now)
                                 continue
                     if stage is not None:
-                        count += await self._fact(session, job, attempt["id"], stage,
+                        self._queue_fact(facts, job, attempt["id"], stage,
                             attempt["resolved_at"], attempt["channel"], now)
                 if owner_row.status != "blocked":
-                    evidence, studies = await self._learning_evidence(session, job, attempts, grants, now)
+                    set_phase("source_history")
+                    from app.services.smart_reminder_policy_context import read_learning_completion
+                    _start, _end, _boundaries, contact_error = self._contact_scope(job, attempts, grants, now)
+                    completed_parts = None if contact_error is not None else await read_learning_completion(
+                        session, job["user_id"], job["course_key"])
+                    evidence, studies = await self._learning_evidence(session, job, attempts, grants, now,
+                        completed_parts=completed_parts)
+                    set_phase("fact_writes")
                     # One positive day per owned job's immutable local-day scope,
                     # not one day per question/attempt/XP. Reports are secondary.
                     for stage, at in (("study_day_after_attempt", evidence.first_active_study_at),
                                       ("study_day_after_report", evidence.first_active_study_after_report_at)):
-                        count += await self._fact(session, job, "study-day:" + job_id, stage,
+                        self._queue_fact(facts, job, "study-day:" + job_id, stage,
                             at, channel, now, reason="verified_server_activity")
                     for study in studies:
                         source = "study:" + job_id + ":" + study.reference
-                        count += await self._fact(session, job, source, "verified_study_after_attempt",
+                        self._queue_fact(facts, job, source, "verified_study_after_attempt",
                             study.accepted_at, channel, now, reason="original_server_result")
                         if evidence.reported_open_at is not None and study.accepted_at > evidence.reported_open_at:
-                            count += await self._fact(session, job, source, "verified_study_after_report",
+                            self._queue_fact(facts, job, source, "verified_study_after_report",
                                 study.accepted_at, channel, now, reason="original_server_result")
-                    returned, units = await self._return_evidence(session, job, attempts, grants, now)
-                    count += await self._fact(session, job, "return-contact-v1:" + job_id, "contact_study_24h",
+                    returned, units = await self._return_evidence(session, job, attempts, grants, now,
+                        completed_parts=completed_parts)
+                    self._queue_fact(facts, job, "return-contact-v1:" + job_id, "contact_study_24h",
                         returned.first_study_at, channel, now, reason="verified_server_activity_24h")
                     for study in units:
                         # Owner/global canonical identity excludes job/channel:
                         # overlapping contacts cannot count the same unit twice.
                         source = "return-unit-v1:" + str(job["user_id"]) + ":" + study.activity_type + ":" + study.reference
-                        count += await self._fact(session, job, source, "study_unit_24h",
+                        self._queue_fact(facts, job, source, "study_unit_24h",
                             study.accepted_at, channel, now, reason="original_server_result_24h")
+                set_phase("fact_writes")
+                count = await self._write_fact_batch(session, facts)
+                await self._mark_checkpoint(session, job_id, self.now())
                 return count
 
     async def capture_reservation(self, source):
@@ -424,8 +503,15 @@ class SmartReminderAnalysisService:
                      (source.stage == "shadow_refused" and source.reason_code in RESERVATION_REFUSALS))):
             raise ValueError("Trusted reservation observation required")
         at = _aware_utc(source.observed_at)
-        async with self.sessions.begin() as session:
+        async with self.sessions() as session, transaction(session):
+            if session.bind.dialect.name == "postgresql":
+                set_phase("database_setup")
+                await session.execute(text("SET LOCAL statement_timeout = '1500ms'"))
+                await session.execute(text("SET LOCAL lock_timeout = '750ms'"))
+            set_phase("owner_lock")
             owner = await session.scalar(select(User.id).where(User.id == source.user_id).with_for_update())
+            if owner is not None:
+                mark_owner_lock_acquired()
             if owner is None or await session.scalar(select(AccountDeletionRequest.id).where(
                     AccountDeletionRequest.status == "submitted", or_(AccountDeletionRequest.user_id == owner,
                         AccountDeletionRequest.active_user_id == owner)).limit(1)) is not None:
@@ -456,10 +542,13 @@ class SmartReminderAnalysisService:
         if (type(limit) is not int or not 1 <= limit <= MAX_BATCH or
                 (after_job_id is not None and (not isinstance(after_job_id, str) or not 1 <= len(after_job_id) <= 36))):
             raise ValueError("Bounded Smart analysis source page required")
-        async with self.sessions.begin() as session:
+        async with self.sessions() as session, transaction(session):
             if session.bind.dialect.name == "postgresql":
+                set_phase("database_setup")
                 await session.execute(text("SET TRANSACTION READ ONLY"))
-                await session.execute(text("SET LOCAL statement_timeout = '5000'"))
+                await session.execute(text("SET LOCAL statement_timeout = '1500ms'"))
+                await session.execute(text("SET LOCAL lock_timeout = '750ms'"))
+            set_phase("source_page")
             now = self.now()
             def recent(column):
                 return and_(column > now - RAW_RETENTION, column <= now)
@@ -477,7 +566,10 @@ class SmartReminderAnalysisService:
                     or_(recent(attempt.started_at), recent(attempt.resolved_at))).exists(),
                 select(grant.id).where(grant.job_id == job.id, grant.user_id == job.user_id,
                     recent(grant.received_at)).exists())
-            query = select(job.user_id, job.id).where(reviewed, fresh_source)
+            query = select(job.user_id, job.id).select_from(job).outerjoin(
+                CHECKPOINT, CHECKPOINT.c.job_id == job.id).where(reviewed, fresh_source,
+                or_(CHECKPOINT.c.job_id.is_(None),
+                    CHECKPOINT.c.checked_at <= now - RECONCILIATION_RECHECK))
             if after_job_id is not None:
                 query = query.where(job.id > after_job_id)
             rows = (await session.execute(query.order_by(job.id).limit(limit + 1))).all()
@@ -487,11 +579,13 @@ class SmartReminderAnalysisService:
         """One explicit bounded page; default returns anonymous counts only."""
         if type(execute) is not bool or type(limit) is not int or not 1 <= limit <= MAX_BATCH:
             raise ValueError("Bounded Smart analysis retention limit required")
-        async with self.sessions.begin() as session:
+        async with self.sessions() as session, transaction(session):
             if session.bind.dialect.name == "postgresql":
+                set_phase("database_setup")
                 if not execute:
                     await session.execute(text("SET TRANSACTION READ ONLY"))
-                await session.execute(text("SET LOCAL statement_timeout = '5000'"))
+                await session.execute(text("SET LOCAL statement_timeout = '1500ms'"))
+                await session.execute(text("SET LOCAL lock_timeout = '750ms'"))
             now = self.now()
             expired = EVENT.c.expires_at <= now
             expired_reservations = RESERVATION.c.expires_at <= now
@@ -500,10 +594,13 @@ class SmartReminderAnalysisService:
                 traces.c.event_name.in_((SMART_PRACTICE_STARTED, SMART_PRACTICE_SCORED)),
                 traces.c.created_at <= now - RAW_RETENTION)
             old_month = MONTHLY.c.month < oldest_month(now)
+            expired_checkpoints = CHECKPOINT.c.checked_at <= now - RAW_RETENTION
             counts = {"expired_raw": await session.scalar(select(func.count()).select_from(EVENT).where(expired)),
                 "expired_monthly": await session.scalar(select(func.count()).select_from(MONTHLY).where(old_month)),
                 "expired_reservations": await session.scalar(select(func.count()).select_from(RESERVATION).where(expired_reservations)),
-                "removed_raw": 0, "removed_reservations": 0, "removed_monthly": 0, "mode": "purge" if execute else "count_only"}
+                "expired_checkpoints": await session.scalar(select(func.count()).select_from(CHECKPOINT).where(expired_checkpoints)),
+                "removed_raw": 0, "removed_reservations": 0, "removed_monthly": 0,
+                "removed_checkpoints": 0, "mode": "purge" if execute else "count_only"}
             counts["expired_practice_traces"] = await session.scalar(select(func.count()).select_from(traces).where(expired_traces))
             counts["removed_practice_traces"] = 0
             if execute:
@@ -515,12 +612,16 @@ class SmartReminderAnalysisService:
                     MONTHLY.c.month, MONTHLY.c.stage, MONTHLY.c.channel).limit(limit)
                 reservations = select(RESERVATION.c.user_id, RESERVATION.c.event_key).where(expired_reservations).order_by(
                     RESERVATION.c.expires_at, RESERVATION.c.user_id, RESERVATION.c.event_key).limit(limit)
+                checkpoints = select(CHECKPOINT.c.job_id).where(expired_checkpoints).order_by(
+                    CHECKPOINT.c.checked_at, CHECKPOINT.c.job_id).limit(limit)
                 counts["removed_raw"] = (await session.execute(delete(EVENT).where(
                     tuple_(EVENT.c.user_id, EVENT.c.event_key).in_(keys)))).rowcount
                 counts["removed_monthly"] = (await session.execute(delete(MONTHLY).where(
                     tuple_(MONTHLY.c.month, MONTHLY.c.stage, MONTHLY.c.channel).in_(months)))).rowcount
                 counts["removed_reservations"] = (await session.execute(delete(RESERVATION).where(
                     tuple_(RESERVATION.c.user_id, RESERVATION.c.event_key).in_(reservations)))).rowcount
+                counts["removed_checkpoints"] = (await session.execute(delete(CHECKPOINT).where(
+                    CHECKPOINT.c.job_id.in_(checkpoints)))).rowcount
                 trace_ids = select(traces.c.id).where(expired_traces).order_by(traces.c.created_at, traces.c.id).limit(limit)
                 counts["removed_practice_traces"] = (await session.execute(delete(traces).where(traces.c.id.in_(trace_ids)))).rowcount
             from app.services.smart_reminder_baseline import baseline_retention
@@ -550,27 +651,48 @@ class SmartReminderAnalysisObserver:
     async def capture_job(self, user_id, job_id):
         if not self.enabled:
             return None
-        try:
-            return await asyncio.wait_for(self.service.capture_job(user_id, job_id), timeout=self.timeout)
-        except Exception:
-            # No exception/SQL/actor/credential content; missing capture is not
-            # a measured zero. Cancellation remains cancellation.
-            logger.warning("Smart analysis capture unavailable")
-            return None
+        with diagnostic_scope("capture") as diagnostic:
+            try:
+                result = await asyncio.wait_for(self.service.capture_job(user_id, job_id), timeout=self.timeout)
+                if fields := slow_timing_fields(diagnostic):
+                    logger.info("Smart analysis transaction timing; %s", fields)
+                return result
+            except Exception as error:
+                # Missing capture is not a measured zero. Diagnostics are
+                # fixed phase/timing fields, never exception or source content.
+                reason = reason_for(diagnostic, "timeout" if isinstance(error, asyncio.TimeoutError) else "failure")
+                logger.warning("Smart analysis capture unavailable; %s", timing_fields(diagnostic, reason))
+                return None
 
     async def capture_reservation(self, source):
         if not self.enabled:
             return None
-        try:
-            return await asyncio.wait_for(self.service.capture_reservation(source), timeout=self.timeout)
-        except Exception:
-            logger.warning("Smart reservation analysis unavailable")
-            return None
+        with diagnostic_scope("reservation_capture") as diagnostic:
+            try:
+                result = await asyncio.wait_for(self.service.capture_reservation(source), timeout=self.timeout)
+                if fields := slow_timing_fields(diagnostic):
+                    logger.info("Smart analysis transaction timing; %s", fields)
+                return result
+            except Exception as error:
+                logger.warning("Smart reservation analysis unavailable; %s",
+                    timing_fields(diagnostic, reason_for(diagnostic,
+                        "timeout" if isinstance(error, asyncio.TimeoutError) else "failure")))
+                return None
 
     async def tick(self):
         if not self.enabled:
             return None
-        return await asyncio.wait_for(self.service.retention(execute=True, limit=self.batch), timeout=self.timeout)
+        with diagnostic_scope("retention") as diagnostic:
+            try:
+                result = await asyncio.wait_for(self.service.retention(execute=True, limit=self.batch), timeout=self.timeout)
+                if fields := slow_timing_fields(diagnostic):
+                    logger.info("Smart analysis transaction timing; %s", fields)
+                return result
+            except Exception as error:
+                logger.warning("Smart analysis retention unavailable; %s",
+                    timing_fields(diagnostic, reason_for(diagnostic,
+                        "timeout" if isinstance(error, asyncio.TimeoutError) else "failure")))
+                return None
 
     async def run_retention(self):
         while self.enabled:
@@ -585,28 +707,38 @@ class SmartReminderAnalysisObserver:
             return None
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.timeout
-        page = await asyncio.wait_for(self.service.reconciliation_page(
-            after_job_id=self._reconcile_after, limit=self.batch), timeout=self.timeout)
+        with diagnostic_scope("reconciliation_page") as diagnostic:
+            try:
+                page = await asyncio.wait_for(self.service.reconciliation_page(
+                    after_job_id=self._reconcile_after, limit=self.batch), timeout=self.timeout)
+                if fields := slow_timing_fields(diagnostic):
+                    logger.info("Smart analysis transaction timing; %s", fields)
+            except Exception as error:
+                reason = reason_for(diagnostic, "timeout" if isinstance(error, asyncio.TimeoutError) else "failure")
+                logger.warning("Smart analysis reconciliation page unavailable; %s",
+                    timing_fields(diagnostic, reason))
+                raise
         examined = inserted = unavailable = deferred = 0
         for user_id, job_id in page.sources:
             remaining = deadline - loop.time()
             if not self.enabled or remaining <= 0:
                 break
-            try:
-                # The tick deadline bounds admission, not an already-started
-                # transaction. A shrinking timeout cancelled healthy captures
-                # near every page boundary; at most one operation can overrun
-                # admission, still bounded by the same per-operation timeout.
-                inserted += await asyncio.wait_for(self.service.capture_job(
-                    user_id, job_id, skip_locked=True), timeout=self.timeout)
-            except AnalysisOwnerBusy:
-                deferred += 1
-            except asyncio.TimeoutError:
-                logger.warning("Smart analysis reconciliation capture unavailable; reason=timeout")
-                unavailable += 1
-            except Exception:
-                logger.warning("Smart analysis reconciliation capture unavailable")
-                unavailable += 1
+            with diagnostic_scope("reconciliation_capture") as diagnostic:
+                try:
+                    # The tick deadline bounds admission, not an already-started
+                    # transaction; the per-operation timeout bounds each capture.
+                    inserted += await asyncio.wait_for(self.service.capture_job(
+                        user_id, job_id, skip_locked=True), timeout=self.timeout)
+                    if fields := slow_timing_fields(diagnostic):
+                        logger.info("Smart analysis transaction timing; %s", fields)
+                except AnalysisOwnerBusy:
+                    deferred += 1
+                except Exception as error:
+                    reason = reason_for(diagnostic,
+                        "timeout" if isinstance(error, asyncio.TimeoutError) else "failure")
+                    logger.warning("Smart analysis reconciliation capture unavailable; %s",
+                        timing_fields(diagnostic, reason))
+                    unavailable += 1
             # A locked/failed owner must not starve later jobs. A later pass
             # retries it; capture's source-stage key makes all replay safe.
             self._reconcile_after = job_id
@@ -636,27 +768,43 @@ class SmartReminderAnalysisObserver:
             return None
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.timeout
-        owners, has_more = await asyncio.wait_for(self.baseline.aggregation_page(
-            after_user_id=self._baseline_after, limit=self.batch), timeout=self.timeout)
-        examined = updated = unavailable = deferred = 0
-        for user_id in owners:
-            remaining = deadline - loop.time()
-            if not self.enabled or remaining <= 0:
-                break
+        with diagnostic_scope("baseline_page") as diagnostic:
             try:
-                updated += await asyncio.wait_for(self.baseline.observe_member(
-                    user_id, skip_locked=True), timeout=self.timeout)
-            except AnalysisOwnerBusy:
-                deferred += 1
-            except asyncio.TimeoutError:
-                logger.warning("Smart baseline observation unavailable; reason=timeout")
-                unavailable += 1
-            except Exception:
-                logger.warning("Smart baseline observation unavailable")
-                unavailable += 1
+                page = await asyncio.wait_for(self.baseline.aggregation_work_page(
+                    after_user_id=self._baseline_after, limit=self.batch), timeout=self.timeout)
+                if fields := slow_timing_fields(diagnostic):
+                    logger.info("Smart analysis transaction timing; %s", fields)
+            except Exception as error:
+                reason = reason_for(diagnostic, "timeout" if isinstance(error, asyncio.TimeoutError) else "failure")
+                logger.warning("Smart baseline page unavailable; %s",
+                    timing_fields(diagnostic, reason))
+                raise
+        examined = updated = unavailable = deferred = 0
+        processed = 0
+        for user_id, due in page.items:
+            if not self.enabled:
+                break
+            if due:
+                if deadline - loop.time() <= 0:
+                    break
+                with diagnostic_scope("baseline_observation") as diagnostic:
+                    try:
+                        updated += await asyncio.wait_for(self.baseline.observe_member(
+                            user_id, skip_locked=True), timeout=self.timeout)
+                        if fields := slow_timing_fields(diagnostic):
+                            logger.info("Smart analysis transaction timing; %s", fields)
+                    except AnalysisOwnerBusy:
+                        deferred += 1
+                    except Exception as error:
+                        reason = reason_for(diagnostic,
+                            "timeout" if isinstance(error, asyncio.TimeoutError) else "failure")
+                        logger.warning("Smart baseline observation unavailable; %s",
+                            timing_fields(diagnostic, reason))
+                        unavailable += 1
+                examined += 1
             self._baseline_after = user_id
-            examined += 1
-        finished = examined == len(owners) and not has_more
+            processed += 1
+        finished = processed == len(page.items) and not page.has_more
         if finished:
             self._baseline_after = None
         logger.info("Smart baseline aggregation: examined=%d updated_observations=%d deferred=%d unavailable=%d",

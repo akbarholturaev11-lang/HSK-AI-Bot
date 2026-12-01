@@ -1,4 +1,5 @@
 """Observed first-ready cohorts only; no assignment, sender or model decision."""
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -11,7 +12,11 @@ from app.db.models.smart_reminder import SmartReminderJob
 from app.db.models.smart_reminder_analysis import SmartReminderBaselineMember, SmartReminderBaselineTotal
 from app.db.models.user import User
 from app.services.course_levels import legacy_content_levels, hsk30_content_levels
-from app.services.smart_reminder_analysis import AnalysisOwnerBusy, MAX_BATCH, RAW_RETENTION, oldest_month
+from app.services.smart_reminder_analysis import (
+    AnalysisOwnerBusy, MAX_BATCH, RAW_RETENTION, RECONCILIATION_RECHECK, oldest_month,
+)
+from app.services.smart_reminder_analysis import WORKER_LOCK_TIMEOUT_MS, WORKER_STATEMENT_TIMEOUT_MS
+from app.services.smart_reminder_analysis_diagnostics import mark_owner_lock_acquired, set_phase, transaction
 from app.services.smart_reminder_coordination import _owner
 from app.services.motivation_reminder_service import D1_RECOVERY_ASSIGNED_EVENT, D1_RECOVERY_EXPERIMENT, D1_RECOVERY_HOLDOUT
 from app.services.smart_reminder_policy import _aware_utc, day_window
@@ -26,6 +31,13 @@ MEMBER=SmartReminderBaselineMember.__table__
 TOTAL=SmartReminderBaselineTotal.__table__
 VERSION="smart-baseline-calendar-v1"
 LEVELS=(*legacy_content_levels(),*hsk30_content_levels())
+
+
+@dataclass(frozen=True)
+class BaselineWorkPage:
+    items: tuple[tuple[int, bool], ...]
+    has_more: bool
+    cursor_after: int | None
 
 
 def windows(entered_at,zone_name):
@@ -118,28 +130,69 @@ class SmartReminderBaselineService:
             rows=(await s.scalars(query.order_by(MEMBER.c.user_id).limit(limit+1))).all()
         return tuple(rows[:limit]),len(rows)>limit
 
+    async def aggregation_work_page(self,*,after_user_id=None,limit=128):
+        """Page frozen membership and mark only exact D7-mature rows for locking."""
+        if (type(limit) is not int or not 1<=limit<=MAX_BATCH or
+                (after_user_id is not None and (type(after_user_id) is not int or after_user_id<=0))):
+            raise ValueError("Bounded baseline cursor required")
+        now=_aware_utc(self.clock())
+        async with self.sessions() as s, transaction(s):
+            if s.bind.dialect.name=="postgresql":
+                set_phase("database_setup")
+                await s.execute(text("SET TRANSACTION READ ONLY"))
+                await s.execute(text(f"SET LOCAL statement_timeout = '{WORKER_STATEMENT_TIMEOUT_MS}ms'"))
+                await s.execute(text(f"SET LOCAL lock_timeout = '{WORKER_LOCK_TIMEOUT_MS}ms'"))
+            set_phase("baseline_page")
+            query=select(MEMBER.c.user_id,MEMBER.c.entered_at,MEMBER.c.timezone_name,MEMBER.c.observed_at).where(
+                MEMBER.c.protocol_version==VERSION,MEMBER.c.expires_at>now)
+            query=query.add_columns(MEMBER.c.last_reconciled_at)
+            if after_user_id is not None: query=query.where(MEMBER.c.user_id>after_user_id)
+            rows=(await s.execute(query.order_by(MEMBER.c.user_id).limit(limit+1))).mappings().all()
+            page=rows[:limit]
+            set_phase("maturity_calculation")
+            items=[]
+            for row in page:
+                if row["observed_at"] is not None:
+                    last_checked=row["last_reconciled_at"]
+                    due=last_checked is None or _utc(last_checked)<=now-RECONCILIATION_RECHECK
+                else:
+                    try: due=now>=windows(_utc(row["entered_at"]),row["timezone_name"])[1]
+                    except (KeyError,TypeError,ValueError): due=False
+                items.append((row["user_id"],due))
+            return BaselineWorkPage(tuple(items),len(rows)>limit,page[-1]["user_id"] if page else after_user_id)
+
     async def observe_member(self,user_id,*,skip_locked=False):
         if type(user_id) is not int or user_id<=0: raise ValueError("Canonical baseline owner required")
         now=_aware_utc(self.clock())
-        async with self.sessions.begin() as s:
+        async with self.sessions() as s, transaction(s):
             with s.no_autoflush:
                 if s.bind.dialect.name=="postgresql":
-                    await s.execute(text("SET LOCAL statement_timeout = '5000'"))
+                    set_phase("database_setup")
+                    await s.execute(text(f"SET LOCAL statement_timeout = '{WORKER_STATEMENT_TIMEOUT_MS}ms'"))
+                    await s.execute(text(f"SET LOCAL lock_timeout = '{WORKER_LOCK_TIMEOUT_MS}ms'"))
+                set_phase("owner_lock")
                 owner=(await s.execute(select(User.id,User.status,User.telegram_id).where(
                     User.id==user_id).with_for_update(skip_locked=skip_locked))).one_or_none()
-                if owner is None and skip_locked and await s.scalar(select(User.id).where(User.id==user_id)) is not None:
-                    raise AnalysisOwnerBusy
+                if owner is None:
+                    if skip_locked and await s.scalar(select(User.id).where(User.id==user_id)) is not None:
+                        raise AnalysisOwnerBusy
+                    return 0
+                mark_owner_lock_acquired()
                 pending=await s.scalar(select(AccountDeletionRequest.id).where(
                     AccountDeletionRequest.status=="submitted",or_(AccountDeletionRequest.user_id==user_id,
                         AccountDeletionRequest.active_user_id==user_id)).limit(1))
-                if owner is None or owner.status=="blocked" or pending is not None: return 0
+                if owner.status=="blocked" or pending is not None: return 0
                 row=(await s.execute(select(MEMBER).where(MEMBER.c.user_id==user_id,
                     MEMBER.c.protocol_version==VERSION).with_for_update())).mappings().first()
                 if row is None or _utc(row["expires_at"])<=now: return 0
+                last_checked=row["last_reconciled_at"]
+                if (row["observed_at"] is not None and last_checked is not None and
+                        _utc(last_checked)>now-RECONCILIATION_RECHECK): return 0
                 entered=_utc(row["entered_at"])
                 try: week_end,d7_end=windows(entered,row["timezone_name"])
                 except (KeyError,TypeError,ValueError): return 0
                 if now<d7_end: return 0
+                set_phase("source_history")
                 learning=await read_account_learning(s,user_id,entered,d7_end,now)
                 scored=await read_scored_activity(s,user_id,level=None,history_since=entered,observed_at=d7_end)
                 limited=int(any("over_limit" in reason for reason in (*learning.coverage_limits,*scored.coverage_limits)))
@@ -162,7 +215,11 @@ class SmartReminderBaselineService:
                 fresh={key:max(row[key],value) for key,value in candidate.items()}
                 deltas={key:fresh[key]-row[key] for key in fresh}
                 first=int(row["observed_at"] is None)
-                if not first and not any(deltas.values()): return 0
+                if not first and not any(deltas.values()):
+                    await s.execute(update(MEMBER).where(MEMBER.c.user_id==user_id,
+                        MEMBER.c.protocol_version==VERSION).values(last_reconciled_at=now))
+                    return 0
+                set_phase("aggregate_write")
                 mapping={"observed_active_days":"observed_active_days","observed_units":"observed_units",
                     "observed_d7":"observed_d7_accounts","d1_overlap":"d1_overlap_accounts",
                     "source_limited":"source_limited_accounts"}
@@ -173,7 +230,7 @@ class SmartReminderBaselineService:
                     .returning(TOTAL.c.enrolled_accounts))
                 if counter is None: raise RuntimeError("Baseline denominator unavailable")
                 await s.execute(update(MEMBER).where(MEMBER.c.user_id==user_id,MEMBER.c.protocol_version==VERSION)
-                    .values(observed_at=row["observed_at"] or now,**fresh))
+                    .values(observed_at=row["observed_at"] or now,last_reconciled_at=now,**fresh))
                 return 1
 
     async def report(self,cohort_month):

@@ -14,6 +14,7 @@ from app.db.models.course_miniapp_event import CourseMiniAppEvent
 from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.user import User
 from app.repositories.user_repo import UserRepository
+from app.services.smart_reminder_analysis import RECONCILIATION_RECHECK
 from app.services.smart_reminder_baseline import MEMBER, TOTAL, windows
 from app.services.smart_reminder_preferences import _utc
 from tests import test_smart_reminder_analysis as schema
@@ -43,7 +44,7 @@ class OutcomeChecks:
         await self.positive()
         self.assertEqual(await self.observe(),1)
         before=(await self.rows(MEMBER),await self.rows(TOTAL))
-        self.report_now+=timedelta(days=1)
+        self.report_now+=RECONCILIATION_RECHECK-timedelta(microseconds=1)
         def no_write(conn,cursor,statement,*args):
             if statement.lstrip().upper().startswith(("UPDATE ","INSERT ","DELETE ")):
                 raise AssertionError("no new evidence must not write")
@@ -51,6 +52,12 @@ class OutcomeChecks:
         try: self.assertEqual(await self.observe(),0)
         finally: event.remove(self.q.engine.sync_engine,"before_cursor_execute",no_write)
         self.assertEqual(before,(await self.rows(MEMBER),await self.rows(TOTAL)))
+        self.report_now+=timedelta(microseconds=1)
+        self.assertEqual(await self.observe(),0)
+        after=(await self.rows(MEMBER),await self.rows(TOTAL))
+        self.assertEqual(before[1],after[1])
+        self.assertEqual(before[0][0]["observed_at"],after[0][0]["observed_at"])
+        self.assertEqual(_utc(after[0][0]["last_reconciled_at"]),self.report_now)
         total=before[1][0]
         self.assertEqual(tuple(total[k] for k in ("enrolled_accounts","observed_accounts","observed_units",
             "observed_active_days","observed_d7_accounts")),(1,1,1,1,1))
@@ -64,6 +71,7 @@ class OutcomeChecks:
         async with self.q.sessions.begin() as s:
             await s.execute(update(CourseMiniAppEvent).where(CourseMiniAppEvent.event_name=="lesson_completed").values(
                 source="course_v3",created_at=self.report_now-timedelta(hours=1)))
+        self.report_now+=RECONCILIATION_RECHECK
         self.assertEqual(await self.observe(),1)
         self.assertEqual(await self.observe(),0)
         total=(await self.rows(TOTAL))[0]
@@ -174,6 +182,7 @@ class OutcomeChecks:
         self.assertIsNone(result["observed_d7_percent_lower_bound"])
         async with self.q.sessions.begin() as s:
             await s.execute(delete(CourseXpEvent).where(CourseXpEvent.activity_ref.like("unreviewed:%")))
+        self.report_now+=RECONCILIATION_RECHECK
         await self.observe()
         result=await self.report()
         self.assertEqual((result["source_limited_accounts"],result["observed_units_lower_bound"]),(1,1))
