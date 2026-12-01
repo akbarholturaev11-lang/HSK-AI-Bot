@@ -88,3 +88,26 @@ html.hsk-pwa-practice .mk-skel .mk-prog{flex:0 0 42px;height:21px}
 @media (prefers-reduced-motion:no-preference){
   html.hsk-pwa-practice .mk-skel i:not(.ti),html.hsk-pwa-practice .mk-skel .mk-cta{animation:hsk-pwa-mk-pulse 1.5s ease-in-out infinite alternate}
 }
+/* Leaving a running Recognition or Pronunciation round asks first. Same
+   sheet as the lesson's exit question (course-v3 #sheet.lesson-exit-confirm):
+   panda, question, one main action, a quiet way out. */
+html.hsk-pwa-practice .hsk-pwa-exit{position:fixed;inset:0;z-index:20010;display:flex;align-items:flex-end;justify-content:center}
+html.hsk-pwa-practice .hsk-pwa-exit[hidden]{display:none}
+html.hsk-pwa-practice .hsk-pwa-exit-bd{position:absolute;inset:0;background:rgba(20,17,13,.5);animation:hskPwaExitFade .2s ease-out}
+html.hsk-pwa-practice .hsk-pwa-exit-sh{
+  position:relative;width:100%;max-width:480px;box-sizing:border-box;text-align:center;
+  background:var(--paper,#FDF9F0);border-radius:28px 28px 0 0;box-shadow:0 -12px 40px rgba(20,17,13,.16);
+  padding:16px 20px calc(12px + env(safe-area-inset-bottom,0px));animation:hskPwaExitUp .28s cubic-bezier(.32,.72,0,1);
+}
+html.hsk-pwa-practice .hsk-pwa-exit-panda{width:84px;margin:0 auto 8px}
+html.hsk-pwa-practice .hsk-pwa-exit-panda:empty{display:none}
+html.hsk-pwa-practice .hsk-pwa-exit-panda svg{display:block;width:100%;height:auto}
+html.hsk-pwa-practice .hsk-pwa-exit h2{margin:0 0 6px;font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink,#211D17)}
+html.hsk-pwa-practice .hsk-pwa-exit h2:focus{outline:none} /* focused by script for screen readers; not a control */
+html.hsk-pwa-practice .hsk-pwa-exit p{margin:0 auto 20px;max-width:300px;font-size:15px;line-height:1.45;color:var(--ink2,#665D50)}
+html.hsk-pwa-practice .hsk-pwa-exit button{display:flex;align-items:center;justify-content:center;width:100%;border:0;font-family:inherit;cursor:pointer}
+html.hsk-pwa-practice .hsk-pwa-exit-keep{min-height:52px;border-radius:16px;background:var(--cin,#E04A40);color:#160C09;font-size:16px;font-weight:600}
+html.hsk-pwa-practice .hsk-pwa-exit-leave{min-height:48px;margin-top:4px;background:transparent;color:var(--ink2,#665D50);font-size:15px;font-weight:600}
+@keyframes hskPwaExitUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes hskPwaExitFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){html.hsk-pwa-practice .hsk-pwa-exit-sh,html.hsk-pwa-practice .hsk-pwa-exit-bd{animation:none}}

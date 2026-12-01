@@ -329,6 +329,30 @@ def test_root_tab_drag_peeks_its_back_destination_and_lands_on_it(browser, width
     page.context.close()
 
 
+@pytest.mark.parametrize("width", [320, 390])
+def test_settings_drag_peeks_profile_and_lands_on_it(browser, width):
+    # Owner, 2026-11-30: Settings (opened from Profile) slid over an empty
+    # background; it now peeks the screen its back opens, as the tabs do.
+    page, errors = peek_page(browser, width, ["profile"])
+    page.evaluate("App.openSettings()")
+    page.locator("#s-settings.on").wait_for()
+    page.wait_for_timeout(250)
+    before = page.evaluate(STATE_PEEK_JS)
+    assert before["screen"] == "settings" and before["history"][-1] == "profile", before
+    page.evaluate("__swipe(4, 200, false)")
+    held = page.evaluate(STATE_PEEK_JS)
+    assert held["under"] == ["s-profile"] and held["tab"] == ["s-settings"], held
+    hits = page.evaluate(STRIP_JS, ["profile", 100])
+    assert "content" in hits and all(hit in ("content", "box") for hit in hits), hits
+    page.evaluate("NavBack.end()")
+    page.wait_for_timeout(500)
+    after = page.evaluate(STATE_PEEK_JS)
+    assert after["screen"] == "profile" and after["history"] == before["history"][:-1], (before, after)
+    assert not after["under"] and not after["tab"], after
+    assert not errors
+    page.context.close()
+
+
 def test_root_tab_drag_cancel_changes_nothing(browser):
     page, errors = peek_page(browser, 390, ["mashq", "profile"])
     before = page.evaluate(STATE_PEEK_JS)

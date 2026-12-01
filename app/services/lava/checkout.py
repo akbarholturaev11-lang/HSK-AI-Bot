@@ -196,7 +196,8 @@ class LavaCheckoutService:
         if block["blocked_reason"]:
             return {**block, "plans": []}
         try:
-            products = await self.runtime.products()
+            # Shown prices only: start() below reads a fresh catalog for the invoice.
+            products = await self.runtime.products(allow_stale=True)
         except LavaError as exc:
             logger.warning("lava catalog unavailable: code=%s status=%s", exc.code, exc.http_status)
             self._report_catalog_failure(source, overview=True)

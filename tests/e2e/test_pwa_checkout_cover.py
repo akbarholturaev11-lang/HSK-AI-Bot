@@ -5,7 +5,8 @@ and the checkout page built the way app/api/pwa_auth.py builds it (the inline
 Pro assets and the layers' first-paint signal added). Until the child page
 paints, the course shows that page's header (its title and a working close at
 the child's place) and, after 150 ms, bars shaped like its first screen. It
-never shows a loading text. The checkout reveals at its first paint, the trial
+never shows a loading text. The checkout reveals at its first paint after its
+prices answer (`hsk-checkout-pending`, so no interim step shows), the trial
 when its page drops `li-trial-pending`. After 20 s without the child, the
 existing error with Retry appears. Payment start, return and polling keep their
 own suites (test_pwa_inline_pro.py, test_pwa_lava_link.py,
@@ -21,6 +22,7 @@ import pytest
 from tests.e2e.test_pwa_installed_trial import STATIC, browser  # noqa: F401
 from tests.e2e.test_pwa_layer_cover import pwa_constants
 from tests.e2e.test_pwa_pro_sheet import ProPage
+from tests.e2e.test_subscription_plan_layout import overview as plans_overview
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECKOUT = "/iphone-pwa/checkout"
@@ -138,9 +140,13 @@ BOXES_JS = """([inFrame, parts]) => {
 }"""
 
 CHECKOUT_COVER = {"title": [".pco-title", True], "back": [".pco-back", False],
-                  "help": [".pco-help", False], "steps": [".pco-step", False]}
+                  "help": [".pco-help", False], "steps": [".pco-step", False],
+                  "plans": [".pco-plan", False], "select": [".pco-select", False],
+                  "pay": [".pco-pay", False], "foot": [".pco-foot", False]}
 CHECKOUT_CHILD = {"title": [".top h1", True], "back": ["#pwaCheckoutBackBtn", False],
-                  "help": ["#helpBtn", False], "steps": ["#steps i", False]}
+                  "help": ["#helpBtn", False], "steps": ["#steps i", False],
+                  "plans": ["[data-screen].active .plan", False], "select": ["[data-screen].active select", False],
+                  "pay": ["#nextBtn", False], "foot": [".bottom", False]}
 TRIAL_COVER = {"brand": [".pco-brand", True], "close": [".pco-x", False],
                "cta": [".pco-cta", False], "panda": [".pco-panda", False]}
 TRIAL_CHILD = {"brand": [".li-trial-brand", True], "close": [".li-trial-close", False],
@@ -165,7 +171,7 @@ def test_checkout_cover_is_the_child_first_viewport(browser, language, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     fixture.checkout_mode = "hold"
-    fixture.hold = True  # the child's own first paint is before its overview answer
+    fixture.hold = True  # the child paints before its prices answer
     open_checkout(page, language)
     page.locator(f"{COVER}.is-bars").wait_for()
     assert page.evaluate(VISIBLE_TEXT_JS, COVER) == ["HSK AI PRO"], "no loading text"
@@ -176,14 +182,44 @@ def test_checkout_cover_is_the_child_first_viewport(browser, language, width):
     # The checkout's first step closes, as the child's own header does (main, PR #363).
     assert page.locator(f"{COVER} .pco-back").get_attribute("aria-label") == common["action.close"]
     parent = page.evaluate(BOXES_JS, [False, CHECKOUT_COVER])
+    back = page.evaluate(f"getComputedStyle(document.querySelector('{COVER} .pco-back')).color")
     fixture.release_checkout()
+    page.wait_for_function("document.querySelector('#pwa-checkout-layer iframe').contentDocument.readyState === 'complete'")
+    page.wait_for_timeout(300)
+    # Its interim step stays under the cover: the plans screen is the first thing shown.
+    assert page.locator(COVER).count() == 1
+    fixture.release(plans_overview(language, 3), page=page)
     wait_revealed(page)
+    frame = page.frame_locator("#pwa-checkout-layer iframe")
+    assert frame.locator("[data-screen].active").get_attribute("data-screen") in ("plans", "lavaPlans")
+    # The screen's own 0.36 s fade-in (8 px rise) ends where the bars were.
+    page.wait_for_function("""() => !document.querySelector('#pwa-checkout-layer iframe').contentDocument
+      .getAnimations().some(a => a.animationName === 'fade' && a.playState === 'running')""")
     child = page.evaluate(BOXES_JS, [True, CHECKOUT_CHILD])
+    # The step bar is one row whatever the route's step count (1 for lava.top, 2-3 for a
+    # receipt payment); desktop WebKit draws the country select at its own native height.
+    for boxes in (parent, child):
+        steps = boxes["steps"]
+        boxes["steps"] = [[steps[0][0], steps[0][1], steps[-1][0] + steps[-1][2] - steps[0][0], steps[0][3]]]
+        boxes["select"] = [box[:3] for box in boxes["select"]]
     assert_same(parent, child)
-    # The child is its own screen from here: the overview answer shows the card question.
-    fixture.release(page=page)
-    page.frame_locator("#pwa-checkout-layer iframe").locator("#lavaCardChoices button").first.wait_for()
+    assert frame.locator("#pwaCheckoutBackBtn").evaluate("el => getComputedStyle(el).color") == back
     assert not errors
+
+
+def test_a_failed_prices_answer_reveals_the_checkout_error(browser):
+    fixture = CoverPage("ru")
+    page = fixture.open(browser, 390)
+    fixture.hold = True
+    open_checkout(page, "ru")
+    page.wait_for_function("document.querySelector('#pwa-checkout-layer iframe')?.contentDocument?.readyState === 'complete'")
+    page.wait_for_timeout(200)
+    assert page.locator(COVER).count() == 1
+    fixture.release({"ok": False}, status=500, page=page)
+    wait_revealed(page)
+    status = page.frame_locator("#pwa-checkout-layer iframe").locator("#status")
+    assert "show" in status.get_attribute("class")
+    assert status.text_content().strip()
 
 
 @pytest.mark.parametrize("language,width", CASES)

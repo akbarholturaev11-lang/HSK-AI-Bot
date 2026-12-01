@@ -28,6 +28,7 @@ This is a **release acceptance criterion**, not an optional visual enhancement.
 - **Every new feature inherits this:** new sections, cards, tables, search results, lists, profiles and image blocks must use their own layout-faithful skeleton from the initial implementation. Add a focused Playwright geometry test for the new screen using `tests/pwa_layout_geometry.py`, not just a check that any grey box is visible.
 
 - [x] **Current Rating/Reyting example:** replace the sparse first-rating loading blocks with layout-faithful podium/leaderboard placeholders and verify in-place crossfade by Chromium/WebKit filmstrip. This is **not** marked implemented by adding the policy/CI guard. **Filmstrip, task 1.3 (2026-11-23):** on both engines the placeholders show from the tab's first frame, pulse as one wave and settle in place. The podium stays at the same position in every frame, then fades in over 200 ms, and settles at once under reduced motion. Repeat opens show the placeholders again for about 160 ms: a finding for the owner (1.3 section below).
+- [x] **Course launch skeleton (owner decision, 2026-11-30):** the first paint is the course screen's own shape: the header (level, two chips, goal ring), today's plan card, the foundation card, the lesson bar and the path with its line. The logo card is gone. The anchors match the HSK 1 screen with a plan within 8 px at 320/390/430 px in Chromium and WebKit (`tests/e2e/test_pwa_course_launch_shell.py`). HSK 2+ learners and a learner whose plan is still hidden see the same shape until the swap. The swap draws the path and scrolls to the current lesson before its first paint, then fades in over 200 ms (none with reduced motion), so the screen does not jump. Pull to refresh reuses the same parts, starting with the block the screen starts with. **WebKit:** a page paints early only once it holds a picture (an image or SVG of roughly 32×32 px or more). Text and CSS boxes do not count, nor does an SVG sized by CSS percentages. The logo used to provide that; now the path line does, as an SVG sized by its attributes.
 
 ## Mandatory retrofit: ALL EXISTING learner PWA functions
 
@@ -1014,6 +1015,31 @@ copy and payment logic are unchanged: the price is still the server's, and
   so the server records no analytics entry, and the client sends no event.
   That answer is the opening's fresh answer once, within 10 minutes; later
   opens revalidate.
+- **Profile → checkout (owner decision, 2026-11-30).** When Profile opens
+  for a learner without Pro (FREE, EXPIRED, TRIAL_ACTIVE, TEMP_ACCESS), the
+  course calls `HSKPwaInlinePro.prefetch` with `profile_subscription`, 800 ms
+  after Profile so its own reads go first, at most once in two minutes
+  (`maxAge`). The request carries `inline_preview`: no visit is recorded.
+  - The embedded checkout reads that answer from the course
+    (`HSKPwaInlinePro.prefetched`: plans only, the same verified owner, at most
+    10 minutes old, a copy). After its own session read confirms the same
+    owner, it shows those plans and drops the cover at once.
+  - The page stays busy, so the pay button stays off until its own overview
+    answer, which records the visit as before. A failed answer shows the
+    existing error with no kept prices.
+  - Other sources, a campaign, a feedback discount, a receipt resume or an
+    inline manual route keep the old path: the cover waits for the answer.
+  - Lab, 390 px, the checkout's own answer held 700 ms (3 runs, ms from the
+    open to the plans on screen): Chromium 840 → 236/108/250, WebKit 904 →
+    147/164/149. `tests/e2e/test_pwa_checkout_prefetch.py`.
+- **Server, Lava catalog (all overviews).** After its 60 s TTL the last
+  catalog answers the overview at once while one shared read refreshes it,
+  for at most 300 s past the TTL and never after a failed read
+  (`LavaRuntime.products(allow_stale=True)`). Before, the first overview
+  after the TTL waited for that read (up to 3 s). Invoice creation
+  (`lava/start`) still waits for a fresh catalog, so a price change reaches
+  every new invoice as before. `tests/test_lava_live_pricing.py`,
+  `tests/test_lava_payments.py`.
 
 `tests/e2e/test_pwa_pro_sheet.py` (Chromium and WebKit) checks: no visible
 loading text in any frame, one overview and no session request on the first

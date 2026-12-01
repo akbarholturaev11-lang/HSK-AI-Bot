@@ -45,8 +45,11 @@ def test_settings_exit_confirmation_and_native_back(page, language, exit_text, k
     page.locator(".ftop .fgear").click()
     page.locator(".lesson-exit").click()
     expect(page.locator("#sheet.lesson-exit-confirm.on")).to_be_visible()
-    box = page.locator("#sheet .si").bounding_box()
-    assert abs(box["y"] + box["height"] / 2 - 422) < 35
+    # A bottom sheet (owner, 2026-11-30): it rises from the bottom edge, centred.
+    page.wait_for_function("!document.querySelector('#sheet .si').getAnimations().some(a => a.playState === 'running')")
+    box, view = page.locator("#sheet .si").bounding_box(), page.viewport_size
+    assert abs(box["y"] + box["height"] - view["height"]) <= 2
+    assert abs(box["x"] + box["width"] / 2 - view["width"] / 2) <= 1
     page.screenshot(path=str(tmp_path / f"exit-{language}.png"))
     page.get_by_role("button", name=keep_text, exact=True).click()
     assert page.evaluate("Flow.i") == start
