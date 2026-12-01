@@ -542,10 +542,8 @@ private fun AppRoot(
                 courseState.snapshot?.let { app.widgetCoordinator.publishForeground(it, epoch) }
             }
             DisposableEffect(widgetLifecycle) {
-                val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-                    if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                        widgetForegroundTick += 1
-                    }
+                val observer = com.pomp.hskai.core.navigation.foregroundReturnObserver {
+                    widgetForegroundTick += 1
                 }
                 widgetLifecycle.addObserver(observer)
                 onDispose { widgetLifecycle.removeObserver(observer) }
@@ -937,7 +935,7 @@ private fun AppRoot(
             ) {
                 if (offline) return@LaunchedEffect
                 when (selectedTab) {
-                    MainTab.COURSE -> courseViewModel.load()
+                    MainTab.COURSE -> courseViewModel.refreshOnShow()
                     MainTab.PRACTICE -> {
                         val level = (courseState.map?.level ?: state.account.level).trim().lowercase()
                         val hsk30Locked = level.startsWith("nhsk") && courseState.map?.hsk30?.access?.allowed != true
