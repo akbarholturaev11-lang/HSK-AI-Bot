@@ -1781,6 +1781,19 @@ function applyOverview(data){
     state.screenshotNote="";
   }
 }
+/* PWA, embedded from the course (owner, 2026-11-30): the prices the course
+   fetched quietly when Profile opened (no analytics) show at once, for the
+   same verified owner and only for plain plans. The page stays busy, so the
+   pay button stays off until its own answer, which records the visit as
+   before; a failed answer is a failed load, never a payment from memory. */
+function rememberedOverview(){
+  if(!PWA_CHECKOUT_HOST||PARAMS.get("embedded")!=="1"||window.parent===window)return null;
+  if(state.mode!=="subscription"||PARAMS.get("method")||state.campaignId||state.feedbackId||PARAMS.get("inline_manual")==="1"||PWA_RESUME_RECEIPT)return null;
+  try{
+    const pro=window.parent.HSKPwaInlinePro,kept=pro&&typeof pro.prefetched==="function"?pro.prefetched(state.source):null;
+    return kept&&kept.data&&Number.isSafeInteger(Number(kept.owner))?kept:null;
+  }catch(_){return null}
+}
 async function loadOverview(){
   state.done=false;
   state.paymentDecision="";
@@ -1792,7 +1805,17 @@ async function loadOverview(){
     if(state.preview){
       applyOverview(mockOverview());
     }else{
+      const kept=state.overview?null:rememberedOverview();
+      if(kept)checkoutPwaActor().then(function(actor){
+        if(!state.overviewLoading||state.overview||Number(actor.user_id)!==Number(kept.owner))return;
+        state.remembered=true;
+        applyOverview(kept.data);
+        state.lang=normalizeLang(kept.data.language||state.lang);
+        render();
+        document.documentElement.classList.remove("hsk-checkout-pending");
+      }).catch(function(){});
       const data=await api(API.overview,{...contextPayload(),supports_lava:true});
+      state.remembered=false;
       applyOverview(data);
       state.lang=normalizeLang(data.language||state.lang);
       state.loadError=false;
@@ -1803,7 +1826,8 @@ async function loadOverview(){
       applyOverview(mockOverview());
     }else{
       state.loadError=true;
-      applyOverview(state.overview||fallbackOverview());
+      applyOverview(state.remembered?fallbackOverview():(state.overview||fallbackOverview()));
+      state.remembered=false;
     }
     toast(state.preview?tr().preview:tr().loadError);
   }finally{

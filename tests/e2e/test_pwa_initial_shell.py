@@ -53,9 +53,10 @@ def test_single_shell_before_any_api_and_telegram_remains_unchanged(pwa):
                 for tab in ("mashq", "voice", "rating", "profile"):
                     assert page.locator(f"#s-{tab} .pwa-initial-shell[aria-busy='true']").count() == 1
                 assert "Pro" not in page.locator("#s-course").inner_text()
-                logo = page.locator("#s-course .pwa-first-logo")
-                assert logo.get_attribute("loading") == "eager"
-                assert logo.get_attribute("fetchpriority") == "high"
+                # The course shell is the real screen's shape, not a logo card.
+                assert page.locator("#s-course .pwa-first-logo").count() == 0
+                assert page.locator("#s-course .pcs-chip").count() == 2
+                assert page.locator("#s-course .pcs-node").count() == 6
             else:
                 assert page.locator("#s-course .pwa-initial-shell").is_hidden()
                 assert page.locator("#hsk-launch-splash").is_visible()

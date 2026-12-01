@@ -651,10 +651,13 @@
   }
   // A preview lesson opens the sheet at its half: fetch its overview at the
   // lesson start, quietly. inline_preview records no analytics entry.
+  // Profile does the same for its checkout (owner, 2026-11-30); maxAge skips
+  // a fetch while this source's last overview is younger than that.
   function prefetch(opts) {
     opts=opts||{};
     var source=String(opts.source||"").slice(0,80);
     if (!source||prefetching||(root&&!root.hidden)||!courseHost()||verifiedOwner()===null) return false;
+    if (opts.maxAge>0&&kept[source]&&keptOwner===verifiedOwner()&&Date.now()-kept[source].at<opts.maxAge) return false;
     prefetching=true;
     session().then(function(a) {
       // Only the course's verified owner; never a checkout of another account.
@@ -667,6 +670,14 @@
       if (data&&data.ok!==false&&(!root||root.hidden)) keep(source,data,true);
     }).catch(function(){}).then(function(){prefetching=false});
     return true;
+  }
+  // The embedded checkout shows this at once (plans only, this owner, at most
+  // 10 minutes old) and keeps its pay button off until its own fresh answer.
+  // A copy, so the checkout never changes what is kept here.
+  function prefetched(source) {
+    var row=keptFor(String(source||"").slice(0,80));
+    if (!row||Date.now()-row.at>=PREFETCH_FRESH_MS) return null;
+    try { return {owner:keptOwner,data:JSON.parse(JSON.stringify(row.data))}; } catch (_) { return null; }
   }
   var RESUME_KEY="hsk_pwa_pro_checkout_v1";
   function rememberCheckout() {
@@ -909,7 +920,7 @@
     if(document.visibilityState==="visible")recheckOwner(true);
   });
   window.addEventListener("pageshow",function(e){if(e.persisted)recheckOwner(true);});
-  window.HSKPwaInlinePro={open:open,close:close,prefetch:prefetch,closeEmbeddedCheckout:closeEmbeddedCheckout,safeArea:safeArea,trialPandaSvg:function(){return pandaSvg('pro')}};
+  window.HSKPwaInlinePro={open:open,close:close,prefetch:prefetch,prefetched:prefetched,closeEmbeddedCheckout:closeEmbeddedCheckout,safeArea:safeArea,trialPandaSvg:function(){return pandaSvg('pro')}};
   // The provider returns to /iphone-pwa/course?pro_checkout=<id>&pro_return=…
   (function resumeFromProvider() {
     if (location.pathname!=="/iphone-pwa/course") return;

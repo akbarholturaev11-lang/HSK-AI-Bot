@@ -36,8 +36,11 @@ class PwaInitialShellTests(unittest.TestCase):
     def test_canonical_shell_is_static_and_does_not_claim_access(self):
         source = self.canonical
         self.assertIn(b'class="pwa-initial-shell"', source)
-        self.assertIn(b'class="pwa-first-logo"', source)
-        self.assertIn(b'fetchpriority="high"', source)
+        # The course shell has the real screen's parts (owner, 2026-11-30):
+        # header, plan card, foundation card, lesson bar and path.
+        for part in (b'class="pcs-head"', b'class="pcs-plan"', b'pcs-found', b'pcs-uban', b'class="pcs-path"'):
+            self.assertIn(part, source)
+        self.assertNotIn(b'class="pwa-first-logo"', source)
         self.assertIn(b'PWA_PREBOOT_TAB', source)
         self.assertIn(b'/assets/telegram-web-app.js', source)
         self.assertIn(b'var tg=PWA_COURSE_HOST?null:window.Telegram', source)
