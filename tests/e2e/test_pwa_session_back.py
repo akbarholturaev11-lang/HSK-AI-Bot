@@ -19,7 +19,7 @@ import pytest
 
 from tests.e2e.test_pwa_learning_parity import LearningPage, ORIGIN, STATIC
 from tests.e2e.test_pwa_practice_entry import (  # noqa: F401  (fixtures)
-    EXAM, REVIEW, PracticePage, browser, child, close_contexts, open_practice, wait_revealed)
+    EXAM, READY, REVIEW, PracticePage, browser, child, close_contexts, open_practice, wait_revealed)
 
 ROOT = STATIC.parent.parent
 
@@ -127,7 +127,7 @@ def test_a_confirmed_lesson_exit_keeps_the_promised_resume(browser):
     page, errors = open_lesson(browser)
     before = lesson_state(page)
     page.evaluate(SWIPE_JS, [4, 300, True, ["#flow"]])
-    page.locator("#sheet.on.lesson-exit-confirm .scta.ghost").click()
+    page.locator("#sheet.on.lesson-exit-confirm .lex-leave").click()
     page.wait_for_function("!document.querySelector('#flow.on')")
     assert page.evaluate("SCREEN") == "course"
     saved = page.evaluate("JSON.parse(localStorage.getItem(lessonResumeKey(MAP.level, allLessons()[0].n)))")
@@ -168,7 +168,7 @@ def test_a_confirmed_foundation_exit_pauses_and_resumes_where_it_left(browser):
     at = page.evaluate("Foundation.i")
     gesture = page.evaluate(SWIPE_JS, [4, 300, True, ["#flow"]])
     assert gesture["dragged"] is False
-    page.locator("#sheet.on.lesson-exit-confirm .scta.ghost").click()
+    page.locator("#sheet.on.lesson-exit-confirm .lex-leave").click()
     page.wait_for_function("!document.querySelector('#flow.on') && !Foundation.active")
     saved = page.evaluate("foundationCachedState(Foundation.data.id, Foundation.data.version)")
     assert saved["i"] == at
@@ -181,7 +181,7 @@ def test_a_confirmed_foundation_exit_pauses_and_resumes_where_it_left(browser):
 def test_outside_a_session_the_swipe_still_drags(browser):
     page, errors = open_lesson(browser)
     page.evaluate(SWIPE_JS, [4, 300, True, ["#flow"]])
-    page.locator("#sheet.on.lesson-exit-confirm .scta.ghost").click()
+    page.locator("#sheet.on.lesson-exit-confirm .lex-leave").click()
     page.wait_for_function("!document.querySelector('#flow.on')")
     # The part's start sheet, over the course: it follows the finger and one swipe closes it.
     page.evaluate("openLessonSheet(0)")
@@ -329,7 +329,85 @@ def test_outside_a_session_a_hub_swipe_still_leaves_at_once(browser, kind):
     frame = child(page, kind)
     wait_revealed(page)
     frame.wait_for_selector(SESSION[kind]["start"])
-    frame.evaluate(SWIPE_JS, [4, 300, True, []])
+    # Owner, 2026-11-30: the hub follows the finger as it leaves, as the
+    # Dictionary and checkout do (the course's own NavBack drag).
+    assert frame.evaluate(SWIPE_JS, [4, 300, False, []])["claimed"] is True
+    assert layer_moved(page), "the hub follows the finger"
+    frame.evaluate(RELEASE_JS)
+    page.wait_for_function("!document.getElementById('pwa-practice-layer') || document.getElementById('pwa-practice-layer').hidden")
+    assert errors == []
+
+
+# ----------------------------------- Recognition and Pronunciation (owner, 2026-11-30)
+
+WORD_STATE = {"recognition": "() => ({body: document.getElementById('body').innerHTML, sheet: !!document.querySelector('.hsk-pwa-exit:not([hidden])')})",
+              "pronunciation": "() => ({body: document.getElementById('stage').innerHTML + document.getElementById('cnt').textContent,"
+                               " sheet: !!document.querySelector('.hsk-pwa-exit:not([hidden])')})"}
+
+
+def open_words(browser, kind, lang="uz"):
+    fixture = SessionPage(lang)
+    page, _, errors = open_practice(fixture, browser, kind)
+    frame = child(page, kind)
+    frame.wait_for_function(READY[kind])
+    wait_revealed(page)
+    page.wait_for_timeout(300)
+    return fixture, page, frame, errors
+
+
+@pytest.mark.parametrize("lang", ["uz", "ru", "tj"])
+@pytest.mark.parametrize("kind", ["recognition", "pronunciation"])
+def test_a_word_practice_swipe_asks_and_keep_stays_on_the_word(browser, kind, lang):
+    fixture, page, frame, errors = open_words(browser, kind, lang)
+    before = frame.evaluate(WORD_STATE[kind])
+    gesture = frame.evaluate(SWIPE_JS, [4, 300, False, ["body"]])
+    assert gesture == {"claimed": True, "dragged": False}, "a running practice does not follow the finger"
+    assert not layer_moved(page)
+    frame.evaluate(RELEASE_JS)
+    sheet = frame.locator(".hsk-pwa-exit:not([hidden])")
+    sheet.wait_for()
+    expected = copy(lang, "practice")
+    assert sheet.locator("h2").inner_text() == expected["title"]
+    assert sheet.locator("p").inner_text() == expected["body"]
+    assert sheet.locator(".hsk-pwa-exit-keep").inner_text() == expected["keep"]
+    assert sheet.locator(".hsk-pwa-exit-leave").inner_text() == expected["exit"]
+    assert sheet.locator(".hsk-pwa-exit-panda svg, .hsk-pwa-exit-panda img").count() >= 1
+    assert frame.evaluate(WORD_STATE[kind]) == {**before, "sheet": True}
+    sheet.locator(".hsk-pwa-exit-keep").click()
+    assert frame.evaluate(WORD_STATE[kind]) == before
+    # A swipe while it asks closes the question: one step.
+    frame.evaluate(SWIPE_JS, [4, 300, True, ["body"]])
+    sheet.wait_for()
+    frame.evaluate(SWIPE_JS, [4, 300, True, ["body"]])
+    frame.wait_for_selector(".hsk-pwa-exit", state="hidden")
+    assert frame.evaluate(WORD_STATE[kind]) == before
+    assert page.locator("#pwa-practice-layer").count() == 1
+    assert errors == []
+
+
+@pytest.mark.parametrize("kind", ["recognition", "pronunciation"])
+def test_a_word_practice_arrow_and_browser_back_ask_and_exit_leaves(browser, kind):
+    fixture, page, frame, errors = open_words(browser, kind)
+    before = frame.evaluate(WORD_STATE[kind])
+    frame.locator(".top .ix").click()
+    frame.wait_for_selector(".hsk-pwa-exit:not([hidden])")
+    page.evaluate("history.back()")
+    frame.wait_for_selector(".hsk-pwa-exit", state="hidden")
+    assert frame.evaluate(WORD_STATE[kind]) == before
+    page.evaluate("history.back()")
+    frame.wait_for_selector(".hsk-pwa-exit:not([hidden])")
+    frame.locator(".hsk-pwa-exit-leave").click()
+    page.wait_for_function("!document.getElementById('pwa-practice-layer') || document.getElementById('pwa-practice-layer').hidden")
+    assert errors == []
+
+
+def test_a_finished_word_practice_leaves_at_once_and_follows_the_finger(browser):
+    fixture, page, frame, errors = open_words(browser, "recognition")
+    frame.evaluate("finish()")
+    frame.wait_for_selector("#body .done")
+    assert frame.evaluate(SWIPE_JS, [4, 300, False, []])["claimed"] is True
+    assert layer_moved(page)
+    frame.evaluate(RELEASE_JS)
     page.wait_for_function("!document.getElementById('pwa-practice-layer') || document.getElementById('pwa-practice-layer').hidden")
     assert errors == []
 

@@ -96,7 +96,7 @@ def _pwa_html(request: Request, path: str, headers: dict[str, str]) -> Response:
 # The reviewed shared HTML bytes MUST remain unchanged for source/translation
 # audit anchors. Inject PWA-only assets only after an authenticated route check.
 # The injected HTML is separately ETagged by its FULL bytes, not by file SHA.
-_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261129-82a16923d205\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261129-c5762923c27d\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261129-82520244a222\"></script>\n".encode("utf-8")
+_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261129-82a16923d205\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261201-615072552750\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261129-82520244a222\"></script>\n".encode("utf-8")
 
 # Scope only to the verified browser PWA. The native first-paint skeleton
 # stays in course-v3.html; these are ONLY independent secondary section states.
@@ -113,6 +113,43 @@ html.hsk-pwa-browser .hsk-pwa-profile-accuracy-loading .hsk-pwa-load-line{height
 @media(prefers-reduced-motion:reduce){html.hsk-pwa-browser .hsk-pwa-section-loading .hsk-pwa-load-line,html.hsk-pwa-browser .hsk-pwa-profile-accuracy-loading .hsk-pwa-load-ring{animation:none}}
 </style>'''
 _PWA_TELEGRAM_SDK_SCRIPT = b'<script src="/assets/telegram-web-app.js?v=20261019-1"></script>'
+# Task 2.9 (design decision 13): the four character scripts are used only by
+# the app code, never by the first-paint shell. On the PWA course response
+# they move from <head>, in the same order and with the same URLs, to just
+# before the first body script after the shell markup, so the shell can paint
+# while they download. The app code that calls them comes later in the same
+# document, and classic scripts run in order, so no call can run before they
+# arrive. Telegram's /course-v3.html keeps today's order.
+# Task 2.14 (owner, 2026-11-23): the PWA course and practice pages draw their
+# Tabler icons from the app's own subset (scripts/build_pwa_icon_subset.py):
+# same rules and glyphs, 35 KB of font instead of 870 KB from cdnjs. A glyph
+# outside the subset falls back to the full cdnjs font. Telegram's pages keep
+# the cdnjs stylesheet.
+_TABLER_CDN_CSS = b"https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/tabler-icons.min.css"
+_PWA_ICONS_CSS = b"/course_v3_data/hsk-pwa-icons.css?v=20261130-0e4d3802a396"
+_PWA_CHARACTER_SCRIPT_NAMES = (b"character-pack", b"character-motion",
+                               b"study-preparing", b"lesson-presentation")
+_PWA_CHARACTER_SCRIPT_TAG = re.compile(
+    rb'<script src="/assets/characters/hsk-(character-pack|character-motion|study-preparing|lesson-presentation)'
+    rb'\.js\?v=[^"<>]*"></script>\n')
+_PWA_CHARACTER_SCRIPTS_ANCHOR = b'<script src="/voice-live.js?v='
+_PWA_CHARACTER_GLOBALS = re.compile(rb"HSKCharacter|HSKStudyPreparing|HSKLessonPresentation")
+
+
+def _pwa_character_scripts_after_shell(source: bytes) -> bytes:
+    tags = list(_PWA_CHARACTER_SCRIPT_TAG.finditer(source))
+    head_end = source.find(b"</head>")
+    anchor = source.find(_PWA_CHARACTER_SCRIPTS_ANCHOR)
+    block = b"".join(tag.group(0) for tag in tags)
+    if (tuple(tag.group(1) for tag in tags) != _PWA_CHARACTER_SCRIPT_NAMES
+            or source.count(block) != 1 or not 0 <= tags[-1].end() <= head_end
+            or source.count(_PWA_CHARACTER_SCRIPTS_ANCHOR) != 1 or anchor < head_end
+            # Any caller before the new place keeps today's order.
+            or _PWA_CHARACTER_GLOBALS.search(source, 0, anchor)):
+        logging.getLogger(__name__).warning("pwa_character_scripts_tag_changed")
+        return source
+    source = source.replace(block, b"", 1)
+    return source.replace(_PWA_CHARACTER_SCRIPTS_ANCHOR, block + _PWA_CHARACTER_SCRIPTS_ANCHOR, 1)
 
 
 _PWA_INLINE_CACHE: dict[tuple, tuple[bytes, str]] = {}
@@ -162,6 +199,7 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
             source = handle.read()
         if source.count(b"</body>") != 1:
             raise RuntimeError("pwa_inline_html_invalid")
+        source = source.replace(_TABLER_CDN_CSS, _PWA_ICONS_CSS)
         if path == _PWA_COURSE_HTML:
             # Safari does not use Telegram WebApp. Remove its blocking SDK
             # from the authenticated PWA response only, never shared source.
@@ -169,6 +207,7 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
                 source = source.replace(_PWA_TELEGRAM_SDK_SCRIPT, b"", 1)
             else:
                 logging.getLogger(__name__).warning("pwa_telegram_sdk_tag_changed")
+            source = _pwa_character_scripts_after_shell(source)
             # The new upstream shell is already in shared HTML. Inject CSS
             # only for independent Rating/Friends/Profile loading boundaries.
             source = source.replace(b"</head>", _PWA_PROGRESSIVE_SECTIONS_CSS + b"</head>", 1)

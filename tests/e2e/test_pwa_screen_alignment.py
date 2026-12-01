@@ -7,6 +7,7 @@ import pytest
 
 from tests.e2e.test_pwa_installed_trial import TrialPage, browser, profile
 from tests.e2e.test_pwa_learning_parity import STATIC
+from tests.pwa_layout_geometry import capture_geometry
 
 
 class ScreenPage(TrialPage):
@@ -39,7 +40,12 @@ def test_course_voice_profile_headers_and_compact_carousel(browser, language, wi
         page.locator(f'#nav [data-s="{tab}"]').click()
         root = page.locator(f'#s-{tab} .htop').first
         root.wait_for(state="visible")
-        headers[tab] = root.bounding_box()
+        if tab == 'profile':
+            # Profile renders again when the trial status answers; that new
+            # render brings a new, playing carousel. Check the one that stays.
+            page.wait_for_function('TRIAL_LOADED')
+        # One read: Course and Profile may replace the header as fresh data lands.
+        headers[tab] = capture_geometry(page, {'header': f'#s-{tab} .htop'})['header']
         if tab == 'profile':
             page.evaluate('HskProfileCarousel.pause()')
             card = page.locator('#hsk-profile-promo-root')

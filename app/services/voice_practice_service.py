@@ -606,6 +606,16 @@ class VoicePracticeService:
                 403,
             )
 
+    async def _end_transaction_before_ai(self) -> None:
+        """Hold no row lock and no open transaction while an AI call runs.
+
+        The checks before an AI call only read, except the budget check: it
+        can expire an ended budget or reset a passed spending window. Those
+        writes are right whatever the AI answers, so they are committed here
+        instead of being held (and locked) for the length of the call.
+        """
+        await self.session.commit()
+
     async def _ensure_budget_available(self, telegram_id: int) -> None:
         access = await AIUsageBudgetService(self.session).can_use_ai(telegram_id)
         if access.allowed:
@@ -1202,8 +1212,10 @@ class VoicePracticeService:
             else:
                 await self._ensure_pending_receipt_ai_budget(user)
 
+        await self._end_transaction_before_ai()
         transcribe_record = None
         reply_record = None
+        transcription_result = None
         try:
             if typed_text:
                 transcription = typed_text
@@ -1223,12 +1235,16 @@ class VoicePracticeService:
                 transcription = transcription_result.content.strip()
                 if not transcription:
                     raise VoicePracticeError("TRANSCRIPTION_EMPTY", "No speech was detected.")
+            reply, reply_usage = await asyncio.wait_for(self._generate_reply(item, transcription), timeout=30)
+            # Both usage rows are written after both AI calls. Written between
+            # them, the budget row update and the row's user key lock were held
+            # for the whole reply call. As before, a failed reply stores neither.
+            if transcription_result is not None:
                 transcribe_record = await AIUsageBudgetService(self.session).record_usage(
                     telegram_id=telegram_id,
                     result=transcription_result,
                     source="voice_practice_transcribe",
                 )
-            reply, reply_usage = await asyncio.wait_for(self._generate_reply(item, transcription), timeout=30)
             reply_record = await AIUsageBudgetService(self.session).record_usage(
                 telegram_id=telegram_id,
                 result=reply_usage,
@@ -1321,6 +1337,7 @@ class VoicePracticeService:
             "error_type": "none",
             "suggestions": [],
         }
+        await self._end_transaction_before_ai()
         evaluation_usage = None
         try:
             if settings.ai_enabled:
@@ -1501,6 +1518,7 @@ class VoicePracticeService:
                     403,
                 )
 
+        await self._end_transaction_before_ai()
         record = None
         try:
             ai = AIService()

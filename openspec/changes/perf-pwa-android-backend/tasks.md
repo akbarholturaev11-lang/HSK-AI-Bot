@@ -403,7 +403,7 @@ identity.
     the word pages, and never for the centres, `openExam` or `startReview`.
     Lesson entry is ~115 ms sooner on both engines.
 
-- [ ] 2.9 Launch: a shorter path to the first frame (design decision 13).
+- [x] 2.9 Launch: a shorter path to the first frame (design decision 13).
   - Move off the PWA first-frame path only the `<head>` resources that 1.3
     shows cost at least 100 ms of the cold first frame and the shell does
     not need. The character scripts are the first candidates.
@@ -426,6 +426,22 @@ identity.
     flows);
   - Telegram is unchanged (`test_miniapp_smoke.py`), and the lab
     before/after is recorded.
+
+  Status (2026-11-30): done. The contract doc has the behaviour, the lab and
+  the tests ("Launch: the character scripts off the first-frame path").
+  - The PWA course response moves the four scripts from `<head>` to just
+    before `/voice-live.js`. The shared HTML is unchanged, so Telegram keeps
+    today's order.
+  - Every caller is in the app's main script, later in the document. The
+    server keeps today's order if any earlier code names their globals.
+  - Lab, 390 px:
+    - Chromium cold first paint: 1200 → 964 ms;
+    - WebKit cold first paint: unchanged (2130 → 2145 ms);
+    - warm launches: within 2%;
+    - the filmstrip shows the shell from the first paint to course ready.
+  - WebKit target: 1.4's iPhone p75 first paint is 3324 ms, above 1500 ms.
+    By decision 13, a follow-up traces what holds WebKit's first paint. It is
+    not part of 2.9.
 - [x] 2.10 Pull-to-refresh: a spinning ring, region skeletons and one exact
   threshold (design decision 14), in `iphone-pwa-refresh.js` and the tabs'
   existing loaders.
@@ -550,7 +566,7 @@ identity.
   checkout cover follows main's new PWA checkout header (PR #363), so
   nothing moves on either engine. Chromium at 4× CPU: checkout child paint 209 → 134 ms,
   sheet first frame 116 → 101 ms (first) and 69 → 46 ms (repeat).
-- [ ] 2.13 PWA condition matrix (design.md, §7). It runs last in group 2,
+- [x] 2.13 PWA condition matrix (design.md, §7). It runs last in group 2,
   after 2.14–2.16.
   - For every PWA cell marked ✔, run the named test once on this branch and
     record it.
@@ -561,7 +577,17 @@ identity.
 
   Verify: the matrix in the contract doc shows each PWA cell with a test
   name or the task that owns it.
-- [ ] 2.14 Icons on a first launch (owner, 2026-11-23; 1.3 finding 1).
+
+  **Status (2026-11-30):** done. The contract doc's "Condition matrix (task
+  2.13)" names a test or an owning task for every PWA cell; background and
+  process death stays "not applicable" (the browser owns the lifecycle).
+  - Every named test ran once on `8197776f` and passed: 22 e2e cases on
+    Chromium and on WebKit, 5 Chromium-only cases, 49 unit cases and the two
+    Node suites.
+  - Cold and warm start, slow network and the 4× CPU cell cite the 2.15 lab
+    run on this branch.
+  - No test was added.
+- [x] 2.14 Icons on a first launch (owner, 2026-11-23; 1.3 finding 1).
   - On the PWA path, replace the cdnjs Tabler stylesheet and its 870 KB font
     with a subset that holds only the icons the learner pages use. Serve it
     from the app as a versioned, immutable asset, with a short
@@ -577,7 +603,27 @@ identity.
   - every `ti-` icon used on the learner pages renders from the subset;
   - the i18n and asset-version guards pass, and Telegram is unchanged
     (`test_miniapp_smoke.py`).
-- [ ] 2.15 The worker's warm-up waits for the first launch (owner,
+
+  Status (2026-11-30): done. Contract doc, "Icons on a first launch: the
+  app's own icon subset".
+  - The six PWA pages get `/course_v3_data/hsk-pwa-icons.css` in place of
+    the cdnjs stylesheet. Its font holds the 179 icons the learner pages
+    use, in 35 KB (was 870 KB), with `font-display: block`.
+  - An icon outside the subset falls back to the full cdnjs font, which
+    only icon code points can fetch.
+  - `scripts/build_pwa_icon_subset.py` builds it and draws every kept
+    character with both fonts in Chromium and WebKit: 0 pixel differences.
+    Its `--check` runs in the performance contract workflow.
+  - Lab, 390 px: on a cold launch the icons are visible at 3.25 s
+    (Chromium, was 8.22 s) and 3.66 s (WebKit, was 8.75 s), before course
+    ready on both. First paint, course ready and warm launches are within
+    10%.
+  - WebKit filmstrip with the map held 3 s: the first frame now comes about
+    0.4 s later in most runs. The full font brings the earlier frame back;
+    the subset alone does not cause it. This is recorded as a lead for the
+    WebKit first-paint follow-up (decision 13).
+  - Telegram smoke: the same 29 failures as main, the identical list.
+- [x] 2.15 The worker's warm-up waits for the first launch (owner,
   2026-11-23; 1.3 finding 2).
   - The course posts `hsk-pwa-warm` only after the launch has finished:
     course ready, the icons visible, and the page idle. Today it posts 3 s
@@ -590,6 +636,21 @@ identity.
   - the warm-up still writes its stamp, and a returning learner's first
     Dictionary open stays within its 1.3 target;
   - the existing service worker tests pass.
+
+  Status (2026-11-30): done. Contract doc, "The worker's warm-up waits for
+  the first launch".
+  - The course posts `hsk-pwa-warm` and registers the worker only after:
+    3 s after `load` (as before), course ready, the icons drawn (at most
+    10 s after ready), then idle. A launch that never gets ready warms 30 s
+    after `load`. The list, the stamp, the cache and the worker are
+    unchanged.
+  - Lab, 390 px: course ready, icons and warm-up end are unchanged with the
+    map at once, because after 2.14 a quick launch is already done by
+    `load` + 3 s. The stamp is written in every run. A returning learner's
+    first Dictionary open is 365 ms (Chromium) and 247 ms (WebKit), within
+    its 1.3 target.
+  - Three new browser tests on both engines; two of them fail on the old
+    code.
 - [x] 2.16 Rating repeat open shows the list it already has (owner,
   2026-11-23; 1.3 finding 4).
   - A repeat open of Rating shows the verified leaderboard already in memory
@@ -803,14 +864,50 @@ identity.
     (2026-11-22), so compare it with main and do not count it as a new
     failure.
   - production p50/p95 after deploy.
+
+  Status (2026-11-30): the code and tests are done; the production reading
+  after deploy is pending. Both rank reads now use one bounded
+  `rank_window` query. At 5000 learners the completion went from 99.9 ms to
+  56.3 ms on local PostgreSQL, and from 49 to 43 statements. EXPLAIN showed
+  no index is needed. The parity and query-count test is
+  `tests/test_lesson_complete_rank_window.py`, in CI on SQLite and real
+  PostgreSQL. The named tests pass, apart from the known main failure. The
+  Android `CourseRepositoryTest` is left to the Android owner; the JSON is
+  unchanged. Contract doc, "Lesson completion: the rank window, not the
+  whole league (task 4.1)".
 - [ ] 4.2 `POST /api/v3/lesson/start` p90 ≈400 ms against p50 ≈62 ms. Find the
   slow mode (content load, cache miss or lock) from `railway logs --http` and a
   cold/warm timing test. Fix only if the cause is in the app. Verify:
   production p90 after deploy, or a recorded external cause.
+
+  Status (2026-11-30): the cause is found and fixed; the production reading
+  after deploy is pending. All 28 denied starts in 7 days took 383–431 ms,
+  against a p50 of 59 ms for allowed starts. The cause is a lock: the
+  `limit_hit` write on a second connection waited for the start's own user
+  row lock, so each denial spent the whole 350 ms budget. The start now
+  records it in its own transaction. A denied start takes 3 ms instead of
+  357 ms on local PostgreSQL, and two denials at once record one row. The test
+  is `tests/test_limit_hit_deferred_analytics.py`, in the CI PostgreSQL step.
+  Contract doc, "Lesson start: a denied start no longer waits 350 ms
+  (task 4.2)".
 - [ ] 4.3 `GET /api/v3/pwa/profile` p99 spike of 3.4 s. Find the slow call in
   the HTTP logs. Fix it, or record that the cause is external. Verify: the
   existing profile tests pass, and production p99 after deploy.
-- [ ] 4.4 Network gap and payload sizes.
+
+  Status (2026-12-01): the cause is recorded; there is no code change. The
+  fix is the owner's decision. The 3.3 s spike happened once, at
+  2026-11-24 08:43 UTC. It was a server-wide database wait: five requests
+  from two learners finished in the same 0.4 s, and Smart jobs timed out.
+  The other slow opens (285–845 ms) were on the server. The same learner
+  took 45–105 ms just before or after. The likely cause is a cold read of
+  the learner's whole answer history for the accuracy rings, one table page
+  per answer: locally 579 page reads, 78 ms cold, 1.5 ms warm. The UI
+  already keeps the profile header real while the rings load. A real fix
+  needs stored answer totals, which is a new stored aggregate. The profile
+  tests pass, 194 of 195; the one failure is a live-voice timing test that
+  passes alone. Contract doc, "Profile: the 3.3 s spike and slow first opens
+  (task 4.3)".
+- [x] 4.4 Network gap and payload sizes.
   - With 7 days of 1.4 beacons, compare client TTFB p75 to server p95 per
     platform.
   - Record the gzip size of the launch-path API responses: session, course
@@ -822,6 +919,17 @@ identity.
   - There is no infrastructure change in this change.
 
   Verify: the numbers are recorded in the contract doc.
+
+  Status (2026-12-01): recorded, with no code or infrastructure change.
+  Across 83 launches the client `ttfb` p50 is 1248 ms. The server p50 for
+  the course HTML is about 60 ms, so the p50 gap is 1.19 s. About 1.1 s of
+  it is the Home Screen worker takeover (1.4, decision 13); an edge would
+  not fix that part. The other 0.4–0.5 s is the network: the service runs in
+  Railway's `sfo` region, and every request enters at `us-west2`. The
+  evidence for an edge, CDN or region decision is written for the owner.
+  gzip sizes: session 0.1 KB, course map 4.9–12.4 KB, profile 0.8 KB. No
+  answer is near 20% of the 720 KB cold launch, so there is no follow-up.
+  Contract doc, "Network gap and launch payload sizes (task 4.4)".
 - [ ] 4.5 External calls and AI responsiveness (design decision 10).
   - From `railway logs --http`, record p50/p95 for the learner AI endpoints
     named in design decision 10 (voice message, pronounce, Android
@@ -841,6 +949,21 @@ identity.
   - the unit test;
   - the existing AI service tests pass;
   - the numbers are recorded in the contract doc.
+
+  Status (2026-12-01): partly done; the box stays open.
+  - Done: the lock fix and the fallback bounds. Voice upload turns,
+    pronunciation scoring and Live turn evaluation held an open transaction
+    through every AI call. An upload turn also held the AI budget row and a
+    key lock on the user row through the reply call. They now commit before
+    the AI call and write both usage rows after both calls.
+    `tests/test_voice_practice_ai_transaction.py` checks this on SQLite and
+    PostgreSQL and fails on the old code. The OpenAI fallback now uses the
+    primary's 30 s timeout and 2 retries instead of the SDK's 600 s. The test
+    for this is in `tests/test_ai_provider.py`. The 23 voice and AI test
+    modules pass (422 tests).
+  - Not done: the production p50/p95 and fallback share, the check of the
+    other external bounds, and the time to first useful response. Nothing
+    is recorded in the contract doc yet.
 - [ ] 4.6 Inbox feed after Smart reminders (#349). Each Smart row now
   resolves its template with its own `notification_templates` query, up to
   20 per page.

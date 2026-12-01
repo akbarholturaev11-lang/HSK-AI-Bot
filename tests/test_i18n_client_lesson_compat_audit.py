@@ -47,6 +47,15 @@ class ClientLessonTransportTests(unittest.TestCase):
                             and row["check"] == "old_lesson_json_route_returns_404"
                             for row in report["failures"]))
 
+        guard = "    if filename not in COURSE_V3_PUBLIC_MAP_FILES:\n"
+        self.assertEqual(main.count(guard), 1)
+        broken = dict(sources)
+        broken["backend_main"] = main.replace(guard, "    if False:\n")
+        report = contract(broken)
+        self.assertIn({"platform": "legacy_public_route",
+                       "check": "root_json_route_allows_fixed_maps_only",
+                       "issue": "source_contract_missing"}, report["failures"])
+
     def test_skip_test_locked_question_contract_mutations_fail_closed(self):
         from scripts.i18n_client_lesson_compat_audit import ROOT
         sources = {

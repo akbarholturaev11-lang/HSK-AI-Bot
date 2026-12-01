@@ -2548,6 +2548,9 @@ COURSE_V3_PUBLIC_MAP_FILES = frozenset({
 async def course_v3_data_file(filename: str):
     public_assets = {
         "design-tokens.css": "text/css",
+        # NXT-001 2.14: the learner PWA's Tabler icon subset.
+        "hsk-pwa-icons.css": "text/css",
+        "hsk-pwa-icons.woff2": "font/woff2",
         "iphone-pwa-glass.css": "text/css",
         "iphone-pwa-inline-pro.css": "text/css",
         **dict.fromkeys(("iphone-pwa-inline-pro.js", "iphone-pwa-inline-pro-bridge.js",
@@ -3549,10 +3552,11 @@ async def _v3_complete_lesson_for_canonical_actor(
         return JSONResponse(status_code=403, content=limit_status)
 
     # Verify weekly rank before and after XP is awarded. Missing rating
-    # data must never prevent a successfully completed lesson.
+    # data must never prevent a successfully completed lesson. NXT-001 4.1:
+    # each read returns at most three rows, not the whole league.
     rank_before = 0
     try:
-        rank_before = int((await gamification.leaderboard(user)).get("rank") or 0)
+        rank_before, _ = await gamification.rank_window(user)
     except Exception:
         logging.exception("Mini App rank_before lookup failed")
 
@@ -3569,20 +3573,12 @@ async def _v3_complete_lesson_for_canonical_actor(
     rank_up_board = []
     if rank_before:
         try:
-            updated_rating = await gamification.leaderboard(user)
-            rank_after = int(updated_rating.get("rank") or 0)
+            rank_after, neighbours = await gamification.rank_window(user, neighbours=True)
             if 0 < rank_after < rank_before:
                 # Include only the neighbouring leaderboard rows. The
                 # Mini App can celebrate immediately, without a second
                 # HTTP request or a stale local leaderboard.
-                leaderboard = updated_rating.get("leaderboard") or []
-                me_idx = next(
-                    (idx for idx, row in enumerate(leaderboard)
-                     if row.get("is_current_user")),
-                    None,
-                )
-                if me_idx is not None:
-                    rank_up_board = leaderboard[max(0, me_idx - 1):me_idx + 2]
+                rank_up_board = neighbours
         except Exception:
             logging.exception("Mini App rank_after lookup failed")
 

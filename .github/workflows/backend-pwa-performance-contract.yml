@@ -59,6 +59,8 @@ jobs:
         run: python -m unittest -v tests.test_pwa_layout_geometry
       - name: Keep the PWA lab profile production-like
         run: python -m unittest -v tests.test_measure_pwa_lab
+      - name: Keep every learner icon in the PWA icon subset
+        run: python scripts/build_pwa_icon_subset.py --check
       - name: Detect code paths for behavior regressions
         id: scope
         shell: bash

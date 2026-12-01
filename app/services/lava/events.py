@@ -35,6 +35,9 @@ MAX_ATTEMPTS = 30
 CATALOG_TTL_SECONDS = 60
 CATALOG_TIMEOUT_SECONDS = 3
 CATALOG_RETRY_SECONDS = 5
+# Overview only: an expired catalog may still show for this long while one
+# shared read refreshes it. Never after a failed read; invoices read fresh.
+CATALOG_STALE_SECONDS = 300
 SUCCESS_EVENTS = {"payment.success", "subscription.recurring.payment.success"}
 PAYMENT_EVENTS = SUCCESS_EVENTS | {
     "payment.failed", "subscription.recurring.payment.failed", "subscription.cancelled",
@@ -61,21 +64,34 @@ class LavaRuntime:
         return LavaClient(api_key=getattr(self.settings, "LAVA_API_KEY", ""),
                           base_url=getattr(self.settings, "LAVA_API_BASE", "https://gate.lava.top"))
 
-    async def products(self) -> tuple[LavaProduct, ...]:
-        """Merchant-only quotes; never cache accounts, discounts or invoices."""
+    async def products(self, *, allow_stale: bool = False) -> tuple[LavaProduct, ...]:
+        """Merchant-only quotes; never cache accounts, discounts or invoices.
+
+        allow_stale (the checkout overview): right after the TTL the last
+        catalog answers at once and one shared read refreshes it behind it,
+        for at most CATALOG_STALE_SECONDS and never after a failed read.
+        Invoice creation keeps the default, a fresh catalog."""
         now = monotonic()
         cached = self._state.get("catalog_products")
-        if cached is not None and now < self._state.get("catalog_until", 0):
+        until = self._state.get("catalog_until", 0)
+        if cached is not None and now < until:
             return cached
         if now < self._state.get("catalog_retry_at", 0):
             raise LavaError("provider_unavailable")
+        task = self._catalog_task()
+        if (allow_stale and cached is not None and now < until + CATALOG_STALE_SECONDS
+                and not self._state.get("catalog_failed")):
+            return cached
+        # Cancelling one learner must not cancel the shared, bounded lookup.
+        return await asyncio.shield(task)
+
+    def _catalog_task(self) -> asyncio.Task:
         task = self._state.get("catalog_task")
         if task is None:
             task = asyncio.create_task(self._read_products())
             task.add_done_callback(lambda done: None if done.cancelled() else done.exception())
             self._state["catalog_task"] = task
-        # Cancelling one learner must not cancel the shared, bounded lookup.
-        return await asyncio.shield(task)
+        return task
 
     async def _read_products(self) -> tuple[LavaProduct, ...]:
         try:
@@ -84,9 +100,11 @@ class LavaRuntime:
             self._state["catalog_products"] = products
             self._state["catalog_until"] = monotonic() + CATALOG_TTL_SECONDS
             self._state.pop("catalog_retry_at", None)
+            self._state.pop("catalog_failed", None)
             return products
         except (LavaError, TimeoutError) as exc:
             self._state["catalog_retry_at"] = monotonic() + CATALOG_RETRY_SECONDS
+            self._state["catalog_failed"] = True
             if isinstance(exc, LavaError):
                 raise
             raise LavaError("provider_unavailable") from None
