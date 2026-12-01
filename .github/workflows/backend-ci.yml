@@ -125,6 +125,9 @@ on:
       - "tests/test_miniapp_course_context.py"
       - "app/services/course_gamification_service.py"
       - "tests/test_lesson_complete_rank_window.py"
+      - "tests/test_voice_practice_ai_transaction.py"
+      - "app/services/ai_provider.py"
+      - "tests/test_ai_provider.py"
       - "tests/test_course_lesson_completion_proof.py"
       - "tests/test_miniapp_course_map_concurrency.py"
       - "tests/test_course_v3_static_data.py"
@@ -355,6 +358,7 @@ jobs:
           tests.test_subscription_miniapp_submit tests.test_subscription_service
           tests.test_hsk30_admin_payment_flow tests.test_access_state_service
           tests.test_voice_practice_daily_limit
+          tests.test_voice_practice_ai_transaction tests.test_ai_provider
       - name: Check Alembic has exactly one head
         run: |
           python - <<'PY'
@@ -446,6 +450,7 @@ jobs:
             tests/test_native_account_concurrency.py \
             tests/test_miniapp_course_map_concurrency.py \
             tests/test_lesson_complete_rank_window.py::PostgreSQLRankWindowTests \
+            tests/test_voice_practice_ai_transaction.py::PostgreSQLVoiceAITransactionTests \
             tests/test_limit_hit_deferred_analytics.py::LessonStartLimitHitPostgreSQLTests \
             tests/test_native_course_lesson_locking.py \
             tests/test_native_oauth_lifecycle.py::NativeOAuthConcurrencyTests \

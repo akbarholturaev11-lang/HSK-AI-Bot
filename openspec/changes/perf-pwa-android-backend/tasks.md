@@ -886,6 +886,21 @@ identity.
   - the unit test;
   - the existing AI service tests pass;
   - the numbers are recorded in the contract doc.
+
+  Status (2026-12-01): partly done; the box stays open.
+  - Done: the lock fix and the fallback bounds. Voice upload turns,
+    pronunciation scoring and Live turn evaluation held an open transaction
+    through every AI call. An upload turn also held the AI budget row and a
+    key lock on the user row through the reply call. They now commit before
+    the AI call and write both usage rows after both calls.
+    `tests/test_voice_practice_ai_transaction.py` checks this on SQLite and
+    PostgreSQL and fails on the old code. The OpenAI fallback now uses the
+    primary's 30 s timeout and 2 retries instead of the SDK's 600 s. The test
+    for this is in `tests/test_ai_provider.py`. The 23 voice and AI test
+    modules pass (422 tests).
+  - Not done: the production p50/p95 and fallback share, the check of the
+    other external bounds, and the time to first useful response. Nothing
+    is recorded in the contract doc yet.
 - [ ] 4.6 Inbox feed after Smart reminders (#349). Each Smart row now
   resolves its template with its own `notification_templates` query, up to
   20 per page.
