@@ -89,9 +89,9 @@ def check_published_track(request, track):
     result = request("GET", f"{BASE}/tracks/{track}/releases")
     require(isinstance(result, dict) and set(result) <= {"releases"}, "Unexpected live release response")
     releases = result.get("releases", [])
-    require(isinstance(releases, list), "Unexpected live release response")
+    require(isinstance(releases, list) and len(releases) <= 20, "Unexpected live release response")
     for item in releases:
-        require(item.get("track") == track, "Unexpected release track")
+        require(isinstance(item, dict) and item.get("track") == track, "Unexpected release track")
         require(item.get("releaseLifecycleState") == PUBLISHED,
                 f"{track} has unpublished/review changes; resolve in Console before submission")
 
@@ -169,16 +169,54 @@ def submit(request, track: str, payload: bytes, facts: dict) -> None:
         raise
 
 
+def service_account_token():
+    # Use the service account's signed OAuth grant directly rather than
+    # IAM impersonation; no Token Creator role on itself is required.
+    from google.auth.transport.requests import Request as GoogleAuthRequest
+    from google.oauth2 import service_account
+
+    try:
+        info = json.loads(os.environ["PLAY_SERVICE_ACCOUNT_JSON"])
+        require(info.get("type") == "service_account" and
+                info.get("token_uri") == "https://oauth2.googleapis.com/token",
+                "Unexpected service account credential format")
+        credentials = service_account.Credentials.from_service_account_info(
+            info, scopes=["https://www.googleapis.com/auth/androidpublisher"])
+        credentials.refresh(GoogleAuthRequest())
+        require(bool(credentials.token), "Missing OAuth access token")
+        return credentials.token
+    except Exception as exc:
+        # Never print credential material or arbitrary authentication responses.
+        raise ReleaseError(f"Google OAuth authentication failed ({type(exc).__name__})") from None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--track", choices=TRACKS, required=True)
-    parser.add_argument("--version-code", type=int, required=True)
-    parser.add_argument("--aab", type=Path, required=True)
-    parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--auth-check", action="store_true")
+    parser.add_argument("--track", choices=TRACKS)
+    parser.add_argument("--version-code", type=int)
+    parser.add_argument("--aab", type=Path)
+    parser.add_argument("--report", type=Path)
     args = parser.parse_args()
+    if args.auth_check:
+        if any(value is not None for value in (args.track, args.version_code, args.aab, args.report)):
+            parser.error("--auth-check cannot be combined with submission arguments")
+        try:
+            request = api_client(service_account_token())
+            result = request("GET", f"{BASE}/tracks/alpha/releases")
+            require(isinstance(result, dict) and set(result) <= {"releases"}
+                    and isinstance(result.get("releases", []), list),
+                    "Unexpected live release response")
+        except (ReleaseError, ValueError, OSError, TypeError, KeyError) as exc:
+            print(str(exc) if isinstance(exc, ReleaseError) else type(exc).__name__, file=sys.stderr)
+            return 1
+        print("Google Play alpha read-only access verified. No edit created.")
+        return 0
+    if any(value is None for value in (args.track, args.version_code, args.aab, args.report)):
+        parser.error("submission requires --track, --version-code, --aab and --report")
     try:
         payload, facts = verify_artifact(args.aab, args.report, args.version_code)
-        submit(api_client(os.environ.get("PLAY_TOKEN")), args.track, payload, facts)
+        submit(api_client(service_account_token()), args.track, payload, facts)
     except (ReleaseError, ValueError, OSError, TypeError, KeyError) as exc:
         # Known ReleaseErrors contain only bounded diagnostics; other errors
         # are logged by type, not potentially sensitive response contents.
