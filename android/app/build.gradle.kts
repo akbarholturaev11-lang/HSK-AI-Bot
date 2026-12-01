@@ -82,6 +82,40 @@ if (qaBuild) {
     }
 }
 
+// A QA build may trust one extra CA, so it can reach an owned local HTTPS
+// test server (NXT-001 3.2 measurements; android/README.md). It needs a QA
+// origin, and a QA invocation builds no production variant, so no store or
+// production build can ever trust it. The CA file stays outside the repo.
+val qaTrustedCa = (project.findProperty("POMP_QA_TRUSTED_CA") as String?)?.trim().orEmpty()
+require(qaTrustedCa.isEmpty() || (qaBuild && file(qaTrustedCa).isFile)) {
+    "POMP_QA_TRUSTED_CA needs POMP_QA_API_ORIGIN and an existing PEM file"
+}
+val qaTrustDir = layout.buildDirectory.dir("generated/qaTrust").get().asFile
+if (qaTrustedCa.isNotEmpty()) {
+    File(qaTrustDir, "res/raw").mkdirs()
+    File(qaTrustDir, "res/xml").mkdirs()
+    file(qaTrustedCa).copyTo(File(qaTrustDir, "res/raw/qa_trusted_ca.pem"), overwrite = true)
+    File(qaTrustDir, "res/xml/qa_network_security_config.xml").writeText(
+        """<?xml version="1.0" encoding="utf-8"?>
+        |<network-security-config>
+        |    <base-config cleartextTrafficPermitted="false">
+        |        <trust-anchors>
+        |            <certificates src="system" />
+        |            <certificates src="@raw/qa_trusted_ca" />
+        |        </trust-anchors>
+        |    </base-config>
+        |</network-security-config>
+        |""".trimMargin(),
+    )
+    File(qaTrustDir, "AndroidManifest.xml").writeText(
+        """<?xml version="1.0" encoding="utf-8"?>
+        |<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+        |    <application android:networkSecurityConfig="@xml/qa_network_security_config" />
+        |</manifest>
+        |""".trimMargin(),
+    )
+}
+
 // Google Sign-In uses the WEB client id (Credential Manager mints a token
 // whose `aud` is that id). Deliberately NOT `require`d: an unset value hides
 // the Google button at runtime rather than breaking every build that has not
@@ -229,6 +263,8 @@ android {
     }
 
     if (qaReleaseBuild) testBuildType = "qaRelease"
+    // Only QA variants exist when this is set (see qaTrustedCa above).
+    if (qaTrustedCa.isNotEmpty()) sourceSets.getByName("main").res.srcDir(File(qaTrustDir, "res"))
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -269,6 +305,11 @@ androidComponents {
     beforeVariants(selector().withBuildType("release")) {
         // A QA invocation cannot accidentally produce a production release.
         if (qaBuild) it.enable = false
+    }
+    onVariants { variant ->
+        if (qaTrustedCa.isNotEmpty()) {
+            variant.sources.manifests.addStaticManifestFile(File(qaTrustDir, "AndroidManifest.xml").path)
+        }
     }
 }
 

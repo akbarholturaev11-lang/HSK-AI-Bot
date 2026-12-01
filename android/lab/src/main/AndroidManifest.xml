@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No code of its own: only the instrumentation host for the lab tests. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The tests start the HSK AI QA build by package name. -->
+    <queries>
+        <package android:name="com.pomp.hskai.qa" />
+    </queries>
+    <application android:label="HSK AI lab" />
+</manifest>
