@@ -241,6 +241,9 @@
     "ui.course_v3_mistakes.exitConfirm.title": "Xatolar ustida ishlashni to‘xtatasizmi?",
     "ui.course_v3_mistakes.exitConfirm.body": "Bu urinish natijasi saqlanmaydi.",
     "ui.course_v3_mistakes.exitConfirm.keep": "Davom ettirish",
+    "ui.course_v3_practice.exitConfirm.title": "Mashqdan chiqasizmi?",
+    "ui.course_v3_practice.exitConfirm.body": "Istalgan vaqtda qaytadan boshlashingiz mumkin.",
+    "ui.course_v3_practice.exitConfirm.keep": "Mashqni davom ettirish",
     "ui.hsk_lugat.lbl.copy1": "Keyingi so'z",
     "ui.hsk_lugat.disclosure.copy1": "Quyidagi bog‘lanishlar so‘zni tashkil etgan belgilarni eslashga yordam beradi; ular so‘zning kelib chiqishi haqida da’vo emas.",
     "ui.hsk_lugat.recall.copy1": "Pinyinni ovoz chiqarib ayting, so‘zni yopib ma’nosini eslang, keyin ma’nodan xitoycha so‘zni qayta toping.",
@@ -2882,6 +2885,25 @@
         },
         "keep": {
           "message": "ui.course_v3_mistakes.exitConfirm.keep"
+        },
+        "exit": {
+          "reference": {
+            "namespace": "common",
+            "key": "action.exit"
+          }
+        }
+      }
+    },
+    "ui.course_v3_practice.exitConfirm": {
+      "object": {
+        "title": {
+          "message": "ui.course_v3_practice.exitConfirm.title"
+        },
+        "body": {
+          "message": "ui.course_v3_practice.exitConfirm.body"
+        },
+        "keep": {
+          "message": "ui.course_v3_practice.exitConfirm.keep"
         },
         "exit": {
           "reference": {

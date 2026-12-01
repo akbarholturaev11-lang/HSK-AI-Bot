@@ -200,19 +200,89 @@
     }, true);
     document.addEventListener("DOMContentLoaded", routeReady, {once:true});
   }
-  function swipeBack() {
+  // Recognition and Pronunciation (owner, 2026-11-30): while questions are on
+  // screen, every Back (the swipe, the arrow, browser back) asks first, as in
+  // the lesson, the exam and the Mistakes review (task 2.6).
+  function sessionRunning() {
+    if (practiceKind === "recognition") return !!document.querySelector("#body .grid");
+    if (practiceKind === "pronunciation") {
+      var ctrl = document.getElementById("ctrl"), done = document.getElementById("done");
+      return !!(ctrl && ctrl.style.display === "flex" && !(done && done.classList.contains("on")));
+    }
+    return false;
+  }
+  var exitSheet = null;
+  function exitCopy() {
+    try {
+      var c = window.HSKAILocaleMap("ui.course_v3_practice.exitConfirm",
+        {uz:{title:"", body:"", keep:"", exit:""}, ru:{title:"", body:"", keep:"", exit:""}, tj:{title:"", body:"", keep:"", exit:""}})[lang];
+      return c && c.title && c.body && c.keep && c.exit ? c : null;
+    } catch (_) { return null; }
+  }
+  function keepSession() { if (exitSheet) exitSheet.hidden = true; }
+  function askExit() {
+    var c = exitCopy();
+    if (!c) { back(); return; } // No catalog: today's immediate exit.
+    if (!exitSheet) {
+      exitSheet = document.createElement("div");
+      exitSheet.className = "hsk-pwa-exit";
+      exitSheet.setAttribute("role", "dialog");
+      exitSheet.setAttribute("aria-modal", "true");
+      exitSheet.setAttribute("aria-labelledby", "hsk-pwa-exit-title");
+      exitSheet.innerHTML = '<div class="hsk-pwa-exit-bd"></div><div class="hsk-pwa-exit-sh">' +
+        '<div class="hsk-pwa-exit-panda" aria-hidden="true"></div><h2 id="hsk-pwa-exit-title" tabindex="-1"></h2><p></p>' +
+        '<button type="button" class="hsk-pwa-exit-keep"></button>' +
+        '<button type="button" class="hsk-pwa-exit-leave"></button></div>';
+      exitSheet.querySelector(".hsk-pwa-exit-bd").addEventListener("click", keepSession);
+      exitSheet.querySelector(".hsk-pwa-exit-keep").addEventListener("click", keepSession);
+      exitSheet.querySelector(".hsk-pwa-exit-leave").addEventListener("click", function () { keepSession(); back(); });
+      document.body.appendChild(exitSheet);
+    }
+    var panda = exitSheet.querySelector(".hsk-pwa-exit-panda");
+    try { panda.innerHTML = window.HSKCharacters.render("panda", "wrong"); } catch (_) { panda.innerHTML = ""; }
+    exitSheet.querySelector("h2").textContent = c.title;
+    exitSheet.querySelector("p").textContent = c.body;
+    exitSheet.querySelector(".hsk-pwa-exit-keep").textContent = c.keep;
+    exitSheet.querySelector(".hsk-pwa-exit-leave").textContent = c.exit;
+    exitSheet.hidden = false;
+    exitSheet.querySelector("h2").focus({preventScroll:true}); // the title, as course-v3 sheets do (focusSheetStart)
+  }
+  // What Back does now: one step inside the page, or null when it leaves.
+  function innerBack() {
+    if (exitSheet && !exitSheet.hidden) return keepSession;
     if (ready && practiceKind === "test") {
       // An exam or review in progress asks first (task 2.6); the open question closes it.
-      if (document.querySelector("#exam-exit:not([hidden])")) { window.keepExam(); return; }
-      if (document.querySelector("#exam.on")) { (window.requestExitExam || window.exitExam)(); return; }
-      if (document.querySelector("#placement.on, #empty.on")) { window.showHub(); return; }
+      if (document.querySelector("#exam-exit:not([hidden])")) return function () { window.keepExam(); };
+      if (document.querySelector("#exam.on")) return function () { (window.requestExitExam || window.exitExam)(); };
+      if (document.querySelector("#placement.on, #empty.on")) return function () { window.showHub(); };
     }
     if (ready && practiceKind === "mistakes") {
-      if (document.querySelector("#limit:not([hidden])")) { window.closeLimit(); return; }
-      if (document.querySelector("#review-exit:not([hidden])")) { window.keepReview(); return; }
-      if (document.querySelector("#review:not([hidden])")) { (window.requestCloseReview || window.closeReview)(); return; }
+      if (document.querySelector("#limit:not([hidden])")) return function () { window.closeLimit(); };
+      if (document.querySelector("#review-exit:not([hidden])")) return function () { window.keepReview(); };
+      if (document.querySelector("#review:not([hidden])")) return function () { (window.requestCloseReview || window.closeReview)(); };
     }
-    back();
+    if (ready && sessionRunning()) return askExit;
+    return null;
+  }
+  function swipeBack() {
+    var step = innerBack();
+    if (step) step(); else back();
+  }
+  // The course drags this page with the finger only when Back leaves it.
+  function backCloses() { return !leaving && !innerBack(); }
+  // In the course the edge swipe is the course's own animated NavBack, as
+  // in Dictionary and checkout; screen coordinates stay put while the
+  // frame follows the finger. A standalone page keeps its own detection.
+  function courseNav() {
+    if (!host()) return null;
+    try {
+      var nav = parent.NavBack, top = nav && nav.top();
+      return top && top.id === "pwa-practice-layer" ? nav : null;
+    } catch (_) { return null; }
+  }
+  function screenPoint(touch) {
+    return {x:Number.isFinite(touch.screenX) ? touch.screenX : touch.clientX,
+            y:Number.isFinite(touch.screenY) ? touch.screenY : touch.clientY};
   }
   var swipe = null;
   document.addEventListener("touchstart", function (event) {
@@ -220,11 +290,24 @@
     if (event.touches.length !== 1 || event.target.closest("input, textarea, select, [contenteditable]")) return;
     var touch = event.touches[0];
     swipe = {x:touch.clientX, y:touch.clientY, dx:0, active:false};
-  }, {passive:true});
+    var nav = courseNav();
+    if (!nav) return;
+    nav.start({touches:[{clientX:touch.clientX, clientY:touch.clientY}], target:event.target, edgeTarget:event.target,
+      cancelable:event.cancelable, preventDefault:function () { event.preventDefault(); }});
+    if (!nav._s) { swipe = null; return; }
+    swipe.nav = nav; swipe.screen = screenPoint(touch);
+  }, {passive:false});
   document.addEventListener("touchmove", function (event) {
     if (!swipe) return;
-    if (event.touches.length !== 1) { swipe = null; return; }
-    var touch = event.touches[0], dx = touch.clientX - swipe.x, dy = Math.abs(touch.clientY - swipe.y);
+    if (event.touches.length !== 1) { if (swipe.nav) swipe.nav.cancel(); swipe = null; return; }
+    var touch = event.touches[0];
+    if (swipe.nav) {
+      var point = screenPoint(touch);
+      swipe.nav.move({touches:[{clientX:swipe.x + point.x - swipe.screen.x, clientY:swipe.y + point.y - swipe.screen.y}],
+        cancelable:event.cancelable, preventDefault:function () { if (event.cancelable) event.preventDefault(); }});
+      return;
+    }
+    var dx = touch.clientX - swipe.x, dy = Math.abs(touch.clientY - swipe.y);
     if (!swipe.active) {
       if (dy > 8 && dy >= Math.abs(dx) * 1.15) { swipe = null; return; }
       if (dx < 12 || dx < dy * 1.25) return;
@@ -234,13 +317,17 @@
     if (event.cancelable) event.preventDefault();
   }, {passive:false});
   document.addEventListener("touchend", function () {
-    var complete = swipe && swipe.active && swipe.dx >= Math.min(56, Math.max(32, innerWidth - swipe.x - 8));
+    var current = swipe;
     swipe = null;
-    if (complete) swipeBack();
+    if (current && current.nav) { current.nav.end(); return; }
+    if (current && current.active && current.dx >= Math.min(56, Math.max(32, innerWidth - current.x - 8))) swipeBack();
   }, {passive:true});
-  document.addEventListener("touchcancel", function () { swipe = null; }, {passive:true});
+  document.addEventListener("touchcancel", function () {
+    if (swipe && swipe.nav) swipe.nav.cancel();
+    swipe = null;
+  }, {passive:true});
   window.HskPwaPracticeBoot = {
-    hide:hide, show:show, back:back, swipeBack:swipeBack, goCourse:goCourse,
+    hide:hide, show:show, back:back, swipeBack:swipeBack, backCloses:backCloses, goCourse:goCourse,
     checkout:checkout, signIn:signIn, acceptActor:acceptActor, beforeClose:beforeClose,
     isClosing:function () { return leaving; }
   };
