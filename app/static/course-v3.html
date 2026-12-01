@@ -2964,7 +2964,7 @@ var App={
     if(s==="profile"){
       renderProfile();
       if(previous==="settings")$("#s-profile .profile-settings").focus({preventScroll:true});
-      loadProfileDetail();
+      loadProfileDetail();/* PWA: the checkout's prices, fetched quietly (no analytics) once Profile settles, so its Pro button opens on them (owner, 2026-11-30) */if(PWA_COURSE_HOST&&MAP&&MAP.user&&["FREE","EXPIRED","TRIAL_ACTIVE","TEMP_ACCESS"].indexOf(MAP.user.state)>=0&&window.HSKPwaInlinePro&&HSKPwaInlinePro.prefetch)setTimeout(function(){if(SCREEN==="profile")HSKPwaInlinePro.prefetch({source:"profile_subscription",maxAge:120000})},800);
       if(!TRIAL_LOADED)trialFetchStatus().then(function(){if(SCREEN==="profile")renderProfile()});
     }
     /* Kirish usullari faqat profil ochilganda va bir marta so'raladi.

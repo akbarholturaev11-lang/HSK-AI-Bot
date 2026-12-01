@@ -1015,6 +1015,31 @@ copy and payment logic are unchanged: the price is still the server's, and
   so the server records no analytics entry, and the client sends no event.
   That answer is the opening's fresh answer once, within 10 minutes; later
   opens revalidate.
+- **Profile → checkout (owner decision, 2026-11-30).** When Profile opens
+  for a learner without Pro (FREE, EXPIRED, TRIAL_ACTIVE, TEMP_ACCESS), the
+  course calls `HSKPwaInlinePro.prefetch` with `profile_subscription`, 800 ms
+  after Profile so its own reads go first, at most once in two minutes
+  (`maxAge`). The request carries `inline_preview`: no visit is recorded.
+  - The embedded checkout reads that answer from the course
+    (`HSKPwaInlinePro.prefetched`: plans only, the same verified owner, at most
+    10 minutes old, a copy). After its own session read confirms the same
+    owner, it shows those plans and drops the cover at once.
+  - The page stays busy, so the pay button stays off until its own overview
+    answer, which records the visit as before. A failed answer shows the
+    existing error with no kept prices.
+  - Other sources, a campaign, a feedback discount, a receipt resume or an
+    inline manual route keep the old path: the cover waits for the answer.
+  - Lab, 390 px, the checkout's own answer held 700 ms (3 runs, ms from the
+    open to the plans on screen): Chromium 840 → 236/108/250, WebKit 904 →
+    147/164/149. `tests/e2e/test_pwa_checkout_prefetch.py`.
+- **Server, Lava catalog (all overviews).** After its 60 s TTL the last
+  catalog answers the overview at once while one shared read refreshes it,
+  for at most 300 s past the TTL and never after a failed read
+  (`LavaRuntime.products(allow_stale=True)`). Before, the first overview
+  after the TTL waited for that read (up to 3 s). Invoice creation
+  (`lava/start`) still waits for a fresh catalog, so a price change reaches
+  every new invoice as before. `tests/test_lava_live_pricing.py`,
+  `tests/test_lava_payments.py`.
 
 `tests/e2e/test_pwa_pro_sheet.py` (Chromium and WebKit) checks: no visible
 loading text in any frame, one overview and no session request on the first
