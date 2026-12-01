@@ -37,24 +37,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: google-github-actions/auth@v2
-        id: play_auth
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          credentials_json: ${{ secrets.ANDROID_PLAY_UPLOAD_SERVICE_ACCOUNT_JSON }}
-          create_credentials_file: false
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          python-version: "3.11"
+      - name: Install existing pinned OAuth dependency
+        run: python3 -m pip install 'google-auth[requests]==2.58.0'
       - name: Verify Play access without creating an edit
         env:
-          PLAY_TOKEN: ${{ steps.play_auth.outputs.access_token }}
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --max-time 30 \
-            --header "Authorization: Bearer $PLAY_TOKEN" \
-            "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.pomp.hskai/tracks/alpha/releases" \
-            > "$RUNNER_TEMP/play-auth-check.json"
-          python3 -c 'import json,sys; assert isinstance(json.load(open(sys.argv[1]))["releases"], list)' "$RUNNER_TEMP/play-auth-check.json"
-          echo "Google Play alpha read-only access verified. No edit created."
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.ANDROID_PLAY_UPLOAD_SERVICE_ACCOUNT_JSON }}
+        run: python3 scripts/android_submit_play_release.py --auth-check
 
   signed-play:
     if: ${{ inputs.mode != 'auth-check' }}
@@ -228,22 +220,16 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Authenticate to Google Play only for approved uploads
+      - name: Install existing pinned OAuth dependency for approved upload
         if: ${{ inputs.mode == 'closed-testing' || inputs.mode == 'production' }}
-        uses: google-github-actions/auth@v2
-        id: upload_auth
-        with:
-          credentials_json: ${{ secrets.ANDROID_PLAY_UPLOAD_SERVICE_ACCOUNT_JSON }}
-          create_credentials_file: false
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+        run: python3 -m pip install 'google-auth[requests]==2.58.0'
 
       - name: Submit the exact verified AAB
         if: ${{ inputs.mode == 'closed-testing' || inputs.mode == 'production' }}
         env:
           MODE: ${{ inputs.mode }}
           EXPECTED_CODE: ${{ inputs.expected_version_code }}
-          PLAY_TOKEN: ${{ steps.upload_auth.outputs.access_token }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.ANDROID_PLAY_UPLOAD_SERVICE_ACCOUNT_JSON }}
           AAB_PATH: ${{ steps.signed.outputs.aab }}
         run: |
           set -euo pipefail
