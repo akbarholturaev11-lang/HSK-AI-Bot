@@ -644,13 +644,29 @@ identity.
   recorded in `ANDROID_CONTEXT.md` for Pixel_8 and the low-end profile. The
   owner's phone rows are filled in if one was provided; otherwise they are
   marked "not provided".
-- [ ] 3.3 Replace the two full-screen loaders with `HskSkeleton` compositions
+
+  Status (2026-11-30): partial; the measurements are paused by the owner.
+  `ReportDrawnWhen` reports once at the first Course frame (cached map or
+  skeleton), verified by `CourseReportFullyDrawnTest`. The lab, before/after
+  QA builds and the run script are ready (`android/README.md`, "Lab"). No
+  startup numbers are recorded: on 2026-11-30 the shared host ran at load
+  20–40 and the Pixel_8 emulator swapped, so cold starts read 6–17 s instead
+  of ~2 s. Owner's phone: not provided. Remaining work: `ANDROID_CONTEXT.md` §4.
+  Analytics Impact: none (no event or property changes).
+  Monitoring Impact: none (no diagnostic code changes).
+- [x] 3.3 Replace the two full-screen loaders with `HskSkeleton` compositions
   shaped like the ready screens: first-ever Course open (`CourseScreen.kt`,
   `map == null`) and Ready Phrases (`ReadyPhrasesScreen.kt`). Verify:
   instrumentation tests on the direct flavour show the header plus
   placeholders with no centred spinner, and the header and first row move by
   ≤8 dp when data lands. `testPlayDebugUnitTest` passes.
-- [ ] 3.4 Back and scroll audit:
+
+  Status (2026-11-30): done. `CourseMapSkeleton` and the Ready Phrases
+  placeholders; `CourseFirstOpenSkeletonTest` and `ReadyPhrasesSkeletonTest`
+  pass on Pixel_8 (direct flavour).
+  Analytics Impact: none (no event or property changes).
+  Monitoring Impact: none (no diagnostic code changes).
+- [x] 3.4 Back and scroll audit:
   - Practice → Mistakes and Word drill;
   - Rating → user;
   - the Profile pages and settings;
@@ -668,6 +684,17 @@ identity.
     leaves an error with retry in the same place, not a full-screen block.
 
   Verify: the new tests pass on the direct flavour.
+
+  Status (2026-11-30): done. One defect: a drill, a learner's rating
+  profile, a lesson or the dictionary replaced the tabs, and a run, a result
+  or the Mistakes list replaced the Practice home, so list scroll and the
+  open Test Centre group were lost and coming back took more than one step.
+  `SaveableStateHolder`s keep them (`PracticeBackStateTest`,
+  `RatingBackStateTest`). The Profile inline loader is a list row and the
+  header and first section stay within 8 dp (`ProfileLoadingLayoutTest`).
+  All pass on Pixel_8 (direct).
+  Analytics Impact: none (no event or property changes).
+  Monitoring Impact: none (no diagnostic code changes).
 - [ ] 3.5 Jank, ANR and duplicate requests.
   - Record frame stats (`adb shell dumpsys gfxinfo`) for Course and Dictionary
     scrolling on Pixel_8 and the low-end profile.
@@ -679,7 +706,21 @@ identity.
     with a regression test.
 
   Verify: before/after frame stats are recorded in `ANDROID_CONTEXT.md`.
-- [ ] 3.6 Reliability flows (design decision 11).
+
+  Status (2026-11-30): partial; paused by the owner.
+  - Duplicate requests: a cold start plus one Course open sent 11 requests
+    and now sends 8 (counted at the lab server). Course is no longer
+    reloaded on top of its own load when the app returns to the foreground
+    or the Course tab is shown: `CourseViewModel.refreshOnShow()` and
+    `foregroundReturnObserver`, tested by `CourseRefreshQueueTest` and
+    `ForegroundReturnsTest`.
+  - Not done: gfxinfo for Course and Dictionary scrolling, and the ANR and
+    crash read. No Play vitals were provided; the exit reasons are in the
+    production `diagnostic_incidents` table, not in the logs, and were not
+    read (the Railway CLI session had expired).
+  Analytics Impact: none (no event or property changes).
+  Monitoring Impact: none (no diagnostic code changes).
+- [x] 3.6 Reliability flows (design decision 11).
   - Record the mapping from each §4 flow to its existing test.
   - Add three tests:
     - **Real process death:** on Course and in a lesson, do Home, then
@@ -697,6 +738,20 @@ identity.
 
   Verify: the tests pass on the direct flavour, `testPlayDebugUnitTest`
   passes, and the mapping is recorded in `ANDROID_CONTEXT.md`.
+
+  Status (2026-11-30): done. `ProcessDeathTest`, `AccountSwitchTest` and
+  `AutomaticReconnectTest` live in `android/lab/` (UiAutomator, its own app,
+  so the HSK AI process can be killed under it; included only with
+  `-PPOMP_LAB_TESTS=1`). They pass twice in a row on Pixel_8 against the
+  direct QA release and the local lab backend. The account-switch run found
+  one defect: after the default network changed, the first request rode a
+  pooled socket of the old network and failed as "no internet", because the
+  client never retries (so a POST cannot be sent twice). `NetworkHandover.kt`
+  now closes idle connections when the default network changes
+  (`NetworkHandoverTest`). Rotation is not applicable (`configChanges`). The
+  mapping is in `ANDROID_CONTEXT.md` §4.
+  Analytics Impact: none (no event or property changes).
+  Monitoring Impact: none (no diagnostic code changes).
 - [ ] 3.7 Android: the same rules as 2.11 and 2.12 (design decisions 15
   and 16).
   - `LessonAdaptiveReview` and the Mistakes review screens grade with the
@@ -709,6 +764,14 @@ identity.
   an instrumentation test with a held answer request (feedback without
   waiting), and the 1.3-style before/after on Pixel_8 and the low-end
   profile.
+
+  Status (2026-11-30): partial; paused by the owner. Local grading in both
+  review screens with background recording, the Pro, trial and limit
+  structure, the parity and held-answer tests are done. The 1.3-style
+  before/after timings are not recorded; the lab can hold the answer
+  request (`serve --hold-file`) and seed mistakes (`seed-mistakes`).
+  Analytics Impact: none (no event or property changes).
+  Monitoring Impact: none (no diagnostic code changes).
 
 ## 4. Backend (after group 3)
 
