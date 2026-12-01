@@ -1,36 +1,32 @@
 # Evidence and decision basis
 
-Audited runtime source: GitHub main `d7e91f42851d7823917f62ad04f2faa387a1691c`, 2026-11-28. This revises the earlier `45506d37` proposal, not a second feature plan. The private aggregate archive was also read at an immutable revision; its exact observations and paths remain in an owner-local private review, outside this public repository. No raw learner records, production SQL or provider/device session were accessed.
+Current audit: GitHub main `6291756653b4eae4c30c600453c399173d266568` (2026-12-01) and the private aggregate archive at revision `bee4e6a` (2026-12-01 03:53 UTC). Sections 2, 3, 8 and 9 come from the earlier `d7e91f42` audit (2026-11-28) and are kept as historical evidence; line numbers there refer to that commit. Exact private figures are in the owner-local memo (`.claude/private/learning-loop-evidence-2026-12-01.md`, git-ignored), not here. No production SQL or raw learner rows were read: on 2026-12-01 the owner chose to continue without database access, so duel and per-account sequence measures remain tasks.
 
-## 1. Product evidence and what the audit is for
-
-The owner explicitly reports that learners, including the owner personally, are tired of the repeated learning format. **Accept this as the product problem to address.** Do not make a further investigation proving boredom a prerequisite for new-format planning. Code-level counts cannot invalidate this first-hand experience.
-
-The distinction is between interaction type and experience: changing a word, ordering eight card types differently, or adding another multiple-choice card can still feel like the same predictable lesson. The audit below identifies safe reuse, hidden constraints and a fair effectiveness test; it does not vote on whether the owner's experience is real. A/B tests whether the proposed coherent experience improves learning and return, not whether the owner was right to feel bored.
+## 1. Product evidence
 
 | Claim | Evidence class | Permitted conclusion |
 | --- | --- | --- |
-| Repetitive experience is tiring | Direct owner/learner qualitative report, reaffirmed 2026-11-28 | The product needs a more varied, meaningful learning experience. Population prevalence and effect size are not quantified by this report. |
-| Some short profiles lose practice variety and retrieval opportunities | Reproducible enabled-path source execution, below | Change selection without dropping teaching; do not simply append more tasks. Actual rollout state must be checked before attributing existing production behavior to this path. |
-| Learners cannot see/feel enough independent progress | Product hypothesis plus narrow current result projection | Add truthful objective-specific evidence; measure independent application rather than relabel XP/completion as mastery. |
-| Current tools are completely disconnected | Refuted by shared goals/weakness/SRS/Daily Plan code | Improve continuity and visibility of the same objective; reuse existing tools. |
-| Current aggregate changes prove boredom is the cause | Unsupported by archived observations | Preserve competing access, acquisition and technical explanations in analysis; they do not cancel the requested product change. |
+| Repetitive lessons are tiring | Direct owner/learner report, reaffirmed 2026-11-28 | Accepted product problem; prevalence and effect size unknown. |
+| Learners cannot see what they know or can do | Source: no learner-facing knowledge or can-do view except HSK1 part 3 in the sales arm (§4) | Build truthful, evidence-tiered views from existing records. |
+| Short goal profiles lose retrieval | Reproducible planner execution (§3) | Keep one retrieval opportunity when a legal slot exists. |
+| Social drives retention here | No measurement exists (§5) | Unknown; evaluate before adding anything. |
+| Aggregate changes prove boredom causes churn | Unsupported (§6) | Price, limits, acquisition and technical factors compete. |
 
-## 2. Reconstructed current learning path
+## 2. Reconstructed current learning path (at `d7e91f42`)
 
-| Stage | Current source and practical constraint |
+| Stage | Source and constraint |
 | --- | --- |
-| Enter | `course-v3.html:4969–5015`: access/reserve → content → up to 1.8 s first-audio wait. No observed production latency distribution was obtained. `entitlements/lesson_access.py:119–132` already dedupes allowance reservation. |
-| Teach/check | Current ordinary parts interleave teaching, choices, pronunciation, listening and builders. `gen_course_v3_from_seed.py:1230–1291,1362–1419,1593–1595` already rotates types, retention questions and dialogue tasks. A scene therefore needs real turn orchestration/role participation, not renaming cloze. |
-| Answer/help | `course-v3.html:4828–4856,6042–6072` grades locally and adds objective repair where tags exist; guided work can affect displayed accuracy. Browser `:4866–4908` records observed interactions, not a universal server-owned first-unaided answer. |
-| Abandon/resume | Browser page sessions and Android's local material-reference-bound resume do not preserve a common complete earlier-answer/help trace (`LessonViewModel.kt:445–447,829–833,990–1007`; `LessonResumeStore.kt:14,23–25`). Android already restores stable material identity; no new cursor system is needed. Absence of saved mistakes before completion is not absence of struggle. |
-| Complete | `main.py:3639–3677` validates reported mistakes and confirms progression/reward. It does not verify every positive answer or independent transfer. `course_lesson_mistake_material_service.py:419–506` verifies a correction from original material. |
-| See result | `learning_result` is returned only for part order 1 (`main.py:3674–3677`, `desktop_course_service.py:801–808`); it can show a saved correction, not newly proven independent ability. Existing confirmed-result UI already has a safe single Continue action. |
-| Continue | `course_today_service.py:111–120` freezes daily task identities; Voice `:444–546` already reads shared SRS/goal/weakness. The next-part/result/streak/ad/access transitions have separate purposes; do not label every exit boredom. |
+| Enter | `course-v3.html:4969–5015`: access/reserve → content → up to 1.8 s first-audio wait. `entitlements/lesson_access.py:119–132` dedupes allowance reservation. |
+| Teach/check | Parts already interleave teaching, choices, pronunciation, listening and builders; `gen_course_v3_from_seed.py:1230–1291,1362–1419,1593–1595` rotates types, retention questions and dialogue tasks. A scene needs real turn orchestration, not renamed cloze. |
+| Answer/help | `course-v3.html:4828–4856,6042–6072` grades locally and adds repair where tags exist; no universal server-owned first unaided answer. |
+| Abandon/resume | Browser sessions and Android's material-bound resume keep no common answer/help trace (`LessonViewModel.kt:445–447,829–833,990–1007`; `LessonResumeStore.kt:14,23–25`). |
+| Complete | `main.py:3639–3677` validates reported mistakes and confirms progression/reward; it does not verify positive answers or transfer. |
+| See result | `learning_result` only for part order 1 (still `main.py:3670` on `62917566`); value-first adds topic and one verified correction. |
+| Continue | `course_today_service.py:111–120` freezes daily task identities; Voice reads shared SRS/goal/weakness. |
 
 ## 3. Reproducible queue findings
 
-Use [audit programs](audit/queue_audit.py), [sensitivity](audit/queue_sensitivity.py), [actual JS projection](audit/queue_parity.js) and [compact summary](audit/summary.json). They import the real planner/curated pictures and execute actual extracted `buildQueue`/reference helpers, with UI-label stubs and no network/database. Reproduce from project root with an existing configured Python environment:
+Programs: [queue_audit.py](audit/queue_audit.py), [queue_sensitivity.py](audit/queue_sensitivity.py), [queue_parity.js](audit/queue_parity.js), [summary.json](audit/summary.json). They import the real planner and curated pictures and execute the extracted `buildQueue`, with no network or database:
 
 ```sh
 PYTHONPATH=. python3 openspec/changes/unified-learning-loop-experiment/audit/queue_audit.py /tmp/hsk-learning-queue-audit
@@ -38,11 +34,11 @@ PYTHONPATH=. python3 openspec/changes/unified-learning-loop-experiment/audit/que
 node openspec/changes/unified-learning-loop-experiment/audit/queue_parity.js /tmp/hsk-learning-queue-audit
 ```
 
-Audit: 746 parts × five minute options × five primary goals, plus 20 five-minute goal/focus profiles, three multi-goal profiles and explicit OFF baseline. **35,808 planner calls; 109,662 queue checks** over UZ/RU/TJ. Types and original retained references matched; no protected card was omitted. These are constructed initial queues, not visited screen paths, linguistic approval, measured duration or real-user sessions. Conditional N1 repair and up to three adaptive overlays are outside this initial-queue parity check.
+746 parts × five minute options × five goals plus focus/multi-goal/OFF profiles over UZ/RU/TJ: **35,808 planner calls, 109,662 queue checks**. No protected card was omitted. These are constructed initial queues, not visited paths or real sessions.
 
-Five-minute primary-only/no-focus profiles, using real curated picture candidates:
+Five-minute, primary-only, no-focus profiles:
 
-| Goal | Mean ordinary optional type diversity before → after | Parts with no ordinary optional task | Protected core already over budget |
+| Goal | Optional type diversity before → after | Parts with no optional task | Protected core already over budget |
 | --- | ---: | ---: | ---: |
 | HSK exam | 4.941 → 3.997 | 0 | 0 |
 | Daily communication | 4.941 → 1.673 | 257 | 123 |
@@ -50,62 +46,54 @@ Five-minute primary-only/no-focus profiles, using real curated picture candidate
 | Work | 4.941 → 2.168 | 123 | 0 |
 | Study | 4.941 → 3.375 | 0 | 0 |
 
-Of 1,255 existing `retention_review` cards, travel/communication/work keep only 82/84/106 in those specific profiles. Entire retention sections disappear in 546/544/523 parts. This is permitted by current trimming policy (`course_lesson_plan_service.py:89,262–305`), not evidence of a regression or measured forgetting. It makes **preserving a retrieval opportunity when a legal slot exists** more valuable than maximizing a raw type count.
+Of 1,255 `retention_review` cards, travel/communication/work keep 82/84/106; whole retention sections disappear in 546/544/523 parts. This follows current trimming policy (`course_lesson_plan_service.py:89,262–305`). Counterevidence to "identical lessons": 0/739 adjacent pairs share a complete type sequence. Neither fact disproves an experienced sameness. Agent project notes record the lesson-plan flag as ON in production since UIUX-008; source defaults are OFF (`config.py:150`). Verify the live value at implementation before attributing this trimming to production.
 
-Concrete source cases: five-minute work `hsk1/14` and `/15` both retain one optional pronunciation task at section 3/card 3; `/11` and `/12` both retain listening→pronunciation, although `/12` additionally gets two picture words. Five-minute travel `hsk1/1` loses both retention questions and retains one optional pronunciation task. Conversely, `/2→/3` has substantially different retained optional practice. Focus and multiple goals alter these outcomes and must remain analysis strata.
+## 4. Four mechanisms on current main
 
-Counterevidence to a literal claim of identical queues: 0/739 adjacent pairs have identical complete raw-type sequences; baseline mean is 8.307 interactive types. Ten-minute HSK-exam and all tested 30-minute primary profiles keep all optional source cards. Picture insertion can increase whole-queue type count while ordinary retrieval disappears. **None of these facts disproves a monotonous experienced lesson structure.**
+| Mechanism | What exists (source) | What is actually missing | Learner problem | Minimal solution via existing systems | What proves it works |
+| --- | --- | --- | --- | --- | --- |
+| Knowledge collection | Profile stats: XP, streak, league, weekly XP, completed parts, mistakes, accuracy (`study_miniapp_service.py:172`). `course_word_mastery` per user/skill/word with box 0–4 on 0/1/3/7/21 days (`course_word_mastery.py:23,30`; `course_word_mastery_service.py:81`). Written only by drills/adaptive; correctness is client-reported (`course_word_mastery_service.py:324`). | Any learner-facing view of known words; recall-based tiers; fading prompt. | Effort (XP) is visible; knowledge is not. No felt competence and no reason to come back for due words. | Read-only tiers met/recalled/strong/fading over existing rows; result tile and Profile counts; refresh opens existing drill (design D5). | Not an outcome by itself. Indirect: qualified days and recall probes; descriptive: refresh use and fading-to-recalled transitions in treatment. |
+| Personal mission | Onboarding goal, goals, daily minutes, focus (`course_miniapp_profile`); planner goal weights (`course_lesson_plan_service.py:57–72`). All 746 parts have UZ/RU/TJ `subtitle` and 743 have scene dialogues (`course_v3_data/*/lesson_*.json`). Can-do + next outcome only in `sales_value_v1` at HSK1 part 3 (`miniapp_entitlements.py:110`). | Per-part can-do for every part; goal-specific framing; evidence of performing it. | Learners do not see what the lesson lets them do in real life, so the work feels abstract. | Compile a reviewed `can_do` sidecar from subtitle + scene + one line; goal selects emphasis; *demonstrated* only after first unaided mission success (D6). | First unaided application rate on common probes; demonstrated can-dos per enrolled learner (treatment descriptive). |
+| Curiosity | Next-part sheet, streak screen, reward chest (deterministic 5/10/20 XP, `course_gamification_service.py:366–378`), rank-up; result screen at `course-v3.html:3097–3135`. | A reason to want the next part: an open question tied to the learner's goal. | Continuing feels like more of the same. | Next-part question in the existing continue sub-label and sheet; prediction pause in scenes (D7). | Next-part start within 24 h after a result (secondary), week-2 qualified days, D1. |
+| Social | Weekly XP league and rivalry bar; referrals; async duels (§5). | Any measurement; PWA access; expiry. | Unknown whether duels help or are ignored. | Keep equal; descriptive read; decision gate (D12). | Descriptive only until a separate interference-aware design. |
 
-Both adaptive/lesson-plan source defaults are OFF (`config.py:141,150`), and existing rollout/device tasks remain open. No effective production switch was verified. Describe the measured trimming effect as conditional, not universal live behavior.
+All 746 admitted parts: HSK 2.0 levels 1–4 have 63/72/109/181 parts and HSK 3.0 levels 1–3 have 103/73/145, with 4,694 active-word entries in total; 743 parts have scene dialogues.
 
-## 4. What the private aggregate archive changes
+## 5. Duels and social on current main
 
-Read the canonical full aggregate archive, not its old compatibility slices. Source timestamps, selected periods, freshness, metric states and platform overlap were checked against the actual application readers. Exact business numbers stay in the private report.
+- Creation: Mini App `friendChallenge` (`course-v3.html:7545`) posts the opponent's Telegram ID from the visible rating/referral list. Android resolves an opaque ref only inside the caller's leaderboard or referrals (`android_features.py:1860`). The PWA hides the duel actions (`course-v3.html:7780`).
+- Content: ten mock questions from the player's own level and completed parts (`course_challenge_service.py:104`). The winner is decided by percentage, with ties when equal. Wrong answers go to Mistakes (`:490`).
+- Rewards and limits: 6 XP complete, 24 XP win, 12 XP tie, 15-minute cooldown per challenger (`:21–25`). A bot notification is sent. There is no expiry for pending or accepted challenges.
+- Measurement: no Admin projection, archive section or experiment covers duels. Their effect on return or knowledge is **unknown**.
+- Research context: a gamification meta-analysis (Sailer & Homner, 2020) finds small positive effects, strongest when competition is combined with collaboration. Duolingo reports learners who follow friends are 5.6× more likely to finish, a correlation that does not isolate the feature. With learners in the tens per day, matchmaking density is the binding constraint.
 
-- Nonoverlapping recent windows show changed acquisition alongside course engagement; they do not isolate a lesson-format effect.
-- Current retention has small registration-cohort denominators and includes app-open evidence. It does not provide the proposed experiment's new/existing enrollment baseline or universal learning-day distribution.
-- Started/completed distinct-account sets are not matched attempts. Their ratio cannot establish abandonment. Session detail is explicitly unavailable once the bounded reader exceeds its limit.
-- Existing sales A/B is a restricted sales population with an early-signal/not-ready state. It is neither this learning experiment nor a reusable effect estimate.
-- Feedback is older, selected completed responses without a shown/invited denominator. Access/price/technical signals are competing explanations; absent categories do not establish absence of boredom.
-- Device/version inventory is not an active treatment-capable population. Some scoped snapshots are historical; Overall filter availability is not proof a platform has no learners.
-- Rolling snapshots overlap; platform counts can overlap. No sums across them, no fabricated daily series, no public copying of unsuppressed private small cells.
+## 6. Private aggregate archive — magnitudes only
 
-The archive supports descriptive calibration and prioritization. It cannot reconstruct first answer→help→retry→exit, independent transfer, precise audio latency, or satisfaction for the full learning population. Final sample size/horizon still needs the new endpoint's baseline. Low observed enrollment also makes a promised short, small-lift proof unjustified; do not manufacture an MDE to produce an attractive timeline.
+- Daily active learning accounts are in the **tens** and fell from late October to November. Weekly engaged accounts number under one hundred. New registrations are in the tens per week, and new learners who start lessons fewer still.
+- Registration-cohort D7 return is in the low single-digit percent. Recent weekly D7 is often zero. Delayed recall probes for new learners will therefore be mostly missing; bounds are mandatory.
+- Attributed lesson completions are highest on Android, then Telegram, then the iPhone PWA. Android installs are spread over many versions. Desktop has almost no active learners.
+- `sales_value_v1` (can-do + next-outcome bridge) assigned only tens of learners in a month, and about one in ten treatment learners actually saw the bridge. A large first-checkpoint gap arose **before** exposure, which shows the noise scale at this sample size. Exposure must be measured, and small-n differences must not be read as effects.
+- Bot feedback categories are price and limits. The taxonomy has no "repetitive" category, so this neither confirms nor refutes boredom.
+- The archive has no per-account qualified-day distribution, no duel data and no answer/help sequences. These gaps drive tasks 1.4 and 4.4.
 
-## 5. Minimal storage and independent verification
+## 7. External research used
 
-Reuse `CourseMiniAppEvent` canonical uniqueness for an **authoritative** immutable server-only assignment receipt, not best-effort analytics. Existing practice nonce/digest and adaptive first-answer snapshot mechanisms provide reusable patterns. Their existing stores are not interchangeable: practice accepts HSK 2.0 only and is Smart-analysis-gated; `CourseAttempt` requires a legacy lesson FK; adaptive is review-only with 14-day cleanup/one-day answer age. One bounded neutral exercise receipt store is justified for independent assessment/help and source snapshots. A synchronized cross-device course-session/cursor system is not required for stable experiment arms.
+- Retrieval and spacing: Karpicke & Roediger, *Science* 2008 ([doi](https://doi.org/10.1126/science.1152408)); testing helps retention and also changes learning, so probes are interventions.
+- Curiosity: Gruber, Gelman & Ranganath, *Neuron* 2014 ([PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC4252494)). Curiosity states improve memory for the target and incidental material, which supports question framing and the prediction pause.
+- Can-do evidence: [NCSSFL-ACTFL Can-Do Statements](https://www.actfl.org/educator-resources/ncssfl-actfl-can-do-statements) pair "I can" statements with performance evidence. The motivation link is mainly goal-setting research, not a controlled trial.
+- Gamification: [Sailer & Homner 2020](https://link.springer.com/article/10.1007/s10648-019-09498-w).
+- Social benchmark: [Duolingo Friends Quests](https://blog.duolingo.com/friends-quests/) (correlational).
+- Variance reduction: [CUPED, Deng et al. 2013](https://exp-platform.com/cuped/); the same metric before the experiment is usually the strongest covariate.
+- Data quality: [SRM taxonomy](https://www.microsoft.com/en-us/research/publication/diagnosing-sample-ratio-mismatch-in-online-controlled-experiments-a-taxonomy-and-rules-of-thumb-for-practitioners/).
 
-Verification performed against audited runtime source:
+Octalysis is used as a checklist, not a recipe. The loop targets Development & Accomplishment (collection tiers, demonstrated can-dos), Epic Meaning (goal-framed mission) and Unpredictability & Curiosity (next question, prediction pause). It deliberately avoids adding Scarcity, Loss & Avoidance or Social Influence pressure in v1.
 
-- Planner/card/retention/adaptive focused suite: 87 tests run, two PostgreSQL concurrency checks skipped; remaining checks passed. Separate 46 planner/material tests passed and overlap this evidence; do not add totals.
-- Existing adaptive JavaScript module passed using synthetic DOM/network.
-- Seven selected Chromium learning-result tests passed, 26 deselected, with mocked authenticated network and real DOM. No claim of WebKit/physical-device/provider acceptance.
-- Reproduced source-queue checks above preserve type/ref contracts, not educational effectiveness.
+## 8. Minimal storage and verification (at `d7e91f42`)
 
-Focused suite command (use the existing configured environment, not a dependency install): `python3 -m unittest tests.test_course_lesson_plan_service tests.test_course_card_contract tests.test_course_retention_review tests.test_course_adaptive_lesson_service -q`. The two skips are real-PostgreSQL row-lock concurrency cases in `test_course_adaptive_lesson_service.py:590–603`; they remain unverified here. JavaScript command: `node tests/test_course_adaptive_pwa.js`.
+`CourseMiniAppEvent` canonical uniqueness can hold the authoritative assignment. Existing practice nonce/digest and adaptive first-answer snapshots are reusable patterns, but their stores do not fit: practice is HSK 2.0/Smart-gated, `CourseAttempt` needs a legacy lesson FK, and adaptive is review-only with short retention. One neutral receipt table is justified; no synchronized course cursor is needed.
 
-Primary external evidence for the eventual product decision is the real randomized account outcome plus source-grounded independently scored application/recall. CI/source counts establish engineering correctness only. [Retrieval research](https://doi.org/10.1126/science.1152408) motivates measuring application/recall and reminds us that added tests can themselves change learning; it does not prove these HSK formats work. [Experiment data-quality research](https://www.microsoft.com/en-us/research/publication/diagnosing-sample-ratio-mismatch-in-online-controlled-experiments-a-taxonomy-and-rules-of-thumb-for-practitioners/) motivates allocation/loss checks before interpreting effects.
+Earlier verification: the planner/card/retention/adaptive suite ran 87 tests with two PostgreSQL concurrency skips (`tests/test_course_adaptive_lesson_service.py:590–603`). The adaptive JS module and seven Chromium learning-result tests also passed. Command: `python3 -m unittest tests.test_course_lesson_plan_service tests.test_course_card_contract tests.test_course_retention_review tests.test_course_adaptive_lesson_service -q`; `node tests/test_course_adaptive_pwa.js`. This revision is documentation-only and reran no runtime tests.
 
-## 6. Performance branch compatibility snapshot
+## 9. Performance branch compatibility snapshot (2026-11-28)
 
-Owner-requested read-only comparison, 2026-11-28: local `codex/perf-group2-20261123` HEAD `550343d2750700a7202bafee982e2a9202cf02e3`, compared with main `6bc754eaa64ce1599d725f6bc3f16ac7418da950`. The local branch has six unique commits and is 64 commits behind that fetched main. Its extra dirty files were inspected, not modified, staged, tested or merged by this audit. The graph covers committed HEAD only; dirty source was read directly.
-
-| Source status | Evidence / meaning |
-| --- | --- |
-| Committed | Six packages: Dictionary/Phrases cover, slow-start panda/hub skeletons, Rating warm reuse, Pro sheet, checkout/trial first paint and in-place refresh. `550343d2` does not prove eventual merged/device acceptance. |
-| Uncommitted WIP | Active-session Back/exit confirmations and related catalogs/CI/test, including untracked `tests/e2e/test_pwa_session_back.py`. Documentation records local work, but this audit did not independently run it. |
-| Planned | 2.11 opt-in formative local grading; 2.7 remaining lesson/result latency; other open root-tab/startup/Android/backend tasks. No local-grading API/native patch exists in this inspected WIP; current serializers still omit keys. |
-
-Scoped dirty-source identities (Git blob hashes, not a release):
-
-- `app/static/course-v3.html`: `8a4d8e890f800ce628d067d658c9e4d10028e6c2`.
-- `app/static/course_v3_data/iphone-pwa-practice-boot.js`: `4410c08912deea886bc250f0c71dcc323933fd10`.
-- Performance `design.md`: `7fdb2a273d647f2a3f0c9a656b7ff0cd4d20606d`; working `tasks.md`: `5f680be542f2d96a2be7c7b6bdcb4f2513748e29`.
-- Untracked session-Back test: `525cdfa43382d066291b0de3443df115d74615d9`.
-
-Queue/material-ref, plan/picture and resume/mastery extraction blocks were byte-identical across the original `d7e91f42` audit, current main, performance commit and its dirty snapshot (SHA-256 prefixes `7f1e76a1c8b5d3eb`, `adb73d9649cc79aa`, `5104677c38fe506b`). Planner, TTS service, Android LessonPlan, manifest and lesson JSON were unchanged in scope. The 746/109,662 audit therefore remains relevant historical evidence with matching inputs; it is **not** a test of a future merged tree. Re-run the existing programs on the reconciled candidate and pin commit/content/function/audit-program digests before implementation acceptance.
-
-Timing evidence distinction: a committed `pwa_launch` clientlog beacon already exists on main/perf, separate from QA-only `iphone-pwa-perf.js`. It is anonymous/best-effort, skips launches hidden before ready and cannot join account/arm/receipt or establish complete failures/audio latency. No such raw production timing series was read from the private aggregate archive. The existing first-audio wait up to 1.8 s remains in the inspected branch.
-
-The integration map and shared tests are in [design D11](design.md#d11-integrate-with-the-active-performance-work). No new product-runtime tests were run for this documentation-only compatibility update, and no performance improvement or completed merge is claimed.
+Read-only comparison: local `codex/perf-group2-20261123` HEAD `550343d2` against main `6bc754ea`. Committed: Dictionary/Phrases cover, slow-start skeletons, Rating warm reuse, Pro sheet, checkout/trial first paint, in-place refresh. Uncommitted at that time: active-session Back/exit confirmations. Planned: 2.11 opt-in formative local grading and 2.7 result latency. Queue/plan/picture/resume extraction blocks were byte-identical across that branch, its dirty snapshot and main (SHA-256 prefixes `7f1e76a1c8b5d3eb`, `adb73d9649cc79aa`, `5104677c38fe506b`). Re-run the §3 programs on the reconciled candidate before implementation acceptance. Performance status itself is owned by [its checklist](../perf-pwa-android-backend/tasks.md); this snapshot is not updated here.

@@ -1,55 +1,63 @@
 # Spec Delta
 
 ## Purpose
-Compose a coherent teach, apply and evidence cycle within existing lessons while preserving required objectives and each client's established continuation behavior.
+Compose a coherent teach, apply, evidence and next-step cycle inside existing lessons while preserving required objectives and each client's established continuation behavior.
 
 ## ADDED Requirements
 
 ### Requirement: Coherent bounded learning cycle
-Treatment SHALL connect teaching, application, verified evidence and at most one relevant existing next action. Optional contextual/review work MUST fit the session budget; not every part is required to receive a contextual item when eligible material or budget is absent.
+Treatment SHALL connect teaching, application, verified evidence and one existing next action. Contextual and review work MUST use only legal optional slots within the session budget; a part without eligible material or budget keeps the base core path.
 
 #### Scenario: Short session lacks optional capacity
-- **WHEN** protected teaching consumes the available planned budget
-- **THEN** the lesson retains teaching and required retention/exit objectives rather than append unlimited tasks
-- **AND** it uses the base safe path without pretending the selected daily minutes guarantee actual duration
+- **WHEN** protected teaching consumes the planned budget
+- **THEN** the lesson keeps teaching and required retention/exit objectives instead of appending tasks
+- **AND** the selected daily minutes are not presented as a guaranteed duration
 
 ### Requirement: Protect curriculum and retention objectives
-Composition MUST preserve required vocabulary, grammar, source teaching, foundations, retention objectives, official pass/homework rules and lesson order. Canonical material references and existing completion/XP deduplication SHALL remain unchanged.
+Composition MUST preserve required vocabulary, grammar, source teaching, foundations, retention objectives, official pass/homework rules and lesson order. Where a legal optional slot exists, one retrieval opportunity SHALL be kept before novelty is added. Material references and completion/XP dedupe SHALL stay unchanged.
 
 #### Scenario: Candidate conflicts with required content
 - **WHEN** a new task would displace a protected objective or use an unadmitted source
 - **THEN** it is omitted or replaced with an eligible bounded task
-- **AND** the original required content and access decision remain available
+- **AND** the original required content and access decision stay available
 
-### Requirement: Personalization uses verified context and shown history
-Optional selection SHALL use saved goals/time, verified weakness and recent shown-format history. Where multiple safe formats fit, short-session trimming MUST avoid always retaining the same first-ranked format. Missing history SHALL use a bounded cold-start mix without invented mastery.
+### Requirement: Personalization from verified context and shown history
+Optional selection SHALL use the saved goal and time, verified weakness and recent shown-format history. Where several safe formats fit, short sessions MUST NOT always keep the same first-ranked one. Missing history SHALL use a bounded cold-start mix without invented mastery.
 
 #### Scenario: Repeated short sessions
 - **WHEN** several eligible formats address the same objective within budget
-- **THEN** selection rotates them under the frozen policy while necessary objective repetition remains permitted
-- **AND** planned, hidden or failed-to-load items do not count as shown; one-format eligibility records a safe limitation
+- **THEN** selection rotates them under the frozen policy while needed objective repetition stays allowed
+- **AND** planned, hidden or failed-to-load items do not count as shown
+
+### Requirement: Next-part curiosity question
+At the existing hand-off after a confirmed part, treatment SHALL show the next part as a short real-life question in the learner's language, built from that part's reviewed can-do and framed by the learner's goal. It MUST NOT contain the answer, add a second primary action or change reminders, rewards or scarcity.
+
+#### Scenario: Next part has a reviewed question
+- **WHEN** a treatment learner completes a part and the next part's question is available
+- **THEN** the existing continue action and next-part sheet show that question as context
+- **AND** the question does not reveal the next part's answer and no extra CTA, modal or notification appears
+
+#### Scenario: No reviewed question
+- **WHEN** the next part lacks a reviewed question or the learner is on a base-path client
+- **THEN** the existing next-part title and actions appear unchanged
 
 ### Requirement: Existing resume and shared performance delivery
-The change SHALL preserve original local resume and use shared performance entry/readiness/Back/cleanup owners without synchronized cross-device course attempts. Owned receipts MUST remain retry-safe; optional plan/media failure MUST NOT block first usable teaching or mix accounts. Per-turn loaders and competing history handlers MUST NOT be introduced.
+The change SHALL preserve each client's local resume and use the shared performance owners for entry, readiness, Back and cleanup, without synchronized cross-device course attempts. Optional plan or media failure MUST NOT block first teaching. Per-turn loaders and competing history handlers MUST NOT be added.
+
 #### Scenario: Reload or device switch
 - **WHEN** an account resumes on the same or another client
-- **THEN** its arm remains stable while each client's existing course position behavior remains intact
-- **AND** accepted supplemental results replay idempotently or safely expire to base continuation without skipped teaching, duplicate rewards or a promise of synchronized cursors
+- **THEN** its arm stays stable while each client's course position behavior stays intact
+- **AND** accepted supplemental results replay idempotently or expire to base continuation without skipped teaching or duplicate rewards
 
-#### Scenario: Fast entry or a scene turn advances
-- **WHEN** PWA preparation finishes within its 300 ms delay or a learner advances an already open scene
-- **THEN** no new panda/loading interruption is introduced; slow starts reuse the shared 300 ms minimum after showing
-- **AND** Telegram retains its own timing; continuation frames keep verified actor/first-paint/error/retry handling
-
-#### Scenario: Back during a mission
+#### Scenario: Back during a scene or mission
 - **WHEN** a learner swipes Back during an active PWA scene or mission
-- **THEN** the existing flow remains stationary and asks once through its existing exit owner
-- **AND** cancel retains the turn/response state, confirmed exit keeps the established resume promise and cleanup stops obsolete audio without duplicate navigation
+- **THEN** the existing exit owner asks once; cancel keeps the turn state and confirmed exit keeps the established resume promise
+- **AND** cleanup stops obsolete audio without duplicate navigation
 
-### Requirement: Control and treatment configuration is explicit
-Control SHALL retain the pinned existing composition; treatment requires committed server allocation and supported capabilities. Common measurement changes MUST be identified explicitly, with identical bounded policy in both arms, rather than described as an untouched control.
+### Requirement: Explicit control and treatment configuration
+Control SHALL keep the pinned existing composition. Treatment requires committed server allocation, a capable client and a valid item receipt. Common measurement added to both arms MUST be stated as such.
 
-#### Scenario: Measurement is newly added
-- **WHEN** both arms receive a new probe
-- **THEN** the comparison is labelled existing-plus-probes versus bundle-plus-probes
-- **AND** client-supplied arm fields cannot enable treatment and unrelated reminder/paywall/reward policies remain pinned equally
+#### Scenario: Measurement is added to both arms
+- **WHEN** both arms receive the same probe
+- **THEN** the comparison is labelled existing-plus-probes versus loop-plus-probes
+- **AND** a client-supplied arm field cannot enable treatment, and reminder, paywall and reward policies stay equal

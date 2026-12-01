@@ -2,41 +2,37 @@
 
 ## Why
 
-The owner and learners are tired of a predictable lesson experience. Accept that qualitative product problem and design a meaningful change: **learn → act in a situation → see a specific demonstrated ability → take the next relevant learning step**. Many existing card types do not disprove experienced sameness. A/B must establish whether the proposed journey improves learning and regular return.
+Learners and the owner report that lessons feel repetitive. Repetition alone is not the whole problem: a learner also cannot see how much they actually know, what they can now do with it, or why the next lesson is worth opening. The product needs a loop of **learn → apply in a real situation → see verified knowledge and ability grow → want the next step**. A 50/50 test must show whether that loop improves regular study, real knowledge and independent application, not just clicks.
 
-This is a plan-only revision of the existing change/PR, based on GitHub main `d7e91f42851d7823917f62ad04f2faa387a1691c` (2026-11-28), actual queue execution and the owner's private aggregate analytics. [Evidence](evidence.md) separates direct feedback, source findings, observations and gaps. No runtime, migration, production flag or release is changed; private business figures stay outside this public repository.
-
-The owner's active `codex/perf-group2-20261123` is a read-only compatibility reference. Its committed `550343d2`, dirty session-Back snapshot and planned local grading are distinguished in [the integration map](design.md#d11-integrate-with-the-active-performance-work). Latest main `6bc754ea` was compared. Consume those entry/navigation/feedback contracts when available on main rather than implement a parallel version or copy older pages. This task changes only our learning plan, not that branch, plan or work.
+This revision (2026-12-01) keeps the change and PR from 2026-11-27/28 and reviews it against GitHub main `6291756653b4eae4c30c600453c399173d266568`, the private aggregate archive and four product mechanisms the owner asked to evaluate: a personal knowledge collection, a personal mission, curiosity and social connection. [Evidence](evidence.md) separates source facts, aggregate observations, research and gaps. Private figures stay in the owner-local memo, not in this public repository. No runtime, migration, flag or release changes here.
 
 ## What Changes
 
-- Build **two universal experiential families** using existing material: a coherent two-character audio scene with pause/learner role takeover; and a practical mission requiring independent application, including find/repair/reapply. Translation/choice/builders are response primitives, not extra new formats. Reuse picture practice; open speech remains optional formative work under current quotas.
-- Extend the existing planner to preserve core objectives and a useful retrieval opportunity where a legal optional slot exists, then vary contextual practice using goals, verified weakness, time and recent shown history. Short lessons must not grow indefinitely or sacrifice core teaching for novelty.
-- Extend current confirmed feedback beyond its first-part-only correction projection. Show demonstrated ability and one relevant existing next action; reuse animations, XP/streak, Mistakes, Word Mastery, Daily Plan and Voice rather than create parallel systems.
-- Cover all currently admitted HSK 2.0/3.0 courses, UZ/RU/TJ and requested platforms from the outset. Missing material/old clients receive safe fallback. No rewritten pilot lessons, recruitment or unpublished-level activation.
-- Reuse canonical event-store uniqueness for authoritative immutable 50/50 assignment. Add only one bounded neutral exercise receipt store for source snapshots, first responses and help; preserve existing lesson cursors and official completion.
-- Compare the coherent journey under a common measurement policy. Primary: seven-day qualified-learning-day count; D1/D7/D14, completion, transfer/recall and satisfaction remain separate. Analyze new/existing cohorts independently; calibrate sample/horizon from real same-definition evidence, without a promised short proof or invented uplift.
-- Keep default-OFF delivery, tested 60-second online stop and safe offline lease/base continuation. Internal content/security/device/measurement QA precedes one global 50/50 launch.
+- Keep the **two experiential families** from the previous revision: a two-character scene with a pause where the learner takes a role, and a practical mission with find/repair/reapply. The mission also becomes the evidence behind the personal mission (one exercise, two uses).
+- Add a **personal knowledge collection** as a read-only projection over existing word-mastery, completion and mistake records. It shows words met in lessons, words recalled after at least a day, strong words and fading words, with one existing refresh action. No new table, currency or page.
+- Add a **personal mission** to the existing result: what the learner can now do with this part (can-do + one example line), marked *demonstrated* only after a first unaided mission success. The existing onboarding goal selects the emphasis (exam coverage or real-life situations). No new mission system or map.
+- Add **curiosity** at existing hand-offs: the existing next-part sheet shows the next part as a real-life question, and the scene pause asks the learner to predict the reply. No random rewards, fake scarcity or new reminder copy in v1.
+- **Social stays equal in both arms and is evaluated separately.** Duels exist only in Telegram Mini App and Android, have no measured effect and no analytics. The plan adds a privacy-safe descriptive duel read and a decision gate for a later, separately designed change. Nothing social is added to `learning_loop_v1`.
+- **Simplify the experiment to fit real traffic.** Treatment ships on the shared course page (Telegram Mini App + learner PWA) and Android. Desktop and bot chat stay on the base path. Enrollment is capability-gated and symmetric. One preregistered primary (qualified learning days) is stratified by new/existing cohort with pre-period covariate adjustment, with per-cohort harm guardrails. The server receipt doubles as the stop lease, replacing a separate lease system.
+- Keep immutable 50/50 account assignment in the existing event store, one neutral exercise receipt table, common unaided probes in both arms, default-OFF delivery and the existing Admin experiment disclosure.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `contextual-course-exercises`: experiential scene/mission families, verified reuse and safe media/platform fallback.
-- `course-session-composition`: varied objective-preserving optional practice and stable existing resume.
-- `learning-transfer-evidence`: comparable independent evidence, truthful feedback and existing tool continuity.
-- `account-learning-experiment`: immutable assignment, interpretable measurement and reversible global delivery.
+- `contextual-course-exercises`: scene and mission families, source-safe reuse and media/client fallback.
+- `course-session-composition`: objective-preserving optional practice, preserved resume and the curiosity hand-off to the next part.
+- `learning-transfer-evidence`: comparable application/recall evidence, the personal knowledge collection, the personal mission and one truthful next action.
+- `account-learning-experiment`: capability-gated immutable assignment, calibrated analysis, bounded stop and the separate social evaluation.
 
 ### Modified Capabilities
 
-None. Existing `admin-real-analytics` privacy/ownership/bounded-read requirements apply unchanged. Adaptive, picture, P3, performance and monitoring plans retain their own ledgers.
+None. Existing `admin-real-analytics` privacy, ownership and bounded-read requirements apply unchanged.
 
 ## Impact
 
-Extend current planner/factories, result projection/renderers, auth adapters, event/diagnostic/coverage infrastructure and Admin experiment disclosure. Reuse practice nonce/digest and adaptive snapshot/idempotency patterns without changing their scopes or Smart settings. No second curriculum, SRS, Daily Plan, media provider, dashboard or synchronized course-session system.
+Extends the existing lesson planner and card factories, the confirmed result projection and its PWA/Mini App and Android renderers, the authenticated course adapters, the canonical event store, existing diagnostics/coverage and the Admin experiment disclosure. Adds one migration for the neutral receipt table and a reviewed can-do/objective sidecar generated by the existing course data generator. No second curriculum, SRS, Daily Plan, XP economy, mission system, social feature, media provider or dashboard.
 
-All-platform scope includes PWA/Mini App, Android Direct/Play, paired macOS/Windows and existing bot course entry. The explicit request is a task-specific planning exception to Desktop freeze, not a general unfreeze. Bot teaching stays operational; scenes use its authenticated course entry rather than a duplicate chat engine. Public site stays acquisition. Unsupported installed clients retain arm and base flow in ITT.
+Platforms: Telegram Mini App and learner PWA (shared `course-v3.html`) and Android Direct/Play receive the treatment. macOS/Windows Desktop (frozen, near-zero active learners) and bot chat lessons keep the base path; this **replaces** the previous revision's Desktop freeze exception. Public site is unchanged.
 
-Authority: [root rules](../../../AGENTS.md), [AI rules](../../../AI_RULES.md), [memory](../../../PROJECT_MEMORY.md), [P3 checkpoint](../../../localization/P3_ACTIVE_HANDOFF.md), [localization](../../../localization/README.md), [content QA](../../../localization/AI_CONTENT_QA_POLICY.md), [UI skill](../../../.agents/skills/hsk-ai-ui/SKILL.md), [adaptive](../course-adaptive-lesson-engine/), [pictures](../course-interactive-flashcards/), [value-first](../value-first-learning-pro/), [analytics](../../../docs/analytics/ANALYTICS_INTEGRITY_IMPLEMENTATION_PLAN.md), [monitoring](../../../docs/monitoring/MONITORING_CONTEXT.md), [performance](../../../docs/PERFORMANCE_PWA_PROGRESSIVE_LOADING.md). Preserve source/order/answer/progress, ownership, SDK/auth, billing/referral and reward dedupe. Rollback returns to the original-material path without erasing accepted evidence or populated schema.
-
-Performance ownership/state remain in [its existing OpenSpec](../perf-pwa-android-backend/tasks.md). Our plan references its contracts/evidence; it neither changes that checklist nor requires edits, backlinks, progress updates or merges in its branch/work.
+Authority: [AGENTS.md](../../../AGENTS.md), [AI_RULES.md](../../../AI_RULES.md), [PROJECT_MEMORY.md](../../../PROJECT_MEMORY.md), [localization](../../../localization/README.md), [content QA](../../../localization/AI_CONTENT_QA_POLICY.md), [UI skill](../../../.agents/skills/hsk-ai-ui/SKILL.md), [adaptive](../course-adaptive-lesson-engine/), [pictures](../course-interactive-flashcards/), [value-first](../value-first-learning-pro/), [analytics](../../../docs/analytics/ANALYTICS_INTEGRITY_IMPLEMENTATION_PLAN.md), [monitoring](../../../docs/monitoring/MONITORING_CONTEXT.md) and [performance](../perf-pwa-android-backend/tasks.md). Preserve source/order/answers/progress, ownership, SDK/auth, billing/referral and reward dedupe. Rollback returns everyone to the base path without erasing accepted evidence or populated schema.
