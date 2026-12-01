@@ -298,6 +298,10 @@ class ReconciliationSourceChecks:
         self.assertEqual((await self.observer.reconcile_tick())["inserted_facts"], 0)
         self.assertEqual(await self.case.rows(EVENT), [])
 
+    async def test_page_skips_jobs_while_deletion_is_pending(self):
+        await self.native._deletion()
+        self.assertEqual((await self.observer.service.reconciliation_page()).sources, ())
+
     async def test_missing_owner_is_not_reported_as_busy(self):
         self.assertEqual(await self.observer.service.capture_job(9999, self.native.job_id, skip_locked=True), 0)
         self.assertEqual(await self.observer.baseline.observe_member(9999, skip_locked=True), 0)

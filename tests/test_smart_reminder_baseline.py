@@ -374,6 +374,20 @@ class BaselineChecks:
         due=await worker.aggregation_work_page(limit=128)
         self.assertEqual((due.items,due.has_more,due.cursor_after),(((1,True),),False,1))
 
+    async def test_worker_page_skips_blocked_and_deletion_pending_members(self):
+        await self.enroll()
+        _mature_start,matures=windows(self.now,"Etc/UTC")
+        self.report_now=matures
+        worker=SmartReminderBaselineService(self.q.sessions,clock=lambda:self.report_now)
+        self.assertEqual((await worker.aggregation_work_page()).items,((1,True),))
+        async with self.q.sessions.begin() as s:
+            await s.execute(update(User).where(User.id==1).values(status="blocked"))
+        self.assertEqual((await worker.aggregation_work_page()).items,())
+        async with self.q.sessions.begin() as s:
+            await s.execute(update(User).where(User.id==1).values(status="free"))
+        await self.q._deletion()
+        self.assertEqual((await worker.aggregation_work_page()).items,())
+
     async def test_observed_member_rechecks_only_after_six_hours_and_catches_late_learning(self):
         await self.enroll()
         _,matures=windows(self.now,"Etc/UTC")

@@ -144,7 +144,11 @@ class SmartReminderBaselineService:
                 await s.execute(text(f"SET LOCAL lock_timeout = '{WORKER_LOCK_TIMEOUT_MS}ms'"))
             set_phase("baseline_page")
             query=select(MEMBER.c.user_id,MEMBER.c.entered_at,MEMBER.c.timezone_name,MEMBER.c.observed_at).where(
-                MEMBER.c.protocol_version==VERSION,MEMBER.c.expires_at>now)
+                MEMBER.c.protocol_version==VERSION,MEMBER.c.expires_at>now,
+                select(User.id).where(User.id==MEMBER.c.user_id,User.status!="blocked").exists(),
+                ~select(AccountDeletionRequest.id).where(AccountDeletionRequest.status=="submitted",
+                    or_(AccountDeletionRequest.user_id==MEMBER.c.user_id,
+                        AccountDeletionRequest.active_user_id==MEMBER.c.user_id)).exists())
             query=query.add_columns(MEMBER.c.last_reconciled_at)
             if after_user_id is not None: query=query.where(MEMBER.c.user_id>after_user_id)
             rows=(await s.execute(query.order_by(MEMBER.c.user_id).limit(limit+1))).mappings().all()

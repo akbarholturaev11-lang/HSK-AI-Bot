@@ -566,8 +566,13 @@ class SmartReminderAnalysisService:
                     or_(recent(attempt.started_at), recent(attempt.resolved_at))).exists(),
                 select(grant.id).where(grant.job_id == job.id, grant.user_id == job.user_id,
                     recent(grant.received_at)).exists())
+            deletion_pending = select(AccountDeletionRequest.id).where(
+                AccountDeletionRequest.status == "submitted",
+                or_(AccountDeletionRequest.user_id == job.user_id,
+                    AccountDeletionRequest.active_user_id == job.user_id)).exists()
             query = select(job.user_id, job.id).select_from(job).outerjoin(
                 CHECKPOINT, CHECKPOINT.c.job_id == job.id).where(reviewed, fresh_source,
+                ~deletion_pending,
                 or_(CHECKPOINT.c.job_id.is_(None),
                     CHECKPOINT.c.checked_at <= now - RECONCILIATION_RECHECK))
             if after_job_id is not None:
