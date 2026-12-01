@@ -2131,7 +2131,7 @@
     },
     {
       "path": "app/services/voice_practice_service.py",
-      "reason": "UIUX-008 returns an unclear result for an empty or noisy pronunciation transcript before scoring, so such a try writes no word mastery or mistake. Scored attempts, quota accounting and the voice_started/voice_completed session events are unchanged; no analytics event writer sits on the changed path."
+      "reason": "UIUX-008 returns an unclear result for an empty or noisy pronunciation transcript before scoring, so such a try writes no word mastery or mistake. Scored attempts, quota accounting and the voice_started/voice_completed session events are unchanged; no analytics event writer sits on the changed path. 2026-12-01 (NXT-001 4.5): upload turns, pronunciation scoring and Live turn evaluation commit before each AI call, and an upload turn writes its transcription usage row after the reply call instead of before it. The same ai_usage_events rows (source, model, tokens, cost, owner) are written; a failed reply still writes none. Access decisions, quotas, the voice_started/voice_completed events and responses are unchanged; tests/test_voice_practice_ai_transaction.py checks the stored rows on SQLite and PostgreSQL."
     },
     {
       "path": "app/api/course_adaptive.py",
@@ -2453,8 +2453,8 @@
       },
       {
         "target": "app/services/ai_provider.py",
-        "sha256": "911b221ae56f26dad6e2a4fc03f4c64fbf5377d0b2d6951592211279ca1dee4c",
-        "reason": "Reports terminal provider errors before rethrowing them; provider selection, fallback and responses are unchanged. The Chat and Voice server cells remain partial until each has its own failure-to-Inbox proof."
+        "sha256": "553a588d4b1c124e4212dc70dc10726542829729934155f3e85a0365a7557a5e",
+        "reason": "Reports terminal provider errors before rethrowing them; provider selection, fallback and responses are unchanged. The Chat and Voice server cells remain partial until each has its own failure-to-Inbox proof. 2026-12-01 (NXT-001 4.5): the OpenAI fallback client gets the primary's timeout (AI_PRIMARY_TIMEOUT_SECONDS) and an explicit retry count of 2, instead of the SDK's 600 s default; the Gemini client keeps its timeout and the same 2 retries it already had. Provider order, error reporting and responses are unchanged; tests/test_ai_provider.py checks the configured values."
       },
       {
         "target": "app/static/course_v3_data/li-onboarding-runtime.js",
