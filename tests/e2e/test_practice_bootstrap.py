@@ -149,7 +149,10 @@ def test_pwa_recognition_swipe_keeps_course_and_reports_answer(page):
     practice_path = "/iphone-pwa/practice/recognition"
     errors, course_reads, map_refreshes = [], [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.route("**/api/**", lambda route: json_response(route, {"ok": True}))
+    # The course's idle work (the screen-center ad) runs while the exit
+    # question is open; the PWA server names the account on its answers.
+    page.route("**/api/**", lambda route: json_response(
+        route, {"ok": True}, headers={"X-HSK-PWA-User-ID": "7"}))
 
     def course_document(route):
         course_reads.append(route.request.url)
@@ -194,18 +197,27 @@ def test_pwa_recognition_swipe_keeps_course_and_reports_answer(page):
     expect(frame.locator(".tile")).to_have_count(4)
     wrong = frame.locator("body").evaluate("() => quiz[qi].opts.findIndex(option => !option.ok)")
     frame.locator(".tile").nth(wrong).click()
+    reports = []
+    page.on("request", lambda request: reports.append(request)
+            if request.url.endswith("/api/v3/pwa/practice/report") else None)
+    frame.locator("body").evaluate("""body => {
+        for (const [type, touches] of [
+            ['touchstart', [{clientX: 35, clientY: 150}]],
+            ['touchmove', [{clientX: 145, clientY: 150}]],
+            ['touchend', []],
+        ]) {
+            const event = new Event(type, {bubbles: true, cancelable: true});
+            Object.defineProperty(event, 'touches', {value: touches});
+            body.dispatchEvent(event);
+        }
+    }""")
+    # Owner decision (2026-11-30): while a word is on screen, the swipe asks
+    # first; the practice and its answer stay until the learner leaves.
+    expect(frame.locator(".hsk-pwa-exit:not([hidden])")).to_be_visible()
+    expect(page.locator("#pwa-practice-layer")).to_have_count(1)
+    assert reports == []
     with page.expect_request("**/api/v3/pwa/practice/report") as sent:
-        frame.locator("body").evaluate("""body => {
-            for (const [type, touches] of [
-                ['touchstart', [{clientX: 35, clientY: 150}]],
-                ['touchmove', [{clientX: 145, clientY: 150}]],
-                ['touchend', []],
-            ]) {
-                const event = new Event(type, {bubbles: true, cancelable: true});
-                Object.defineProperty(event, 'touches', {value: touches});
-                body.dispatchEvent(event);
-            }
-        }""")
+        frame.locator(".hsk-pwa-exit-leave").click()
     expect(page.locator("#pwa-practice-layer")).to_have_count(0)
     expect(page.locator("#s-mashq.on #m-recog")).to_be_visible()
     assert len(course_reads) == 1
