@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskSceneSurface
 import com.pomp.hskai.core.design.components.HskBrandLoader
 import com.pomp.hskai.core.design.components.HskContentSkeleton
@@ -117,7 +118,7 @@ fun RatingScreen(
             ) {
                 item {
                     Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 30.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = PompSpacing.XXXLarge).testTag("rating-toolbar"),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         HskSectionTitle(

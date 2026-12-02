@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -84,6 +86,7 @@ class RatingNavigationTest {
         }
         compose.onNodeWithContentDescription("Bellashuvlar va chaqiruvlar").assertDoesNotExist()
         compose.onNodeWithContentDescription("Bildirishnomalar").assertDoesNotExist()
+        compose.onNodeWithTag("rating-toolbar").assertHeightIsAtLeast(48.dp)
         compose.onNodeWithText("Akbar Rival").assertIsDisplayed()
     }
 
