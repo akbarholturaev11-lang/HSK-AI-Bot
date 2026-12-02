@@ -1861,6 +1861,7 @@
     {
       "path": "app/api/android_features.py",
       "flows": [
+        "notifications",
         "practice",
         "assessments",
         "mistake_review",

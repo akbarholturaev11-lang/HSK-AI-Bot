@@ -13,7 +13,7 @@ Goals: semantic PWA inbox parity, minimal native integration, safe bounded read.
 - Keep native inbox state in a session-owned ViewModel and list state above child navigation; first open and explicit refresh fetch once. Profile remains in the existing SaveableStateHolder.
 - Reuse bundled UZ/RU/TJ copy, 48dp icon targets, existing scene/list/header components. Challenges retain existing respond/start screens and a focused challenge-only load.
 - Analytics Impact: read-only projection/navigation, no delivery/open/conversion claim; existing authenticated notification-open telemetry remains unchanged. Inbox usage has no verified KPI and remains unavailable.
-- Monitoring Impact: register the new GET in the existing server ROUTE_MAP for sanitized api_5xx incidents/Admin Inbox. Native normal API failures render retry; no new native coverage claim. Preserve current reporter/diagnostic contracts; record justified exact-source/presentation exemptions where required.
+- Monitoring Impact: register the GET in server ROUTE_MAP and explicitly report unexpected read exceptions before returning 503 (the middleware deliberately ignores 503). Tag native 5xx/decode failures with notifications/app in the existing bearer intake. Real PostgreSQL/Admin Inbox chain tests cover both paths; no FCM/provider/OS-delivery coverage is inferred. Expected offline/timeout/refusal remains a local retry state. Profile/rating package exemptions apply only to unchanged app-shell/reward diagnostics.
 - Graphify is unavailable; manually trace Profile → inbox → repository → native bearer → shared course/account reads and challenge Back paths.
 
 ## Risks / Trade-offs

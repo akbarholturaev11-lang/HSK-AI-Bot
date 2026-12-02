@@ -1,5 +1,5 @@
 ## 1. Owned feed
-- [ ] 1.1 Extract existing account read projection and add native GET; verify PWA regressions and native isolation, bounds, no ACK and Play filtering tests.
+- [x] 1.1 Extract existing account read projection and add native GET; verify PWA regressions and native isolation, bounds, no ACK and Play filtering tests.
 ## 2. Native inbox
 - [ ] 2.1 Move Profile/Rating entry, wire session-owned inbox and challenges; verify Compose navigation/state coverage and ViewModel loading/failure/deduplication tests.
 - [ ] 2.2 Reuse locale resources and register monitoring/analytics impact; verify localization and coverage guards.
