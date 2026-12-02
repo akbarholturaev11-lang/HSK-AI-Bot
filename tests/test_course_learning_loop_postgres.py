@@ -17,7 +17,7 @@ from app.services.course_learning_loop_service import (
 )
 from tests.test_course_learning_loop_service import STAMP
 
-URL = os.environ.get("LEARNING_LOOP_TEST_DATABASE_URL", "")
+URL = os.environ.get("LEARNING_LOOP_TEST_DATABASE_URL") or os.environ.get("ANALYTICS_TEST_DATABASE_URL", "")
 
 
 @unittest.skipUnless(URL, "requires isolated local LEARNING_LOOP_TEST_DATABASE_URL")

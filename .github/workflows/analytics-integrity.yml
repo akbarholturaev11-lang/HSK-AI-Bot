@@ -70,6 +70,9 @@ jobs:
           tests/test_monitoring_intake.py
           tests/test_monitoring_routes.py
           tests/test_monitoring_server_chain.py
+          tests/test_course_learning_loop_service.py
+          tests/test_course_learning_loop_postgres.py
+          tests/test_course_learning_loop_adapters.py
           tests/test_monitoring_android_chain.py
           tests/test_monitoring_pwa_chain.py
           tests/test_monitoring_admin_inbox.py
