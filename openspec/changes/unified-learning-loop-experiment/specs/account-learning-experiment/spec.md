@@ -106,6 +106,20 @@ Duels, league, rivalry and referrals SHALL behave identically in both arms. Exis
 - **THEN** it includes league/ranking participation, duel creation/acceptance/completion, unresolved age, participant share, repeat pairs and later study after wins/losses/ties with matched mature windows
 - **AND** unavailable exposure or result-view timing is explicit, private output has no identifiers, and participant or win/loss comparisons remain correlational
 
+### Requirement: Paid Pro conversion as a business outcome
+The experiment SHALL assess confirmed first paid Pro conversion as a prespecified secondary business outcome using existing payment sources. Eligibility MUST be frozen at enrollment; the denominator MUST NOT depend on later exposure or clicks. The single learning primary stays unchanged. Learning and commercial conclusions MUST be reported separately; payment uplift cannot excuse learning harm.
+
+#### Scenario: Eligible learner purchases Pro
+- **WHEN** a baseline first-purchase-eligible account receives its first verified paid Pro grant within [0,168) elapsed hours after enrollment
+- **THEN** it counts once by canonical owner and original approval time, including another supported purchase surface with verified ownership
+- **AND** the report shows mature eligible denominators, conversion difference and uncertainty, baseline trial status, and refunds/chargebacks separately
+
+#### Scenario: Clicks, grants or insufficient payment evidence
+- **WHEN** an account only opens checkout, has a pending payment, free trial/grant, course unlock or renewal, or ownership/history coverage is incomplete
+- **THEN** none is fabricated as a first paid Pro conversion, and unsupported evidence stays unknown
+- **AND** prior refunded/charged-back purchases still exclude first-ever eligibility, submission time never substitutes for approval time, and conversion reversals stay visible
+- **AND** purchase power is calibrated separately; sparse or immature payments remain inconclusive, and study gains alone do not prove commercial success
+
 ### Requirement: Orthogonal concurrent experiments
 Assignment SHALL use a seed independent of the sales and Smart reminder experiments. Treatment MUST NOT change sales bridge content, offers, prices or reminders, and the existing result-then-bridge order SHALL hold.
 
