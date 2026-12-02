@@ -267,6 +267,7 @@ jobs:
             tests/test_android_course_rank_completion.py \
             tests/test_android_features_api.py \
             tests/test_android_inbox.py \
+            tests/test_android_flow_report_capture.py \
             tests/test_android_lava_checkout.py \
             tests/test_android_activity_feedback.py \
             tests/test_android_assistant_service.py \
