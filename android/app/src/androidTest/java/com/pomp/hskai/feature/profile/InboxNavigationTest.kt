@@ -1,11 +1,20 @@
 package com.pomp.hskai.feature.profile
 
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.data.api.AndroidInboxResponse
@@ -16,10 +25,41 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 
 @RunWith(AndroidJUnit4::class)
 class InboxNavigationTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun inboxChromeAndEmptyStateRemainReachableInAllLocalesAtLargeType() {
+        val language = mutableStateOf("uz")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.setContent {
+            val config = Configuration(LocalConfiguration.current).apply {
+                setLocale(Locale.forLanguageTag(language.value))
+                fontScale = 2f
+            }
+            val localized = context.createConfigurationContext(config)
+            CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {
+                PompHskAiTheme {
+                    Box(Modifier.width(320.dp)) {
+                        InboxScreen(state = InboxUiState(feed = AndroidInboxResponse(true)),
+                            listState = rememberLazyListState(), onBack = {}, onRetry = {},
+                            onOpenChallenges = {}, onAction = {})
+                    }
+                }
+            }
+        }
+        for (locale in listOf("uz", "ru", "tg")) {
+            compose.runOnIdle { language.value = locale }
+            val copy = context.createConfigurationContext(Configuration(context.resources.configuration).apply {
+                setLocale(Locale.forLanguageTag(locale))
+            })
+            compose.onNodeWithContentDescription(copy.getString(R.string.hsk_common_action_back)).assertIsDisplayed()
+            compose.onNodeWithContentDescription(copy.getString(R.string.hsk_common_common_refresh)).assertIsDisplayed()
+            compose.onNodeWithText(copy.getString(R.string.hsk_course_pwa_inbox_empty)).assertIsDisplayed()
+        }
+    }
 
     @Test fun profileBellBesideSettingsOpensGeneralInboxAndChallengesReturnOneStep() {
         var settings = 0

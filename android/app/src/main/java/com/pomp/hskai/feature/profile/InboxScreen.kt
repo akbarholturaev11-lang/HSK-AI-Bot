@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -46,7 +47,9 @@ fun InboxScreen(
                 }
                 Text(stringResource(R.string.hsk_common_desktopA11y_notifications),
                     style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                TextButton(onClick = onRetry, enabled = !state.loading) { Text(stringResource(R.string.hsk_common_common_refresh)) }
+                IconButton(onClick = onRetry, enabled = !state.loading) {
+                    Icon(Icons.Filled.Refresh, stringResource(R.string.hsk_common_common_refresh))
+                }
             }
             LazyColumn(
                 state = listState,
