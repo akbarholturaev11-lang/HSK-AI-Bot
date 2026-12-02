@@ -9,18 +9,24 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.pomp.hskai.BuildConfig
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
-import com.pomp.hskai.core.design.components.HskContentSkeleton
+import com.pomp.hskai.core.design.PompSpacing
+import com.pomp.hskai.core.design.components.HskSkeletonBlock
+import com.pomp.hskai.core.design.components.HSK_SKELETON_TAG
 import com.pomp.hskai.core.design.components.HskSceneSurface
 import java.time.Instant
 import java.time.ZoneId
@@ -39,27 +45,35 @@ fun InboxScreen(
 ) {
     BackHandler(onBack = onBack)
     val rows = remember(state.feed, externalCheckout) { state.feed?.let { inboxRows(it, externalCheckout) }.orEmpty() }
-    HskSceneSurface(modifier = Modifier.fillMaxSize()) {
+    HskSceneSurface(modifier = Modifier.fillMaxSize().testTag("inbox-surface")) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.hsk_common_action_back))
+            Row(Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Small), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack, modifier = Modifier.size(PompSpacing.XXXLarge)) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.hsk_common_action_back), tint = PompColors.InkSecondary)
                 }
                 Text(stringResource(R.string.hsk_common_desktopA11y_notifications),
-                    style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                IconButton(onClick = onRetry, enabled = !state.loading) {
-                    Icon(Icons.Filled.Refresh, stringResource(R.string.hsk_common_common_refresh))
+                    style = MaterialTheme.typography.titleLarge, color = PompColors.Ink,
+                    modifier = Modifier.weight(1f).semantics { heading() })
+                IconButton(onClick = onRetry, enabled = !state.loading, modifier = Modifier.size(PompSpacing.XXXLarge)) {
+                    Icon(Icons.Filled.Refresh, stringResource(R.string.hsk_common_common_refresh), tint = PompColors.InkSecondary)
                 }
             }
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().testTag("inbox-list"),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(PompSpacing.Large),
+                verticalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
             ) {
                 item(key = "challenges") {
-                    TextButton(onClick = onOpenChallenges, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.rating_challenges_bell))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = PompSpacing.XXXLarge)
+                            .clickable(role = Role.Button, onClick = onOpenChallenges)
+                            .padding(vertical = PompSpacing.Medium),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(R.string.rating_challenges_bell), color = PompColors.Ink,
+                            style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = PompColors.InkSecondary)
                     }
                 }
                 items(rows, key = { it.id }) { row ->
@@ -67,12 +81,13 @@ fun InboxScreen(
                 }
                 // Retried content stays in place; only the trailing slot is pending.
                 if (state.loading) item(key = "loading") {
-                    HskContentSkeleton(rows = if (rows.isEmpty()) 4 else 1, compact = true, modifier = Modifier.fillMaxWidth())
+                    InboxPendingRows(count = if (rows.isEmpty()) 4 else 1)
                 }
                 state.error?.let { error ->
                     item(key = "error") {
                         Column {
-                            Text(stringResource(error.messageRes), color = PompColors.InkSecondary)
+                            Text(stringResource(error.messageRes), color = PompColors.InkSecondary,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                             TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
                         }
                     }
@@ -82,6 +97,37 @@ fun InboxScreen(
                 }
             }
         }
+    }
+}
+
+/** Match the flat notice anatomy; no avatar, trailing metric or raised card is pending. */
+@Composable
+private fun InboxPendingRows(count: Int) {
+    val loading = stringResource(R.string.hsk_common_state_loading)
+    val density = LocalDensity.current
+    val titleHeight = with(density) { MaterialTheme.typography.titleMedium.lineHeight.toDp() }
+    val bodyHeight = with(density) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
+    val metaHeight = with(density) { MaterialTheme.typography.bodyMedium.lineHeight.toDp() }
+    Column(Modifier.fillMaxWidth().testTag(HSK_SKELETON_TAG).semantics {
+        contentDescription = loading
+        progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+    }, verticalArrangement = Arrangement.spacedBy(PompSpacing.Medium)) {
+        repeat(count) {
+            Column(Modifier.fillMaxWidth().padding(vertical = PompSpacing.Medium)) {
+                InboxPendingLine(.56f, titleHeight)
+                InboxPendingLine(.92f, bodyHeight)
+                InboxPendingLine(.72f, bodyHeight)
+                InboxPendingLine(.36f, metaHeight)
+                HorizontalDivider(Modifier.padding(top = PompSpacing.Medium), color = PompColors.Divider)
+            }
+        }
+    }
+}
+
+@Composable
+private fun InboxPendingLine(width: Float, lineHeight: Dp) {
+    Box(Modifier.fillMaxWidth().height(lineHeight), contentAlignment = Alignment.CenterStart) {
+        HskSkeletonBlock(Modifier.fillMaxWidth(width).height(lineHeight / 2))
     }
 }
 
@@ -100,21 +146,23 @@ private fun InboxNoticeRow(row: InboxRow, onAction: (String) -> Unit, externalCh
         if (hsk30) R.string.hsk_course_subscription_page_payment_approved_text
         else R.string.hsk_course_subscription_page_pro_approved_text
     ) else payment?.reason.orEmpty()
+    val actionable = row.action in setOf("course", "rating", "profile", "subscription", "hsk30_subscription") &&
+        (externalCheckout || row.action !in setOf("subscription", "hsk30_subscription"))
     Column(Modifier.fillMaxWidth()
-        .clickable(enabled = row.action in setOf("course", "rating", "profile", "subscription", "hsk30_subscription") &&
-            (externalCheckout || row.action !in setOf("subscription", "hsk30_subscription"))) { onAction(row.action) }
-        .padding(vertical = 12.dp).heightIn(min = 48.dp)) {
+        .then(if (actionable) Modifier.clickable(role = Role.Button) { onAction(row.action) } else Modifier)
+        .padding(vertical = PompSpacing.Medium).heightIn(min = PompSpacing.XXXLarge)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = PompColors.Ink)
-        if (body.isNotBlank() && body != title) Text(body, color = PompColors.InkSecondary)
-        val stamp = remember(row.createdAt) {
-            runCatching { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+        if (body.isNotBlank() && body != title) Text(body, color = PompColors.InkSecondary, style = MaterialTheme.typography.bodyLarge)
+        val locale = LocalConfiguration.current.locales[0]
+        val stamp = remember(row.createdAt, locale) {
+            runCatching { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale)
                 .format(Instant.parse(row.createdAt).atZone(ZoneId.systemDefault())) }.getOrDefault("")
         }
         val meta = listOfNotNull(payment?.let { "№${it.paymentId} · ${it.amount} ${it.currency}" }, stamp.takeIf { it.isNotBlank() }).joinToString(" · ")
-        if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodySmall, color = PompColors.InkSecondary)
+        if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodyMedium, color = PompColors.InkSecondary)
         if (row.action in setOf("subscription", "hsk30_subscription") && payment != null && externalCheckout) {
             Text(stringResource(R.string.hsk_course_subscription_page_retry_payment), color = PompColors.CinnabarDark)
         }
-        HorizontalDivider(modifier = Modifier.padding(top = 12.dp), color = PompColors.Divider)
+        HorizontalDivider(modifier = Modifier.padding(top = PompSpacing.Medium), color = PompColors.Divider)
     }
 }

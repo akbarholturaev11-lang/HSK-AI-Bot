@@ -7,14 +7,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.R
+import com.pomp.hskai.BuildConfig
+import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.settings.AppSettings
+import com.pomp.hskai.core.settings.AppThemeMode
+import com.pomp.hskai.data.api.InboxPaymentDto
+import kotlinx.coroutines.runBlocking
+import java.io.File
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.data.api.AndroidInboxResponse
@@ -31,33 +40,86 @@ import java.util.Locale
 class InboxNavigationTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun inboxChromeAndEmptyStateRemainReachableInAllLocalesAtLargeType() {
+    @Test fun inboxChromeAndStatesRenderInAllLocalesBothThemesAndLargeType() {
         val language = mutableStateOf("uz")
+        val large = mutableStateOf(false)
+        val state = mutableStateOf(InboxUiState(feed = AndroidInboxResponse(true)))
         val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val settings = AppSettings(context)
+        val folder = File(context.getExternalFilesDir(null), "inbox-qa").apply { mkdirs() }
+        var hostContext: android.content.Context? = null
         compose.setContent {
+            val host = LocalView.current.context
+            SideEffect { hostContext = host }
             val config = Configuration(LocalConfiguration.current).apply {
                 setLocale(Locale.forLanguageTag(language.value))
-                fontScale = 2f
+                fontScale = if (large.value) 2f else 1f
             }
             val localized = context.createConfigurationContext(config)
             CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {
                 PompHskAiTheme {
-                    Box(Modifier.width(320.dp)) {
-                        InboxScreen(state = InboxUiState(feed = AndroidInboxResponse(true)),
+                    Box(Modifier.width(if (large.value) 320.dp else 390.dp)) {
+                        InboxScreen(state = state.value,
                             listState = rememberLazyListState(), onBack = {}, onRetry = {},
                             onOpenChallenges = {}, onAction = {})
                     }
                 }
             }
         }
-        for (locale in listOf("uz", "ru", "tg")) {
-            compose.runOnIdle { language.value = locale }
-            val copy = context.createConfigurationContext(Configuration(context.resources.configuration).apply {
-                setLocale(Locale.forLanguageTag(locale))
-            })
-            compose.onNodeWithContentDescription(copy.getString(R.string.hsk_common_action_back)).assertIsDisplayed()
-            compose.onNodeWithContentDescription(copy.getString(R.string.hsk_common_common_refresh)).assertIsDisplayed()
-            compose.onNodeWithText(copy.getString(R.string.hsk_course_pwa_inbox_empty)).assertIsDisplayed()
+        compose.waitForIdle()
+        val host = requireNotNull(hostContext)
+        val originalConfig = Configuration(host.resources.configuration)
+        try {
+            for (dark in listOf(false, true)) {
+                runBlocking { settings.setThemeMode(if (dark) AppThemeMode.DARK else AppThemeMode.LIGHT) }
+                compose.waitUntil(5_000) { PompColors.IsDark == dark }
+                for (locale in listOf("uz", "ru", "tg")) {
+                    val copy = context.createConfigurationContext(Configuration(context.resources.configuration).apply {
+                        setLocale(Locale.forLanguageTag(locale))
+                    })
+                    compose.runOnIdle {
+                        @Suppress("DEPRECATION")
+                        host.resources.updateConfiguration(Configuration(originalConfig).apply {
+                            setLocale(Locale.forLanguageTag(locale))
+                        }, host.resources.displayMetrics)
+                        language.value = locale
+                        large.value = dark
+                        state.value = InboxUiState(feed = AndroidInboxResponse(true))
+                    }
+                    compose.onNodeWithContentDescription(copy.getString(R.string.hsk_common_action_back)).assertIsDisplayed()
+                    compose.onNodeWithContentDescription(copy.getString(R.string.hsk_common_common_refresh)).assertIsDisplayed()
+                    compose.onNodeWithText(copy.getString(R.string.hsk_course_pwa_inbox_empty)).assertIsDisplayed()
+                    fun shot(name: String) {
+                        compose.waitUntil(5_000) { PompColors.IsDark == dark }
+                        val bitmap = compose.onNodeWithTag("inbox-surface").captureToImage().asAndroidBitmap()
+                        File(folder, "${BuildConfig.FLAVOR}-$locale-${if (dark) "dark-large" else "light"}-$name.png").outputStream().use {
+                            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                        }
+                    }
+                    shot("empty")
+                    compose.runOnIdle { state.value = InboxUiState(loading = true) }
+                    compose.onNodeWithContentDescription(copy.getString(R.string.hsk_common_state_loading)).assertIsDisplayed()
+                    shot("loading")
+                    compose.runOnIdle {
+                        state.value = InboxUiState(feed = AndroidInboxResponse(true,
+                            notifications = listOf(InboxNoticeDto(1, title = copy.getString(R.string.profile_notifications_category_study),
+                                body = copy.getString(R.string.profile_notifications_goal), action = "course", createdAt = "2026-12-02T09:00:00Z")),
+                            paymentReviews = listOf(InboxPaymentDto(7, "approved", planType = "hsk30_unlock",
+                                reviewedAt = "2026-12-02T08:00:00Z", amount = "89", currency = "TJS"))))
+                    }
+                    compose.onNodeWithText(copy.getString(R.string.profile_notifications_category_study)).assertIsDisplayed()
+                    shot("data")
+                    compose.runOnIdle { state.value = InboxUiState(error = ApiError.Offline) }
+                    compose.onNodeWithText(copy.getString(ApiError.Offline.messageRes)).assertIsDisplayed()
+                    shot("error")
+                }
+            }
+        } finally {
+            runBlocking { settings.setThemeMode(AppThemeMode.LIGHT) }
+            compose.runOnIdle {
+                @Suppress("DEPRECATION")
+                host.resources.updateConfiguration(originalConfig, host.resources.displayMetrics)
+            }
         }
     }
 

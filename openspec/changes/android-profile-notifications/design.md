@@ -27,3 +27,12 @@ Goals: semantic PWA inbox parity, minimal native integration, safe bounded read.
 ## Migration Plan
 
 Additive GET and source update after focused backend/native checks. Revert the change to roll back; there are no persistent mutations. Public binary publication still requires separate owner device acceptance.
+
+## UI review against hsk-ai-ui
+
+Authority: `.agents/skills/hsk-ai-ui/SKILL.md` and its layout, spacing, typography, iconography, surfaces, buttons, component composition and data-state references. The inbox is a dedicated history/list surface in the Reports family; Profile keeps its existing Settings/dashboard entry structure.
+
+- Use `PompSpacing` for the changed layout, the existing theme-aware `PompColors` and native semantic typography. Back/refresh/bell retain native 48dp hit targets and neutral flat icons. Challenges use a plain navigation row.
+- Notification text and payment facts are the primary records, so they remain fully readable rather than using the optional-description clamp. Metadata uses the 14sp body role; dates follow the selected locale.
+- The initial skeleton uses the shared skeleton primitive with notice-shaped title/body/date slots, scalable line heights and no fabricated avatar, value or raised card. Refresh keeps existing row positions. Loading, title and errors have accessibility semantics.
+- `InboxNavigationTest` captures synthetic empty/loading/data/error screens in UZ/RU/TJ, light 390dp/normal type and dark 320dp/200% type. The regression action pulls the screenshots into its existing Android test reports. These captures require visual review; source or compile checks alone are not a 100% visual-compliance claim.

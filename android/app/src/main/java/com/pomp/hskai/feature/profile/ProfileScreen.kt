@@ -101,6 +101,7 @@ import com.pomp.hskai.core.auth.AuthProvider
 import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.core.auth.LinkedAccount
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskSceneSurface
 import com.pomp.hskai.core.design.PompShapes
 import com.pomp.hskai.core.design.PompSpacing
@@ -503,7 +504,7 @@ internal fun ProfileToolbar(
         )
         SectionHint(hints = hints, section = "profile", onDismiss = onDismissHint)
         Box(
-            modifier = Modifier.size(48.dp).clickable(role = Role.Button, onClick = onOpenNotifications),
+            modifier = Modifier.size(PompSpacing.XXXLarge).clickable(role = Role.Button, onClick = onOpenNotifications),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
