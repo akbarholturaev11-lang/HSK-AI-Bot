@@ -1410,8 +1410,8 @@ private fun AppRoot(
                             "course" -> selectedTab = MainTab.COURSE
                             "rating" -> selectedTab = MainTab.RATING
                             "profile" -> selectedTab = MainTab.PROFILE
-                            "subscription" -> if (BuildConfig.EXTERNAL_CHECKOUT_ENABLED) {
-                                checkoutOrigin = "profile_subscription"
+                            "subscription", "hsk30_subscription" -> if (BuildConfig.EXTERNAL_CHECKOUT_ENABLED) {
+                                checkoutOrigin = if (action == "hsk30_subscription") "hsk30_content" else "profile_subscription"
                                 checkoutVisible = true
                             }
                         }

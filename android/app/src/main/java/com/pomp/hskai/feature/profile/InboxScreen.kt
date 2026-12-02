@@ -97,8 +97,8 @@ private fun InboxNoticeRow(row: InboxRow, onAction: (String) -> Unit, externalCh
         else R.string.hsk_course_subscription_page_pro_approved_text
     ) else payment?.reason.orEmpty()
     Column(Modifier.fillMaxWidth()
-        .clickable(enabled = row.action in setOf("course", "rating", "profile", "subscription") &&
-            (externalCheckout || row.action != "subscription")) { onAction(row.action) }
+        .clickable(enabled = row.action in setOf("course", "rating", "profile", "subscription", "hsk30_subscription") &&
+            (externalCheckout || row.action !in setOf("subscription", "hsk30_subscription"))) { onAction(row.action) }
         .padding(vertical = 12.dp).heightIn(min = 48.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = PompColors.Ink)
         if (body.isNotBlank() && body != title) Text(body, color = PompColors.InkSecondary)
@@ -108,7 +108,7 @@ private fun InboxNoticeRow(row: InboxRow, onAction: (String) -> Unit, externalCh
         }
         val meta = listOfNotNull(payment?.let { "№${it.paymentId} · ${it.amount} ${it.currency}" }, stamp.takeIf { it.isNotBlank() }).joinToString(" · ")
         if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodySmall, color = PompColors.InkSecondary)
-        if (row.action == "subscription" && payment != null && externalCheckout) {
+        if (row.action in setOf("subscription", "hsk30_subscription") && payment != null && externalCheckout) {
             Text(stringResource(R.string.hsk_course_subscription_page_retry_payment), color = PompColors.CinnabarDark)
         }
         HorizontalDivider(modifier = Modifier.padding(top = 12.dp), color = PompColors.Divider)

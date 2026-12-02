@@ -102,4 +102,11 @@ class InboxViewModelTest {
         assertFalse(play.any { it.id == "account-1" || it.action == "subscription" })
         assertEquals(2, play.count { it.payment != null })
     }
+    @Test fun rejectedHsk30NoticeKeepsItsProductAndPlayHasNoCheckoutAction() {
+        val rejected = InboxPaymentDto(8, "rejected", planType = "hsk30_unlock")
+        val feed = AndroidInboxResponse(true, paymentReviews = listOf(rejected), paymentAction = rejected)
+        assertEquals("hsk30_subscription", inboxRows(feed, true).single().action)
+        assertEquals("", inboxRows(feed, false).single().action)
+    }
+
 }

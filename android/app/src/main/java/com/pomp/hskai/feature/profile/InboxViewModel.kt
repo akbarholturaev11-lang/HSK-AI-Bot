@@ -32,11 +32,12 @@ internal fun inboxRows(feed: AndroidInboxResponse, externalCheckout: Boolean): L
         .map {
             InboxRow("payment-${it.paymentId}", it.reviewedAt, payment = it, action = when {
                 it.status == "approved" -> "course"
-                externalCheckout && feed.paymentAction?.paymentId == it.paymentId -> "subscription"
+                externalCheckout && feed.paymentAction?.paymentId == it.paymentId ->
+                    if (it.planType == "hsk30_unlock") "hsk30_subscription" else "subscription"
                 else -> ""
             })
         }
-    return (rows.filter { externalCheckout || it.action != "subscription" } + payments)
+    return (rows.filter { externalCheckout || it.action !in setOf("subscription", "hsk30_subscription") } + payments)
         .sortedByDescending { runCatching { Instant.parse(it.createdAt).toEpochMilli() }.getOrDefault(0) }
 }
 
