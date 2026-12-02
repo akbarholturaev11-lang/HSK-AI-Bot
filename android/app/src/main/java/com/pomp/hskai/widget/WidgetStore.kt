@@ -111,12 +111,15 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
         change { it.copy(reminderEnabled = enabled && it.linked) }
     }
 
-    internal suspend fun requestStudyPreference(epoch: String, enabled: Boolean): StudyPreferenceIntent? = mutex.withLock {
+    internal suspend fun requestStudyPreference(epoch: String, enabled: Boolean, isDefault: Boolean = false): StudyPreferenceIntent? = mutex.withLock {
         var pending: StudyPreferenceIntent? = null
         change { old ->
-            if (!old.linked || old.epoch != epoch) old else {
-                pending = StudyPreferenceIntent(enabled = enabled, previousEnabled = old.reminderEnabled)
-                old.copy(reminderEnabled = if (enabled) old.reminderEnabled else false, pendingStudyPreference = pending)
+            if (!old.linked || old.epoch != epoch ||
+                isDefault && (old.studyReminderChoice != null || old.pendingStudyPreference != null)) old else {
+                pending = StudyPreferenceIntent(enabled = enabled, previousEnabled = old.reminderEnabled,
+                    isDefault = isDefault, masterEnabled = true.takeIf { enabled && !isDefault })
+                old.copy(studyReminderChoice = enabled,
+                    reminderEnabled = if (enabled) old.reminderEnabled else false, pendingStudyPreference = pending)
             }
         }
         pending
@@ -138,13 +141,27 @@ class WidgetStore(private val dataStore: DataStore<Preferences>) {
 
     internal suspend fun finishStudyPreference(epoch: String, id: String, enabled: Boolean? = null) = mutex.withLock {
         change { old -> if (old.linked && old.epoch == epoch && old.pendingStudyPreference?.requestId == id)
-            old.copy(pendingStudyPreference = null, reminderEnabled = enabled ?: old.reminderEnabled) else old }
+            old.copy(pendingStudyPreference = null, reminderEnabled = enabled ?: old.reminderEnabled,
+                studyReminderChoice = if (old.pendingStudyPreference.isDefault && enabled != null) enabled
+                    else old.studyReminderChoice) else old }
+    }
+
+    /** A definite CAS refusal did not mutate the server; retry only the same live intent. */
+    internal suspend fun rebaseStudyPreference(epoch: String, id: String) = mutex.withLock {
+        change { old ->
+            val pending = old.pendingStudyPreference
+            if (!old.linked || old.epoch != epoch || pending?.requestId != id) old
+            else old.copy(pendingStudyPreference = pending.copy(
+                requestId = java.util.UUID.randomUUID().toString(), expectedRevision = null, timezoneName = null))
+        }
     }
 
     internal suspend fun reconcileStudyPreference(epoch: String, revision: Int, enabled: Boolean?) = mutex.withLock {
         change { old ->
             if (!old.linked || old.epoch != epoch || revision < old.studyPreferenceRevision) old
             else old.copy(studyPreferenceRevision = revision,
+                studyReminderChoice = if (old.pendingStudyPreference == null && enabled != null) enabled
+                    else old.studyReminderChoice,
                 contextRevision = maxOf(old.contextRevision, revision),
                 reminderEnabled = if (old.pendingStudyPreference == null && enabled != null) enabled else old.reminderEnabled,
                 snapshot = if (revision > old.contextRevision) null else old.snapshot)

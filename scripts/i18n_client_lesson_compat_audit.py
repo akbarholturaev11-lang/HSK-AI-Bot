@@ -175,9 +175,8 @@ def contract(sources: dict[str, str]) -> dict:
             "root_json_route_allows_fixed_maps_only": _has(
                 backend_main,
                 r'COURSE_V3_PUBLIC_MAP_FILES = frozenset\([\s\S]{0,200}nhsk3\.json',
-            ) and _has(
-                backend_main,
-                r'async def course_v3_data_file\([\s\S]{0,2300}filename not in COURSE_V3_PUBLIC_MAP_FILES',
+            ) and "filename not in COURSE_V3_PUBLIC_MAP_FILES" in _function_source(
+                backend_main, "course_v3_data_file",
             ),
         },
         "android": {

@@ -240,6 +240,8 @@ class FeatureRepository(
                     accessRef = accessRef,
                     category = category?.takeIf { value -> value != "all" },
                     formats = MISTAKE_REVIEW_FORMATS,
+                    // NXT-001 3.7: each question carries its key; the phone grades at once.
+                    localGrading = true,
                 ),
             )
         }
@@ -249,6 +251,7 @@ class FeatureRepository(
         questionId: String,
         selectedIndex: Int? = null,
         selectedTokens: List<String>? = null,
+        localCorrect: Boolean? = null,
     ): ApiResult<MistakeReviewAnswerResponse> = authorized {
         api.mistakeReviewAnswer(
             it,
@@ -257,6 +260,7 @@ class FeatureRepository(
                 questionId = questionId,
                 selectedIndex = selectedIndex,
                 selectedTokens = selectedTokens,
+                localCorrect = localCorrect,
             ),
         )
     }

@@ -320,7 +320,15 @@ async def read_last_observed_learning(session, actor, observed_at):
         return max(positives) if positives else None
 
 
-async def read_verified_learning(session, user_id, *, level, history_since, observed_at, evidence_at=None):
+async def read_learning_completion(session, user_id, level):
+    """One reusable current-course receipt lookup for a paired analysis capture."""
+    progress = (await session.execute(select(CourseProgress.level, CourseProgress.completed_lessons_count)
+        .where(CourseProgress.user_id == user_id))).mappings().one_or_none()
+    return progress["completed_lessons_count"] if progress and progress["level"] == level else 0
+
+
+async def read_verified_learning(session, user_id, *, level, history_since, observed_at, evidence_at=None,
+                                 completed_parts=None):
     """Bounded original account results for analysis, never inactivity/policy.
 
     Terminal events are server-only. Their reviewed producer/mode/result and
@@ -334,9 +342,9 @@ async def read_verified_learning(session, user_id, *, level, history_since, obse
     receipt_cutoff = now if evidence_at is None else _aware_utc(evidence_at)
     if receipt_cutoff < now:
         raise ValueError("Learning proof cannot precede the result cutoff")
-    progress = (await session.execute(select(CourseProgress.level, CourseProgress.completed_lessons_count)
-        .where(CourseProgress.user_id == user_id))).mappings().one_or_none()
-    completed = progress["completed_lessons_count"] if progress and progress["level"] == level else 0
+    completed = completed_parts
+    if completed is None:
+        completed = await read_learning_completion(session, user_id, level)
     xp = (await session.execute(select(CourseXpEvent.__table__).where(CourseXpEvent.user_id == user_id,
         CourseXpEvent.activity_type.in_(("lesson", "test", "training")), CourseXpEvent.created_at >= since,
         CourseXpEvent.created_at <= now).order_by(CourseXpEvent.created_at.desc(), CourseXpEvent.id.desc())

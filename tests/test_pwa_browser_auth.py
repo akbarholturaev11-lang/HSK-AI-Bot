@@ -3,6 +3,8 @@
 import unittest
 import json
 import base64
+import os
+from email.utils import formatdate
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
@@ -747,6 +749,16 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             # Authorized HTML shells revalidate (ETag) instead of re-downloading.
             self.assertEqual(response.headers.get("cache-control"), "private, no-cache")
             self.assertTrue(response.headers.get("etag", "").startswith('W/"'))
+            # Task 2.12: the course's checkout cover goes at this page's first
+            # paint, through the layers' existing signal, last before </body>.
+            self.assertIn("r.layerPainted(window)})})}catch(e){}})();</script></body>", response.text)
+            # The PWA checkout sets `tg` to null, so it loads no Telegram SDK.
+            self.assertNotIn("telegram-web-app.js", response.text)
+            self.assertIn('const tg=PWA_CHECKOUT_HOST?null:window.Telegram?.WebApp;', response.text)
+        # Telegram's own checkout keeps its bytes, the SDK included.
+        source = (Path("app/static") / "subscription.html").read_text(encoding="utf-8")
+        self.assertNotIn("layerPainted", source)
+        self.assertEqual(source.count('<script src="/assets/telegram-web-app.js?v=20261019-1"></script>'), 1)
 
     async def test_practice_frames_require_verified_actor_and_allow_only_same_origin(self):
         for feature in ("recognition", "pronunciation", "memorize", "test", "mistakes"):
@@ -784,6 +796,16 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(again.headers["etag"], etag)
         self.assertEqual(again.headers["cache-control"], "private, no-cache")
         self.assertEqual(again.headers["x-frame-options"], "DENY")
+        # Task 2.10: pull-to-refresh compares this date with the running page's
+        # document.lastModified; the newest of the page and its injected guide
+        # and subscription catalog.
+        sources = ["app/static/course-v3.html", "app/static/course_v3_data/li-onboarding-install.js",
+                   "app/static/course_v3_data/hsk-li-onboarding-i18n.js",
+                   "app/static/course_v3_data/li-onboarding-install.css",
+                   "app/static/course_v3_data/hsk-miniapp-i18n.js"]
+        modified = formatdate(max(os.stat(name).st_mtime for name in sources), usegmt=True)
+        self.assertEqual(first.headers["last-modified"], modified)
+        self.assertEqual(again.headers["last-modified"], modified)
         changed = await self.client.get(path, headers={"If-None-Match": 'W/"other"'})
         self.assertEqual(changed.status_code, 200)
         # Without a session the cached validator never yields the shell.
@@ -801,8 +823,21 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(page.status_code, 200)
                 self.assertIn(marker, page.text)
                 self.assertNotIn("telegram.org", page.text)
+                # Task 2.4: no parser-blocking SDK on the PWA path, and the
+                # first-paint signal for the course cover right before </body>.
+                self.assertNotIn("telegram-web-app.js", page.text)
+                self.assertIn("r.layerPainted(window)})})}catch(e){}})();</script></body>", page.text)
+                self.assertEqual(page.headers["cache-control"], "private, no-cache")
                 self.assertEqual(page.headers["x-frame-options"], "SAMEORIGIN")
                 self.assertEqual(page.headers["content-security-policy"], "frame-ancestors 'self'")
+                again = await self.client.get(path, params={"embedded": "1"},
+                                              headers={"If-None-Match": page.headers["etag"]})
+                self.assertEqual(again.status_code, 304)
+        # Telegram's own pages keep their bytes, the SDK included.
+        for name in ("hsk-lugat.html", "hsk-gaplar.html"):
+            source = (Path("app/static") / name).read_text(encoding="utf-8")
+            self.assertEqual(source.count('<script src="/assets/telegram-web-app.js?v=20261019-1"></script>'), 1)
+            self.assertNotIn("layerPainted", source)
         self.settings.PWA_AUTH_ENABLED = False
         self.assertEqual((await self.client.get("/iphone-pwa/dictionary")).status_code, 503)
 
@@ -3066,11 +3101,14 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(start.await_args.args[0].id, 1)
             self.assertIs(start.await_args.kwargs["ad_supported"], False)
             self.assertEqual(start.await_args.kwargs["formats"], formats)
+            self.assertIs(start.await_args.kwargs["local_grading"], False)
             excessive = await self.client.post(
                 start_url, headers=headers, json={**payload, "formats": [formats[0]] * 41},
             )
             self.assertEqual(excessive.status_code, 422)
             start.assert_awaited_once()
+            await self.client.post(start_url, headers=headers, json={**payload, "local_grading": True})
+            self.assertIs(start.await_args.kwargs["local_grading"], True)
             start.return_value = {"ok": False, "error": "free_feature_limit_reached"}
             limited = await self.client.post(start_url, headers=headers, json=payload)
             self.assertEqual(limited.status_code, 403)
@@ -3081,6 +3119,15 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(marked.status_code, 200, marked.text)
             self.assertEqual(answer.await_args.args[0].id, 1)
+            with self.assertLogs("app.services.mistake_drill_factory", "WARNING") as logged:
+                checked = await self.client.post(
+                    "/api/v3/pwa/mistakes/review/answer", headers=headers,
+                    json={"session_id": "review-1", "question_id": "q1", "selected_index": 1,
+                          "local_correct": False},
+                )
+            self.assertEqual(checked.json(), {"ok": True, "selected_index": 1, "correct": True})
+            self.assertIn("(iphone_pwa, mistakes): q1", logged.output[0])
+            self.assertNotIn("local_correct", answer.await_args.kwargs)
             graded = await self.client.post(
                 "/api/v3/pwa/mistakes/review/complete", headers=headers,
                 json={"session_id": "review-1", "answers": []},

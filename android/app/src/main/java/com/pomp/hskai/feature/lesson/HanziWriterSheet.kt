@@ -1,6 +1,8 @@
 package com.pomp.hskai.feature.lesson
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,17 +16,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.PompTextStyles
 import com.pomp.hskai.core.hanzi.CharacterStrokes
 import com.pomp.hskai.core.hanzi.StrokeAnimation
@@ -97,8 +97,9 @@ internal fun HanziWriterSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = PompSpacing.Large)
+                .padding(bottom = PompSpacing.XLarge),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (pinyin.isNotBlank()) {
@@ -106,18 +107,18 @@ internal fun HanziWriterSheet(
                     text = pinyin,
                     style = PompTextStyles.pinyin.copy(fontSize = 17.sp),
                     fontWeight = FontWeight.Medium,
-                    color = PompColors.CinnabarDark,
+                    color = PompColors.CinnabarInk,
                 )
             }
             if (meaning.isNotBlank()) {
                 Text(
                     text = meaning,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = PompColors.InkSecondary,
                     textAlign = TextAlign.Center,
                 )
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
 
             // A listening card hands the sheet the whole sentence that was
             // said. Stroke data belongs to one character, so the sentence is
@@ -129,7 +130,7 @@ internal fun HanziWriterSheet(
                     style = MaterialTheme.typography.labelLarge,
                     color = PompColors.InkSecondary,
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(PompSpacing.Medium))
             }
 
             Surface(
@@ -148,7 +149,7 @@ internal fun HanziWriterSheet(
                         // the learner loses the animation, not the word.
                         strokes == null || strokes.isEmpty() -> Text(
                             text = current,
-                            style = PompTextStyles.hanziLarge.copy(fontSize = 128.sp),
+                            style = PompTextStyles.hanziLarge.copy(fontSize = 96.sp, lineHeight = 120.sp),
                             color = PompColors.Ink,
                         )
 
@@ -164,10 +165,10 @@ internal fun HanziWriterSheet(
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(PompSpacing.Large))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(PompSpacing.XLarge, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(
@@ -184,7 +185,7 @@ internal fun HanziWriterSheet(
                     },
                     enabled = !isLoading && (completedStrokes > 0 || index > 0),
                 ) {
-                    Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(if (completedStrokes == 0) R.string.lesson_writer_previous else R.string.writer_previous_stroke))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_skip_back), contentDescription = stringResource(if (completedStrokes == 0) R.string.lesson_writer_previous else R.string.writer_previous_stroke))
                 }
                 IconButton(
                     onClick = {
@@ -203,11 +204,11 @@ internal fun HanziWriterSheet(
                     enabled = !isLoading && strokes?.isNotEmpty() == true,
                 ) {
                     Icon(
-                        if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                        if (playing) ImageVector.vectorResource(R.drawable.ic_phosphor_pause) else ImageVector.vectorResource(R.drawable.ic_phosphor_play),
                         contentDescription = stringResource(
                             if (playing) R.string.writer_pause else R.string.writer_resume
                         ),
-                        tint = PompColors.CinnabarDark,
+                        tint = PompColors.CinnabarInk,
                     )
                 }
                 IconButton(
@@ -224,7 +225,7 @@ internal fun HanziWriterSheet(
                     },
                     enabled = !isLoading && (completedStrokes < strokeCount || index < characters.lastIndex),
                 ) {
-                    Icon(Icons.Filled.SkipNext, contentDescription = stringResource(if (completedStrokes >= strokeCount) R.string.lesson_writer_next else R.string.writer_next_stroke))
+                    Icon(ImageVector.vectorResource(R.drawable.ic_phosphor_skip_forward), contentDescription = stringResource(if (completedStrokes >= strokeCount) R.string.lesson_writer_next else R.string.writer_next_stroke))
                 }
             }
         }

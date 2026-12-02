@@ -79,6 +79,26 @@ class LiOnboardingChoicesTest {
     @Test fun russianChoicesAt320() = renderChoices("ru")
     @Test fun tajikChoicesAt320() = renderChoices("tg")
     @Test fun shortViewportScrollsChoicesWithoutMovingFooter() = renderChoices("ru", height = 510)
+    /** NXT-001 3.7: while the trial status loads the Pro step shows its frame, not a spinner. */
+    @Test fun loadingTrialStatusShowsTheProStepFrameWithoutASpinner() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.setContent {
+            PompHskAiTheme {
+                LiOnboardingChoices(OnboardingUiState(liEnabled = true, step = 8),
+                    ProfileUiState(trialLoading = true),
+                    onGoal = {}, onMinutes = {}, onFocus = {}, onStreak = {}, onBack = {}, onNext = {},
+                    onFinish = {}, onTrial = {}, onRetryTrial = {})
+            }
+        }
+        compose.onNodeWithText(context.getString(R.string.li_copy_ready)).assertIsDisplayed()
+        compose.onAllNodesWithTag(com.pomp.hskai.core.design.components.HSK_SKELETON_TAG, useUnmergedTree = true)
+            .onFirst().assertIsDisplayed()
+        compose.onAllNodes(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo,
+            androidx.compose.ui.semantics.ProgressBarRangeInfo.Indeterminate))
+            .assertCountEquals(0)
+        compose.onNodeWithText(context.getString(R.string.li_copy_first)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.li_copy_procta)).assertDoesNotExist()
+    }
     @Test fun ineligibleServerTrialNeverDisplaysFreeTrialOffer() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.setContent {

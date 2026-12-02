@@ -23,6 +23,7 @@ import com.pomp.hskai.data.api.RatingResponse
 import com.pomp.hskai.data.api.VoicePronounceResponse
 import com.pomp.hskai.data.repository.AdaptiveAnswerOutcome
 import com.pomp.hskai.data.repository.AdaptiveLessonRepository
+import com.pomp.hskai.data.repository.LocalGrading
 import com.pomp.hskai.data.repository.CourseRepository
 import com.pomp.hskai.data.repository.LessonSnapshot
 import com.pomp.hskai.data.repository.MISTAKE_REVIEW_FORMATS
@@ -952,13 +953,39 @@ class LessonViewModel(
         adaptivePlanId = 0
     }
 
-    /** Sends the review answer; the server alone decides whether it was right. */
+    /**
+     * Grades the review answer. When the question carries its key (NXT-001
+     * 3.7), the phone applies the server's rule and shows the verdict at once;
+     * the answer is recorded in the background, and a failed recording waits
+     * in the outbox. The server re-grades it and its verdict alone counts for
+     * learning state; the feedback already shown is not changed afterwards.
+     * Without a key the review waits for the server, as before.
+     */
     fun answerAdaptive(selectedIndex: Int? = null, selectedTokens: List<String>? = null) {
         val review = _state.value.adaptive ?: return
         if (review.checking || review.feedback != null || review.savedOffline) return
         if ((selectedIndex == null) == (selectedTokens == null)) return
         val repo = adaptiveRepository ?: return
         val attemptKey = activeAttemptKey ?: return
+        val local = LocalGrading.grade(review.item.question, selectedIndex, selectedTokens)
+        if (local != null) {
+            val feedback = AdaptiveAnswerResponseDto(
+                ok = true,
+                itemId = review.item.id,
+                correct = local.correct,
+                correctIndex = local.correctIndex.takeIf { it >= 0 },
+                selectedIndex = selectedIndex,
+                correctAnswer = local.correctAnswer,
+                explanation = local.explanation,
+            )
+            _state.update {
+                it.copy(adaptive = review.copy(selectedIndex = selectedIndex, selectedTokens = selectedTokens, feedback = feedback))
+            }
+            viewModelScope.launch {
+                repo.answer(review.planId, review.item.id, selectedIndex, selectedTokens, localCorrect = local.correct)
+            }
+            return
+        }
         _state.update {
             it.copy(adaptive = review.copy(checking = true, selectedIndex = selectedIndex, selectedTokens = selectedTokens))
         }
@@ -1005,6 +1032,9 @@ class LessonViewModel(
                 mistakes = mistakes.toList(),
                 accessRef = accessRef,
             )
+            // NXT-001 3.7: once the completion has settled, the personal
+            // review answers still on the phone are sent too.
+            adaptiveRepository?.let { repo -> viewModelScope.launch { repo.flushPending() } }
             if (result is ApiResult.Success) resumeStore?.clearLessonResume(level, lessonOrder)
             if (activeAttemptKey != attemptKey) return@launch
             if (result is ApiResult.Success) loadRankBoard(result.value, attemptKey)

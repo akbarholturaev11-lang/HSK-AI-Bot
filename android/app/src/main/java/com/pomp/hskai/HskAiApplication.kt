@@ -14,6 +14,7 @@ import com.pomp.hskai.core.auth.AuthRepository
 import com.pomp.hskai.core.diagnostics.AndroidDiagnostics
 import com.pomp.hskai.core.diagnostics.AndroidDiagnosticsApi
 import com.pomp.hskai.core.network.OriginGuardInterceptor
+import com.pomp.hskai.core.network.evictPooledConnectionsOnNetworkChange
 import com.pomp.hskai.core.settings.AppSettings
 import com.pomp.hskai.core.storage.SecureCredentialStore
 import com.pomp.hskai.core.auth.CredentialManagerGoogleIdTokenProvider
@@ -117,6 +118,11 @@ class HskAiApplication : Application() {
         super.onCreate()
         // First, so a crash anywhere below is recorded.
         runCatching { diagnostics.start() }
+        // The API pool (shared by the assistant client) must not hand a request
+        // a socket of the network the phone just left; see NetworkHandover.
+        evictPooledConnectionsOnNetworkChange(this) {
+            if (httpClientDelegate.isInitialized()) httpClient.connectionPool.evictAll()
+        }
         paymentDecisionMonitor.initializeFirebase()
         applicationScope.launch {
             // Whether a newer build exists is asked here rather than from a
@@ -154,7 +160,7 @@ class HskAiApplication : Application() {
         }
     }
 
-    private val httpClient: OkHttpClient by lazy {
+    private val httpClientDelegate = lazy {
         OkHttpClient.Builder()
             .addInterceptor(OriginGuardInterceptor(BuildConfig.API_ORIGIN))
             .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
@@ -166,6 +172,7 @@ class HskAiApplication : Application() {
             .followSslRedirects(false)
             .build()
     }
+    private val httpClient: OkHttpClient by httpClientDelegate
 
     /** Long-lived duplex calls need independent timeouts and no HTTP redirects. */
     private val liveVoiceHttpClient: OkHttpClient by lazy {

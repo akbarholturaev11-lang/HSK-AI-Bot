@@ -21,7 +21,9 @@ from app.repositories.user_repo import UserRepository
 from app.services.course_hsk_exam_service import CourseHskExamService
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.course_miniapp_lesson_flow_service import CourseMiniAppLessonFlowService
-from app.services.smart_reminder_analysis import EVENT, MONTHLY, RAW_RETENTION, SmartReminderAnalysisObserver
+from app.services.smart_reminder_analysis import (
+    EVENT, MONTHLY, RAW_RETENTION, RECONCILIATION_RECHECK, SmartReminderAnalysisObserver,
+)
 from app.services.smart_reminder_preferences import _utc
 from tests import test_smart_reminder_analysis as schema
 from tests import test_smart_reminder_study_analysis as fixture
@@ -110,6 +112,19 @@ class ActivityChecks:
         self.assertEqual({r["stage"] for r in await self.facts()},{"study_day_after_attempt"})
         self.assertEqual(before,[await self.storage.rows(t) for t in source_tables])
         self.assertIn("negative_learning_coverage_unknown",result.coverage_limits)
+
+    async def test_capture_reuses_the_identical_progress_read_for_both_windows(self):
+        await self.episode.contact(report=False)
+        statements=[]
+        def trace(_conn,_cursor,statement,_parameters,_context,_many):
+            if "course_progress" in statement.lower(): statements.append(statement)
+        from sqlalchemy import event
+        event.listen(self.case.engine.sync_engine,"before_cursor_execute",trace)
+        try:
+            await self.capture()
+        finally:
+            event.remove(self.case.engine.sync_engine,"before_cursor_execute",trace)
+        self.assertEqual(len(statements),1)
 
     async def test_repeated_section_quiz_and_exam_without_xp_do_not_inflate_day(self):
         await self.episode.contact()
@@ -284,6 +299,7 @@ class ActivityChecks:
         with patch.object(self.analysis,"_insert",side_effect=broken):
             with self.assertRaises(RuntimeError): await self.capture()
         self.assertEqual(await self.facts(),[])
+        self.storage.moment+=RECONCILIATION_RECHECK
         observer=SmartReminderAnalysisObserver(self.case.settings,self.case.sessions,clock=lambda:self.storage.moment)
         await observer.reconcile_tick()
         self.assertEqual(len(await self.facts()),2)
@@ -297,6 +313,7 @@ class ActivityChecks:
         before=[await self.storage.rows(t) for t in tables]
         def cycle(c):
             with Operations.context(MigrationContext.configure(c)):
+                schema.baseline_recheck_migration.downgrade()
                 schema.baseline_outcomes_migration.downgrade()
                 schema.baseline_migration.downgrade()
                 schema.return_migration.downgrade()
@@ -305,6 +322,7 @@ class ActivityChecks:
                 schema.return_migration.upgrade()
                 schema.baseline_migration.upgrade()
                 schema.baseline_outcomes_migration.upgrade()
+                schema.baseline_recheck_migration.upgrade()
         async with self.case.engine.begin() as c: await c.run_sync(cycle)
         self.assertEqual(before,[await self.storage.rows(t) for t in tables])
         self.assertEqual(await self.capture(),3)

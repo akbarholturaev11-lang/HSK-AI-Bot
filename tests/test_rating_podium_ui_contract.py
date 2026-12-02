@@ -59,7 +59,11 @@ class RatingPodiumUiTests(unittest.TestCase):
 
     def test_backend_rank_logic_is_unchanged(self):
         self.assertIn("CourseXpEvent.week_start == week_start", SERVICE)
-        self.assertIn("func.coalesce(weekly.c.weekly_xp, 0).desc()", SERVICE)
+        # Weekly XP first, then the older account. The full leaderboard and
+        # the completion's bounded rank_window (NXT-001 4.1) share this order.
+        self.assertIn("weekly_xp = func.coalesce(weekly.c.weekly_xp, 0)", SERVICE)
+        self.assertIn("query.order_by(weekly_xp.desc(), User.id.asc())", SERVICE)
+        self.assertIn("order_by=(weekly_xp.desc(), User.id.asc())", SERVICE)
         self.assertIn("def league_for_xp(xp_total:", SERVICE)
         self.assertIn('"league_size": len(rows)', SERVICE)
 

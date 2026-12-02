@@ -110,7 +110,12 @@ class LabDeliveryTest(unittest.TestCase):
         self.server.take_log()
         fetch(self.origin + "/api/v3/clientlog")
         fetch(self.origin + "/tiny.js?v=3")
-        self.assertEqual([row["path"] for row in self.server.take_log()], ["/tiny.js?v"])
+        # The server notes a response after writing its body, so the client can read first.
+        log, until = self.server.take_log(), time.monotonic() + 2
+        while not log and time.monotonic() < until:
+            time.sleep(0.01)
+            log += self.server.take_log()
+        self.assertEqual([row["path"] for row in log], ["/tiny.js?v"])
 
     def test_every_response_waits_for_the_profile_latency(self):
         started = time.monotonic()

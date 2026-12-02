@@ -55,6 +55,10 @@ GEMINI_FAST_MODEL = "gemini-3.5-flash-lite"
 # bot_settings jadvalidagi kalit.
 ACTIVE_GEMINI_MODEL_KEY = "active_gemini_model"
 
+# Retries per AI client call, for the Gemini client and the OpenAI fallback
+# alike. 2 is the OpenAI SDK default the Gemini client always had.
+AI_CLIENT_MAX_RETRIES = 2
+
 _MODEL_CACHE_TTL_SECONDS = 60.0
 _model_cache = {"value": None, "ts": 0.0}
 
@@ -135,9 +139,16 @@ class AIProviderChain:
                 api_key=settings.GEMINI_API_KEY,
                 base_url=(settings.GEMINI_BASE_URL or GEMINI_OPENAI_COMPAT_DEFAULT),
                 timeout=settings.AI_PRIMARY_TIMEOUT_SECONDS,
+                max_retries=AI_CLIENT_MAX_RETRIES,
             )
         if settings.OPENAI_API_KEY:
-            self._openai = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+            # The fallback uses the primary's bounds. Without them the SDK
+            # default applies: 600 s per attempt.
+            self._openai = AsyncOpenAI(
+                api_key=settings.OPENAI_API_KEY,
+                timeout=settings.AI_PRIMARY_TIMEOUT_SECONDS,
+                max_retries=AI_CLIENT_MAX_RETRIES,
+            )
 
     @property
     def available(self) -> bool:

@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 from starlette.requests import Request
-from app.api.pwa_auth import _pwa_inline_html
+from app.api.pwa_auth import _pwa_character_scripts_after_shell, _pwa_inline_html
 
 
 def _version(url):
@@ -36,8 +36,11 @@ class PwaInitialShellTests(unittest.TestCase):
     def test_canonical_shell_is_static_and_does_not_claim_access(self):
         source = self.canonical
         self.assertIn(b'class="pwa-initial-shell"', source)
-        self.assertIn(b'class="pwa-first-logo"', source)
-        self.assertIn(b'fetchpriority="high"', source)
+        # The course shell has the real screen's parts (owner, 2026-11-30):
+        # header, plan card, foundation card, lesson bar and path.
+        for part in (b'class="pcs-head"', b'class="pcs-plan"', b'pcs-found', b'pcs-uban', b'class="pcs-path"'):
+            self.assertIn(part, source)
+        self.assertNotIn(b'class="pwa-first-logo"', source)
         self.assertIn(b'PWA_PREBOOT_TAB', source)
         self.assertIn(b'/assets/telegram-web-app.js', source)
         self.assertIn(b'var tg=PWA_COURSE_HOST?null:window.Telegram', source)
@@ -109,6 +112,71 @@ class PwaInitialShellTests(unittest.TestCase):
                 self.assertIn(expected, body)
                 self.assertNotIn(b"old-cached-catalog", body)
                 self.assertLess(body.index(expected), body.index(b"iphone-pwa-inline-pro.js"))
+
+    def test_character_scripts_leave_the_pwa_head_and_still_run_before_every_caller(self):
+        # Task 2.9 (design decision 13): no longer parser-blocking before the
+        # shell; same URLs and order, so NXT-011's DEBUG_ASSETS paths hold.
+        tag = re.compile(rb'<script src="/assets/characters/hsk-[a-z-]+\.js\?v=[^"]*"></script>\n')
+        canonical_head = self.canonical.split(b"</head>", 1)[0]
+        block = b"".join(tag.findall(canonical_head))
+        self.assertEqual(block.count(b"<script"), 4)
+        self.assertIn(block, canonical_head, "Telegram keeps today's order")
+        body = _pwa_inline_html(request(), "app/static/course-v3.html", {}).body
+        self.assertEqual(tag.findall(body.split(b"</head>", 1)[0]), [])
+        self.assertEqual(body.count(block), 1)
+        place = body.index(block)
+        self.assertEqual(body.index(b'<script src="/voice-live.js?v='), place + len(block))
+        self.assertLess(body.index(b'class="pwa-initial-shell"'), place)
+        self.assertLess(body.index(b"</nav>"), place)
+        before = body[:place]
+        # No inline code before the new place calls them...
+        self.assertIsNone(re.search(rb"HSKCharacter|HSKStudyPreparing|HSKLessonPresentation", before))
+        # ...and neither does any classic (not deferred) script file before it.
+        for src in re.findall(rb'<script (?![^>]*\b(?:defer|async)\b)[^>]*src="([^"?]+)', before):
+            with self.subTest(script=src):
+                code = Path("app/static" + src.decode()).read_bytes()
+                self.assertIsNone(re.search(rb"HSKCharacter|HSKStudyPreparing|HSKLessonPresentation", code))
+
+    def test_character_scripts_keep_todays_order_when_the_markup_is_not_the_expected_one(self):
+        source = self.canonical
+        cases = {
+            "no anchor": source.replace(b'<script src="/voice-live.js?v=', b'<script src="/voice.js?v='),
+            "a head caller": source.replace(b"</head>", b"<script>HSKCharacters.render()</script></head>", 1),
+            "a missing script": re.sub(rb'<script src="/assets/characters/hsk-study-preparing\.js[^\n]*\n', b"", source),
+        }
+        for name, changed in cases.items():
+            with self.subTest(case=name), self.assertLogs("app.api.pwa_auth", "WARNING") as logs:
+                self.assertEqual(_pwa_character_scripts_after_shell(changed), changed)
+                self.assertIn("pwa_character_scripts_tag_changed", logs.output[0])
+
+    def test_pwa_pages_draw_icons_from_the_app_subset_and_telegram_keeps_cdnjs(self):
+        # Task 2.14: the course and the five practice pages, PWA response only.
+        cdn = b"https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/tabler-icons.min.css"
+        subset = re.compile(rb"/course_v3_data/hsk-pwa-icons\.css\?v=\d{8}-([0-9a-f]{12})")
+        css = Path("app/static/course_v3_data/hsk-pwa-icons.css").read_bytes()
+        digest = hashlib.sha1(b"blob " + str(len(css)).encode() + b"\0" + css).hexdigest()[:12]
+        for name in ("course-v3.html", "course_v3_test.html", "course_v3_memorize.html",
+                     "course_v3_pronunciation.html", "course_v3_recognition.html", "course_v3_mistakes.html"):
+            with self.subTest(page=name):
+                shared = Path("app/static", name).read_bytes()
+                self.assertEqual(shared.count(cdn), 1, "Telegram keeps the cdnjs stylesheet")
+                body = _pwa_inline_html(request(), "app/static/" + name, {}).body
+                self.assertNotIn(cdn, body)
+                self.assertEqual([m.group(1).decode() for m in subset.finditer(body)], [digest])
+
+    def test_icon_subset_holds_every_learner_icon_and_keeps_every_tabler_rule(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("build_pwa_icon_subset",
+                                                      "scripts/build_pwa_icon_subset.py")
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        self.assertEqual(builder.check(), [])
+        css = Path("app/static/course_v3_data/hsk-pwa-icons.css").read_text(encoding="utf-8")
+        self.assertEqual(len(builder.RULE.findall(css)), 5918, "same .ti-* rules as Tabler 3.30.0")
+        self.assertIn('font-family:"tabler-icons-pwa","tabler-icons" !important', css)
+        self.assertEqual(css.count("font-display:block"), 2)
+        self.assertIn("https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/fonts/tabler-icons.woff2", css)
+        self.assertLess(Path("app/static/course_v3_data/hsk-pwa-icons.woff2").stat().st_size, 60_000)
 
     def test_inline_response_never_modifies_shared_file(self):
         _pwa_inline_html(request(), "app/static/course-v3.html", {})

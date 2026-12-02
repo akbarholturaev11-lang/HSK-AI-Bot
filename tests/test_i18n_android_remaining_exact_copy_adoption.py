@@ -58,10 +58,10 @@ LEGACY_TO_GENERATED = {
 EXPECTED_GENERATED_CALLS = {
     "hsk_common_action_back": 6,
     "hsk_course_dictionary_page_clear_history": 1,
-    "hsk_common_action_close": 21,  # Lesson header X was replaced by the settings control.
+    "hsk_common_action_close": 22,  # Lesson header X was replaced by the settings control; Foundation exit (9315f7e4).
     "hsk_course_lesson_settings_title": 2,  # Header accessibility label and native sheet title.
     "hsk_course_lesson_settings_exit": 1,  # Exit belongs at the bottom of that sheet.
-    "hsk_common_action_continue": 19,  # Includes the in-lesson personal review feedback and offline panels (UIUX-007).
+    "hsk_common_action_continue": 20,  # Includes the in-lesson personal review feedback and offline panels (UIUX-007) and the picture review (9315f7e4).
     "hsk_common_action_done": 2,
     "hsk_course_lang": 2,
     "hsk_common_action_finish": 1,
@@ -77,7 +77,7 @@ EXPECTED_GENERATED_CALLS = {
     "hsk_course_subscription_page_payment_approved_title": 1,
     "hsk_course_mistakes_page_sources_recognition": 2,
     "hsk_course_android_profile_avatar_edit_note": 1,
-    "hsk_course_help": 1,
+    "hsk_course_help": 2,  # Shared limit-gate headphones use the same canonical Help label.
     "hsk_common_action_logout": 1,
     "hsk_common_state_loading": 1,
     # The AI Voice V8 screen replaced the call screen that used these two.

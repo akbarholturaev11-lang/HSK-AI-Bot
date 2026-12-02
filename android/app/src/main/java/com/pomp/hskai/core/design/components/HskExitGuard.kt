@@ -2,6 +2,7 @@ package com.pomp.hskai.core.design.components
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -13,7 +14,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.pomp.hskai.R
+import com.pomp.hskai.core.design.PompColors
 
 /**
  * The way out of a lesson or an exercise, for its ✕ and the system back alike.
@@ -55,21 +59,25 @@ fun rememberExitGuard(
     if (asking && running) {
         AlertDialog(
             onDismissRequest = { asking = false },
+            containerColor = PompColors.PaperRaised,
+            titleContentColor = PompColors.Ink,
+            textContentColor = PompColors.InkSecondary,
             title = { Text(stringResource(title)) },
             text = { Text(stringResource(body)) },
             confirmButton = {
-                TextButton(onClick = { asking = false }) {
-                    Text(stringResource(R.string.hsk_common_action_continue))
+                TextButton(onClick = { asking = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.hsk_common_action_continue), color = PompColors.CinnabarInk)
                 }
             },
             dismissButton = {
                 TextButton(
+                    modifier = Modifier.heightIn(min = 48.dp),
                     onClick = {
                         asking = false
                         exit()
                     },
                 ) {
-                    Text(stringResource(R.string.hsk_common_action_exit))
+                    Text(stringResource(R.string.hsk_common_action_exit), color = PompColors.InkSecondary)
                 }
             },
         )

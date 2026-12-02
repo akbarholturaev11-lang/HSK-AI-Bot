@@ -1,7 +1,7 @@
 import base64
 import json
 import unittest
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 from google import genai
@@ -144,6 +144,23 @@ class AIProviderChainTests(unittest.IsolatedAsyncioTestCase):
             await chain.chat_completion(
                 openai_model="o4-mini", messages=[], gemini_model="gemini-2.5-flash"
             )
+
+
+class AIClientBoundsTests(unittest.TestCase):
+    def test_the_openai_fallback_has_the_primary_timeout_and_retry_count(self):
+        """NXT-001 4.5. Without explicit bounds the SDK default applies to the
+        fallback: 600 s per attempt, so one stuck call held the request for
+        many minutes after Gemini had already failed."""
+        settings = ai_provider.settings
+        with patch.object(settings, "GEMINI_API_KEY", "test-gemini-key"), \
+                patch.object(settings, "OPENAI_API_KEY", "test-openai-key"):
+            chain = AIProviderChain()
+
+        for name, client in (("gemini", chain._gemini_compat), ("openai", chain._openai)):
+            with self.subTest(client=name):
+                self.assertEqual(settings.AI_PRIMARY_TIMEOUT_SECONDS, client.timeout)
+                self.assertEqual(ai_provider.AI_CLIENT_MAX_RETRIES, client.max_retries)
+        self.assertEqual(2, ai_provider.AI_CLIENT_MAX_RETRIES)
 
 
 class ActiveGeminiModelTests(unittest.IsolatedAsyncioTestCase):

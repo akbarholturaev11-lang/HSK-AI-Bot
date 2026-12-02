@@ -1,5 +1,10 @@
 package com.pomp.hskai
 
+import com.pomp.hskai.core.design.PompSpacing
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+
 import android.content.ActivityNotFoundException
 import android.app.Activity
 import android.content.Context
@@ -36,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
@@ -78,7 +84,6 @@ import com.pomp.hskai.feature.feedback.BugReportDialog
 import com.pomp.hskai.feature.feedback.BugReportIntroSheet
 import com.pomp.hskai.feature.feedback.ShakeToReport
 import com.pomp.hskai.feature.feedback.captureReportScreen
-import com.pomp.hskai.feature.onboarding.NotificationPrimerScreen
 import com.pomp.hskai.feature.auth.LinkViewModel
 import com.pomp.hskai.feature.assistant.AssistantModalBottomSheet as ModalBottomSheet
 import com.pomp.hskai.core.navigation.MainScaffold
@@ -520,7 +525,10 @@ private fun AppRoot(
             val widgetSession by app.widgetStore.state.collectAsStateWithLifecycle(initialValue = WidgetSession())
             val widgetTheme by app.appSettings.themeMode.collectAsStateWithLifecycle(initialValue = com.pomp.hskai.core.settings.AppThemeMode.DEFAULT)
             LaunchedEffect(widgetSession.epoch, widgetSession.linked, widgetForegroundTick, offline) {
-                if (widgetSession.linked && !offline) app.smartPreferenceBridge.sync(widgetSession.epoch)
+                if (widgetSession.linked) {
+                    app.smartPreferenceBridge.enableDefault(widgetSession.epoch, StudyNotifications.canPost(localeHost))
+                    if (!offline) app.smartPreferenceBridge.sync(widgetSession.epoch)
+                }
             }
             val sessionEpoch = remember { app.widgetStore.state }
             // Capture the account generation before the foreground request can publish anything.
@@ -534,10 +542,8 @@ private fun AppRoot(
                 courseState.snapshot?.let { app.widgetCoordinator.publishForeground(it, epoch) }
             }
             DisposableEffect(widgetLifecycle) {
-                val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-                    if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                        widgetForegroundTick += 1
-                    }
+                val observer = com.pomp.hskai.core.navigation.foregroundReturnObserver {
+                    widgetForegroundTick += 1
                 }
                 widgetLifecycle.addObserver(observer)
                 onDispose { widgetLifecycle.removeObserver(observer) }
@@ -686,6 +692,8 @@ private fun AppRoot(
             }
 
             val context = LocalContext.current
+            val notificationPrimerSeen by app.appSettings.notificationPrimerSeen
+                .collectAsStateWithLifecycle(initialValue = true)
             var studyPermissionEpoch by rememberSaveable { mutableStateOf<String?>(null) }
             val notificationPermission = rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestPermission()
@@ -696,7 +704,17 @@ private fun AppRoot(
                     settingsViewModel.setStudyNotifications(true, requestedEpoch)
             }
 
-            val notificationsOn = widgetSession.pendingStudyPreference?.enabled ?: widgetSession.reminderEnabled
+            val notificationsOn = widgetSession.studyNotificationsEnabled
+            LaunchedEffect(widgetSession.epoch, widgetSession.linked, notificationPrimerSeen) {
+                if (widgetSession.linked && !notificationPrimerSeen) {
+                    app.appSettings.setNotificationPrimerSeen()
+                    if (notificationsOn && android.os.Build.VERSION.SDK_INT >= 33 &&
+                        !StudyNotifications.canPost(context)) {
+                        studyPermissionEpoch = widgetSession.epoch
+                        notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            }
             LaunchedEffect(widgetSession.reminderEnabled) {
                 when (widgetSession.reminderEnabled) {
                     true -> if (StudyNotifications.canPost(context)) {
@@ -807,10 +825,6 @@ private fun AppRoot(
                 .collectAsStateWithLifecycle(initialValue = true)
             // The open V8 conversation's topic; null while it is closed.
             var voiceV8Topic by rememberSaveable { mutableStateOf<String?>(null) }
-            // Starts as "seen" so the primer cannot flash on top of the app
-            // in the moment before the store has been read.
-            val notificationPrimerSeen by app.appSettings.notificationPrimerSeen
-                .collectAsStateWithLifecycle(initialValue = true)
             // Ads are a post-limit experience. A new learner gets the product
             // first; only after a real limit screen has appeared once may the
             // existing server-controlled ad placements start requesting ads.
@@ -851,6 +865,7 @@ private fun AppRoot(
             var openChallenge by remember { mutableStateOf<ChallengeDto?>(null) }
             var ratingChallengesOpen by rememberSaveable { mutableStateOf(false) }
             var ratingUserOpen by remember { mutableStateOf<RatingEntryDto?>(null) }
+            val tabsState = rememberSaveableStateHolder()
             var selectedTab by remember { mutableStateOf(MainTab.COURSE) }
             // This flag is only valid while Profile is mounted. Do not restore it
             // if Activity recreation returns to the Course tab instead.
@@ -920,7 +935,7 @@ private fun AppRoot(
             ) {
                 if (offline) return@LaunchedEffect
                 when (selectedTab) {
-                    MainTab.COURSE -> courseViewModel.load()
+                    MainTab.COURSE -> courseViewModel.refreshOnShow()
                     MainTab.PRACTICE -> {
                         val level = (courseState.map?.level ?: state.account.level).trim().lowercase()
                         val hsk30Locked = level.startsWith("nhsk") && courseState.map?.hsk30?.access?.allowed != true
@@ -1338,24 +1353,6 @@ private fun AppRoot(
                     onBack = onboardingViewModel::back,
                     onNext = onboardingViewModel::next,
                 )
-            } else if (!onboardingUnknown && !notificationPrimerSeen && !widgetSession.reminderEnabled &&
-                (onboardingState.launch == null || onboardingFirstLessonFinished)
-            ) {
-                // Asked once, at the end of onboarding, for both kinds of
-                // notification at once: Android grants them for the whole app,
-                // not per kind, and it stops showing its dialog after two
-                // refusals. Whatever the answer, the flag is written and the
-                // question never comes back.
-                NotificationPrimerScreen(
-                    language = currentLanguage,
-                    onAllow = {
-                        scope.launch { app.appSettings.setNotificationPrimerSeen() }
-                        toggleLocalReminder(true)
-                    },
-                    onSkip = {
-                        scope.launch { app.appSettings.setNotificationPrimerSeen() }
-                    },
-                )
             } else if (ratingChallengesOpen) {
                 RatingChallengesScreen(
                     state = ratingState,
@@ -1604,7 +1601,10 @@ private fun AppRoot(
                     selectedTab = MainTab.COURSE
                 }
 
-                Box(Modifier.fillMaxSize()) {
+                // NXT-001 3.4: a full-screen step (a drill, a rating profile, a
+                // lesson, the dictionary) replaces the tabs; this keeps their
+                // saved state (list scroll, an open group) for the way back.
+                tabsState.SaveableStateProvider("main-tabs") { Box(Modifier.fillMaxSize()) {
                     MainScaffold(
                         selectedTab = selectedTab,
                         onTabSelected = {
@@ -2008,7 +2008,7 @@ private fun AppRoot(
                             onOpenLink = { url -> openExternal(context, url) },
                         )
                     }
-                }
+                } }
             }
 
             if (courseState.isSwitchingTrack) {
@@ -2250,20 +2250,20 @@ internal fun PinyinPicker(
         sheetState = sheetState,
         containerColor = PompColors.PaperRaised,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Small)) {
             Text(
                 text = stringResource(if (onExit != null) R.string.hsk_course_lesson_settings_title else R.string.hsk_course_pinyin_settings_h),
                 style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
                 color = PompColors.Ink,
             )
-            androidx.compose.foundation.layout.Spacer(Modifier.padding(6.dp))
+            androidx.compose.foundation.layout.Spacer(Modifier.padding(PompSpacing.XSmall))
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 if (onExit != null) {
                     Text(
                         text = stringResource(R.string.hsk_course_pinyin_settings_h),
                         style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
                         color = PompColors.InkSecondary,
-                        modifier = Modifier.padding(vertical = 8.dp),
+                        modifier = Modifier.padding(vertical = PompSpacing.Small),
                     )
                 }
                 PinyinVisibility.entries.forEach { option ->
@@ -2279,20 +2279,35 @@ internal fun PinyinPicker(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 52.dp)
-                            .padding(vertical = 4.dp)
-                            .clickable { onPick(option) },
+                            .padding(vertical = PompSpacing.XSmall)
+                            .semantics { this.selected = selected },
+                        onClick = { onPick(option) },
                     ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
+                            modifier = Modifier.padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Medium),
+                        ) {
+                        androidx.compose.material3.RadioButton(
+                            selected = selected,
+                            onClick = null,
+                            colors = androidx.compose.material3.RadioButtonDefaults.colors(
+                                selectedColor = PompColors.Cinnabar,
+                                unselectedColor = PompColors.InkSecondary,
+                            ),
+                        )
                         Text(
                             text = stringResource(labelRes),
                             style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
-                            color = if (selected) PompColors.CinnabarDark else PompColors.Ink,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            color = if (selected) PompColors.CinnabarInk else PompColors.Ink,
+                            modifier = Modifier.weight(1f),
                         )
+                        }
                     }
                 }
             }
             if (onExit != null) {
-                androidx.compose.material3.HorizontalDivider(Modifier.padding(top = 8.dp), color = PompColors.Divider)
+                androidx.compose.material3.HorizontalDivider(Modifier.padding(top = PompSpacing.Small), color = PompColors.Divider)
                 androidx.compose.material3.TextButton(
                     onClick = onExit,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),

@@ -15,7 +15,7 @@ Chromium and WebKit:
   dictionary search per keystroke (``search``); swipe-back from a layer and a
   root tab (``swipe``); answer to feedback with the server answering now or
   held 1 s (``answers``); the limit/Pro sheet, trial and checkout layers
-  (``pro``); today's pull-to-refresh (``refresh``); what each parser-blocking
+  (``pro``); pull-to-refresh in place (``refresh``); what each parser-blocking
   ``<head>`` resource costs the cold first paint, by lab-only removal
   (``blocking``); the launch filmstrip with the map answered or held
   (``film``); and ``telegram-web-app.js`` in the child pages (``sdk``).
@@ -138,10 +138,17 @@ PAGE_PROBE = r"""
   lab.childOf=function(sel,expr){var f=lab.frame(sel);if(!f||f.hidden)return false;
     try{return !!f.contentWindow.eval(expr)}catch(e){return false}};
   lab.child=function(expr){return lab.childOf(null,expr)};
+  // Opacity is not inherited: a panda inside a loader that is still transparent
+  // (task 2.8's first 300 ms, `is-waiting`) is not on screen.
+  lab.opaque=function(el){
+    for(var n=el;n&&n.nodeType===1;n=n.parentElement)
+      if(Number(n.ownerDocument.defaultView.getComputedStyle(n).opacity)<=0.05)return false;
+    return true};
   lab.pandaShown=function(){
     var docs=[document],f=lab.frame();
     if(f&&!f.hidden)try{if(f.contentDocument)docs.push(f.contentDocument)}catch(e){}
-    return docs.some(function(d){return Array.prototype.some.call(d.querySelectorAll(PANDA),lab.visible)})};
+    return docs.some(function(d){return Array.prototype.some.call(d.querySelectorAll(PANDA),
+      function(el){return lab.visible(el)&&lab.opaque(el)})})};
   // Task 1.3: the looping (shimmer) animations under root, and how far apart their phases are.
   lab.shimmer=function(root){
     if(!root||!root.getAnimations)return null;
@@ -212,7 +219,10 @@ PAGE_PROBE = r"""
     var touch=function(x){return{touches:[{clientX:x,clientY:420}],cancelable:true,target:document.body,
       edgeTarget:document.body,preventDefault:function(){}}};
     return new Promise(function(resolve){
-      var t0=lab.now(),last=t0,frames=[],i=0,moved=null,movedSeen=false;
+      var t0=lab.now(),last=t0,frames=[],i=0,moved=null,movedSeen=false,longs=[],obs=null;
+      // Task 2.5 gate: the longest task before the release (Chromium reports long tasks; WebKit: null).
+      try{if((PerformanceObserver.supportedEntryTypes||[]).indexOf('longtask')>=0){
+        obs=new PerformanceObserver(function(l){longs=longs.concat(l.getEntries())});obs.observe({type:'longtask'})}}catch(e){obs=null}
       NavBack.start(touch(x0));
       if(!NavBack._s){resolve({unmeasured:'NavBack did not start'});return}
       var el=NavBack._s.el;
@@ -220,10 +230,13 @@ PAGE_PROBE = r"""
         // The first frame after the drag moved the layer, stamped one frame later (painted).
         if(moved===null){if(movedSeen)moved=t-t0;else if(el.style.transform)movedSeen=true}
         if(i<steps){i++;NavBack.move(touch(x0+(x1-x0)*i/steps));requestAnimationFrame(step);return}
-        var rel=lab.now();NavBack.end();
+        var rel=lab.now(),relAt=performance.now();NavBack.end();
         (function wait(){var ready=false;try{ready=!!ok(lab)}catch(e){}
           if(ready){requestAnimationFrame(function(){var f=frames.slice(1).sort(function(a,b){return a-b});
+            if(obs){longs=longs.concat(obs.takeRecords());obs.disconnect()}
+            var drag=longs.filter(function(e){return e.startTime<relAt}).reduce(function(m,e){return Math.max(m,e.duration)},0);
             resolve({drag_first_frame_ms:moved===null?null:Math.round(moved),release_to_settled_ms:Math.round(lab.now()-rel),
+              drag_long_task_max_ms:obs?Math.round(drag):null,
               frame_p95_ms:Math.round(f[Math.min(f.length-1,Math.floor(f.length*0.95))]||0),frame_max_ms:Math.round(f[f.length-1]||0)})});return}
           if(lab.now()-rel>5000){resolve({unmeasured:'did not settle within 5 s'});return}
           requestAnimationFrame(wait)})()})()})};
@@ -239,7 +252,7 @@ class Link:
         self.lock = threading.Lock()
         self.free_at = 0.0
 
-    def send(self, wfile, data: bytes, chunk: int = 8192) -> None:
+    def send(self, wfile, data: bytes, chunk: int = 8192, sent: list | None = None) -> None:
         for start in range(0, len(data), chunk):
             part = data[start:start + chunk]
             with self.lock:
@@ -250,6 +263,8 @@ class Link:
             if delay > 0:
                 time.sleep(delay)
             wfile.write(part)
+            if sent is not None:
+                sent[0] += len(part)
 
 
 class _Frame:
@@ -334,8 +349,15 @@ class _Route:
             handler.send_header(key, value)
         handler.send_header("Content-Length", str(len(body)))
         handler.end_headers()
-        if body:
-            self.server.link.send(handler.wfile, body)
+        sent = [0]
+        try:
+            if body:
+                self.server.link.send(handler.wfile, body, sent=sent)
+        except (BrokenPipeError, ConnectionResetError):
+            # The client stopped reading (a cancelled body). Kept apart from the log, which
+            # every other reading sums; then the handler drops the connection as before.
+            self.server.note_cancelled(self.request.url, status, sent[0])
+            raise
         self.server.note(self.request.url, status, len(body))
         self.done = True
 
@@ -355,6 +377,7 @@ class LabServer:
         self.external: dict[str, tuple[bytes, str] | None] = {}
         self.external_lock = threading.Lock()
         self.log: list[dict] = []
+        self.cancelled: list[dict] = []  # responses whose body the client stopped reading
         self.log_lock = threading.Lock()
         lab = self
 
@@ -442,6 +465,15 @@ class LabServer:
         with self.log_lock:
             self.log.append({"path": urlsplit(url).path + ("?v" if "?v=" in url else ""),
                              "status": status, "bytes": size})
+
+    def note_cancelled(self, url: str, status: int, sent: int) -> None:
+        with self.log_lock:
+            self.cancelled.append({"path": urlsplit(url).path, "status": status, "bytes": sent})
+
+    def take_cancelled(self) -> list[dict]:
+        with self.log_lock:
+            rows, self.cancelled = self.cancelled, []
+        return rows
 
     def take_log(self) -> list[dict]:
         with self.log_lock:
@@ -572,6 +604,15 @@ def flow_fixture(lang: str = "uz"):
         return {"id": "mistake-review:lab", "version": 2, "category": "all",
                 "targets": len(questions), "questions": questions}
 
+    def with_keys(payload, keyed):
+        # Like mistake_drill_factory.public_question(local_grading=True): option 0 is right here.
+        if keyed:
+            payload = json.loads(json.dumps(payload))
+            for item in payload.get("items") or payload.get("questions") or []:
+                question = item.get("question", item)
+                question["key"] = {"answer_index": 0, "correct_answer": question["options"][0], "explanation": ""}
+        return payload
+
     def adaptive_plan():
         # The shape CourseAdaptiveLessonService returns: one meaning_choice item per slot.
         words = [w for w in json.loads((STATIC / "course_v3_data/hsk1/lesson_01.json").read_text())
@@ -641,8 +682,8 @@ def flow_fixture(lang: str = "uz"):
                     "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
                     "X-Frame-Options": "DENY"}), self.drop)
             elif path in ("/iphone-pwa/dictionary", "/iphone-pwa/phrases"):
-                built(route, pwa_auth._pwa_html(fake, "app/static/" + LAYER_FILES[path],
-                                                pwa_auth._embeddable_pwa_page_headers(fake)), self.drop)
+                built(route, pwa_auth._pwa_layer_html(fake, "app/static/" + LAYER_FILES[path],
+                                                      pwa_auth._embeddable_pwa_page_headers(fake)), self.drop)
             elif path == "/iphone-pwa/checkout":
                 built(route, pwa_auth._pwa_inline_html(fake, "app/static/" + LAYER_FILES[path],
                                                        pwa_auth._embeddable_pwa_page_headers(fake)))
@@ -687,7 +728,8 @@ def flow_fixture(lang: str = "uz"):
             elif path == "/api/v3/pwa/exams/start":
                 route.fulfill(json={"ok": True, "duplicate": False, "session": self.exam})
             elif path == "/api/v3/pwa/mistakes/review/start":
-                route.fulfill(json={"ok": True, "duplicate": False, "session": self.review})
+                route.fulfill(json={"ok": True, "duplicate": False, "session": with_keys(
+                    self.review, (request.post_data_json or {}).get("local_grading") is True)})
             elif path == "/api/v3/pwa/voice/session/start":
                 route.fulfill(json={"ok": True, "session_id": "voice-lab", "live_available": False,
                                     "course_context": {"words": [], "review_words": []},
@@ -707,8 +749,9 @@ def flow_fixture(lang: str = "uz"):
             elif path == "/api/v3/pwa/subscription/overview":
                 route.fulfill(json=overview())
             elif path == "/api/v3/pwa/adaptive/plan":
+                keyed = (request.post_data_json or {}).get("local_grading") is True
                 route.fulfill(json={"ok": True, "enabled": self.adaptive_enabled,
-                                    "plan": adaptive_plan() if self.adaptive_enabled else None})
+                                    "plan": with_keys(adaptive_plan(), keyed) if self.adaptive_enabled else None})
             elif path == "/api/v3/pwa/adaptive/answer":
                 picked = (request.post_data_json or {}).get("selected_index")
                 route.fulfill(json={"ok": True, "correct": picked == 0, "correct_index": 0,
@@ -747,7 +790,8 @@ def wait_icons(page, timeout: int = 60000):
 
 
 # The service worker's background warm-up (app/static/iphone-pwa-sw.js): the course posts
-# "hsk-pwa-warm" 3 s after its load; the worker fetches about 1.4 MB of dictionary and practice
+# "hsk-pwa-warm" once its first launch is done (2.15: course ready, icons drawn, and no sooner
+# than 3 s after its load); the worker fetches about 1.4 MB of dictionary and practice
 # files and then writes this stamp. Action contexts drop that message (NO_WARM_UP), so a first
 # open always means files not yet cached and a quiet link. ``settle`` times the warm-up itself.
 NO_WARM_UP = r"""(function(){if(!window.ServiceWorker)return;var post=ServiceWorker.prototype.postMessage;
@@ -765,7 +809,7 @@ def settle(page, server, timeout_s: float = 120) -> dict:
     """Wait for the service worker's background warm-up and report when it was done.
 
     On a first launch, and once every 12 h, it fetches about 1.4 MB of dictionary and
-    practice files, starting 3 s after the page's load.
+    practice files, starting after the first launch (no sooner than 3 s after the page's load).
     """
     start, at = time.time(), None
     while time.time() - start < timeout_s:
@@ -799,7 +843,7 @@ def steady(page, server) -> dict:
 
 
 def wait_controlled(page, timeout: int = 30000) -> None:
-    """The service worker registers 3 s after the course's load and then controls the page.
+    """The service worker registers with the warm-up (after the first launch) and then controls the page.
 
     Actions start once it does, so no action straddles the switch.
     """
@@ -1312,6 +1356,14 @@ def run_swipe(page, server) -> dict:
         out["one_step"] = "yes" if page.evaluate("SCREEN") == destination else "no"
         return out
     measured(results, "swipe_root_tab", root, page)
+
+    def root_course():  # task 2.5: the tab's back now lands on Course, the heaviest screen to peek
+        out = swipe(page, "SCREEN==='course'&&!document.querySelector('.nb-snap,.nb-drag')")
+        page.wait_for_timeout(600)
+        out["one_step"] = "yes" if page.evaluate("SCREEN") == "course" else "no"
+        return out
+    if page.evaluate("SCREEN") != "course" and page.evaluate("SCREEN_HISTORY.length") == 1:
+        measured(results, "swipe_root_course", root_course, page)
     return results
 
 
@@ -1403,29 +1455,51 @@ def open_checkout_layers(page, results: dict, suffix: str) -> None:
         page.wait_for_function("!document.getElementById('pwa-checkout-layer')")
 
 
+# Pull-to-refresh refreshes the tab in place (task 2.10): from the release, the first
+# frame showing the tab's skeleton, then the first frame with the tab settled and the ring
+# gone. A newer page would reload; in the lab the HTML is unchanged, so none is expected.
+PULL_PROBE_JS = """([busy, ready]) => { const p = window.__pull = {skel: null, settled: null};
+  (function tick() { const release = Number(sessionStorage.getItem("__labRelease")) || 0, now = window.__lab.now();
+    if (release) {
+      let shown = false, done = false;
+      try { shown = !!eval(busy); } catch (e) {}
+      if (p.skel === null && shown) p.skel = now;
+      const ring = document.getElementById('hsk-pwa-refresh-ring');
+      try { done = p.skel !== null && !!eval(ready) && !!ring && ring.getAttribute('data-state') === 'idle'; } catch (e) {}
+      if (done) { p.settled = now; return; } }
+    requestAnimationFrame(tick); })(); }"""
+
+
 def pull_refresh(page, server, tab: str) -> dict:
-    """Today's pull-to-refresh: release to the new page's first paint, and to settled content."""
+    """Pull-to-refresh in place: release to the tab's skeleton, and to settled content."""
     go_tab(page, tab)
     page.evaluate("window.scrollTo(0, 0)")
     page.wait_for_timeout(SETTLE_MS)
     server.take_log()
-    try:
-        with page.expect_navigation(wait_until="commit", timeout=8000):
-            page.evaluate(PULL_JS, 195)
-    except Exception:
-        return {"unmeasured": "the pull did not reload the page"}
-    page.wait_for_function(
-        "() => { const lab = window.__lab; if (!lab || !lab.fcpAt) return false;"
-        " if (lab.settledAt == null) { let ok = false; try { ok = !!(" + in_page(tab_ready(tab)) + "); } catch (e) {}"
-        " if (ok) lab.settledAt = lab.now(); } return lab.settledAt != null; }", polling="raf", timeout=30000)
-    read = page.evaluate("({release: Number(sessionStorage.getItem('__labRelease')), fcpAt: window.__lab.fcpAt,"
-                         " settledAt: window.__lab.settledAt, type: (performance.getEntriesByType('navigation')[0]"
-                         " || {}).type || ''})")
-    html = next((row for row in server.take_log() if row["path"] == "/iphone-pwa/course"), None)
-    return {"first_frame_ms": round(read["fcpAt"] - read["release"]),
-            "settled_ms": round(read["settledAt"] - read["release"]), "navigation": read["type"] or "unknown",
-            "html_status": str(html["status"]) if html else "cache",
-            "html_kb": round(html["bytes"] / 1024, 1) if html else 0}
+    server.take_cancelled()
+    page.evaluate("sessionStorage.removeItem('__labRelease')")
+    page.evaluate(PULL_PROBE_JS, [in_page(tab_busy(tab)), in_page(tab_ready(tab))])
+    page.evaluate(PULL_JS, 195)
+    page.wait_for_function("window.__pull && window.__pull.settled !== null", polling="raf", timeout=30000)
+    read = page.evaluate("({release: Number(sessionStorage.getItem('__labRelease')), skel: window.__pull.skel,"
+                         " settled: window.__pull.settled})")
+    # The version check: a 304 (Chromium), or an answer whose body the page cancels once
+    # its date is seen (Playwright's WebKit keeps no HTTP cache for it). Either may land
+    # after the tab settles, so give it a moment.
+    log, cut, until = [], [], time.monotonic() + 3
+    while time.monotonic() < until:
+        log += server.take_log()
+        cut += server.take_cancelled()
+        if any(row["path"] == "/iphone-pwa/course" for row in log + cut):
+            break
+        time.sleep(0.05)
+    html = next((row for row in log if row["path"] == "/iphone-pwa/course"), None)
+    stopped = next((row for row in cut if row["path"] == "/iphone-pwa/course"), None)
+    status = (str(html["status"]) if html else f"{stopped['status']}-cancelled" if stopped else "none")
+    row = html or stopped
+    return {"first_frame_ms": round(read["skel"] - read["release"]),
+            "settled_ms": round(read["settled"] - read["release"]), "navigation": "none",
+            "html_status": status, "html_kb": round(row["bytes"] / 1024, 1) if row else 0}
 
 
 def run_refresh(page, server) -> dict:

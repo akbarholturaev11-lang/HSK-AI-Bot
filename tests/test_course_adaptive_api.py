@@ -136,6 +136,33 @@ class AdaptiveApiTests(unittest.IsolatedAsyncioTestCase):
         kwargs = self.service.answer.await_args.kwargs
         self.assertEqual((kwargs["answer"], kwargs["analytics_client"]), (["我", "是"], "android"))
 
+    async def test_local_grading_reaches_the_plan_and_a_mismatch_is_only_logged(self):
+        """NXT-001 2.11: the plan carries keys only when asked; the device's verdict is never trusted."""
+        async with self.sessions() as session:
+            user = await session.get(User, 1)
+        context = SimpleNamespace(user=user)
+        headers = {"Authorization": "Bearer token"}
+        with patch.object(api.DesktopAuthService, "authenticate", AsyncMock(return_value=context)):
+            await self.client.post("/api/v3/android/adaptive/plan", json=self.PLAN, headers=headers)
+            self.assertIs(self.service.plan.await_args.kwargs["local_grading"], False, "an old request gets no key")
+            await self.client.post("/api/v3/android/adaptive/plan", json={**self.PLAN, "local_grading": True},
+                                   headers=headers)
+            self.assertIs(self.service.plan.await_args.kwargs["local_grading"], True)
+
+            with self.assertLogs("app.services.mistake_drill_factory", "WARNING") as logged:
+                response = await self.client.post(
+                    "/api/v3/android/adaptive/answer", json={**self.ANSWER, "local_correct": False}, headers=headers,
+                )
+            self.assertEqual(response.json(), {"ok": True, "item_id": "a1:1:meaning_choice", "correct": True})
+            self.assertIn("Local grading mismatch (android, adaptive): a1:1:meaning_choice", logged.output[0])
+            self.assertNotIn("local_correct", self.service.answer.await_args.kwargs)
+            for local, reply in ((True, {"ok": True, "correct": True}),
+                                 (False, {"ok": True, "correct": True, "duplicate": True})):
+                self.service.answer.return_value = reply
+                with self.assertNoLogs("app.services.mistake_drill_factory", "WARNING"):
+                    await self.client.post("/api/v3/android/adaptive/answer",
+                                           json={**self.ANSWER, "local_correct": local}, headers=headers)
+
     async def test_plan_failure_never_blocks_the_lesson(self):
         self.service.plan.side_effect = RuntimeError("db down")
         with self.telegram():
