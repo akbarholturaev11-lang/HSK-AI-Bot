@@ -49,6 +49,13 @@ class ApiCallDiagnosticsTest {
         apiCall(tag) { Response.error<Unit>(code, CountingBody(body)) }
 
     @Test
+    fun `inbox failures report sanitized codes without marking a notice delivered`() = runTest {
+        failing(500, body = "private notice body", tag = DiagTags.NOTIFICATIONS)
+        apiCall<Unit>(DiagTags.NOTIFICATIONS) { throw SerializationException("private payload") }
+        assertEquals(listOf("notifications/api_5xx/app", "notifications/api_decode/app"), kit.codes())
+    }
+
+    @Test
     fun `offline, timeout, 4xx, limit, paywall and 503 are not reported`() = runTest {
         apiCall<Unit>(DiagTags.LESSON_OPEN) { throw IOException("offline") }
         apiCall<Unit>(DiagTags.LESSON_OPEN) { throw SocketTimeoutException("slow") }

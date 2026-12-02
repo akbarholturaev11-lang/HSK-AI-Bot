@@ -18,6 +18,12 @@ interface AndroidFeatureApi {
         @Body body: AndroidBugReportRequest,
     ): Response<AndroidBugReportResponse>
 
+    @GET("api/v3/android/notifications")
+    suspend fun notifications(
+        @Header("Authorization") authorization: String,
+        @Query("channel") channel: String,
+    ): Response<AndroidInboxResponse>
+
     @GET("api/v3/android/profile")
     suspend fun profile(
         @Header("Authorization") authorization: String,

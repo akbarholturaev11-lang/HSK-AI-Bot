@@ -63,7 +63,7 @@ class RatingNavigationTest {
         var challenges = 0
         compose.setContent {
             PompHskAiTheme {
-                RatingScreen(state = state, onSelectTab = {}, onOpenChallenges = {}, onOpenUser = {},
+                RatingScreen(state = state, onSelectTab = {}, onOpenUser = {},
                     onInviteFriends = {}, onChallenge = { challenges++ }, onRetry = { reads++ })
             }
         }
@@ -75,34 +75,16 @@ class RatingNavigationTest {
     }
 
     @Test
-    fun bell_opens_the_challenge_inbox() {
+    fun ratingHasNoNotificationBell() {
         compose.setContent {
             PompHskAiTheme {
-                var inboxOpen by remember { mutableStateOf(false) }
-                if (inboxOpen) {
-                    RatingChallengesScreen(
-                        state = state,
-                        onRespond = { _, _ -> },
-                        onStartChallenge = {},
-                        onBack = { inboxOpen = false },
-                    )
-                } else {
-                    RatingScreen(
-                        state = state,
-                        onSelectTab = {},
-                        onOpenChallenges = { inboxOpen = true },
-                        onOpenUser = {},
-                        onInviteFriends = {},
-                        onChallenge = {},
-                        onRetry = {},
-                    )
-                }
+                RatingScreen(state = state, onSelectTab = {}, onOpenUser = {},
+                    onInviteFriends = {}, onChallenge = {}, onRetry = {})
             }
         }
-
-        compose.onNodeWithContentDescription("Bellashuvlar va chaqiruvlar").performClick()
-        compose.onNodeWithText("Bellashuvlar").assertIsDisplayed()
-        compose.onNodeWithText("Li Wei").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Bellashuvlar va chaqiruvlar").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Bildirishnomalar").assertDoesNotExist()
+        compose.onNodeWithText("Akbar Rival").assertIsDisplayed()
     }
 
     @Test
@@ -127,7 +109,6 @@ class RatingNavigationTest {
                     RatingScreen(
                         state = state,
                         onSelectTab = {},
-                        onOpenChallenges = {},
                         onOpenUser = { selected = it },
                         onInviteFriends = {},
                         onChallenge = {},
@@ -149,7 +130,6 @@ class RatingNavigationTest {
                 RatingScreen(
                     state = state,
                     onSelectTab = {},
-                    onOpenChallenges = {},
                     onOpenUser = {},
                     onInviteFriends = {},
                     onChallenge = {},
@@ -236,7 +216,6 @@ class RatingNavigationTest {
                 RatingScreen(
                     state = friendState,
                     onSelectTab = {},
-                    onOpenChallenges = {},
                     onOpenUser = { openedUser = it },
                     onInviteFriends = { sharedLink = it },
                     onChallenge = {},

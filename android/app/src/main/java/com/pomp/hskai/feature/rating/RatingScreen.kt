@@ -33,7 +33,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -91,7 +90,6 @@ fun RatingScreen(
     hints: List<AndroidHintDto> = emptyList(),
     onDismissHint: (String) -> Unit = {},
     onSelectTab: (RatingTab) -> Unit,
-    onOpenChallenges: () -> Unit,
     onOpenUser: (RatingEntryDto) -> Unit,
     onInviteFriends: (String) -> Unit,
     onChallenge: (String) -> Unit,
@@ -130,10 +128,7 @@ fun RatingScreen(
                         )
                         SectionHint(hints = hints, section = "rating", onDismiss = onDismissHint)
                         Spacer(Modifier.weight(1f))
-                        ChallengeBell(
-                            pendingCount = state.pendingChallenges.size,
-                            onClick = onOpenChallenges,
-                        )
+
                     }
                 }
 
@@ -251,51 +246,13 @@ fun RatingScreen(
 }
 
 @Composable
-private fun ChallengeBell(pendingCount: Int, onClick: () -> Unit) {
-    // The count used to be aligned to the same 44dp box as the centred bell,
-    // so it covered the glyph's own top corner and the bell read as half
-    // drawn. It gets its own room outside the circle instead.
-    Box(modifier = Modifier.size(52.dp)) {
-        // No circle behind it: on the near-white Paper the glass read as a
-        // pale blob around the bell rather than as a button.
-        HskGlassIconButton(
-            icon = Icons.Filled.Notifications,
-            contentDescription = stringResource(R.string.rating_challenges_bell),
-            onClick = onClick,
-            modifier = Modifier.align(Alignment.BottomStart),
-            size = 44.dp,
-            iconSize = 21.dp,
-            tint = PompColors.CinnabarDark,
-        )
-        if (pendingCount > 0) {
-            Surface(
-                color = PompColors.Cinnabar,
-                shape = CircleShape,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(19.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = pendingCount.coerceAtMost(9).toString(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = PompColors.Paper,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun RatingChallengesScreen(
     state: RatingUiState,
     onRespond: (Int, Boolean) -> Unit,
     onStartChallenge: (ChallengeDto) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
 ) {
     val challengesTitle = stringResource(R.string.hsk_common_navigation_challenges)
     AssistantScreen(
@@ -319,6 +276,12 @@ fun RatingChallengesScreen(
                     onBack = onBack,
                 )
             }
+            if (state.challengesLoading) item {
+                HskContentSkeleton(rows = 3, compact = true, modifier = Modifier.fillMaxWidth())
+            }
+            state.challengesError?.let { error ->
+                item { ErrorBlock(stringResource(error.messageRes), onRetry) }
+            }
             if (state.pendingChallenges.isNotEmpty()) {
                 item { ChallengeGroupLabel(stringResource(R.string.challenge_pending_title)) }
                 items(state.pendingChallenges, key = { "pending-${it.id}" }) { duel ->
@@ -335,7 +298,8 @@ fun RatingChallengesScreen(
                     ActiveChallengeRow(duel = duel, onStart = onStartChallenge)
                 }
             }
-            if (state.pendingChallenges.isEmpty() && state.activeChallenges.isEmpty()) {
+            if (!state.challengesLoading && state.challengesError == null &&
+                state.pendingChallenges.isEmpty() && state.activeChallenges.isEmpty()) {
                 item { EmptyBlock(stringResource(R.string.rating_challenges_empty)) }
             }
         }

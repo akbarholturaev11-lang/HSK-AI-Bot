@@ -57,7 +57,7 @@ class RatingBackStateTest {
                             isChallengeBusy = false, challengeDelivery = null, challengeError = null,
                             onChallenge = {}, onMessage = {}, onBack = { open.value = null })
                     } else tabs.SaveableStateProvider("main-tabs") {
-                        RatingScreen(state = state, onSelectTab = {}, onOpenChallenges = {},
+                        RatingScreen(state = state, onSelectTab = {},
                             onOpenUser = { open.value = it }, onInviteFriends = {}, onChallenge = {}, onRetry = {})
                     }
                 }
