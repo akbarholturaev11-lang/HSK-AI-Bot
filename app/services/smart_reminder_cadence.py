@@ -55,10 +55,10 @@ class ObservedCadenceCalibration(CadenceCalibration):
 
 # D18/D25/D31/D32. No unapproved abnormal-inactivity threshold is supplied.
 # Observed mode never proves a shown, unanswered reminder, so the back-off and
-# stop above stay unused: after the personal gap every day without study is
+# stop stay unused: each local day with an unfinished goal or plan is
 # eligible, up to 7 per rolling week (still one per local day). The version is
 # not persisted; it labels in-memory decisions only.
-OBSERVED_RULES = ObservedCadenceCalibration('smart-rules-observed-v2', 3, None, Fraction(1), 2, 5, 7)
+OBSERVED_RULES = ObservedCadenceCalibration('smart-rules-observed-v3', 3, None, Fraction(1), 2, 5, 7)
 
 
 @dataclass(frozen=True)
@@ -222,6 +222,10 @@ def evaluate_cadence(context: CadenceContext, *, calibration: CadenceCalibration
         return result('learning_coverage_unknown')
     if shown and shown[0] < since:
         return result("outcome_window_incomplete")
+    if observed and not shown:
+        # Base policy checked today's goal, plan, time and access. A partial
+        # study or a previous day's rhythm cannot cancel today's reminder.
+        return result("shadow_candidate")
     if gap is None:
         # Day-one baseline at the actual saved/manual time. D18's three days
         # qualify a learned rhythm, not permission to send an ordinary reminder.

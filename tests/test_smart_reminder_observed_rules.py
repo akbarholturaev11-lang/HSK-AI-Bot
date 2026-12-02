@@ -58,10 +58,13 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual((d.reason, d.weekly_intents), ('shadow_candidate', min(sent_days, 6)))
                 self.assertIsNone(d.unsuccessful_count)
 
-    def test_break_reminders_wait_for_the_personal_gap(self):
-        twice_weekly = cadence.history((1, 4, 8, 11, 15))
-        d = self.decision(studies=twice_weekly)
-        self.assertEqual((d.reason, d.observed_gap_days), ('personal_cadence_cooldown', Fraction(7, 2)))
+    def test_daily_opportunity_across_study_rhythms(self):
+        for days, gap in (((1, 2, 3), 1), ((1, 3, 5), 2), ((1, 4, 7), 3),
+                          ((1, 4, 8, 11, 15), Fraction(7, 2))):
+            with self.subTest(days=days):
+                decision = self.decision(studies=cadence.history(days))
+                self.assertEqual((decision.reason, decision.observed_gap_days),
+                                 ('shadow_candidate', gap))
 
     def test_no_negative_history_or_failure_inference(self):
         d = self.decision(intents=(cadence.intent(3, external=True, state='unknown'),))
@@ -70,8 +73,8 @@ class ProfileTests(unittest.TestCase):
         self.assertIsNone(d.unsuccessful_count)
         self.assertFalse(d.dispatch_allowed)
 
-    def test_positive_return_without_click_or_xp_suppresses_same_day(self):
-        self.assertEqual(self.decision(observed_activity_at=cadence.NOW).reason, 'personal_cadence_cooldown')
+    def test_partial_activity_keeps_daily_opportunity(self):
+        self.assertEqual(self.decision(observed_activity_at=cadence.NOW).reason, 'shadow_candidate')
         self.assertEqual(self.decision(observed_activity_at=cadence.NOW+timedelta(seconds=1)).reason,
             'cadence_source_coverage_limited')
 
@@ -89,7 +92,7 @@ class ProfileTests(unittest.TestCase):
         self.assertIsNone(d.observed_gap_days)
         self.assertIsNone(d.unsuccessful_count)
         self.assertEqual(self.decision(studies=(),observed_activity_at=cadence.NOW).reason,
-            'personal_cadence_cooldown')
+            'shadow_candidate')
 
     def test_verified_shown_series_keeps_strict_negative_feed_requirement(self):
         self.assertEqual(self.decision(studies=cadence.history((10,11,12)),
@@ -234,16 +237,15 @@ class NativeChecks:
         retry,_=await self.q.receipt(grant,body=body)
         self.assertEqual(receipt,retry)
 
-    async def test_current_positive_return_after_plan_suppresses_claim(self):
+    async def test_partial_voice_activity_after_plan_allows_native_claim(self):
         planned,=await self.r.tick();self.q.job_id=planned.job_id;self.q.tick=self.p.due_clock
         async with self.q.sessions.begin() as s:
             s.add(VoicePracticeSession(id=str(uuid4()),user_id=1,role='friend',level='hsk1',
                 language='uz',voice='female',mode='turn',status='completed',turn_count=1,
                 started_at=self.q.tick-timedelta(seconds=10),ended_at=self.q.tick,history=[],corrections=[]))
         grant=await self.q.claim()
-        self.assertFalse(grant['dispatch_allowed'])
-        self.assertEqual(grant['reason'],'personal_cadence_cooldown')
-        self.assertEqual(await self.q.rows(ATTEMPT),[])
+        self.assertTrue(grant['dispatch_allowed'])
+        self.assertEqual(len(await self.q.rows(ATTEMPT)), 1)
 
     async def test_missing_persisted_review_does_no_planning(self):
         async with self.q.sessions.begin() as s:
