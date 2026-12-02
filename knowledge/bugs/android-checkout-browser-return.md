@@ -43,6 +43,8 @@ Monitoring Impact: existing `checkout_payments/payment` tagged transport,
 authenticated Android diagnostics and Admin diagnostic Inbox remain unchanged.
 No route, failure code, intake or provider call is added. Normal pending and
 browser cancellation are business/navigation outcomes, not new incidents.
+Starter 0 changes presentation only; its existing feature-specific monitoring
+remains not_instrumented, documented in the refreshed Foundation UI exemption.
 
 Scope: Android source and synthetic JVM/Compose verification. This does not
 establish a signed APK rollout, physical-device recording or a real Lava charge.
