@@ -32,6 +32,7 @@ class NativeLavaCheckoutTest {
         @Volatile var checks = 0
         var startReply = LavaReply(ok = false)
         var deferredStatus: CompletableDeferred<Response<LavaReply>>? = null
+        var deferredCancel: CompletableDeferred<Response<LavaReply>>? = null
         var offer = ExitReply(ok = true)
         @Volatile var starts = 0
         @Volatile var cancels = 0
@@ -45,7 +46,7 @@ class NativeLavaCheckoutTest {
             checks++
             return deferredStatus?.await() ?: Response.success(LavaReply(ok = true, status = statusValue))
         }
-        override suspend fun cancel(auth: String, body: Map<String, String>): Response<LavaReply> { cancels++; return Response.success(LavaReply(ok = true)) }
+        override suspend fun cancel(auth: String, body: Map<String, String>): Response<LavaReply> { cancels++; return deferredCancel?.await() ?: Response.success(LavaReply(ok = true)) }
         override suspend fun exitOffer(auth: String, body: ExitAction) = Response.success(offer)
     }
     private val plans = listOf(LavaPlan("1_month", 1, 30, "10.00", "USD"),
@@ -213,6 +214,23 @@ class NativeLavaCheckoutTest {
         compose.onNodeWithContentDescription(context.getString(R.string.action_close)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.lava_pay)).performClick()
         compose.waitUntil(5_000) { api.starts == 1 }
+    }
+
+    @Test fun renewalMutationRetainsItsExistingNavigationFence() {
+        val api = Fake()
+        api.deferredCancel = CompletableDeferred()
+        show(api)
+        val active = LavaBlock(mode = "both", plans = plans,
+            subscription = LavaSubscription("active", true, "2026-12-31T00:00:00Z"))
+        api.reply.complete(Response.success(LavaOverview(true, active)))
+        api.afterCancel = LavaOverview(true, active.copy(subscription = active.subscription!!.copy(auto_renew = false)))
+        compose.onNodeWithText(context.getString(R.string.lava_cancel)).performClick()
+        compose.onAllNodesWithText(context.getString(R.string.lava_cancel)).onLast().performClick()
+        compose.waitUntil(5_000) { api.cancels == 1 }
+        compose.onNodeWithTag("checkout-navigation").assertIsNotEnabled()
+        api.deferredCancel!!.complete(Response.success(LavaReply(ok = true)))
+        compose.waitForIdle()
+        compose.onNodeWithTag("checkout-navigation").assertIsEnabled()
     }
 
     @Test fun knownEmailSkipsTheEmailStep() {

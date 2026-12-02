@@ -171,7 +171,7 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
             else -> model.requestProviderClose()
         }
     }
-    val canNavigate = !state.busy || terminal
+    val canNavigate = !state.busy || state.checkoutId > 0
     BackHandler { if (canNavigate) navigate() }
     // A return before the webhook is normal. Keep checking the same invoice,
     // only in the foreground; backgrounding cancels the timer, never starts a sale.
