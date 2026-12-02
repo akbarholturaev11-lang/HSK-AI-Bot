@@ -62,11 +62,12 @@ fun InboxScreen(
                         Text(stringResource(R.string.rating_challenges_bell))
                     }
                 }
-                if (state.loading) item(key = "loading") {
-                    HskContentSkeleton(rows = if (rows.isEmpty()) 4 else 1, compact = true, modifier = Modifier.fillMaxWidth())
-                }
                 items(rows, key = { it.id }) { row ->
                     InboxNoticeRow(row, onAction, externalCheckout)
+                }
+                // Retried content stays in place; only the trailing slot is pending.
+                if (state.loading) item(key = "loading") {
+                    HskContentSkeleton(rows = if (rows.isEmpty()) 4 else 1, compact = true, modifier = Modifier.fillMaxWidth())
                 }
                 state.error?.let { error ->
                     item(key = "error") {

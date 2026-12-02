@@ -103,15 +103,20 @@ class InboxNavigationTest {
     @Test fun failedRefreshKeepsNoticeAndRetryAndCourseActionUsable() {
         var retries = 0
         var action = ""
+        val state = mutableStateOf(InboxUiState(error = ApiError.Offline, feed = AndroidInboxResponse(true,
+            notifications = listOf(InboxNoticeDto(1, title = "Stored lesson", body = "Continue", action = "course")))))
         compose.setContent {
             PompHskAiTheme {
                 InboxScreen(
-                    state = InboxUiState(error = ApiError.Offline, feed = AndroidInboxResponse(true,
-                        notifications = listOf(InboxNoticeDto(1, title = "Stored lesson", body = "Continue", action = "course")))),
+                    state = state.value,
                     listState = rememberLazyListState(), onBack = {}, onRetry = { retries++ },
                     onOpenChallenges = {}, onAction = { action = it })
             }
         }
+        val rowBefore = compose.onNodeWithText("Stored lesson").fetchSemanticsNode().boundsInRoot
+        compose.runOnIdle { state.value = state.value.copy(loading = true, error = null) }
+        assertEquals(rowBefore, compose.onNodeWithText("Stored lesson").fetchSemanticsNode().boundsInRoot)
+        compose.runOnIdle { state.value = state.value.copy(loading = false, error = ApiError.Offline) }
         compose.onNodeWithText("Stored lesson").assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals("course", action) }
         compose.onAllNodesWithText("Qayta urinish").onFirst().performClick()
