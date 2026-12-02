@@ -206,10 +206,10 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                             color = com.pomp.hskai.core.design.ProColors.Muted, modifier = Modifier.fillMaxWidth())
                     }
                     state.loading || !regionReady -> {
-                        if (limitOffer) LimitOfferHero(origin)
+                        if (limitOffer && !allPlans) LimitOfferHero(origin)
                         else Text(stringResource(R.string.sub_plans_heading), color = com.pomp.hskai.core.design.ProColors.Ink,
                             fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                        ProviderPlanSkeleton(limitOffer)
+                        ProviderPlanSkeleton(limitOffer && !allPlans)
                     }
                     state.checkoutId > 0 -> {
                         ProviderStatus(state)
