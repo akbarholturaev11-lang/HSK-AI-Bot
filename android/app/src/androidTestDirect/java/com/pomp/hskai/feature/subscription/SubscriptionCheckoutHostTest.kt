@@ -1,5 +1,6 @@
 package com.pomp.hskai.feature.subscription
 
+import com.pomp.hskai.core.navigation.pressBackOnFocusedWindow
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -334,7 +335,7 @@ class SubscriptionCheckoutHostTest {
         compose.onNodeWithTag("checkout-support").performClick()
         compose.onNodeWithText(copy.getString(R.string.sub_help_title)).assertIsDisplayed()
         auditScreenshot("checkout-manual-support")
-        androidx.test.espresso.Espresso.pressBack()
+        compose.pressBackOnFocusedWindow(copy.getString(R.string.sub_help_title))
         compose.onNodeWithText(copy.getString(R.string.sub_help_title)).assertDoesNotExist()
         expectPlan(R.string.sub_plan_1)
         assertEquals(0, closeCount)
