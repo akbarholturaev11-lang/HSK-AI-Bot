@@ -14,7 +14,7 @@ The treatment SHALL address the owner's direct report that lessons feel repetiti
 - **AND** analysis keeps price, limit, acquisition and technical explanations visible
 
 ### Requirement: Two experiential application families
-The treatment SHALL offer a two-character voiced scene with a pause where the learner predicts, supplies or takes over a reply, and a practical real-life mission that requires independent application with optional find/repair/reapply. Both MUST reuse admitted teaching; choice, translation and tile builders remain response modes.
+Treatment SHALL offer a voiced two-character scene with a prediction or role-takeover pause, and a practical mission with independent application and optional repair/reapply. Both MUST use admitted teaching and deliver the compiled objective in its stated response mode. Choice, translation and builders remain response modes. Engagement SHALL come from meaningful practice and supported progress, without a new game economy.
 
 #### Scenario: Eligible scene material
 - **WHEN** a part has a coherent verified dialogue
@@ -24,10 +24,10 @@ The treatment SHALL offer a two-character voiced scene with a pause where the le
 #### Scenario: Eligible mission material
 - **WHEN** a taught objective supports a real-life goal
 - **THEN** the learner constructs the needed utterance before seeing a model, with a verified answer/rubric fixed before delivery
-- **AND** a first unaided success is recorded as evidence for that part's can-do
+- **AND** a first unaided server-graded success records only the demonstrated objective and response mode; repair/reapply remains practice and choice does not prove speaking
 
 ### Requirement: Source and locale eligibility
-Items MUST keep source identity, Chinese, pinyin and verified UZ/RU/TJ meaning with correct reveal timing. Source hashes, original keys, official grades, sequence and private-course access SHALL remain authoritative. Generated supplements and the can-do/next-question sidecar MUST pass agent-owned semantic QA.
+Items MUST keep source identity, Chinese, pinyin and verified UZ/RU/TJ meaning with correct reveal timing. Source hashes, original keys, official grades, sequence and private-course access SHALL remain authoritative. Generated supplements and the can-do/next-question sidecar MUST pass agent-owned semantic QA, including an explicit mapping from each promised objective/mode to its teaching and legal application task under the actual plan.
 
 #### Scenario: Missing or unsafe material
 - **WHEN** content, translation, source revision or unambiguous grading is missing

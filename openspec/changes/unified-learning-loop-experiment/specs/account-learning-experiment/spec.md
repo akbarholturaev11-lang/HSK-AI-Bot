@@ -14,7 +14,7 @@ Each enrolled canonical account SHALL receive one immutable 50/50 assignment in 
 - **AND** failure continues the base path, and OFF/restart never renews assignment time, seed or cohort
 
 ### Requirement: Capability-gated symmetric enrollment
-An account SHALL be enrolled at its first authenticated course request after T0 from a client declaring the experiment capability, by the same rule in both arms. Cohort is new when canonical creation is at or after T0, otherwise existing. After enrollment the arm sticks; anonymous previews stay unassigned.
+An account SHALL be enrolled only in `ab`, at its first authenticated capable course request at or after T0. The same rule applies in both arms; commit `ab_enrolled_at` with allocation. Cohort is new when canonical creation is at or after T0, otherwise existing. Outcome and pre-period windows MUST anchor on `ab_enrolled_at`; later OFF/restart cannot reset it.
 
 #### Scenario: Learner only uses an old or unsupported client
 - **WHEN** an account opens only Desktop, bot chat or an Android build without the capability
@@ -25,6 +25,14 @@ An account SHALL be enrolled at its first authenticated course request after T0 
 - **WHEN** an enrolled account opens a base-path client
 - **THEN** it keeps its arm in the intention-to-treat analysis and the fallback is recorded
 - **AND** assignment, delivered task and actual exposure stay separate
+
+### Requirement: Shadow observations do not enroll
+Shadow SHALL use only a disposable deterministic arm preview and separate `shadow_seen_at`, without production allocation, enrollment, treatment, rewards or SRS writes. Shadow observations MUST NOT enter A/B denominators or start outcome clocks. T0 is the committed `ab` activation time, fixed after preregistration.
+
+#### Scenario: Shadow learner returns after activation
+- **WHEN** a learner observed in shadow makes the first capable request in `ab` after T0
+- **THEN** its production assignment and `ab_enrolled_at` are created then
+- **AND** shadow timing never becomes enrollment, pre-period or outcome timing
 
 ### Requirement: Qualified learning days primary
 The single primary SHALL be mean qualified learning days, 0–7 distinct elapsed 24-hour buckets in [24,192) hours after enrollment with a pinned qualifying study outcome. It is estimated ITT, stratified by cohort and adjusted by the same metric over the 28 days before enrollment, two-sided alpha 0.05.
@@ -53,8 +61,13 @@ D1/D7/D14 SHALL use [24,48), [168,192) and [336,360) elapsed-hour windows with t
 - **THEN** the report separates immature, unknown/technical, fallback and mature outcomes
 - **AND** missing evidence is never silently zero
 
-### Requirement: Calibration and feasibility gate before activation
-Baseline mean and variance, capable eligible arrivals, delivery fraction, meaningful effect, harm margins, cost ceiling and maximum horizon SHALL stay UNCALIBRATED until measured under the pinned definitions and frozen in a private preregistration. Aggregate snapshots MUST NOT substitute for per-account evidence.
+### Requirement: Baseline feasibility before substantial implementation
+Existing-source aggregate and read-only baseline checks SHALL precede substantial implementation. Estimate distinct capable arrivals, qualified-day variance, pre-period covariance and missingness; compute MDE at a fixed horizon with stated alpha/power and sensitivity when inputs are missing. Shadow MAY refine operational coverage before activation. Exact unmeasured inputs MUST remain UNCALIBRATED; overlapping snapshots are not new accounts.
+
+#### Scenario: Only aggregate traffic is available
+- **WHEN** the archive lacks account-level variance, capable arrivals or covariance
+- **THEN** the plan reports reproducible sample-size sensitivity and the missing inputs before coding
+- **AND** it does not claim exact power, assume CUPED gains or treat weekly recurring learners as new enrollments
 
 #### Scenario: Traffic cannot detect the meaningful effect
 - **WHEN** the computed minimum detectable effect over the maximum horizon exceeds the owner's meaningful effect
@@ -69,15 +82,20 @@ The authorized Admin report SHALL expose complete canonical denominators, uncert
 - **THEN** the report uses a complete bounded aggregate or marks the metric unavailable and withholds a win
 
 ### Requirement: Bounded stop through receipts
-An authorized stop SHALL prevent any new treatment item from starting online within 60 seconds. A treatment item MUST render only with a server receipt issued under the live mode and started within its window on a monotonic clock. OFF MUST preserve accepted results, resume, assignment and business invariants.
+No new treatment item SHALL start later than 60 seconds after committed OFF. Mode samples MUST expire after 15 seconds without stale reuse. Clients MUST start strictly before monotonic receipt-request-send time plus 45 seconds; response delay consumes that window. Only one outstanding receipt is allowed; cached replay or retry cannot renew it. Durable 90-day receipt retention is not start permission.
 
-#### Scenario: Stop while connected or offline
-- **WHEN** the operator stops treatment while a client is connected or disconnected
-- **THEN** no new receipt is issued after the config cache expires, and an unstarted receipt older than its window falls back to base
-- **AND** an item already on screen may finish, no instant remote-offline stop is claimed, no XP is duplicated, and account deletion still purges assignment and receipts
+#### Scenario: Stale config and delayed response
+- **WHEN** OFF commits at t and the last permitted mode sample is checked at most 15 seconds later
+- **THEN** start is earlier than request-send + 45 seconds, no later than t + 60 seconds even if delivery is delayed
+- **AND** expired responses fall back to base without renewing the deadline
+
+#### Scenario: Offline, suspend or clock discontinuity
+- **WHEN** the client is known offline, resumes from background, or loses the request's monotonic clock continuity
+- **THEN** it discards unstarted receipts and revalidates before new treatment
+- **AND** no instantaneous offline revocation is claimed; an already displayed item may finish, accepted results and resume survive OFF, no XP duplicates, and purge still removes owned evidence
 
 ### Requirement: Social features equal and evaluated separately
-Duels, league, rivalry and referrals SHALL behave identically in both arms. A privacy-safe descriptive duel report SHALL be produced from existing records, and any social addition MUST be a separate change with an interference-aware design.
+Duels, league, rivalry and referrals SHALL behave identically in both arms. Existing records SHALL be read descriptively before substantial implementation; unavailable statistics MUST stay unknown. Healthy competition remains the next priority for later interference-aware evaluation. Low traffic alone MUST NOT be treated as evidence of ineffectiveness.
 
 #### Scenario: Duel between learners in different arms
 - **WHEN** a treatment learner challenges a control learner or the reverse
@@ -85,8 +103,8 @@ Duels, league, rivalry and referrals SHALL behave identically in both arms. A pr
 
 #### Scenario: Descriptive duel read
 - **WHEN** the duel report is produced
-- **THEN** it shows aggregate creation, acceptance, completion, response time, never-answered and participant-share figures without names or identifiers
-- **AND** any comparison of participants with non-participants is labelled correlational
+- **THEN** it includes league/ranking participation, duel creation/acceptance/completion, unresolved age, participant share, repeat pairs and later study after wins/losses/ties with matched mature windows
+- **AND** unavailable exposure or result-view timing is explicit, private output has no identifiers, and participant or win/loss comparisons remain correlational
 
 ### Requirement: Orthogonal concurrent experiments
 Assignment SHALL use a seed independent of the sales and Smart reminder experiments. Treatment MUST NOT change sales bridge content, offers, prices or reminders, and the existing result-then-bridge order SHALL hold.

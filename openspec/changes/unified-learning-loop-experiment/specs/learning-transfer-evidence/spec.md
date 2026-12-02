@@ -11,7 +11,7 @@ Both arms SHALL use the same assessment version, objective eligibility, equivale
 #### Scenario: A new probe is needed
 - **WHEN** existing tasks cannot provide comparable evidence
 - **THEN** both arms receive the same frozen probe policy in one legal optional slot and the analysis states the changed control
-- **AND** recognition, independent production and optional speech remain separate, and a speech model is not the common grader
+- **AND** recognition, listening, independent production and pronunciation remain separate, and a speech model is not the common grader
 
 ### Requirement: Purpose-bound first response and help authority
 A neutral receipt SHALL bind owner, UUID, purpose, source/grading snapshot, start window and expiry, and preserve first-result/help order and retry idempotency. Common unaided probes MUST withhold keys until an accepted response or recorded reveal. Local or queued verdicts MUST NOT prove knowledge, rewards or primary study.
@@ -34,39 +34,60 @@ Delayed assessment SHALL use frozen windows and unseen equivalent items. Reports
 - **THEN** demonstrated success gets no credit while knowledge stays unobserved
 - **AND** worst/best-case bounds are shown and no retention gain is claimed from responders alone
 
-### Requirement: Evidence-tiered personal knowledge collection
-Treatment learners SHALL see their words as met, recalled, strong and fading, derived only from existing word-mastery, completion and mistake records. Met MUST be labelled as exposure, recalled needs a correct due answer at least a day after an earlier correct one, strong needs the 7-day interval, and fading means a due word already recalled once.
+### Requirement: Evidence-bounded personal knowledge collection
+Treatment SHALL separate exposure from verified retrieval by assessed skill. Recognition, listening, production and pronunciation MUST NOT establish one another; mastery skills MUST NOT be merged by maximum box. Verified recall requires owned, server-graded first unaided same-word/same-skill successes at least 24 elapsed hours apart. Due dates SHALL remain scheduling markers, not failures, and boxes MUST NOT imply durable mastery.
 
-#### Scenario: Learner finishes a part
-- **WHEN** a treatment learner's part completion is confirmed
-- **THEN** the result shows how many words this part added as met and how many are now recalled, and Profile shows met/recalled/strong counts with the number of fading words
-- **AND** "refresh fading words" opens the existing word drill under the learner's current access rules, without a new page, currency or reward
+#### Scenario: Recognition succeeds but pronunciation is unassessed
+- **WHEN** a word has verified recognition evidence but only legacy or missing pronunciation records
+- **THEN** only recognition receives the supported retrieval label and pronunciation remains unassessed
+- **AND** existing recognition/pronunciation skill keys are retained, and one word is not presented as two learned words or as a general speaking ability
+
+#### Scenario: Review becomes due
+- **WHEN** the learner-local review date arrives without a new assessment
+- **THEN** the projection adds an independent "due for review" marker and preserves the dated evidence already earned
+- **AND** it does not mark the word fading, forgotten or failed; refresh opens the existing skill-specific drill under current access rules
+- **AND** the latest assessed outcome/date is shown so an older success cannot hide a later assessed difficulty
 
 #### Scenario: Sparse or incomplete history
-- **WHEN** the learner has few mastery rows or earlier-band completion history cannot be shown complete
-- **THEN** counts reflect only verified records, and the scope is labelled (for example "this level")
-- **AND** no history, recall or mastery is inferred
+- **WHEN** the learner has few verified responses or earlier-band completion history cannot be shown complete
+- **THEN** result and Profile counts reflect only the supported exposure and skill-specific retrieval records, with scope and unassessed coverage labelled
+- **AND** legacy high boxes, client correctness flags, corrected mistakes or completion alone establish at most observed practice, exposure or scheduling, never verified recall
 
-### Requirement: Collection is learner feedback, not an outcome
-Collection counts SHALL NOT be used as experiment outcomes or as proof of knowledge, because they exist only in treatment and partly rely on client-reported drill results. Treatment retrieval items graded through receipts MAY update word mastery with server verdicts using the existing scheduling rule unchanged.
+#### Scenario: Assessing spaced unaided recall
+- **WHEN** a collection label is derived from spaced responses
+- **THEN** it uses accepted assessment times, retains the interval and last assessment date, and rejects responses with help, a model or formative keys exposed before acceptance
+- **AND** a verified 7-day interval may be labelled "recalled after 7 days", without claiming durable mastery
+
+### Requirement: Reuse durable evidence without creating a collection outcome
+Verified collection evidence SHALL reuse deduplicated passive CourseMiniAppEvent facts from owned receipt verdicts, binding word, assessed skill/mode, source/rubric version, assistance status and accepted assessment time. Facts MUST survive receipt expiry, be purged with the account and exclude answers/audio. Collection counts SHALL remain treatment-only descriptive feedback, never the comparable knowledge outcome.
+
+#### Scenario: Receipt expires or result is retried
+- **WHEN** an accepted retrieval receipt is cleaned up or the same result is retried
+- **THEN** its durable evidence remains attributable and counted once, while an unverified legacy row creates no new positive evidence
+- **AND** receipt-graded retrieval may update word scheduling through apply_results without changing schedule_box or reward rules
 
 #### Scenario: Analysis of knowledge
 - **WHEN** the experiment report compares arms on knowledge
 - **THEN** it uses common application and recall probes only
-- **AND** collection tiers, XP and streaks appear at most as treatment-only descriptive context
+- **AND** collection views and counts, XP and streaks appear at most as treatment-only descriptive context
 
-### Requirement: Goal-framed personal mission
-Treatment SHALL show what the learner can now do with this part: a reviewed can-do statement with one example line (Chinese, pinyin, translation). The existing onboarding goal SHALL set the emphasis: exam goal shows current-level recalled-word coverage; other goals show situations demonstrated. A can-do is practised after completion and demonstrated only after a first unaided mission success.
+### Requirement: Goal-framed mission tied to performed evidence
+Treatment SHALL show a reviewed practical objective and one Chinese/pinyin/translation example, with saved-goal emphasis. The compiler SHALL bind objective, source, response mode and rubric to admitted teaching and a legal application task. Results MUST distinguish practised material, demonstrated tasks in the assessed mode and unassessed ability; completion, repair or choice MUST NOT prove independent production or pronunciation.
 
-#### Scenario: Demonstrated can-do
-- **WHEN** a learner succeeds unaided on the first attempt at a part's mission
-- **THEN** the can-do is marked demonstrated, stored once per account and can-do in the canonical event store, and counted in "situations you can handle"
-- **AND** the record survives receipt expiry and is purged with the account
+#### Scenario: Goal changes the emphasis
+- **WHEN** the learner's saved goal frames the result
+- **THEN** an exam goal may show verified current-level recognition coverage with its denominator, and other goals may show scoped demonstrated tasks
+- **AND** no new ability or unrestricted "situations you can handle" is inferred from goal selection
 
-#### Scenario: Practised only or missing content
-- **WHEN** the learner completed the part without an unaided mission success, or no reviewed can-do exists
-- **THEN** the can-do shows as practised, or the existing value-first topic is shown instead
-- **AND** no ability is claimed without evidence and no new goal question is asked
+#### Scenario: Demonstrated mission
+- **WHEN** the learner succeeds on the first unaided server-graded response to the mission
+- **THEN** the result names the demonstrated task and mode, and stores its objective/source/rubric version, mode and assessment time once in the canonical event store
+- **AND** no oral fluency or broader ability is inferred, and the record survives receipt expiry and is purged with the account
+
+#### Scenario: Practised only or unavailable assessment
+- **WHEN** the learner completes, uses help or repairs the mission, or the compiled task cannot be delivered legally
+- **THEN** the result names only material actually practised and any valid earlier evidence; missing reviewed material uses the existing value-first topic
+- **AND** it does not claim a new demonstrated capability or invent growth from completion alone
 
 ### Requirement: One result with one primary action
 The confirmed result SHALL reuse existing slots: the mission card in the topic slot, the collection tile in place of the time tile, the existing verified correction, and the existing continue action carrying the next-part question. It MUST NOT add a modal, notification or second primary action, and Voice remains optional and quota-bound.

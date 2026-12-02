@@ -30,16 +30,16 @@ Optional selection SHALL use the saved goal and time, verified weakness and rece
 - **AND** planned, hidden or failed-to-load items do not count as shown
 
 ### Requirement: Next-part curiosity question
-At the existing hand-off after a confirmed part, treatment SHALL show the next part as a short real-life question in the learner's language, built from that part's reviewed can-do and framed by the learner's goal. It MUST NOT contain the answer, add a second primary action or change reminders, rewards or scarcity.
+At the existing confirmed-part hand-off, treatment SHALL frame the next admitted part's reviewed objective as a short goal-relevant question in the learner's language. Its pinned source revision, objective and mode MUST have teaching and a legal application task that fulfill the practice promise. The question MUST NOT reveal the answer, add another primary action or change reminders, rewards or scarcity.
 
 #### Scenario: Next part has a reviewed question
-- **WHEN** a treatment learner completes a part and the next part's question is available
-- **THEN** the existing continue action and next-part sheet show that question as context
-- **AND** the question does not reveal the next part's answer and no extra CTA, modal or notification appears
+- **WHEN** a treatment learner completes a part and the next admitted part has a reviewed question with fulfillable teaching and application under the selected plan
+- **THEN** the existing continue action and next-part sheet show that question as context, using the mapped teaching and application task rather than subtitle/dialogue presence alone
+- **AND** the next lesson teaches and offers the promised objective in the stated mode, the question reveals no answer, and no extra CTA, modal or notification appears
 
 #### Scenario: No reviewed question
-- **WHEN** the next part lacks a reviewed question or the learner is on a base-path client
-- **THEN** the existing next-part title and actions appear unchanged
+- **WHEN** the next part lacks a reviewed question, its pinned source/plan cannot fulfill the promise within budget, or the learner is on a base-path client
+- **THEN** the existing next-part title and actions appear unchanged; entry revalidates the promise against the actual source and plan without appending extra work
 
 ### Requirement: Existing resume and shared performance delivery
 The change SHALL preserve each client's local resume and use the shared performance owners for entry, readiness, Back and cleanup, without synchronized cross-device course attempts. Optional plan or media failure MUST NOT block first teaching. Per-turn loaders and competing history handlers MUST NOT be added.

@@ -1,6 +1,6 @@
 # Evidence and decision basis
 
-Current audit: GitHub main `6291756653b4eae4c30c600453c399173d266568` (2026-12-01) and the private aggregate archive at revision `bee4e6a` (2026-12-01 03:53 UTC). Sections 2, 3, 8 and 9 come from the earlier `d7e91f42` audit (2026-11-28) and are kept as historical evidence; line numbers there refer to that commit. Exact private figures are in the owner-local memo (`.claude/private/learning-loop-evidence-2026-12-01.md`, git-ignored), not here. No production SQL or raw learner rows were read: on 2026-12-01 the owner chose to continue without database access, so duel and per-account sequence measures remain tasks.
+Current reconciliation (2026-12-02): GitHub main `434c7af3b557dd147ff1977abf7c13d7d4e985cd`, merged into this planning branch without conflicts, and private aggregate archive revision `cd485bb` (2026-12-02 04:30 UTC). The earlier 2026-12-01 audit used main `62917566` and archive `bee4e6a`. Sections 2, 3, 8 and 9 come from the earlier `d7e91f42` audit (2026-11-28) and are kept as historical evidence; line numbers there refer to that commit. The earlier owner-local memo is not present in this checkout; its magnitudes below are historical. Rechecked exact figures and archive provenance are in `.claude/private/learning-loop-experiment-audit-2026-12-02.md` (git-ignored), not here. No production SQL or raw learner rows were read: on 2026-12-01 the owner chose to continue without database access, so duel and per-account sequence measures remain tasks. This environment has no production DB binding or populated local database. The connected private archive was read, not refreshed or mutated. No production query or metric result is fabricated.
 
 ## 1. Product evidence
 
@@ -52,20 +52,20 @@ Of 1,255 `retention_review` cards, travel/communication/work keep 82/84/106; who
 
 | Mechanism | What exists (source) | What is actually missing | Learner problem | Minimal solution via existing systems | What proves it works |
 | --- | --- | --- | --- | --- | --- |
-| Knowledge collection | Profile stats: XP, streak, league, weekly XP, completed parts, mistakes, accuracy (`study_miniapp_service.py:172`). `course_word_mastery` per user/skill/word with box 0–4 on 0/1/3/7/21 days (`course_word_mastery.py:23,30`; `course_word_mastery_service.py:81`). Written only by drills/adaptive; correctness is client-reported (`course_word_mastery_service.py:324`). | Any learner-facing view of known words; recall-based tiers; fading prompt. | Effort (XP) is visible; knowledge is not. No felt competence and no reason to come back for due words. | Read-only tiers met/recalled/strong/fading over existing rows; result tile and Profile counts; refresh opens existing drill (design D5). | Not an outcome by itself. Indirect: qualified days and recall probes; descriptive: refresh use and fading-to-recalled transitions in treatment. |
+| Knowledge collection | Profile stats: XP, streak, league, weekly XP, completed parts, mistakes, accuracy (`study_miniapp_service.py:172`). `course_word_mastery` per user/skill/word with box 0–4 on 0/1/3/7/21 days (`course_word_mastery.py:23,30`; `course_word_mastery_service.py:81`). Written by drills/adaptive and resolved-mistake handoff; correctness is client-reported (`course_word_mastery_service.py:324`). | Any learner-facing view of known words; skill-specific verified evidence and due-review prompt. | Effort (XP) is visible; knowledge is not. No felt competence and no reason to come back for due words. | Separate historical exposure/scheduling from receipt-verified same-skill recall, with dated evidence and a due-review label; result/Profile reuse the existing drill (D5). | Not an outcome by itself. Indirect: qualified days and recall probes; descriptive: due-review use and newly verified same-skill recall in treatment. |
 | Personal mission | Onboarding goal, goals, daily minutes, focus (`course_miniapp_profile`); planner goal weights (`course_lesson_plan_service.py:57–72`). All 746 parts have UZ/RU/TJ `subtitle` and 743 have scene dialogues (`course_v3_data/*/lesson_*.json`). Can-do + next outcome only in `sales_value_v1` at HSK1 part 3 (`miniapp_entitlements.py:110`). | Per-part can-do for every part; goal-specific framing; evidence of performing it. | Learners do not see what the lesson lets them do in real life, so the work feels abstract. | Compile a reviewed `can_do` sidecar from subtitle + scene + one line; goal selects emphasis; *demonstrated* only after first unaided mission success (D6). | First unaided application rate on common probes; demonstrated can-dos per enrolled learner (treatment descriptive). |
 | Curiosity | Next-part sheet, streak screen, reward chest (deterministic 5/10/20 XP, `course_gamification_service.py:366–378`), rank-up; result screen at `course-v3.html:3097–3135`. | A reason to want the next part: an open question tied to the learner's goal. | Continuing feels like more of the same. | Next-part question in the existing continue sub-label and sheet; prediction pause in scenes (D7). | Next-part start within 24 h after a result (secondary), week-2 qualified days, D1. |
-| Social | Weekly XP league and rivalry bar; referrals; async duels (§5). | Any measurement; PWA access; expiry. | Unknown whether duels help or are ignored. | Keep equal; descriptive read; decision gate (D12). | Descriptive only until a separate interference-aware design. |
+| Social | Weekly XP league and rivalry bar; referrals; async duels (§5). | Dedicated participation/result-view projection; PWA access; expiry. | Unknown whether duels help or are ignored. | Keep equal; descriptive read; decision gate (D12). | Descriptive only until a separate interference-aware design. |
 
 All 746 admitted parts: HSK 2.0 levels 1–4 have 63/72/109/181 parts and HSK 3.0 levels 1–3 have 103/73/145, with 4,694 active-word entries in total; 743 parts have scene dialogues.
 
 ## 5. Duels and social on current main
 
 - Creation: Mini App `friendChallenge` (`course-v3.html:7545`) posts the opponent's Telegram ID from the visible rating/referral list. Android resolves an opaque ref only inside the caller's leaderboard or referrals (`android_features.py:1860`). The PWA hides the duel actions (`course-v3.html:7780`).
-- Content: ten mock questions from the player's own level and completed parts (`course_challenge_service.py:104`). The winner is decided by percentage, with ties when equal. Wrong answers go to Mistakes (`:490`).
+- Content: ten mock questions from the player's own level and completed plus current part (`completed_lessons_count + 1`, lines 104–134) (`course_challenge_service.py:104`). The winner is decided by percentage, with ties when equal. Wrong answers go to Mistakes (`:490`).
 - Rewards and limits: 6 XP complete, 24 XP win, 12 XP tie, 15-minute cooldown per challenger (`:21–25`). A bot notification is sent. There is no expiry for pending or accepted challenges.
-- Measurement: no Admin projection, archive section or experiment covers duels. Their effect on return or knowledge is **unknown**.
-- Research context: a gamification meta-analysis (Sailer & Homner, 2020) finds small positive effects, strongest when competition is combined with collaboration. Duolingo reports learners who follow friends are 5.6× more likely to finish, a correlation that does not isolate the feature. With learners in the tens per day, matchmaking density is the binding constraint.
+- Measurement: `app/db/models/course_challenge.py:10–47` persists participants/status/winner and creation/acceptance/completion times. `app/services/course_gamification_service.py:112–138` emits XP/league events, and `course_challenge_service.py:496–516` records duel awards. Thus "no analytics" was too broad; dedicated invitation/view/result-seen metrics and a competition report are missing. Their effect on return or knowledge is **unknown**. Rankings sort weekly XP; league labels use lifetime XP thresholds (`course_gamification_service.py:29–63,297–331`), not proved historical promotion outcomes.
+- Research context: a gamification meta-analysis (Sailer & Homner, 2020) finds small positive effects, strongest when competition is combined with collaboration. Duolingo reports learners who follow friends are 5.6× more likely to finish, a correlation that does not isolate the feature. Low traffic alone cannot establish failure or a matchmaking bottleneck: these duels are asynchronous. Research is rationale for evaluation, not product effect evidence.
 
 ## 6. Private aggregate archive — magnitudes only
 
@@ -74,7 +74,7 @@ All 746 admitted parts: HSK 2.0 levels 1–4 have 63/72/109/181 parts and HSK 3.
 - Attributed lesson completions are highest on Android, then Telegram, then the iPhone PWA. Android installs are spread over many versions. Desktop has almost no active learners.
 - `sales_value_v1` (can-do + next-outcome bridge) assigned only tens of learners in a month, and about one in ten treatment learners actually saw the bridge. A large first-checkpoint gap arose **before** exposure, which shows the noise scale at this sample size. Exposure must be measured, and small-n differences must not be read as effects.
 - Bot feedback categories are price and limits. The taxonomy has no "repetitive" category, so this neither confirms nor refutes boredom.
-- The archive has no per-account qualified-day distribution, no duel data and no answer/help sequences. These gaps drive tasks 1.4 and 4.4.
+- The archive has no per-account qualified-day distribution, no duel data and no answer/help sequences. These gaps drive the pre-implementation task 1.2; later shadow refinement in 4.4 cannot replace it.
 
 ## 7. External research used
 
@@ -97,3 +97,48 @@ Earlier verification: the planner/card/retention/adaptive suite ran 87 tests wit
 ## 9. Performance branch compatibility snapshot (2026-11-28)
 
 Read-only comparison: local `codex/perf-group2-20261123` HEAD `550343d2` against main `6bc754ea`. Committed: Dictionary/Phrases cover, slow-start skeletons, Rating warm reuse, Pro sheet, checkout/trial first paint, in-place refresh. Uncommitted at that time: active-session Back/exit confirmations. Planned: 2.11 opt-in formative local grading and 2.7 result latency. Queue/plan/picture/resume extraction blocks were byte-identical across that branch, its dirty snapshot and main (SHA-256 prefixes `7f1e76a1c8b5d3eb`, `adb73d9649cc79aa`, `5104677c38fe506b`). Re-run the §3 programs on the reconciled candidate before implementation acceptance. Performance status itself is owned by [its checklist](../perf-pwa-android-backend/tasks.md); this snapshot is not updated here.
+
+## 10. Corrections checked on 2026-12-02
+
+**Knowledge:** `app/db/models/course_word_mastery.py:26–30,53–60` explicitly distinguishes recognition and pronunciation; `tests/test_course_word_mastery_service.py:229–235` verifies independence. `course_word_mastery_service.py:81–95` schedules on local dates; merely crossing `due_on` changes no evidence, and even consecutive local dates need not be ≥24 elapsed hours. Lines 314–325 trust caller correctness; the model has no first-answer/help/source provenance. `course_mistake_service.py:1583–1605` can feed repaired words into mastery, not prove independent speech. Consequently neither maximum box nor a high legacy box justifies a verified learner-facing claim. D5 uses the already planned receipt/event evidence and leaves SRS scheduling alone.
+
+**Promise delivery:** source subtitle/scene coverage is material availability, not capability evidence. `course_lesson_plan_service.py:276–309` may omit optional work. D6–D7 therefore require a checked mapping from the actual admitted next-part version/objective/mode through teaching, legal application task and rubric. No task/capacity means title fallback, not an unfulfilled teaser. First unaided tile success is evidence for that task mode, not unrestricted speaking ability. Assisted repair is still useful practice.
+
+**Competition coverage actually checked:** recursively inspected keys and string values in all **364 canonical full-analytics JSON snapshots** at archive `cd485bb`; none contains duel/challenge/league/ranking/leaderboard/rivalry metrics (or `xp_earned`). Overlapping snapshots are not summed. This is a verified absence in this archive, not zero participation or absence from the production tables. The requested real rates remain **unavailable** pending the bounded aggregate read in D12/task 1.2. That read uses existing challenge and XP rows, all statuses (the UI list is capped at 20), mature repeat and post-resolution windows. Without result-view timestamps it cannot measure reactions to *seeing* victory/defeat. No new social subsystem or premature efficacy conclusion is justified. Healthy competition remains next priority.
+
+**Stop proof:** the old ≤15 s config cache plus 60 s *after response arrival* allowed more than 75 s after OFF, including delayed response delivery. D4 now anchors <45 s at client request send and retains ≤15 s hard server cache age. Worst case is <60 s after committed OFF. Receipt evidence retention (90 days) is unrelated to permission to start. Validate delayed response, cache-boundary, worker-restart, suspend/resume and known-offline cases before release; this is a logical correction, not an implemented stop test.
+
+**Enrollment:** old shadow "assigns" conflicted with first capable enrollment after T0. D9 now separates disposable shadow previews (`shadow_seen_at`) from `ab` activation T0 and first capable production enrollment (`ab_enrolled_at`). Shadow days do not consume the outcome or pre-period windows. No existing A/B membership is re-randomized after OFF/restart.
+
+### Power sensitivity calculated before implementation
+
+The latest archive was re-read: weekly engaged accounts remain in the **tens**, and recent weekly registrations in the **tens**. These are historical aggregate counts, not unique capable experiment arrivals. Do not multiply DAU/WAU by days/weeks: many accounts repeat, capable versions are unknown, and the same user enrolls only once. The archive cannot yield per-account primary variance, the pre-period covariance, capable arrivals or exposure fraction. Exact calibrated power remains **UNCALIBRATED**; traffic does not prove that *no* useful effect can be detected.
+
+For a balanced account-randomized comparison, two-sided α=.05 and 80% target power, the normal approximation is `MDE ≈ (z(.975)+z(.8)) × 2 × residual_SD / sqrt(N) = 5.6032 × residual_SD / sqrt(N)`, where **N is total distinct enrolled mature accounts**, not per arm. CUPED gains are zero in this calculation unless measured. Since the primary is bounded in [0,7], unadjusted SD ≤3.5. The following **synthetic sample sizes are sensitivity scenarios, not observed/forecast enrollment**:
+
+| Total N | Detectable difference in residual SD | Conservative detectable days at SD=3.5 |
+| ---: | ---: | ---: |
+| 80 | 0.626 | 2.193 |
+| 160 | 0.443 | 1.550 |
+| 400 | 0.280 | 0.981 |
+
+A 0.5-SD gain needs about 126 total accounts; 0.25 SD about 503 (round up to an even balanced total, 504). Under the conservative SD bound, detecting +0.5 qualified day needs approximately 1,540 balanced accounts. These numbers show why a small improvement cannot be promised at the available traffic magnitude; a large effect may be detectable. They are planning approximations, not exact small-sample guarantees, non-inferiority proof, or a claim that those accounts can arrive in the chosen horizon. CUPED/stratification can help but never create independent learners.
+
+Reproduce without a DB or package dependency:
+
+```sh
+python3 - <<'PYPOWER'
+from math import ceil, sqrt
+from statistics import NormalDist
+c = 2 * (NormalDist().inv_cdf(.975) + NormalDist().inv_cdf(.8))
+for n in (80, 160, 400):
+    print(n, round(c/sqrt(n), 3), round(3.5*c/sqrt(n), 3))
+for d in (.5, .25):
+    print('balanced N for standardized effect', d, 2*ceil((c/d)**2/2))
+print('balanced N for +0.5 days at SD=3.5', 2*ceil((3.5*c/.5)**2/2))
+PYPOWER
+```
+
+Task 1.2 obtains the missing baseline distribution/coverage under read-only access and freezes a meaningful absolute effect and maximum affordable horizon before substantial coding. Account-level simulation then checks the stratified estimator, sparse new cohort and harm margins; pre-period adjustment must be fit without using post-treatment outcomes. If inputs stay unavailable or the sample cannot resolve the meaningful effect, record an explicitly inconclusive/harm-and-direction scope or defer the test. A non-significant small experiment cannot certify no harm. Shadow later checks delivery and operational integrity; it is not permission to postpone every cheap analytic check until after implementation.
+
+**Verification boundary:** current work is planning and read-only arithmetic/source/archive audit only. Graphify is not installed; affected contracts were traced directly in the cited models, writers, planner and tests. Existing audit scripts/runtime tests above are historical; this revision does not rerun or claim them. Strict OpenSpec and relative-link/diff checks validate documents, not pedagogy, stopping behavior or product effectiveness.
