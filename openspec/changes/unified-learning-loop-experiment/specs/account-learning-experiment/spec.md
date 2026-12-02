@@ -82,7 +82,7 @@ The authorized Admin report SHALL expose complete canonical denominators, uncert
 - **THEN** the report uses a complete bounded aggregate or marks the metric unavailable and withholds a win
 
 ### Requirement: Bounded stop through receipts
-No new treatment item SHALL start later than 60 seconds after committed OFF. Mode samples MUST expire after 15 seconds without stale reuse. Clients MUST start strictly before monotonic receipt-request-send time plus 45 seconds; response delay consumes that window. Only one outstanding receipt is allowed; cached replay or retry cannot renew it. Durable 90-day receipt retention is not start permission.
+No new treatment item SHALL start later than 60 seconds after committed OFF. Mode samples MUST expire after 15 seconds without stale reuse. Clients MUST start strictly before monotonic receipt-request-send time plus 45 seconds; response delay consumes that window. Only one unstarted receipt is allowed; cached replay or retry cannot renew it. Durable 90-day receipt retention is not start permission.
 
 #### Scenario: Stale config and delayed response
 - **WHEN** OFF commits at t and the last permitted mode sample is checked at most 15 seconds later

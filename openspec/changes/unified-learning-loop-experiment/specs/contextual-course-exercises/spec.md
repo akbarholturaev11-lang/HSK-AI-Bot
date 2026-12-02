@@ -14,7 +14,7 @@ The treatment SHALL address the owner's direct report that lessons feel repetiti
 - **AND** analysis keeps price, limit, acquisition and technical explanations visible
 
 ### Requirement: Two experiential application families
-Treatment SHALL offer a voiced two-character scene with a prediction or role-takeover pause, and a practical mission with independent application and optional repair/reapply. Both MUST use admitted teaching and deliver the compiled objective in its stated response mode. Choice, translation and builders remain response modes. Engagement SHALL come from meaningful practice and supported progress, without a new game economy.
+Treatment SHALL offer a voiced two-character scene with a prediction or role-takeover pause, and a practical mission with independent application and optional repair/reapply. Both MUST use admitted teaching and deliver the compiled objective in its stated response mode. Choice, translation and builders remain response modes. Treatment SHALL support engagement through meaningful practice and supported progress, without a new game economy.
 
 #### Scenario: Eligible scene material
 - **WHEN** a part has a coherent verified dialogue

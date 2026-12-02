@@ -5,16 +5,18 @@ Compose a coherent teach, apply, evidence and next-step cycle inside existing le
 
 ## ADDED Requirements
 
-### Requirement: Coherent bounded learning cycle
-Treatment SHALL connect teaching, application, verified evidence and one existing next action. Contextual and review work MUST use only legal optional slots within the session budget; a part without eligible material or budget keeps the base core path.
+### Requirement: Bounded learning cycle preserving curriculum
+Treatment SHALL connect teaching, application, verified evidence and one next action. Contextual/review work MUST fit legal optional slots; required vocabulary, grammar, source teaching, foundations, retention/exit objectives, official pass/homework rules, order, refs and completion/XP dedupe MUST remain intact. Where a legal slot exists, retrieval SHALL precede novelty; otherwise use the base core path.
 
 #### Scenario: Short session lacks optional capacity
 - **WHEN** protected teaching consumes the planned budget
 - **THEN** the lesson keeps teaching and required retention/exit objectives instead of appending tasks
 - **AND** the selected daily minutes are not presented as a guaranteed duration
 
-### Requirement: Protect curriculum and retention objectives
-Composition MUST preserve required vocabulary, grammar, source teaching, foundations, retention objectives, official pass/homework rules and lesson order. Where a legal optional slot exists, one retrieval opportunity SHALL be kept before novelty is added. Material references and completion/XP dedupe SHALL stay unchanged.
+#### Scenario: One optional slot is used by common measurement
+- **WHEN** a common probe uses the only legal optional slot
+- **THEN** it supplies the retrieval opportunity and the scene/mission is omitted rather than appended
+- **AND** treatment non-delivery is recorded and no task or ability is claimed for work not offered
 
 #### Scenario: Candidate conflicts with required content
 - **WHEN** a new task would displace a protected objective or use an unadmitted source

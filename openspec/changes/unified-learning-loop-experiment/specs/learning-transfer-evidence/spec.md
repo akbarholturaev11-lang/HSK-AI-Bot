@@ -14,7 +14,7 @@ Both arms SHALL use the same assessment version, objective eligibility, equivale
 - **AND** recognition, listening, independent production and pronunciation remain separate, and a speech model is not the common grader
 
 ### Requirement: Purpose-bound first response and help authority
-A neutral receipt SHALL bind owner, UUID, purpose, source/grading snapshot, start window and expiry, and preserve first-result/help order and retry idempotency. Common unaided probes MUST withhold keys until an accepted response or recorded reveal. Local or queued verdicts MUST NOT prove knowledge, rewards or primary study.
+A neutral receipt SHALL bind owner, UUID, purpose, source/grading snapshot, start window and expiry, and preserve first-result/help order and retry idempotency. Common probes and receipts supporting verified collection/mission claims MUST withhold keys until an accepted response or recorded reveal. Local or queued verdicts MUST NOT prove knowledge, rewards or primary study.
 
 #### Scenario: Assistance or retry
 - **WHEN** the learner requests help, submits twice or sends a caller correctness flag
@@ -22,7 +22,7 @@ A neutral receipt SHALL bind owner, UUID, purpose, source/grading snapshot, star
 - **AND** an assisted result cannot overwrite the first unaided result, and cross-account or stale mismatches are rejected without blocking the base lesson
 
 #### Scenario: A probe requests formative keys
-- **WHEN** a client requests local-grading keys for a common probe receipt
+- **WHEN** a client requests local-grading keys for a common probe or a receipt supporting verified collection/mission claims
 - **THEN** no answer key appears in payload, DOM, bundle, prefetch, cache or outbox before an accepted first response or recorded reveal
 - **AND** a formative item whose key was exposed cannot later count as an unseen probe
 
@@ -35,7 +35,7 @@ Delayed assessment SHALL use frozen windows and unseen equivalent items. Reports
 - **AND** worst/best-case bounds are shown and no retention gain is claimed from responders alone
 
 ### Requirement: Evidence-bounded personal knowledge collection
-Treatment SHALL separate exposure from verified retrieval by assessed skill. Recognition, listening, production and pronunciation MUST NOT establish one another; mastery skills MUST NOT be merged by maximum box. Verified recall requires owned, server-graded first unaided same-word/same-skill successes at least 24 elapsed hours apart. Due dates SHALL remain scheduling markers, not failures, and boxes MUST NOT imply durable mastery.
+Treatment SHALL separate exposure from verified retrieval by assessed skill. Recognition, listening, production and pronunciation MUST NOT establish one another; mastery skills MUST NOT be merged by maximum box. Verified recall requires owned, server-graded first unaided same-word/same-skill/mode successes at least 24 elapsed hours apart. Due dates SHALL remain scheduling markers, not failures, and boxes MUST NOT imply durable mastery.
 
 #### Scenario: Recognition succeeds but pronunciation is unassessed
 - **WHEN** a word has verified recognition evidence but only legacy or missing pronunciation records
@@ -55,7 +55,7 @@ Treatment SHALL separate exposure from verified retrieval by assessed skill. Rec
 
 #### Scenario: Assessing spaced unaided recall
 - **WHEN** a collection label is derived from spaced responses
-- **THEN** it uses accepted assessment times, retains the interval and last assessment date, and rejects responses with help, a model or formative keys exposed before acceptance
+- **THEN** the later task uses an unseen equivalent item; the label uses accepted assessment times, retains the interval and last assessment date, and rejects responses with help, a model or formative keys exposed before acceptance
 - **AND** a verified 7-day interval may be labelled "recalled after 7 days", without claiming durable mastery
 
 ### Requirement: Reuse durable evidence without creating a collection outcome
