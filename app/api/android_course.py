@@ -43,6 +43,7 @@ from app.services.desktop_auth_service import DesktopAuthError, DesktopAuthServi
 from app.services.desktop_course_service import DesktopCourseError
 from app.services.smart_reminder_preferences import SmartReminderError
 from app.services.smart_widget_context import WidgetContextRequest
+from app.services.course_learning_loop_service import CAPABILITY_HEADER
 
 
 logger = logging.getLogger(__name__)
@@ -359,6 +360,8 @@ def create_android_course_router(
             offset = _timezone_offset(request)
             widget = _widget_request(request)
             optional = {"widget_request": widget} if widget is not None else {}
+            if request.headers.get(CAPABILITY_HEADER) is not None:
+                optional["learning_loop_capability"] = request.headers[CAPABILITY_HEADER]
             async with session_factory() as session:
                 result = await service_factory(session, settings_obj).course_map(
                     bearer_access_token(request),

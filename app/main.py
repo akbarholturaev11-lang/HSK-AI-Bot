@@ -3005,7 +3005,15 @@ async def _course_v3_map_for_user(
         entry_source=entry_source,
         session_id=course_session_id,
     )
+    from app.services.course_learning_loop_service import CAPABILITY_HEADER, CourseLearningLoopService
+    loop = await CourseLearningLoopService(session).resolve_map(
+        user, client="iphone_pwa" if default_source == "pwa_course_v3" else "telegram",
+        capability=request.headers.get(CAPABILITY_HEADER),
+    )
+    # Assignment is durable before even allocation metadata reaches a client.
     await session.commit()
+    if loop is not None:
+        data["learning_loop"] = loop
     return JSONResponse(content=data)
 
 

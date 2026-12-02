@@ -27,6 +27,7 @@ logger = logging.getLogger(__name__)
 # Server-side notifications and billing/admin transitions are not evidence that
 # the learner opened a client or studied. They must not inflate active users.
 PASSIVE_SERVER_EVENT_NAMES = frozenset({
+    "learning_loop_assigned", "learning_loop_shadow_seen", "learning_loop_fallback",
     "subscription_approved",
     "motivation_lesson_unfinished_sent",
     "d1_recovery_assigned",

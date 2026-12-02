@@ -31,6 +31,26 @@ def reporter_for(sessions):
 @unittest.skipUnless(PG_URL.startswith("postgresql+asyncpg://"),
                      "set MONITORING_TEST_DATABASE_URL or ANALYTICS_TEST_DATABASE_URL")
 class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
+    async def test_learning_loop_allocation_failure_falls_back_and_reaches_inbox(self):
+        from app.db.models.user import User
+        from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID
+
+        async with pg_sessions(PG_URL) as sessions:
+            reporter = reporter_for(sessions)
+
+            async def allocation_failure():
+                async with sessions() as db:
+                    service = CourseLearningLoopService(db)
+                    with patch.object(service.settings, "get", side_effect=RuntimeError("private answer/token")):
+                        self.assertIsNone(await service.resolve_map(await db.get(User, 1),
+                            client="iphone_pwa", capability=EXPERIMENT_ID))
+                    await db.commit()
+
+            with patch.object(backend, "reporter", reporter):
+                await assert_monitoring_chain(self, platform="server", feature="lessons",
+                    failure="server_exception", site="v3_pwa_map", sessions=sessions,
+                    reporter=reporter, trigger=allocation_failure, inbox_route="/api/admin/v1/inbox/list")
+
     async def test_lava_integration_failure_reaches_postgres(self):
         async with pg_sessions(PG_URL) as sessions:
             reporter = reporter_for(sessions)

@@ -12,6 +12,26 @@ What exists today (details in [evidence §4](evidence.md#4-four-mechanisms-on-cu
 - **Social.** There is a weekly XP ranking, lifetime-XP league labels, a rivalry bar, referrals and async ten-question duels from rating/referral lists. Duels exist only in the Mini App and Android and never expire. Their results and XP are stored; dedicated invitation/view/result-seen metrics are absent.
 - **Traffic.** Historical daily active learners and recent weekly registrations number in the tens; unique capable arrivals are unknown. Android is the largest learning client, with fragmented versions; Desktop has almost no learners.
 
+### Implementation baseline (package 1, 2026-12-02)
+
+Re-fetched main `434c7af3b557dd147ff1977abf7c13d7d4e985cd`, already included in planning `b032e6ea61e36cfbb52c357051928f1ba4eaf3de`. Both arms inherit the same common code. Git objects pinned for the initial foundation:
+
+| Contract | Git object / version |
+| --- | --- |
+| Source content and existing objective/card references | `app/static/course_v3_data` tree `6d3b0a86a640a27791c0920c63f0bc807531811b` |
+| Common course/performance client | `course-v3.html` blob `67f722d867b79e4e6c7f2ea9d1db574825c26cf5` |
+| Common composition | `course_lesson_plan_service.py` blob `bc1fdbbb09b2056cbee9bb318c3632e32eb55339` |
+| Common recording baseline | `course_miniapp_analytics_service.py` blob `4a2c93e389b267b84efb5fa3e79d0d50748d1887` |
+| Common access | `entitlements/lesson_access.py` blob `d4c42629e508d2f71b2c5a7eca0e366c16ef5b29` |
+| Common rewards | `course_gamification_service.py` blob `f7415112a823c36f03c6a711f71ce687cf4c923a` |
+| New capability / allocation schema | exact `X-HSK-Course-Capabilities: learning_loop_v1` / version 1 |
+
+This pins the base path, not a released treatment or finished objective sidecar. Task 2.1 produces the sidecar; 5.1 must pin the final reconciled runtime/content/recording versions again before activation. Package 1 keeps every shipped client on base and every map's `treatment_available` false. Only later receipt authorization can permit an item. Map adapters commit before returning optional membership metadata; no current client declares the capability.
+
+Available preflight is recorded privately in `.claude/private/learning-loop-implementation-preflight-2026-12-02.md` (ignored). It reuses the historical owner-local aggregate memo, states the unavailable newer private archive and all source/denominator gaps, and reproduces separate learning and payment sensitivity without assumed CUPED gains. Initial decision: default-OFF foundations can proceed; qualified-day variance/covariance, capable arrivals, competition rates and first-purchase coverage remain `UNCALIBRATED`. No production SQL or shadow was run. Baseline purchase eligibility is explicitly unknown in foundation fixtures; the complete enrollment-time eligibility join and final calibration are required before production A/B, not reconstructed from later checkout exposure.
+
+The foundation's three passive event names live in the existing store and purge. The existing Admin experiment API exposes complete bounded **allocation storage diagnostics** within its selected detail window, with outcomes/delivery null; they are not validated ITT or an effectiveness report. Its private cache namespace is bumped. Unexpected allocation/storage errors return the base map and queue content-free `lessons/server_exception` diagnostics through the existing reporter and route site into Admin Inbox. No lesson data, score, quota, reward, source key, payment policy, UI copy or schema is changed.
+
 ## Goals / Non-Goals
 
 **Goals:** deliver the learning loop in the proposal through truthful skill evidence, a performed mission and a fulfilled next-part promise; measure learning benefit and confirmed paid Pro conversion at the available traffic level.

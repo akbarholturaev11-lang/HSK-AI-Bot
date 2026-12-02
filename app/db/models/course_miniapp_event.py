@@ -13,6 +13,10 @@ SMART_PRACTICE_SCORED = "smart_practice_attempt_scored"
 
 
 COURSE_MINIAPP_EVENT_NAMES = (
+    # Learning-loop allocation is server-only and passive, never study/XP.
+    "learning_loop_assigned",
+    "learning_loop_shadow_seen",
+    "learning_loop_fallback",
     SMART_PRACTICE_STARTED,
     SMART_PRACTICE_SCORED,
     "section_attempt_scored",
