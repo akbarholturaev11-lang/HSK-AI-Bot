@@ -105,20 +105,31 @@ fun PictureReviewDeckView(
     onContinue: () -> Unit,
     /** The room the lesson leaves for the card; the controls sit at its bottom. */
     minHeight: Dp = PICTURE_DECK_MIN_HEIGHT,
+    showControls: Boolean = true,
 ) {
     val context = LocalContext.current
     val motion = remember { !hskMotionOff(context) }
-    var permissionDenied by remember { mutableStateOf(false) }
-    val phase = deck.phase
     // The Mini App's `.lesson-pron`: the stack is centred in the space that
     // is left and the microphone, hint and Skip are pinned to the bottom.
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth().heightIn(min = maxOf(minHeight, PICTURE_DECK_MIN_HEIGHT)),
+        modifier = Modifier.fillMaxWidth().heightIn(min = if (showControls) maxOf(minHeight, PICTURE_DECK_MIN_HEIGHT) else 0.dp),
     ) {
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             PictureStack(card = card, deck = deck, pinyin = pinyin, motion = motion, onContinue = onContinue)
         }
+        if (showControls) PictureReviewControls(deck, onSpeak, onSkip, onContinue)
+    }
+}
+
+/** The deck's real actions, shared by standalone previews and the pinned lesson footer. */
+@Composable
+internal fun PictureReviewControls(deck: PictureDeckState, onSpeak: () -> Unit, onSkip: () -> Unit, onContinue: () -> Unit) {
+    val context = LocalContext.current
+    val motion = remember { !hskMotionOff(context) }
+    var permissionDenied by remember { mutableStateOf(false) }
+    val phase = deck.phase
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(PompSpacing.Small))
         val revealed = phase is PicturePhase.Reveal || phase is PicturePhase.Leaving
         Box(modifier = Modifier.fillMaxWidth().heightIn(min = 84.dp), contentAlignment = Alignment.Center) {
@@ -173,7 +184,6 @@ fun PictureReviewDeckView(
         }
         Spacer(Modifier.height(PompSpacing.XSmall))
         PictureSkipButton(enabled = phase !is PicturePhase.Leaving, onClick = onSkip)
-        Spacer(Modifier.height(PompSpacing.XLarge))
     }
 }
 

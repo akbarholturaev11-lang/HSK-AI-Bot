@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import com.pomp.hskai.core.design.components.hskMotionOff
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
@@ -469,8 +470,8 @@ private fun LessonBody(
                                         onSpeak = onSpeakPronunciation,
                                         onSkip = onSkipPronunciation,
                                         isUnclear = state.pronunciationUnclear,
+                                        showControls = false,
                                     )
-                                    LessonCardErrors(state)
                                 }
                                 is NewWordCard -> {
                                     NewWordCardView(
@@ -524,6 +525,7 @@ private fun LessonBody(
                                             onSkip = onSkipPicture,
                                             onContinue = onContinuePicture,
                                             minHeight = viewport - 128.dp,
+                                            showControls = false,
                                         )
                                     }
                                 }
@@ -533,22 +535,29 @@ private fun LessonBody(
                 }
 
             }
-            FooterBar(
-                state = state,
-                card = card,
-                selectedChoice = selectedIndex,
-                acknowledgeReady = card !is NewWordCard || newWordOpen,
-                builderReady = builderDraft != null,
-                feedbackMaxHeight = feedbackMaxHeight,
-                onCheckBuilder = { builderDraft?.let { onAnswerBuilder(card, it) } },
-                onCheckChoice = {
-                    val index = selectedIndex
-                    if (card is ChoiceCard && index != null) onAnswerChoice(card, index)
-                },
-                onAcknowledge = onAcknowledge,
-                onAdvance = onAdvance,
-                onAskAssistant = onAskAssistant,
-            )
+            key(state.cardIndex, card) {
+                FooterBar(
+                    state = state,
+                    card = card,
+                    selectedChoice = selectedIndex,
+                    acknowledgeReady = card !is NewWordCard || newWordOpen,
+                    builderReady = builderDraft != null,
+                    feedbackMaxHeight = feedbackMaxHeight,
+                    onCheckBuilder = { builderDraft?.let { onAnswerBuilder(card, it) } },
+                    onCheckChoice = {
+                        val index = selectedIndex
+                        if (card is ChoiceCard && index != null) onAnswerChoice(card, index)
+                    },
+                    onAcknowledge = onAcknowledge,
+                    onAdvance = onAdvance,
+                    onAskAssistant = onAskAssistant,
+                    onSpeakPronunciation = onSpeakPronunciation,
+                    onSkipPronunciation = onSkipPronunciation,
+                    onSpeakPicture = onSpeakPicture,
+                    onSkipPicture = onSkipPicture,
+                    onContinuePicture = onContinuePicture,
+                )
+            }
         }
 
         if (entryVisible && lessonEntryKey != null) {
@@ -761,6 +770,11 @@ private fun FooterBar(
     onAcknowledge: () -> Unit,
     onAdvance: () -> Unit,
     onAskAssistant: ((question: String, readyAnswer: String) -> Unit)?,
+    onSpeakPronunciation: () -> Unit,
+    onSkipPronunciation: () -> Unit,
+    onSpeakPicture: () -> Unit,
+    onSkipPicture: () -> Unit,
+    onContinuePicture: () -> Unit,
 ) {
     val answer = state.answer
     if (answer is AnswerState.Checked) {
@@ -777,6 +791,16 @@ private fun FooterBar(
 
     val footer = Modifier.navigationBarsPadding().padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Large)
     when {
+        card is PronunciationCard -> Column(modifier = footer.fillMaxWidth().testTag("lesson-speaking-controls")) {
+            PronunciationControls(state.isPronunciationRecording, state.isPronunciationScoring, state.isAnswered,
+                onSpeakPronunciation, onSkipPronunciation, state.pronunciationUnclear)
+            LessonCardErrors(state)
+        }
+        card is PictureReviewCard -> state.pictureDeck?.let { deck ->
+            Column(modifier = footer.fillMaxWidth().testTag("lesson-speaking-controls")) {
+                PictureReviewControls(deck, onSpeakPicture, onSkipPicture, onContinuePicture)
+            }
+        }
         card is ChoiceCard -> Box(modifier = footer) {
             LessonActionButton(
                 text = stringResource(R.string.hsk_course_check),
