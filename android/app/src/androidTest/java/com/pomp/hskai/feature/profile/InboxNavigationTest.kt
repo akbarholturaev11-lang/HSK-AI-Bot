@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -56,7 +58,12 @@ class InboxNavigationTest {
                 fontScale = if (large.value) 2f else 1f
             }
             val localized = context.createConfigurationContext(config)
-            CompositionLocalProvider(LocalContext provides localized, LocalConfiguration provides config) {
+            val screenDensity = LocalDensity.current.density
+            CompositionLocalProvider(
+                LocalContext provides localized,
+                LocalConfiguration provides config,
+                LocalDensity provides Density(screenDensity, config.fontScale),
+            ) {
                 PompHskAiTheme {
                     Box(Modifier.width(if (large.value) 320.dp else 390.dp)) {
                         InboxScreen(state = state.value,
