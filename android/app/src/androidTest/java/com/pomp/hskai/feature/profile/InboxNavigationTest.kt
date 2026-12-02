@@ -73,6 +73,7 @@ class InboxNavigationTest {
             for (dark in listOf(false, true)) {
                 runBlocking { settings.setThemeMode(if (dark) AppThemeMode.DARK else AppThemeMode.LIGHT) }
                 compose.waitUntil(5_000) { PompColors.IsDark == dark }
+                for (largeType in listOf(false, true)) {
                 for (locale in listOf("uz", "ru", "tg")) {
                     val copy = context.createConfigurationContext(Configuration(context.resources.configuration).apply {
                         setLocale(Locale.forLanguageTag(locale))
@@ -83,7 +84,7 @@ class InboxNavigationTest {
                             setLocale(Locale.forLanguageTag(locale))
                         }, host.resources.displayMetrics)
                         language.value = locale
-                        large.value = dark
+                        large.value = largeType
                         state.value = InboxUiState(feed = AndroidInboxResponse(true))
                     }
                     compose.onNodeWithContentDescription(copy.getString(R.string.hsk_common_action_back)).assertIsDisplayed()
@@ -92,7 +93,7 @@ class InboxNavigationTest {
                     fun shot(name: String) {
                         compose.waitUntil(5_000) { PompColors.IsDark == dark }
                         val bitmap = compose.onNodeWithTag("inbox-surface").captureToImage().asAndroidBitmap()
-                        File(folder, "${BuildConfig.FLAVOR}-$locale-${if (dark) "dark-large" else "light"}-$name.png").outputStream().use {
+                        File(folder, "${BuildConfig.FLAVOR}-$locale-${if (dark) "dark" else "light"}-${if (largeType) "large" else "normal"}-$name.png").outputStream().use {
                             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
                         }
                     }
@@ -113,6 +114,7 @@ class InboxNavigationTest {
                     compose.onNodeWithText(copy.getString(ApiError.Offline.messageRes)).assertIsDisplayed()
                     shot("error")
                 }
+            }
             }
         } finally {
             runBlocking { settings.setThemeMode(AppThemeMode.LIGHT) }

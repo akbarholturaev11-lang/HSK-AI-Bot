@@ -13,9 +13,14 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -45,6 +50,9 @@ fun InboxScreen(
 ) {
     BackHandler(onBack = onBack)
     val rows = remember(state.feed, externalCheckout) { state.feed?.let { inboxRows(it, externalCheckout) }.orEmpty() }
+    val density = LocalDensity.current
+    var errorHeight by remember { mutableIntStateOf(0) }
+    val errorInset = if (state.error != null) with(density) { errorHeight.toDp() } else 0.dp
     HskSceneSurface(modifier = Modifier.fillMaxSize().testTag("inbox-surface")) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Small), verticalAlignment = Alignment.CenterVertically) {
@@ -54,46 +62,60 @@ fun InboxScreen(
                 Text(stringResource(R.string.hsk_common_desktopA11y_notifications),
                     style = MaterialTheme.typography.titleLarge, color = PompColors.Ink,
                     modifier = Modifier.weight(1f).semantics { heading() })
-                IconButton(onClick = onRetry, enabled = !state.loading, modifier = Modifier.size(PompSpacing.XXXLarge)) {
-                    Icon(Icons.Filled.Refresh, stringResource(R.string.hsk_common_common_refresh), tint = PompColors.InkSecondary)
-                }
-            }
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize().testTag("inbox-list"),
-                contentPadding = PaddingValues(PompSpacing.Large),
-                verticalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
-            ) {
-                item(key = "challenges") {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = PompSpacing.XXXLarge)
-                            .clickable(role = Role.Button, onClick = onOpenChallenges)
-                            .padding(vertical = PompSpacing.Medium),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(stringResource(R.string.rating_challenges_bell), color = PompColors.Ink,
-                            style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = PompColors.InkSecondary)
+                if (state.error == null) {
+                    IconButton(onClick = onRetry, enabled = !state.loading, modifier = Modifier.size(PompSpacing.XXXLarge)) {
+                        Icon(Icons.Filled.Refresh, stringResource(R.string.hsk_common_common_refresh), tint = PompColors.InkSecondary)
                     }
-                }
-                items(rows, key = { it.id }) { row ->
-                    InboxNoticeRow(row, onAction, externalCheckout)
-                }
-                // Retried content stays in place; only the trailing slot is pending.
-                if (state.loading) item(key = "loading") {
-                    InboxPendingRows(count = if (rows.isEmpty()) 4 else 1)
-                }
-                state.error?.let { error ->
-                    item(key = "error") {
-                        Column {
-                            Text(stringResource(error.messageRes), color = PompColors.InkSecondary,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                            TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+                } else Spacer(Modifier.size(PompSpacing.XXXLarge))
+            }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize().testTag("inbox-list"),
+                    contentPadding = PaddingValues(
+                        start = PompSpacing.Large, end = PompSpacing.Large, top = PompSpacing.Large,
+                        bottom = PompSpacing.Large + errorInset,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
+                ) {
+                    item(key = "challenges") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = PompSpacing.XXXLarge)
+                                .clickable(role = Role.Button, onClick = onOpenChallenges)
+                                .padding(vertical = PompSpacing.Medium),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(stringResource(R.string.rating_challenges_bell), color = PompColors.Ink,
+                                style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = PompColors.InkSecondary)
                         }
                     }
+                    items(rows, key = { it.id }) { row ->
+                        InboxNoticeRow(row, onAction, externalCheckout)
+                    }
+                    // Retried content stays in place; only the trailing slot is pending.
+                    if (state.loading) item(key = "loading") {
+                        InboxPendingRows(count = if (rows.isEmpty()) 4 else 1)
+                    }
+                    if (!state.loading && state.error == null && rows.isEmpty()) item(key = "empty") {
+                        Text(stringResource(R.string.hsk_course_pwa_inbox_empty), color = PompColors.InkSecondary)
+                    }
                 }
-                if (!state.loading && state.error == null && rows.isEmpty()) item(key = "empty") {
-                    Text(stringResource(R.string.hsk_course_pwa_inbox_empty), color = PompColors.InkSecondary)
+                state.error?.let { error ->
+                    Snackbar(
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                            .onSizeChanged { errorHeight = it.height }
+                            .padding(PompSpacing.Large)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                        actionOnNewLine = true,
+                        action = {
+                            TextButton(onClick = onRetry, colors = ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                            )) { Text(stringResource(R.string.action_retry)) }
+                        },
+                    ) {
+                        Text(stringResource(error.messageRes), style = MaterialTheme.typography.bodyLarge)
+                    }
                 }
             }
         }
