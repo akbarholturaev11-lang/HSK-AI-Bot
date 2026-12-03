@@ -86,7 +86,13 @@ FRAMES = """(() => {
     window.__frames.push({t: performance.now(), body: !!document.body, ready,
       shell: shown(document.querySelector('#s-course .pwa-initial-shell')),
       dots: shown(document.querySelector('#s-course > .loading'))});
-    if (!ready) requestAnimationFrame(tick);
+    if (!ready) {
+      // Observe every initial frame through FCP; a throttled sample must not
+      // misclassify the synchronous pre-body init sample as the first paint.
+      if (window.__shellObserverDelay && performance.getEntriesByName('first-contentful-paint').length)
+        setTimeout(() => requestAnimationFrame(tick), window.__shellObserverDelay);
+      else requestAnimationFrame(tick);
+    }
   })();
 })();"""
 FCP = "(performance.getEntriesByName('first-contentful-paint')[0] || {}).startTime ?? null"
@@ -124,12 +130,13 @@ def until(page, ready, timeout_ms=10000):
     return bool(ready())
 
 
-def launch(playwright, hold, *init_scripts):
+def launch(playwright, hold, *init_scripts, observer_delay=0):
     fixture, url = held_launch(hold)
     browser = getattr(playwright, os.environ.get("PWA_E2E_ENGINE", "chromium")).launch()
     page = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True).new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(f"window.__shellObserverDelay = {int(observer_delay)}")
     for script in (FRAMES,) + init_scripts:
         page.add_init_script(script)
     page.route("**/*", fixture.serve)
@@ -137,12 +144,24 @@ def launch(playwright, hold, *init_scripts):
     return browser, page, fixture, errors
 
 
-def test_a_held_map_shows_the_shell_from_the_first_paint_until_the_course_is_ready():
+@pytest.mark.parametrize("observer_delay", [0, 120])
+def test_a_held_map_shows_the_shell_from_the_first_paint_until_the_course_is_ready(observer_delay):
     with pw.sync_playwright() as playwright:
-        browser, page, fixture, errors = launch(playwright, "map")
+        browser, page, fixture, errors = launch(playwright, "map", observer_delay=observer_delay)
         try:
             assert until(page, lambda: fixture.held), "the course map request never started"
             page.wait_for_timeout(800)
+            # Wall time is not a frame count on a busy WebKit runner. Keep
+            # the request held until the original ten painted-frame samples
+            # really exist; retain the >=10 and every-frame shell assertions.
+            page.wait_for_function("""() => {
+              const paint = performance.getEntriesByName('first-contentful-paint')[0];
+              if (!paint) return false;
+              const frames = window.__frames || [];
+              let first = -1;
+              frames.forEach((frame, i) => { if (frame.t <= paint.startTime) first = i; });
+              return first >= 0 && frames.slice(first).filter(frame => !frame.ready).length >= 10;
+            }""", timeout=15000)
             fixture.release()
             page.locator("#s-course .node[data-lesson-order]").first.wait_for(state="attached")
             fcp = page.evaluate(FCP)

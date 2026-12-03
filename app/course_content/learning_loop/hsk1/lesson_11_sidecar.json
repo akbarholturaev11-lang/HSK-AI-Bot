@@ -1,0 +1,23 @@
+{
+  "content": {
+    "available_task_ids": [],
+    "can_do": null,
+    "content_version": "learning_loop_content_v1",
+    "fallback_reason": "teaching_unavailable",
+    "lesson_order": 11,
+    "level": "hsk1",
+    "next_question": {
+      "ru": "Как представить одноклассника по-китайски?",
+      "tj": "Ҳамсинфатонро ба чинӣ чӣ тавр муаррифӣ мекунед?",
+      "uz": "Sinfdoshingizni xitoycha qanday tanishtirasiz?"
+    },
+    "next_source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+    "next_task_id": "hsk1.introduce_classmate.v1.mission",
+    "source_sha": "74e55663cc0e392d02a37a5707b563ec1cab2e006b2a00009b00727abc3225d9",
+    "track": "hsk20",
+    "version": 1
+  },
+  "digest": "1b5ab7f2f266cf5b48f9fc37230b54f30cab9112e7de6a97ae445150cff43767",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+}

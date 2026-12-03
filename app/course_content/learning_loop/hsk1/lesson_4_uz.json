@@ -1,0 +1,111 @@
+{
+  "digest": "c9120e28d5edceca1ad18a571c77552f74f6fbd17baa45763e03f65d97eb876a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84",
+  "source_sha": "ee9cfab358821d5dc96ba6f39a492065edf2f96abf20c175cef383a0b1a70ea4",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.respond_thanks.v1",
+      "item_id": "hsk1.respond_thanks.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Rahmatga javob",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xièxie nǐ!",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Senga rahmat!",
+            "zh": "谢谢你！"
+          },
+          {
+            "pinyin": "Bú kèqi!",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "Iltimos (muammo yo'q)!",
+            "zh": "不客气！"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "再见！",
+          "对不起！",
+          "不客气！"
+        ],
+        "pinyin": "",
+        "prompt": "Rahmatga javob",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "ee9cfab358821d5dc96ba6f39a492065edf2f96abf20c175cef383a0b1a70ea4",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.respond_thanks.v1",
+      "item_id": "hsk1.respond_thanks.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Rahmatga javob",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xièxie nǐ!",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Senga rahmat!",
+            "zh": "谢谢你！"
+          },
+          {
+            "pinyin": "Bú kèqi!",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "Iltimos (muammo yo'q)!",
+            "zh": "不客气！"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "再见！",
+          "对不起！",
+          "不客气！"
+        ],
+        "pinyin": "",
+        "prompt": "Sizga rahmat aytishdi. Xitoycha «arzimaydi» deb javob bering.",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "ee9cfab358821d5dc96ba6f39a492065edf2f96abf20c175cef383a0b1a70ea4",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

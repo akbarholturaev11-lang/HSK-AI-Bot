@@ -1,0 +1,63 @@
+{
+  "content": {
+    "available_task_ids": [
+      "hsk1.introduce_classmate.v1.scene",
+      "hsk1.introduce_classmate.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.introduce_classmate.v1",
+      "model": {
+        "pinyin": "Tā shì wǒ tóngxué.",
+        "ru": "Он мой одноклассник.",
+        "tj": "Вай ҳамсинфи ман аст.",
+        "uz": "U mening sinfdoshim.",
+        "zh": "他是我同学。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:12:section:1:card:1",
+        "lesson:hsk1:12:section:1:card:2",
+        "lesson:hsk1:12:section:1:card:3",
+        "lesson:hsk1:12:section:1:card:4",
+        "lesson:hsk1:12:section:1:card:5",
+        "lesson:hsk1:12:section:1:card:6",
+        "lesson:hsk1:12:section:1:card:7",
+        "lesson:hsk1:12:section:1:card:8",
+        "lesson:hsk1:12:section:1:card:9",
+        "lesson:hsk1:12:section:2:card:1",
+        "lesson:hsk1:12:section:2:card:2"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Знакомство с одноклассником",
+        "tj": "Муаррифии ҳамсинф",
+        "uz": "Sinfdoshni tanishtirish"
+      },
+      "statement": {
+        "ru": "Представить одноклассника",
+        "tj": "Ҳамсинфро муаррифӣ кардан",
+        "uz": "Sinfdoshni tanishtirish"
+      },
+      "task_ids": [
+        "hsk1.introduce_classmate.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_content_v1",
+    "fallback_reason": null,
+    "lesson_order": 12,
+    "level": "hsk1",
+    "next_question": {
+      "ru": "Как представить одноклассника по-китайски?",
+      "tj": "Ҳамсинфатонро ба чинӣ чӣ тавр муаррифӣ мекунед?",
+      "uz": "Sinfdoshingizni xitoycha qanday tanishtirasiz?"
+    },
+    "next_source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+    "next_task_id": "hsk1.introduce_classmate.v1.mission",
+    "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+    "track": "hsk20",
+    "version": 1
+  },
+  "digest": "89d965c1eeb5266c465f905c44e21b82333c32808c8d2d3675734afe2e77f9fe",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+}
