@@ -120,7 +120,11 @@ class NativeGuardChecks:
         with self.assertLogs("app.services.smart_reminder_analysis", level="WARNING") as logs:
             result = await self.case.claim()
         self.assertEqual(result["reason"], "goal_completed")
-        self.assertEqual(logs.output, ["WARNING:app.services.smart_reminder_analysis:Smart analysis capture unavailable"])
+        self.assertEqual(len(logs.output), 1)
+        self.assertRegex(logs.output[0], r"Smart analysis capture unavailable; reason=failure phase=starting "
+            r"elapsed_ms=\d+ pool_wait_ms=0 sql_ms=0 lock_held_ms=0 statements=0 operation=capture "
+            r"failure_phase=none$")
+        self.assertNotIn("synthetic-private-proof", logs.output[0])
         self.assertEqual(await self.rows(EVENT), [])
         self.observer.service.capture_job = original
         self.assertEqual((await self.observer.reconcile_tick())["inserted_facts"], 2)

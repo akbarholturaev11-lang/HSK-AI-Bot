@@ -43,6 +43,7 @@ from app.services.entitlements.lesson_access import LessonAccessService
 from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderPreferencesService
 from app.services.smart_widget_context import WidgetContextRequest
 from app.services.smart_widget_context_service import SmartWidgetContextService
+from app.services.course_learning_loop_service import CourseLearningLoopService
 
 
 __all__ = ["AndroidCourseError", "AndroidCourseService"]
@@ -96,6 +97,7 @@ class AndroidCourseService(DesktopCourseService):
         *,
         timezone_offset_minutes: int | None = None,
         widget_request: WidgetContextRequest | None = None,
+        learning_loop_capability: str | None = None,
     ) -> dict:
         """Return Course v3 plus the same server-owned Starter 0 state as Mini App."""
         if widget_request is not None:
@@ -154,7 +156,12 @@ class AndroidCourseService(DesktopCourseService):
                     lesson["completion_error"] = _FOUNDATION_REQUIRED_ERROR
                     lesson.pop("preview_half", None)
                     lesson.pop("locked_premium", None)
+        loop = await CourseLearningLoopService(self.session).resolve_map(
+            context.user, client="android", capability=learning_loop_capability,
+        )
         await self.session.commit()
+        if loop is not None:
+            result["learning_loop"] = loop
         if widget_request is not None:
             current = await self._context(access_token)
             actor = SmartReminderActor(current.user.id, "android", device_id=current.device.id,
