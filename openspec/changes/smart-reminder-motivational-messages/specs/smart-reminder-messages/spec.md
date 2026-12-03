@@ -62,15 +62,15 @@ Telegram, iPhone PWA and Android SHALL show the server-selected situation and va
 - **THEN** it ignores the field and posts its existing local reminder text exactly as before
 
 ### Requirement: Daily reminders throughout a break
-After the account's personal study gap, ordinary Smart reminders SHALL continue on every eligible local day without verified study, with no automatic stop. OFF, pause, quiet hours, one per local day, a blocked bot or a lost push channel SHALL keep precedence.
+Ordinary Smart reminders SHALL follow NXT-016 daily eligibility on every eligible local day with an unfinished goal and plan, with no initial study-gap delay or automatic stop. OFF, pause, quiet hours, one per local day, a blocked bot or a lost push channel SHALL keep precedence.
 
 #### Scenario: Learner away for a month
 - **WHEN** a learner who studied daily stops after local day D and does not return for 30 days
 - **THEN** one reminder goes out on each of D+1 to D+30 at the personal time, moving from `daily` or `streak` to `comeback` and then `long_break`
 
 #### Scenario: Learner returns
-- **WHEN** a verified study is recorded during a break
-- **THEN** no reminder is sent for that local day and later reminders follow the normal rhythm and situation rules
+- **WHEN** a verified study completes the daily goal or plan during a break
+- **THEN** no reminder is sent for that local day and later eligible days follow daily eligibility and situation rules
 
 #### Scenario: Learner turns reminders off
 - **WHEN** the learner turns Smart study reminders OFF or blocks the bot
