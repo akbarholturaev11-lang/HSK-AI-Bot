@@ -1,0 +1,127 @@
+{
+  "digest": "1fffaa8f5f361a8a12b734cc32f26e8314b6ce54753375115cf176aec1f59da2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "16c338a87de53d4836f4a06ca32d68755a2cfe3d052af3c377f34ddf2009322d",
+  "tasks": [
+    {
+      "exposure_id": "nhsk1.locate_cat_below_table.v1",
+      "item_id": "nhsk1.locate_cat_below_table.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Гурбача зери миз",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ méi kànjiàn, tā zài nǎr ne?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "A",
+            "translation": "Ман онро надидам, он куҷост?",
+            "zh": "我没看见，它在哪儿呢？"
+          },
+          {
+            "pinyin": "Tā zài zhuōzi xià ne.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "B",
+            "translation": "Он зери миз аст.",
+            "zh": "它在桌子下呢。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "它",
+          "在",
+          "桌子",
+          "下",
+          "呢"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Гурбача зери миз",
+        "tokens": [
+          "下",
+          "呢",
+          "在",
+          "桌子",
+          "它"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.1",
+        "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "16c338a87de53d4836f4a06ca32d68755a2cfe3d052af3c377f34ddf2009322d",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk1.locate_cat_below_table.v1",
+      "item_id": "nhsk1.locate_cat_below_table.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Гурбача зери миз",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ méi kànjiàn, tā zài nǎr ne?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "A",
+            "translation": "Ман онро надидам, он куҷост?",
+            "zh": "我没看见，它在哪儿呢？"
+          },
+          {
+            "pinyin": "Tā zài zhuōzi xià ne.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "B",
+            "translation": "Он зери миз аст.",
+            "zh": "它在桌子下呢。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "它",
+          "在",
+          "桌子",
+          "下",
+          "呢"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Дар саҳна гурбача зери миз аст. Аз «он» оғоз карда ҷояшро гӯед.",
+        "tokens": [
+          "下",
+          "呢",
+          "在",
+          "桌子",
+          "它"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.1",
+        "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "16c338a87de53d4836f4a06ca32d68755a2cfe3d052af3c377f34ddf2009322d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

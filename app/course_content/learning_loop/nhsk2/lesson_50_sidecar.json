@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "no_coherent_scene",
     "lesson_order": 50,
     "level": "nhsk2",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как выразить удивление скорым событием?",
+      "tj": "Ҳайратро аз воқеаи наздик чӣ тавр баён мекунед?",
+      "uz": "Yaqin voqeaga hayratni qanday bildirasiz?"
+    },
+    "next_source_sha": "009147643b093564abf6a896c946451482e148842d6344eeeef548c6712c0fec",
+    "next_task_id": "nhsk2.react_to_imminent_school_start.v1.mission",
     "source_sha": "6d7ecd11f65b1d794f5197e1c8e57b2aca26651d149b72464116837bbfd41bcc",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "360f12839dc06392d52b05dc4def289be27f720418d9f2518ab5adfa504b73f8",
+  "digest": "5c1b64a6e5f3501aa0ce52fa2f8012ba46077bf002b32fa79fc0bb7af3ce09a1",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

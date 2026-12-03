@@ -1,19 +1,65 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk2.identify_watch_owner.v1.scene",
+      "hsk2.identify_watch_owner.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk2.identify_watch_owner.v1",
+      "model": {
+        "pinyin": "Bú shì wǒ de. Shì wǒ bàba de.",
+        "ru": "Не мои. Это папины.",
+        "tj": "Не, аз они ман нест. Аз они падарам аст.",
+        "uz": "Meniki emas. Otamniki.",
+        "zh": "不是我的。是我爸爸的。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk2:13:section:1:card:1",
+        "lesson:hsk2:13:section:1:card:2",
+        "lesson:hsk2:13:section:1:card:3",
+        "lesson:hsk2:13:section:1:card:4",
+        "lesson:hsk2:13:section:1:card:5",
+        "lesson:hsk2:13:section:1:card:6",
+        "lesson:hsk2:13:section:1:card:7",
+        "lesson:hsk2:13:section:1:card:8",
+        "lesson:hsk2:13:section:1:card:9",
+        "lesson:hsk2:13:section:1:card:10",
+        "lesson:hsk2:13:section:1:card:11",
+        "lesson:hsk2:13:section:2:card:1",
+        "lesson:hsk2:13:section:2:card:2"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Часы принадлежат папе",
+        "tj": "Соати дастӣ аз они падар аст",
+        "uz": "Qo‘l soati otamniki"
+      },
+      "statement": {
+        "ru": "Назвать владельца вещи",
+        "tj": "Соҳиби ашёро гуфтан",
+        "uz": "Buyumning egasini aytish"
+      },
+      "task_ids": [
+        "hsk2.identify_watch_owner.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 13,
     "level": "hsk2",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, кому принадлежит вещь?",
+      "tj": "Чӣ тавр мегӯед, ки ашё аз они кист?",
+      "uz": "Buyum kimniki ekanini qanday aytasiz?"
+    },
+    "next_source_sha": "8b44e19ce883c905a7d832837fee18c8247959b7d6b087e00200e26804625fbe",
+    "next_task_id": "hsk2.identify_watch_owner.v1.mission",
     "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "0d0bcd4d59d1a08babf771d94e49d53657df94c324329fa4335ccf81edf12f19",
+  "digest": "469a79aac8322858b7fc08aae0b74144f6b6c125509b80468bc748911e024700",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

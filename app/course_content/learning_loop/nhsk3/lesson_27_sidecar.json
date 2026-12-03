@@ -1,19 +1,63 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.accept_listener_destination_choice.v1.scene",
+      "nhsk3.accept_listener_destination_choice.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.accept_listener_destination_choice.v1",
+      "model": {
+        "pinyin": "Hǎo a, nǐ xiǎng qù nǎr, zánmen jiù qù nǎr.",
+        "ru": "Хорошо, куда ты захочешь, туда и поедем.",
+        "tj": "Хуб, ба куҷо хоҳӣ, ҳамон ҷо меравем.",
+        "uz": "Mayli, qayerga borishni xohlasang, o‘sha yerga boramiz.",
+        "zh": "好啊，你想去哪儿，咱们就去哪儿。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:27:section:1:card:1",
+        "lesson:nhsk3:27:section:1:card:2",
+        "lesson:nhsk3:27:section:1:card:3",
+        "lesson:nhsk3:27:section:1:card:4",
+        "lesson:nhsk3:27:section:1:card:5",
+        "lesson:nhsk3:27:section:1:card:6",
+        "lesson:nhsk3:27:section:1:card:7",
+        "lesson:nhsk3:27:section:1:card:8",
+        "lesson:nhsk3:27:section:1:card:9",
+        "lesson:nhsk3:27:section:1:card:10",
+        "lesson:nhsk3:27:section:1:card:11"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Куда захочешь",
+        "tj": "Ба куҷо хоҳӣ",
+        "uz": "Qayerni xohlasangiz"
+      },
+      "statement": {
+        "ru": "Согласиться с выбором места собеседником",
+        "tj": "Ба ҷойи интихобкардаи ҳамсуҳбат розӣ шудан",
+        "uz": "Suhbatdosh tanlagan joyga rozi bo‘lish"
+      },
+      "task_ids": [
+        "nhsk3.accept_listener_destination_choice.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 27,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как оставить выбор места собеседнику?",
+      "tj": "Интихоби ҷойро ба ҳамсуҳбат чӣ тавр вогузор мекунед?",
+      "uz": "Joy tanlovini suhbatdoshga qanday qoldirasiz?"
+    },
+    "next_source_sha": "82b39b5627719c26e39b4a6dc3bca13c3d0c3db62e486ebce96af38b7ebb98bb",
+    "next_task_id": "nhsk3.accept_listener_destination_choice.v1.mission",
     "source_sha": "8dea877a34cc117432cab7f6638d6c4ae3693d88100fae31babba9d2aac17074",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "8b7bef42b948e8f3226927232a24981f8067daa8be0c8ab5111ab69a573dc9a3",
+  "digest": "7dc260e0c7b19924a583066cc2ef5c3d0f8a8c597545e6f184afb846f78561e4",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

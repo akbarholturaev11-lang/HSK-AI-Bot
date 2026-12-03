@@ -1,19 +1,62 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk4.acknowledge_language_limits.v1.scene",
+      "hsk4.acknowledge_language_limits.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk4.acknowledge_language_limits.v1",
+      "model": {
+        "pinyin": "Xièxie! Qíshí wǒ de yǔfǎ bú tài hǎo, hěn duō jùzi shuō de dōu bú tài zhǔnquè.",
+        "ru": "Спасибо! На самом деле грамматика у меня не очень, многие фразы я говорю не совсем точно.",
+        "tj": "Раҳмат! Дар асл грамматикаам чандон хуб нест, бисёр ҷумлаҳоро он қадар дуруст намегӯям.",
+        "uz": "Rahmat! Aslida grammatikam uncha yaxshi emas, ko‘p gaplarni uncha to‘g‘ri aytmayman.",
+        "zh": "谢谢！其实我的语法不太好，很多句子说得都不太准确。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk4:98:section:1:card:1",
+        "lesson:hsk4:98:section:1:card:2",
+        "lesson:hsk4:98:section:1:card:3",
+        "lesson:hsk4:98:section:1:card:4",
+        "lesson:hsk4:98:section:1:card:5",
+        "lesson:hsk4:98:section:1:card:6",
+        "lesson:hsk4:98:section:1:card:7",
+        "lesson:hsk4:98:section:1:card:8",
+        "lesson:hsk4:98:section:1:card:9",
+        "lesson:hsk4:98:section:2:card:1"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Точный ответ на похвалу",
+        "tj": "Ҷавоби дақиқ ба таъриф",
+        "uz": "Maqtovga aniq javob"
+      },
+      "statement": {
+        "ru": "Назвать ограничения языкового навыка",
+        "tj": "Маҳдудияти малакаи забонро гуфтан",
+        "uz": "Til ko‘nikmasi chegarasini aytish"
+      },
+      "task_ids": [
+        "hsk4.acknowledge_language_limits.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 98,
     "level": "hsk4",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как ответить на похвалу, уточнив пределы навыка?",
+      "tj": "Ба таъриф бо шарҳи маҳдудияти малака чӣ тавр ҷавоб медиҳед?",
+      "uz": "Maqtovga ko‘nikma chegarasini aytib qanday javob berasiz?"
+    },
+    "next_source_sha": "04a60219b3aab9f974f3369872b4fa4adeb3ff0f6792340b484e96c0d038bf26",
+    "next_task_id": "hsk4.acknowledge_language_limits.v1.mission",
     "source_sha": "59f48c37f9d7019508c7a24505a3219e7b9886d375b65d613b399a370c28d524",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "5fd27478fc7ae7e04e45571d568066b2a12438575e0ab172785b5e9dfb34aef0",
+  "digest": "b713b449721bf73d434dfa95815bc509b57363928aa5decd19256934a40e39fc",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

@@ -1,0 +1,111 @@
+{
+  "digest": "9056f8c0d5c9834395bb79a7152a9a585ca758526179506c938431c0a7c4e264",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "e4c7412834777fcd755066b5807a6ec52ff84b6a81ed0bf8f488862bb65b3b1a",
+  "tasks": [
+    {
+      "exposure_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Уход больше года",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhè zhī xiǎomāo nǐmen yǎng le duō jiǔ le?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Как долго вы уже ухаживаете за этим котёнком?",
+            "zh": "这只小猫你们养了多久了？"
+          },
+          {
+            "pinyin": "Yǐjīng yì nián duō le. Dì yī tiān kànjiàn tā de shíhou, tā yòu zāng yòu xiǎo.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Уже больше года. Когда мы впервые его увидели, он был грязным и маленьким.",
+            "zh": "已经一年多了。第一天看见它的时候，它又脏又小。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "才一个月，它一直很干净。",
+          "已经一年多了。第一天看见它的时候，它又脏又小。",
+          "已经十年了，它从来不小。"
+        ],
+        "pinyin": "",
+        "prompt": "Уход больше года",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "e4c7412834777fcd755066b5807a6ec52ff84b6a81ed0bf8f488862bb65b3b1a",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Уход больше года",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhè zhī xiǎomāo nǐmen yǎng le duō jiǔ le?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Как долго вы уже ухаживаете за этим котёнком?",
+            "zh": "这只小猫你们养了多久了？"
+          },
+          {
+            "pinyin": "Yǐjīng yì nián duō le. Dì yī tiān kànjiàn tā de shíhou, tā yòu zāng yòu xiǎo.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Уже больше года. Когда мы впервые его увидели, он был грязным и маленьким.",
+            "zh": "已经一年多了。第一天看见它的时候，它又脏又小。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "才一个月，它一直很干净。",
+          "已经一年多了。第一天看见它的时候，它又脏又小。",
+          "已经十年了，它从来不小。"
+        ],
+        "pinyin": "",
+        "prompt": "Выберите ответ: уже больше года; при первой встрече котёнок был грязным и маленьким.",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "e4c7412834777fcd755066b5807a6ec52ff84b6a81ed0bf8f488862bb65b3b1a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

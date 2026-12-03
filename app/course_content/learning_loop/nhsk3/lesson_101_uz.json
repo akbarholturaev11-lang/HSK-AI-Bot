@@ -1,0 +1,167 @@
+{
+  "digest": "61c4304beffd2a939ad57b000b46ca349dec339cb998019bac5398f342bda861",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+  "tasks": [
+    {
+      "exposure_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Restoranda baliq haqida savol",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jīntiān wǒ qǐngkè, nǐmen xiǎng chī shénme jiù diǎn shénme!",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bugun men mehmon qilaman, nima yegingiz kelsa, o‘shani buyurtma qilinglar!",
+            "zh": "今天我请客，你们想吃什么就点什么！"
+          },
+          {
+            "pinyin": "Nà wǒ jiù bú kèqi le. Tīngshuō zhè jiā fànguǎn de yú zuò de hěn tèbié?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Unda tortinmayman. Eshitishimcha, bu restoranda baliq o‘zgacha tayyorlanar ekan?",
+            "zh": "那我就不客气了。听说这家饭馆的鱼做得很特别？"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "那",
+          "我",
+          "就",
+          "不客气",
+          "了",
+          "听说",
+          "这",
+          "家",
+          "饭馆",
+          "的",
+          "鱼",
+          "做",
+          "得",
+          "很",
+          "特别"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Restoranda baliq haqida savol",
+        "tokens": [
+          "家",
+          "了",
+          "特别",
+          "听说",
+          "不客气",
+          "很",
+          "鱼",
+          "的",
+          "这",
+          "那",
+          "得",
+          "饭馆",
+          "做",
+          "就",
+          "我"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Restoranda baliq haqida savol",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jīntiān wǒ qǐngkè, nǐmen xiǎng chī shénme jiù diǎn shénme!",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bugun men mehmon qilaman, nima yegingiz kelsa, o‘shani buyurtma qilinglar!",
+            "zh": "今天我请客，你们想吃什么就点什么！"
+          },
+          {
+            "pinyin": "Nà wǒ jiù bú kèqi le. Tīngshuō zhè jiā fànguǎn de yú zuò de hěn tèbié?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Unda tortinmayman. Eshitishimcha, bu restoranda baliq o‘zgacha tayyorlanar ekan?",
+            "zh": "那我就不客气了。听说这家饭馆的鱼做得很特别？"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "那",
+          "我",
+          "就",
+          "不客气",
+          "了",
+          "听说",
+          "这",
+          "家",
+          "饭馆",
+          "的",
+          "鱼",
+          "做",
+          "得",
+          "很",
+          "特别"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Taklifga tortinmay javob berib, restoranda baliqni o‘zgacha tayyorlashlari haqidagi eshitgan gapni savol qilib ayting.",
+        "tokens": [
+          "家",
+          "了",
+          "特别",
+          "听说",
+          "不客气",
+          "很",
+          "鱼",
+          "的",
+          "这",
+          "那",
+          "得",
+          "饭馆",
+          "做",
+          "就",
+          "我"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

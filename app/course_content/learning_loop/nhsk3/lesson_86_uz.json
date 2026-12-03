@@ -1,0 +1,139 @@
+{
+  "digest": "aaa6585abdaaa601a375bc1b2db23b59b0589925e8da09a11defbc992f8a18ee",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "053dab3fa8aa3a4f259cb2b03d09221b2af0a0527197fccc5116d2ba5d67bd34",
+  "tasks": [
+    {
+      "exposure_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Bugungi yig‘ilish bo‘lmaydi",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Huìyì xiàwǔ jǐ diǎn kāishǐ?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Yig‘ilish tushdan keyin soat nechada boshlanadi?",
+            "zh": "会议下午几点开始？"
+          },
+          {
+            "pinyin": "Jīntiān xiàwǔ jīnglǐ bú zài, bù kāihuì le.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Bugun tushdan keyin menejer yo‘q, yig‘ilish bo‘lmaydi.",
+            "zh": "今天下午经理不在，不开会了。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "今天",
+          "下午",
+          "经理",
+          "不",
+          "在",
+          "不",
+          "开会",
+          "了"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Bugungi yig‘ilish bo‘lmaydi",
+        "tokens": [
+          "不",
+          "了",
+          "下午",
+          "今天",
+          "经理",
+          "开会",
+          "不",
+          "在"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "053dab3fa8aa3a4f259cb2b03d09221b2af0a0527197fccc5116d2ba5d67bd34",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Bugungi yig‘ilish bo‘lmaydi",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Huìyì xiàwǔ jǐ diǎn kāishǐ?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Yig‘ilish tushdan keyin soat nechada boshlanadi?",
+            "zh": "会议下午几点开始？"
+          },
+          {
+            "pinyin": "Jīntiān xiàwǔ jīnglǐ bú zài, bù kāihuì le.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Bugun tushdan keyin menejer yo‘q, yig‘ilish bo‘lmaydi.",
+            "zh": "今天下午经理不在，不开会了。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "今天",
+          "下午",
+          "经理",
+          "不",
+          "在",
+          "不",
+          "开会",
+          "了"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Bugun tushdan keyin menejer bo‘lmasligi va yig‘ilish o‘tkazilmasligini ayting.",
+        "tokens": [
+          "不",
+          "了",
+          "下午",
+          "今天",
+          "经理",
+          "开会",
+          "不",
+          "在"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "053dab3fa8aa3a4f259cb2b03d09221b2af0a0527197fccc5116d2ba5d67bd34",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

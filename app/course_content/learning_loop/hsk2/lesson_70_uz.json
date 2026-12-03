@@ -1,0 +1,127 @@
+{
+  "digest": "61c9ef32a4403c60f1a60a3a13b67116cbf3e60b2809d143e089a701ececf0cd",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+  "tasks": [
+    {
+      "exposure_id": "hsk2.ask_new_year_plans.v1",
+      "item_id": "hsk2.ask_new_year_plans.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Yangi yil oldidan suhbat",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jīntiān shì shí'èr yuè èrshí rì, xīnnián jiù yào dào le.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bugun 20-dekabr, yangi yil yaqinlashib qoldi.",
+            "zh": "今天是12月20日，新年就要到了。"
+          },
+          {
+            "pinyin": "Xīnnián nǐ zhǔnbèi zuò shénme?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Yangi yilda nima qilishni rejalashtiryapsiz?",
+            "zh": "新年你准备做什么？"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "新年",
+          "你",
+          "准备",
+          "做",
+          "什么"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Yangi yil oldidan suhbat",
+        "tokens": [
+          "你",
+          "做",
+          "什么",
+          "准备",
+          "新年"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk2.ask_new_year_plans.v1",
+      "item_id": "hsk2.ask_new_year_plans.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Yangi yil oldidan suhbat",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jīntiān shì shí'èr yuè èrshí rì, xīnnián jiù yào dào le.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bugun 20-dekabr, yangi yil yaqinlashib qoldi.",
+            "zh": "今天是12月20日，新年就要到了。"
+          },
+          {
+            "pinyin": "Xīnnián nǐ zhǔnbèi zuò shénme?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Yangi yilda nima qilishni rejalashtiryapsiz?",
+            "zh": "新年你准备做什么？"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "新年",
+          "你",
+          "准备",
+          "做",
+          "什么"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Suhbatdoshingizdan Yangi yilda nima qilishni rejalashtirayotganini so‘rang. «Yangi yil»dan boshlang.",
+        "tokens": [
+          "你",
+          "做",
+          "什么",
+          "准备",
+          "新年"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

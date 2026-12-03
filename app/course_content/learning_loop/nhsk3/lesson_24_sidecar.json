@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "unsupported_task",
     "lesson_order": 24,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как оставить выбор места собеседнику?",
+      "tj": "Интихоби ҷойро ба ҳамсуҳбат чӣ тавр вогузор мекунед?",
+      "uz": "Joy tanlovini suhbatdoshga qanday qoldirasiz?"
+    },
+    "next_source_sha": "53a7febcdcb66f3afbaf3ff1eaedc696fd1b6ee6bdf46f5a4d75f8206bcd705f",
+    "next_task_id": "nhsk3.accept_listener_destination_choice.v1.mission",
     "source_sha": "92b1f66fb70b1d0f40197a484d6d5f58c6e2be5e7ec5c2b2ec7573db248b671a",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "bb4108c92e234029ef3af4e157514120f90f733ddbaec1d0affc818b0d214af4",
+  "digest": "b8ccd05646d7076a3daf516387e0a61630d5c86db7eea3f77f91157731efcbcd",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

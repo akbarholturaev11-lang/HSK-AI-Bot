@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "unsupported_task",
     "lesson_order": 96,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как ответить на предложение хозяина угостить?",
+      "tj": "Ба пешниҳоди мизбон чӣ тавр ҷавоб медиҳед?",
+      "uz": "Mezbon taklifiga qanday javob berasiz?"
+    },
+    "next_source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+    "next_task_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.mission",
     "source_sha": "c7b4aa522efdec647483ca4df40f3cb9ddea11461e13d0d119a7f8fd607e85b3",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "14c8e7f21e2b7b7e710b7b5fbcb05dd57df3a044ffa036e97ef461e6ffddcd8a",
+  "digest": "36ef22a2166b59b52e03126a2fd346a595df1d4443282e8753a2a432acf0ce7d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

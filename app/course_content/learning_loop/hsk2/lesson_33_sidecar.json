@@ -1,19 +1,63 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk2.report_still_studying.v1.scene",
+      "hsk2.report_still_studying.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk2.report_still_studying.v1",
+      "model": {
+        "pinyin": "Méiyǒu, tā hái zài jiàoshì xuéxí ne.",
+        "ru": "Нет, он ещё занимается в классе.",
+        "tj": "Не, вай ҳанӯз дар синфхона дарс мехонад.",
+        "uz": "Yo'q, u hali darsxonada o'qiyapti.",
+        "zh": "没有，他还在教室学习呢。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk2:33:section:1:card:1",
+        "lesson:hsk2:33:section:1:card:2",
+        "lesson:hsk2:33:section:1:card:3",
+        "lesson:hsk2:33:section:1:card:4",
+        "lesson:hsk2:33:section:1:card:5",
+        "lesson:hsk2:33:section:1:card:6",
+        "lesson:hsk2:33:section:1:card:7",
+        "lesson:hsk2:33:section:1:card:8",
+        "lesson:hsk2:33:section:1:card:9",
+        "lesson:hsk2:33:section:2:card:1",
+        "lesson:hsk2:33:section:2:card:2"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Он ещё в классе",
+        "tj": "Ӯ ҳанӯз дар синфхона аст",
+        "uz": "U hali darsxonada"
+      },
+      "statement": {
+        "ru": "Объяснить, что человек ещё не вернулся",
+        "tj": "Фаҳмондан, ки касе ҳанӯз барнагаштааст",
+        "uz": "Hali qaytmaganini tushuntirish"
+      },
+      "task_ids": [
+        "hsk2.report_still_studying.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 33,
     "level": "hsk2",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, что занятие ещё продолжается?",
+      "tj": "Чӣ тавр мегӯед, ки машғулият ҳанӯз идома дорад?",
+      "uz": "Davom etayotgan mashg‘ulotni qanday aytasiz?"
+    },
+    "next_source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+    "next_task_id": "hsk2.report_still_studying.v1.mission",
     "source_sha": "43cc3df06e764fb18b75001a5a4d86e56f88c1d14c4d3c683a28588e20e9ae5d",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "834b4245bb719e7dea08fd091ef1674ba0e2cd19ed8ea48e092f72d92bf8c91a",
+  "digest": "11e4a24027e6725e12c9981bdb44f01d350ba5263f76f56d13afcc8d8a7ccae7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

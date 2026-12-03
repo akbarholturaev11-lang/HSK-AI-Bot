@@ -1,19 +1,66 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.describe_neighbourhood_convenience.v1.scene",
+      "nhsk3.describe_neighbourhood_convenience.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "model": {
+        "pinyin": "Xiǎoqū huánjìng tǐng hǎo de, fùjìn mǎi dōngxi yě hěn fāngbiàn, guò mǎlù jiù shì chāoshì.",
+        "ru": "Обстановка хорошая, покупки рядом делать удобно, через дорогу супермаркет.",
+        "tj": "Муҳити маҷмаа хуб аст, харид дар наздикӣ ҳам қулай, аз роҳ гузарӣ супермаркет аст.",
+        "uz": "Majmuaning muhiti yaxshi, yaqin atrofda xarid qilish ham qulay, yo‘lning narigi tomonida supermarket bor.",
+        "zh": "小区环境挺好的，附近买东西也很方便，过马路就是超市。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:113:section:1:card:1",
+        "lesson:nhsk3:113:section:1:card:2",
+        "lesson:nhsk3:113:section:1:card:3",
+        "lesson:nhsk3:113:section:1:card:4",
+        "lesson:nhsk3:113:section:1:card:5",
+        "lesson:nhsk3:113:section:1:card:6",
+        "lesson:nhsk3:113:section:1:card:7",
+        "lesson:nhsk3:113:section:1:card:8",
+        "lesson:nhsk3:113:section:1:card:9",
+        "lesson:nhsk3:113:section:1:card:10",
+        "lesson:nhsk3:113:section:1:card:11",
+        "lesson:nhsk3:113:section:2:card:1",
+        "lesson:nhsk3:113:section:2:card:2",
+        "lesson:nhsk3:113:section:2:card:3"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Супермаркет через дорогу",
+        "tj": "Супермаркет он сӯйи роҳ",
+        "uz": "Yo‘lning narigi tomonidagi supermarket"
+      },
+      "statement": {
+        "ru": "Описать окружение и удобство района",
+        "tj": "Муҳит ва қулайии маҳалларо тавсиф кардан",
+        "uz": "Mahalla muhiti va qulaylikni tasvirlash"
+      },
+      "task_ids": [
+        "nhsk3.describe_neighbourhood_convenience.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 113,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как описать удобства вокруг жилья?",
+      "tj": "Қулайиҳои атрофи манзилро чӣ тавр тавсиф мекунед?",
+      "uz": "Uy atrofidagi qulayliklarni qanday tasvirlaysiz?"
+    },
+    "next_source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
+    "next_task_id": "nhsk3.describe_neighbourhood_convenience.v1.mission",
     "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "737fbdfc245a268bb2ebbfbe437dc0e720067025370c85a0fc6cf4a62cc63517",
+  "digest": "79ddc83e4dba17a26b503721939b4cc25b09150d5eebd7e7832866e451e670d9",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

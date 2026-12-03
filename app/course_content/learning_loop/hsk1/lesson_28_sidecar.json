@@ -1,19 +1,66 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk1.request_tea.v1.scene",
+      "hsk1.request_tea.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.request_tea.v1",
+      "model": {
+        "pinyin": "Wǒ xiǎng hē chá.",
+        "ru": "Я хочу выпить чай.",
+        "tj": "Ман чой нӯшидан мехоҳам.",
+        "uz": "Men choy ichmoqchiman.",
+        "zh": "我想喝茶。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:28:section:1:card:1",
+        "lesson:hsk1:28:section:1:card:2",
+        "lesson:hsk1:28:section:1:card:3",
+        "lesson:hsk1:28:section:1:card:4",
+        "lesson:hsk1:28:section:1:card:5",
+        "lesson:hsk1:28:section:1:card:6",
+        "lesson:hsk1:28:section:1:card:7",
+        "lesson:hsk1:28:section:1:card:8",
+        "lesson:hsk1:28:section:1:card:9",
+        "lesson:hsk1:28:section:1:card:10",
+        "lesson:hsk1:28:section:1:card:11",
+        "lesson:hsk1:28:section:2:card:1",
+        "lesson:hsk1:28:section:2:card:2",
+        "lesson:hsk1:28:section:2:card:3"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Хочется чая",
+        "tj": "Хоҳиши нӯшидани чой",
+        "uz": "Choy ichish istagi"
+      },
+      "statement": {
+        "ru": "Сказать, что хочешь выпить",
+        "tj": "Гуфтан, ки чӣ нӯшидан мехоҳед",
+        "uz": "Ichimlik istagini bildirish"
+      },
+      "task_ids": [
+        "hsk1.request_tea.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 28,
     "level": "hsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, что вы хотите выпить?",
+      "tj": "Хоҳиши нӯшидани чизеро чӣ тавр баён мекунед?",
+      "uz": "Ichimlik istagini qanday bildirasiz?"
+    },
+    "next_source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+    "next_task_id": "hsk1.request_tea.v1.mission",
     "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "64c5a575b09a8279ae974bcf1bcda3f281b911b7839bef4481c75adfd7bc556b",
+  "digest": "68fe233e56a2ee153c4ae23af56fd6735c52a435bdd4b6d7477258dcf013fef8",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

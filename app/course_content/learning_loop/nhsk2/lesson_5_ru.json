@@ -1,0 +1,143 @@
+{
+  "digest": "b16b9565388ee4427bcedbb767b8c942465fd8e98fbdcc0daf3ef350b1bc1c07",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "d1f2744014af2604317fe052dc26b3ddb54c24af37df42acd4c3a9e395c0c4d8",
+  "tasks": [
+    {
+      "exposure_id": "nhsk2.confirm_and_check_student_identity.v1",
+      "item_id": "nhsk2.confirm_and_check_student_identity.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "nhsk2.confirm_and_check_student_identity.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Знакомство в аэропорту",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Qǐngwèn, nín shì Wáng Yīfēi lǎoshī de jiějie ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Извините, вы старшая сестра преподавателя Ван Ифэй?",
+            "zh": "请问，您是王一飞老师的姐姐吗？"
+          },
+          {
+            "pinyin": "Shì de, nǐmen jiù shì tā de xuésheng ba?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Да. Вы как раз её студенты, верно?",
+            "zh": "是的，你们就是她的学生吧？"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "是",
+          "的",
+          "你们",
+          "就",
+          "是",
+          "她",
+          "的",
+          "学生",
+          "吧"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Знакомство в аэропорту",
+        "tokens": [
+          "她",
+          "就",
+          "的",
+          "是",
+          "学生",
+          "是",
+          "的",
+          "吧",
+          "你们"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "d1f2744014af2604317fe052dc26b3ddb54c24af37df42acd4c3a9e395c0c4d8",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk2.confirm_and_check_student_identity.v1",
+      "item_id": "nhsk2.confirm_and_check_student_identity.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.confirm_and_check_student_identity.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Знакомство в аэропорту",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Qǐngwèn, nín shì Wáng Yīfēi lǎoshī de jiějie ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Извините, вы старшая сестра преподавателя Ван Ифэй?",
+            "zh": "请问，您是王一飞老师的姐姐吗？"
+          },
+          {
+            "pinyin": "Shì de, nǐmen jiù shì tā de xuésheng ba?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Да. Вы как раз её студенты, верно?",
+            "zh": "是的，你们就是她的学生吧？"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "是",
+          "的",
+          "你们",
+          "就",
+          "是",
+          "她",
+          "的",
+          "学生",
+          "吧"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Ответьте «да» и уточните предположение, что собеседники — её студенты.",
+        "tokens": [
+          "她",
+          "就",
+          "的",
+          "是",
+          "学生",
+          "是",
+          "的",
+          "吧",
+          "你们"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "d1f2744014af2604317fe052dc26b3ddb54c24af37df42acd4c3a9e395c0c4d8",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

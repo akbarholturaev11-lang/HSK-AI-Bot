@@ -1,0 +1,147 @@
+{
+  "digest": "fa29c15f7930589c2c42420590068139b8c76f2f6b2c549641a729d4fe78ceab",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "7a7a89116059c63be6f6d8595aa6b990998e35d56ac727ef5a5666a40ac6f5a2",
+  "tasks": [
+    {
+      "exposure_id": "nhsk3.accept_listener_destination_choice.v1",
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Qayerni xohlasangiz",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhège jiàqī zánmen qù nǎr wánwan ba.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bu ta’tilda biror joyga sayrga boraylik.",
+            "zh": "这个假期咱们去哪儿玩玩吧。"
+          },
+          {
+            "pinyin": "Hǎo a, nǐ xiǎng qù nǎr, zánmen jiù qù nǎr.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Mayli, qayerga borishni xohlasang, o‘sha yerga boramiz.",
+            "zh": "好啊，你想去哪儿，咱们就去哪儿。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "好",
+          "啊",
+          "你",
+          "想",
+          "去",
+          "哪儿",
+          "咱们",
+          "就",
+          "去",
+          "哪儿"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Qayerni xohlasangiz",
+        "tokens": [
+          "咱们",
+          "去",
+          "就",
+          "去",
+          "啊",
+          "想",
+          "你",
+          "哪儿",
+          "好",
+          "哪儿"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "7a7a89116059c63be6f6d8595aa6b990998e35d56ac727ef5a5666a40ac6f5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk3.accept_listener_destination_choice.v1",
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Qayerni xohlasangiz",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhège jiàqī zánmen qù nǎr wánwan ba.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bu ta’tilda biror joyga sayrga boraylik.",
+            "zh": "这个假期咱们去哪儿玩玩吧。"
+          },
+          {
+            "pinyin": "Hǎo a, nǐ xiǎng qù nǎr, zánmen jiù qù nǎr.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Mayli, qayerga borishni xohlasang, o‘sha yerga boramiz.",
+            "zh": "好啊，你想去哪儿，咱们就去哪儿。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "好",
+          "啊",
+          "你",
+          "想",
+          "去",
+          "哪儿",
+          "咱们",
+          "就",
+          "去",
+          "哪儿"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Rozi bo‘ling va suhbatdosh qayerga borishni xohlasa, birga o‘sha yerga borishingizni ayting.",
+        "tokens": [
+          "咱们",
+          "去",
+          "就",
+          "去",
+          "啊",
+          "想",
+          "你",
+          "哪儿",
+          "好",
+          "哪儿"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "7a7a89116059c63be6f6d8595aa6b990998e35d56ac727ef5a5666a40ac6f5a2",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

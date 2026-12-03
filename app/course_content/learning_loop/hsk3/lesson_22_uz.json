@@ -1,0 +1,139 @@
+{
+  "digest": "a9e73992c8fde84d234c2f77249d8a3503c0680ab57358051378ec52fb1c07e5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "6f870c5a28bc3bc5d23ff7ba3aa944c372b915343cde434229ef9ef97018a2ba",
+  "tasks": [
+    {
+      "exposure_id": "hsk3.describe_person_qualities.v1",
+      "item_id": "hsk3.describe_person_qualities.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Aqlli, ochiqko‘ngil va tirishqoq",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ juéde Lǐ Xiǎoměi zěnmeyàng?",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Li Xiaomei haqida qanday fikrdasan?",
+            "zh": "你觉得李小美怎么样？"
+          },
+          {
+            "pinyin": "Tā yòu cōngming yòu rèqíng, yě hěn nǔlì.",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "U ham aqlli, ham ochiqko‘ngil, yana juda tirishqoq.",
+            "zh": "她又聪明又热情，也很努力。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "她",
+          "又",
+          "聪明",
+          "又",
+          "热情",
+          "也",
+          "很",
+          "努力"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Aqlli, ochiqko‘ngil va tirishqoq",
+        "tokens": [
+          "也",
+          "热情",
+          "努力",
+          "很",
+          "又",
+          "又",
+          "她",
+          "聪明"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "6f870c5a28bc3bc5d23ff7ba3aa944c372b915343cde434229ef9ef97018a2ba",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk3.describe_person_qualities.v1",
+      "item_id": "hsk3.describe_person_qualities.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Aqlli, ochiqko‘ngil va tirishqoq",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ juéde Lǐ Xiǎoměi zěnmeyàng?",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Li Xiaomei haqida qanday fikrdasan?",
+            "zh": "你觉得李小美怎么样？"
+          },
+          {
+            "pinyin": "Tā yòu cōngming yòu rèqíng, yě hěn nǔlì.",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "U ham aqlli, ham ochiqko‘ngil, yana juda tirishqoq.",
+            "zh": "她又聪明又热情，也很努力。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "她",
+          "又",
+          "聪明",
+          "又",
+          "热情",
+          "也",
+          "很",
+          "努力"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "«U»dan boshlang: avval aqlli, keyin ochiqko‘ngil, so‘ng juda tirishqoq ekanini ayting.",
+        "tokens": [
+          "也",
+          "热情",
+          "努力",
+          "很",
+          "又",
+          "又",
+          "她",
+          "聪明"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "6f870c5a28bc3bc5d23ff7ba3aa944c372b915343cde434229ef9ef97018a2ba",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,147 @@
+{
+  "digest": "f65eac1791e0749e76070ceae4b2098012c084aed025e920ffac79952c3ae133",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+  "tasks": [
+    {
+      "exposure_id": "hsk3.explain_time_constraint.v1",
+      "item_id": "hsk3.explain_time_constraint.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Не деньги, а время",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nà nín xiànzài wèi shénme bù qù?",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Тогда почему вы сейчас не едете?",
+            "zh": "那您现在为什么不去？"
+          },
+          {
+            "pinyin": "Xiànzài qián bú shì wèntí le, zhǔyào shì méiyǒu shíjiān.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Сейчас деньги уже не проблема, главное - нет времени.",
+            "zh": "现在钱不是问题了，主要是没有时间。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "现在",
+          "钱",
+          "不",
+          "是",
+          "问题",
+          "了",
+          "主要",
+          "是",
+          "没有",
+          "时间"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Не деньги, а время",
+        "tokens": [
+          "时间",
+          "问题",
+          "钱",
+          "没有",
+          "是",
+          "现在",
+          "不",
+          "是",
+          "了",
+          "主要"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk3.explain_time_constraint.v1",
+      "item_id": "hsk3.explain_time_constraint.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Не деньги, а время",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nà nín xiànzài wèi shénme bù qù?",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Тогда почему вы сейчас не едете?",
+            "zh": "那您现在为什么不去？"
+          },
+          {
+            "pinyin": "Xiànzài qián bú shì wèntí le, zhǔyào shì méiyǒu shíjiān.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Сейчас деньги уже не проблема, главное - нет времени.",
+            "zh": "现在钱不是问题了，主要是没有时间。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "现在",
+          "钱",
+          "不",
+          "是",
+          "问题",
+          "了",
+          "主要",
+          "是",
+          "没有",
+          "时间"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Начните с «сейчас»: деньги больше не проблема, главная трудность — отсутствие времени.",
+        "tokens": [
+          "时间",
+          "问题",
+          "钱",
+          "没有",
+          "是",
+          "现在",
+          "不",
+          "是",
+          "了",
+          "主要"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

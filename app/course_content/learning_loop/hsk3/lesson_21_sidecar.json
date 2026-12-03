@@ -1,19 +1,65 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk3.describe_person_qualities.v1.scene",
+      "hsk3.describe_person_qualities.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk3.describe_person_qualities.v1",
+      "model": {
+        "pinyin": "Tā yòu cōngming yòu rèqíng, yě hěn nǔlì.",
+        "ru": "Она и умная, и приветливая, и очень старательная.",
+        "tj": "Ӯ ҳам доно ва ҳам гармуҷӯш аст, ҳамчунин хеле кӯшиш мекунад.",
+        "uz": "U ham aqlli, ham ochiqko‘ngil, yana juda tirishqoq.",
+        "zh": "她又聪明又热情，也很努力。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk3:21:section:1:card:1",
+        "lesson:hsk3:21:section:1:card:2",
+        "lesson:hsk3:21:section:1:card:3",
+        "lesson:hsk3:21:section:1:card:4",
+        "lesson:hsk3:21:section:1:card:5",
+        "lesson:hsk3:21:section:1:card:6",
+        "lesson:hsk3:21:section:1:card:7",
+        "lesson:hsk3:21:section:1:card:8",
+        "lesson:hsk3:21:section:1:card:9",
+        "lesson:hsk3:21:section:1:card:10",
+        "lesson:hsk3:21:section:1:card:11",
+        "lesson:hsk3:21:section:2:card:1",
+        "lesson:hsk3:21:section:2:card:2"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Умная, приветливая и старательная",
+        "tj": "Доно, гармуҷӯш ва кӯшишкор",
+        "uz": "Aqlli, ochiqko‘ngil va tirishqoq"
+      },
+      "statement": {
+        "ru": "Описать несколько качеств человека",
+        "tj": "Чанд хислати одамро гуфтан",
+        "uz": "Odamning bir necha xususiyatini aytish"
+      },
+      "task_ids": [
+        "hsk3.describe_person_qualities.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 21,
     "level": "hsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как объединить несколько качеств человека?",
+      "tj": "Чанд хислати одамро чӣ тавр якҷоя мегӯед?",
+      "uz": "Bir odamning bir necha sifatini qanday birlashtirasiz?"
+    },
+    "next_source_sha": "6f870c5a28bc3bc5d23ff7ba3aa944c372b915343cde434229ef9ef97018a2ba",
+    "next_task_id": "hsk3.describe_person_qualities.v1.mission",
     "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "4f8bac708ae37e3b3e86293785e2f4bd4fe0d4c46535ca8fc094bf4f16f774cc",
+  "digest": "fb7acac82653ef08f0e3155e986f5757f656075195a9fa9fbf9704a933ff403c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

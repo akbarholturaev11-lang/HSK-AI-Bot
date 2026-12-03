@@ -1,0 +1,147 @@
+{
+  "digest": "b2e44ed8f60adff094a5609e26509eba9a8229f84b79cb047a19b28841e1bc84",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "b0bf265880316daca7c17a975680169607536a56128bc86235e2756a70c9a84a",
+  "tasks": [
+    {
+      "exposure_id": "hsk3.explain_time_constraint.v1",
+      "item_id": "hsk3.explain_time_constraint.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Pul emas, vaqt",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nà nín xiànzài wèi shénme bù qù?",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Unda hozir nega bormaysiz?",
+            "zh": "那您现在为什么不去？"
+          },
+          {
+            "pinyin": "Xiànzài qián bú shì wèntí le, zhǔyào shì méiyǒu shíjiān.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Hozir pul endi muammo emas, asosiy to‘siq — vaqt yo‘qligi.",
+            "zh": "现在钱不是问题了，主要是没有时间。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "现在",
+          "钱",
+          "不",
+          "是",
+          "问题",
+          "了",
+          "主要",
+          "是",
+          "没有",
+          "时间"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Pul emas, vaqt",
+        "tokens": [
+          "时间",
+          "问题",
+          "钱",
+          "没有",
+          "是",
+          "现在",
+          "不",
+          "是",
+          "了",
+          "主要"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "b0bf265880316daca7c17a975680169607536a56128bc86235e2756a70c9a84a",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk3.explain_time_constraint.v1",
+      "item_id": "hsk3.explain_time_constraint.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Pul emas, vaqt",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nà nín xiànzài wèi shénme bù qù?",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Unda hozir nega bormaysiz?",
+            "zh": "那您现在为什么不去？"
+          },
+          {
+            "pinyin": "Xiànzài qián bú shì wèntí le, zhǔyào shì méiyǒu shíjiān.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Hozir pul endi muammo emas, asosiy to‘siq — vaqt yo‘qligi.",
+            "zh": "现在钱不是问题了，主要是没有时间。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "现在",
+          "钱",
+          "不",
+          "是",
+          "问题",
+          "了",
+          "主要",
+          "是",
+          "没有",
+          "时间"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "«Hozir»dan boshlang: pul endi muammo emas, asosiy to‘siq vaqt yo‘qligi ekanini ayting.",
+        "tokens": [
+          "时间",
+          "问题",
+          "钱",
+          "没有",
+          "是",
+          "现在",
+          "不",
+          "是",
+          "了",
+          "主要"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "b0bf265880316daca7c17a975680169607536a56128bc86235e2756a70c9a84a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

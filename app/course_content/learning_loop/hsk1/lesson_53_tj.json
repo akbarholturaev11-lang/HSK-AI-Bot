@@ -1,0 +1,127 @@
+{
+  "digest": "efd929448b50668e3b9bedc9efb562efe09f2752a36c01f54d3253826df809d8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.state_reading_now.v1",
+      "item_id": "hsk1.state_reading_now.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Ҳоло китоб мехонам",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wèi, nǐ zài zuò shénme ne?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Алло, ҳоло чӣ мекунед?",
+            "zh": "喂，你在做什么呢？"
+          },
+          {
+            "pinyin": "Wǒ zài kàn shū ne.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ман ҳоло китоб мехонам.",
+            "zh": "我在看书呢。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "在",
+          "看",
+          "书",
+          "呢"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Ҳоло китоб мехонам",
+        "tokens": [
+          "书",
+          "我",
+          "看",
+          "在",
+          "呢"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.state_reading_now.v1",
+      "item_id": "hsk1.state_reading_now.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Ҳоло китоб мехонам",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wèi, nǐ zài zuò shénme ne?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Алло, ҳоло чӣ мекунед?",
+            "zh": "喂，你在做什么呢？"
+          },
+          {
+            "pinyin": "Wǒ zài kàn shū ne.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ман ҳоло китоб мехонам.",
+            "zh": "我在看书呢。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "在",
+          "看",
+          "书",
+          "呢"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Гӯед, ки ҳоло китоб мехонед. Ҷавобро аз «ман» оғоз кунед.",
+        "tokens": [
+          "书",
+          "我",
+          "看",
+          "在",
+          "呢"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

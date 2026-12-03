@@ -1,0 +1,139 @@
+{
+  "digest": "d95f691befb911ef8e4971aec62c4247c8a59e8c821abac208224e757ba8ccf8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "866a06c708072ae8b6f3fa7470a46d95764a65e3e3b50720971acba1b8a5a482",
+  "tasks": [
+    {
+      "exposure_id": "nhsk1.describe_rainy_weather_change.v1",
+      "item_id": "nhsk1.describe_rainy_weather_change.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "nhsk1.describe_rainy_weather_change.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Борон сар шуд",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jīntiān tiānqì zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Имрӯз обу ҳаво чӣ хел?",
+            "zh": "今天天气怎么样？"
+          },
+          {
+            "pinyin": "Zhèlǐ de tiān bú tài hǎo, xià yǔ le.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ин ҷо ҳаво он қадар хуб нест, борон сар шуд.",
+            "zh": "这里的天不太好，下雨了。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "这里",
+          "的",
+          "天",
+          "不",
+          "太",
+          "好",
+          "下雨",
+          "了"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Борон сар шуд",
+        "tokens": [
+          "的",
+          "太",
+          "天",
+          "了",
+          "不",
+          "好",
+          "这里",
+          "下雨"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "866a06c708072ae8b6f3fa7470a46d95764a65e3e3b50720971acba1b8a5a482",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk1.describe_rainy_weather_change.v1",
+      "item_id": "nhsk1.describe_rainy_weather_change.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.describe_rainy_weather_change.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Борон сар шуд",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jīntiān tiānqì zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Имрӯз обу ҳаво чӣ хел?",
+            "zh": "今天天气怎么样？"
+          },
+          {
+            "pinyin": "Zhèlǐ de tiān bú tài hǎo, xià yǔ le.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ин ҷо ҳаво он қадар хуб нест, борон сар шуд.",
+            "zh": "这里的天不太好，下雨了。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "这里",
+          "的",
+          "天",
+          "不",
+          "太",
+          "好",
+          "下雨",
+          "了"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Дар саҳна ҳаво он қадар хуб нест, борон сар шуд. Аввал ҳавои ин ҷоро, баъд боронро гӯед.",
+        "tokens": [
+          "的",
+          "太",
+          "天",
+          "了",
+          "不",
+          "好",
+          "这里",
+          "下雨"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "866a06c708072ae8b6f3fa7470a46d95764a65e3e3b50720971acba1b8a5a482",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

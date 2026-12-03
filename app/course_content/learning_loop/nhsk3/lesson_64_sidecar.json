@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "teaching_unavailable",
     "lesson_order": 64,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как описать немедленное действие после звонка?",
+      "tj": "Амали фавриро баъд аз занг чӣ тавр мегӯед?",
+      "uz": "Qo‘ng‘iroqdan keyingi tez harakatni qanday aytasiz?"
+    },
+    "next_source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+    "next_task_id": "nhsk3.explain_running_over_after_call.v1.mission",
     "source_sha": "da2b4b071b57c1b45c6d69440f5299d8b18e35b47b5bfeec7227ed747717d818",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "ff96de81a8e6e504cbc24a820445816d159d6ea56f76cb8fe8290aaa3cbbe08b",
+  "digest": "87415e665ec92a86364ea58f24af2215cb384d0bd64a9e847738078392777b70",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

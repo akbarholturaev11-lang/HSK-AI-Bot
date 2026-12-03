@@ -18,3 +18,49 @@
   plans, source-bound next questions and exposure identity. The PostgreSQL chain
   tests verify answer disclosure after persistence, existing Admin diagnostics
   and sanitized failure fallback. CI checks generated artifacts for staleness.
+
+## Reviewed meanings and source actors
+
+- Cause: a source-valid translation can still lose a comparison, direction,
+  modality, duration or currency unit. Observed examples include ongoing
+  three-year employment rendered as completed work, 没有以前好 weakened to
+  merely not better, 上来 losing movement toward the speaker, and 买回来
+  losing bringing the purchase back. Mixed Latin/Cyrillic words and incorrect
+  Russian часы agreement also survived structural source validation. Higher
+  levels use named actors, so requiring literal A/B rejects valid scenes.
+- Fix: the canonical schema v2 records reviewed locale-only corrections pinned
+  to the exact original three-locale map. Admission still matches unchanged
+  source names, Chinese, pinyin, translations, scene and contiguous positions;
+  only private display maps apply the correction. Presentation alone maps two
+  source actors to A/B. Full normalized model echoes are rejected even inside
+  longer visible questions. CLI validation errors never print private models.
+- Risk: 118 selected windows have agent review, not independent/native
+  certification or full legacy-course QA. Gender needs source evidence;
+  grammatical gender of котёнок does not establish an animal's sex. Familiar
+  姐 does not establish biological sisterhood. Fictional weather, travel,
+  prices, schedules and health statements are not live guidance or user facts.
+- Prevention: compiler tests cover original-map drift, injected grading/Chinese
+  fields, mixed scripts, named actors, same lines in a different scene,
+  prefix echoes, and the observed comparison/direction/agreement errors. The
+  PostgreSQL chain exercises all three locales through authenticated adapters,
+  immutable answers and Admin counts. Already-started locale variants become
+  aided after the first committed answer; neither locale nor part renews evidence.
+
+Tajik lexical cross-check for the HSK3 mistaken-identity response used the
+Rudaki Institute's [2018 explanatory dictionary, пиндоштан](https://izar.tj/sites/default/files/field/jurnal/farkhangi_tafsirii_zaboni_tochiki_childi_2_dushanbe_-_2018.pdf#page=99).
+The dictionary supports the verb meaning; the full sentence remains an
+agent-reviewed composition, not a quoted or independently certified translation.
+
+## Known legacy currency-unit defect — excluded, not repaired
+
+HSK2 source lesson 11, block 2, line 1 has `三块五一斤。` (3.5 yuan per jin).
+Frozen Uzbek says five fen and Tajik says five fenik: the fractional unit is
+wrong; 五 here means five jiao, equivalent to fifty fen. Original Chinese and
+pinyin are unambiguous. The Learning Loop ledger deliberately selects the next
+comparison pair, leaving this price line out of both scene and mission.
+
+The original course and any associated graded locale tokens remain unchanged.
+A separate source-bound legacy migration must reconcile display and graded
+consumer fields together before this price task is admitted. Do not mark the
+legacy issue fixed by changing only a private display map. The compiler regression
+prevents the reviewed fruit window from silently expanding over that line.
