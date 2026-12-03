@@ -1,6 +1,8 @@
 package com.pomp.hskai.feature.profile
 
 import android.content.res.Configuration
+import android.content.ContentValues
+import android.provider.MediaStore
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
@@ -25,7 +27,6 @@ import com.pomp.hskai.core.settings.AppSettings
 import com.pomp.hskai.core.settings.AppThemeMode
 import com.pomp.hskai.data.api.InboxPaymentDto
 import kotlinx.coroutines.runBlocking
-import java.io.File
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.data.api.AndroidInboxResponse
@@ -48,7 +49,6 @@ class InboxNavigationTest {
         val state = mutableStateOf(InboxUiState(feed = AndroidInboxResponse(true)))
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val settings = AppSettings(context)
-        val folder = File(context.getExternalFilesDir(null), "inbox-qa").apply { mkdirs() }
         var hostContext: android.content.Context? = null
         compose.setContent {
             val host = LocalView.current.context
@@ -100,8 +100,17 @@ class InboxNavigationTest {
                     fun shot(name: String) {
                         compose.waitUntil(5_000) { PompColors.IsDark == dark }
                         val bitmap = compose.onNodeWithTag("inbox-surface").captureToImage().asAndroidBitmap()
-                        File(folder, "${BuildConfig.FLAVOR}-$locale-${if (dark) "dark" else "light"}-${if (largeType) "large" else "normal"}-$name.png").outputStream().use {
-                            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                        // Gradle uninstalls the QA APK after connected tests.
+                        // App-owned external files disappear then; synthetic
+                        // MediaStore images survive for the report collector.
+                        val values = ContentValues().apply {
+                            put(MediaStore.Images.Media.DISPLAY_NAME, "${BuildConfig.FLAVOR}-$locale-${if (dark) "dark" else "light"}-${if (largeType) "large" else "normal"}-$name.png")
+                            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/hsk-inbox-qa/${BuildConfig.FLAVOR}")
+                        }
+                        val uri = requireNotNull(context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values))
+                        requireNotNull(context.contentResolver.openOutputStream(uri)).use {
+                            check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
                         }
                     }
                     shot("empty")
