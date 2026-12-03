@@ -65,11 +65,11 @@ establish a signed APK rollout, physical-device recording or a real Lava charge.
   keep the existing uncertainty fence, and another pending ID is restored.
   Server sales, subscription/chargeback/manual-receipt and rate guards remain
   authoritative; no payment API or database policy changes.
-- Prevention: JVM tests cover duplicate taps, in-flight status reads, unknown
-  and paid replies, failed/unacknowledged overview, another pending ID and the
-  same-attempt explicit retry. Native UI tests cover restored pending in
-  UZ/RU/TJ and 200% text, leaving the email step, discarding the old URL and
-  zero create/cancel calls before a new purchase tap.
+- Prevention: keep status/overview acknowledgement and duplicate-start guards.
+  The pending footer has exactly two actions: primary Check payment and
+  secondary Other plans. Header Back remains available during a status read.
+  Existing status/paid/failure and navigation tests retain their coverage;
+  no additional test cases are included, per the owner request.
 
 Analytics Impact: reuse existing authenticated selection/start/paid attribution.
 Returning to plans is navigation, not a failed or cancelled payment; it emits

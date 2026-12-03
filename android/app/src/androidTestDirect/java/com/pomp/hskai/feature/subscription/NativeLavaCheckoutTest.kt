@@ -30,7 +30,6 @@ class NativeLavaCheckoutTest {
         val reply = CompletableDeferred<Response<LavaOverview>>()
         @Volatile var statusValue = "pending"
         @Volatile var checks = 0
-        @Volatile var overviewReads = 0
         var startReply = LavaReply(ok = false)
         var deferredStatus: CompletableDeferred<Response<LavaReply>>? = null
         var deferredCancel: CompletableDeferred<Response<LavaReply>>? = null
@@ -39,11 +38,9 @@ class NativeLavaCheckoutTest {
         @Volatile var cancels = 0
         var afterCancel: LavaOverview? = null
         var afterFailure: LavaOverview? = null
-        override suspend fun providerOverview(auth: String, body: LavaContext): Response<LavaOverview> {
-            overviewReads++
-            return (afterCancel?.takeIf { cancels > 0 } ?: afterFailure?.takeIf { statusValue == "failed" })
+        override suspend fun providerOverview(auth: String, body: LavaContext) =
+            (afterCancel?.takeIf { cancels > 0 } ?: afterFailure?.takeIf { statusValue == "failed" })
                 ?.let { Response.success(it) } ?: reply.await()
-        }
         override suspend fun start(auth: String, body: LavaStart): Response<LavaReply> { starts++; return Response.success(startReply) }
         override suspend fun status(auth: String, body: LavaId): Response<LavaReply> {
             checks++
@@ -305,51 +302,10 @@ class NativeLavaCheckoutTest {
         ready(api, pending = 7)
         compose.waitUntil(5_000) { api.checks == 1 }
         compose.onNodeWithTag("checkout-navigation").assertIsEnabled()
-        compose.onNodeWithText(context.getString(R.string.sub_return_app)).assertIsEnabled().performClick()
+        compose.onNodeWithTag("checkout-navigation").performClick()
         assertEquals(1, closes)
         assertEquals(0, api.starts)
         api.deferredStatus!!.complete(Response.success(LavaReply(ok = true, status = "pending")))
-    }
-
-    @Test fun restoredPendingCanChoosePlansInUzbek() = recoverPending("uz")
-    @Test fun restoredPendingCanChoosePlansInRussian() = recoverPending("ru")
-    @Test fun restoredPendingCanChoosePlansInTajik() = recoverPending("tg")
-    @Test fun restoredPendingCanChoosePlansWithLargeText() = recoverPending("ru", 2f)
-    @Test fun restoredPendingFromLimitCanChooseAllTerms() = recoverPending("uz", limit = true)
-    private fun recoverPending(language: String, fontScale: Float = 1f, limit: Boolean = false) {
-        val api = Fake()
-        show(api, language = language, fontScale = fontScale, limit = limit)
-        api.reply.complete(Response.success(LavaOverview(true, LavaBlock(mode = "both", plans = plans,
-            email = "learner@example.com", pending_checkout_id = 7))))
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("provider-other-plans").fetchSemanticsNodes().isNotEmpty() }
-        compose.waitUntil(5_000) { api.checks > 0 }
-        screenshot("checkout-restored-pending-$language-$fontScale")
-        compose.onNodeWithTag("provider-other-plans").assertIsDisplayed().assertIsEnabled().performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("provider-plan:1_month").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("provider-plan:1_month").assertIsSelected()
-        compose.onNodeWithTag("provider-plan:3_months").assertExists()
-        compose.onNodeWithTag("provider-email").assertDoesNotExist()
-        compose.onNodeWithTag("provider-other-plans").assertDoesNotExist()
-        assertEquals(0, api.starts)
-        assertEquals(0, api.cancels)
-        assertEquals(2, api.overviewReads)
-        screenshot("checkout-pending-recovered-$language-$fontScale")
-    }
-
-    @Test fun pendingPlansActionReturnsFromEmailAndDropsTheOldPaymentUrl() {
-        val api = Fake()
-        api.startReply = LavaReply(ok = true, checkout_id = 7, payment_url = "https://pay.lava.top/synthetic")
-        show(api, launchPayment = { false }); ready(api)
-        compose.onNodeWithText(context.getString(R.string.lava_pay)).performClick()
-        compose.onNodeWithTag("provider-email").performTextInput("learner@example.com")
-        compose.onNodeWithTag("provider-email").performImeAction()
-        compose.waitUntil(5_000) { api.starts == 1 }
-        compose.onNodeWithTag("provider-other-plans").assertIsDisplayed().performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("provider-plan:1_month").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("provider-email").assertDoesNotExist()
-        compose.onNodeWithText(context.getString(R.string.lava_open)).assertDoesNotExist()
-        assertEquals(1, api.starts)
-        assertEquals(0, api.cancels)
     }
 
     @Test fun pendingInvoiceBackLeavesInOneStepAfterTheEmailForm() {

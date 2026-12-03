@@ -320,17 +320,15 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                         }
                     }
                     state.checkoutId > 0 -> {
-                        CheckoutPrimary(stringResource(R.string.sub_return_app), onClick = onClose)
-                        if (state.status != "paid") {
+                        if (state.status == "paid") {
+                            CheckoutPrimary(stringResource(R.string.sub_return_app), onClick = onClose)
+                        } else {
+                            CheckoutPrimary(stringResource(if (state.busy) R.string.sub_payment_checking else R.string.lava_check),
+                                busy = state.busy, onClick = model::refresh)
                             TextButton(onClick = model::chooseOtherPlans, enabled = !state.busy,
                                 modifier = Modifier.fillMaxWidth().testTag("provider-other-plans")) {
                                 Text(stringResource(R.string.lava_other_plans))
                             }
-                            TextButton(onClick = model::refresh, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(if (state.busy) R.string.sub_payment_checking else R.string.lava_check))
-                            }
-                            if (state.paymentUrl != null) TextButton(onClick = model::reopenPayment,
-                                enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.lava_open)) }
                         }
                     }
                     block?.subscription != null -> CheckoutPrimary(stringResource(R.string.sub_return_app), onClick = onClose)
