@@ -1162,7 +1162,9 @@ internal fun ChoiceCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         title,
-                        color = if (selected) PompColors.CinnabarDark else PompColors.Ink,
+                        color = if (selected) {
+                            if (nativeLi) PompColors.CinnabarInk else PompColors.CinnabarDark
+                        } else PompColors.Ink,
                         fontSize = 15.sp,
                         lineHeight = 21.sp,
                         fontWeight = FontWeight.Medium,
