@@ -1,0 +1,23 @@
+{
+  "content": {
+    "available_task_ids": [],
+    "can_do": null,
+    "content_version": "learning_loop_content_v1",
+    "fallback_reason": "no_coherent_scene",
+    "lesson_order": 1,
+    "level": "hsk1",
+    "next_question": {
+      "ru": "Как ответить человеку, который извинился?",
+      "tj": "Ба шахсе, ки узр пурсид, чӣ ҷавоб медиҳед?",
+      "uz": "Uzr so‘ragan kishiga qanday javob berasiz?"
+    },
+    "next_source_sha": "46e44b80bde726612fc6226cc7856d92f595c22b43742bc9714d3d8bf4399ac6",
+    "next_task_id": "hsk1.respond_apology.v1.mission",
+    "source_sha": "a2361b78545802084a937cdc46d1cec30c12e68d4bb4e435713a52af93fa56d8",
+    "track": "hsk20",
+    "version": 1
+  },
+  "digest": "e5bb2770e2caa0823fa718964001ff5d46645703a4fef74921288580f0271d7b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+}

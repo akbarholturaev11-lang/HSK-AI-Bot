@@ -1,0 +1,111 @@
+{
+  "digest": "fee0adc5041943a582ede840077e8daad4e3e17c95e32414885ca6381608b0f5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84",
+  "source_sha": "46e44b80bde726612fc6226cc7856d92f595c22b43742bc9714d3d8bf4399ac6",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.respond_apology.v1",
+      "item_id": "hsk1.respond_apology.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "hsk1.respond_apology.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Ҷавоб ба узрхоҳӣ",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Duìbuqǐ!",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "Бубахшед!",
+            "zh": "对不起！"
+          },
+          {
+            "pinyin": "Méi guānxi!",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "Майлаш!",
+            "zh": "没关系！"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "对不起！",
+          "没关系！",
+          "你们好！"
+        ],
+        "pinyin": "",
+        "prompt": "Ҷавоб ба узрхоҳӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "46e44b80bde726612fc6226cc7856d92f595c22b43742bc9714d3d8bf4399ac6",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.respond_apology.v1",
+      "item_id": "hsk1.respond_apology.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.respond_apology.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Ҷавоб ба узрхоҳӣ",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Duìbuqǐ!",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "Бубахшед!",
+            "zh": "对不起！"
+          },
+          {
+            "pinyin": "Méi guānxi!",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "Майлаш!",
+            "zh": "没关系！"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "对不起！",
+          "没关系！",
+          "你们好！"
+        ],
+        "pinyin": "",
+        "prompt": "Шиносатон узр пурсид. Ба чинӣ гӯед, ки ҳеҷ гап нест.",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "46e44b80bde726612fc6226cc7856d92f595c22b43742bc9714d3d8bf4399ac6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}
