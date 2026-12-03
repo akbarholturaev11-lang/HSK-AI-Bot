@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "review_scope": "Agent source/context review for the six listed HSK1 objectives only; not native-speaker certification. Unlisted contexts remain unreviewed.",
+  "entries": [
+    {
+      "id": "hsk1.respond_apology.v1",
+      "source_lesson": 1,
+      "source_block": 2,
+      "statement": {
+        "uz": "Uzrga javob berish",
+        "ru": "Ответить на извинение",
+        "tj": "Ба узрхоҳӣ ҷавоб додан"
+      },
+      "scene": {
+        "uz": "Uzrga javob",
+        "ru": "Ответ на извинение",
+        "tj": "Ҷавоб ба узрхоҳӣ"
+      },
+      "mission": {
+        "uz": "Tanishingiz uzr so‘radi. Hech gap emasligini xitoycha ayting.",
+        "ru": "Знакомый извинился. Скажите по-китайски, что ничего страшного.",
+        "tj": "Шиносатон узр пурсид. Ба чинӣ гӯед, ки ҳеҷ гап нест."
+      },
+      "next_question": {
+        "uz": "Uzr so‘ragan kishiga qanday javob berasiz?",
+        "ru": "Как ответить человеку, который извинился?",
+        "tj": "Ба шахсе, ки узр пурсид, чӣ ҷавоб медиҳед?"
+      },
+      "mode": "choice",
+      "distractors": [
+        "对不起！",
+        "你们好！"
+      ],
+      "qa_note": "Reviewed apology/acceptance pair and three locales. No formal-greeting or general speaking claim.",
+      "level": "hsk1",
+      "start_line": 0,
+      "turn_count": 2,
+      "target_turn_index": 1,
+      "status": "agent_reviewed",
+      "reviewed_locales": [
+        "uz",
+        "ru",
+        "tj"
+      ],
+      "context_sha": "55611f7527581404a8db6160dd435d64b44ddb0c263e41edb075d99c1d4b619f"
+    },
+    {
+      "id": "hsk1.respond_thanks.v1",
+      "source_lesson": 2,
+      "source_block": 1,
+      "statement": {
+        "uz": "Rahmatga javob berish",
+        "ru": "Ответить на благодарность",
+        "tj": "Ба ташаккур ҷавоб додан"
+      },
+      "scene": {
+        "uz": "Rahmatga javob",
+        "ru": "Ответ на благодарность",
+        "tj": "Ҷавоб ба ташаккур"
+      },
+      "mission": {
+        "uz": "Sizga rahmat aytishdi. Xitoycha «arzimaydi» deb javob bering.",
+        "ru": "Вас поблагодарили. Ответьте по-китайски «не за что».",
+        "tj": "Ба шумо ташаккур гуфтанд. Ба чинӣ «ҳеҷ гап не» ҷавоб диҳед."
+      },
+      "next_question": {
+        "uz": "Rahmatga xitoycha qanday javob berasiz?",
+        "ru": "Как ответить на благодарность по-китайски?",
+        "tj": "Ба ташаккур бо забони чинӣ чӣ ҷавоб медиҳед?"
+      },
+      "mode": "choice",
+      "distractors": [
+        "对不起！",
+        "再见！"
+      ],
+      "qa_note": "谢谢你 is not inherently formal; use a neutral scene label. 不客气 is an appropriate gratitude response; other choices do not fulfil that task.",
+      "level": "hsk1",
+      "start_line": 0,
+      "turn_count": 2,
+      "target_turn_index": 1,
+      "status": "agent_reviewed",
+      "reviewed_locales": [
+        "uz",
+        "ru",
+        "tj"
+      ],
+      "context_sha": "685905fc406c687775fb79990930e0a299ee480f3b569089683f3ec1bfa38b22"
+    },
+    {
+      "id": "hsk1.introduce_name.v1",
+      "source_lesson": 3,
+      "source_block": 0,
+      "statement": {
+        "uz": "Ismni aytish",
+        "ru": "Назвать своё имя",
+        "tj": "Номи худро гуфтан"
+      },
+      "scene": {
+        "uz": "Li Yue o‘zini tanishtiradi",
+        "ru": "Ли Юэ представляется",
+        "tj": "Ли Юэ худро муаррифӣ мекунад"
+      },
+      "mission": {
+        "uz": "Siz Li Yuesiz. Ismingizni xitoycha ayting; javobni «men»dan boshlang.",
+        "ru": "Вы — Ли Юэ. Назовите своё имя по-китайски; начните с «я».",
+        "tj": "Шумо Ли Юэ ҳастед. Номатонро ба чинӣ гӯед; ҷавобро аз «ман» оғоз кунед."
+      },
+      "next_question": {
+        "uz": "Tanishganda ismingizni qanday aytasiz?",
+        "ru": "Как назвать своё имя при знакомстве?",
+        "tj": "Ҳангоми шиносоӣ номатонро чӣ тавр мегӯед?"
+      },
+      "mode": "tiles",
+      "tokens": [
+        "我",
+        "叫",
+        "李月"
+      ],
+      "qa_note": "Role name is explicitly supplied; preserves original 李月 and pinyin. Statement is naming oneself, not the scene label asking a name.",
+      "level": "hsk1",
+      "start_line": 0,
+      "turn_count": 2,
+      "target_turn_index": 1,
+      "status": "agent_reviewed",
+      "reviewed_locales": [
+        "uz",
+        "ru",
+        "tj"
+      ],
+      "context_sha": "457f47636dc92c9b2e39aa5593d2ab1b4b102a375e39b8508d070f9ecaf7a2e5"
+    },
+    {
+      "id": "hsk1.introduce_classmate.v1",
+      "source_lesson": 4,
+      "source_block": 2,
+      "statement": {
+        "uz": "Sinfdoshni tanishtirish",
+        "ru": "Представить одноклассника",
+        "tj": "Ҳамсинфро муаррифӣ кардан"
+      },
+      "scene": {
+        "uz": "Sinfdoshni tanishtirish",
+        "ru": "Знакомство с одноклассником",
+        "tj": "Муаррифии ҳамсинф"
+      },
+      "mission": {
+        "uz": "U yigit — sinfdoshingiz. Xitoycha ayting; javobni «u»dan boshlang.",
+        "ru": "Этот юноша — ваш одноклассник. Скажите это по-китайски; начните с «он».",
+        "tj": "Он ҷавон ҳамсинфи шумост. Инро ба чинӣ гӯед; ҷавобро аз «вай» оғоз кунед."
+      },
+      "next_question": {
+        "uz": "Sinfdoshingizni xitoycha qanday tanishtirasiz?",
+        "ru": "Как представить одноклассника по-китайски?",
+        "tj": "Ҳамсинфатонро ба чинӣ чӣ тавр муаррифӣ мекунед?"
+      },
+      "mode": "tiles",
+      "tokens": [
+        "他",
+        "是",
+        "我",
+        "同学"
+      ],
+      "qa_note": "他 refers to a male in the source; does not invent an image. Keeps natural 我同学 without adding 的 or changing the original key.",
+      "level": "hsk1",
+      "start_line": 0,
+      "turn_count": 2,
+      "target_turn_index": 1,
+      "status": "agent_reviewed",
+      "reviewed_locales": [
+        "uz",
+        "ru",
+        "tj"
+      ],
+      "context_sha": "cc42e76c4030c7222d4f8d42f6d57f8bcc1202b2c7e118990a0c93671465bfc8"
+    },
+    {
+      "id": "hsk1.family_count.v1",
+      "source_lesson": 5,
+      "source_block": 0,
+      "statement": {
+        "uz": "Oiladagi odamlar sonini aytish",
+        "ru": "Назвать число людей в семье",
+        "tj": "Шумораи аъзои оиларо гуфтан"
+      },
+      "scene": {
+        "uz": "Oilada uch kishi",
+        "ru": "В семье трое",
+        "tj": "Дар оила се нафар"
+      },
+      "mission": {
+        "uz": "Bu vaziyatda oilangizda uch kishi bor. Javobni «mening oilam»dan boshlang.",
+        "ru": "В этой ситуации в вашей семье трое. Начните ответ с «моя семья».",
+        "tj": "Дар ин ҳолат дар оилаи шумо се нафар аст. Ҷавобро аз «оилаи ман» оғоз кунед."
+      },
+      "next_question": {
+        "uz": "Oilangizda necha kishi borligini qanday aytasiz?",
+        "ru": "Как сказать, сколько человек в вашей семье?",
+        "tj": "Чӣ тавр мегӯед, ки дар оилаатон чанд нафар аст?"
+      },
+      "mode": "tiles",
+      "tokens": [
+        "我",
+        "家",
+        "有",
+        "三",
+        "口",
+        "人"
+      ],
+      "qa_note": "Hypothetical task gives three people, not a real learner family attribute. All locales preserve count and family/person classifier context.",
+      "level": "hsk1",
+      "start_line": 0,
+      "turn_count": 2,
+      "target_turn_index": 1,
+      "status": "agent_reviewed",
+      "reviewed_locales": [
+        "uz",
+        "ru",
+        "tj"
+      ],
+      "context_sha": "68537a4f3736bdd6831eb7f3bf58cc27ad6519f5affae2ad70fdfc7c09194d67"
+    },
+    {
+      "id": "hsk1.state_ability.v1",
+      "source_lesson": 6,
+      "source_block": 0,
+      "statement": {
+        "uz": "Qila olishingizni aytish",
+        "ru": "Сказать, что умеешь делать",
+        "tj": "Гуфтан, ки чӣ кор карда метавонед"
+      },
+      "scene": {
+        "uz": "Xitoycha gapira olishingizni aytish",
+        "ru": "Сказать, что умеешь говорить по-китайски",
+        "tj": "Гуфтан, ки ба чинӣ гап зада метавонед"
+      },
+      "mission": {
+        "uz": "Xitoycha gapira olishingizni ayting. Javobni «men»dan boshlang.",
+        "ru": "Скажите, что умеете говорить по-китайски. Начните с «я».",
+        "tj": "Гӯед, ки ба забони чинӣ гап зада метавонед. Ҷавобро аз «ман» оғоз кунед."
+      },
+      "next_question": {
+        "uz": "Qila olishingizni xitoycha qanday aytasiz?",
+        "ru": "Как сказать по-китайски, что умеешь что-то делать?",
+        "tj": "Ба чинӣ чӣ тавр мегӯед, ки кореро карда метавонед?"
+      },
+      "mode": "tiles",
+      "tokens": [
+        "我",
+        "会",
+        "说",
+        "汉语"
+      ],
+      "qa_note": "Assesses expressing a stipulated ability, not actual Chinese speaking proficiency. 会 meaning learned ability is preserved, without a speech-quality claim.",
+      "level": "hsk1",
+      "start_line": 0,
+      "turn_count": 2,
+      "target_turn_index": 1,
+      "status": "agent_reviewed",
+      "reviewed_locales": [
+        "uz",
+        "ru",
+        "tj"
+      ],
+      "context_sha": "8ad933333114720a101060c8768ac1f8d955955c7c7e5598e20da71c132b81ed"
+    }
+  ]
+}

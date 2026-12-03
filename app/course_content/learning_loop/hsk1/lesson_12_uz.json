@@ -1,0 +1,123 @@
+{
+  "digest": "f8b9822a83b23538d28ab9f74bda8311d6d5313406d3f613964e31452ba7c285",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84",
+  "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.introduce_classmate.v1",
+      "item_id": "hsk1.introduce_classmate.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Sinfdoshni tanishtirish",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Tā shì shéi?",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "U kim?",
+            "zh": "他是谁？"
+          },
+          {
+            "pinyin": "Tā shì wǒ tóngxué.",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "U mening sinfdoshim.",
+            "zh": "他是我同学。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "他",
+          "是",
+          "我",
+          "同学"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Sinfdoshni tanishtirish",
+        "tokens": [
+          "同学",
+          "是",
+          "他",
+          "我"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.introduce_classmate.v1",
+      "item_id": "hsk1.introduce_classmate.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Sinfdoshni tanishtirish",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Tā shì shéi?",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "U kim?",
+            "zh": "他是谁？"
+          },
+          {
+            "pinyin": "Tā shì wǒ tóngxué.",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "U mening sinfdoshim.",
+            "zh": "他是我同学。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "他",
+          "是",
+          "我",
+          "同学"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "U yigit — sinfdoshingiz. Xitoycha ayting; javobni «u»dan boshlang.",
+        "tokens": [
+          "同学",
+          "是",
+          "他",
+          "我"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

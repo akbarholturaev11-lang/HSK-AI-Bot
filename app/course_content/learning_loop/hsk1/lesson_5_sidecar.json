@@ -1,0 +1,54 @@
+{
+  "content": {
+    "available_task_ids": [
+      "hsk1.respond_thanks.v1.scene",
+      "hsk1.respond_thanks.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.respond_thanks.v1",
+      "model": {
+        "pinyin": "Bú kèqi!",
+        "ru": "Не за что!",
+        "tj": "Хоҳиш мекунам!",
+        "uz": "Iltimos (muammo yo'q)!",
+        "zh": "不客气！"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:5:section:2:card:1",
+        "lesson:hsk1:5:section:2:card:2",
+        "lesson:hsk1:5:section:2:card:3",
+        "lesson:hsk1:5:section:2:card:4",
+        "lesson:hsk1:5:section:2:card:5",
+        "lesson:hsk1:5:section:2:card:6"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Ответ на благодарность",
+        "tj": "Ҷавоб ба ташаккур",
+        "uz": "Rahmatga javob"
+      },
+      "statement": {
+        "ru": "Ответить на благодарность",
+        "tj": "Ба ташаккур ҷавоб додан",
+        "uz": "Rahmatga javob berish"
+      },
+      "task_ids": [
+        "hsk1.respond_thanks.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_content_v1",
+    "fallback_reason": null,
+    "lesson_order": 5,
+    "level": "hsk1",
+    "next_question": null,
+    "next_source_sha": null,
+    "next_task_id": null,
+    "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+    "track": "hsk20",
+    "version": 1
+  },
+  "digest": "6027e5352a70dd2bb6c639f0b4541b5275b3c9b0c8d2ea54ff4233e47b5b29d4",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+}

@@ -1,0 +1,66 @@
+{
+  "content": {
+    "available_task_ids": [
+      "hsk1.introduce_name.v1.scene",
+      "hsk1.introduce_name.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.introduce_name.v1",
+      "model": {
+        "pinyin": "Wǒ jiào Lǐ Yuè.",
+        "ru": "Меня зовут Ли Юэ.",
+        "tj": "Номи ман Ли Юэ аст.",
+        "uz": "Mening ismim Li Yue.",
+        "zh": "我叫李月。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:8:section:1:card:1",
+        "lesson:hsk1:8:section:1:card:2",
+        "lesson:hsk1:8:section:1:card:3",
+        "lesson:hsk1:8:section:1:card:4",
+        "lesson:hsk1:8:section:1:card:5",
+        "lesson:hsk1:8:section:1:card:6",
+        "lesson:hsk1:8:section:1:card:7",
+        "lesson:hsk1:8:section:1:card:8",
+        "lesson:hsk1:8:section:1:card:9",
+        "lesson:hsk1:8:section:1:card:10",
+        "lesson:hsk1:8:section:1:card:11",
+        "lesson:hsk1:8:section:2:card:1",
+        "lesson:hsk1:8:section:2:card:2",
+        "lesson:hsk1:8:section:2:card:3"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Ли Юэ представляется",
+        "tj": "Ли Юэ худро муаррифӣ мекунад",
+        "uz": "Li Yue o‘zini tanishtiradi"
+      },
+      "statement": {
+        "ru": "Назвать своё имя",
+        "tj": "Номи худро гуфтан",
+        "uz": "Ismni aytish"
+      },
+      "task_ids": [
+        "hsk1.introduce_name.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_content_v1",
+    "fallback_reason": null,
+    "lesson_order": 8,
+    "level": "hsk1",
+    "next_question": {
+      "ru": "Как назвать своё имя при знакомстве?",
+      "tj": "Ҳангоми шиносоӣ номатонро чӣ тавр мегӯед?",
+      "uz": "Tanishganda ismingizni qanday aytasiz?"
+    },
+    "next_source_sha": "303181099bdf993b80466317d60267e5d11823aae7d1c7b1584f68ccc43561bc",
+    "next_task_id": "hsk1.introduce_name.v1.mission",
+    "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+    "track": "hsk20",
+    "version": 1
+  },
+  "digest": "6a56e9f53507a69cffd9f7d7207a9c2f5a92a6d034beee625259dfe95ef68dab",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+}

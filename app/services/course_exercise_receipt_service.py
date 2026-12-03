@@ -11,6 +11,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 from pathlib import Path
 import time
 from datetime import datetime, timedelta, timezone
@@ -26,6 +27,7 @@ from app.db.models.user import User
 from app.repositories.course_progress_repo import CourseProgressRepository
 from app.services.course_adaptive_lesson_service import _grade
 from app.services.course_levels import content_level
+from app.services.course_learning_loop_content import ReceiptPresentation, content_digest, load_part_content, review_fingerprints
 from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID, RECEIPT_EVENT_NAMES, _utc, has_capability
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_v3_parts import total_parts
@@ -100,10 +102,14 @@ class ReceiptSnapshot(_Strict):
     rubric_version: Identifier
     source_sha: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
     source_refs: list[Identifier] = Field(min_length=1, max_length=12)
+    # Compiled repetitions share a stable task identity across parts. Legacy
+    # receipts retain their original per-part identity without reinterpretation.
+    exposure_id: Identifier | None = None
     language: Literal["uz", "ru", "tj"]
     # Only formative practice may opt into the existing local-grade path.
     key_exposed: bool = False
     question: ReceiptQuestion
+    presentation: ReceiptPresentation | None = None
 
     @model_validator(mode="after")
     def coherent(self):
@@ -111,20 +117,32 @@ class ReceiptSnapshot(_Strict):
             raise ValueError("verified receipts cannot expose a key")
         if (self.response_mode == "tiles") != (self.question.tokens is not None):
             raise ValueError("response mode/key mismatch")
+        if self.presentation is not None:
+            target = self.presentation.turns[self.presentation.target_turn_index].zh
+            expected = ("".join(self.question.answer_tokens or []) if self.question.tokens is not None
+                        else self.question.options[self.question.answer_index])
+            def clean(text):
+                return re.sub(r"[\s，。！？、；：,.!?;:]", "", text)
+            if clean(target) != clean(expected):
+                raise ValueError("presentation model/key mismatch")
+            prefix = self.presentation.turns[:self.presentation.target_turn_index]
+            if self.presentation.family == "scene" and any(clean(target) in clean(turn.zh) for turn in prefix):
+                raise ValueError("scene prefix exposes the model")
         return self
 
     def exposure_key(self, level, lesson_order):
         # A new UUID, locale, purpose, source/rubric revision or mode label
         # cannot make the same task's known key unseen. Truly new compiled
         # tasks need new item identities; source/mode provenance stays in facts.
-        return EXPERIMENT_ID + ":exposed:" + _digest(_json([level, lesson_order, self.item_id]))
+        identity = [self.exposure_id] if self.exposure_id else [level, lesson_order, self.item_id]
+        return EXPERIMENT_ID + ":exposed:" + _digest(_json(identity))
 
 
 def load_receipt_snapshot(*, level: str, lesson_order: int, language: str, item_id: str, purpose: str):
     """Private compiler output only, bound to the exact original source bytes.
 
-    Task 2.1 owns generating and semantically reviewing this material. No
-    production sidecar is included or inferred from existing exposed keys.
+    The companion compiler pins agent-reviewed source material. Missing or
+    stale content falls back; no task is inferred from an exposed legacy key.
     """
     if level not in {"hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3"} or language not in {"uz", "ru", "tj"}:
         return None
@@ -134,8 +152,18 @@ def load_receipt_snapshot(*, level: str, lesson_order: int, language: str, item_
     if path.stat().st_size > 65536:
         raise ValueError("receipt sidecar too large")
     bundle = json.loads(path.read_text(encoding="utf-8"))
-    if set(bundle) != {"version", "source_sha", "tasks"} or type(bundle["version"]) is not int or bundle["version"] != 1:
+    version = bundle.get("version")
+    fields = {"version", "source_sha", "tasks"} | ({"review_sha", "p3_sha", "digest"} if version == 2 else set())
+    if set(bundle) != fields or type(version) is not int or version not in {1, 2}:
         raise ValueError("invalid receipt bundle")
+    if version == 2:
+        if bundle["digest"] != content_digest({key: value for key, value in bundle.items() if key != "digest"}):
+            raise ValueError("receipt content digest changed")
+        if (bundle["review_sha"], bundle["p3_sha"]) != review_fingerprints(ROOT.parent):
+            return None
+        sidecar = load_part_content(level=level, lesson_order=lesson_order, root=ROOT.parent)
+        if sidecar is None or sidecar.can_do is None or item_id not in sidecar.available_task_ids:
+            return None
     tasks = bundle["tasks"]
     if not isinstance(tasks, list) or len(tasks) > 24:
         raise ValueError("invalid receipt task count")
@@ -229,11 +257,14 @@ class CourseExerciseReceiptService:
     def _public(self, row):
         snapshot = self._snapshot(row)
         question = snapshot.question.model_dump(exclude_none=True) if row.key_exposed else snapshot.question.public()
-        return {"ok": True, "enabled": True, "receipt": {
+        result = {"ok": True, "enabled": True, "receipt": {
             "id": row.id, "request_id": row.request_id, "purpose": row.purpose,
             "start_by": _utc(row.start_by).isoformat(), "expires_at": _utc(row.expires_at).isoformat(),
             "started": row.started_at is not None, "key_exposed": row.key_exposed,
             "question": question}}
+        if snapshot.presentation is not None:
+            result["receipt"]["presentation"] = snapshot.presentation.before_answer()
+        return result
 
     async def _fact(self, row, stage, stamp, **verdict):
         snapshot = self._snapshot(row)
@@ -344,7 +375,11 @@ class CourseExerciseReceiptService:
             row.revealed_at = _utc(self.now())
             await self._fact(row, "revealed", row.revealed_at)
             await self._fact(row, "key_exposed", row.revealed_at)
-        return {"ok": True, "feedback": self._snapshot(row).question.model_dump(exclude_none=True)}
+        snapshot = self._snapshot(row)
+        result = {"ok": True, "feedback": snapshot.question.model_dump(exclude_none=True)}
+        if snapshot.presentation is not None:
+            result["presentation"] = snapshot.presentation.after_answer()
+        return result
 
     async def answer(self, user, *, receipt_id, purpose, client, answer):
         _, row = await self._owned_receipt(user, receipt_id, purpose, client)
@@ -365,6 +400,9 @@ class CourseExerciseReceiptService:
             self._snapshot(row), row.user_id, row.level, row.lesson_order)
         result = {"ok": True, "correct": graded[0], "unaided": unaided,
                   "verified": bool(unaided and graded[0]), "feedback": graded[1]}
+        snapshot = self._snapshot(row)
+        if snapshot.presentation is not None:
+            result["presentation"] = snapshot.presentation.after_answer()
         row.first_response_at, row.response_json, row.verdict_json = stamp, response, _json(result)
         # Minimal durable provenance is committed in the same transaction,
         # before private answer/snapshot retention cleanup can remove it.
