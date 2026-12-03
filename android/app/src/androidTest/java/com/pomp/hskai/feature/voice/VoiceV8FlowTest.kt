@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
@@ -129,13 +130,21 @@ class VoiceV8FlowTest {
                 androidx.compose.ui.platform.LocalConfiguration provides config,
             ) {
                 PompHskAiTheme {
-                    Box(Modifier.requiredSize(viewport.first.dp, viewport.second.dp).testTag("voice-viewport")) {
-                        VoiceV8Screen(
-                            state = VoiceUiState(status = status, isLoading = false, sessionId = "tablet-preview", isRecording = true),
-                            topicId = VoiceV8Topic.FREE.id, onTopicSelected = {},
-                            prefs = VoiceV8Prefs(), onPrefsChange = {}, limit = LimitGate(), actions = actions,
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                    BoxWithConstraints(Modifier.fillMaxSize()) {
+                        val density = androidx.compose.ui.platform.LocalDensity.current
+                        val fit = minOf(1f, maxWidth.value / viewport.first, maxHeight.value / viewport.second)
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density * fit, density.fontScale),
+                        ) {
+                        Box(Modifier.requiredSize(viewport.first.dp, viewport.second.dp).testTag("voice-viewport")) {
+                            VoiceV8Screen(
+                                state = VoiceUiState(status = status, isLoading = false, sessionId = "tablet-preview", isRecording = true),
+                                topicId = VoiceV8Topic.FREE.id, onTopicSelected = {},
+                                prefs = VoiceV8Prefs(), onPrefsChange = {}, limit = LimitGate(), actions = actions,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
+                        }
                     }
                 }
             }
