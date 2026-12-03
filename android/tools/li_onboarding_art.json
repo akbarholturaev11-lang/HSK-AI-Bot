@@ -1,0 +1,14 @@
+{
+  "source": "app/static/course_v3_li_onboarding.html",
+  "renderer_sha256": "9259034b87a469f654cf4efde88261d3b1d1377f0ac405b52ee8389809509914",
+  "images": {
+    "android/app/src/main/res/drawable-nodpi/li_panda_cheer.png": "bad6379aa73c77d4f0f7b86d4e75028fe3caaca7c7f1b5cabdd8340cd79af128",
+    "android/app/src/main/res/drawable-nodpi/li_panda_hug.png": "487cd50fac0eedce621560fe644ce5fef36d838b747579b657ba134049616772",
+    "android/app/src/main/res/drawable-nodpi/li_panda_point.png": "70eb8c54b0ecc6d2814af09cb21b811934ab39b4ab75fcc888da95d7da92ae31",
+    "android/app/src/main/res/drawable-nodpi/li_panda_read.png": "33057b2db2003b1cb804c7b9098c925a8d2dacf970448268962db2700a2ead7e",
+    "android/app/src/main/res/drawable-nodpi/li_panda_think.png": "de3e8c5dd7e83c283969c09aa1b64324592b22b76effc291378f6c92da09d568",
+    "android/app/src/main/res/drawable-nodpi/li_panda_wave.png": "b1ec381a916a355919c87f3d34dcb635755047906a0296ab0913740b0bca1d7e",
+    "android/app/src/main/res/drawable-nodpi/li_panda_write.png": "64063c1adde118b88ad8bcaa15a879e856a7f373500e865ef7b1c52491eafa06",
+    "android/app/src/main/res/drawable-nodpi/li_streak_flame.png": "281d12c6339b97c349f46f4f80eabb379b0a02cbcbbbf948b26ceb2c554d2f3f"
+  }
+}

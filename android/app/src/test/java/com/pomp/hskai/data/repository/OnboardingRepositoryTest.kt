@@ -3,6 +3,7 @@ package com.pomp.hskai.data.repository
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.data.api.AndroidOnboardingApi
+import com.pomp.hskai.data.api.AndroidGuestOnboardingApi
 import com.pomp.hskai.data.api.AndroidOnboardingCompleteDto
 import com.pomp.hskai.data.api.AndroidOnboardingProfileDto
 import com.pomp.hskai.data.api.AndroidOnboardingRequestDto
@@ -15,6 +16,18 @@ import org.junit.Test
 import retrofit2.Response
 
 class OnboardingRepositoryTest {
+    @Test fun disabledPreviewIsHiddenAtEntryButAvailableToExitAnActiveLiFlow() = runTest {
+        val api = object : AndroidOnboardingApi {
+            override suspend fun status(authorization: String): Response<AndroidOnboardingStatusDto> = error("No authenticated status")
+            override suspend fun complete(authorization: String, body: AndroidOnboardingRequestDto): Response<AndroidOnboardingCompleteDto> = error("No save")
+        }
+        val preview = object : AndroidGuestOnboardingApi {
+            override suspend fun preview() = Response.success(AndroidOnboardingStatusDto(ok = true, liEnabled = false))
+        }
+        val repo = OnboardingRepository(api, { error("No guest bearer") }, previewApi = preview)
+        assertEquals(null, repo.guestPreview())
+        assertEquals(false, repo.guestPreview(requireEnabled = false)?.liEnabled)
+    }
     @Test
     fun completeTimesOutAfterMiniAppTwelveSecondWindow() = runTest {
         val api = object : AndroidOnboardingApi {

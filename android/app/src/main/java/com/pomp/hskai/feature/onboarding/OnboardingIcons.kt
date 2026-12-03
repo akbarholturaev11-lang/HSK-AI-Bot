@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -24,6 +25,7 @@ internal enum class OnboardingIconKind {
     Travel,
     WorkChina,
     StudyChina,
+    Clock, Speaking, Listening, Vocabulary, Grammar, None, NoAds, Microphone,
 }
 
 @Composable
@@ -47,6 +49,64 @@ internal fun MiniAppOnboardingIcon(
         )
 
         when (kind) {
+            OnboardingIconKind.NoAds -> {
+                drawCircle(tint, radius = x(9f), center = p(12f, 12f), style = stroke)
+                drawLine(tint, p(5.6f, 5.6f), p(18.4f, 18.4f), strokeWidth = stroke.width, cap = StrokeCap.Round)
+            }
+            OnboardingIconKind.Microphone -> {
+                drawRoundRect(tint, p(9f, 3f), Size(x(6f), y(11f)), CornerRadius(x(3f), y(3f)), style = stroke)
+                val stand = Path().apply {
+                    moveTo(x(5f), y(11f)); cubicTo(x(5f), y(20.33f), x(19f), y(20.33f), x(19f), y(11f))
+                    moveTo(x(12f), y(18f)); lineTo(x(12f), y(21f))
+                }
+                drawPath(stand, tint, style = stroke)
+            }
+            OnboardingIconKind.Clock -> {
+                drawCircle(tint, radius = x(9f), center = p(12f, 12f), style = stroke)
+                val hand = Path().apply { moveTo(x(12f), y(7f)); lineTo(x(12f), y(12f)); lineTo(x(15f), y(14f)) }
+                drawPath(hand, tint, style = stroke)
+            }
+            OnboardingIconKind.Speaking -> {
+                val bubble = Path().apply {
+                    moveTo(x(7f), y(18f)); lineTo(x(4f), y(18f)); lineTo(x(4f), y(7f))
+                    cubicTo(x(4f), y(5.34f), x(5.34f), y(4f), x(7f), y(4f)); lineTo(x(17f), y(4f))
+                    cubicTo(x(18.66f), y(4f), x(20f), y(5.34f), x(20f), y(7f)); lineTo(x(20f), y(15f))
+                    cubicTo(x(20f), y(16.66f), x(18.66f), y(18f), x(17f), y(18f))
+                    lineTo(x(11f), y(18f)); lineTo(x(7f), y(21f)); close()
+                }
+                drawPath(bubble, tint, style = stroke)
+                listOf(8f, 12f, 16f).forEach { drawCircle(tint, x(1f), p(it, 10f)) }
+            }
+            OnboardingIconKind.Listening -> {
+                val arch = Path().apply {
+                    moveTo(x(4f), y(15f)); lineTo(x(4f), y(12f))
+                    cubicTo(x(4f), y(1.33f), x(20f), y(1.33f), x(20f), y(12f)); lineTo(x(20f), y(15f))
+                }
+                drawPath(arch, tint, style = stroke)
+                listOf(3f, 16f).forEach { left ->
+                    drawRoundRect(tint, p(left, 14f), Size(x(5f), y(7f)), CornerRadius(x(2f), y(2f)), style = stroke)
+                }
+            }
+            OnboardingIconKind.Vocabulary -> {
+                drawRoundRect(tint, p(4f, 4f), Size(x(16f), y(16f)), CornerRadius(x(3f), y(3f)), style = stroke)
+                val glyph = Path().apply {
+                    moveTo(x(8f), y(9f)); lineTo(x(16f), y(9f)); moveTo(x(12f), y(7f)); lineTo(x(12f), y(17f))
+                    moveTo(x(8.5f), y(13.5f)); lineTo(x(12f), y(12f)); lineTo(x(15.5f), y(13.5f))
+                }
+                drawPath(glyph, tint, style = stroke)
+            }
+            OnboardingIconKind.Grammar -> {
+                listOf(6f, 12f, 18f).forEach { row ->
+                    drawLine(tint, p(9f, row), p(20f, row), strokeWidth = stroke.width, cap = StrokeCap.Round)
+                    val check = Path().apply {
+                        moveTo(x(3.5f), y(row)); lineTo(x(4.7f), y(row + 1.2f)); lineTo(x(7f), y(row - 1f))
+                    }
+                    drawPath(check, tint, style = stroke)
+                }
+            }
+            OnboardingIconKind.None -> drawCircle(tint, x(8f), p(12f, 12f),
+                style = Stroke(width = stroke.width, cap = StrokeCap.Round,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(x(3f), x(3f)))))
             OnboardingIconKind.Back -> {
                 val path = Path().apply {
                     moveTo(x(19f), y(12f))

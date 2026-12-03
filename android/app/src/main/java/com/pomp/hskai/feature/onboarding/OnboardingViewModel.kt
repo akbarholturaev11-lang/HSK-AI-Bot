@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 
 data class OnboardingFlowState(
     val loading: Boolean = true,
@@ -23,7 +24,7 @@ data class OnboardingFlowState(
     val launch: AndroidOnboardingCompleteDto? = null,
 )
 
-/** Welcome -> course version -> level -> goal, matching the Mini App flow. */
+/** Legacy Mini App form or the live PWA Li scene order, behind the existing native flag. */
 internal class OnboardingViewModel(
     private val repository: OnboardingRepository,
     private val language: String,
@@ -36,6 +37,7 @@ internal class OnboardingViewModel(
     private val _state = MutableStateFlow(OnboardingFlowState())
     val state: StateFlow<OnboardingFlowState> = _state.asStateFlow()
     private var statusGeneration = 0L
+    private var liRead: Job? = null
 
     private var checkedGuestDraft = false
     private var claimingGuestDraft = false
@@ -44,17 +46,17 @@ internal class OnboardingViewModel(
         if (guestPreview == null) loadStatus()
         else _state.update { initial ->
             val state = initial.withStatus(guestPreview)
-            val preview = state.ui.copy(selectedTrack = "hsk20", selectedLevel = "beginner")
+            val preview = state.ui.copy(selectedTrack = "hsk20", selectedLevel = "")
             val restored = initialDraft?.takeIf {
-                it.track != "hsk30" || (preview.hsk30Enabled && preview.hsk30Allowed && it.level in preview.hsk30LiveLevels)
+                it.track != "hsk30" || (preview.hsk30Enabled && it.level in preview.hsk30LiveLevels)
             }
-            state.copy(ui = restored?.applyTo(preview)?.copy(step = 7) ?: preview)
+            state.copy(ui = restored?.applyTo(preview)?.copy(step = LiOnboardingScene.Profile.ordinal) ?: preview)
         }
     }
 
     /** Refresh behind the current screen after connectivity changes. */
     fun loadStatus(showSplash: Boolean = true) {
-        if (guestPreview != null || _state.value.ui.submitting || claimingGuestDraft) return
+        if (guestPreview != null || _state.value.ui.submitting || claimingGuestDraft || liRead?.isActive == true) return
         val generation = ++statusGeneration
         val claim = if (checkedGuestDraft) null else claimGuestDraft
         claimingGuestDraft = claim != null
@@ -77,8 +79,8 @@ internal class OnboardingViewModel(
                             (status.hsk30.allowed && status.hsk30.enabled && draft.level in status.hsk30.liveLevels)
                         _state.update { state ->
                             val restored = draft.applyTo(state.ui)
-                            state.copy(ui = if (trackAllowed) restored.copy(step = 7)
-                                else restored.copy(step = 1, selectedTrack = "hsk20", selectedLevel = "beginner"))
+                            state.copy(ui = if (trackAllowed) restored.copy(step = LiOnboardingScene.Profile.ordinal)
+                                else restored.copy(step = LiOnboardingScene.Version.ordinal, selectedTrack = "hsk20", selectedLevel = ""))
                         }
                         if (trackAllowed) submit(verified.token)
                     }
@@ -105,19 +107,29 @@ internal class OnboardingViewModel(
             serverLevel in HSK20_LEVELS -> serverLevel
             else -> "beginner"
         }
-        return copy(
-            loading = false,
-            completed = status.ok && status.completed,
-            ui = ui.copy(
-                liEnabled = status.liEnabled,
-                step = if (status.liEnabled) ui.step else ui.step.coerceAtMost(3),
+        // Unsaved server defaults are not answers to the five Li questions.
+        // Refresh only metadata after first entry; Back/retry must retain real choices.
+        val choices = when {
+            status.liEnabled && !status.completed && ui.liEnabled -> ui
+            status.liEnabled && !status.completed -> ui.copy(
+                selectedTrack = "hsk20", selectedLevel = "", selectedGoal = "",
+                selectedGoals = emptyList(), dailyMinutes = 0, preferredFocus = "", streakTargetDays = 0,
+            )
+            else -> ui.copy(
+                selectedTrack = selectedTrack, selectedLevel = selectedLevel,
                 selectedGoals = status.profile.goals.filter(::validGoal).ifEmpty { listOf(status.profile.goal.takeIf(::validGoal) ?: "hsk_exam") },
                 dailyMinutes = status.profile.dailyMinutes.takeIf { it in setOf(5, 10, 15, 20, 30) } ?: 10,
                 preferredFocus = status.profile.preferredFocus ?: "none",
                 streakTargetDays = status.profile.streakTargetDays ?: 7,
-                selectedTrack = selectedTrack,
-                selectedLevel = selectedLevel,
                 selectedGoal = status.profile.goal.takeIf(::validGoal) ?: "hsk_exam",
+            )
+        }
+        return copy(
+            loading = false,
+            completed = status.ok && status.completed,
+            ui = choices.copy(
+                liEnabled = status.liEnabled,
+                step = if (status.liEnabled) ui.step else ui.step.coerceAtMost(3),
                 hsk30Enabled = hasLiveHsk30,
                 hsk30Allowed = status.hsk30.allowed,
                 hsk30LiveLevels = liveHsk30Levels.ifEmpty { listOf("nhsk1") },
@@ -133,6 +145,7 @@ internal class OnboardingViewModel(
     fun selectTrack(track: String) {
         val current = _state.value.ui
         if (current.submitting || track !in TRACKS) return
+        if (track == current.selectedTrack) return
         if (track == "hsk30" && !current.hsk30Enabled) return
         val levels = if (track == "hsk30") current.hsk30LiveLevels else HSK20_LEVELS.toList()
         val selected = current.selectedLevel.takeIf { it in levels }
@@ -141,7 +154,7 @@ internal class OnboardingViewModel(
         _state.update {
             it.copy(ui = it.ui.copy(
                 selectedTrack = track,
-                selectedLevel = selected,
+                selectedLevel = if (current.liEnabled) "" else selected,
                 error = false,
             ))
         }
@@ -159,28 +172,76 @@ internal class OnboardingViewModel(
         _state.update {
             val goals = if (!it.ui.liEnabled) listOf(goal) else when {
                 goal !in it.ui.selectedGoals -> it.ui.selectedGoals + goal
-                it.ui.selectedGoals.size > 1 -> it.ui.selectedGoals - goal
-                else -> it.ui.selectedGoals
+                else -> it.ui.selectedGoals - goal
             }
-            it.copy(ui = it.ui.copy(selectedGoal = goals.first(), selectedGoals = goals, error = false))
+            it.copy(ui = it.ui.copy(selectedGoal = goals.firstOrNull().orEmpty(), selectedGoals = goals, error = false))
         }
     }
 
     fun back() {
         if (_state.value.ui.submitting || _state.value.launch != null) return
+        ++statusGeneration
+        liRead?.cancel()
         _state.update {
-            it.copy(ui = it.ui.copy(step = (it.ui.step - 1).coerceAtLeast(0), error = false))
+            val previous = if (it.ui.liEnabled) when (it.ui.liScene) {
+                LiOnboardingScene.CourseLoading, LiOnboardingScene.Version -> LiOnboardingScene.Intro.ordinal
+                LiOnboardingScene.LessonLoading, LiOnboardingScene.Habit -> LiOnboardingScene.Ready.ordinal
+                else -> (it.ui.step - 1).coerceAtLeast(0)
+            } else (it.ui.step - 1).coerceAtLeast(0)
+            it.copy(error = null, ui = it.ui.copy(step = previous, error = false))
         }
     }
 
     fun next() {
         val current = _state.value
         if (current.completed || current.ui.submitting || current.launch != null) return
-        if (current.ui.step < if (current.ui.liEnabled) 7 else 3) {
+        if (current.ui.liEnabled) {
+            if (!current.ui.liCanContinue) return
+            when (current.ui.liScene) {
+                LiOnboardingScene.Intro, LiOnboardingScene.CourseLoading -> loadLiTracks(LiOnboardingScene.Version)
+                LiOnboardingScene.Ready, LiOnboardingScene.LessonLoading -> loadLiTracks(LiOnboardingScene.Habit)
+                LiOnboardingScene.Profile -> submit()
+                LiOnboardingScene.Streak -> {
+                    _state.update { it.copy(ui = it.ui.copy(step = LiOnboardingScene.Profile.ordinal)) }
+                    if (guestPreview != null) submit()
+                }
+                else -> _state.update { it.copy(ui = it.ui.copy(step = it.ui.step + 1, error = false)) }
+            }
+            return
+        }
+        if (current.ui.step < 3) {
             _state.update { it.copy(ui = it.ui.copy(step = it.ui.step + 1, error = false)) }
             return
         }
         submit()
+    }
+
+    private fun loadLiTracks(next: LiOnboardingScene) {
+        if (liRead?.isActive == true) return
+        val generation = ++statusGeneration
+        val loading = if (next == LiOnboardingScene.Version) LiOnboardingScene.CourseLoading else LiOnboardingScene.LessonLoading
+        _state.update { it.copy(error = null, ui = it.ui.copy(step = loading.ordinal, error = false)) }
+        liRead = viewModelScope.launch {
+            val result = if (guestPreview != null) {
+                repository.guestPreview(requireEnabled = false)?.let { ApiResult.Success(it) } ?: ApiResult.Failure(ApiError.Offline)
+            } else repository.status()
+            if (generation != statusGeneration) return@launch
+            when (result) {
+                is ApiResult.Success -> _state.update {
+                    if (!result.value.ok) return@update it.copy(error = ApiError.Unknown, ui = it.ui.copy(error = true))
+                    val fresh = it.withStatus(result.value)
+                    if (!fresh.ui.liEnabled) fresh
+                    else if (fresh.ui.selectedTrack == "hsk30" &&
+                        (!fresh.ui.hsk30Enabled || fresh.ui.selectedLevel !in fresh.ui.hsk30LiveLevels)) {
+                        fresh.copy(ui = fresh.ui.copy(step = LiOnboardingScene.Version.ordinal,
+                            selectedTrack = "hsk20", selectedLevel = ""))
+                    } else fresh.copy(ui = fresh.ui.copy(step = next.ordinal))
+                }
+                is ApiResult.Failure -> _state.update {
+                    it.copy(error = result.error, ui = it.ui.copy(error = true))
+                }
+            }
+        }
     }
 
     fun selectDailyMinutes(value: Int) {
@@ -203,6 +264,7 @@ internal class OnboardingViewModel(
     }
 
     private fun submit(guestResumeToken: String? = null) {
+        if (_state.value.ui.liEnabled && !_state.value.ui.liChoicesComplete) return
         statusGeneration++
         val current = _state.value.ui
         _state.update { it.copy(error = null, ui = current.copy(submitting = true, error = false)) }
@@ -236,7 +298,7 @@ internal class OnboardingViewModel(
                                 completed = !current.liEnabled,
                                 launch = launch,
                                 error = null,
-                                ui = it.ui.copy(submitting = false, error = false, step = if (current.liEnabled) 8 else it.ui.step),
+                                ui = it.ui.copy(submitting = false, error = false, step = if (current.liEnabled) LiOnboardingScene.ProIntro.ordinal else it.ui.step),
                             )
                         }
                     } else {
@@ -259,7 +321,7 @@ internal class OnboardingViewModel(
                             loadStatus(showSplash = false)
                         }
                         "android_li_guest_track_locked" -> _state.update {
-                            it.copy(ui = it.ui.copy(step = 1, selectedTrack = "hsk20", selectedLevel = "beginner"))
+                            it.copy(ui = it.ui.copy(step = LiOnboardingScene.Version.ordinal, selectedTrack = "hsk20", selectedLevel = ""))
                         }
                     }
                 }

@@ -26,6 +26,23 @@
     <string name="li_goals_work_china_hd" formatted="false">Ish uchun xitoy tili</string>
     <string name="li_goals_work_china_s" formatted="false">Ishchan, hurmatli nutq</string>
     <string name="li_goals_work_china_say" formatted="false">Yangi imkoniyatlar sari!</string>
+    <string name="li_lv20_beginner_hd" formatted="false">Noldan boshlayman</string>
+    <string name="li_lv20_beginner_s" formatted="false">Avval hanzi, pinyin va tonlar</string>
+    <string name="li_lv20_beginner_say" formatted="false">Unda toza varaqdan boshlaymiz!</string>
+    <string name="li_lv20_hsk1_s" formatted="false">Biroz xitoycha bilaman</string>
+    <string name="li_lv20_hsk1_say" formatted="false">Zo\'r! Asoslarni yangilab, oldinga yuramiz.</string>
+    <string name="li_lv20_hsk2_s" formatted="false">Asosiy suhbat</string>
+    <string name="li_lv20_hsk2_say" formatted="false">Yaxshi poydevor — uni kengaytiramiz!</string>
+    <string name="li_lv20_hsk3_s" formatted="false">Kundalik muloqot</string>
+    <string name="li_lv20_hsk3_say" formatted="false">Ajoyib! Ko\'proq jonli nutq qo\'shamiz.</string>
+    <string name="li_lv20_hsk4_s" formatted="false">Erkin muloqot</string>
+    <string name="li_lv20_hsk4_say" formatted="false">Jiddiy daraja — nutqni erkinlikkacha olib boramiz!</string>
+    <string name="li_lv30_nhsk1_s" formatted="false">Yangi standart · 1-daraja</string>
+    <string name="li_lv30_nhsk1_say" formatted="false">Birinchi qadamdan yangi standart — zo\'r tanlov!</string>
+    <string name="li_lv30_nhsk2_s" formatted="false">Yangi standart · 2-daraja</string>
+    <string name="li_lv30_nhsk2_say" formatted="false">Yaxshi poydevor — uni kengaytiramiz!</string>
+    <string name="li_lv30_nhsk3_s" formatted="false">Yangi standart · 3-daraja</string>
+    <string name="li_lv30_nhsk3_say" formatted="false">Ajoyib! Ko\'proq jonli nutq qo\'shamiz.</string>
     <string name="li_streaks_14_len" formatted="false">2 hafta</string>
     <string name="li_streaks_14_say" formatted="false">Ikki hafta — bu endi tasodif emas!</string>
     <string name="li_streaks_30_len" formatted="false">1 oy</string>
@@ -40,27 +57,52 @@
     <string name="li_times_30_say" formatted="false">Zo\'r! Boy reja tuzamiz.</string>
     <string name="li_times_5_say" formatted="false">Kuniga 5 daqiqa ham — oldinga qadam!</string>
     <string name="li_copy_accounttitle" formatted="false">HSK AI\'da hisobingiz bormi?</string>
+    <string name="li_copy_ask" formatted="false">Xitoy tilini qanchalik bilasiz?</string>
+    <string name="li_copy_askgoal" formatted="false">Xitoy tili sizga nima uchun kerak?</string>
+    <string name="li_copy_askversion" formatted="false">Qaysi HSK versiyasi orqali boshlamoqchisiz?</string>
     <string name="li_copy_back" formatted="false">Orqaga</string>
+    <string name="li_copy_close" formatted="false">Yopish</string>
     <string name="li_copy_cont" formatted="false">Davom etish</string>
     <string name="li_copy_days" formatted="false">kun</string>
+    <string name="li_copy_endnote" formatted="false">Tayyor. Endi birinchi darsingizga o\'tamiz.</string>
     <string name="li_copy_first" formatted="false">Birinchi darsni boshlash</string>
     <string name="li_copy_firsttime" formatted="false">HSK AI\'da birinchi marta</string>
     <string name="li_copy_focusq" formatted="false">Nimaga ko\'proq urg\'u beraylik?</string>
     <string name="li_copy_focussub" formatted="false">Bu — reja uchun ishora. Xatolarni tizim o\'zi topadi.</string>
+    <string name="li_copy_goalhint" formatted="false">Kunlik rejangiz shu maqsadga mos bo\'ladi.</string>
+    <string name="li_copy_gotit" formatted="false">Tushunarli</string>
+    <string name="li_copy_habit" formatted="false">Ajoyib! Endi foydali odatni mustahkamlaymiz — har kuni shug\'ullanish kerak!</string>
     <string name="li_copy_haveaccount" formatted="false">Menda hisob bor</string>
     <string name="li_copy_hello" formatted="false">Salom! Men Li ustozman.</string>
+    <string name="li_copy_hello1" formatted="false">你好</string>
+    <string name="li_copy_hello1py" formatted="false">nǐ hǎo</string>
+    <string name="li_copy_hello1tr" formatted="false">Salom</string>
+    <string name="li_copy_hsk20note" formatted="false">HSK 2.0 eski darsliklari</string>
+    <string name="li_copy_hsk30note" formatted="false">HSK 3.0 yangi darsliklari</string>
     <string name="li_copy_intro" formatted="false">5 ta qisqa savolga javob bering — va birinchi darsni boshlaymiz!</string>
     <string name="li_copy_later" formatted="false">Keyinroq</string>
+    <string name="li_copy_letsgo" formatted="false">Boshladik!</string>
+    <string name="li_copy_levelhint" formatted="false">HSK — xitoy tilini bilish darajalari.</string>
+    <string name="li_copy_loadcourse" formatted="false">Kurs yuklanmoqda…</string>
+    <string name="li_copy_loadcoursetext" formatted="false">Kurs HSK darsliklari asosida tuzilgan: ierogliflar va tonlardan erkin nutqqacha.</string>
+    <string name="li_copy_loadlesson" formatted="false">Yuklanmoqda…</string>
+    <string name="li_copy_loadlessontext" formatted="false">Har bir darsda ierogliflar, pinyin va tarjima — qadamma-qadam.</string>
     <string name="li_copy_min" formatted="false">daq</string>
     <string name="li_copy_multihint" formatted="false">Bir nechtasini tanlash mumkin.</string>
+    <string name="li_copy_noads" formatted="false">Reklamasiz</string>
     <string name="li_copy_nocharge" formatted="false">Avtomatik pul yechilmaydi.</string>
+    <string name="li_copy_opta" formatted="false">再见 zàijiàn</string>
+    <string name="li_copy_optb" formatted="false">你好 nǐ hǎo</string>
+    <string name="li_copy_optok" formatted="false">谢谢 xièxie</string>
     <string name="li_copy_probody" formatted="false">Barcha asosiy imkoniyatlarni sinab ko\'rasiz. Avtomatik pul yechilmaydi.</string>
     <string name="li_copy_procta" formatted="false">7 kun bepul sinash</string>
     <string name="li_copy_protitle" formatted="false">HSK AI Pro — 7 kun bepul</string>
     <string name="li_copy_profile" formatted="false">Progressingizni yo\'qotmang! Keling, sizga profil ochamiz.</string>
+    <string name="li_copy_q1" formatted="false">«Rahmat» xitoychada?</string>
     <string name="li_copy_ready" formatted="false">Ajoyib! Birinchi darsingizga kirishamiz!</string>
     <string name="li_copy_signupsub" formatted="false">Yangi hisob ochish usulini tanlang</string>
     <string name="li_copy_signuptitle" formatted="false">Profil yarating</string>
+    <string name="li_copy_streakcta" formatted="false">Maqsad sari</string>
     <string name="li_copy_streakq" formatted="false">Keling, ketma-ket kunlar uchun maqsad qo\'yamiz — hammasi jiddiy bo\'lsin!</string>
     <string name="li_copy_t1" formatted="false">Diqqating faqat o\'rganishda</string>
     <string name="li_copy_t1s" formatted="false">Xitoy tilini kunma-kun, o‘zingizga mos sur’atda o‘rganing.</string>
@@ -71,6 +113,9 @@
     <string name="li_copy_timeq" formatted="false">Kuniga necha daqiqa vaqtingiz bor?</string>
     <string name="li_copy_timesub" formatted="false">Kunlik reja uzunligi shunga bog\'liq.</string>
     <string name="li_copy_trialon" formatted="false">HSK AI Pro 7 kunga ochildi</string>
+    <string name="li_copy_versionhint" formatted="false">Tanlangan versiyaga mos darsliklardan boshlang.</string>
+    <string name="li_copy_voiceme" formatted="false">Yaxshi, rahmat!</string>
+    <string name="li_copy_voicetr" formatted="false">Salom! Ishlaring qalay?</string>
     <string name="li_progoal_daily_communication_subtitle" formatted="false">AI bilan gaplashing, tinglang va javob qaytarishni o‘rganing.</string>
     <string name="li_progoal_daily_communication_title" formatted="false">Xitoycha suhbatni mashq qiling</string>
     <string name="li_progoal_hsk_exam_subtitle" formatted="false">HSK savollari va testlar bilan bilimingizni tekshiring.</string>
@@ -81,4 +126,8 @@
     <string name="li_progoal_travel_title" formatted="false">Safarda xitoycha muloqot qiling</string>
     <string name="li_progoal_work_china_subtitle" formatted="false">Ishdagi oddiy suhbatlar va muhim so‘zlarni mashq qiling.</string>
     <string name="li_progoal_work_china_title" formatted="false">Ish uchun xitoychangizni rivojlantiring</string>
+    <string name="li_trialoffer_activated" formatted="false">7 kunlik bepul foydalanish faollashtirildi</string>
+    <string name="li_trialoffer_begin" formatted="false">Boshlaymiz 🔥</string>
+    <string name="li_trialoffer_daily" formatted="false">Sizning sur’atingiz — kuniga {minutes} daqiqa.</string>
+    <string name="li_trialoffer_streak" formatted="false">Seriya maqsadingiz — ketma-ket {days} kun.</string>
 </resources>

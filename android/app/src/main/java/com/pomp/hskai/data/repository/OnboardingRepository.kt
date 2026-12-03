@@ -26,9 +26,9 @@ class OnboardingRepository(
     },
     private val previewApi: AndroidGuestOnboardingApi? = null,
 ) {
-    internal suspend fun guestPreview(): AndroidOnboardingStatusDto? = withTimeoutOrNull(4_000L) {
+    internal suspend fun guestPreview(requireEnabled: Boolean = true): AndroidOnboardingStatusDto? = withTimeoutOrNull(4_000L) {
         val preview = previewApi ?: return@withTimeoutOrNull null
-        (apiCall { preview.preview() } as? ApiResult.Success)?.value?.takeIf { it.ok && it.liEnabled }
+        (apiCall { preview.preview() } as? ApiResult.Success)?.value?.takeIf { it.ok && (!requireEnabled || it.liEnabled) }
     }
 
     internal class VerifiedGuestDraft(val draft: GuestLiDraft, val token: String)
