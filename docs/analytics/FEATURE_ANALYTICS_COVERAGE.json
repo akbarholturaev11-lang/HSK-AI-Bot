@@ -1096,7 +1096,7 @@
     },
     {
       "id": "lessons",
-      "description": "Lesson and section starts, completions, progression, and per-lesson behavior. Telegram and PWA start/completion writes carry the route-owned client; Android opens are the server-only android_lesson_started (R1); older rows still need provenance checks. Mobile skip targets are restricted to textbook first parts; existing lesson start and progression accounting remain authoritative.",
+      "description": "Lesson and section starts, completions, progression, and per-lesson behavior. Telegram and PWA start/completion writes carry the route-owned client; Android opens are the server-only android_lesson_started (R1); older rows still need provenance checks. Mobile skip targets are restricted to textbook first parts; existing lesson start and progression accounting remain authoritative. Learning Loop allocation foundation adds canonical passive assignment, disposable shadow and fallback facts behind signed default-OFF settings; these never count as study or knowledge. Existing Admin experiment API exposes bounded allocation diagnostics only; receipt lifecycle facts are passive diagnostics, and outcomes/treatment delivery remain unavailable until the later content/report packages. Private snapshots and first responses expire at 90 days; answer-free provenance survives until account purge.",
       "events": [
         {
           "store": "course_miniapp_events",
@@ -1115,7 +1115,15 @@
             "card_seen",
             "interaction_completed",
             "lesson_completed",
-            "android_lesson_started"
+            "android_lesson_started",
+            "learning_loop_assigned",
+            "learning_loop_shadow_seen",
+            "learning_loop_fallback",
+            "learning_loop_receipt_issued",
+            "learning_loop_receipt_started",
+            "learning_loop_receipt_revealed",
+            "learning_loop_receipt_answered",
+            "learning_loop_receipt_key_exposed"
           ]
         },
         {
@@ -1836,6 +1844,9 @@
     }
   ],
   "critical_paths": [
+    {"path": "app/services/course_exercise_receipt_service.py", "flows": ["lessons"]},
+    {"path": "app/api/course_exercise_receipts.py", "flows": ["lessons"]},
+    {"path": "app/services/course_learning_loop_service.py", "flows": ["lessons"]},
     {"path": "app/services/learner_inbox_service.py", "flows": ["notifications"]},
     {
       "path": "app/api/android_auth.py",
@@ -2300,6 +2311,9 @@
     "android_packages": {"ad": "course_ads", "assistant": "chat_ai", "auth": "auth_session", "course": "lessons", "dictionary": "lessons", "feedback": "feedback", "foundation": "foundation", "hint": "app_shell", "lesson": "lessons", "limit": "subscription_entries", "offline": "app_shell", "onboarding": "onboarding_activation", "practice": "practice", "profile": "app_shell", "rating": "learning_rewards", "subscription": "checkout_payments", "update": "distribution_handoff", "voice": "voice_practice"},
     "pwa_pages": {"course-v3.html": "lessons", "course_v3_li_onboarding.html": "onboarding_activation", "course_v3_memorize.html": "practice", "course_v3_mistakes.html": "mistake_review", "course_v3_onboarding.html": "onboarding_activation", "course_v3_pronunciation.html": "practice", "course_v3_recognition.html": "practice", "course_v3_test.html": "assessments", "course_v3_voice.html": "voice_practice", "iphone-pwa-handoff.html": "distribution_handoff", "iphone-pwa-login.html": "auth_session", "iphone-pwa-voice.html": "voice_practice", "subscription.html": "checkout_payments"},
     "critical_paths": {
+      "app/services/course_exercise_receipt_service.py": ["lessons:server"],
+      "app/api/course_exercise_receipts.py": ["lessons:server"],
+      "app/services/course_learning_loop_service.py": ["lessons:server"],
       "android/app/src/main/java/com/pomp/hskai/MainActivity.kt": ["notifications:android"],
       "android/app/src/main/java/com/pomp/hskai/core/notify/SmartPreferenceBridge.kt": ["notifications:android"],
       "android/app/src/main/java/com/pomp/hskai/data/api/AndroidSmartReminderApi.kt": ["notifications:android"],
@@ -2499,8 +2513,8 @@
       },
       {
         "target": "app/services/android_course_service.py",
-        "sha256": "af5f7b8293c5f192a5d3da760a3ede297771d02caf78ad8f06829d47bdc4994a",
-        "reason": "The existing lesson-plan scope and this response-only first-part learning result preserve foundation, track and onboarding behavior. Lesson completion diagnostics use the existing Android and server chains. The other mapped server coverage remains partial. Pro expiry adds a bounded read-only response field; existing diagnostics and partial coverage are unchanged. PR #357: optional localized feedback reward expiry title shares the same one-read notice; no access, payment, lesson or telemetry change. First-part restriction changes only skip-test admission; existing lesson diagnostics and other mapped feature behavior are unchanged. Existing access errors retain precedence over the read-only skip-target restriction. The HSK 3.0 adapter regression verifies this boundary."
+        "sha256": "26a62cdee8859cdfe8d1af9f83685036629fa71e983f4dd889627f8fb1515c8f",
+        "reason": "The existing lesson-plan scope and this response-only first-part learning result preserve foundation, track and onboarding behavior. Lesson completion diagnostics use the existing Android and server chains. The other mapped server coverage remains partial. Pro expiry adds a bounded read-only response field; existing diagnostics and partial coverage are unchanged. PR #357: optional localized feedback reward expiry title shares the same one-read notice; no access, payment, lesson or telemetry change. First-part restriction changes only skip-test admission; existing lesson diagnostics and other mapped feature behavior are unchanged. Existing access errors retain precedence over the read-only skip-target restriction. The HSK 3.0 adapter regression verifies this boundary. Learning Loop package 1 appends optional passive allocation metadata after existing foundation/access projection and before the existing map commit. No foundation, track, onboarding, entitlement, reward or native UI behavior changes; their partial monitoring statuses remain unchanged. The new allocation failure itself uses lessons/server_exception through the existing reporter and has a PostgreSQL-to-Inbox chain test. Default-OFF adds one indexed settings read within a savepoint; capability-gated integration and canonical owner/commit tests cover the added path."
       },
       {
         "target": "/api/miniapp/event",

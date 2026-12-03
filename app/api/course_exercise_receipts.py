@@ -1,0 +1,104 @@
+"""Authenticated Learning Loop lifecycle; all responses are private/no-store."""
+from __future__ import annotations
+
+from typing import Literal
+from uuid import UUID
+
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.api.course_adaptive import HEADERS, _RequestError, _payload, authenticated_course_user
+from app.services.course_exercise_receipt_service import (
+    BASE, CourseExerciseReceiptService, LearningLoopModeCache, Purpose, ReceiptError,
+)
+from app.services.course_learning_loop_service import CAPABILITY_HEADER
+from app.services.desktop_auth_service import DesktopAuthError
+from app.services.monitoring.backend import report_server_failure
+from app.services.pwa_auth_service import PwaAuthError
+
+
+class IssueRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    request_id: UUID
+    level: Literal["hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3"]
+    lesson_order: int = Field(ge=1, le=10000)
+    language: Literal["uz", "ru", "tj"]
+    item_id: str = Field(min_length=1, max_length=120, pattern=r"^[a-zA-Z0-9_.:-]+$")
+    purpose: Purpose
+
+
+class OwnedRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    receipt_id: UUID
+    purpose: Purpose
+
+
+class AnswerRequest(OwnedRequest):
+    selected_index: int | None = Field(default=None, ge=0, le=7)
+    selected_tokens: list[str] | None = Field(default=None, min_length=1, max_length=30)
+
+    @model_validator(mode="after")
+    def one_answer(self):
+        if (self.selected_index is None) == (self.selected_tokens is None):
+            raise ValueError("exactly one response is required")
+        if self.selected_tokens is not None and any(not 0 < len(value) <= 200 for value in self.selected_tokens):
+            raise ValueError("invalid response token")
+        return self
+
+
+def create_course_exercise_receipts_router(*, session_factory, settings_obj, service_factory=None):
+    router = APIRouter(tags=["course-exercise-receipts"])
+    cache = LearningLoopModeCache()
+    make_service = service_factory or (lambda session: CourseExerciseReceiptService(session, mode_cache=cache))
+
+    def endpoint(action, surface):
+        async def handle(request: Request):
+            try:
+                model = IssueRequest if action == "issue" else AnswerRequest if action == "answer" else OwnedRequest
+                payload = await _payload(request, model)
+                async with session_factory() as session:
+                    user = await authenticated_course_user(session, request, surface, settings_obj)
+                    service = make_service(session)
+                    values = payload.model_dump()
+                    if action == "issue":
+                        values["request_id"] = str(values["request_id"])
+                        result = await service.issue(user, **values, client=surface,
+                            capability=request.headers.get(CAPABILITY_HEADER))
+                    else:
+                        values["receipt_id"] = str(values["receipt_id"])
+                        if action == "answer":
+                            values["answer"] = values.pop("selected_tokens")
+                            index = values.pop("selected_index")
+                            if values["answer"] is None:
+                                values["answer"] = index
+                        result = await getattr(service, action)(user, **values, client=surface)
+                    # Including help and first-answer facts: never release a
+                    # key/verdict/question from an uncommitted transaction.
+                    await session.commit()
+                return JSONResponse(result, headers=HEADERS)
+            except (ReceiptError, _RequestError, PwaAuthError, DesktopAuthError) as exc:
+                code = str(getattr(exc, "code", "learning_loop_auth_required")).replace("adaptive_", "learning_loop_")
+                return JSONResponse({"ok": False, "error": code},
+                    status_code=getattr(exc, "status_code", 401), headers=HEADERS)
+            except Exception:  # no question, answer, identity or exception text in telemetry
+                report_server_failure("lessons", "server_exception", "v3_loop_" + action)
+                result = dict(BASE) if action == "issue" else {"ok": False, "error": "learning_loop_unavailable"}
+                return JSONResponse(result, status_code=200 if action == "issue" else 503, headers=HEADERS)
+        return handle
+
+    # Literal registrations keep every real route visible to the existing
+    # source inventory/monitoring guard, as well as FastAPI at runtime.
+    router.add_api_route("/api/v3/learning-loop/receipts/issue", endpoint("issue", "telegram"), methods=["POST"])
+    router.add_api_route("/api/v3/learning-loop/receipts/start", endpoint("start", "telegram"), methods=["POST"])
+    router.add_api_route("/api/v3/learning-loop/receipts/reveal", endpoint("reveal", "telegram"), methods=["POST"])
+    router.add_api_route("/api/v3/learning-loop/receipts/answer", endpoint("answer", "telegram"), methods=["POST"])
+    router.add_api_route("/api/v3/pwa/learning-loop/receipts/issue", endpoint("issue", "iphone_pwa"), methods=["POST"])
+    router.add_api_route("/api/v3/pwa/learning-loop/receipts/start", endpoint("start", "iphone_pwa"), methods=["POST"])
+    router.add_api_route("/api/v3/pwa/learning-loop/receipts/reveal", endpoint("reveal", "iphone_pwa"), methods=["POST"])
+    router.add_api_route("/api/v3/pwa/learning-loop/receipts/answer", endpoint("answer", "iphone_pwa"), methods=["POST"])
+    router.add_api_route("/api/v3/android/learning-loop/receipts/issue", endpoint("issue", "android"), methods=["POST"])
+    router.add_api_route("/api/v3/android/learning-loop/receipts/start", endpoint("start", "android"), methods=["POST"])
+    router.add_api_route("/api/v3/android/learning-loop/receipts/reveal", endpoint("reveal", "android"), methods=["POST"])
+    router.add_api_route("/api/v3/android/learning-loop/receipts/answer", endpoint("answer", "android"), methods=["POST"])
+    return router

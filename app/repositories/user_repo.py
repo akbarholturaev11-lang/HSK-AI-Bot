@@ -469,6 +469,7 @@ class UserRepository:
         from app.db.models.course_mistake import CourseMistake
         from app.db.models.course_mistake_target import CourseMistakeTarget
         from app.db.models.course_pilot_event import CoursePilotEvent
+        from app.db.models.course_exercise_receipt import CourseExerciseReceipt
         from app.db.models.course_progress import CourseProgress
         from app.db.models.course_track_state import CourseTrackState
         from app.db.models.course_user_notification import CourseUserNotification
@@ -667,6 +668,7 @@ class UserRepository:
             (OnboardingTipEvent, OnboardingTipEvent.user_id),
             (CourseAttempt, CourseAttempt.user_id),
             (CourseProgress, CourseProgress.user_id),
+            (CourseExerciseReceipt, CourseExerciseReceipt.user_id),
             (CourseFeatureUsage, CourseFeatureUsage.user_id),
             (CourseMiniAppProfile, CourseMiniAppProfile.user_id),
             (CourseMistake, CourseMistake.user_id),

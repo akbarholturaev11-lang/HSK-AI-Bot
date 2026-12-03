@@ -137,7 +137,11 @@ class ReservationSourceChecks:
         self.observer.service.capture_reservation = AsyncMock(side_effect=RuntimeError("synthetic-private-proof"))
         with self.assertLogs("app.services.smart_reminder_analysis", level="WARNING") as logs:
             self.assertEqual((await self.q.reserve()).reason, "shadow_reserved")
-        self.assertEqual(logs.output, ["WARNING:app.services.smart_reminder_analysis:Smart reservation analysis unavailable"])
+        self.assertEqual(len(logs.output), 1)
+        self.assertRegex(logs.output[0], r"Smart reservation analysis unavailable; reason=failure phase=starting "
+            r"elapsed_ms=\d+ pool_wait_ms=0 sql_ms=0 lock_held_ms=0 statements=0 operation=reservation_capture "
+            r"failure_phase=none$")
+        self.assertNotIn("synthetic-private-proof", logs.output[0])
         cleaned = asyncio.Event()
         async def hang(source):
             try:

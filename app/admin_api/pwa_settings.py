@@ -41,11 +41,12 @@ from app.services.android_update_policy_service import (
     ANDROID_UPDATE_ALLOWED_VERSIONS_KEY, ANDROID_ALLOWED_VERSION_CHOICES,
     normalize_allowed_versions,
 )
+from app.services.course_learning_loop_service import CourseLearningLoopService, LearningLoopSettings, SETTINGS_KEY as LEARNING_LOOP_KEY
 
 logger = logging.getLogger(__name__)
 _PAYMENT_KEYS = {"dc_city": PAYMENT_DETAILS_KEY, "alif": PAYMENT_DETAILS_ALIF_KEY}
 _ALL_KEYS = tuple(sorted((*_PAYMENT_KEYS.values(), ACTIVE_GEMINI_MODEL_KEY,
-    ADMIN_CONTACT_KEY, ANDROID_UPDATE_ALLOWED_VERSIONS_KEY,
+    ADMIN_CONTACT_KEY, ANDROID_UPDATE_ALLOWED_VERSIONS_KEY, LEARNING_LOOP_KEY,
     *(field.setting_key(lang) for field in HELP_VIDEO_FIELDS for lang in HELP_LANGS))))
 
 
@@ -130,8 +131,14 @@ class AndroidUpdateSetting(StrictModel):
     allowed_versions: Annotated[int, Field(strict=True, ge=1, le=4)]
 
 
+class LearningLoopSetting(StrictModel):
+    kind: Literal["learning_loop"]
+    mode: Literal["off", "shadow", "ab"]
+    veto: Annotated[bool, Field(strict=True)]
+
+
 SettingChange = Annotated[PaymentDetailsSetting | AiModelSetting |
-                          HelpContactSetting | HelpVideoSetting | AndroidUpdateSetting,
+                          HelpContactSetting | HelpVideoSetting | AndroidUpdateSetting | LearningLoopSetting,
                           Field(discriminator="kind")]
 
 
@@ -165,6 +172,8 @@ def _keys(change):
         return (ADMIN_CONTACT_KEY,)
     if isinstance(change, AndroidUpdateSetting):
         return (ANDROID_UPDATE_ALLOWED_VERSIONS_KEY,)
+    if isinstance(change, LearningLoopSetting):
+        return (LEARNING_LOOP_KEY,)
     return (HELP_VIDEO_FIELD_BY_KEY[change.key].setting_key(change.lang),)
 
 
@@ -198,7 +207,9 @@ def _public_settings(rows, settings_obj):
     # without fetching settings individually or consulting the live AI cache.
     stored_model = (_get(rows, ACTIVE_GEMINI_MODEL_KEY) or "").strip()
     city_details = (_get(rows, PAYMENT_DETAILS_KEY) or "").strip()
+    loop = LearningLoopSettings.from_raw(_get(rows, LEARNING_LOOP_KEY))
     return {
+        "learning_loop": {**(loop or LearningLoopSettings()).model_dump(mode="json"), "valid": loop is not None},
         "payment_details": {
             "dc_city": city_details or (getattr(settings_obj, "PAYMENT_DETAILS", "") or "").strip(),
             "alif": (_get(rows, PAYMENT_DETAILS_ALIF_KEY) or "").strip(),
@@ -268,6 +279,11 @@ async def _write(db, change):
         await repo.set(ADMIN_CONTACT_KEY, change.value)
     elif isinstance(change, AndroidUpdateSetting):
         await repo.set(ANDROID_UPDATE_ALLOWED_VERSIONS_KEY, str(change.allowed_versions))
+    elif isinstance(change, LearningLoopSetting):
+        try:
+            await CourseLearningLoopService(db).save_settings(mode=change.mode, veto=change.veto)
+        except ValueError as exc:
+            raise CommandError("confirmation_changed", 409) from exc
     else:
         await repo.set(HELP_VIDEO_FIELD_BY_KEY[change.key].setting_key(change.lang), change.value)
 

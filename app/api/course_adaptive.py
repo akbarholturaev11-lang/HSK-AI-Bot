@@ -102,44 +102,48 @@ def _error(code: str, status_code: int) -> JSONResponse:
     return JSONResponse({"ok": False, "error": code}, status_code=status_code, headers=HEADERS)
 
 
+async def authenticated_course_user(session, request: Request, surface: Surface, settings_obj):
+    if surface == "telegram":
+        if request.headers.get("Authorization"):
+            raise _RequestError("adaptive_auth_ambiguous", 401)
+        telegram_id = extract_verified_webapp_user_id(
+            request.headers.get("X-Telegram-Init-Data", ""), settings_obj.BOT_TOKEN
+        )
+        if not telegram_id:
+            raise _RequestError("invalid_telegram_init_data", 401)
+        user = await UserRepository(session).get_by_telegram_id(int(telegram_id))
+    elif surface == "iphone_pwa":
+        require_same_origin(request, settings_obj)
+        if request.headers.get("X-Telegram-Init-Data"):
+            raise PwaAuthError("pwa_request_invalid", status_code=422)
+        user, _ = await PwaAuthService(session, settings_obj).mutation_actor(
+            request.cookies.get(PWA_SESSION_COOKIE),
+            request.headers.get("X-HSK-PWA-CSRF"),
+        )
+    else:
+        if request.headers.get("X-Telegram-Init-Data"):
+            raise _RequestError("adaptive_auth_ambiguous", 401)
+        value = str(request.headers.get("Authorization", "") or "")
+        scheme, separator, token = value.partition(" ")
+        token = token.strip() if separator and scheme.lower() == "bearer" else ""
+        context = await DesktopAuthService(session, settings_obj).authenticate(token)
+        telegram_id = actual_telegram_id(context.user)
+        user = (
+            await UserRepository(session).get_by_telegram_id(telegram_id)
+            if telegram_id is not None
+            else context.user
+        )
+    if not user or not getattr(user, "id", None):
+        raise _RequestError("access_start_first", 403)
+    return user
+
+
 def create_course_adaptive_router(*, session_factory, settings_obj, service_factory=None):
     router = APIRouter(tags=["course-adaptive"])
     make_service = service_factory or (lambda session: CourseAdaptiveLessonService(session, settings_obj))
 
     async def _user(session, request: Request, surface: Surface):
-        if surface == "telegram":
-            if request.headers.get("Authorization"):
-                raise _RequestError("adaptive_auth_ambiguous", 401)
-            telegram_id = extract_verified_webapp_user_id(
-                request.headers.get("X-Telegram-Init-Data", ""), settings_obj.BOT_TOKEN
-            )
-            if not telegram_id:
-                raise _RequestError("invalid_telegram_init_data", 401)
-            user = await UserRepository(session).get_by_telegram_id(int(telegram_id))
-        elif surface == "iphone_pwa":
-            require_same_origin(request, settings_obj)
-            if request.headers.get("X-Telegram-Init-Data"):
-                raise PwaAuthError("pwa_request_invalid", status_code=422)
-            user, _ = await PwaAuthService(session, settings_obj).mutation_actor(
-                request.cookies.get(PWA_SESSION_COOKIE),
-                request.headers.get("X-HSK-PWA-CSRF"),
-            )
-        else:
-            if request.headers.get("X-Telegram-Init-Data"):
-                raise _RequestError("adaptive_auth_ambiguous", 401)
-            value = str(request.headers.get("Authorization", "") or "")
-            scheme, separator, token = value.partition(" ")
-            token = token.strip() if separator and scheme.lower() == "bearer" else ""
-            context = await DesktopAuthService(session, settings_obj).authenticate(token)
-            telegram_id = actual_telegram_id(context.user)
-            user = (
-                await UserRepository(session).get_by_telegram_id(telegram_id)
-                if telegram_id is not None
-                else context.user
-            )
-        if not user or not getattr(user, "id", None):
-            raise _RequestError("access_start_first", 403)
-        return user
+        return await authenticated_course_user(session, request, surface, settings_obj)
 
     async def _plan(request: Request, surface: Surface) -> JSONResponse:
         try:
