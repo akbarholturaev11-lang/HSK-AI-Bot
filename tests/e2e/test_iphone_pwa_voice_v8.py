@@ -35,7 +35,10 @@ def _inline_pro_html():
 def voice_document():
     page = (STATIC / "iphone-pwa-voice.html").read_text(encoding="utf-8")
     assert page.count("</body>") == 1
-    return page.replace("</body>", _inline_pro_html() + "</body>")
+    # The route also adds the shared checkout presentation the sheet reads.
+    presentation = "" if "/hsk-subscription-presentation.js?" in page else \
+        '<script src="/course_v3_data/hsk-subscription-presentation.js?v=e2e"></script>\n'
+    return page.replace("</body>", presentation + _inline_pro_html() + "</body>")
 
 
 @pytest.fixture(scope="module")

@@ -21,7 +21,8 @@ from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.course_miniapp_practice_service import PRACTICE_VERSION
 from app.services.smart_reminder_analysis import (
-    EVENT, MONTHLY, RAW_RETENTION, SmartReminderAnalysisObserver, SmartReminderAnalysisService,
+    EVENT, MONTHLY, RAW_RETENTION, RECONCILIATION_RECHECK,
+    SmartReminderAnalysisObserver, SmartReminderAnalysisService,
 )
 from app.services.smart_reminder_open import SmartReminderOpenService
 from app.services.smart_reminder_preferences import _utc
@@ -252,6 +253,7 @@ class StudyChecks:
             await self.capture()
         self.assertEqual(await self.facts(),[])
         self.assertEqual(await self.storage.rows(storage_fixture.GRANT),before)
+        self.storage.moment+=RECONCILIATION_RECHECK
         observer=SmartReminderAnalysisObserver(self.case.settings,self.case.sessions,clock=lambda:self.storage.moment)
         await observer.reconcile_tick()
         self.assertEqual(len(await self.facts()),2)
@@ -274,6 +276,7 @@ class StudyChecks:
         before=await self.storage.rows(EVENT)
         def cycle(c):
             with Operations.context(MigrationContext.configure(c)):
+                storage_fixture.baseline_recheck_migration.downgrade()
                 storage_fixture.baseline_outcomes_migration.downgrade()
                 storage_fixture.baseline_migration.downgrade()
                 storage_fixture.return_migration.downgrade()
@@ -284,6 +287,7 @@ class StudyChecks:
                 storage_fixture.return_migration.upgrade()
                 storage_fixture.baseline_migration.upgrade()
                 storage_fixture.baseline_outcomes_migration.upgrade()
+                storage_fixture.baseline_recheck_migration.upgrade()
         async with self.case.engine.begin() as c: await c.run_sync(cycle)
         self.assertEqual(await self.storage.rows(EVENT),before)
         await self.lesson()

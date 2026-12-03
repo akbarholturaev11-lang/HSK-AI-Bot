@@ -50,7 +50,8 @@ from .smart_reminder import (
     SmartReminderRollout,
 )
 from .account_notice_delivery import AccountNoticeDelivery
-from .smart_reminder_analysis import SmartReminderAnalysisEvent, SmartReminderAnalysisMonthly, SmartReminderReservationObservation
+from .smart_reminder_analysis import (SmartReminderAnalysisCheckpoint, SmartReminderAnalysisEvent,
+                                      SmartReminderAnalysisMonthly, SmartReminderReservationObservation)
 from .entitlement_shadow_event import EntitlementShadowEvent
 from .trial_risk_event import TrialRiskEvent
 from .user_identity import UserIdentity
@@ -78,3 +79,5 @@ from .learner_pwa_push import LearnerPwaPushSubscription, LearnerPwaPushOutbox
 from .admin_pwa_command import AdminPwaCommandAudit
 from .admin_pwa_outbound import AdminPwaOutboundJob, AdminPwaOutboundRecipient, AdminPwaOutboundEvent
 from .diagnostic import DiagnosticIncident, DiagnosticReceipt
+
+from .course_exercise_receipt import CourseExerciseReceipt

@@ -25,6 +25,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -91,6 +92,7 @@ class SubscriptionCheckoutHostTest {
     private var closeCount = 0
     private var deferSubmit = false
     private var allManualPlans = false
+    private var regionalCheckout = false
     private var originalPaymentRegion: String? = null
     @Volatile private var submitContinuation: Continuation<Any?>? = null
 
@@ -141,7 +143,10 @@ class SubscriptionCheckoutHostTest {
                         attemptId = "android-test-attempt-$requestOrigin",
                         checkoutAllowed = pending == null,
                         pendingPayment = pending,
-                        prices = if (auditWallets) listOf("alipay", "wechat").associateWith {
+                        prices = if (regionalCheckout) mapOf(
+                            "visa" to mapOf("1_month" to SubscriptionPriceDto(baseAmount = 10, finalAmount = 10, currency = "TJS")),
+                            "alipay" to mapOf("1_month" to SubscriptionPriceDto(baseAmount = 20, finalAmount = 20, currency = "CNY")),
+                        ) else if (auditWallets) listOf("alipay", "wechat").associateWith {
                             mapOf("1_month" to SubscriptionPriceDto(baseAmount = 10, finalAmount = 10, currency = "CNY"))
                         } else if (pending == null) mapOf("visa" to (if (allManualPlans && mode == "subscription")
                             listOf("1_month", "10_days", "3_months").associateWith {
@@ -241,6 +246,50 @@ class SubscriptionCheckoutHostTest {
         assertEquals(0, closeCount)
     }
 
+    @Test fun changingCountriesAcrossProviderAndManualKeepsTheirOwnPricesWithoutReloading() {
+        regionalCheckout = true
+        val usd = listOf(LavaPlan("1_month", 1, 30, "10.00", "USD"))
+        val rub = usd.map { it.copy(amount = "900.00", currency = "RUB") }
+        show(providerBlock = LavaBlock(mode = "both", plans = usd, currency = "USD",
+            plans_by_currency = mapOf("USD" to usd, "RUB" to rub)))
+        fun selectCountry(previous: String, next: String) {
+            fun label(region: String) = "${REGION_FLAGS[region]} ${copy.getString(checkoutCountryLabelId(region))}"
+            compose.onNodeWithText(label(previous)).performScrollTo().performClick()
+            compose.onAllNodesWithText(label(next)).onLast().performClick()
+            compose.waitForIdle()
+        }
+        selectCountry("other", "ru")
+        compose.onNodeWithText("900.00 RUB").assertIsDisplayed()
+        selectCountry("ru", "tj")
+        compose.onNodeWithText("10 TJS").assertIsDisplayed()
+        compose.onNodeWithText("900.00 RUB").assertDoesNotExist()
+        selectCountry("tj", "ru")
+        compose.onNodeWithText("900.00 RUB").assertIsDisplayed()
+        compose.onNodeWithText("10 TJS").assertDoesNotExist()
+        selectCountry("ru", "cn")
+        compose.onNodeWithText("20 CNY").assertIsDisplayed()
+        selectCountry("cn", "ru")
+        compose.onNodeWithText("900.00 RUB").assertIsDisplayed()
+        assertEquals(1, requestedOrigins.size)
+        assertEquals(1, providerOrigins.size)
+        assertTrue(quoteRequests.isEmpty())
+        assertTrue(submitRequests.isEmpty())
+    }
+
+    @Test fun missingManualCountryPricesStayUnavailableInsteadOfShowingAnotherCountry() {
+        val plans = listOf(LavaPlan("1_month", 1, 30, "10.00", "USD"))
+        show(providerBlock = LavaBlock(mode = "both", plans = plans))
+        compose.onNodeWithText(copy.getString(R.string.checkout_manual)).performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(copy.getString(R.string.sub_currency_refresh_failed)).assertIsDisplayed()
+        compose.onNodeWithText("10 TJS").assertDoesNotExist()
+        compose.onNodeWithText("🌐 ${copy.getString(checkoutCountryLabelId("other"))}").performClick()
+        compose.onAllNodesWithText("🇹🇯 ${copy.getString(checkoutCountryLabelId("tj"))}").onLast().performClick()
+        compose.onNodeWithText("10 TJS").assertIsDisplayed()
+        assertEquals(1, requestedOrigins.size)
+        assertTrue(quoteRequests.isEmpty())
+    }
+
     @Test fun limitOpeningManualHandoffAndDismissShareOneAttempt() {
         val events = java.util.Collections.synchronizedList(mutableListOf<String>())
         val telemetry = object : ProCheckoutTelemetry {
@@ -334,7 +383,10 @@ class SubscriptionCheckoutHostTest {
         compose.onNodeWithTag("checkout-support").performClick()
         compose.onNodeWithText(copy.getString(R.string.sub_help_title)).assertIsDisplayed()
         auditScreenshot("checkout-manual-support")
-        androidx.test.espresso.Espresso.pressBack()
+        // The modal owns focus. Dispatch Android Back to that window instead
+        // of asking Espresso to focus the underlying checkout activity.
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         compose.onNodeWithText(copy.getString(R.string.sub_help_title)).assertDoesNotExist()
         expectPlan(R.string.sub_plan_1)
         assertEquals(0, closeCount)

@@ -7,7 +7,7 @@
 <link rel="icon" href="/assets/hsk-ai-logo-256.png" type="image/png">
   <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261122-34865dd3f1cf"></script>
 <script src="/assets/telegram-web-app.js?v=20261019-1"></script>
-<script src="/course_v3_data/hsk-course-i18n.js?v=20261125-bffb131a155e"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-6c41f16962a1"></script>
+<script src="/course_v3_data/hsk-course-i18n.js?v=20261125-bffb131a155e"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script>
 <script defer src="/audio/words/index.js?v=20261014-offline-1"></script>
 <script defer src="/audio/words/client.js?v=20261014-persist-1"></script>
 <style>
@@ -60,7 +60,7 @@ html,body{background:var(--paper);color:var(--ink);font-family:-apple-system,"SF
 <link rel="stylesheet" href="/assets/characters/hsk-practice-coach.css?v=20260921a">
 <link href="/course_v3_data/desktop-download.css?v=20261110-d3164c95f1bd" rel="stylesheet">
 <link rel="stylesheet" href="/assets/characters/hsk-scene-background.css?v=20261009-preparing-compact-1">
-<link rel="stylesheet" href="/course_v3_data/iphone-pwa-practice-boot.css?v=20261105-13e94c7945b9">
+<link rel="stylesheet" href="/course_v3_data/iphone-pwa-practice-boot.css?v=20261130-e2428760c41c">
 </head>
 <body class="hsk-scene-page hsk-scene-pronunciation">
 <div class="wrap">
@@ -87,7 +87,7 @@ html,body{background:var(--paper);color:var(--ink);font-family:-apple-system,"SF
 <script defer src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
 <script defer src="/assets/characters/hsk-practice-coach.js?v=20260921a"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261105-08ffb7481617"></script>
+<script src="/course_v3_data/iphone-pwa-practice-boot.js?v=20261130-98557a1f214e"></script>
 <script>
 /* Og'ir skriptlar (`defer`) HTML parse tugagach ishga tushadi. Server
    so'rovlari esa darhol ketadi — shu bilan JS yuklanishi va tarmoq
@@ -109,7 +109,7 @@ Object.keys(L).forEach(function(key){
 });
 var tg=window.Telegram&&window.Telegram.WebApp;if(tg){try{tg.ready();tg.expand()}catch(e){}}document.querySelector(".top .ix").setAttribute("aria-label",L.back);document.querySelector(".mic").setAttribute("aria-label",PRONUNCIATION_UI.say||"Gapirish");
 function goBack(){
-  if(PWA_PRONUNCIATION_HOST&&window.HskPwaPracticeBoot){HskPwaPracticeBoot.back();return}
+  if(PWA_PRONUNCIATION_HOST&&window.HskPwaPracticeBoot){HskPwaPracticeBoot.swipeBack();return} /* PWA: a running session asks first (the boot's one Back step). */
   location.href=(PWA_PRONUNCIATION_HOST?"/iphone-pwa/course":"/course-v3.html")+"?lang="+LANG+"&tab=mashq";
 }
 function goPremium(){
@@ -184,10 +184,10 @@ function showLimitNow(){if(window.HskPwaPracticeBoot)HskPwaPracticeBoot.hide();
 }
 function gateStart(newAttempt){
   var ref=gateRef(newAttempt!==false);
-  var preparing=true;
-  document.getElementById("ctrl").style.display="none";document.getElementById("done").classList.remove("on");
+  /* PWA (decision 9): the practice loader shows the panda only after 300 ms, then at least 300 ms, and the finished screen stays under it until the outcome; Telegram leaves it and draws the panda here at once. */ var preparing=true,pwaBoot=window.HskPwaPracticeBoot;if(pwaBoot)pwaBoot.show();
+  function leaveDone(){document.getElementById("ctrl").style.display="none";document.getElementById("done").classList.remove("on")}if(!pwaBoot)leaveDone();
   SCRIPTS_READY.then(function(){
-    if(preparing&&ref===ATTEMPT_REF)document.getElementById("stage").innerHTML=HSKStudyPreparing.render(LANG);
+    if(!pwaBoot&&preparing&&ref===ATTEMPT_REF)document.getElementById("stage").innerHTML=HSKStudyPreparing.render(LANG);
   });
   LV_READY.then(function(){return runGate(ref)}).then(function(o){
     preparing=false;
@@ -196,7 +196,7 @@ function gateStart(newAttempt){
   }).catch(function(){
     preparing=false;
     if(ref!==ATTEMPT_REF)return;
-    if(window.HskPwaPracticeBoot)HskPwaPracticeBoot.hide();
+    if(pwaBoot)leaveDone();if(window.HskPwaPracticeBoot)HskPwaPracticeBoot.hide();
     var t=practiceGateErrorCopy();
     document.getElementById("stage").innerHTML='<div class="done on"><p>'+gateEscape(t.body)+'</p><button onclick="gateStart(false)">'+gateEscape(t.retry)+'</button><button class="ghost" onclick="goBack()">'+gateEscape(t.back)+'</button></div>';
   });
@@ -549,7 +549,7 @@ function start(){Promise.all([LV_READY,SCRIPTS_READY,planReady()]).then(function
     if(pool.length<8)pool=all.filter(function(w){var l=wordLvNum(w);return l&&l<=n});
     if(pool.length<8)pool=all;
   }
-  if(!pool.length){if(window.HskPwaPracticeBoot)HskPwaPracticeBoot.hide();document.getElementById('stage').innerHTML='<div class="loading">'+practiceMessage("practice.dataNotLoaded",(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3_pronunciation.start.copy1",{uz:"Ma'lumot yuklanmadi",ru:"Не удалось загрузить данные",tj:"Маълумот бор нашуд"}))+'</div>';return}
+  if(!pool.length){if(window.HskPwaPracticeBoot)HskPwaPracticeBoot.hide();document.getElementById('done').classList.remove('on');document.getElementById('stage').innerHTML='<div class="loading">'+practiceMessage("practice.dataNotLoaded",(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3_pronunciation.start.copy1",{uz:"Ma'lumot yuklanmadi",ru:"Не удалось загрузить данные",tj:"Маълумот бор нашуд"}))+'</div>';return}
   /* Server tartibi birinchi; qolgani mavjud pooldan to'ldiriladi.
      Ro'yxat SHU YERDA qotadi va sessiya davomida o'zgarmaydi — reklama
      oralig'i `list.length` ga tayanadi. */

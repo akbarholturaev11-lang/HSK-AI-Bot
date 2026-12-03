@@ -52,6 +52,7 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     telemetry: ProCheckoutTelemetry? = null,
     allPlansOverride: Boolean? = null,
     onAllPlansChange: ((Boolean) -> Unit)? = null,
+    launchPaymentOverride: ((String) -> Boolean)? = null,
 ): NativeLavaRoute {
     // Keep the separate permanent-course product and existing discount entry routes manual.
     if (origin.startsWith("hsk30") || origin.contains("discount")) return NativeLavaRoute(false)
@@ -83,6 +84,9 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     val setAllPlans: (Boolean) -> Unit = { if (allPlansOverride == null) localAllPlans = it; onAllPlansChange?.invoke(it) }
     var emailStep by rememberSaveable(origin) { mutableStateOf(false) }
     var emailInvalid by rememberSaveable(origin) { mutableStateOf(false) }
+    var awaitingBrowserReturn by rememberSaveable(origin) { mutableStateOf(false) }
+    var browserBackgrounded by rememberSaveable(origin) { mutableStateOf(false) }
+    var browserReturned by rememberSaveable(origin) { mutableStateOf(false) }
     LaunchedEffect(state.paymentFailed) {
         if (state.paymentFailed) { emailStep = false; emailInvalid = false }
     }
@@ -90,6 +94,7 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     var manual by rememberSaveable(origin) { mutableStateOf(false) }
     val block = state.block
     val effectiveRegion = regionOverride ?: state.region
+    val regionReady = state.checkoutId > 0 || block?.subscription != null || state.mode != "subscription" || state.region == effectiveRegion
     val canChooseRoute = !state.loading && !state.busy && !state.error && state.mode == "subscription" &&
         state.checkoutId == 0 && !state.uncertainStart && block?.subscription == null && block?.blocked_reason == null
     val canUseManual = canChooseRoute && block?.mode == "both"
@@ -104,12 +109,35 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     val lifecycle = LocalLifecycleOwner.current
     val close by rememberUpdatedState(onClose)
     LaunchedEffect(model) { model.closeEvents.collect { close() } }
+    DisposableEffect(lifecycle, model) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE && awaitingBrowserReturn) browserBackgrounded = true
+            if (event == Lifecycle.Event.ON_RESUME && awaitingBrowserReturn && browserBackgrounded) {
+                awaitingBrowserReturn = false
+                browserBackgrounded = false
+                browserReturned = true
+            }
+        }
+        lifecycle.lifecycle.addObserver(observer)
+        onDispose { lifecycle.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(browserReturned, state.loading, state.checkoutId) {
+        if (browserReturned && !state.loading) {
+            browserReturned = false
+            model.browserReturned()
+        }
+    }
     LaunchedEffect(state.launchUrl) {
         state.launchUrl?.let { url ->
             val success = runCatching {
                 val allowed = safeLavaPaymentUrl(url) ?: error("invalid_provider_url")
-                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(allowed)))
-            }.isSuccess
+                launchPaymentOverride?.invoke(allowed) ?: run {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(allowed)))
+                    true
+                }
+            }.getOrDefault(false)
+            awaitingBrowserReturn = success
+            browserBackgrounded = false
             model.urlOpened(success)
         }
     }
@@ -137,13 +165,14 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
         keyboard?.hide()
         when {
             state.offer != null -> model.dismissOffer()
+            terminal -> model.close()
             emailStep -> emailStep = false
             limitOffer && allPlans -> setAllPlans(false)
-            terminal -> model.close()
             else -> model.requestProviderClose()
         }
     }
-    BackHandler { if (!state.busy) navigate() }
+    val canNavigate = !state.busy || state.checkoutId > 0
+    BackHandler { if (canNavigate) navigate() }
     // A return before the webhook is normal. Keep checking the same invoice,
     // only in the foreground; backgrounding cancels the timer, never starts a sale.
     LaunchedEffect(lifecycle, model, state.checkoutId, state.uncertainStart) {
@@ -162,7 +191,7 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     HskSceneSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().background(com.pomp.hskai.core.design.ProColors.Paper)
             .safeDrawingPadding().imePadding().widthIn(max = 520.dp).padding(horizontal = 16.dp)) {
-            CheckoutHeader(firstStep, navigate, { focus.clearFocus(); keyboard?.hide(); supportOpen = true }, enabled = !state.busy)
+            CheckoutHeader(firstStep, navigate, { focus.clearFocus(); keyboard?.hide(); supportOpen = true }, enabled = canNavigate)
             if (!limitOffer && !terminal && state.offer == null) CheckoutProgress(if (emailStep) 1 else 0,
                 if (block?.email.isNullOrBlank()) 2 else 1)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
@@ -176,11 +205,11 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                         Text(stringResource(R.string.checkout_exit_body), textAlign = TextAlign.Center,
                             color = com.pomp.hskai.core.design.ProColors.Muted, modifier = Modifier.fillMaxWidth())
                     }
-                    state.loading -> {
-                        if (limitOffer) LimitOfferHero(origin)
+                    state.loading || !regionReady -> {
+                        if (limitOffer && !allPlans) LimitOfferHero(origin)
                         else Text(stringResource(R.string.sub_plans_heading), color = com.pomp.hskai.core.design.ProColors.Ink,
                             fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                        ProviderPlanSkeleton(limitOffer)
+                        ProviderPlanSkeleton(limitOffer && !allPlans)
                     }
                     state.checkoutId > 0 -> {
                         ProviderStatus(state)
@@ -284,9 +313,11 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                         }
                     }
                     state.checkoutId > 0 -> {
-                        if (state.status == "paid") CheckoutPrimary(stringResource(R.string.sub_return_app), onClick = onClose)
-                        else {
-                            CheckoutPrimary(stringResource(R.string.lava_check), busy = state.busy, onClick = model::refresh)
+                        CheckoutPrimary(stringResource(R.string.sub_return_app), onClick = onClose)
+                        if (state.status != "paid") {
+                            TextButton(onClick = model::refresh, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+                                Text(stringResource(if (state.busy) R.string.sub_payment_checking else R.string.lava_check))
+                            }
                             if (state.paymentUrl != null) TextButton(onClick = model::reopenPayment,
                                 enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.lava_open)) }
                         }
@@ -383,7 +414,7 @@ private fun ProviderStatus(state: NativeLavaState) {
             else -> R.string.lava_failed
         }),
             color = com.pomp.hskai.core.design.ProColors.Muted, textAlign = TextAlign.Center)
-        if (state.status == "pending") CircularProgressIndicator(Modifier.size(24.dp),
+        if (state.busy) CircularProgressIndicator(Modifier.size(24.dp),
             color = com.pomp.hskai.core.design.ProColors.Cta, strokeWidth = 2.dp)
     }
 }

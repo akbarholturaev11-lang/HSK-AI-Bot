@@ -23,9 +23,11 @@ def _completion_body():
 class MiniAppLessonRankUpTests(unittest.TestCase):
     def test_completion_returns_verified_rank_snapshots(self):
         handler = _completion_body()
-        self.assertIn("rank_before = int((await gamification.leaderboard(user))", handler)
-        self.assertIn("updated_rating = await gamification.leaderboard(user)", handler)
-        self.assertIn('rank_after = int(updated_rating.get("rank") or 0)', handler)
+        # NXT-001 4.1: both ranks come from the bounded rank window, never
+        # from a full-league leaderboard read (see test_lesson_complete_rank_window).
+        self.assertIn("rank_before, _ = await gamification.rank_window(user)", handler)
+        self.assertIn("rank_after, neighbours = await gamification.rank_window(user, neighbours=True)", handler)
+        self.assertNotIn("gamification.leaderboard(", handler)
         self.assertIn('"rank_before": rank_before', handler)
         self.assertIn('"rank_after": rank_after', handler)
 
@@ -64,7 +66,7 @@ class MiniAppLessonRankUpTests(unittest.TestCase):
         handler = _completion_body()
         self.assertIn('"rank_up_board": rank_up_board', handler)
         self.assertIn("if 0 < rank_after < rank_before:", handler)
-        self.assertIn("leaderboard[max(0, me_idx - 1):me_idx + 2]", handler)
+        self.assertIn("rank_up_board = neighbours", handler)
         self.assertIn("logging.exception", handler)
 
     def test_rank_board_fallback_uses_server_position(self):

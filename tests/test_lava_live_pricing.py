@@ -72,6 +72,59 @@ class LavaCatalogCacheTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(events,'monotonic',return_value=165):await runtime.products()
         self.assertEqual(len(fake.calls),count+1)
 
+    async def _settle(self,runtime,now):
+        task=runtime._state.get('catalog_task')
+        if task is not None:
+            with patch.object(events,'monotonic',return_value=now):
+                try:await task
+                except LavaError:pass
+
+    async def test_overview_shows_the_last_catalog_at_once_and_one_read_refreshes_it(self):
+        fake=FakeLava();runtime=make_runtime(None,fake)
+        with patch.object(events,'monotonic',return_value=100):first=await runtime.products()
+        fake.prices['MONTHLY']='12.00'
+        with patch.object(events,'monotonic',return_value=160):
+            shown=await runtime.products(allow_stale=True)
+            again=await runtime.products(allow_stale=True)
+        self.assertIs(shown,first);self.assertIs(again,first)
+        self.assertIn('catalog_task',runtime._state)
+        await self._settle(runtime,160)
+        self.assertEqual(fake.calls,[('GET','/api/v2/products')]*2)
+        with patch.object(events,'monotonic',return_value=161):
+            fresh=await runtime.products(allow_stale=True)
+        self.assertEqual(str(fresh[0].offers[0].price_for('USD','MONTHLY').amount),'12.00')
+        self.assertEqual(len(fake.calls),2)
+
+    async def test_the_invoice_read_still_waits_for_a_fresh_catalog(self):
+        fake=FakeLava();runtime=make_runtime(None,fake)
+        with patch.object(events,'monotonic',return_value=100):await runtime.products()
+        fake.prices['MONTHLY']='12.00'
+        with patch.object(events,'monotonic',return_value=160):fresh=await runtime.products()
+        self.assertEqual(str(fresh[0].offers[0].price_for('USD','MONTHLY').amount),'12.00')
+
+    async def test_an_old_catalog_is_not_shown_past_the_stale_limit(self):
+        fake=FakeLava();runtime=make_runtime(None,fake)
+        with patch.object(events,'monotonic',return_value=100):await runtime.products()
+        fake.prices['MONTHLY']='12.00'
+        late=100+events.CATALOG_TTL_SECONDS+events.CATALOG_STALE_SECONDS
+        with patch.object(events,'monotonic',return_value=late):fresh=await runtime.products(allow_stale=True)
+        self.assertEqual(str(fresh[0].offers[0].price_for('USD','MONTHLY').amount),'12.00')
+
+    async def test_after_a_failed_read_the_overview_gets_no_old_catalog_until_a_read_succeeds(self):
+        fake=FakeLava();runtime=make_runtime(None,fake)
+        with patch.object(events,'monotonic',return_value=100):first=await runtime.products()
+        fake.unavailable=True
+        with patch.object(events,'monotonic',return_value=160):
+            self.assertIs(await runtime.products(allow_stale=True),first)
+        await self._settle(runtime,160)
+        with patch.object(events,'monotonic',return_value=162):
+            with self.assertRaises(LavaError):await runtime.products(allow_stale=True)
+        with patch.object(events,'monotonic',return_value=166):
+            with self.assertRaises(LavaError):await runtime.products(allow_stale=True)
+        fake.unavailable=False
+        with patch.object(events,'monotonic',return_value=172):await runtime.products(allow_stale=True)
+        self.assertNotIn('catalog_failed',runtime._state)
+
     async def test_whole_lookup_has_a_deadline_and_releases_its_task(self):
         cancelled=asyncio.Event()
         class Client:

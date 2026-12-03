@@ -1092,7 +1092,7 @@ class CourseMistakeService:
             "explanation": item.explanation or item.correct_answer,
         }
 
-    async def _existing_review_session(self, user, session_id: str) -> dict | None:
+    async def _existing_review_session(self, user, session_id: str, *, local_grading: bool = False) -> dict | None:
         result = await self.session.execute(
             select(CourseMiniAppEvent).where(
                 CourseMiniAppEvent.user_id == user.id,
@@ -1116,7 +1116,9 @@ class CourseMistakeService:
                     "version": MISTAKE_REVIEW_VERSION,
                     "category": payload.get("category") or "all",
                     "targets": len(payload.get("target_ids") or []),
-                    "questions": [drills.public_question(question) for question in questions],
+                    "questions": [
+                        drills.public_question(question, local_grading=local_grading) for question in questions
+                    ],
                 },
             }
         if not isinstance(payload.get("mistake_ids"), list):
@@ -1196,6 +1198,7 @@ class CourseMistakeService:
         category: str | None = None,
         formats=None,
         language: str | None = None,
+        local_grading: bool = False,
     ) -> dict:
         user = (telegram_id if isinstance(telegram_id, User) else await self.user_repo.get_by_telegram_id(telegram_id))
         if not user:
@@ -1215,7 +1218,7 @@ class CourseMistakeService:
             f"mistake-review:{user.id}:{access_ref}:{scope}".encode("utf-8")
         ).hexdigest()[:16]
         session_id = f"mistake-review:{user.id}:v{MISTAKE_REVIEW_VERSION}:{session_digest}"
-        existing = await self._existing_review_session(user, session_id)
+        existing = await self._existing_review_session(user, session_id, local_grading=local_grading)
         if existing:
             return existing
         language = self._review_language(user, language)
@@ -1326,7 +1329,7 @@ class CourseMistakeService:
         if not event.get("ok"):
             return {"ok": False, "error": "mistake_review_session_write_failed"}
         if event.get("duplicate"):
-            existing = await self._existing_review_session(user, session_id)
+            existing = await self._existing_review_session(user, session_id, local_grading=local_grading)
             if not existing:
                 return {"ok": False, "error": "invalid_mistake_review_session"}
             await self.session.commit()
@@ -1339,7 +1342,9 @@ class CourseMistakeService:
                 "version": MISTAKE_REVIEW_VERSION,
                 "category": scope,
                 "targets": len(started_payload["target_ids"]),
-                "questions": [drills.public_question(question) for question in snapshot],
+                "questions": [
+                    drills.public_question(question, local_grading=local_grading) for question in snapshot
+                ],
             },
         }
 

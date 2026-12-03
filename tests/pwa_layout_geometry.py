@@ -9,12 +9,29 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 
+# All anchors in one synchronous read. The learner screens render from what
+# they have, then render again when fresh data answers (Profile on the trial
+# status, Course on the progress map), replacing a slot's node with one in the
+# same place. A wait-then-measure pair of round trips could land between the
+# two and read the detached node as "not visible".
+_BOXES_JS = """anchors => Object.fromEntries(Object.entries(anchors).map(([label, selector]) => {
+  let el;
+  try { el = document.querySelector(selector); } catch (_) { return [label, 'locator']; }
+  if (!el || !el.getClientRects().length) return [label, null];
+  const r = el.getBoundingClientRect();
+  return [label, {x: r.x, y: r.y, width: r.width, height: r.height}];
+}))"""
+
+
 def capture_geometry(page, anchors: Mapping[str, str]) -> dict[str, dict[str, float]]:
     """Read visible bounding boxes by semantic slot; fail on missing anchors."""
     positions: dict[str, dict[str, float]] = {}
+    # A page reads its boxes at once; a frame keeps Playwright's main-viewport boxes.
+    boxes = page.evaluate(_BOXES_JS, dict(anchors)) if hasattr(page, "main_frame") else {}
     for label, selector in anchors.items():
-        locator = page.locator(selector).first
-        rect = locator.bounding_box()
+        rect = boxes.get(label, "locator")
+        if rect == "locator":  # a Playwright-only selector, or a frame
+            rect = page.locator(selector).first.bounding_box()
         if rect is None:
             raise AssertionError(f"Geometry anchor {label!r} not visible: {selector}")
         positions[label] = {

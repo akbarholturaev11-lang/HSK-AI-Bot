@@ -5,6 +5,8 @@ from pathlib import Path
 WEB = Path("app/static/course-v3.html").read_text(encoding="utf-8")
 CSS = Path("app/static/course_v3_data/rating-podium.css").read_text(encoding="utf-8")
 ANDROID = Path("android/app/src/main/java/com/pomp/hskai/feature/rating/RatingScreen.kt").read_text(encoding="utf-8")
+PROFILE = Path("android/app/src/main/java/com/pomp/hskai/feature/profile/ProfileScreen.kt").read_text(encoding="utf-8")
+INBOX = Path("android/app/src/main/java/com/pomp/hskai/feature/profile/InboxScreen.kt").read_text(encoding="utf-8")
 PODIUM = Path("android/app/src/main/java/com/pomp/hskai/feature/rating/RatingPodium.kt").read_text(encoding="utf-8")
 MAIN = Path("android/app/src/main/java/com/pomp/hskai/MainActivity.kt").read_text(encoding="utf-8")
 SERVICE = Path("app/services/course_gamification_service.py").read_text(encoding="utf-8")
@@ -53,13 +55,21 @@ class RatingPodiumUiTests(unittest.TestCase):
         self.assertIn('memberCount.toString() + " "', PODIUM)
         self.assertNotIn("count = memberCount", PODIUM)
         self.assertIn("83.dp else 71.dp", PODIUM)
-        self.assertIn("onOpenChallenges", ANDROID)
+        self.assertNotIn("ChallengeBell(", ANDROID)
+        self.assertIn("onOpenNotifications", PROFILE)
+        self.assertIn("onOpenNotifications = {", MAIN)
+        self.assertIn("onOpenChallenges = {", MAIN)
+        self.assertIn("onOpenChallenges", INBOX)
         self.assertIn("ratingViewModel.selectTab(RatingTab.LEAGUE)", MAIN)
         self.assertIn("ratingViewModel.selectTab(RatingTab.FRIENDS)", MAIN)
 
     def test_backend_rank_logic_is_unchanged(self):
         self.assertIn("CourseXpEvent.week_start == week_start", SERVICE)
-        self.assertIn("func.coalesce(weekly.c.weekly_xp, 0).desc()", SERVICE)
+        # Weekly XP first, then the older account. The full leaderboard and
+        # the completion's bounded rank_window (NXT-001 4.1) share this order.
+        self.assertIn("weekly_xp = func.coalesce(weekly.c.weekly_xp, 0)", SERVICE)
+        self.assertIn("query.order_by(weekly_xp.desc(), User.id.asc())", SERVICE)
+        self.assertIn("order_by=(weekly_xp.desc(), User.id.asc())", SERVICE)
         self.assertIn("def league_for_xp(xp_total:", SERVICE)
         self.assertIn('"league_size": len(rows)', SERVICE)
 

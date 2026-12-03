@@ -56,6 +56,7 @@ import com.pomp.hskai.core.design.components.HskBrandLoader
 import com.pomp.hskai.core.design.components.HskGlassIconButton
 import com.pomp.hskai.core.design.components.HskGlassSurface
 import com.pomp.hskai.feature.lesson.PronunciationCardView
+import com.pomp.hskai.feature.lesson.PronunciationControls
 import com.pomp.hskai.core.settings.PinyinVisibility
 import com.pomp.hskai.domain.model.PronunciationCard
 import com.pomp.hskai.feature.assistant.AssistantScreen
@@ -121,7 +122,9 @@ internal fun FoundationScreen(
                             onPlayText = onPlayText,
                         )
                     }
-                    FoundationFooter(state, card, onAdvance, onRetry, onSubmitBuilder)
+                    androidx.compose.runtime.key(card.id) {
+                        FoundationFooter(state, card, onAdvance, onRetry, onSubmitBuilder, onCheckPronunciation, onSkipSpeaking)
+                    }
                 }
             }
         }
@@ -362,6 +365,7 @@ private fun FoundationCardBody(
                 onPlayAudio = onPlayText,
                 onSpeak = onCheckPronunciation,
                 onSkip = onSkipSpeaking,
+                showControls = false,
                 coach = {
                     HskCharacterStage(
                         character = HskCharacter.Panda,
@@ -480,10 +484,17 @@ private fun HanziToken(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun FoundationFooter(state: FoundationUiState, card: FoundationCard, onAdvance: () -> Unit, onRetry: () -> Unit, onSubmitBuilder: () -> Unit) {
+private fun FoundationFooter(state: FoundationUiState, card: FoundationCard, onAdvance: () -> Unit, onRetry: () -> Unit,
+    onSubmitBuilder: () -> Unit, onCheckPronunciation: () -> Unit, onSkipSpeaking: () -> Unit) {
     // During pronunciation, the microphone and a quiet skip are the only actions.
     // Continue appears once a real score passes; skip advances without a bonus.
-    if (card.type == "speak" && !state.speakingBonus) return
+    if (card.type == "speak" && !state.speakingBonus) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(PompSpacing.Large)) {
+            PronunciationControls(state.isRecording, state.isScoring, state.speakingBonus,
+                onCheckPronunciation, onSkipSpeaking, isUnclear = false)
+        }
+        return
+    }
     val interactiveBlocked = (card.type in setOf("choice", "listen_choice", "builder") && state.answerCorrect != true) || (card.type == "speak" && state.answerCorrect != true)
     val resultSaveFailed = card.type == "result" && state.error != null
     Surface(modifier = Modifier.fillMaxWidth(), color = PompColors.Paper) {

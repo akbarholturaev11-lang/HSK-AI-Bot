@@ -34,6 +34,54 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
     asyncSetUp = fixtures.AdminPwaPaymentReviewTests.asyncSetUp
     asyncTearDown = fixtures.AdminPwaPaymentReviewTests.asyncTearDown
 
+    async def test_learning_loop_mode_and_veto_require_exact_signed_cas_command(self):
+        from app.services.course_learning_loop_service import CourseLearningLoopService
+        first = await self.prepare({"kind": "learning_loop", "mode": "shadow", "veto": False})
+        step_id = await self.proof(first, signed=True)
+        self.assertEqual(first.operation()["target"], "learning-loop")
+        await self.execute(first, step_id)
+        async with self.sessions() as db:
+            state = await CourseLearningLoopService(db).get_settings()
+            self.assertEqual(state.mode, "shadow")
+            self.assertIsNone(state.activated_at)
+        activate = await self.prepare({"kind": "learning_loop", "mode": "ab", "veto": False})
+        stop = await self.prepare({"kind": "learning_loop", "mode": "off", "veto": True})
+        activate_id = await self.proof(activate)
+        stop_id = await self.proof(stop)
+        await self.execute(stop, stop_id)
+        with self.assertRaises(api.CommandError) as changed:
+            await self.execute(activate, activate_id)
+        self.assertEqual(changed.exception.status, 409)
+        async with self.sessions() as db:
+            state = await CourseLearningLoopService(db).get_settings()
+            self.assertEqual((state.mode, state.veto, state.revision), ("off", True, 2))
+            self.assertIsNone(state.activated_at)
+
+    async def test_learning_loop_setting_has_no_arm_seed_time_or_coercion_input(self):
+        change = {"kind": "learning_loop", "mode": "ab", "veto": False}
+        for bad in ({"mode": "treatment"}, {"veto": 1}, {"veto": "false"},
+                    {"revision": 0}, {"arm": "treatment"}, {"activated_at": "2026-01-01"}):
+            with self.assertRaises(ValidationError):
+                api.PrepareSettings.model_validate({"change": {**change, **bad}})
+
+    async def test_corrupt_learning_loop_settings_require_signed_off_repair(self):
+        from app.services.course_learning_loop_service import SETTINGS_KEY, CourseLearningLoopService
+        async with self.sessions() as db:
+            await BotSettingRepository(db).set(SETTINGS_KEY, "invalid-state")
+            await db.commit()
+        activate = await self.prepare({"kind": "learning_loop", "mode": "ab", "veto": False})
+        with self.assertRaises(api.CommandError) as changed:
+            await self.execute(activate, await self.proof(activate))
+        self.assertEqual(changed.exception.status, 409)
+        async with self.sessions() as db:
+            self.assertIsNone(await CourseLearningLoopService(db).get_settings())
+        stop = await self.prepare({"kind": "learning_loop", "mode": "off", "veto": True})
+        await self.execute(stop, await self.proof(stop, signed=True))
+        async with self.sessions() as db:
+            state = await CourseLearningLoopService(db).get_settings()
+            self.assertEqual((state.mode, state.veto), ("off", True))
+            self.assertIsNone(state.activated_at)
+
     async def prepare(self, change):
         async with self.sessions() as db:
             result = await api.prepare_settings(db, session_cookie=fixtures.COOKIE,

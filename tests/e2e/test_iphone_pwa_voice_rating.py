@@ -57,12 +57,14 @@ def swipe_back_in(frame):
             Object.defineProperty(event, 'touches', {
                 value: type === 'touchend' ? [] : [{clientX: x, clientY: 300}]
             });
+            // The call's own up/down mode gesture reads the lifted finger.
+            Object.defineProperty(event, 'changedTouches', {value: [{clientX: x, clientY: 300}]});
             target.dispatchEvent(event);
         }
     }""")
 
 
-def test_voice_v8_frame_swipe_closes_layers_then_ends_session_and_late_reply_is_dropped(learner_page):
+def test_voice_v8_frame_swipe_closes_layers_asks_to_end_then_leaves_and_late_reply_is_dropped(learner_page):
     page = learner_page
     pending, ends, posts, errors = [], [], [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -124,6 +126,20 @@ def test_voice_v8_frame_swipe_closes_layers_then_ends_session_and_late_reply_is_
     assert b"voice-test" in pending[0].request.post_data_buffer
     assert b"initData" not in pending[0].request.post_data_buffer
 
+    # A live conversation asks first, as its close button does (owner, 2026-11-30):
+    # a swipe opens the end question, a second swipe closes it and the call goes on.
+    swipe_back_in(frame)
+    expect(voice.locator("#endModal.show")).to_be_visible()
+    expect(layer).to_be_visible()
+    swipe_back_in(frame)
+    expect(voice.locator("#endModal.show")).to_have_count(0)
+    expect(voice.locator("#app.ended")).to_have_count(0)
+    assert ends == []
+    swipe_back_in(frame)
+    voice.locator("#confirmEnd").click()
+    expect(voice.locator("#app.ended")).to_have_count(1)
+    expect(layer).to_be_visible()
+    # The ended call has nothing to lose: the next swipe leaves.
     swipe_back_in(frame)
     expect(page.locator("#pwa-practice-layer")).to_have_count(0)
     expect(page.locator("#s-voice.on")).to_be_visible()

@@ -299,8 +299,13 @@ class EntitlementEngine:
         notify_bot=None,
         now: datetime | None = None,
         checkout_allowed: bool = True,
+        limit_hit_in_transaction: bool = False,
     ) -> D.LimitDecision:
-        """Bitta slotni band qiladi. Limit tugagan bo'lsa yozmaydi."""
+        """Bitta slotni band qiladi. Limit tugagan bo'lsa yozmaydi.
+
+        ``limit_hit_in_transaction`` is for a caller that holds the user's row
+        lock and always commits after a denial (see ``_record_limit_hit``).
+        """
         action = A.normalize(action)
         snap = await self.snapshot(user, now=now)
         rule = (await self.config()).limit_for(snap.state, action)
@@ -333,7 +338,7 @@ class EntitlementEngine:
             limit_override=rule.limit,
         )
         if not result.get("allowed"):
-            await self._record_limit_hit(user, action)
+            await self._record_limit_hit(user, action, in_transaction=limit_hit_in_transaction)
             return self._decide(
                 action=action,
                 snapshot=snap,
@@ -357,7 +362,7 @@ class EntitlementEngine:
             idempotent=idempotent,
         )
 
-    async def _record_limit_hit(self, user, action: str) -> None:
+    async def _record_limit_hit(self, user, action: str, *, in_transaction: bool = False) -> None:
         """Limitga urilish — voronkaning eng muhim nuqtasi.
 
         Kuniga har action uchun BIR MARTA yoziladi: bir foydalanuvchi limitga
@@ -377,6 +382,29 @@ class EntitlementEngine:
             # yana qo'shimcha DB ishiga bog'lanadi.
             day_key = course_daily_window.local_day_key(0)
             source = f"{action}:{day_key}"
+            if in_transaction:
+                # The caller holds this user's row lock. A write on a second
+                # connection waits for it, because the event references the
+                # user, so it could never finish inside the budget below
+                # (NXT-001 4.2). In this transaction, under a savepoint, it
+                # lands with the caller's commit, and the lock keeps the
+                # once-a-day check exact for concurrent requests.
+                funnel = ConversionFunnelService(self.session)
+                async with self.session.begin_nested():
+                    exists = await funnel.has_event(
+                        telegram_id=int(telegram_id) if telegram_id else None,
+                        user_id=user_id,
+                        event_name="limit_hit",
+                        source=source,
+                    )
+                if not exists:
+                    await funnel.record_in_transaction(
+                        event_name="limit_hit",
+                        user=user,
+                        source=source,
+                        payload={"action": action},
+                    )
+                return
             if len(_PENDING_LIMIT_HIT_TASKS) >= LIMIT_HIT_ANALYTICS_MAX_PENDING:
                 logger.warning("limit_hit analytics backlog is full for %s", action)
                 return

@@ -48,7 +48,7 @@ SINCE = {"weekly": "2026-11-05T12:00:00+00:00", "monthly": "2026-10-13T12:00:00+
 # platform predicate. Every other cell must stay byte-identical to the golden.
 # Keys added beside unchanged legacy series (task 4.1); pinned in their own tests.
 ADDED_METRICS = {"funnel": frozenset({"pwa_pro_attempt_funnel", "android_pro_attempt_funnel"}), "course": frozenset({"return_retention"}),
-                 "report": frozenset({"platform_freshness"})}
+                 "report": frozenset({"platform_freshness"}), "experiments": frozenset({"learning_loop"})}
 # Audit #34 (a main defect): averages divided USD revenue by payments and payers
 # that have no USD price. Only these two keys of the Overall money cell change;
 # every other key stays byte-identical. Values: revenue / priced payments and
@@ -352,6 +352,16 @@ class AdminPwaV10RegressionTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIs(response["available"], True)
                     continue
                 legacy = {key: value for key, value in response.items() if key != "metric_states"}
+                if case[:2] == ("experiments", "overall"):
+                    # The golden fixture predates allocation. Assert the new
+                    # diagnostic separately and compare every legacy value below.
+                    # Positive canonical counts are pinned by the authenticated
+                    # PostgreSQL map -> Admin chain in test_course_learning_loop_adapters.
+                    self.assertEqual(response["metrics"]["learning_loop"], {
+                        "assignment_facts": 0, "assigned_accounts": 0, "shadow_observations": 0,
+                        "fallback_facts": 0, "outcomes": None, "treatment_delivery": None,
+                        "receipts": {"issued": 0, "started": 0, "revealed": 0, "answered": 0},
+                    })
                 if isinstance(legacy.get("metrics"), dict) and case[0] in ADDED_METRICS:
                     # New series beside the legacy ones; their values are pinned elsewhere.
                     legacy["metrics"] = {key: value for key, value in legacy["metrics"].items()

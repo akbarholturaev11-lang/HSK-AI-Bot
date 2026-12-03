@@ -12,6 +12,7 @@ from app.services.admin_miniapp_service import (
     _d1_recovery_experiment, _matured_notification_open_proxy, _payment_user_join,
     _sales_value_experiment, SALES_VALUE_MEANINGFUL_EVENTS,
 )
+from app.services.course_learning_loop_service import allocation_counts
 
 
 def numeric_tree(value):
@@ -26,12 +27,14 @@ def numeric_tree(value):
 
 async def experiment_metrics(db, *, since, now):
     since=since or now-timedelta(days=30)
+    learning_loop = await allocation_counts(db, since=since, now=now)
     columns=(Event.event_name,User.id,Event.source,Event.level,Event.lesson_id,Event.lesson_order,
         func.substr(Event.payload_json,1,PAYLOAD_LIMIT+1),Event.created_at)
     base=select(*columns).select_from(Event).join(User,owner(Event))
     assignments=await bounded_rows(db,base.where(Event.event_name.in_(('sales_offer_assigned','d1_recovery_assigned')),
         *_window(Event.created_at,since,now)).order_by(Event.created_at,Event.id),payload_index=6)
-    if assignments is None:return {'sales':None,'recovery':None,'notification':None,'since':since.isoformat()}
+    if assignments is None:return {'sales':None,'recovery':None,'notification':None,'since':since.isoformat(),
+                                 'learning_loop':learning_loop}
     ids={row[1] for row in assignments}
     course=[];funnel=[];payments=[];errors=[];blocks=[]
     if ids:
@@ -61,5 +64,6 @@ async def experiment_metrics(db, *, since, now):
         .where(Event.event_name=='miniapp_opened',Event.source=='motivation_reminder',*_window(Event.created_at,since,now))) if sent else []
     notification=_matured_notification_open_proxy(sent,opens,now=now) if sent is not None and opens is not None else None
     return {'sales':numeric_tree(sales),'recovery':numeric_tree(recovery),'notification':numeric_tree(notification),
+        'learning_loop':learning_loop,
         'since':since.isoformat(),'scope':'selected assignments; all_time detail rolling 30 days; existing mature ITT estimators',
         'sales_status':sales['status'] if sales else None,'detail_limit':5000}

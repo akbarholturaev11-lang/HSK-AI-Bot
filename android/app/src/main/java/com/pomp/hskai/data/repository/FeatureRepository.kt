@@ -12,6 +12,7 @@ import com.pomp.hskai.data.api.AndroidTrialStartResponse
 import com.pomp.hskai.data.api.AndroidTrialStatusResponse
 import com.pomp.hskai.data.api.AndroidAdViewRequest
 import com.pomp.hskai.data.api.AndroidAdViewResponse
+import com.pomp.hskai.data.api.AndroidInboxResponse
 import com.pomp.hskai.data.api.AndroidFeatureApi
 import com.pomp.hskai.data.api.PaymentDecisionStatusResponse
 import com.pomp.hskai.data.api.AndroidHintDismissRequest
@@ -212,6 +213,10 @@ class FeatureRepository(
         return result
     }
 
+    suspend fun notifications(): ApiResult<AndroidInboxResponse> = authorized(DiagTags.NOTIFICATIONS) {
+        api.notifications(it, BuildConfig.FLAVOR)
+    }
+
     suspend fun rating(): ApiResult<RatingResponse> = authorized {
         api.rating(it, timezoneOffsetMinutes())
     }
@@ -240,6 +245,8 @@ class FeatureRepository(
                     accessRef = accessRef,
                     category = category?.takeIf { value -> value != "all" },
                     formats = MISTAKE_REVIEW_FORMATS,
+                    // NXT-001 3.7: each question carries its key; the phone grades at once.
+                    localGrading = true,
                 ),
             )
         }
@@ -249,6 +256,7 @@ class FeatureRepository(
         questionId: String,
         selectedIndex: Int? = null,
         selectedTokens: List<String>? = null,
+        localCorrect: Boolean? = null,
     ): ApiResult<MistakeReviewAnswerResponse> = authorized {
         api.mistakeReviewAnswer(
             it,
@@ -257,6 +265,7 @@ class FeatureRepository(
                 questionId = questionId,
                 selectedIndex = selectedIndex,
                 selectedTokens = selectedTokens,
+                localCorrect = localCorrect,
             ),
         )
     }

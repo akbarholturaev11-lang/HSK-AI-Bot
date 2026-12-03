@@ -235,6 +235,15 @@
     "ui.course_v3.m.copy6.pron": "Санҷишҳои ройгони талаффузи имрӯза тамом шуданд. Фардо боз ройгон — бо обуна бошад, ҳамин имрӯз бе маҳдудият гап мезанӣ.",
     "ui.course_v3_test.resultCopy.copy1.label": "Ҷавобҳои дуруст",
     "ui.course_v3_test.resultCopy.copy1.note": "Ин шумораи ҷавобҳо дар санҷиши кӯтоҳ аст, на фоизи азхудкунии сатҳ. Тавсия натиҷаҳои сатҳҳои пешинаро низ ба назар мегирад.",
+    "ui.course_v3_test.exitConfirm.title": "Аз тест мебароед?",
+    "ui.course_v3_test.exitConfirm.body": "Ҷавобҳои шумо нигоҳ дошта намешаванд.",
+    "ui.course_v3_test.exitConfirm.keep": "Идома додани тест",
+    "ui.course_v3_mistakes.exitConfirm.title": "Кор бар хатоҳоро қатъ мекунед?",
+    "ui.course_v3_mistakes.exitConfirm.body": "Натиҷаи ин кӯшиш нигоҳ дошта намешавад.",
+    "ui.course_v3_mistakes.exitConfirm.keep": "Идома додан",
+    "ui.course_v3_practice.exitConfirm.title": "Аз машқ мебароед?",
+    "ui.course_v3_practice.exitConfirm.body": "Метавонед дар вақти дилхоҳ аз нав оғоз кунед.",
+    "ui.course_v3_practice.exitConfirm.keep": "Идома додани машқ",
     "ui.hsk_lugat.lbl.copy1": "Калимаи навбатӣ",
     "ui.hsk_lugat.disclosure.copy1": "Ин пайвандҳо барои дар хотир нигоҳ доштани аломатҳои калимаанд; онҳо пайдоиши худи калимаро шарҳ намедиҳанд.",
     "ui.hsk_lugat.recall.copy1": "Пинйинро бо овоз гӯед, калимаро пӯшонда маънояшро ба ёд оред, сипас аз рӯйи маъно калимаи чиниро ёбед.",
@@ -2844,6 +2853,63 @@
         },
         "note": {
           "message": "ui.course_v3_test.resultCopy.copy1.note"
+        }
+      }
+    },
+    "ui.course_v3_test.exitConfirm": {
+      "object": {
+        "title": {
+          "message": "ui.course_v3_test.exitConfirm.title"
+        },
+        "body": {
+          "message": "ui.course_v3_test.exitConfirm.body"
+        },
+        "keep": {
+          "message": "ui.course_v3_test.exitConfirm.keep"
+        },
+        "exit": {
+          "reference": {
+            "namespace": "common",
+            "key": "action.exit"
+          }
+        }
+      }
+    },
+    "ui.course_v3_mistakes.exitConfirm": {
+      "object": {
+        "title": {
+          "message": "ui.course_v3_mistakes.exitConfirm.title"
+        },
+        "body": {
+          "message": "ui.course_v3_mistakes.exitConfirm.body"
+        },
+        "keep": {
+          "message": "ui.course_v3_mistakes.exitConfirm.keep"
+        },
+        "exit": {
+          "reference": {
+            "namespace": "common",
+            "key": "action.exit"
+          }
+        }
+      }
+    },
+    "ui.course_v3_practice.exitConfirm": {
+      "object": {
+        "title": {
+          "message": "ui.course_v3_practice.exitConfirm.title"
+        },
+        "body": {
+          "message": "ui.course_v3_practice.exitConfirm.body"
+        },
+        "keep": {
+          "message": "ui.course_v3_practice.exitConfirm.keep"
+        },
+        "exit": {
+          "reference": {
+            "namespace": "common",
+            "key": "action.exit"
+          }
         }
       }
     },
