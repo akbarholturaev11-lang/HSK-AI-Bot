@@ -1,5 +1,14 @@
 # PWA → native Android parity: evidence and acceptance
 
+## Native Li UI follow-up
+
+The owner-requested PWA scene/presentation parity supersedes the earlier bounded
+Li adaptation described below. Current source, scope and acceptance are tracked
+in [`android-onboarding-pwa-ui-parity`](../openspec/changes/android-onboarding-pwa-ui-parity/).
+It uses the live PWA journey, canonical copy and original Li artwork while
+retaining native provider proof, draft ownership, trial/access and rollout guards.
+Historical release/CI statements below are not evidence for this follow-up.
+
 ## Baselines and publication evidence
 
 - Initial fetched main: `ffcab1c077aae870892cf14324fca0d44587a6c5`.

@@ -997,7 +997,7 @@
       "platforms": {
         "android": {
           "status": "partial",
-          "reason": "Authenticated Li guest resume uses existing deduplicated onboarding_completed, tagged with the route-set client android since R2. The anonymous preview and choices do not write events. No Android activation reader: the step reads lesson_started, which Android does not write."
+          "reason": "PWA-aligned native Li scenes retain the existing deduplicated onboarding_completed with route-set client android and native_li_guest_v1/native_li_v1. Anonymous preview and study choices write no events; scene views and their conversion denominator remain unavailable. No Android activation reader: the existing step reads lesson_started, which Android does not write."
         },
         "telegram": {
           "status": "partial",
@@ -2261,7 +2261,7 @@
         "server": {"status": "covered", "reporter": "app/services/monitoring/backend.py", "chain_test": "tests/test_monitoring_server_chain.py::ServerMonitoringChainTests::test_native_inbox_failure_reaches_admin_inbox", "reason": "Unexpected native inbox read failures are reported before returning 503; real owned native route to PostgreSQL incident to Admin Inbox is tested. Sender/provider-specific failures remain outside this inbox evidence."}
       }},
       {"id": "onboarding_activation", "platforms": {
-        "android": {"status": "covered", "reporter": "android/app/src/main/java/com/pomp/hskai/core/diagnostics/DiagnosticReporter.kt", "client_test": "android/app/src/test/java/com/pomp/hskai/core/diagnostics/ApiCallDiagnosticsTest.kt", "chain_test": "tests/test_monitoring_android_chain.py::AndroidMonitoringChainTests::test_android_api_failures_reach_inbox"},
+        "android": {"status": "covered", "reporter": "android/app/src/main/java/com/pomp/hskai/core/diagnostics/DiagnosticReporter.kt", "client_test": "android/app/src/test/java/com/pomp/hskai/core/diagnostics/ApiCallDiagnosticsTest.kt", "chain_test": "tests/test_monitoring_android_chain.py::AndroidMonitoringChainTests::test_android_api_failures_reach_inbox", "reason": "Authenticated status/save failures retain ONBOARDING apiCall diagnostics, native verified-owner intake and the existing Admin Inbox chain. Li scene/Back/trial presentation changes no diagnostic contract. Anonymous public-metadata failures have no verified actor and show local retry only; no anonymous failure-to-Inbox coverage is claimed."},
         "iphone_pwa": {"status": "covered", "reporter": "app/static/course_v3_data/hsk-diagnostics.js", "client_test": "tests/test_hsk_diagnostics.js", "chain_test": "tests/test_monitoring_pwa_chain.py::PwaMonitoringChainTests::test_pwa_priority_failures_reach_inbox_as_verified_browser_owner"},
         "telegram": {"status": "not_instrumented", "reason": "No feature-specific signed Mini App chain is wired for this legacy pair."},
         "server": {"status": "partial", "reporter": "app/services/monitoring/backend.py", "reason": "Backend reporter records route 5xx and unhandled errors; Priority failure-to-Inbox chain evidence pending."}
