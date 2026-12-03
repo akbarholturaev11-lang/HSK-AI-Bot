@@ -121,6 +121,9 @@ class VoiceV8FlowTest {
         var viewport by androidx.compose.runtime.mutableStateOf(Triple(360, 700, "uz"))
         compose.setContent {
             val base = androidx.compose.ui.platform.LocalContext.current
+            // A display-locale context must retain the real Activity permission and Back owners.
+            val activityOwner = checkNotNull(androidx.activity.compose.LocalActivityResultRegistryOwner.current)
+            val backOwner = checkNotNull(androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current)
             val config = android.content.res.Configuration(base.resources.configuration).apply {
                 setLocale(java.util.Locale.forLanguageTag(viewport.third))
             }
@@ -128,6 +131,8 @@ class VoiceV8FlowTest {
             androidx.compose.runtime.CompositionLocalProvider(
                 androidx.compose.ui.platform.LocalContext provides localized,
                 androidx.compose.ui.platform.LocalConfiguration provides config,
+                androidx.activity.compose.LocalActivityResultRegistryOwner provides activityOwner,
+                androidx.activity.compose.LocalOnBackPressedDispatcherOwner provides backOwner,
             ) {
                 PompHskAiTheme {
                     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -136,14 +141,14 @@ class VoiceV8FlowTest {
                         androidx.compose.runtime.CompositionLocalProvider(
                             androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density * fit, density.fontScale),
                         ) {
-                        Box(Modifier.requiredSize(viewport.first.dp, viewport.second.dp).testTag("voice-viewport")) {
-                            VoiceV8Screen(
-                                state = VoiceUiState(status = status, isLoading = false, sessionId = "tablet-preview", isRecording = true),
-                                topicId = VoiceV8Topic.FREE.id, onTopicSelected = {},
-                                prefs = VoiceV8Prefs(), onPrefsChange = {}, limit = LimitGate(), actions = actions,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
+                            Box(Modifier.requiredSize(viewport.first.dp, viewport.second.dp).testTag("voice-viewport")) {
+                                VoiceV8Screen(
+                                    state = VoiceUiState(status = status, isLoading = false, sessionId = "tablet-preview", isRecording = true),
+                                    topicId = VoiceV8Topic.FREE.id, onTopicSelected = {},
+                                    prefs = VoiceV8Prefs(), onPrefsChange = {}, limit = LimitGate(), actions = actions,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
                         }
                     }
                 }

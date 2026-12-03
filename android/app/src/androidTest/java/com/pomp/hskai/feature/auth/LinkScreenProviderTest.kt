@@ -293,11 +293,11 @@ class LinkScreenProviderTest {
                         androidx.compose.runtime.CompositionLocalProvider(
                             androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density * fit, density.fontScale),
                         ) {
-                        Box(Modifier.requiredSize(viewport.first.dp, viewport.second.dp).testTag("signup-viewport")) {
-                            LinkScreen(LinkUiState(providers = listOf(AuthProvider.GOOGLE)),
-                                modifier = Modifier.fillMaxSize(), signup = true, onBack = {},
-                                onSignInWithGoogle = { googleClicks++ })
-                        }
+                            Box(Modifier.requiredSize(viewport.first.dp, viewport.second.dp).testTag("signup-viewport")) {
+                                LinkScreen(LinkUiState(providers = listOf(AuthProvider.GOOGLE)),
+                                    modifier = Modifier.fillMaxSize(), signup = true, onBack = {},
+                                    onSignInWithGoogle = { googleClicks++ })
+                            }
                         }
                     }
                 }
