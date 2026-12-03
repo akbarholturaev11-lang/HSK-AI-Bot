@@ -1,0 +1,123 @@
+{
+  "digest": "7477aee73d592f19fd3756528fbffd9a24b92b23d6dcd9066e20fef5d999eb3b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84",
+  "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.state_ability.v1",
+      "item_id": "hsk1.state_ability.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Xitoycha gapira olishingizni aytish",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ huì shuō Hànyǔ ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Siz xitoycha gapira olasizmi?",
+            "zh": "你会说汉语吗？"
+          },
+          {
+            "pinyin": "Wǒ huì shuō Hànyǔ.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Men xitoycha gapira olaman.",
+            "zh": "我会说汉语。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "会",
+          "说",
+          "汉语"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Xitoycha gapira olishingizni aytish",
+        "tokens": [
+          "说",
+          "我",
+          "会",
+          "汉语"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.state_ability.v1",
+      "item_id": "hsk1.state_ability.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Xitoycha gapira olishingizni aytish",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ huì shuō Hànyǔ ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Siz xitoycha gapira olasizmi?",
+            "zh": "你会说汉语吗？"
+          },
+          {
+            "pinyin": "Wǒ huì shuō Hànyǔ.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Men xitoycha gapira olaman.",
+            "zh": "我会说汉语。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "会",
+          "说",
+          "汉语"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Xitoycha gapira olishingizni ayting. Javobni «men»dan boshlang.",
+        "tokens": [
+          "说",
+          "我",
+          "会",
+          "汉语"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

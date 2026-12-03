@@ -1,0 +1,123 @@
+{
+  "digest": "ccbdc88591295cb1bea7c2c4c6d6cb075a0635f8ddcd12c6f32efb9bbb27d126",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84",
+  "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.introduce_classmate.v1",
+      "item_id": "hsk1.introduce_classmate.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Знакомство с одноклассником",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Tā shì shéi?",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "Кто он?",
+            "zh": "他是谁？"
+          },
+          {
+            "pinyin": "Tā shì wǒ tóngxué.",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "Он мой одноклассник.",
+            "zh": "他是我同学。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "他",
+          "是",
+          "我",
+          "同学"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Знакомство с одноклассником",
+        "tokens": [
+          "同学",
+          "是",
+          "他",
+          "我"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.introduce_classmate.v1",
+      "item_id": "hsk1.introduce_classmate.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Знакомство с одноклассником",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Tā shì shéi?",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "Кто он?",
+            "zh": "他是谁？"
+          },
+          {
+            "pinyin": "Tā shì wǒ tóngxué.",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "Он мой одноклассник.",
+            "zh": "他是我同学。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "他",
+          "是",
+          "我",
+          "同学"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Этот юноша — ваш одноклассник. Скажите это по-китайски; начните с «он».",
+        "tokens": [
+          "同学",
+          "是",
+          "他",
+          "我"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

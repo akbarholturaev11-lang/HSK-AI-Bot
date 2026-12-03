@@ -58,6 +58,8 @@ jobs:
           python scripts/check_analytics_coverage.py --base "$DIFF_BASE" --head "$DIFF_HEAD" --mode "$GITHUB_EVENT_NAME"
       - name: Install pinned app and test dependencies
         run: python -m pip install -r requirements.txt "pytest==8.4.2" "aiosqlite==0.21.0"
+      - name: Check private Learning Loop compiled content
+        run: python scripts/course_learning_loop_content.py --check
       - name: Verify learner web diagnostics
         run: node tests/test_hsk_diagnostics.js
       - name: Verify Learning Loop receipt start lease
@@ -78,6 +80,8 @@ jobs:
           tests/test_course_exercise_receipts.py
           tests/test_course_exercise_receipts_postgres.py
           tests/test_course_exercise_receipts_adapters.py
+          tests/test_learning_loop_content.py
+          tests/test_learning_loop_content_chain.py
           tests/test_monitoring_android_chain.py
           tests/test_monitoring_pwa_chain.py
           tests/test_monitoring_admin_inbox.py

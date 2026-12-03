@@ -1,0 +1,57 @@
+{
+  "content": {
+    "available_task_ids": [
+      "hsk1.respond_apology.v1.scene",
+      "hsk1.respond_apology.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.respond_apology.v1",
+      "model": {
+        "pinyin": "Méi guānxi!",
+        "ru": "Ничего страшного!",
+        "tj": "Майлаш!",
+        "uz": "Hech gap emas!",
+        "zh": "没关系！"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:3:section:2:card:1",
+        "lesson:hsk1:3:section:2:card:2",
+        "lesson:hsk1:3:section:2:card:3",
+        "lesson:hsk1:3:section:2:card:4",
+        "lesson:hsk1:3:section:2:card:5"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Ответ на извинение",
+        "tj": "Ҷавоб ба узрхоҳӣ",
+        "uz": "Uzrga javob"
+      },
+      "statement": {
+        "ru": "Ответить на извинение",
+        "tj": "Ба узрхоҳӣ ҷавоб додан",
+        "uz": "Uzrga javob berish"
+      },
+      "task_ids": [
+        "hsk1.respond_apology.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_content_v1",
+    "fallback_reason": null,
+    "lesson_order": 3,
+    "level": "hsk1",
+    "next_question": {
+      "ru": "Как ответить на благодарность по-китайски?",
+      "tj": "Ба ташаккур бо забони чинӣ чӣ ҷавоб медиҳед?",
+      "uz": "Rahmatga xitoycha qanday javob berasiz?"
+    },
+    "next_source_sha": "ee9cfab358821d5dc96ba6f39a492065edf2f96abf20c175cef383a0b1a70ea4",
+    "next_task_id": "hsk1.respond_thanks.v1.mission",
+    "source_sha": "8cd4c5fbb46e50c793ad1b707db51fa4e6d4ea2180e4964bb64676f7104ed1a1",
+    "track": "hsk20",
+    "version": 1
+  },
+  "digest": "5edcbdb3a055dda2822e9487e7311600bed75b09bedf05e1d3d33cc443c628c9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+}

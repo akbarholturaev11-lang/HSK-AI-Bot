@@ -1,0 +1,123 @@
+{
+  "digest": "0a80931f7f7934fd25718a2a8afbc38a04b4ca8c859e34488d5002f17a7ff0e8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84",
+  "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.state_ability.v1",
+      "item_id": "hsk1.state_ability.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Сказать, что умеешь говорить по-китайски",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ huì shuō Hànyǔ ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Вы умеете говорить по-китайски?",
+            "zh": "你会说汉语吗？"
+          },
+          {
+            "pinyin": "Wǒ huì shuō Hànyǔ.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Я умею говорить по-китайски.",
+            "zh": "我会说汉语。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "会",
+          "说",
+          "汉语"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Сказать, что умеешь говорить по-китайски",
+        "tokens": [
+          "说",
+          "我",
+          "会",
+          "汉语"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.state_ability.v1",
+      "item_id": "hsk1.state_ability.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Сказать, что умеешь говорить по-китайски",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ huì shuō Hànyǔ ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Вы умеете говорить по-китайски?",
+            "zh": "你会说汉语吗？"
+          },
+          {
+            "pinyin": "Wǒ huì shuō Hànyǔ.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Я умею говорить по-китайски.",
+            "zh": "我会说汉语。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "会",
+          "说",
+          "汉语"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Скажите, что умеете говорить по-китайски. Начните с «я».",
+        "tokens": [
+          "说",
+          "我",
+          "会",
+          "汉语"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

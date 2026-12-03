@@ -1,0 +1,111 @@
+{
+  "digest": "00a9b3b0082d2c54ff9bd353f30f87ac0ca8985a72343729ae42992c8fd740d0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84",
+  "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.respond_thanks.v1",
+      "item_id": "hsk1.respond_thanks.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Ҷавоб ба ташаккур",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xièxie nǐ!",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Аз ту ташаккур!",
+            "zh": "谢谢你！"
+          },
+          {
+            "pinyin": "Bú kèqi!",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "Хоҳиш мекунам!",
+            "zh": "不客气！"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "再见！",
+          "对不起！",
+          "不客气！"
+        ],
+        "pinyin": "",
+        "prompt": "Ҷавоб ба ташаккур",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.respond_thanks.v1",
+      "item_id": "hsk1.respond_thanks.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Ҷавоб ба ташаккур",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xièxie nǐ!",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Аз ту ташаккур!",
+            "zh": "谢谢你！"
+          },
+          {
+            "pinyin": "Bú kèqi!",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "Хоҳиш мекунам!",
+            "zh": "不客气！"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "再见！",
+          "对不起！",
+          "不客气！"
+        ],
+        "pinyin": "",
+        "prompt": "Ба шумо ташаккур гуфтанд. Ба чинӣ «ҳеҷ гап не» ҷавоб диҳед.",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

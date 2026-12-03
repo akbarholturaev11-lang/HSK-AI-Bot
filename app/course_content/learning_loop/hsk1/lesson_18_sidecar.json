@@ -1,0 +1,66 @@
+{
+  "content": {
+    "available_task_ids": [
+      "hsk1.state_ability.v1.scene",
+      "hsk1.state_ability.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.state_ability.v1",
+      "model": {
+        "pinyin": "Wǒ huì shuō Hànyǔ.",
+        "ru": "Я умею говорить по-китайски.",
+        "tj": "Ман метавонам ба забони чинӣ гап бизанам.",
+        "uz": "Men xitoycha gapira olaman.",
+        "zh": "我会说汉语。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:18:section:1:card:1",
+        "lesson:hsk1:18:section:1:card:2",
+        "lesson:hsk1:18:section:1:card:3",
+        "lesson:hsk1:18:section:1:card:4",
+        "lesson:hsk1:18:section:1:card:5",
+        "lesson:hsk1:18:section:1:card:6",
+        "lesson:hsk1:18:section:1:card:7",
+        "lesson:hsk1:18:section:1:card:8",
+        "lesson:hsk1:18:section:1:card:9",
+        "lesson:hsk1:18:section:1:card:10",
+        "lesson:hsk1:18:section:1:card:11",
+        "lesson:hsk1:18:section:2:card:1",
+        "lesson:hsk1:18:section:2:card:2",
+        "lesson:hsk1:18:section:2:card:3"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Сказать, что умеешь говорить по-китайски",
+        "tj": "Гуфтан, ки ба чинӣ гап зада метавонед",
+        "uz": "Xitoycha gapira olishingizni aytish"
+      },
+      "statement": {
+        "ru": "Сказать, что умеешь делать",
+        "tj": "Гуфтан, ки чӣ кор карда метавонед",
+        "uz": "Qila olishingizni aytish"
+      },
+      "task_ids": [
+        "hsk1.state_ability.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_content_v1",
+    "fallback_reason": null,
+    "lesson_order": 18,
+    "level": "hsk1",
+    "next_question": {
+      "ru": "Как сказать по-китайски, что умеешь что-то делать?",
+      "tj": "Ба чинӣ чӣ тавр мегӯед, ки кореро карда метавонед?",
+      "uz": "Qila olishingizni xitoycha qanday aytasiz?"
+    },
+    "next_source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
+    "next_task_id": "hsk1.state_ability.v1.mission",
+    "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+    "track": "hsk20",
+    "version": 1
+  },
+  "digest": "b51d40369055a62690906d331844f2cf5c60f61c2d854dc29e38d4a5d4574caf",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+}
