@@ -165,6 +165,40 @@ class LessonUiContractTest {
         compose.waitUntil(5_000) { compose.onAllNodesWithText("苹果").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("苹果").assertIsDisplayed()
     }
+    @Test fun lessonMicrophonesStayInTheBottomThumbAreaAcrossLanguagesAndTextSizes() {
+        val pronunciation = PronunciationCard("pron-bottom", "没关系！", "Méi guānxi!", "Hammasi joyida. ".repeat(12))
+        val picture = PictureReviewCard("picture-bottom", listOf(PictureWord("苹果", "píngguǒ", "apple", "🍎")))
+        val foundation = FoundationUiState(loading = false, cards = listOf(FoundationCard(
+            type = "speak", id = "foundation-bottom", title = "Repeat", text = "", prompt = "", audioText = "你好",
+            naturalPinyin = "", example = FoundationExample("你好", "nǐ hǎo", "Salom"), examples = emptyList(),
+            options = emptyList(), correctIndex = null, tokens = emptyList(), answerTokens = emptyList(),
+            explanation = "", objectiveId = null, optional = true, objectives = emptyList())))
+        ui = state(pronunciation); render(); waitForEntry()
+        evidence.mkdirs()
+        val records = mutableListOf<String>()
+        for (language in listOf("uz", "ru", "tg")) for (large in listOf(false, true)) {
+            compose.runOnIdle {
+                locale = language; width = if (large) 320 else 390; height = if (large) 640 else 780
+                fontScale = if (large) 2f else 1f
+            }
+            for ((name, next) in listOf("pronunciation" to state(pronunciation),
+                    "picture" to state(picture).copy(pictureDeck = PictureDeckState(listOf(0))),
+                    "foundation" to state(pronunciation))) {
+                compose.runOnIdle { ui = next; foundationUi = foundation.takeIf { name == "foundation" } }
+                val local = base.createConfigurationContext(Configuration(base.resources.configuration).apply {
+                    setLocale(Locale.forLanguageTag(language))
+                })
+                val mic = compose.onNodeWithContentDescription(local.getString(R.string.hsk_course_course_voice_inline_a11y_mic))
+                mic.assertIsDisplayed()
+                val screen = compose.onNodeWithTag("lesson-screen").fetchSemanticsNode().boundsInRoot
+                val bounds = mic.fetchSemanticsNode().boundsInRoot
+                assertTrue("$name/$language/$large: $bounds outside bottom area $screen",
+                    bounds.center.y > screen.top + screen.height * .55f && bounds.bottom < screen.bottom)
+                compose.onAllNodesWithContentDescription(local.getString(R.string.hsk_course_course_voice_inline_a11y_mic)).assertCountEquals(1)
+                if (!large && language == "uz") capture("bottom-$name", records)
+            }
+        }
+    }
     @Test fun everyScreenHasNativeEvidenceAcrossLocalesThemesAndLargeType() {
         evidence.mkdirs(); ui = state(choice()); render(); waitForEntry()
         val records = mutableListOf<String>()

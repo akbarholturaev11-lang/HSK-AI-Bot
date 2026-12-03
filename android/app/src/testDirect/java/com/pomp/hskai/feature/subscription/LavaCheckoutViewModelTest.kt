@@ -20,6 +20,7 @@ class LavaCheckoutViewModelTest {
         var overview = LavaOverview(true, LavaBlock(mode = "both", plans = plans))
         var startReply = CompletableDeferred<Response<LavaReply>>()
         var statusReply = LavaReply(ok = true, checkout_id = 7, status = "pending")
+        var deferredStatus: CompletableDeferred<Response<LavaReply>>? = null
         var offer = ExitReply(true, true, false, 20, "2026-11-12T00:00:00Z")
         var starts = 0
         var overviewReads = 0
@@ -32,7 +33,7 @@ class LavaCheckoutViewModelTest {
             return if (overviewFailure) Response.error(503, "{}".toResponseBody()) else Response.success(overview)
         }
         override suspend fun start(auth: String, body: LavaStart): Response<LavaReply> { starts++; lastStart = body; return startReply.await() }
-        override suspend fun status(auth: String, body: LavaId): Response<LavaReply> { checks++; return Response.success(statusReply) }
+        override suspend fun status(auth: String, body: LavaId): Response<LavaReply> { checks++; return deferredStatus?.await() ?: Response.success(statusReply) }
         override suspend fun cancel(auth: String, body: Map<String, String>) = Response.success(LavaReply(ok = true))
         override suspend fun exitOffer(auth: String, body: ExitAction): Response<ExitReply> {
             if (body.action == "claim") claims++
@@ -100,6 +101,47 @@ class LavaCheckoutViewModelTest {
         vm.load(); runCurrent()
         assertEquals(9, vm.state.value.checkoutId)
         vm.start(); runCurrent(); assertEquals(1, fake.starts)
+    }
+    @Test fun browserReturnChecksTheSameInvoiceAndLeavesForBothPaidAndUnpaidOutcomes() = runTest(dispatcher) {
+        for (status in listOf("pending", "paid", "cancelled", "failed", "expired")) {
+            val fake = Fake()
+            val events = mutableListOf<String>()
+            val telemetry = object : ProCheckoutTelemetry {
+                override val attemptId = "browser-return-attempt"
+                override val source = "course_limit"
+                override fun record(event: String, plan: String?, method: String?) { events += event }
+            }
+            fake.overview = fake.overview.copy(lava = fake.overview.lava!!.copy(pending_checkout_id = 7))
+            val vm = fake.model(telemetry); runCurrent()
+            fake.statusReply = LavaReply(ok = true, checkout_id = 7, status = status)
+            vm.browserReturned(); runCurrent()
+            assertTrue(status, vm.state.value.closeRequested)
+            assertEquals(status, vm.state.value.status)
+            assertEquals(7, vm.state.value.checkoutId)
+            assertEquals(1, fake.checks)
+            assertEquals(0, fake.starts)
+            assertEquals(if (status in setOf("failed", "cancelled", "expired")) listOf("checkout_failed") else emptyList<String>(), events)
+        }
+    }
+    @Test fun browserReturnJoinsAnExistingStatusReadAndUnknownResultsStayRecoverable() = runTest(dispatcher) {
+        val fake = Fake()
+        fake.overview = fake.overview.copy(lava = fake.overview.lava!!.copy(pending_checkout_id = 7))
+        fake.deferredStatus = CompletableDeferred()
+        val vm = fake.model(); runCurrent()
+        vm.refresh(); runCurrent()
+        vm.browserReturned(); runCurrent()
+        assertEquals(1, fake.checks)
+        fake.deferredStatus!!.complete(Response.success(LavaReply(ok = false, status = "paid")))
+        runCurrent()
+        assertFalse(vm.state.value.closeRequested)
+        assertEquals("pending", vm.state.value.status)
+        assertFalse(vm.state.value.busy)
+        assertTrue(vm.state.value.error)
+        fake.deferredStatus = null
+        vm.refresh(); runCurrent()
+        assertTrue(vm.state.value.closeRequested)
+        assertEquals("pending", vm.state.value.status)
+        assertEquals(0, fake.starts)
     }
     @Test fun serverBlockedAndUnpricedPlansCannotStart() = runTest(dispatcher) {
         val fake = Fake()
