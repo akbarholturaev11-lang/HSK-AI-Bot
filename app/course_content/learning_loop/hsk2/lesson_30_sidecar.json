@@ -1,0 +1,19 @@
+{
+  "content": {
+    "available_task_ids": [],
+    "can_do": null,
+    "content_version": "learning_loop_content_v1",
+    "fallback_reason": "unreviewed",
+    "lesson_order": 30,
+    "level": "hsk2",
+    "next_question": null,
+    "next_source_sha": null,
+    "next_task_id": null,
+    "source_sha": "641e24ea2fc6bea5eb15b3f6b7a74e93db6cff9b7970509760b8b1c51fd1a995",
+    "track": "hsk20",
+    "version": 1
+  },
+  "digest": "b262c6208a422c30a7662f21cc3a94784e0ebfa673692f4ff98e4ec5ae62d361",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+}

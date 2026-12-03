@@ -1,0 +1,23 @@
+{
+  "content": {
+    "available_task_ids": [],
+    "can_do": null,
+    "content_version": "learning_loop_content_v1",
+    "fallback_reason": "teaching_unavailable",
+    "lesson_order": 17,
+    "level": "hsk1",
+    "next_question": {
+      "ru": "Как сказать по-китайски, что умеешь что-то делать?",
+      "tj": "Ба чинӣ чӣ тавр мегӯед, ки кореро карда метавонед?",
+      "uz": "Qila olishingizni xitoycha qanday aytasiz?"
+    },
+    "next_source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+    "next_task_id": "hsk1.state_ability.v1.mission",
+    "source_sha": "ce61f1bab987f665191972998332827b275a09d3ed1f9179acd92c44edb86bc5",
+    "track": "hsk20",
+    "version": 1
+  },
+  "digest": "1372ad047dbd6e79aa5863435be1d80c7828a0f023710b75a6f614ad649046ff",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+}

@@ -1,0 +1,111 @@
+{
+  "digest": "0e67d1ac11588154fa83ac9c653b1d07a1db16bb87aa3e496398f4eb8fd60c7c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84",
+  "source_sha": "8cd4c5fbb46e50c793ad1b707db51fa4e6d4ea2180e4964bb64676f7104ed1a1",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.respond_apology.v1",
+      "item_id": "hsk1.respond_apology.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "hsk1.respond_apology.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Ответ на извинение",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Duìbuqǐ!",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "Извините!",
+            "zh": "对不起！"
+          },
+          {
+            "pinyin": "Méi guānxi!",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "Ничего страшного!",
+            "zh": "没关系！"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "对不起！",
+          "没关系！",
+          "你们好！"
+        ],
+        "pinyin": "",
+        "prompt": "Ответ на извинение",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "8cd4c5fbb46e50c793ad1b707db51fa4e6d4ea2180e4964bb64676f7104ed1a1",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.respond_apology.v1",
+      "item_id": "hsk1.respond_apology.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.respond_apology.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Ответ на извинение",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Duìbuqǐ!",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "Извините!",
+            "zh": "对不起！"
+          },
+          {
+            "pinyin": "Méi guānxi!",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "Ничего страшного!",
+            "zh": "没关系！"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "对不起！",
+          "没关系！",
+          "你们好！"
+        ],
+        "pinyin": "",
+        "prompt": "Знакомый извинился. Скажите по-китайски, что ничего страшного.",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "8cd4c5fbb46e50c793ad1b707db51fa4e6d4ea2180e4964bb64676f7104ed1a1",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,23 @@
+{
+  "content": {
+    "available_task_ids": [],
+    "can_do": null,
+    "content_version": "learning_loop_content_v1",
+    "fallback_reason": "teaching_unavailable",
+    "lesson_order": 7,
+    "level": "hsk1",
+    "next_question": {
+      "ru": "Как назвать своё имя при знакомстве?",
+      "tj": "Ҳангоми шиносоӣ номатонро чӣ тавр мегӯед?",
+      "uz": "Tanishganda ismingizni qanday aytasiz?"
+    },
+    "next_source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+    "next_task_id": "hsk1.introduce_name.v1.mission",
+    "source_sha": "b4e4ca07d2e3a0185b0978bfd6a53a50c78c115808ae55979165613aafd53919",
+    "track": "hsk20",
+    "version": 1
+  },
+  "digest": "7e8ad41346889f903194955458572e7f6456d3f5e2466370be2677c79f739993",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+}
