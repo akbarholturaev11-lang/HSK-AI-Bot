@@ -117,8 +117,12 @@ class AndroidObservationChecks:
         await self.fixture.asyncSetUp()
         self.case = self.fixture.case
         self.case.settings.SMART_REMINDER_ANALYSIS_ENABLED = True
+        # Use the real two-second operation budget. A shared CI runner paused
+        # the event loop for 1.17s; the old artificial one-second fixture
+        # timeout cancelled a valid capture before its assertions. Dedicated
+        # timeout/lock tests below still set their explicit short deadlines.
         self.observer = SmartReminderAnalysisObserver(self.case.settings, self.case.sessions,
-            clock=lambda: self.fixture.moment, timeout=1)
+            clock=lambda: self.fixture.moment)
         self.app = FastAPI()
         self.app.include_router(create_smart_reminder_router(session_factory=self.case.sessions,
             settings_obj=self.case.settings, android_delivery_factory=self.case.service,
