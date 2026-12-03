@@ -1,0 +1,143 @@
+{
+  "digest": "b81e9050d1a364b611295ae849f07034d232a92218d66b0e637690f3304f5434",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "79637090b6eb876dd5218593b87327b973080236a82de1695570b434bd52ee4a",
+  "tasks": [
+    {
+      "exposure_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Сравнение двух часов",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ xǐhuan zuǒbian zhège.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Мне нравятся эти часы слева.",
+            "zh": "我喜欢左边这个。"
+          },
+          {
+            "pinyin": "Wǒ yě juéde zuǒbian de bǐ yòubian de hǎokàn.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Мне тоже кажется, что часы слева красивее тех, что справа.",
+            "zh": "我也觉得左边的比右边的好看。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "也",
+          "觉得",
+          "左边",
+          "的",
+          "比",
+          "右边",
+          "的",
+          "好看"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Сравнение двух часов",
+        "tokens": [
+          "也",
+          "的",
+          "的",
+          "觉得",
+          "好看",
+          "右边",
+          "我",
+          "比",
+          "左边"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "79637090b6eb876dd5218593b87327b973080236a82de1695570b434bd52ee4a",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Сравнение двух часов",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ xǐhuan zuǒbian zhège.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Мне нравятся эти часы слева.",
+            "zh": "我喜欢左边这个。"
+          },
+          {
+            "pinyin": "Wǒ yě juéde zuǒbian de bǐ yòubian de hǎokàn.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Мне тоже кажется, что часы слева красивее тех, что справа.",
+            "zh": "我也觉得左边的比右边的好看。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "也",
+          "觉得",
+          "左边",
+          "的",
+          "比",
+          "右边",
+          "的",
+          "好看"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Скажите, что тоже считаете левые часы красивее правых. Начните с «я тоже».",
+        "tokens": [
+          "也",
+          "的",
+          "的",
+          "觉得",
+          "好看",
+          "右边",
+          "我",
+          "比",
+          "左边"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "79637090b6eb876dd5218593b87327b973080236a82de1695570b434bd52ee4a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

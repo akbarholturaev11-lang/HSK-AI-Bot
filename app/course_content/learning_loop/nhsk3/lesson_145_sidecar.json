@@ -1,9 +1,44 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.state_approximate_holiday_duration.v1.scene",
+      "nhsk3.state_approximate_holiday_duration.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.state_approximate_holiday_duration.v1",
+      "model": {
+        "pinyin": "Dàgài qī bā tiān.",
+        "ru": "Примерно семь-восемь дней.",
+        "tj": "Тақрибан ҳафт-ҳашт рӯз.",
+        "uz": "Taxminan yetti-sakkiz kun.",
+        "zh": "大概七八天。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:145:section:2:card:1",
+        "lesson:nhsk3:145:section:2:card:2",
+        "lesson:nhsk3:145:section:2:card:3",
+        "lesson:nhsk3:145:section:2:card:4",
+        "lesson:nhsk3:145:section:2:card:5",
+        "lesson:nhsk3:145:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Примерно семь-восемь дней",
+        "tj": "Тақрибан ҳафт-ҳашт рӯз",
+        "uz": "Taxminan yetti-sakkiz kun"
+      },
+      "statement": {
+        "ru": "Назвать примерную длительность каникул",
+        "tj": "Муддати тахминии таътилро гуфтан",
+        "uz": "Ta’til muddatini taxminan aytish"
+      },
+      "task_ids": [
+        "nhsk3.state_approximate_holiday_duration.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 145,
     "level": "nhsk3",
     "next_question": null,
@@ -13,7 +48,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "8c00a80f686190644c389c3170aabbea489e919d44fd5a6f206f1850c4d411c9",
+  "digest": "0e37a6ddab763471f5ecad9d0f570f97c813f73934c348f2bb4245796e06fedf",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

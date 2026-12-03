@@ -1,19 +1,65 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk3.follow_seat_choice.v1.scene",
+      "hsk3.follow_seat_choice.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk3.follow_seat_choice.v1",
+      "model": {
+        "pinyin": "Nǐ zuò nǎr wǒ jiù zuò nǎr.",
+        "ru": "Где ты сядешь, там и я сяду.",
+        "tj": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо мешинам.",
+        "uz": "Sen qayerga o'tirsang, men ham o'sha yerga o'tiraman.",
+        "zh": "你坐哪儿我就坐哪儿。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk3:39:section:1:card:1",
+        "lesson:hsk3:39:section:1:card:2",
+        "lesson:hsk3:39:section:1:card:3",
+        "lesson:hsk3:39:section:1:card:4",
+        "lesson:hsk3:39:section:1:card:5",
+        "lesson:hsk3:39:section:1:card:6",
+        "lesson:hsk3:39:section:1:card:7",
+        "lesson:hsk3:39:section:1:card:8",
+        "lesson:hsk3:39:section:1:card:9",
+        "lesson:hsk3:39:section:1:card:10",
+        "lesson:hsk3:39:section:1:card:11",
+        "lesson:hsk3:39:section:2:card:1",
+        "lesson:hsk3:39:section:2:card:2"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Где сядешь ты, там и я",
+        "tj": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо",
+        "uz": "Qayerga o‘tirsang, men ham"
+      },
+      "statement": {
+        "ru": "Сказать, что последуете выбору собеседника",
+        "tj": "Гуфтан, ки ба интихоби ҳамсуҳбат пайравӣ мекунед",
+        "uz": "Boshqaning tanloviga mos javob berish"
+      },
+      "task_ids": [
+        "hsk3.follow_seat_choice.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 39,
     "level": "hsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, что ваш выбор зависит от собеседника?",
+      "tj": "Вобастагии интихоби худро аз ҳамсуҳбат чӣ тавр мегӯед?",
+      "uz": "Tanlovga qarab birga harakat qilishni qanday aytasiz?"
+    },
+    "next_source_sha": "b050941b3ef229a67650cb4645629e8de34c53545c6c5aa8fe95117f630c72ca",
+    "next_task_id": "hsk3.follow_seat_choice.v1.mission",
     "source_sha": "111bb59e06cf17bb2832c8dbad0128eacd2b59199cd12d7f2ec9c579cd4bc026",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "5e48354fd18cd99c5e9d93314105b40126655a0dabf6436c05d54faff17ffbd5",
+  "digest": "0385df21e553c7993675debf173e6b214690ab05ce8188d722ac7448d563de28",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

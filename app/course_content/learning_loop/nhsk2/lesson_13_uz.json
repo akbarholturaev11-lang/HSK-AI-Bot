@@ -1,0 +1,147 @@
+{
+  "digest": "c27f551dd76bb36a2b65cdeb2502492710b27925cc7f85cab6740c94c2a72f08",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
+  "tasks": [
+    {
+      "exposure_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Ish ko‘pligidan kech qaytish",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jīntiān huílái zhème wǎn a!",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bugun juda kech qaytding-ku!",
+            "zh": "今天回来这么晚啊！"
+          },
+          {
+            "pinyin": "Gōngzuò tài duō le, xiàbān de shíhou méi zuòwán.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ish juda ko‘p edi, ishdan chiqish paytida hali tugatmagandim.",
+            "zh": "工作太多了，下班的时候没做完。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "工作",
+          "太",
+          "多",
+          "了",
+          "下班",
+          "的",
+          "时候",
+          "没",
+          "做",
+          "完"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Ish ko‘pligidan kech qaytish",
+        "tokens": [
+          "完",
+          "时候",
+          "多",
+          "做",
+          "了",
+          "工作",
+          "太",
+          "的",
+          "没",
+          "下班"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Ish ko‘pligidan kech qaytish",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jīntiān huílái zhème wǎn a!",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bugun juda kech qaytding-ku!",
+            "zh": "今天回来这么晚啊！"
+          },
+          {
+            "pinyin": "Gōngzuò tài duō le, xiàbān de shíhou méi zuòwán.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ish juda ko‘p edi, ishdan chiqish paytida hali tugatmagandim.",
+            "zh": "工作太多了，下班的时候没做完。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "工作",
+          "太",
+          "多",
+          "了",
+          "下班",
+          "的",
+          "时候",
+          "没",
+          "做",
+          "完"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Ish juda ko‘pligi va ish vaqti tugaganda hali bitmaganini ayting. Ish ko‘pligidan boshlang.",
+        "tokens": [
+          "完",
+          "时候",
+          "多",
+          "做",
+          "了",
+          "工作",
+          "太",
+          "的",
+          "没",
+          "下班"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,163 @@
+{
+  "digest": "be95ae767cbc2e281041afc70a940029847f0b5c0551e74a14bd872313655516",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
+  "tasks": [
+    {
+      "exposure_id": "nhsk3.offer_library_return_help.v1",
+      "item_id": "nhsk3.offer_library_return_help.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Kutubxonaga qaytarib berish",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ jiè de zhè běn cídiǎn zuìhǎo jīntiān huán, dànshì wǒ méi shíjiān qù.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Olgan lug‘atimni bugun qaytarganim yaxshi, lekin borishga vaqtim yo‘q.",
+            "zh": "我借的这本词典最好今天还，但是我没时间去。"
+          },
+          {
+            "pinyin": "Xiàwǔ wǒ zhǐ yǒu liǎng jié kè, kěyǐ bāng nǐ qù túshūguǎn huán shū.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Tushdan keyin faqat ikki darsim bor, kutubxonaga borib kitobni qaytarishga yordam bera olaman.",
+            "zh": "下午我只有两节课，可以帮你去图书馆还书。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "下午",
+          "我",
+          "只",
+          "有",
+          "两",
+          "节",
+          "课",
+          "可以",
+          "帮",
+          "你",
+          "去",
+          "图书馆",
+          "还",
+          "书"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Kutubxonaga qaytarib berish",
+        "tokens": [
+          "你",
+          "可以",
+          "下午",
+          "两",
+          "节",
+          "我",
+          "课",
+          "只",
+          "图书馆",
+          "书",
+          "去",
+          "有",
+          "帮",
+          "还"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk3.offer_library_return_help.v1",
+      "item_id": "nhsk3.offer_library_return_help.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Kutubxonaga qaytarib berish",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ jiè de zhè běn cídiǎn zuìhǎo jīntiān huán, dànshì wǒ méi shíjiān qù.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Olgan lug‘atimni bugun qaytarganim yaxshi, lekin borishga vaqtim yo‘q.",
+            "zh": "我借的这本词典最好今天还，但是我没时间去。"
+          },
+          {
+            "pinyin": "Xiàwǔ wǒ zhǐ yǒu liǎng jié kè, kěyǐ bāng nǐ qù túshūguǎn huán shū.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Tushdan keyin faqat ikki darsim bor, kutubxonaga borib kitobni qaytarishga yordam bera olaman.",
+            "zh": "下午我只有两节课，可以帮你去图书馆还书。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "下午",
+          "我",
+          "只",
+          "有",
+          "两",
+          "节",
+          "课",
+          "可以",
+          "帮",
+          "你",
+          "去",
+          "图书馆",
+          "还",
+          "书"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Tushdan keyin faqat ikki darsingiz borligi va kutubxonaga borib kitobni qaytarishga yordam bera olishingizni ayting.",
+        "tokens": [
+          "你",
+          "可以",
+          "下午",
+          "两",
+          "节",
+          "我",
+          "课",
+          "只",
+          "图书馆",
+          "书",
+          "去",
+          "有",
+          "帮",
+          "还"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,9 +1,44 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk2.confirm_and_check_student_identity.v1.scene",
+      "nhsk2.confirm_and_check_student_identity.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk2.confirm_and_check_student_identity.v1",
+      "model": {
+        "pinyin": "Shì de, nǐmen jiù shì tā de xuésheng ba?",
+        "ru": "Да. Вы как раз её студенты, верно?",
+        "tj": "Ҳа, шумо ҳамон донишҷӯёни ӯ ҳастед, дуруст?",
+        "uz": "Ha, sizlar aynan uning talabalarisiz, shundaymi?",
+        "zh": "是的，你们就是她的学生吧？"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk2:5:section:2:card:1",
+        "lesson:nhsk2:5:section:2:card:2",
+        "lesson:nhsk2:5:section:2:card:3",
+        "lesson:nhsk2:5:section:2:card:4",
+        "lesson:nhsk2:5:section:2:card:5",
+        "lesson:nhsk2:5:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Знакомство в аэропорту",
+        "tj": "Шиносоӣ дар фурудгоҳ",
+        "uz": "Aeroportdagi tanishuv"
+      },
+      "statement": {
+        "ru": "Подтвердить и уточнить, кто собеседники",
+        "tj": "Тасдиқ ва муайян кардани ҳамсуҳбатон",
+        "uz": "Tasdiqlab suhbatdoshni aniqlashtirish"
+      },
+      "task_ids": [
+        "nhsk2.confirm_and_check_student_identity.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 5,
     "level": "nhsk2",
     "next_question": null,
@@ -13,7 +48,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "93e4167518078998b3b157e632abc64a102055a11927aaed1608fabbf06cce0f",
+  "digest": "82b4e29d1cc976094bb6456198a007d6a9141b36135099fe11a9312047d43bd6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

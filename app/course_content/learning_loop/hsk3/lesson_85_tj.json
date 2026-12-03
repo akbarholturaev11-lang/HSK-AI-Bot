@@ -1,0 +1,147 @@
+{
+  "digest": "1d9cb2be80f0a250ab7cd523a49f2f3333bf27a1f17129e74c3a810721af8b58",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "b0bf265880316daca7c17a975680169607536a56128bc86235e2756a70c9a84a",
+  "tasks": [
+    {
+      "exposure_id": "hsk3.explain_time_constraint.v1",
+      "item_id": "hsk3.explain_time_constraint.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "На пул, балки вақт",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nà nín xiànzài wèi shénme bù qù?",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Пас ҳоло чаро намеравед?",
+            "zh": "那您现在为什么不去？"
+          },
+          {
+            "pinyin": "Xiànzài qián bú shì wèntí le, zhǔyào shì méiyǒu shíjiān.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Ҳоло пул дигар мушкил нест, масъалаи асосӣ набудани вақт аст.",
+            "zh": "现在钱不是问题了，主要是没有时间。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "现在",
+          "钱",
+          "不",
+          "是",
+          "问题",
+          "了",
+          "主要",
+          "是",
+          "没有",
+          "时间"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "На пул, балки вақт",
+        "tokens": [
+          "时间",
+          "问题",
+          "钱",
+          "没有",
+          "是",
+          "现在",
+          "不",
+          "是",
+          "了",
+          "主要"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "b0bf265880316daca7c17a975680169607536a56128bc86235e2756a70c9a84a",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk3.explain_time_constraint.v1",
+      "item_id": "hsk3.explain_time_constraint.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "На пул, балки вақт",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nà nín xiànzài wèi shénme bù qù?",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Пас ҳоло чаро намеравед?",
+            "zh": "那您现在为什么不去？"
+          },
+          {
+            "pinyin": "Xiànzài qián bú shì wèntí le, zhǔyào shì méiyǒu shíjiān.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Ҳоло пул дигар мушкил нест, масъалаи асосӣ набудани вақт аст.",
+            "zh": "现在钱不是问题了，主要是没有时间。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "现在",
+          "钱",
+          "不",
+          "是",
+          "问题",
+          "了",
+          "主要",
+          "是",
+          "没有",
+          "时间"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Аз «ҳоло» оғоз кунед: пул дигар мушкил нест, масъалаи асосӣ набудани вақт аст.",
+        "tokens": [
+          "时间",
+          "问题",
+          "钱",
+          "没有",
+          "是",
+          "现在",
+          "不",
+          "是",
+          "了",
+          "主要"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "b0bf265880316daca7c17a975680169607536a56128bc86235e2756a70c9a84a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

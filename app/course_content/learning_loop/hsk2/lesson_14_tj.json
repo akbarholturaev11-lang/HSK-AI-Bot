@@ -1,0 +1,139 @@
+{
+  "digest": "4788f17504b679a5530a300e8e7a19ef5d6d83d9e37470cd4484be0e88b27238",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "8b44e19ce883c905a7d832837fee18c8247959b7d6b087e00200e26804625fbe",
+  "tasks": [
+    {
+      "exposure_id": "hsk2.identify_watch_owner.v1",
+      "item_id": "hsk2.identify_watch_owner.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Соати дастӣ аз они падар аст",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhè kuài shǒubiǎo shì nǐ de ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Ин соати дастӣ аз они туст?",
+            "zh": "这块手表是你的吗？"
+          },
+          {
+            "pinyin": "Bú shì wǒ de. Shì wǒ bàba de.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Не, аз они ман нест. Аз они падарам аст.",
+            "zh": "不是我的。是我爸爸的。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "不",
+          "是",
+          "我",
+          "的",
+          "是",
+          "我",
+          "爸爸",
+          "的"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Соати дастӣ аз они падар аст",
+        "tokens": [
+          "的",
+          "是",
+          "是",
+          "我",
+          "不",
+          "我",
+          "爸爸",
+          "的"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "8b44e19ce883c905a7d832837fee18c8247959b7d6b087e00200e26804625fbe",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk2.identify_watch_owner.v1",
+      "item_id": "hsk2.identify_watch_owner.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Соати дастӣ аз они падар аст",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhè kuài shǒubiǎo shì nǐ de ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Ин соати дастӣ аз они туст?",
+            "zh": "这块手表是你的吗？"
+          },
+          {
+            "pinyin": "Bú shì wǒ de. Shì wǒ bàba de.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Не, аз они ман нест. Аз они падарам аст.",
+            "zh": "不是我的。是我爸爸的。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "不",
+          "是",
+          "我",
+          "的",
+          "是",
+          "我",
+          "爸爸",
+          "的"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Ин соати дастӣ аз они падаратон аст. Ҷавобро аз «аз они ман нест» оғоз кунед.",
+        "tokens": [
+          "的",
+          "是",
+          "是",
+          "我",
+          "不",
+          "我",
+          "爸爸",
+          "的"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "8b44e19ce883c905a7d832837fee18c8247959b7d6b087e00200e26804625fbe",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

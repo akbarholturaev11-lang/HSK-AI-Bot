@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "no_coherent_scene",
     "lesson_order": 1,
     "level": "nhsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как вежливо поздороваться с учителем?",
+      "tj": "Бо устод боэҳтиром чӣ тавр салом мекунед?",
+      "uz": "Ustoz bilan hurmat bilan qanday salomlashasiz?"
+    },
+    "next_source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+    "next_task_id": "nhsk1.greet_teacher_politely.v1.mission",
     "source_sha": "d959e28e32689923f5baedaaeb6d90248887134440feaeaf296d1031c02a22b6",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "b3955aa13fdfd2364037f9ea21310f700d8a48fba68b605337b91f6760c21ac3",
+  "digest": "9951622106ac5493c1c6516d706359c82cfb3c05eaebfae811f6e28adab8f901",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

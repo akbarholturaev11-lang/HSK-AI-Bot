@@ -1,0 +1,151 @@
+{
+  "digest": "573276e2a7f8fa76549f94b1cc9a31fe4782ebb294315b176bbf248248bdf276",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
+  "tasks": [
+    {
+      "exposure_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Tezyurar poyezdda birinchi safar",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jiāyuè, zánmen gāi mǎi qù Shànghǎi de piào le. Nǐ dǎsuàn zěnme qù Shànghǎi?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Jiayue, Shanxayga chipta olish vaqti keldi. Shanxayga qanday borishni rejalashtiryapsan?",
+            "zh": "家月，咱们该买去上海的票了。你打算怎么去上海？"
+          },
+          {
+            "pinyin": "Wǒ hái méi zuò guo gāotiě, zánmen zuò gāotiě qù, zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Men hali tezyurar poyezdda yurmaganman, shunda tezyurar poyezdda boramizmi?",
+            "zh": "我还没坐过高铁，咱们坐高铁去，怎么样？"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "还",
+          "没",
+          "坐",
+          "过",
+          "高铁",
+          "咱们",
+          "坐",
+          "高铁",
+          "去",
+          "怎么样"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Tezyurar poyezdda birinchi safar",
+        "tokens": [
+          "我",
+          "怎么样",
+          "坐",
+          "坐",
+          "还",
+          "高铁",
+          "没",
+          "过",
+          "高铁",
+          "去",
+          "咱们"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Tezyurar poyezdda birinchi safar",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jiāyuè, zánmen gāi mǎi qù Shànghǎi de piào le. Nǐ dǎsuàn zěnme qù Shànghǎi?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Jiayue, Shanxayga chipta olish vaqti keldi. Shanxayga qanday borishni rejalashtiryapsan?",
+            "zh": "家月，咱们该买去上海的票了。你打算怎么去上海？"
+          },
+          {
+            "pinyin": "Wǒ hái méi zuò guo gāotiě, zánmen zuò gāotiě qù, zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Men hali tezyurar poyezdda yurmaganman, shunda tezyurar poyezdda boramizmi?",
+            "zh": "我还没坐过高铁，咱们坐高铁去，怎么样？"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "还",
+          "没",
+          "坐",
+          "过",
+          "高铁",
+          "咱们",
+          "坐",
+          "高铁",
+          "去",
+          "怎么样"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Hali tezyurar poyezdda yurmaganingizni aytib, birga shunday poyezdda borishni taklif qiling.",
+        "tokens": [
+          "我",
+          "怎么样",
+          "坐",
+          "坐",
+          "还",
+          "高铁",
+          "没",
+          "过",
+          "高铁",
+          "去",
+          "咱们"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

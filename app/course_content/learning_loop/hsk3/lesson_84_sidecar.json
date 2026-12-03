@@ -1,19 +1,65 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk3.explain_time_constraint.v1.scene",
+      "hsk3.explain_time_constraint.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk3.explain_time_constraint.v1",
+      "model": {
+        "pinyin": "Xiànzài qián bú shì wèntí le, zhǔyào shì méiyǒu shíjiān.",
+        "ru": "Сейчас деньги уже не проблема, главное - нет времени.",
+        "tj": "Ҳоло пул дигар мушкил нест, масъалаи асосӣ набудани вақт аст.",
+        "uz": "Hozir pul endi muammo emas, asosiy to‘siq — vaqt yo‘qligi.",
+        "zh": "现在钱不是问题了，主要是没有时间。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk3:84:section:1:card:1",
+        "lesson:hsk3:84:section:1:card:2",
+        "lesson:hsk3:84:section:1:card:3",
+        "lesson:hsk3:84:section:1:card:4",
+        "lesson:hsk3:84:section:1:card:5",
+        "lesson:hsk3:84:section:1:card:6",
+        "lesson:hsk3:84:section:1:card:7",
+        "lesson:hsk3:84:section:1:card:8",
+        "lesson:hsk3:84:section:1:card:9",
+        "lesson:hsk3:84:section:1:card:10",
+        "lesson:hsk3:84:section:1:card:11",
+        "lesson:hsk3:84:section:2:card:1",
+        "lesson:hsk3:84:section:2:card:2"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Не деньги, а время",
+        "tj": "На пул, балки вақт",
+        "uz": "Pul emas, vaqt"
+      },
+      "statement": {
+        "ru": "Объяснить главное препятствие",
+        "tj": "Фаҳмондани монеаи асосӣ",
+        "uz": "Asosiy to‘siqni tushuntirish"
+      },
+      "task_ids": [
+        "hsk3.explain_time_constraint.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 84,
     "level": "hsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как объяснить главное препятствие в ситуации?",
+      "tj": "Монеаи асосии ҳолатро чӣ тавр мефаҳмонед?",
+      "uz": "Vaziyatdagi asosiy to‘siqni qanday tushuntirasiz?"
+    },
+    "next_source_sha": "b0bf265880316daca7c17a975680169607536a56128bc86235e2756a70c9a84a",
+    "next_task_id": "hsk3.explain_time_constraint.v1.mission",
     "source_sha": "0a6def6aad7cc901cad3ea92db0d53ba62069bccfbf396791bc8034b1b6d96a9",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "926447f0c73ec4bc43f2fe6a243778d45ab22791fee83ac91d1249ddf19cde2b",
+  "digest": "2d61dd09ab39ca7d5dd8cdcfd9b4f746ef87d67b191186d76a1a38e87254b5e3",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

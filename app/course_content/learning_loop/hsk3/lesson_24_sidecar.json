@@ -1,9 +1,44 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk3.describe_person_qualities.v1.scene",
+      "hsk3.describe_person_qualities.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk3.describe_person_qualities.v1",
+      "model": {
+        "pinyin": "Tā yòu cōngming yòu rèqíng, yě hěn nǔlì.",
+        "ru": "Она и умная, и приветливая, и очень старательная.",
+        "tj": "Ӯ ҳам доно ва ҳам гармуҷӯш аст, ҳамчунин хеле кӯшиш мекунад.",
+        "uz": "U ham aqlli, ham ochiqko‘ngil, yana juda tirishqoq.",
+        "zh": "她又聪明又热情，也很努力。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk3:24:section:2:card:1",
+        "lesson:hsk3:24:section:2:card:2",
+        "lesson:hsk3:24:section:2:card:3",
+        "lesson:hsk3:24:section:2:card:4",
+        "lesson:hsk3:24:section:2:card:5",
+        "lesson:hsk3:24:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Умная, приветливая и старательная",
+        "tj": "Доно, гармуҷӯш ва кӯшишкор",
+        "uz": "Aqlli, ochiqko‘ngil va tirishqoq"
+      },
+      "statement": {
+        "ru": "Описать несколько качеств человека",
+        "tj": "Чанд хислати одамро гуфтан",
+        "uz": "Odamning bir necha xususiyatini aytish"
+      },
+      "task_ids": [
+        "hsk3.describe_person_qualities.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 24,
     "level": "hsk3",
     "next_question": null,
@@ -13,7 +48,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "62df4a546ffbdfe9232896d980cbac6438ac758af35fec3ff49628514656d456",
+  "digest": "f538b0df0e19097e8575c62903a82ce88fb02e1ab9cfdcc95233931d98872169",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

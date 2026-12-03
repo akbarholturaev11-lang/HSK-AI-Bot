@@ -40,11 +40,66 @@ def source_context(level, source_lesson, seed, block):
         "goal": loadjson(seed.get("goal"), {}), "block": block})
 
 
+def checked_locale_copy(values):
+    value = LocalizedText.model_validate(values)
+    # Capture the observed boraсанmi / мераваm error class, while allowing
+    # separate Latin proper names, pinyin and Chinese in Russian/Tajik text.
+    mixed = r"[A-Za-z\u00c0-\u024f][\u0400-\u04ff]|[\u0400-\u04ff][A-Za-z\u00c0-\u024f]"
+    if any(re.search(mixed, value.at(lang)) for lang in LOCALES):
+        raise ValueError("mixed Latin/Cyrillic inside a learning word")
+    return value
+
+
+def speaker_roles(lines):
+    names = [line.get("speaker") for line in lines]
+    if any(not isinstance(value, str) or not value.strip() or len(value) > 120 for value in names):
+        raise ValueError("a reviewed scene needs exactly two source speakers")
+    speakers = list(dict.fromkeys(names))
+    if len(speakers) != 2:
+        raise ValueError("a reviewed scene needs exactly two source speakers")
+    if set(speakers) == {"A", "B"}:
+        return {value: value for value in speakers}
+    # Keep raw names for source matching. Only the private presentation maps
+    # the first two exact source actors to the renderer's two stable roles.
+    return dict(zip(speakers, ("A", "B")))
+
+
+def display_lines(row, source_lines):
+    """Apply reviewed locale-only corrections after original-source admission.
+
+    Frozen turns, Chinese, pinyin and rubrics remain the identity authority.
+    Each changed display map pins its exact original three-locale values.
+    """
+    lines = [dict(line) for line in source_lines]
+    corrections = row.get("display_overrides", [])
+    if "display_overrides" in row and (not isinstance(corrections, list) or not 1 <= len(corrections) <= 6):
+        raise ValueError("invalid display correction count")
+    seen = set()
+    for correction in corrections:
+        if set(correction) != {"source_line", "original_digest", "values", "reason"}:
+            raise ValueError("display correction may change locale text only")
+        index = correction["source_line"]
+        if (type(index) is not int or index in seen
+                or not row["start_line"] <= index < row["start_line"] + len(lines)):
+            raise ValueError("display correction outside reviewed window")
+        offset = index - row["start_line"]
+        original = {lang: source_lines[offset][lang] for lang in LOCALES}
+        if correction["original_digest"] != content_digest(original):
+            raise ValueError("display correction original values changed")
+        values = checked_locale_copy(correction["values"]).model_dump()
+        reason = correction["reason"]
+        if (values == original or not isinstance(reason, str) or not reason.strip() or len(reason) > 700):
+            raise ValueError("display correction needs a real reviewed change")
+        lines[offset].update(values)
+        seen.add(index)
+    return lines
+
+
 def read_reviews(root, seed_loader):
     source = (root / REVIEW_PATH).read_bytes()
     catalog = json.loads(source)
     if (set(catalog) != {"schema_version", "review_scope", "entries"}
-            or type(catalog["schema_version"]) is not int or catalog["schema_version"] != 1):
+            or type(catalog["schema_version"]) is not int or catalog["schema_version"] != 2):
         raise ValueError("invalid learning-loop review catalog")
     reviews, seen = {}, set()
     from scripts.gen_course_v3_from_seed import loadjson
@@ -52,7 +107,8 @@ def read_reviews(root, seed_loader):
         required = {"id", "level", "source_lesson", "source_block", "start_line", "turn_count",
             "target_turn_index", "statement", "scene", "mission", "next_question", "mode",
             "status", "reviewed_locales", "qa_note", "context_sha"}
-        if set(row) != required | ({"tokens"} if row.get("mode") == "tiles" else {"distractors"}):
+        optional = {"display_overrides"} if "display_overrides" in row else set()
+        if set(row) != required | optional | ({"tokens"} if row.get("mode") == "tiles" else {"distractors"}):
             raise ValueError("invalid review fields")
         if (not re.fullmatch(r"[a-zA-Z0-9_.:-]{1,100}", row["id"])
                 or row["id"] in seen or row["level"] not in LEVELS or row["status"] != "agent_reviewed"
@@ -62,21 +118,25 @@ def read_reviews(root, seed_loader):
                 or not 2 <= row["turn_count"] <= 6 or not 1 <= row["target_turn_index"] < row["turn_count"]):
             raise ValueError("invalid reviewed source window")
         for field in ("statement", "scene", "mission", "next_question"):
-            LocalizedText.model_validate(row[field])
+            checked_locale_copy(row[field])
         seed = seed_loader(row["level"], row["source_lesson"])
         block = loadjson(seed.get("dialogue_json"), [])[row["source_block"]]
         if source_context(row["level"], row["source_lesson"], seed, block) != row["context_sha"]:
             raise ValueError("reviewed source context changed")
         lines = block.get("dialogue", [])[row["start_line"]:row["start_line"] + row["turn_count"]]
-        if len(lines) != row["turn_count"] or {line.get("speaker") for line in lines} != {"A", "B"}:
+        if len(lines) != row["turn_count"]:
             raise ValueError("reviewed scene has no coherent two-role window")
+        speaker_roles(lines)
         for line in lines:
             if not all(type(line.get(key)) is str and line[key].strip() for key in ("zh", "pinyin", *LOCALES)):
                 raise ValueError("incomplete original dialogue identity/locales")
+        for line in display_lines(row, lines):
+            checked_locale_copy({lang: line[lang] for lang in LOCALES})
         answer = lines[row["target_turn_index"]]["zh"]
         if any(answer in row["next_question"][lang] for lang in LOCALES):
             raise ValueError("next question reveals the answer")
-        if any(answer == line["zh"] for line in lines[:row["target_turn_index"]]):
+        clean = lambda text: re.sub(r"[\s，。！？、；：,.!?;:]", "", text)
+        if any(clean(answer) in clean(line["zh"]) for line in lines[:row["target_turn_index"]]):
             raise ValueError("a visible scene turn exposes the model")
         if row["mode"] == "tiles":
             if (not 2 <= len(row["tokens"]) <= 30
@@ -89,7 +149,8 @@ def read_reviews(root, seed_loader):
         else:
             raise ValueError("unsupported reviewed response mode")
         seen.add(row["id"])
-        reviews.setdefault((row["level"], row["source_lesson"]), []).append((row, lines))
+        scene = {lang: block.get("scene_" + lang) for lang in LOCALES}
+        reviews.setdefault((row["level"], row["source_lesson"]), []).append((row, lines, scene))
     return reviews, sha(source)
 
 
@@ -105,7 +166,7 @@ def mandatory_teaching_refs(lesson, level, order):
     return refs
 
 
-def admitted_window(lesson, lines):
+def admitted_window(lesson, lines, *, source_scene=None):
     """Require exact contiguous original Chinese, pinyin and three meanings.
 
     gate_dialogue_blocks may remove middle turns; such fragments cannot be
@@ -114,6 +175,8 @@ def admitted_window(lesson, lines):
     signature = lambda line: tuple(line.get(k) for k in ("speaker", "zh", "pinyin"))
     wanted = [signature(line) for line in lines]
     for bi, block in enumerate(lesson.get("dialogues", [])):
+        if source_scene is not None and block.get("scene") != source_scene:
+            continue
         shown = block.get("dialogue", [])
         for start in range(len(shown) - len(lines) + 1):
             if [signature(line) for line in shown[start:start + len(lines)]] != wanted:
@@ -134,6 +197,8 @@ def shuffled(values, seed):
 
 def build_task(row, lines, refs, source_sha, language, family):
     target = lines[row["target_turn_index"]]
+    presented = display_lines(row, lines)
+    roles = speaker_roles(lines)
     mode = "tiles" if row["mode"] == "tiles" else "recognition_choice"
     question = {"prompt": row["mission"][language] if family == "mission" else row["scene"][language]}
     if mode == "tiles":
@@ -148,9 +213,9 @@ def build_task(row, lines, refs, source_sha, language, family):
         "source_sha": source_sha, "source_refs": refs, "language": language,
         "question": question, "presentation": {"family": family, "scene_label": row["scene"][language],
             "target_turn_index": row["target_turn_index"], "turns": [
-                {"source_ref": ref, "speaker": line["speaker"], "zh": line["zh"],
+                {"source_ref": ref, "speaker": roles[line["speaker"]], "zh": line["zh"],
                  "pinyin": line["pinyin"], "translation": line[language]}
-                for line, ref in zip(lines, refs)]}})
+                for line, ref in zip(presented, refs)]}})
 
 
 def compile_contents(root: Path, *, seed_loader=None):
@@ -181,8 +246,8 @@ def compile_contents(root: Path, *, seed_loader=None):
             data = {"version": 1, "content_version": "learning_loop_content_v1", "level": level,
                 "track": track, "lesson_order": order, "source_sha": source_sha, "fallback_reason": "unreviewed"}
             candidates = reviews.get((level, lesson.get("source_lesson")), [])
-            for row, lines in candidates:
-                refs = admitted_window(lesson, lines)
+            for row, lines, source_scene in candidates:
+                refs = admitted_window(lesson, lines, source_scene=source_scene)
                 if refs is None:
                     data["fallback_reason"] = "no_coherent_scene"
                     continue
@@ -191,6 +256,7 @@ def compile_contents(root: Path, *, seed_loader=None):
                     data["fallback_reason"] = "teaching_unavailable"
                     continue
                 target = lines[row["target_turn_index"]]
+                displayed_target = display_lines(row, lines)[row["target_turn_index"]]
                 phrases = [target["zh"], *row.get("distractors", [])]
                 if any(segment_zh(phrase, available_words) is None for phrase in phrases):
                     data["fallback_reason"] = "teaching_unavailable"
@@ -209,7 +275,7 @@ def compile_contents(root: Path, *, seed_loader=None):
                     can_do={"id": row["id"], "statement": row["statement"],
                     "scene": row["scene"], "task_ids": [row["id"] + ".mission"], "required_teaching_refs": required,
                     "response_mode": tasks[0].response_mode, "rubric_version": tasks[0].rubric_version,
-                    "model": {key: target[key] for key in ("zh", "pinyin", *LOCALES)}})
+                    "model": {key: displayed_target[key] for key in ("zh", "pinyin", *LOCALES)}})
                 questions[(level, order)] = row["next_question"]
                 chosen[(level, order)] = row["id"] + ".mission"
                 break
@@ -267,7 +333,13 @@ def main():
     for mode in ("audit", "check", "write"):
         modes.add_argument("--" + mode, action="store_const", const=mode, dest="mode")
     args = parser.parse_args()
-    print(json.dumps(build(REPO_ROOT, mode=args.mode), sort_keys=True))
+    try:
+        result = build(REPO_ROOT, mode=args.mode)
+    except (ValueError, KeyError, IndexError, TypeError):
+        # Validation errors can include the private question/model as Pydantic
+        # input_value. Public CI gets a content-free refusal, never that dump.
+        parser.exit(1, "Learning Loop compiler refused invalid or stale material.\n")
+    print(json.dumps(result, sort_keys=True))
 
 
 if __name__ == "__main__":

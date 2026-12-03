@@ -1,0 +1,139 @@
+{
+  "digest": "94acc241b791c9208e8e42399392f3d9f99c35e3e03b02dea202f44a2a7596f3",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+  "tasks": [
+    {
+      "exposure_id": "hsk2.identify_watch_owner.v1",
+      "item_id": "hsk2.identify_watch_owner.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Qo‘l soati otamniki",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhè kuài shǒubiǎo shì nǐ de ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bu qo'l soati seniki ekanmi?",
+            "zh": "这块手表是你的吗？"
+          },
+          {
+            "pinyin": "Bú shì wǒ de. Shì wǒ bàba de.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Meniki emas. Otamniki.",
+            "zh": "不是我的。是我爸爸的。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "不",
+          "是",
+          "我",
+          "的",
+          "是",
+          "我",
+          "爸爸",
+          "的"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Qo‘l soati otamniki",
+        "tokens": [
+          "的",
+          "是",
+          "是",
+          "我",
+          "不",
+          "我",
+          "爸爸",
+          "的"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk2.identify_watch_owner.v1",
+      "item_id": "hsk2.identify_watch_owner.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Qo‘l soati otamniki",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhè kuài shǒubiǎo shì nǐ de ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bu qo'l soati seniki ekanmi?",
+            "zh": "这块手表是你的吗？"
+          },
+          {
+            "pinyin": "Bú shì wǒ de. Shì wǒ bàba de.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Meniki emas. Otamniki.",
+            "zh": "不是我的。是我爸爸的。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "不",
+          "是",
+          "我",
+          "的",
+          "是",
+          "我",
+          "爸爸",
+          "的"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Bu qo‘l soati sizniki emas, otangizniki. Shunday javob bering; «meniki emas»dan boshlang.",
+        "tokens": [
+          "的",
+          "是",
+          "是",
+          "我",
+          "不",
+          "我",
+          "爸爸",
+          "的"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,151 @@
+{
+  "digest": "f1767b3ba075f54e73458f5403f07e4f2a3196369d79184c91fb3f0317fee286",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+  "tasks": [
+    {
+      "exposure_id": "hsk2.prefer_eating_home.v1",
+      "item_id": "hsk2.prefer_eating_home.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Restoran yoki uy",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǎnshang wǒmen qù fànguǎn chīfàn, zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Kechqurun restoranga borib ovqatlansak qanday?",
+            "zh": "晚上我们去饭馆吃饭，怎么样？"
+          },
+          {
+            "pinyin": "Wǒ bù xiǎng qù wàimiàn chī, wǒ xiǎng zài jiā chī.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Men uydan tashqarida ovqatlanishni istamayman, uyda ovqatlanmoqchiman.",
+            "zh": "我不想去外面吃，我想在家吃。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "不",
+          "想",
+          "去",
+          "外面",
+          "吃",
+          "我",
+          "想",
+          "在",
+          "家",
+          "吃"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Restoran yoki uy",
+        "tokens": [
+          "外面",
+          "我",
+          "我",
+          "想",
+          "吃",
+          "在",
+          "家",
+          "吃",
+          "去",
+          "不",
+          "想"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk2.prefer_eating_home.v1",
+      "item_id": "hsk2.prefer_eating_home.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Restoran yoki uy",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǎnshang wǒmen qù fànguǎn chīfàn, zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Kechqurun restoranga borib ovqatlansak qanday?",
+            "zh": "晚上我们去饭馆吃饭，怎么样？"
+          },
+          {
+            "pinyin": "Wǒ bù xiǎng qù wàimiàn chī, wǒ xiǎng zài jiā chī.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Men uydan tashqarida ovqatlanishni istamayman, uyda ovqatlanmoqchiman.",
+            "zh": "我不想去外面吃，我想在家吃。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "不",
+          "想",
+          "去",
+          "外面",
+          "吃",
+          "我",
+          "想",
+          "在",
+          "家",
+          "吃"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Avval uydan tashqarida ovqatlanishni istamasligingizni, keyin uyda ovqatlanish istagingizni ayting.",
+        "tokens": [
+          "外面",
+          "我",
+          "我",
+          "想",
+          "吃",
+          "在",
+          "家",
+          "吃",
+          "去",
+          "不",
+          "想"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

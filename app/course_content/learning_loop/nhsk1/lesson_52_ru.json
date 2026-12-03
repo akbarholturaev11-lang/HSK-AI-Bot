@@ -1,0 +1,127 @@
+{
+  "digest": "452aba05f1deca50adbcd938ae50b8332b76f298eefcd1028b5fc9a94bb7415d",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
+  "tasks": [
+    {
+      "exposure_id": "nhsk1.locate_cat_below_table.v1",
+      "item_id": "nhsk1.locate_cat_below_table.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Котёнок под столом",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ méi kànjiàn, tā zài nǎr ne?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "A",
+            "translation": "Я его не вижу. Где он?",
+            "zh": "我没看见，它在哪儿呢？"
+          },
+          {
+            "pinyin": "Tā zài zhuōzi xià ne.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "B",
+            "translation": "Он под столом.",
+            "zh": "它在桌子下呢。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "它",
+          "在",
+          "桌子",
+          "下",
+          "呢"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Котёнок под столом",
+        "tokens": [
+          "下",
+          "呢",
+          "在",
+          "桌子",
+          "它"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.1",
+        "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk1.locate_cat_below_table.v1",
+      "item_id": "nhsk1.locate_cat_below_table.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Котёнок под столом",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ méi kànjiàn, tā zài nǎr ne?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "A",
+            "translation": "Я его не вижу. Где он?",
+            "zh": "我没看见，它在哪儿呢？"
+          },
+          {
+            "pinyin": "Tā zài zhuōzi xià ne.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "B",
+            "translation": "Он под столом.",
+            "zh": "它在桌子下呢。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "它",
+          "在",
+          "桌子",
+          "下",
+          "呢"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "В сцене котёнок под столом. Укажите его место, начав с «он».",
+        "tokens": [
+          "下",
+          "呢",
+          "在",
+          "桌子",
+          "它"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.1",
+        "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

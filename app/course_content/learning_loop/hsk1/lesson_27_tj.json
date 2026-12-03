@@ -1,0 +1,123 @@
+{
+  "digest": "e536ab05f485f50c56addb8aaf19095cd7324edc6b97af8bb0ea22426e7cfd49",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.request_tea.v1",
+      "item_id": "hsk1.request_tea.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Хоҳиши нӯшидани чой",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ xiǎng hē shénme?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Шумо чӣ нӯшидан мехоҳед?",
+            "zh": "你想喝什么？"
+          },
+          {
+            "pinyin": "Wǒ xiǎng hē chá.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ман чой нӯшидан мехоҳам.",
+            "zh": "我想喝茶。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "想",
+          "喝",
+          "茶"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Хоҳиши нӯшидани чой",
+        "tokens": [
+          "想",
+          "我",
+          "喝",
+          "茶"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.request_tea.v1",
+      "item_id": "hsk1.request_tea.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Хоҳиши нӯшидани чой",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ xiǎng hē shénme?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Шумо чӣ нӯшидан мехоҳед?",
+            "zh": "你想喝什么？"
+          },
+          {
+            "pinyin": "Wǒ xiǎng hē chá.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ман чой нӯшидан мехоҳам.",
+            "zh": "我想喝茶。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "想",
+          "喝",
+          "茶"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Гӯед, ки чой нӯшидан мехоҳед. Ҷавобро аз «ман» оғоз кунед.",
+        "tokens": [
+          "想",
+          "我",
+          "喝",
+          "茶"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

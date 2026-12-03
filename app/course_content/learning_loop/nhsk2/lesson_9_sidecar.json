@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "no_coherent_scene",
     "lesson_order": 9,
     "level": "nhsk2",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сообщить о наличии с оговоркой?",
+      "tj": "Мавҷудиятро бо маҳдудият чӣ тавр мегӯед?",
+      "uz": "Borlikni cheklov bilan qanday aytasiz?"
+    },
+    "next_source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+    "next_task_id": "nhsk2.qualify_bus_availability.v1.mission",
     "source_sha": "a405f9941d9d79664c65e8e83ed777f168e074baeda1f621a033567701e2b225",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "1538996c27dd98563ca9aef6383c276432780a83a6ef6b92bd40ceb4d32cf4e1",
+  "digest": "6060676567deea1003c88a6c90a11faba65dfa16def49ba258c738b1513faecb",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

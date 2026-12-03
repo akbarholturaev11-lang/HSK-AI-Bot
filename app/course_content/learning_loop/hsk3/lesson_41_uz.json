@@ -1,0 +1,135 @@
+{
+  "digest": "25eaea69a449e671b533d4aea45281eeeb074d0523e72c9be54145b6f93594d0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
+  "tasks": [
+    {
+      "exposure_id": "hsk3.follow_seat_choice.v1",
+      "item_id": "hsk3.follow_seat_choice.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Qayerga o‘tirsang, men ham",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xiǎogāng, wǒmen zuò nǎr?",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "Xiaogang, qayerga o'tiramiz?",
+            "zh": "小刚，我们坐哪儿？"
+          },
+          {
+            "pinyin": "Nǐ zuò nǎr wǒ jiù zuò nǎr.",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "Sen qayerga o'tirsang, men ham o'sha yerga o'tiraman.",
+            "zh": "你坐哪儿我就坐哪儿。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "你",
+          "坐",
+          "哪儿",
+          "我",
+          "就",
+          "坐",
+          "哪儿"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Qayerga o‘tirsang, men ham",
+        "tokens": [
+          "坐",
+          "你",
+          "就",
+          "哪儿",
+          "我",
+          "哪儿",
+          "坐"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk3.follow_seat_choice.v1",
+      "item_id": "hsk3.follow_seat_choice.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Qayerga o‘tirsang, men ham",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xiǎogāng, wǒmen zuò nǎr?",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "Xiaogang, qayerga o'tiramiz?",
+            "zh": "小刚，我们坐哪儿？"
+          },
+          {
+            "pinyin": "Nǐ zuò nǎr wǒ jiù zuò nǎr.",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "Sen qayerga o'tirsang, men ham o'sha yerga o'tiraman.",
+            "zh": "你坐哪儿我就坐哪儿。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "你",
+          "坐",
+          "哪儿",
+          "我",
+          "就",
+          "坐",
+          "哪儿"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Suhbatdoshingiz qayerga o‘tirsa, siz ham o‘sha yerga o‘tirishingizni ayting. «Sen»dan boshlang.",
+        "tokens": [
+          "坐",
+          "你",
+          "就",
+          "哪儿",
+          "我",
+          "哪儿",
+          "坐"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

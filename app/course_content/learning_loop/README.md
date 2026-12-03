@@ -14,20 +14,34 @@ never enters the legacy lesson-generation or map-write path. Do not edit JSON
 here or publish it under `app/static`. The canonical authoring/review source is
 `localization/lessons/learning_loop_objectives.json`.
 
-The manifest covers all 746 admitted parts and all seven level keys. Coverage
-is structural, not semantic approval. Only the six listed HSK1 source contexts
-have agent review so far. Twelve parts have eligible tasks; other parts retain
-explicit unreviewed/coherence/teaching fallbacks. Task 2.1 remains open until
-the remaining source/context QA and full acceptance are complete. No native
-speaker certification, installed-client acceptance or treatment activation is
-claimed. The agent owns remaining UZ/RU/TJ review; the user has no linguistic
-review homework.
+The manifest covers all 746 admitted parts and all seven level keys. The
+canonical ledger has 118 individually reviewed source windows, one per textbook
+lesson (15/15/20/20 for HSK1–4 and 15/15/18 for new HSK1–3). Review covers the
+selected Chinese context, original pinyin, UZ/RU/TJ copy, prompt and rubric;
+it does not certify or migrate the entire legacy translation corpus. There
+are 215 eligible parts and 531 explicit fallbacks: 132 lack the exact contiguous
+scene, 304 fail the conservative teaching gate and 95 have unsupported tile
+units. No part remains without a reviewed source context. These fallback
+counts are not proficiency judgements and must not be reduced by bypassing
+admission guards. The manifest is the current count authority.
 
 Each sidecar binds the exact original part, review catalog, P3 catalog and
 content digest. Each private V2 exercise pack has the same bindings plus its
 own digest. Frozen Chinese/pinyin, old keys, lesson order and material refs
 remain untouched. Two actors must use a reviewed contiguous source window;
-the compiler never stitches vocabulary-filtered gaps into a scene.
+the compiler also matches the original three-locale scene identity and never
+stitches vocabulary-filtered gaps into a scene. Named source actors map to A/B
+only in presentation. Original names remain the admission authority.
+
+Review schema v2 permits source-pinned, locale-only display corrections. Each
+identifies an exact selected line, the digest of its original UZ/RU/TJ map,
+all three reviewed values and a reason. Corrections enter only private scene
+presentation and can-do models, after original-source admission. Chinese,
+pinyin and grading are unchanged. Drift, foreign fields, duplicate/out-of-window
+or no-op corrections fail before writes. The compiler rejects mixed scripts
+inside words and full-model echoes in visible prefixes. CLI failures suppress
+private question/model text. See `knowledge/bugs/learning-loop-source-scene-admission.md`
+for the excluded legacy currency-unit defect.
 
 Scene keys support local formative feedback and never establish unaided
 success. Mission keys/models remain private until a committed accepted answer

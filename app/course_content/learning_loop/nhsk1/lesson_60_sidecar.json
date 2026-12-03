@@ -1,19 +1,61 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk1.suggest_evening_cinema.v1.scene",
+      "nhsk1.suggest_evening_cinema.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk1.suggest_evening_cinema.v1",
+      "model": {
+        "pinyin": "Duì. Wǒmen wǎnshang qù nàge diànyǐngyuàn kàn diànyǐng ba.",
+        "ru": "Да. Давай вечером пойдём в тот кинотеатр посмотреть фильм.",
+        "tj": "Ҳа. Биёед шом ба ҳамон кинотеатр барои тамошои филм равем.",
+        "uz": "Ha. Bugun kechqurun o‘sha kinoteatrga film ko‘rgani boraylik.",
+        "zh": "对。我们晚上去那个电影院看电影吧。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk1:60:section:1:card:1",
+        "lesson:nhsk1:60:section:1:card:2",
+        "lesson:nhsk1:60:section:1:card:3",
+        "lesson:nhsk1:60:section:1:card:4",
+        "lesson:nhsk1:60:section:1:card:5",
+        "lesson:nhsk1:60:section:1:card:6",
+        "lesson:nhsk1:60:section:1:card:7",
+        "lesson:nhsk1:60:section:1:card:8",
+        "lesson:nhsk1:60:section:1:card:9"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Кинотеатр перед школой",
+        "tj": "Кинотеатр пеши мактаб",
+        "uz": "Maktab oldidagi kinoteatr"
+      },
+      "statement": {
+        "ru": "Предложить кино вечером",
+        "tj": "Шом ба кино даъват кардан",
+        "uz": "Kechqurun kinoga taklif etish"
+      },
+      "task_ids": [
+        "nhsk1.suggest_evening_cinema.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 60,
     "level": "nhsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как предложить вечерний поход в кино?",
+      "tj": "Шом ба кино чӣ тавр даъват мекунед?",
+      "uz": "Kechki kinoga qanday taklif qilasiz?"
+    },
+    "next_source_sha": "4677c2b17aa641408ae39ce7d895c01c5a1a7e498e4c1a191bb05bcce09b3f51",
+    "next_task_id": "nhsk1.suggest_evening_cinema.v1.mission",
     "source_sha": "cdd59ee4222ab6ae1a52b00f023fd5c1231d8545dcc2f08dc812fe2218e5561a",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "e7d9871f96546be7623d8c9fa4592e3b34a34ee608ec55da35430513457839b1",
+  "digest": "f8999ddce709ec49d9045f748b9ffbd64b9b3e9d55a95d349de44c95faa7d5f0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

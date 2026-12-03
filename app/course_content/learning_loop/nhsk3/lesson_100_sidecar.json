@@ -1,19 +1,63 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.scene",
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "model": {
+        "pinyin": "Nà wǒ jiù bú kèqi le. Tīngshuō zhè jiā fànguǎn de yú zuò de hěn tèbié?",
+        "ru": "Тогда церемониться не буду. Говорят, здесь рыбу готовят по-особому?",
+        "tj": "Пас таоруф намекунам. Шунидам, ки дар ин тарабхона моҳиро махсус тайёр мекунанд?",
+        "uz": "Unda tortinmayman. Eshitishimcha, bu restoranda baliq o‘zgacha tayyorlanar ekan?",
+        "zh": "那我就不客气了。听说这家饭馆的鱼做得很特别？"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:100:section:1:card:1",
+        "lesson:nhsk3:100:section:1:card:2",
+        "lesson:nhsk3:100:section:1:card:3",
+        "lesson:nhsk3:100:section:1:card:4",
+        "lesson:nhsk3:100:section:1:card:5",
+        "lesson:nhsk3:100:section:1:card:6",
+        "lesson:nhsk3:100:section:1:card:7",
+        "lesson:nhsk3:100:section:1:card:8",
+        "lesson:nhsk3:100:section:1:card:9",
+        "lesson:nhsk3:100:section:1:card:10",
+        "lesson:nhsk3:100:section:1:card:11"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Вопрос о рыбе в ресторане",
+        "tj": "Савол дар бораи моҳии тарабхона",
+        "uz": "Restoranda baliq haqida savol"
+      },
+      "statement": {
+        "ru": "Принять угощение и спросить о блюде",
+        "tj": "Меҳмондориро қабул карда дар бораи таом пурсидан",
+        "uz": "Mehmondorchilikka javob va taomni so‘rash"
+      },
+      "task_ids": [
+        "nhsk3.accept_host_offer_and_ask_about_fish.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 100,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как ответить на предложение хозяина угостить?",
+      "tj": "Ба пешниҳоди мизбон чӣ тавр ҷавоб медиҳед?",
+      "uz": "Mezbon taklifiga qanday javob berasiz?"
+    },
+    "next_source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+    "next_task_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.mission",
     "source_sha": "555d271093d374282455fa940f3a9b56b3308f725faa110cea14d4764f0a0c6c",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "4c9acfe2198098db415fe85d53dca9f13da6bf47e49f7943afd02dd91b158d82",
+  "digest": "b7e4c230ddbaa982222b65489335ab7f7c8afa7a01242f627e60301dd0c995b0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

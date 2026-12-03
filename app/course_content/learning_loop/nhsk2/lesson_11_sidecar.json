@@ -1,19 +1,66 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk2.report_work_not_finished_by_leaving.v1.scene",
+      "nhsk2.report_work_not_finished_by_leaving.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "model": {
+        "pinyin": "Gōngzuò tài duō le, xiàbān de shíhou méi zuòwán.",
+        "ru": "Работы было слишком много, к концу рабочего дня она ещё не была закончена.",
+        "tj": "Кор хеле зиёд буд, дар вақти аз кор баромадан ҳанӯз тамом накарда будам.",
+        "uz": "Ish juda ko‘p edi, ishdan chiqish paytida hali tugatmagandim.",
+        "zh": "工作太多了，下班的时候没做完。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk2:11:section:1:card:1",
+        "lesson:nhsk2:11:section:1:card:2",
+        "lesson:nhsk2:11:section:1:card:3",
+        "lesson:nhsk2:11:section:1:card:4",
+        "lesson:nhsk2:11:section:1:card:5",
+        "lesson:nhsk2:11:section:1:card:6",
+        "lesson:nhsk2:11:section:1:card:7",
+        "lesson:nhsk2:11:section:1:card:8",
+        "lesson:nhsk2:11:section:1:card:9",
+        "lesson:nhsk2:11:section:1:card:10",
+        "lesson:nhsk2:11:section:1:card:11",
+        "lesson:nhsk2:11:section:2:card:1",
+        "lesson:nhsk2:11:section:2:card:2",
+        "lesson:nhsk2:11:section:2:card:3"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Позднее возвращение из-за работы",
+        "tj": "Аз серкорӣ дер баргаштан",
+        "uz": "Ish ko‘pligidan kech qaytish"
+      },
+      "statement": {
+        "ru": "Сообщить о незавершённой к концу дня работе",
+        "tj": "То анҷоми рӯзи корӣ тамом нашудани корро гуфтан",
+        "uz": "Ish chiqish paytida tugamaganini aytish"
+      },
+      "task_ids": [
+        "nhsk2.report_work_not_finished_by_leaving.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 11,
     "level": "nhsk2",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, что работа ещё не была закончена?",
+      "tj": "Ҳанӯз тамом нашудани корро чӣ тавр мегӯед?",
+      "uz": "Ish hali tugamaganini qanday aytasiz?"
+    },
+    "next_source_sha": "c722ebc1e42eb4cfee19a1c0a9a84f6ba4d06005ebbc134f74ab130aad8a95c7",
+    "next_task_id": "nhsk2.report_work_not_finished_by_leaving.v1.mission",
     "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "398a595e955f6a76b6b1961cb294903eea138f260e343da23206aaa90eae6801",
+  "digest": "58a8741aec3031af59620339536d60903dc628960291756881afc26a845d3591",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

@@ -1,0 +1,119 @@
+{
+  "digest": "da9bba7e9d7fd50cf7599262398246fa75bd7637e42bc972cf5beb52437302f7",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "6b58e8efca292cd9e5563e5d40f2a67151f995356e57e04042a3852ba3dc00a2",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.describe_heat.v1",
+      "item_id": "hsk1.describe_heat.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Kechagi kuchli issiq",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zuótiān Běijīng de tiānqì zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Kecha Pekindagi ob-havo qanday edi?",
+            "zh": "昨天北京的天气怎么样？"
+          },
+          {
+            "pinyin": "Tài rè le.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Juda issiq edi.",
+            "zh": "太热了。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "太",
+          "热",
+          "了"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Kechagi kuchli issiq",
+        "tokens": [
+          "了",
+          "太",
+          "热"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "6b58e8efca292cd9e5563e5d40f2a67151f995356e57e04042a3852ba3dc00a2",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.describe_heat.v1",
+      "item_id": "hsk1.describe_heat.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Kechagi kuchli issiq",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zuótiān Běijīng de tiānqì zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Kecha Pekindagi ob-havo qanday edi?",
+            "zh": "昨天北京的天气怎么样？"
+          },
+          {
+            "pinyin": "Tài rè le.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Juda issiq edi.",
+            "zh": "太热了。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "太",
+          "热",
+          "了"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "«Kecha ob-havo qanday edi?» degan savolga juda issiq bo‘lganini ayting.",
+        "tokens": [
+          "了",
+          "太",
+          "热"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "6b58e8efca292cd9e5563e5d40f2a67151f995356e57e04042a3852ba3dc00a2",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

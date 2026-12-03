@@ -1,0 +1,135 @@
+{
+  "digest": "6e63fe1da014ffa94488c89f4f16af104148476f3d2c8e6ad5216da56e41f7dd",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "111bb59e06cf17bb2832c8dbad0128eacd2b59199cd12d7f2ec9c579cd4bc026",
+  "tasks": [
+    {
+      "exposure_id": "hsk3.follow_seat_choice.v1",
+      "item_id": "hsk3.follow_seat_choice.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xiǎogāng, wǒmen zuò nǎr?",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "Сяоган, куҷо менишинем?",
+            "zh": "小刚，我们坐哪儿？"
+          },
+          {
+            "pinyin": "Nǐ zuò nǎr wǒ jiù zuò nǎr.",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо мешинам.",
+            "zh": "你坐哪儿我就坐哪儿。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "你",
+          "坐",
+          "哪儿",
+          "我",
+          "就",
+          "坐",
+          "哪儿"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо",
+        "tokens": [
+          "坐",
+          "你",
+          "就",
+          "哪儿",
+          "我",
+          "哪儿",
+          "坐"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "111bb59e06cf17bb2832c8dbad0128eacd2b59199cd12d7f2ec9c579cd4bc026",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk3.follow_seat_choice.v1",
+      "item_id": "hsk3.follow_seat_choice.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xiǎogāng, wǒmen zuò nǎr?",
+            "source_ref": "dialogues.2.dialogue.0",
+            "speaker": "A",
+            "translation": "Сяоган, куҷо менишинем?",
+            "zh": "小刚，我们坐哪儿？"
+          },
+          {
+            "pinyin": "Nǐ zuò nǎr wǒ jiù zuò nǎr.",
+            "source_ref": "dialogues.2.dialogue.1",
+            "speaker": "B",
+            "translation": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо мешинам.",
+            "zh": "你坐哪儿我就坐哪儿。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "你",
+          "坐",
+          "哪儿",
+          "我",
+          "就",
+          "坐",
+          "哪儿"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Гӯед, ки ҳамон ҷо менишинед, ки ҳамсуҳбат менишинад. Аз «ту» оғоз кунед.",
+        "tokens": [
+          "坐",
+          "你",
+          "就",
+          "哪儿",
+          "我",
+          "哪儿",
+          "坐"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.2.dialogue.0",
+        "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "111bb59e06cf17bb2832c8dbad0128eacd2b59199cd12d7f2ec9c579cd4bc026",
+      "version": 1
+    }
+  ],
+  "version": 2
+}
