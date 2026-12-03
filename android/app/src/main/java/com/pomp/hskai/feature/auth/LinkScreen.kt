@@ -137,27 +137,29 @@ fun LinkScreen(
     }
     if (signup) {
         HskSceneSurface(modifier.fillMaxSize()) {
-            Column(Modifier.widthIn(max = 520.dp).fillMaxSize().safeDrawingPadding(),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Large)) {
-                    IconButton(onClick = { if (waiting) onDismissWaiting() else onBack?.invoke() },
-                        enabled = !state.isLinked, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.li_copy_back), tint = PompColors.InkSecondary)
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Column(Modifier.widthIn(max = 520.dp).fillMaxSize().safeDrawingPadding(),
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Large)) {
+                        IconButton(onClick = { if (waiting) onDismissWaiting() else onBack?.invoke() },
+                            enabled = !state.isLinked, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.li_copy_back), tint = PompColors.InkSecondary)
+                        }
                     }
-                }
-                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(PompSpacing.XLarge),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    SpeechBubble(stringResource(R.string.li_copy_profile), centeredTail = true, large = false)
-                    Spacer(Modifier.height(PompSpacing.Large))
-                    Box(Modifier.size(160.dp).background(Brush.radialGradient(listOf(PompColors.GoldSoft, Color.Transparent))),
-                        contentAlignment = Alignment.Center) {
-                        LiPanda(LiPandaPose.Hug, Modifier.size(120.dp, 132.dp))
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(PompSpacing.XLarge),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        SpeechBubble(stringResource(R.string.li_copy_profile), centeredTail = true, large = false)
+                        Spacer(Modifier.height(PompSpacing.Large))
+                        Box(Modifier.size(160.dp).background(Brush.radialGradient(listOf(PompColors.GoldSoft, Color.Transparent))),
+                            contentAlignment = Alignment.Center) {
+                            LiPanda(LiPandaPose.Hug, Modifier.size(120.dp, 132.dp))
+                        }
+                        Spacer(Modifier.height(PompSpacing.Large))
+                        if (waiting) {
+                            WaitingBlock(telegram = state.busyProvider != AuthProvider.GOOGLE && state.busyProvider != AuthProvider.APPLE,
+                                onOpenTelegramAgain = onContinueWithTelegram, onDismiss = onDismissWaiting)
+                        } else ProviderCards(state, onContinueWithTelegram, onSignInWithGoogle, onSignInWithApple)
                     }
-                    Spacer(Modifier.height(PompSpacing.Large))
-                    if (waiting) {
-                        WaitingBlock(telegram = state.busyProvider != AuthProvider.GOOGLE && state.busyProvider != AuthProvider.APPLE,
-                            onOpenTelegramAgain = onContinueWithTelegram, onDismiss = onDismissWaiting)
-                    } else ProviderCards(state, onContinueWithTelegram, onSignInWithGoogle, onSignInWithApple)
                 }
             }
         }

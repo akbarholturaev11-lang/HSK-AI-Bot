@@ -56,7 +56,7 @@ class LiGuestEntryTest {
         text(R.string.li_copy_firsttime).assertIsDisplayed().performClick()
         text(R.string.auth_choose_method).assertDoesNotExist()
         text(R.string.li_copy_cont).performClick() // hello → intro
-        text(R.string.li_copy_cont).performClick() // real metadata → version
+        text(R.string.li_copy_cont).performClick() // version; metadata refresh stays in the background
         compose.waitUntil(10_000) { compose.onAllNodesWithText(context.getString(R.string.li_copy_askversion)).fetchSemanticsNodes().isNotEmpty() }
         text(R.string.li_copy_cont).performClick()
         text(R.string.li_lv20_beginner_hd).performClick()
@@ -67,7 +67,8 @@ class LiGuestEntryTest {
         text(R.string.li_copy_cont).performClick()
         text(R.string.li_focus_listening_hd).performClick()
         text(R.string.li_copy_cont).performClick() // ready
-        text(R.string.li_copy_cont).performClick() // real metadata → habit
+        text(R.string.li_copy_cont).performClick() // habit opens without another request
+        text(R.string.li_copy_loadlesson).assertDoesNotExist()
         compose.waitUntil(10_000) { compose.onAllNodesWithText(context.getString(R.string.li_copy_habit)).fetchSemanticsNodes().isNotEmpty() }
         text(R.string.li_copy_cont).performClick()
         compose.onNodeWithText("30 " + context.getString(R.string.li_copy_days)).performScrollTo().performClick()
