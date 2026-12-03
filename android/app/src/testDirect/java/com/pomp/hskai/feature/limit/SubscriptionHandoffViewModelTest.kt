@@ -258,6 +258,11 @@ private class FakeFeatureApi(
         return openResponse
     }
 
+    override suspend fun notifications(
+        authorization: String,
+        channel: String,
+    ): Response<com.pomp.hskai.data.api.AndroidInboxResponse> = error("unexpected call")
+
     override suspend fun sendBugReport(
         authorization: String,
         body: com.pomp.hskai.data.api.AndroidBugReportRequest,

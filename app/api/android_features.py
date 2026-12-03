@@ -1842,6 +1842,36 @@ def create_android_features_router(
                 AndroidFeatureError("android_voice_unavailable", status_code=503)
             )
 
+    @router.get("/api/v3/android/notifications")
+    async def android_notifications(request: Request):
+        """Existing owned inbox; reading is never a delivery acknowledgement."""
+        try:
+            from app.services.course_notification_service import CourseNotificationService
+            from app.services.learner_inbox_service import account_inbox
+            async with session_factory() as session:
+                user = await _user(session, request)
+                notifications = await CourseNotificationService(session).list_for_user(user)
+                account = await account_inbox(session, user)
+            # Play is consumption-only, including stored Direct/Telegram offers.
+            if _ad_channel(request) == "play":
+                notifications = [row for row in notifications
+                                 if row.get("action") != "subscription"]
+                account["notices"] = [row for row in account["notices"]
+                                      if row["key"] == "daily_limit_renewed"
+                                      and row["action"] == "course"]
+                account["payment_action"] = None
+            return JSONResponse({**account, "notifications": notifications},
+                                headers={"Cache-Control": "no-store"})
+        except (DesktopAuthError, AndroidFeatureError) as exc:
+            return _error_response(exc)
+        except Exception:
+            from app.services.monitoring.backend import report_server_failure
+            report_server_failure("notifications", "server_exception", "v3_android_notifications")
+            logger.exception("Android inbox read failed")
+            return _error_response(
+                AndroidFeatureError("android_inbox_unavailable", status_code=503)
+            )
+
     @router.get("/api/v3/android/challenges")
     async def android_challenges(request: Request):
         try:

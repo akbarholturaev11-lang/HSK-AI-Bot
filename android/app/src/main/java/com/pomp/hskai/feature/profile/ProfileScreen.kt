@@ -101,9 +101,9 @@ import com.pomp.hskai.core.auth.AuthProvider
 import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.core.auth.LinkedAccount
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskSceneSurface
 import com.pomp.hskai.core.design.PompShapes
-import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskBrandLoader
 import com.pomp.hskai.feature.course.Hsk30LevelChoiceDialog
 import com.pomp.hskai.core.settings.DEFAULT_SHAKE_TO_REPORT
@@ -195,6 +195,7 @@ fun ProfileScreen(
     onDismissAccountDeletion: () -> Unit = {},
     onSelectLanguage: ((AppLanguage) -> Unit)? = null,
     onSelectGoal: ((Int) -> Unit)? = null,
+    onOpenNotifications: () -> Unit = {},
 ) {
     AssistantScreen(profileAssistantContext(state), bottomBar = true, showButton = false)
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
@@ -257,6 +258,7 @@ fun ProfileScreen(
                 item {
                     ProfileToolbar(
                         onOpenSettings = openSettings,
+                        onOpenNotifications = onOpenNotifications,
                         hints = hints,
                         onDismissHint = onDismissHint,
                     )
@@ -480,8 +482,9 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileToolbar(
+internal fun ProfileToolbar(
     onOpenSettings: () -> Unit,
+    onOpenNotifications: () -> Unit,
     hints: List<AndroidHintDto>,
     onDismissHint: (String) -> Unit,
 ) {
@@ -499,6 +502,17 @@ private fun ProfileToolbar(
             modifier = Modifier.weight(1f),
         )
         SectionHint(hints = hints, section = "profile", onDismiss = onDismissHint)
+        Box(
+            modifier = Modifier.size(PompSpacing.XXXLarge).clickable(role = Role.Button, onClick = onOpenNotifications),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Filled.Notifications,
+                contentDescription = stringResource(R.string.hsk_common_desktopA11y_notifications),
+                tint = PompColors.InkSecondary,
+                modifier = Modifier.size(23.dp),
+            )
+        }
         Box(
             modifier = Modifier.size(48.dp).clickable(role = Role.Button, onClick = onOpenSettings),
             contentAlignment = Alignment.Center,

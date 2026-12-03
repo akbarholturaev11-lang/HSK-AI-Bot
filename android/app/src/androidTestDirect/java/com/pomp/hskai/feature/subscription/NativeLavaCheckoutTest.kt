@@ -30,6 +30,9 @@ class NativeLavaCheckoutTest {
         val reply = CompletableDeferred<Response<LavaOverview>>()
         @Volatile var statusValue = "pending"
         @Volatile var checks = 0
+        var startReply = LavaReply(ok = false)
+        var deferredStatus: CompletableDeferred<Response<LavaReply>>? = null
+        var deferredCancel: CompletableDeferred<Response<LavaReply>>? = null
         var offer = ExitReply(ok = true)
         @Volatile var starts = 0
         @Volatile var cancels = 0
@@ -38,19 +41,20 @@ class NativeLavaCheckoutTest {
         override suspend fun providerOverview(auth: String, body: LavaContext) =
             (afterCancel?.takeIf { cancels > 0 } ?: afterFailure?.takeIf { statusValue == "failed" })
                 ?.let { Response.success(it) } ?: reply.await()
-        override suspend fun start(auth: String, body: LavaStart): Response<LavaReply> { starts++; return Response.success(LavaReply(ok = false)) }
+        override suspend fun start(auth: String, body: LavaStart): Response<LavaReply> { starts++; return Response.success(startReply) }
         override suspend fun status(auth: String, body: LavaId): Response<LavaReply> {
             checks++
-            return Response.success(LavaReply(ok = true, status = statusValue))
+            return deferredStatus?.await() ?: Response.success(LavaReply(ok = true, status = statusValue))
         }
-        override suspend fun cancel(auth: String, body: Map<String, String>): Response<LavaReply> { cancels++; return Response.success(LavaReply(ok = true)) }
+        override suspend fun cancel(auth: String, body: Map<String, String>): Response<LavaReply> { cancels++; return deferredCancel?.await() ?: Response.success(LavaReply(ok = true)) }
         override suspend fun exitOffer(auth: String, body: ExitAction) = Response.success(offer)
     }
     private val plans = listOf(LavaPlan("1_month", 1, 30, "10.00", "USD"),
         LavaPlan("3_months", 3, 90, "27.00", "USD"), LavaPlan("6_months", 6, 180, "50.00", "USD"),
         LavaPlan("12_months", 12, 365, "90.00", "USD"))
 
-    private fun show(api: Fake, limit: Boolean = false, language: String = "uz", lifecycle: LifecycleOwner? = null, fontScale: Float = 1f, telemetry: ProCheckoutTelemetry? = null) {
+    private fun show(api: Fake, limit: Boolean = false, language: String = "uz", lifecycle: LifecycleOwner? = null, fontScale: Float = 1f, telemetry: ProCheckoutTelemetry? = null,
+        onClose: () -> Unit = {}, launchPayment: ((String) -> Boolean)? = null) {
         val owner = object : ViewModelStoreOwner { override val viewModelStore = ViewModelStore() }
         val repository = LavaCheckoutRepository(api, { ApiResult.Success("synthetic") })
         compose.setContent {
@@ -62,7 +66,8 @@ class NativeLavaCheckoutTest {
                 val currentLifecycle = lifecycle ?: LocalLifecycleOwner.current
                 CompositionLocalProvider(LocalLifecycleOwner provides currentLifecycle) {
                     PompHskAiTheme {
-                        if (!NativeLavaCheckout(owner, "course_limit", {}, repository, limitOffer = limit, telemetry = telemetry).ownsSurface)
+                        if (!NativeLavaCheckout(owner, "course_limit", onClose, repository, limitOffer = limit, telemetry = telemetry,
+                                launchPaymentOverride = launchPayment).ownsSurface)
                             androidx.compose.material3.Text("Manual fallback")
                     }
                 }
@@ -211,6 +216,23 @@ class NativeLavaCheckoutTest {
         compose.waitUntil(5_000) { api.starts == 1 }
     }
 
+    @Test fun renewalMutationRetainsItsExistingNavigationFence() {
+        val api = Fake()
+        api.deferredCancel = CompletableDeferred()
+        show(api)
+        val active = LavaBlock(mode = "both", plans = plans,
+            subscription = LavaSubscription("active", true, "2026-12-31T00:00:00Z"))
+        api.reply.complete(Response.success(LavaOverview(true, active)))
+        api.afterCancel = LavaOverview(true, active.copy(subscription = active.subscription!!.copy(auto_renew = false)))
+        compose.onNodeWithText(context.getString(R.string.lava_cancel)).performClick()
+        compose.onAllNodesWithText(context.getString(R.string.lava_cancel)).onLast().performClick()
+        compose.waitUntil(5_000) { api.cancels == 1 }
+        compose.onNodeWithTag("checkout-navigation").assertIsNotEnabled()
+        api.deferredCancel!!.complete(Response.success(LavaReply(ok = true)))
+        compose.waitForIdle()
+        compose.onNodeWithTag("checkout-navigation").assertIsEnabled()
+    }
+
     @Test fun knownEmailSkipsTheEmailStep() {
         val api = Fake(); show(api); ready(api, email = "learner@example.com")
         compose.onNodeWithTag("provider-email").assertDoesNotExist()
@@ -245,6 +267,60 @@ class NativeLavaCheckoutTest {
         api.statusValue = "paid"
         compose.waitUntil(7_000) { compose.onAllNodesWithText(context.getString(R.string.checkout_paid_title)).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText(context.getString(R.string.sub_return_app)).assertIsDisplayed()
+    }
+
+    @Test fun unpaidBrowserReturnLeavesCheckoutWithoutStartingAnotherInvoice() {
+        val lifecycle = object : LifecycleOwner {
+            val registry = LifecycleRegistry(this)
+            override val lifecycle: Lifecycle get() = registry
+        }
+        compose.runOnUiThread { lifecycle.registry.currentState = Lifecycle.State.RESUMED }
+        val api = Fake()
+        api.startReply = LavaReply(ok = true, checkout_id = 7, payment_url = "https://pay.lava.top/synthetic")
+        var launches = 0
+        var closes = 0
+        show(api, lifecycle = lifecycle, onClose = { closes++ }, launchPayment = { launches++; true })
+        ready(api)
+        compose.onNodeWithText(context.getString(R.string.lava_pay)).performClick()
+        compose.onNodeWithTag("provider-email").performTextInput("learner@example.com")
+        compose.onNodeWithTag("provider-email").performImeAction()
+        compose.waitUntil(5_000) { launches == 1 }
+        compose.runOnUiThread { lifecycle.registry.currentState = Lifecycle.State.CREATED }
+        val before = api.checks
+        compose.runOnUiThread { lifecycle.registry.currentState = Lifecycle.State.RESUMED }
+        compose.waitUntil(5_000) { closes == 1 }
+        assertTrue(api.checks > before)
+        assertEquals(1, api.starts)
+        compose.onNodeWithText(context.getString(R.string.checkout_paid_title)).assertDoesNotExist()
+    }
+
+    @Test fun pendingStatusReadDoesNotBlockReturningToTheApp() {
+        val api = Fake()
+        api.deferredStatus = CompletableDeferred()
+        var closes = 0
+        show(api, onClose = { closes++ })
+        ready(api, pending = 7)
+        compose.waitUntil(5_000) { api.checks == 1 }
+        compose.onNodeWithTag("checkout-navigation").assertIsEnabled()
+        compose.onNodeWithText(context.getString(R.string.sub_return_app)).assertIsEnabled().performClick()
+        assertEquals(1, closes)
+        assertEquals(0, api.starts)
+        api.deferredStatus!!.complete(Response.success(LavaReply(ok = true, status = "pending")))
+    }
+
+    @Test fun pendingInvoiceBackLeavesInOneStepAfterTheEmailForm() {
+        val api = Fake()
+        api.startReply = LavaReply(ok = true, checkout_id = 7, payment_url = "https://pay.lava.top/synthetic")
+        var closes = 0
+        show(api, onClose = { closes++ }, launchPayment = { false })
+        ready(api)
+        compose.onNodeWithText(context.getString(R.string.lava_pay)).performClick()
+        compose.onNodeWithTag("provider-email").performTextInput("learner@example.com")
+        compose.onNodeWithTag("provider-email").performImeAction()
+        compose.waitUntil(5_000) { api.starts == 1 }
+        compose.onNodeWithTag("checkout-navigation").performClick()
+        assertEquals(1, closes)
+        assertEquals(1, api.starts)
     }
 
     @Test fun disabledProviderKeepsExistingNativeManualCheckout() {

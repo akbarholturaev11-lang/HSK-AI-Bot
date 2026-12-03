@@ -12,6 +12,7 @@ import com.pomp.hskai.data.api.AndroidTrialStartResponse
 import com.pomp.hskai.data.api.AndroidTrialStatusResponse
 import com.pomp.hskai.data.api.AndroidAdViewRequest
 import com.pomp.hskai.data.api.AndroidAdViewResponse
+import com.pomp.hskai.data.api.AndroidInboxResponse
 import com.pomp.hskai.data.api.AndroidFeatureApi
 import com.pomp.hskai.data.api.PaymentDecisionStatusResponse
 import com.pomp.hskai.data.api.AndroidHintDismissRequest
@@ -210,6 +211,10 @@ class FeatureRepository(
             }
         }
         return result
+    }
+
+    suspend fun notifications(): ApiResult<AndroidInboxResponse> = authorized(DiagTags.NOTIFICATIONS) {
+        api.notifications(it, BuildConfig.FLAVOR)
     }
 
     suspend fun rating(): ApiResult<RatingResponse> = authorized {

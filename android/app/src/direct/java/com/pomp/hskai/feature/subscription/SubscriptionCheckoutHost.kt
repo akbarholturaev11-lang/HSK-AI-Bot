@@ -189,7 +189,21 @@ internal fun DirectSubscriptionCheckoutHost(
             saveRegion = { region -> app.appSettings.setPaymentRegion(region) },
         ),
     )
-    val state by model.state.collectAsStateWithLifecycle()
+    val modelState by model.state.collectAsStateWithLifecycle()
+    // Both routes share the selected country. Never paint the reused manual
+    // model's previous prices while its load/region reconciliation is pending.
+    val regionOutdated = providerAvailable && selectedRegion != null && modelState.overview?.mode == "subscription" &&
+        modelState.step == CheckoutStep.PLANS && modelState.overview?.pendingPayment == null &&
+        !modelState.submitted && modelState.region != selectedRegion
+    val regionPending = regionOutdated && selectedRegion in modelState.overview?.let(::regionalManualRegions).orEmpty()
+    val state = when {
+        regionPending -> modelState.copy(loading = true)
+        // An unavailable manual region must show its existing unavailable-price
+        // state, rather than a permanent skeleton or a different country's price.
+        regionOutdated -> modelState.copy(region = selectedRegion.orEmpty(), country = selectedRegion.orEmpty(),
+            method = methodFor(selectedRegion.orEmpty(), modelState.method, modelState.overview?.prices.orEmpty()))
+        else -> modelState
+    }
     val copy = remember(context, state.language) { localizedContext(context, state.language) }
     var receiptSelection by remember(model) { mutableStateOf<Int?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -214,12 +228,12 @@ internal fun DirectSubscriptionCheckoutHost(
             if (primary.isNotEmpty() && state.plan !in primary) model.choosePlan(primary.first())
         }
     }
-    LaunchedEffect(model, selectedRegion) {
+    LaunchedEffect(model, selectedRegion, modelState.loading, modelState.region) {
         if (!manualLoaded) {
             manualLoaded = true
             model.load(providerRoute.providerEntryId)
         } else {
-            selectedRegion?.takeIf { it != model.state.value.region && model.state.value.overview?.mode == "subscription" }
+            selectedRegion?.takeIf { !modelState.loading && it != modelState.region && modelState.overview?.mode == "subscription" }
                 ?.let(model::chooseRegion)
         }
     }

@@ -50,6 +50,7 @@ class LavaCheckoutViewModel(
     val state = _state.asStateFlow()
     private var generation = 0
     private var offerAsked = false
+    private var returnToAppAfterStatus = false
     private val _closeEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val closeEvents = _closeEvents.asSharedFlow()
     init { load() }
@@ -125,6 +126,14 @@ class LavaCheckoutViewModel(
             }
         }
     }
+    /** Returning from the browser is navigation, never evidence of a payment. */
+    fun browserReturned() {
+        if (_state.value.checkoutId <= 0) return
+        if (_state.value.status == "paid") { close(); return }
+        returnToAppAfterStatus = true
+        refresh()
+    }
+
     fun refresh() {
         val old = _state.value
         if (old.busy || old.checkoutId <= 0 || old.status == "paid") return
@@ -134,8 +143,15 @@ class LavaCheckoutViewModel(
                 is ApiResult.Success -> {
                     // A failed/empty response must not replace a previously verified state.
                     val verified = reply.value.ok && reply.value.status in setOf("pending", "paid", "failed", "cancelled", "expired")
-                    if (verified && reply.value.status in setOf("failed", "cancelled", "expired")) {
-                        telemetry?.record("checkout_failed", old.plan, "lava")
+                    val failed = verified && reply.value.status in setOf("failed", "cancelled", "expired")
+                    if (failed) telemetry?.record("checkout_failed", old.plan, "lava")
+                    if (verified && returnToAppAfterStatus) {
+                        returnToAppAfterStatus = false
+                        _state.update { it.copy(status = reply.value.status, error = false) }
+                        close()
+                        return@launch
+                    }
+                    if (failed) {
                         // Like PWA, return to canonical plans within this attempt. A failed
                         // read must keep new starts fenced until overview is acknowledged.
                         _state.update { it.copy(busy = false, checkoutId = 0, status = "",
@@ -196,6 +212,7 @@ class LavaCheckoutViewModel(
         close()
     }
     fun close() {
+        returnToAppAfterStatus = false
         _state.update { it.copy(busy = false, offer = null, closeRequested = true) }
         _closeEvents.tryEmit(Unit)
     }
