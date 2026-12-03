@@ -48,3 +48,34 @@ remains not_instrumented, documented in the refreshed Foundation UI exemption.
 
 Scope: Android source and synthetic JVM/Compose verification. This does not
 establish a signed APK rollout, physical-device recording or a real Lava charge.
+
+## Reopening an abandoned pending invoice
+
+- Sabab: a new Direct checkout host restores the canonical pending ID, but its
+  only escape led back to the app. Reopening Pro restored the same waiting page;
+  the old payment URL was not available after host recreation.
+- Fix: the pending page's explicit Other plans action joins/rechecks the owned
+  invoice. An acknowledged pending result leaves that invoice's UI and reloads
+  canonical plans; only this exact ID is ignored within the current opening.
+  Preserve region, plan, email and attribution. Reset the email step and show
+  all terms on a limit entry. A later purchase still requires a separate tap.
+- Risk: leaving the UI does not cancel the provider invoice, expire financial
+  facts or claim payment failure. Its webhook can still grant the real purchase.
+  Paid/unknown replies cannot unlock another checkout; failed overview reads
+  keep the existing uncertainty fence, and another pending ID is restored.
+  Server sales, subscription/chargeback/manual-receipt and rate guards remain
+  authoritative; no payment API or database policy changes.
+- Prevention: JVM tests cover duplicate taps, in-flight status reads, unknown
+  and paid replies, failed/unacknowledged overview, another pending ID and the
+  same-attempt explicit retry. Native UI tests cover restored pending in
+  UZ/RU/TJ and 200% text, leaving the email step, discarding the old URL and
+  zero create/cancel calls before a new purchase tap.
+
+Analytics Impact: reuse existing authenticated selection/start/paid attribution.
+Returning to plans is navigation, not a failed or cancelled payment; it emits
+no invented financial event. The existing checkout registry records this scope.
+
+Monitoring Impact: existing `checkout_payments:android`, `DiagTags.PAYMENT`
+status/overview transport, authenticated diagnostics and Admin diagnostic Inbox
+remain applicable. No new endpoint, provider call type, failure code or intake;
+normal pending/navigation does not become an incident.

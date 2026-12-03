@@ -87,8 +87,15 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     var awaitingBrowserReturn by rememberSaveable(origin) { mutableStateOf(false) }
     var browserBackgrounded by rememberSaveable(origin) { mutableStateOf(false) }
     var browserReturned by rememberSaveable(origin) { mutableStateOf(false) }
-    LaunchedEffect(state.paymentFailed) {
-        if (state.paymentFailed) { emailStep = false; emailInvalid = false }
+    LaunchedEffect(state.choosingPlans, state.checkoutId) {
+        if (state.choosingPlans && state.checkoutId == 0) {
+            emailStep = false
+            emailInvalid = false
+            awaitingBrowserReturn = false
+            browserBackgrounded = false
+            browserReturned = false
+            if (limitOffer && !state.paymentFailed) setAllPlans(true)
+        }
     }
     var emailFocused by remember { mutableStateOf(false) }
     var manual by rememberSaveable(origin) { mutableStateOf(false) }
@@ -177,7 +184,7 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     // only in the foreground; backgrounding cancels the timer, never starts a sale.
     LaunchedEffect(lifecycle, model, state.checkoutId, state.uncertainStart) {
         lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            if (model.state.value.uncertainStart) model.load()
+            if (model.state.value.uncertainStart && !model.state.value.loading) model.load()
             if (model.state.value.checkoutId > 0) {
                 repeat(180) {
                     val current = model.state.value
@@ -315,6 +322,10 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                     state.checkoutId > 0 -> {
                         CheckoutPrimary(stringResource(R.string.sub_return_app), onClick = onClose)
                         if (state.status != "paid") {
+                            TextButton(onClick = model::chooseOtherPlans, enabled = !state.busy,
+                                modifier = Modifier.fillMaxWidth().testTag("provider-other-plans")) {
+                                Text(stringResource(R.string.lava_other_plans))
+                            }
                             TextButton(onClick = model::refresh, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
                                 Text(stringResource(if (state.busy) R.string.sub_payment_checking else R.string.lava_check))
                             }
