@@ -302,7 +302,7 @@ class NativeLavaCheckoutTest {
         ready(api, pending = 7)
         compose.waitUntil(5_000) { api.checks == 1 }
         compose.onNodeWithTag("checkout-navigation").assertIsEnabled()
-        compose.onNodeWithText(context.getString(R.string.sub_return_app)).assertIsEnabled().performClick()
+        compose.onNodeWithTag("checkout-navigation").performClick()
         assertEquals(1, closes)
         assertEquals(0, api.starts)
         api.deferredStatus!!.complete(Response.success(LavaReply(ok = true, status = "pending")))

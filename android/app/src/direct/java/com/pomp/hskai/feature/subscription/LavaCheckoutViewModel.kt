@@ -26,6 +26,7 @@ data class NativeLavaState(
     val checkoutId: Int = 0, val status: String = "", val paymentUrl: String? = null,
     val launchUrl: String? = null, val error: Boolean = false,
     val paymentFailed: Boolean = false,
+    val choosingPlans: Boolean = false,
     val offer: ExitReply? = null, val closeRequested: Boolean = false,
     val uncertainStart: Boolean = false,
     val region: String = "",
@@ -51,6 +52,8 @@ class LavaCheckoutViewModel(
     private var generation = 0
     private var offerAsked = false
     private var returnToAppAfterStatus = false
+    private var returnToPlansAfterStatus = false
+    private var dismissedCheckoutId = 0
     private val _closeEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val closeEvents = _closeEvents.asSharedFlow()
     init { load() }
@@ -65,7 +68,11 @@ class LavaCheckoutViewModel(
             }
             when (val result = repository.providerOverview(_state.value.mode)) {
                 is ApiResult.Success -> if (current == generation) _state.update { old ->
-                    val block = result.value.lava
+                    // Leaving an unpaid invoice is navigation, not cancellation. Keep
+                    // its ledger/webhook intact without restoring the same UI trap.
+                    val block = result.value.lava?.let {
+                        if (it.pending_checkout_id == dismissedCheckoutId) it.copy(pending_checkout_id = null) else it
+                    }
                     val id = old.checkoutId.takeIf { it > 0 } ?: block?.pending_checkout_id ?: 0
                     val selected = old.copy(loading = false, block = block, region = old.region.ifBlank { region },
                         analyticsSupported = result.value.ok && result.value.pro_analytics_version == 1,
@@ -104,7 +111,7 @@ class LavaCheckoutViewModel(
         val old = _state.value
         if (old.loading || old.busy || !validCheckoutEmail(old.email) || old.checkoutId > 0 || old.uncertainStart || old.block?.blocked_reason != null ||
             old.visiblePlans.none { it.plan_type == old.plan && it.amount != null }) return
-        _state.update { it.copy(busy = true, error = false, paymentFailed = false) }
+        _state.update { it.copy(busy = true, error = false, paymentFailed = false, choosingPlans = false) }
         viewModelScope.launch {
             when (val reply = repository.start(old.plan, old.email.trim(), old.mode, language,
                 old.currency.takeIf { old.mode == "subscription" && it.isNotBlank() },
@@ -134,6 +141,15 @@ class LavaCheckoutViewModel(
         refresh()
     }
 
+    /** An explicit retry may leave a pending invoice; it never starts a sale. */
+    fun chooseOtherPlans() {
+        val old = _state.value
+        if (old.checkoutId <= 0 || old.status == "paid" || old.closeRequested) return
+        returnToPlansAfterStatus = true
+        // Join an in-flight read rather than race a second status request.
+        refresh()
+    }
+
     fun refresh() {
         val old = _state.value
         if (old.busy || old.checkoutId <= 0 || old.status == "paid") return
@@ -151,11 +167,15 @@ class LavaCheckoutViewModel(
                         close()
                         return@launch
                     }
-                    if (failed) {
+                    val choosingPlans = verified && returnToPlansAfterStatus && reply.value.status == "pending"
+                    if (verified) returnToPlansAfterStatus = false
+                    if (failed || choosingPlans) {
                         // Like PWA, return to canonical plans within this attempt. A failed
                         // read must keep new starts fenced until overview is acknowledged.
+                        dismissedCheckoutId = old.checkoutId
                         _state.update { it.copy(busy = false, checkoutId = 0, status = "",
-                            paymentUrl = null, launchUrl = null, paymentFailed = true, uncertainStart = true) }
+                            paymentUrl = null, launchUrl = null, paymentFailed = failed,
+                            choosingPlans = true, uncertainStart = true) }
                         load()
                     } else _state.update {
                         it.copy(busy = false, status = if (verified) reply.value.status else it.status, error = !verified)
@@ -213,6 +233,7 @@ class LavaCheckoutViewModel(
     }
     fun close() {
         returnToAppAfterStatus = false
+        returnToPlansAfterStatus = false
         _state.update { it.copy(busy = false, offer = null, closeRequested = true) }
         _closeEvents.tryEmit(Unit)
     }
