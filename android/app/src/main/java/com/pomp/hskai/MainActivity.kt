@@ -108,6 +108,9 @@ import com.pomp.hskai.feature.profile.IdentitiesViewModel
 import com.pomp.hskai.feature.profile.IdentitiesViewModelFactory
 import com.pomp.hskai.feature.profile.LanguagePicker
 import com.pomp.hskai.feature.profile.DailyGoalPicker
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.pomp.hskai.feature.profile.InboxScreen
+import com.pomp.hskai.feature.profile.InboxViewModel
 import com.pomp.hskai.feature.profile.ProfileScreen
 import com.pomp.hskai.feature.profile.ProfileSettingsViewModel
 import com.pomp.hskai.feature.profile.AccountDeletionViewModel
@@ -489,6 +492,14 @@ private fun AppRoot(
                 factory = RatingViewModel.Factory(app.featureRepository),
             )
             val ratingState by ratingViewModel.state.collectAsStateWithLifecycle()
+            val inboxViewModel: InboxViewModel = viewModel(
+                viewModelStoreOwner = sessionOwner,
+                factory = InboxViewModel.Factory(app.featureRepository),
+            )
+            val inboxState by inboxViewModel.state.collectAsStateWithLifecycle()
+            val inboxListState = rememberLazyListState()
+            var inboxOpen by remember { mutableStateOf(false) }
+
             val settingsViewModel: ProfileSettingsViewModel = viewModel(
                 viewModelStoreOwner = sessionOwner,
                 factory = ProfileSettingsViewModel.Factory(
@@ -553,6 +564,7 @@ private fun AppRoot(
                     courseViewModel.load()
                     // External Pro grants/expiry must reach the shared access refresh effect.
                     profileViewModel.load()
+                    if (inboxOpen) inboxViewModel.load()
                 }
             }
 
@@ -966,6 +978,7 @@ private fun AppRoot(
                 openChallenge = null
                 ratingUserOpen = null
                 ratingChallengesOpen = false
+                inboxOpen = false
                 checkoutVisible = false
                 adRequest = null
                 limitOverlayVisible = false
@@ -1231,6 +1244,7 @@ private fun AppRoot(
                 openDrill = null
                 openChallenge = null
                 ratingChallengesOpen = false
+                inboxOpen = false
                 ratingUserOpen = null
                 phrasebookOpen = false
                 dictionaryOpen = false
@@ -1353,15 +1367,13 @@ private fun AppRoot(
                     onBack = onboardingViewModel::back,
                     onNext = onboardingViewModel::next,
                 )
-            } else if (ratingChallengesOpen) {
+            } else if (ratingChallengesOpen && openChallenge == null) {
                 RatingChallengesScreen(
                     state = ratingState,
                     onRespond = ratingViewModel::respond,
-                    onStartChallenge = { duel ->
-                        ratingChallengesOpen = false
-                        openChallenge = duel
-                    },
+                    onStartChallenge = { duel -> openChallenge = duel },
                     onBack = { ratingChallengesOpen = false },
+                    onRetry = ratingViewModel::loadChallenges,
                 )
             } else if (ratingUserOpen != null) {
                 RatingUserScreen(
@@ -1380,6 +1392,29 @@ private fun AppRoot(
                     onBack = {
                         ratingViewModel.clearChallengeFeedback()
                         ratingUserOpen = null
+                    },
+                )
+            } else if (inboxOpen && openChallenge == null) {
+                InboxScreen(
+                    state = inboxState,
+                    listState = inboxListState,
+                    onBack = { inboxOpen = false },
+                    onRetry = inboxViewModel::load,
+                    onOpenChallenges = {
+                        ratingViewModel.loadChallenges()
+                        ratingChallengesOpen = true
+                    },
+                    onAction = { action ->
+                        inboxOpen = false
+                        when (action) {
+                            "course" -> selectedTab = MainTab.COURSE
+                            "rating" -> selectedTab = MainTab.RATING
+                            "profile" -> selectedTab = MainTab.PROFILE
+                            "subscription", "hsk30_subscription" -> if (BuildConfig.EXTERNAL_CHECKOUT_ENABLED) {
+                                checkoutOrigin = if (action == "hsk30_subscription") "hsk30_content" else "profile_subscription"
+                                checkoutVisible = true
+                            }
+                        }
                     },
                 )
             } else if (openChallenge != null) {
@@ -1781,7 +1816,6 @@ private fun AppRoot(
                                 hints = hints,
                                 onDismissHint = hintsViewModel::dismiss,
                                 onSelectTab = ratingViewModel::selectTab,
-                                onOpenChallenges = { ratingChallengesOpen = true },
                                 onOpenUser = { user ->
                                     ratingViewModel.clearChallengeFeedback()
                                     ratingUserOpen = user
@@ -1827,6 +1861,10 @@ private fun AppRoot(
                                 onReportProblem = openBugReport,
                                 reportVisible = bugReportOpen || bugReportIntroVisible,
                                 onSettingsVisibilityChange = { profileSettingsOpen = it },
+                                onOpenNotifications = {
+                                    inboxViewModel.load()
+                                    inboxOpen = true
+                                },
                                 onRefresh = {
                                     profileViewModel.load()
                                     courseViewModel.load()

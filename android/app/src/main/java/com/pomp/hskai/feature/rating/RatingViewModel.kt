@@ -30,6 +30,8 @@ data class RatingUiState(
     /** Duels this learner is part of: waiting on them, or on the other side. */
     val challenges: List<ChallengeDto> = emptyList(),
     val isChallengeBusy: Boolean = false,
+    val challengesLoading: Boolean = false,
+    val challengesError: ApiError? = null,
     val challengeDelivery: ChallengeDelivery? = null,
     val challengeError: ApiError? = null,
     val referralError: ApiError? = null,
@@ -72,26 +74,21 @@ class RatingViewModel(
     fun load() {
         if (loadInFlight) return
         loadInFlight = true
+        loadChallenges()
         _state.update { it.copy(isLoading = true, referralError = null, error = null) }
         viewModelScope.launch {
             try {
             val rating = async { repository.rating() }
             val referral = async { repository.referral() }
-            val duels = async { repository.challenges() }
 
             val ratingResult = rating.await()
             val referralResult = referral.await()
-            val duelResult = duels.await()
 
             _state.update {
                 it.copy(
                     isLoading = false,
                     rating = (ratingResult as? ApiResult.Success)?.value ?: it.rating,
                     referral = (referralResult as? ApiResult.Success)?.value ?: it.referral,
-                    // A leaderboard that loads without its duels is still a
-                    // leaderboard; only the rating failure is worth reporting.
-                    challenges = (duelResult as? ApiResult.Success)?.value?.items
-                        ?: it.challenges,
                     referralError = (referralResult as? ApiResult.Failure)?.error,
                     error = (ratingResult as? ApiResult.Failure)?.error,
                 )
@@ -99,6 +96,22 @@ class RatingViewModel(
             hasLoaded = ratingResult is ApiResult.Success
             } finally {
                 loadInFlight = false
+            }
+        }
+    }
+
+    /** Inbox entry must not wake leaderboard/referral reads. */
+    fun loadChallenges() {
+        if (_state.value.challengesLoading) return
+        _state.update { it.copy(challengesLoading = true, challengesError = null) }
+        viewModelScope.launch {
+            val result = repository.challenges()
+            _state.update {
+                it.copy(
+                    challengesLoading = false,
+                    challenges = (result as? ApiResult.Success)?.value?.items ?: it.challenges,
+                    challengesError = (result as? ApiResult.Failure)?.error,
+                )
             }
         }
     }
@@ -138,16 +151,16 @@ class RatingViewModel(
 
     fun respond(challengeId: Int, accept: Boolean) {
         if (_state.value.isChallengeBusy) return
-        _state.update { it.copy(isChallengeBusy = true, error = null) }
+        _state.update { it.copy(isChallengeBusy = true, challengesError = null) }
         viewModelScope.launch {
             val result = repository.respondToChallenge(challengeId, accept)
             _state.update {
                 it.copy(
                     isChallengeBusy = false,
-                    error = (result as? ApiResult.Failure)?.error,
+                    challengesError = (result as? ApiResult.Failure)?.error,
                 )
             }
-            if (result is ApiResult.Success) load()
+            if (result is ApiResult.Success) loadChallenges()
         }
     }
 
