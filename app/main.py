@@ -107,6 +107,7 @@ from app.services.trial_reminder_service import TrialReminderService
 from app.services.entitlements.shadow import EntitlementShadowService
 from app.api.miniapp_practice import create_miniapp_practice_router
 from app.api.course_adaptive import create_course_adaptive_router
+from app.api.course_exercise_receipts import create_course_exercise_receipts_router
 from app.api.miniapp_preferences import create_miniapp_preferences_router
 from app.api.desktop_rating import create_desktop_rating_router
 from app.api.desktop_referral import create_desktop_referral_router
@@ -645,6 +646,10 @@ async def _desktop_auth_retention_scheduler() -> None:
                 ).cleanup_expired_records()
             async with async_session_maker() as session:
                 await AccountDeletionService(session, settings).cleanup()
+            # Private exercise answers/snapshots have an independent 90-day
+            # retention bound, including when the experiment is OFF.
+            from app.services.course_exercise_receipt_service import cleanup_receipt_retention
+            await cleanup_receipt_retention(async_session_maker)
             if getattr(settings, "ADMIN_PWA_ENABLED", False):
                 # Required 30-day private screenshot deletion; bounded to at
                 # most 1000 expired reports per hour, independent of Push.
@@ -1015,6 +1020,10 @@ app.include_router(
         settings_obj=settings,
     )
 )
+# Default-OFF neutral receipts, separate from official results and XP.
+app.include_router(create_course_exercise_receipts_router(
+    session_factory=async_session_maker, settings_obj=settings,
+))
 # Bepul limit darvozalari. `app/main.py` dan ajratildi, chunki bu yerdagi
 # hech narsa test bilan qoplanmagan edi — qarang app/api/miniapp_entitlements.py.
 app.include_router(

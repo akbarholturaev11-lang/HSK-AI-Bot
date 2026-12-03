@@ -234,7 +234,8 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
         async with self.sessions() as db:
             result = await allocation_counts(db, since=STAMP - timedelta(days=60), now=STAMP + timedelta(days=1))
             self.assertEqual(result, {"assignment_facts": 1, "assigned_accounts": 1,
-                "shadow_observations": 1, "fallback_facts": 0, "outcomes": None, "treatment_delivery": None})
+                "shadow_observations": 1, "fallback_facts": 0, "outcomes": None, "treatment_delivery": None,
+                "receipts": dict(issued=0, started=0, revealed=0, answered=0)})
         self.assertNotIn("ab_enrolled_at", json.dumps(result))
 
     async def test_coverage_counts_exceed_detail_cap_without_loading_payloads(self):

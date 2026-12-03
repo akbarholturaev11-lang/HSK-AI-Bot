@@ -29,6 +29,7 @@ ASSIGNED_EVENT = "learning_loop_assigned"
 SHADOW_EVENT = "learning_loop_shadow_seen"
 FALLBACK_EVENT = "learning_loop_fallback"
 EVENT_NAMES = (ASSIGNED_EVENT, SHADOW_EVENT, FALLBACK_EVENT)
+RECEIPT_EVENT_NAMES = tuple("learning_loop_receipt_" + stage for stage in ("issued", "started", "revealed", "answered", "key_exposed"))
 ASSIGNMENT_KEY = EXPERIMENT_ID + ":assigned:v1"
 ALLOCATION_SEED = "learning_loop_v1:allocation:1"
 BASELINE_REVISION = "434c7af3b557dd147ff1977abf7c13d7d4e985cd"
@@ -254,18 +255,20 @@ class CourseLearningLoopService:
 
 
 async def allocation_counts(db, *, since: datetime, now: datetime) -> dict:
-    """Three aggregate rows, full selected window; no 5,000-row detail cutoff.
+    """At most eight aggregate rows, full selected window; no 5,000-row detail cutoff.
 
     These are storage/coverage diagnostics, not validated ITT or efficacy.
     The outcome report remains unavailable until task 4.3.
     """
     rows = (await db.execute(select(Event.event_name, func.count(), func.count(func.distinct(Event.user_id)))
         .join(User, User.id == Event.user_id).where(Event.source == EXPERIMENT_ID,
-            Event.event_name.in_(EVENT_NAMES), Event.created_at >= since, Event.created_at <= now)
+            Event.event_name.in_(EVENT_NAMES + RECEIPT_EVENT_NAMES), Event.created_at >= since, Event.created_at <= now)
         .group_by(Event.event_name))).all()
     counts = {name: (facts, accounts) for name, facts, accounts in rows}
     return {"assignment_facts": counts.get(ASSIGNED_EVENT, (0, 0))[0],
             "assigned_accounts": counts.get(ASSIGNED_EVENT, (0, 0))[1],
             "shadow_observations": counts.get(SHADOW_EVENT, (0, 0))[0],
             "fallback_facts": counts.get(FALLBACK_EVENT, (0, 0))[0],
+            "receipts": {stage: counts.get("learning_loop_receipt_" + stage, (0, 0))[0]
+                         for stage in ("issued", "started", "revealed", "answered")},
             "outcomes": None, "treatment_delivery": None}

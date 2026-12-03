@@ -360,6 +360,7 @@ class AdminPwaV10RegressionTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(response["metrics"]["learning_loop"], {
                         "assignment_facts": 0, "assigned_accounts": 0, "shadow_observations": 0,
                         "fallback_facts": 0, "outcomes": None, "treatment_delivery": None,
+                        "receipts": {"issued": 0, "started": 0, "revealed": 0, "answered": 0},
                     })
                 if isinstance(legacy.get("metrics"), dict) and case[0] in ADDED_METRICS:
                     # New series beside the legacy ones; their values are pinned elsewhere.
