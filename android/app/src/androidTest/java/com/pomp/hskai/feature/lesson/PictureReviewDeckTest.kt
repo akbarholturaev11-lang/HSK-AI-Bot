@@ -1,6 +1,5 @@
 package com.pomp.hskai.feature.lesson
 
-import com.pomp.hskai.core.navigation.pressBackOnFocusedWindow
 import android.graphics.Bitmap
 import android.content.res.Configuration
 import android.view.KeyEvent
@@ -218,8 +217,20 @@ class PictureReviewDeckTest {
                 image.compress(Bitmap.CompressFormat.PNG, 100, it)
             }
         }
-        // Exercise one real Back after the settings window is active.
-        compose.pressBackOnFocusedWindow(exit)
+        // The sheet owns a separate focused window. Espresso's root picker
+        // waits for the obscured Activity on headless API 35; deliver the real
+        // hardware Back to Android's focused window. Instrumentation supplies
+        // the keyboard source and FLAG_FROM_SYSTEM required for system Back;
+        // raw UiAutomation key events do not normalize those fields.
+        // Android gives the sheet's window focus only after it is drawn, later
+        // than its semantics appear. A Back sent before that goes to the
+        // Activity window and the sheet stays (a slow CI emulator run).
+        compose.waitUntil(timeoutMillis = 5_000) {
+            var activityFocused = true
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { activityFocused = base.hasWindowFocus() }
+            !activityFocused
+        }
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText(exit).fetchSemanticsNodes().isEmpty()
         }

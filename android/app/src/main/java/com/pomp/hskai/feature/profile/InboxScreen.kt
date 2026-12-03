@@ -111,7 +111,7 @@ fun InboxScreen(
                         action = {
                             TextButton(onClick = onRetry, colors = ButtonDefaults.textButtonColors(
                                 contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-                            )) { Text(stringResource(R.string.action_retry)) }
+                            )) { Text(stringResource(R.string.hsk_course_lesson_flow_retry)) }
                         },
                     ) {
                         Text(stringResource(error.messageRes), style = MaterialTheme.typography.bodyLarge)
