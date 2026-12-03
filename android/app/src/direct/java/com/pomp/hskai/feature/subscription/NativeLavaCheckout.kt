@@ -305,7 +305,7 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                 if (state.uncertainStart && !state.paymentFailed) Text(stringResource(R.string.lava_uncertain), color = com.pomp.hskai.core.design.ProColors.Muted)
                 if (state.error) {
                     Text(stringResource(R.string.lava_error), color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = { if (state.checkoutId > 0) model.refresh() else model.load() }, enabled = !state.busy) {
+                    if (state.checkoutId == 0) TextButton(onClick = model::load, enabled = !state.busy) {
                         Text(stringResource(R.string.hsk_course_lesson_flow_retry))
                     }
                 }
