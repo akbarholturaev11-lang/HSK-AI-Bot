@@ -15,6 +15,17 @@
   Alembic migration together. Keep true video decoding/encoding tests; do not
   replace them with mocks or skip them to conceal absent CI dependencies.
 
+Later Smart migrations reproduced this boundary error: the initializer still
+pinned 0161 and precreated `smart_reminder_analysis_checkpoints` while its
+`smart_reminder_jobs` parent was deferred. Review 0162/0163 together, defer the
+checkpoint table to its real migration, and pin 0163. The static FK-closure test
+now rejects any initial table referencing a deferred parent, alongside the real
+0103-through-head PostgreSQL rehearsal. Empty-QA verification must accept only
+0150's exact inert rollout singleton `(1, 0, 0, waiting)` while continuing to
+reject all learner rows and changed/missing control state. This changes neither
+the fixed Railway binding nor the empty-target approval guard; no initializer
+was run on Railway or a populated database for this repair.
+
 The revoke browser regression must settle the fresh online login and its
 independent private bootstrap reads before revoking that session. Otherwise
 a correctly denied outstanding read can remove the navigation element before

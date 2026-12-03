@@ -1,0 +1,398 @@
+"""Purpose-bound private exercise evidence. No XP, progress or quota writes.
+
+Adapters commit before returning any question, key or verdict. The content
+compiler is a later package: absent private, source-matched material gives
+base, never a question copied from the key-exposed legacy lesson bundle.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import logging
+import os
+from pathlib import Path
+import time
+from datetime import datetime, timedelta, timezone
+from typing import Annotated, Literal
+from uuid import uuid4
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import delete, select
+
+from app.db.models.course_exercise_receipt import CourseExerciseReceipt as Receipt
+from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
+from app.db.models.user import User
+from app.repositories.course_progress_repo import CourseProgressRepository
+from app.services.course_adaptive_lesson_service import _grade
+from app.services.course_levels import content_level
+from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID, RECEIPT_EVENT_NAMES, _utc, has_capability
+from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
+from app.services.course_v3_parts import total_parts
+from app.services.entitlements.lesson_access import LessonAccessService
+from app.services.entitlements.state import EntitlementState, resolve_state
+from app.services.monitoring.backend import report_server_failure
+
+logger = logging.getLogger(__name__)
+
+Purpose = Literal["formative", "mission", "probe_immediate", "probe_delayed"]
+RECEIPT_EVENTS = RECEIPT_EVENT_NAMES
+RETENTION_DAYS = 90
+START_SECONDS = 45
+MODE_MAX_AGE = 15
+BASE = {"ok": True, "enabled": False, "receipt": None}
+ROOT = Path(__file__).resolve().parents[1]
+PRIVATE_CONTENT = ROOT / "course_content" / "learning_loop"
+COURSE_CONTENT = ROOT / "static" / "course_v3_data"
+Identifier = Annotated[str, Field(min_length=1, max_length=120, pattern=r"^[a-zA-Z0-9_.:-]+$")]
+ShortText = Annotated[str, Field(min_length=1, max_length=700)]
+
+
+def _json(value) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def _digest(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+class ReceiptError(Exception):
+    def __init__(self, code: str, status_code: int = 409):
+        super().__init__(code)
+        self.code, self.status_code = code, status_code
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+
+class ReceiptQuestion(_Strict):
+    prompt: ShortText
+    pinyin: str = Field(default="", max_length=700)
+    translation: str = Field(default="", max_length=700)
+    options: list[ShortText] | None = Field(default=None, min_length=2, max_length=8)
+    answer_index: int | None = Field(default=None, ge=0, le=7)
+    tokens: list[Annotated[str, Field(min_length=1, max_length=200)]] | None = Field(default=None, min_length=1, max_length=30)
+    answer_tokens: list[Annotated[str, Field(min_length=1, max_length=200)]] | None = Field(default=None, min_length=1, max_length=30)
+    explanation: str = Field(default="", max_length=600)
+
+    @model_validator(mode="after")
+    def valid_key(self):
+        if self.options is not None:
+            if self.tokens is not None or self.answer_tokens is not None or self.answer_index is None or self.answer_index >= len(self.options):
+                raise ValueError("invalid choice key")
+        elif not self.tokens or self.answer_index is not None or sorted(self.tokens) != sorted(self.answer_tokens or []):
+            raise ValueError("invalid token key")
+        return self
+
+    def public(self):
+        # Explicit projection: no explanation, key, correct flag or arbitrary
+        # compiler fields can cross this boundary before answer/reveal.
+        return self.model_dump(include={"prompt", "pinyin", "translation", "options", "tokens"}, exclude_none=True)
+
+
+class ReceiptSnapshot(_Strict):
+    version: Literal[1]
+    item_id: Identifier
+    purpose: Purpose
+    objective_id: Identifier
+    response_mode: Literal["recognition_choice", "listening_choice", "tiles"]
+    rubric_version: Identifier
+    source_sha: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    source_refs: list[Identifier] = Field(min_length=1, max_length=12)
+    language: Literal["uz", "ru", "tj"]
+    # Only formative practice may opt into the existing local-grade path.
+    key_exposed: bool = False
+    question: ReceiptQuestion
+
+    @model_validator(mode="after")
+    def coherent(self):
+        if self.key_exposed and self.purpose != "formative":
+            raise ValueError("verified receipts cannot expose a key")
+        if (self.response_mode == "tiles") != (self.question.tokens is not None):
+            raise ValueError("response mode/key mismatch")
+        return self
+
+    def exposure_key(self, level, lesson_order):
+        # A new UUID, locale, purpose, source/rubric revision or mode label
+        # cannot make the same task's known key unseen. Truly new compiled
+        # tasks need new item identities; source/mode provenance stays in facts.
+        return EXPERIMENT_ID + ":exposed:" + _digest(_json([level, lesson_order, self.item_id]))
+
+
+def load_receipt_snapshot(*, level: str, lesson_order: int, language: str, item_id: str, purpose: str):
+    """Private compiler output only, bound to the exact original source bytes.
+
+    Task 2.1 owns generating and semantically reviewing this material. No
+    production sidecar is included or inferred from existing exposed keys.
+    """
+    if level not in {"hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3"} or language not in {"uz", "ru", "tj"}:
+        return None
+    path = PRIVATE_CONTENT / level / f"lesson_{lesson_order}_{language}.json"
+    if not path.is_file():
+        return None
+    if path.stat().st_size > 65536:
+        raise ValueError("receipt sidecar too large")
+    bundle = json.loads(path.read_text(encoding="utf-8"))
+    if set(bundle) != {"version", "source_sha", "tasks"} or type(bundle["version"]) is not int or bundle["version"] != 1:
+        raise ValueError("invalid receipt bundle")
+    tasks = bundle["tasks"]
+    if not isinstance(tasks, list) or len(tasks) > 24:
+        raise ValueError("invalid receipt task count")
+    source = COURSE_CONTENT / level / f"lesson_{lesson_order:02d}.json"
+    if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest() != bundle["source_sha"]:
+        return None
+    parsed = [ReceiptSnapshot.model_validate(task) for task in tasks]
+    matches = [task for task in parsed if task.item_id == item_id and task.purpose == purpose and task.language == language]
+    if len(matches) != 1 or matches[0].source_sha != bundle["source_sha"]:
+        return None
+    return matches[0]
+
+
+class LearningLoopModeCache:
+    """Process-local, hard-expiry sample, dated BEFORE the DB read.
+
+    No stale-while-revalidate, polling, positive disk cache or receipt-time
+    refresh. A slow read or lock/access work exceeding the budget gives base.
+    """
+    def __init__(self, clock=time.monotonic):
+        self.clock = clock
+        self.sample = None
+        self._last_clock = None
+        self._lock = asyncio.Lock()
+
+    def fresh(self, sample):
+        now = self.clock()
+        reset = self._last_clock is not None and now < self._last_clock
+        self._last_clock = now
+        if reset:
+            self.sample = None
+            return False
+        return bool(sample and sample[0] == os.getpid() and 0 <= now - sample[1] <= MODE_MAX_AGE)
+
+    async def get(self, session):
+        if self.fresh(self.sample):
+            return self.sample
+        async with self._lock:
+            if not self.fresh(self.sample):
+                started = self.clock()
+                config = await CourseLearningLoopService(session).get_settings()
+                sample = (os.getpid(), started, config)
+                self.sample = sample if self.fresh(sample) else None
+            return self.sample
+
+
+class CourseExerciseReceiptService:
+    def __init__(self, session, *, mode_cache, snapshot_loader=load_receipt_snapshot, now=None):
+        self.session = session
+        self.mode_cache = mode_cache
+        self.snapshot_loader = snapshot_loader
+        self.now = now or (lambda: datetime.now(timezone.utc))
+        self.loop = CourseLearningLoopService(session)
+
+    async def _owner(self, user_id):
+        user = await self.session.scalar(select(User).where(User.id == user_id)
+            .with_for_update(key_share=True).execution_options(populate_existing=True))
+        if user is None or resolve_state(user) == EntitlementState.BLOCKED:
+            raise ReceiptError("learning_loop_access_denied", 403)
+        return user
+
+    async def _access(self, user, level, lesson_order):
+        # Match the existing private lesson-content contract. No reservation
+        # is spent here: Free/pending/expired still need the real lesson start.
+        if content_level(user.level) != level or not 1 <= lesson_order <= total_parts(level):
+            raise ReceiptError("learning_loop_context_changed", 403)
+        progress = await CourseProgressRepository(self.session).get_by_user_id(user.id)
+        completed = int(progress.completed_lessons_count or 0) if progress and progress.level == level else 0
+        if lesson_order > completed + 1:
+            raise ReceiptError("learning_loop_lesson_locked", 403)
+        if level == "hsk1" and str(user.level or "").strip().lower() == "beginner":
+            foundation = await CourseMiniAppProfileService(self.session).foundation_status(user)
+            if foundation.get("required") and not foundation.get("completed"):
+                raise ReceiptError("android_foundation_required", 403)
+        access = await LessonAccessService(self.session).status(user, level=level,
+            lesson_order=lesson_order, completed=completed, consume=False)
+        if not access.get("allowed"):
+            raise ReceiptError("learning_loop_access_denied", 403)
+        unlimited = access.get("unlimited") or resolve_state(user) in {EntitlementState.PRO_ACTIVE, EntitlementState.TEMP_ACCESS}
+        if lesson_order > completed and not access.get("idempotent") and not access.get("policy_free") and not unlimited:
+            raise ReceiptError("lesson_start_required", 403)
+
+    def _snapshot(self, row):
+        if _digest(row.snapshot_json) != row.snapshot_digest:
+            raise ReceiptError("learning_loop_snapshot_invalid")
+        snapshot = ReceiptSnapshot.model_validate_json(row.snapshot_json)
+        if snapshot.purpose != row.purpose or snapshot.language != row.language or snapshot.key_exposed != row.key_exposed:
+            raise ReceiptError("learning_loop_snapshot_invalid")
+        return snapshot
+
+    def _public(self, row):
+        snapshot = self._snapshot(row)
+        question = snapshot.question.model_dump(exclude_none=True) if row.key_exposed else snapshot.question.public()
+        return {"ok": True, "enabled": True, "receipt": {
+            "id": row.id, "request_id": row.request_id, "purpose": row.purpose,
+            "start_by": _utc(row.start_by).isoformat(), "expires_at": _utc(row.expires_at).isoformat(),
+            "started": row.started_at is not None, "key_exposed": row.key_exposed,
+            "question": question}}
+
+    async def _fact(self, row, stage, stamp, **verdict):
+        snapshot = self._snapshot(row)
+        await self.loop._fact(row.user_id, "learning_loop_receipt_" + stage,
+            snapshot.exposure_key(row.level, row.lesson_order) if stage == "key_exposed" else f"{EXPERIMENT_ID}:receipt:{row.id}:{stage}", {
+                "version": 1, "purpose": row.purpose, "client": row.client,
+                "objective_id": snapshot.objective_id, "response_mode": snapshot.response_mode,
+                "rubric_version": snapshot.rubric_version, "source_sha": snapshot.source_sha,
+                "snapshot_digest": row.snapshot_digest, "key_exposed": row.key_exposed,
+                **verdict}, stamp)
+
+    async def _exposed(self, snapshot, user_id, level, lesson_order):
+        return await self.session.scalar(select(Event.id).where(Event.user_id == user_id,
+            Event.event_name == "learning_loop_receipt_key_exposed",
+            Event.dedupe_key == snapshot.exposure_key(level, lesson_order)).limit(1)) is not None
+
+    async def issue(self, user, *, request_id, level, lesson_order, language, item_id, purpose, client, capability):
+        if not has_capability(capability):
+            return dict(BASE)
+        sample = await self.mode_cache.get(self.session)
+        if not self.mode_cache.fresh(sample) or sample[2] is None or sample[2].mode != "ab" or sample[2].veto:
+            return dict(BASE)
+        owner = await self._owner(user.id)
+        fingerprint = _digest(_json([level, lesson_order, language, item_id, purpose, client, capability]))
+        existing = await self.session.scalar(select(Receipt).where(Receipt.user_id == owner.id, Receipt.request_id == request_id))
+        stamp = _utc(self.now())
+        if existing:
+            if existing.request_digest != fingerprint:
+                raise ReceiptError("learning_loop_request_conflict")
+            if stamp >= _utc(existing.expires_at):
+                raise ReceiptError("learning_loop_receipt_expired", 410)
+            if existing.started_at is not None:
+                return self._public(existing)
+            if stamp >= _utc(existing.start_by):
+                return dict(BASE)
+        if not self.mode_cache.fresh(sample):
+            return dict(BASE)
+        assignment, invalid = await self.loop._assignment(owner.id)
+        if invalid or assignment is None or assignment.activated_at != sample[2].activated_at:
+            return dict(BASE)
+        if purpose in {"formative", "mission"} and assignment.arm != "treatment":
+            return dict(BASE)
+        await self._access(owner, level, lesson_order)
+        if existing:
+            return self._public(existing) if self.mode_cache.fresh(sample) else dict(BASE)
+        snapshot = self.snapshot_loader(level=level, lesson_order=lesson_order, language=language, item_id=item_id, purpose=purpose)
+        if snapshot is None:
+            return dict(BASE)
+        if (snapshot.item_id, snapshot.purpose, snapshot.language) != (item_id, purpose, language):
+            raise ReceiptError("learning_loop_snapshot_invalid")
+        if not snapshot.key_exposed and await self._exposed(snapshot, owner.id, level, lesson_order):
+            return dict(BASE)
+        pending = await self.session.scalar(select(Receipt).where(Receipt.user_id == owner.id, Receipt.slot_open.is_(True)))
+        stamp = _utc(self.now())
+        if pending and _utc(pending.start_by) > stamp:
+            return dict(BASE)
+        if not self.mode_cache.fresh(sample):
+            return dict(BASE)
+        if pending:
+            pending.slot_open = False
+            await self.session.flush()
+        raw = snapshot.model_dump_json()
+        row = Receipt(id=str(uuid4()), user_id=owner.id, request_id=request_id, request_digest=fingerprint,
+            purpose=purpose, level=level, lesson_order=lesson_order, language=language, client=client,
+            capability=capability, snapshot_json=raw, snapshot_digest=_digest(raw),
+            assignment_json=assignment.model_dump_json(), slot_open=True, key_exposed=snapshot.key_exposed,
+            created_at=stamp, start_by=stamp + timedelta(seconds=START_SECONDS),
+            expires_at=stamp + timedelta(days=RETENTION_DAYS), revealed_at=stamp if snapshot.key_exposed else None)
+        self.session.add(row)
+        await self.session.flush()
+        await self._fact(row, "issued", stamp)
+        if row.key_exposed:
+            await self._fact(row, "key_exposed", stamp)
+        return self._public(row)
+
+    async def _owned_receipt(self, user, receipt_id, purpose, client):
+        owner = await self._owner(user.id)
+        row = await self.session.scalar(select(Receipt).where(Receipt.id == receipt_id, Receipt.user_id == owner.id).with_for_update())
+        if row is None:
+            raise ReceiptError("learning_loop_receipt_not_found", 404)
+        if row.purpose != purpose or row.client != client:
+            raise ReceiptError("learning_loop_receipt_purpose_mismatch")
+        if _utc(self.now()) >= _utc(row.expires_at):
+            raise ReceiptError("learning_loop_receipt_expired", 410)
+        self._snapshot(row)
+        return owner, row
+
+    async def start(self, user, *, receipt_id, purpose, client):
+        owner, row = await self._owned_receipt(user, receipt_id, purpose, client)
+        if row.started_at is None:
+            if _utc(self.now()) >= _utc(row.start_by):
+                raise ReceiptError("learning_loop_start_expired", 410)
+            await self._access(owner, row.level, row.lesson_order)
+            stamp = _utc(self.now())
+            # Recheck after potentially slow access work; response arrival
+            # cannot move this deadline. The client also checks send age.
+            if stamp >= _utc(row.start_by):
+                raise ReceiptError("learning_loop_start_expired", 410)
+            row.started_at, row.slot_open = stamp, False
+            await self._fact(row, "started", stamp)
+        return {"ok": True, "started": True}
+
+    async def reveal(self, user, *, receipt_id, purpose, client):
+        _, row = await self._owned_receipt(user, receipt_id, purpose, client)
+        if row.started_at is None:
+            raise ReceiptError("learning_loop_not_started")
+        if row.revealed_at is None:
+            row.revealed_at = _utc(self.now())
+            await self._fact(row, "revealed", row.revealed_at)
+            await self._fact(row, "key_exposed", row.revealed_at)
+        return {"ok": True, "feedback": self._snapshot(row).question.model_dump(exclude_none=True)}
+
+    async def answer(self, user, *, receipt_id, purpose, client, answer):
+        _, row = await self._owned_receipt(user, receipt_id, purpose, client)
+        if row.started_at is None:
+            raise ReceiptError("learning_loop_not_started")
+        valid = type(answer) is int or (isinstance(answer, list) and 1 <= len(answer) <= 30
+            and all(type(value) is str and 0 < len(value) <= 200 for value in answer))
+        graded = _grade(self._snapshot(row).question.model_dump(exclude_none=True), answer) if valid else None
+        if graded is None:
+            raise ReceiptError("learning_loop_answer_invalid", 422)
+        response = _json(answer)
+        if row.first_response_at is not None:
+            if row.response_json != response:
+                raise ReceiptError("learning_loop_answer_conflict")
+            return json.loads(row.verdict_json)
+        stamp = _utc(self.now())
+        unaided = row.revealed_at is None and not row.key_exposed and not await self._exposed(
+            self._snapshot(row), row.user_id, row.level, row.lesson_order)
+        result = {"ok": True, "correct": graded[0], "unaided": unaided,
+                  "verified": bool(unaided and graded[0]), "feedback": graded[1]}
+        row.first_response_at, row.response_json, row.verdict_json = stamp, response, _json(result)
+        # Minimal durable provenance is committed in the same transaction,
+        # before private answer/snapshot retention cleanup can remove it.
+        await self._fact(row, "answered", stamp, correct=graded[0], unaided=unaided,
+                         verified=result["verified"])
+        await self._fact(row, "key_exposed", stamp)
+        return result
+
+
+async def purge_expired_receipts(session, *, now, limit=1000):
+    ids = list(await session.scalars(select(Receipt.id).where(Receipt.expires_at <= now)
+        .order_by(Receipt.expires_at, Receipt.id).limit(max(1, min(limit, 1000)))
+        .with_for_update(skip_locked=True)))
+    if ids:
+        await session.execute(delete(Receipt).where(Receipt.id.in_(ids)))
+    return len(ids)
+
+
+async def cleanup_receipt_retention(session_factory, *, now=None):
+    """One bounded pass from the existing hourly retention loop, even OFF.
+
+    Keep failures visible without preventing unrelated privacy cleanups. A
+    failed pass is unavailable, never a fabricated zero removed rows.
+    """
+    try:
+        async with session_factory() as session, session.begin():
+            return await purge_expired_receipts(session, now=now or datetime.now(timezone.utc))
+    except Exception:
+        logger.warning("Learning Loop receipt retention unavailable")
+        report_server_failure("lessons", "server_exception", "learning_loop_retention")
+        return None

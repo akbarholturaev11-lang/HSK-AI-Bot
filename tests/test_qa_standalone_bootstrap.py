@@ -62,7 +62,7 @@ class StandaloneQAInitializerTests(unittest.TestCase):
                          [mod.EXPECTED_HEAD])
         self.assertEqual(mod.EXPECTED_BASELINE, "0102_payment_review_preview")
         # This is an explicit reviewed upgrade, not an arbitrary accepted head.
-        self.assertEqual(mod.EXPECTED_HEAD, "0161_android_pro_funnel")
+        self.assertEqual(mod.EXPECTED_HEAD, "0164_course_exercise_receipts")
 
     def test_new_or_multiple_heads_stop_before_any_schema_creation_or_stamp(self):
         for heads in ([], ["0110_unreviewed"], [mod.EXPECTED_HEAD, "other_head"]):
@@ -85,6 +85,7 @@ class StandaloneQAInitializerTests(unittest.TestCase):
         expected = {
             "smart_reminder_baseline_members", "smart_reminder_baseline_totals",
             "smart_reminder_analysis_events", "smart_reminder_analysis_monthly",
+            "smart_reminder_analysis_checkpoints",
             "smart_reminder_reservation_observations",
             "smart_reminder_android_grants", "smart_reminder_rollout", "smart_reminder_routing", "smart_reminder_mutations",
             "smart_reminder_preferences", "smart_reminder_consents", "smart_reminder_capabilities",
@@ -103,12 +104,20 @@ class StandaloneQAInitializerTests(unittest.TestCase):
             "learner_pwa_push_subscriptions", "learner_pwa_push_outbox",
             "lava_invoices", "lava_webhook_events", "pwa_exit_offers",
             "diagnostic_incidents", "diagnostic_receipts",
-            "course_adaptive_plans",
+            "course_adaptive_plans", "course_exercise_receipts",
         }
         self.assertEqual(set(metadata.tables) - initial, expected)
         self.assertIn("user_identities", initial)
         self.assertIn("users", initial)
         self.assertIn("notification_templates", initial)
+
+    def test_initial_tables_never_reference_a_deferred_migration_parent(self):
+        metadata = mod._registered_model_metadata()
+        initial = mod._initial_schema_tables(metadata)
+        dangling = [(table.name, foreign_key.column.table.name)
+                    for table in initial for foreign_key in table.foreign_keys
+                    if foreign_key.column.table.name in mod.MIGRATION_CREATED_TABLES]
+        self.assertEqual(dangling, [], "defer migration-owned children with their parents")
 
     def test_migration_owned_index_is_deferred_without_mutating_live_metadata(self):
         metadata=mod._registered_model_metadata()
@@ -170,7 +179,8 @@ class StandaloneQASchemaSafetyTests(unittest.IsolatedAsyncioTestCase):
         columns = [{"name": name, "nullable": False} for name in ("visit_day", "source", "visits")]
         primary = {"constrained_columns": ["visit_day", "source"]}
         for case in ("valid", "missing_table", "missing_notification_table",
-                     "bad_columns", "bad_primary_key", "identity_rows", "pwa_rows"):
+                     "bad_columns", "bad_primary_key", "identity_rows", "pwa_rows",
+                     "missing_control", "changed_control"):
             with self.subTest(case=case):
                 missing = ("public_site_traffic_daily" if case == "missing_table" else
                            "notification_templates" if case == "missing_notification_table" else None)
@@ -179,7 +189,11 @@ class StandaloneQASchemaSafetyTests(unittest.IsolatedAsyncioTestCase):
                 key = {"constrained_columns": ["source"]} if case == "bad_primary_key" else primary
                 def execute(statement):
                     query = str(statement)
+                    if "SELECT id, generation, stage, status" in query:
+                        state = (1, 0, 1, "waiting") if case == "changed_control" else (1, 0, 0, "waiting")
+                        return SimpleNamespace(one=lambda: state)
                     value = (mod.EXPECTED_HEAD if "version_num" in query else
+                             (0 if case == "missing_control" else 1) if "FROM smart_reminder_rollout" in query else
                              1 if ((case == "identity_rows" and "FROM user_identities" in query)
                                    or (case == "pwa_rows" and "FROM admin_pwa_credentials" in query)) else 0)
                     return SimpleNamespace(scalar=lambda: value)
@@ -193,6 +207,7 @@ class StandaloneQASchemaSafetyTests(unittest.IsolatedAsyncioTestCase):
                         await mod.verify_qa_tables()
                     else:
                         expected = ("missing_schema_tables" if missing else
+                                    "unexpected_control_state" if case in {"missing_control", "changed_control"} else
                                     "unexpected_user_rows" if case in {"identity_rows", "pwa_rows"} else
                                     "bad_public_traffic_schema")
                         with self.assertRaisesRegex(RuntimeError, expected):

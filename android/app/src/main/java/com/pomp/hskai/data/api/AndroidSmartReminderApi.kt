@@ -89,6 +89,8 @@ interface AndroidSmartReminderApi {
     @SerialName("study_enabled") val studyEnabled: Boolean? = null,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     @SerialName("timezone_name") val timezoneName: String? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    @SerialName("master_enabled") val masterEnabled: Boolean? = null,
 )
 @Serializable data class SmartStudyPreferenceAck(
     val ok: Boolean = false,

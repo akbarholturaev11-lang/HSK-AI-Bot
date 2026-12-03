@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
   <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261122-34865dd3f1cf"></script>
-<script src="/assets/telegram-web-app.js?v=20261019-1"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-bffb131a155e"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-6c41f16962a1"></script>
+<script src="/assets/telegram-web-app.js?v=20261019-1"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-bffb131a155e"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script>
 <link rel="stylesheet" href="/course_v3_data/design-tokens.css?v=20261005">
 <script src="/course_v3_data/hsk-subscription-presentation.js?v=20261128-fb4f323eb5f7"></script>
 <title>HSK AI Pro</title>
@@ -469,6 +469,9 @@ try{tg?.setHeaderColor?.("#ffffff");tg?.setBackgroundColor?.("#ffffff");}catch(e
 
 if(PWA_CHECKOUT_HOST){
   document.documentElement.classList.add("hsk-pwa-browser");
+  // Embedded in the course: its skeleton stays until the first prices
+  // answer, so no country question shows first and then jumps to the plans.
+  if(new URLSearchParams(location.search).get("embedded")==="1"&&window.parent!==window)document.documentElement.classList.add("hsk-checkout-pending");
   document.querySelector("header.top").prepend(document.getElementById("pwaCheckoutBackBtn"));
   // Keep the original checkout; add only the browser-only installed-app
   // identity so an iPhone can navigate between course and receipt safely.
@@ -1778,6 +1781,19 @@ function applyOverview(data){
     state.screenshotNote="";
   }
 }
+/* PWA, embedded from the course (owner, 2026-11-30): the prices the course
+   fetched quietly when Profile opened (no analytics) show at once, for the
+   same verified owner and only for plain plans. The page stays busy, so the
+   pay button stays off until its own answer, which records the visit as
+   before; a failed answer is a failed load, never a payment from memory. */
+function rememberedOverview(){
+  if(!PWA_CHECKOUT_HOST||PARAMS.get("embedded")!=="1"||window.parent===window)return null;
+  if(state.mode!=="subscription"||PARAMS.get("method")||state.campaignId||state.feedbackId||PARAMS.get("inline_manual")==="1"||PWA_RESUME_RECEIPT)return null;
+  try{
+    const pro=window.parent.HSKPwaInlinePro,kept=pro&&typeof pro.prefetched==="function"?pro.prefetched(state.source):null;
+    return kept&&kept.data&&Number.isSafeInteger(Number(kept.owner))?kept:null;
+  }catch(_){return null}
+}
 async function loadOverview(){
   state.done=false;
   state.paymentDecision="";
@@ -1789,7 +1805,17 @@ async function loadOverview(){
     if(state.preview){
       applyOverview(mockOverview());
     }else{
+      const kept=state.overview?null:rememberedOverview();
+      if(kept)checkoutPwaActor().then(function(actor){
+        if(!state.overviewLoading||state.overview||Number(actor.user_id)!==Number(kept.owner))return;
+        state.remembered=true;
+        applyOverview(kept.data);
+        state.lang=normalizeLang(kept.data.language||state.lang);
+        render();
+        document.documentElement.classList.remove("hsk-checkout-pending");
+      }).catch(function(){});
       const data=await api(API.overview,{...contextPayload(),supports_lava:true});
+      state.remembered=false;
       applyOverview(data);
       state.lang=normalizeLang(data.language||state.lang);
       state.loadError=false;
@@ -1800,13 +1826,15 @@ async function loadOverview(){
       applyOverview(mockOverview());
     }else{
       state.loadError=true;
-      applyOverview(state.overview||fallbackOverview());
+      applyOverview(state.remembered?fallbackOverview():(state.overview||fallbackOverview()));
+      state.remembered=false;
     }
     toast(state.preview?tr().preview:tr().loadError);
   }finally{
     state.overviewLoading=false;
     setBusy(false);
     render();
+    document.documentElement.classList.remove("hsk-checkout-pending");
     resumeRejectedReceipt();
   }
 }
@@ -2582,16 +2610,24 @@ $("#nextBtn").addEventListener("click",()=>{
 });
 $("#backBtn").addEventListener("click",()=>setStep(state.step-1));
 if(PWA_CHECKOUT_HOST){
+  // One Back step inside checkout, or null when Back leaves it.
+  function checkoutBackStep(){
+    if(state.paymentSubmitting)return function(){};
+    if(state.supportOpen)return hideSupportSheet;
+    if(state.qrPreviewOpen)return closeQrPreview;
+    if(state.inviteOpen)return hideInviteSheet;
+    if(state.renewalOpen)return function(){state.renewalOpen=false;render()};
+    if(state.step>0&&!state.pending&&!state.done)return function(){setStep(state.step-1)};
+    return null;
+  }
   function checkoutBack(){
-    if(state.paymentSubmitting)return;
-    if(state.supportOpen){hideSupportSheet();return}
-    if(state.qrPreviewOpen){closeQrPreview();return}
-    if(state.inviteOpen){hideInviteSheet();return}
-    if(state.renewalOpen){state.renewalOpen=false;render();return}
-    if(state.step>0&&!state.pending&&!state.done){setStep(state.step-1);return}
+    const step=checkoutBackStep();
+    if(step){step();return}
     returnToCourseFromCheckout();
   }
   window.hskPwaCheckoutBack=checkoutBack;
+  // The course slides the whole checkout away only when Back leaves it.
+  window.hskPwaCheckoutBackCloses=function(){return !checkoutBackStep()};
   $("#pwaCheckoutBackBtn").addEventListener("click",checkoutBack);
   function parentCheckoutNav(){
     try{

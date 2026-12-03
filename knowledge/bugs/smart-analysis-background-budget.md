@@ -40,3 +40,15 @@ Analytics Impact: no new learner event, denominator or metric definition. The
 change repairs optional projection scheduling; missed facts retain replay and
 deduplication. Monitoring Impact: no learner route or intake changes. Expected
 owner contention has its own anonymous result count; real failures still warn.
+
+## CI observer fixture deadline (2026-12-03)
+
+- Cause: the successful HTTP-capture fixture imposed a one-second timeout,
+  stricter than the real two-second observer budget. A shared-runner event-loop
+  pause of 1.17 s cancelled a valid PostgreSQL capture before owner locking;
+  the committed delivery still succeeded, as designed.
+- Fix: ordinary integration fixtures use the production observer default.
+  Explicit short timeout, cancellation and database-lock cases stay unchanged.
+- Risk/prevention: do not increase production budgets to hide runner stalls,
+  or treat an ordinary correctness fixture as a performance benchmark. Keep
+  capture-after-commit, one-fact retry and timeout isolation assertions.

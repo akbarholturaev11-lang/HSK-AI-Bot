@@ -4,10 +4,10 @@ import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.data.api.*
 import com.pomp.hskai.data.repository.OnboardingRepository
 import kotlinx.coroutines.CompletableDeferred
-import okhttp3.ResponseBody.Companion.toResponseBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.*
 import org.junit.Assert.*
 import retrofit2.Response
@@ -20,14 +20,13 @@ class OnboardingViewModelTest {
     private class Fake(private var li: Boolean, private val completed: Boolean = false) : AndroidOnboardingApi {
         var request: AndroidOnboardingRequestDto? = null
         var statusReads = 0
-        var accountLevel = "hsk1"
         var writeAuthorization: String? = null
         var writes = 0
         var disableOnSave = false
         var track = AndroidHsk30OnboardingDto()
+        fun status() = AndroidOnboardingStatusDto(ok = true, completed = completed, liEnabled = li, level = "hsk1", hsk30 = track)
         override suspend fun status(authorization: String): Response<AndroidOnboardingStatusDto> {
-            statusReads++
-            return Response.success(AndroidOnboardingStatusDto(ok = true, completed = completed, liEnabled = li, level = accountLevel, hsk30 = track))
+            statusReads++; return Response.success(status())
         }
         override suspend fun complete(authorization: String, body: AndroidOnboardingRequestDto): Response<AndroidOnboardingCompleteDto> {
             writes++; request = body; writeAuthorization = authorization
@@ -37,166 +36,150 @@ class OnboardingViewModelTest {
             }
             return Response.success(AndroidOnboardingCompleteDto(ok = true, level = "hsk1", lesson = 1))
         }
-        fun model() = OnboardingViewModel(OnboardingRepository(this, { ApiResult.Success("token") }, timezoneOffsetMinutes = { 480 }), "tj")
+        fun repository() = OnboardingRepository(this, { ApiResult.Success("token") }, timezoneOffsetMinutes = { 480 })
+        fun model() = OnboardingViewModel(repository(), "tj")
+    }
+    private fun TestScope.toLevel(vm: OnboardingViewModel) {
+        vm.next(); assertEquals(LiOnboardingScene.Intro, vm.state.value.ui.liScene)
+        vm.next(); assertEquals(LiOnboardingScene.CourseLoading, vm.state.value.ui.liScene)
+        runCurrent(); assertEquals(LiOnboardingScene.Version, vm.state.value.ui.liScene)
+        vm.next(); assertEquals(LiOnboardingScene.Level, vm.state.value.ui.liScene)
+    }
+    private fun TestScope.choosePlan(vm: OnboardingViewModel) {
+        toLevel(vm)
+        vm.selectLevel("beginner"); vm.next()
+        vm.selectGoal("travel"); vm.next()
+        vm.selectDailyMinutes(20); vm.next()
+        vm.selectFocus("listening"); vm.next()
+        assertEquals(LiOnboardingScene.Ready, vm.state.value.ui.liScene)
+        vm.next(); runCurrent()
+        assertEquals(LiOnboardingScene.Habit, vm.state.value.ui.liScene)
+        vm.next(); vm.selectStreak(30); vm.next(); runCurrent()
     }
     @Test fun legacyFlagOffKeepsFourStepsAndNoOptionalPayload() = runTest(dispatcher) {
         val fake = Fake(false); val vm = fake.model(); runCurrent()
         repeat(4) { vm.next() }; runCurrent()
-        assertTrue(vm.state.value.completed)
-        assertNull(fake.request?.goals)
-        assertNull(fake.request?.streakTargetDays)
-        assertEquals(1, fake.writes)
+        assertTrue(vm.state.value.completed); assertNull(fake.request?.goals)
+        assertNull(fake.request?.streakTargetDays); assertEquals(1, fake.writes)
     }
-    @Test fun nativeChoicesHaveStablePrimaryAndSaveOnceBeforeRealProIntro() = runTest(dispatcher) {
-        val fake = Fake(true); val vm = fake.model(); runCurrent()
-        vm.selectGoal("travel"); vm.selectGoal("hsk_exam")
-        vm.selectDailyMinutes(20); vm.selectFocus("listening"); vm.selectStreak(30)
-        repeat(8) { vm.next() }; runCurrent()
-        assertEquals(listOf("travel"), fake.request?.goals)
-        assertEquals("travel", fake.request?.goal)
-        assertEquals(20, fake.request?.dailyMinutes)
-        assertEquals("listening", fake.request?.preferredFocus)
+    @Test fun freshLiChoicesAreDeliberateAndCannotSkipRequiredAnswers() = runTest(dispatcher) {
+        val fake = Fake(true); val vm = fake.model(); runCurrent(); toLevel(vm)
+        assertEquals("", vm.state.value.ui.selectedLevel)
+        assertTrue(vm.state.value.ui.selectedGoals.isEmpty())
+        assertEquals(0, vm.state.value.ui.dailyMinutes)
+        assertEquals("", vm.state.value.ui.preferredFocus)
+        assertEquals(0, vm.state.value.ui.streakTargetDays)
+        vm.next(); assertEquals(LiOnboardingScene.Level, vm.state.value.ui.liScene)
+        vm.selectLevel("beginner"); vm.next(); vm.selectGoal("hsk_exam"); vm.selectGoal("hsk_exam")
+        vm.next(); assertEquals(LiOnboardingScene.Goal, vm.state.value.ui.liScene)
+        assertEquals(0, fake.writes)
+    }
+    @Test fun nativeChoicesSaveOnceBeforeRealProIntro() = runTest(dispatcher) {
+        val fake = Fake(true); val vm = fake.model(); runCurrent(); choosePlan(vm)
+        assertEquals(LiOnboardingScene.Profile, vm.state.value.ui.liScene)
+        vm.next(); runCurrent()
+        assertEquals(listOf("travel"), fake.request?.goals); assertEquals("travel", fake.request?.goal)
+        assertEquals(20, fake.request?.dailyMinutes); assertEquals("listening", fake.request?.preferredFocus)
         assertEquals(30, fake.request?.streakTargetDays)
-        assertFalse(vm.state.value.completed)
-        assertEquals(8, vm.state.value.ui.step)
+        assertFalse(vm.state.value.completed); assertEquals(LiOnboardingScene.ProIntro, vm.state.value.ui.liScene)
         vm.next(); vm.back(); runCurrent(); assertEquals(1, fake.writes)
         vm.finishIntro(); assertTrue(vm.state.value.completed)
     }
+    @Test fun backPreservesAnswersAndTrackChangeClearsOnlyLevel() = runTest(dispatcher) {
+        val fake = Fake(true).apply { track = AndroidHsk30OnboardingDto(enabled = true, liveLevels = listOf("nhsk1")) }
+        val vm = fake.model(); runCurrent(); toLevel(vm)
+        vm.selectLevel("hsk2"); vm.next(); vm.selectGoal("travel"); vm.selectGoal("study_china")
+        vm.loadStatus(showSplash = false); runCurrent()
+        assertEquals(listOf("travel", "study_china"), vm.state.value.ui.selectedGoals)
+        vm.back(); assertEquals("hsk2", vm.state.value.ui.selectedLevel)
+        vm.back(); vm.selectTrack("hsk30"); assertEquals("", vm.state.value.ui.selectedLevel)
+        assertEquals(listOf("travel", "study_china"), vm.state.value.ui.selectedGoals)
+        assertFalse(vm.state.value.ui.hsk30Allowed)
+    }
     @Test fun returningAccountSkipsDraftAndCannotResubmit() = runTest(dispatcher) {
         val fake = Fake(true, completed = true); val vm = fake.model(); runCurrent()
-        repeat(9) { vm.next() }; runCurrent()
-        assertEquals(0, fake.writes)
-        assertTrue(vm.state.value.completed)
+        repeat(20) { vm.next() }; runCurrent(); assertEquals(0, fake.writes); assertTrue(vm.state.value.completed)
     }
     @Test fun rolloutDisabledDuringChoicesReturnsToUsableLegacyForm() = runTest(dispatcher) {
-        val fake=Fake(true); val vm=fake.model(); runCurrent()
-        fake.disableOnSave=true
-        repeat(8) { vm.next() }; runCurrent()
-        assertFalse(vm.state.value.ui.liEnabled)
-        assertEquals(3,vm.state.value.ui.step)
-        assertFalse(vm.state.value.completed)
-        vm.next(); runCurrent()
-        assertNull(fake.request?.goals)
-        assertTrue(vm.state.value.completed)
+        val fake = Fake(true); val vm = fake.model(); runCurrent(); choosePlan(vm)
+        fake.disableOnSave = true; vm.next(); runCurrent()
+        assertFalse(vm.state.value.ui.liEnabled); assertEquals(3, vm.state.value.ui.step)
+        assertFalse(vm.state.value.completed); vm.next(); runCurrent()
+        assertNull(fake.request?.goals); assertTrue(vm.state.value.completed)
     }
     @Test fun olderStatusCannotUndoACommittedOnboardingSave() = runTest(dispatcher) {
-        val late=CompletableDeferred<Response<AndroidOnboardingStatusDto>>()
-        var reads=0
-        val api=object:AndroidOnboardingApi {
-            override suspend fun status(authorization:String):Response<AndroidOnboardingStatusDto> =
-                if (++reads==1) Response.success(AndroidOnboardingStatusDto(ok=true)) else late.await()
-            override suspend fun complete(authorization:String,body:AndroidOnboardingRequestDto)=
-                Response.success(AndroidOnboardingCompleteDto(ok=true,level="hsk1",lesson=1))
+        val late = CompletableDeferred<Response<AndroidOnboardingStatusDto>>()
+        var reads = 0
+        val api = object : AndroidOnboardingApi {
+            override suspend fun status(authorization: String) = if (++reads == 1)
+                Response.success(AndroidOnboardingStatusDto(ok = true)) else late.await()
+            override suspend fun complete(authorization: String, body: AndroidOnboardingRequestDto) =
+                Response.success(AndroidOnboardingCompleteDto(ok = true, level = "hsk1", lesson = 1))
         }
-        val vm=OnboardingViewModel(OnboardingRepository(api,{ ApiResult.Success("test") }),"uz")
-        runCurrent(); vm.loadStatus(showSplash=false); runCurrent()
+        val vm = OnboardingViewModel(OnboardingRepository(api, { ApiResult.Success("test") }), "uz")
+        runCurrent(); vm.loadStatus(showSplash = false); runCurrent()
         repeat(4) { vm.next() }; runCurrent(); assertTrue(vm.state.value.completed)
-        late.complete(Response.success(AndroidOnboardingStatusDto(ok=true,completed=false)))
-        runCurrent(); assertTrue(vm.state.value.completed); assertEquals(1,vm.state.value.launch?.lesson)
+        late.complete(Response.success(AndroidOnboardingStatusDto(ok = true, completed = false)))
+        runCurrent(); assertTrue(vm.state.value.completed); assertEquals(1, vm.state.value.launch?.lesson)
     }
-
+    @Test fun backFromRealLoadingCannotBeUndoneByLateResponse() = runTest(dispatcher) {
+        val late = CompletableDeferred<Response<AndroidOnboardingStatusDto>>()
+        var reads = 0
+        val api = object : AndroidOnboardingApi {
+            override suspend fun status(authorization: String) = if (++reads == 1)
+                Response.success(AndroidOnboardingStatusDto(ok = true, liEnabled = true)) else late.await()
+            override suspend fun complete(authorization: String, body: AndroidOnboardingRequestDto): Response<AndroidOnboardingCompleteDto> = error("No save")
+        }
+        val vm = OnboardingViewModel(OnboardingRepository(api, { ApiResult.Success("test") }), "uz")
+        runCurrent(); vm.next(); vm.next(); runCurrent(); vm.back()
+        late.complete(Response.success(AndroidOnboardingStatusDto(ok = true, liEnabled = true)))
+        runCurrent(); assertEquals(LiOnboardingScene.Intro, vm.state.value.ui.liScene)
+    }
     @Test fun guestFinishesChoicesWithoutReadingBearerOrWritingProfile() = runTest(dispatcher) {
-        val api = Fake(true)
-        var saved: GuestLiDraft? = null
-        val model = OnboardingViewModel(
-            OnboardingRepository(api, { error("Guest cannot read an access token") }), "uz",
-            guestPreview = AndroidOnboardingStatusDto(ok = true, liEnabled = true),
-            onGuestReady = { saved = it },
-        )
-        model.selectDailyMinutes(20)
-        repeat(8) { model.next() }
-        runCurrent()
-        assertEquals(20, saved?.minutes)
-        assertEquals(0, api.statusReads)
-        assertEquals(0, api.writes)
-        assertNull(model.state.value.launch)
+        val api = Fake(true); var saved: GuestLiDraft? = null
+        val preview = object : AndroidGuestOnboardingApi {
+            override suspend fun preview() = Response.success(api.status())
+        }
+        val model = OnboardingViewModel(OnboardingRepository(api, { error("No guest bearer") }, previewApi = preview), "uz",
+            guestPreview = api.status(), onGuestReady = { saved = it })
+        choosePlan(model)
+        assertEquals(20, saved?.minutes); assertEquals(listOf("travel"), saved?.goals)
+        assertEquals(0, api.statusReads); assertEquals(0, api.writes); assertNull(model.state.value.launch)
+        model.back(); assertEquals(LiOnboardingScene.Streak, model.state.value.ui.liScene)
     }
-
     @Test fun guestDraftResumesOnceUsingTheSameVerifiedBearer() = runTest(dispatcher) {
-        val api = Fake(true)
-        var tokens = 0
-        var claims = 0
-        val model = OnboardingViewModel(
-            OnboardingRepository(api, { ApiResult.Success("session-${++tokens}") }), "uz",
-            claimGuestDraft = {
-                claims++
-                GuestLiDraft.from(OnboardingUiState(dailyMinutes = 20))
-            },
-        )
-        model.loadStatus()
-        runCurrent()
-        assertEquals(1, claims)
-        assertEquals(1, tokens)
-        assertEquals(1, api.writes)
+        val api = Fake(true); var tokens = 0; var claims = 0
+        val model = OnboardingViewModel(OnboardingRepository(api, { ApiResult.Success("session-${++tokens}") }), "uz",
+            claimGuestDraft = { claims++; GuestLiDraft.from(OnboardingUiState(dailyMinutes = 20)) })
+        model.loadStatus(); runCurrent()
+        assertEquals(1, claims); assertEquals(1, tokens); assertEquals(1, api.writes)
         assertEquals("Bearer session-1", api.writeAuthorization)
         assertEquals("native_li_guest_v1", api.request?.activationVariant)
-        assertEquals(20, api.request?.dailyMinutes)
-        assertEquals(8, model.state.value.ui.step)
+        assertEquals(LiOnboardingScene.ProIntro, model.state.value.ui.liScene)
     }
-
+    @Test fun disabledGuestRolloutReturnsToNativeLoginWithoutSavingOrReadingBearer() = runTest(dispatcher) {
+        val api = Fake(true)
+        val preview = object : AndroidGuestOnboardingApi {
+            override suspend fun preview() = Response.success(AndroidOnboardingStatusDto(ok = true, liEnabled = false))
+        }
+        val vm = OnboardingViewModel(OnboardingRepository(api, { error("No guest bearer") }, previewApi = preview), "uz",
+            guestPreview = api.status())
+        vm.next(); vm.next(); runCurrent()
+        assertFalse(vm.state.value.ui.liEnabled)
+        assertEquals(0, api.writes); assertEquals(0, api.statusReads)
+    }
     @Test fun savedAccountAndDisabledFlagNeverReplayGuestDraft() = runTest(dispatcher) {
         listOf(Fake(true, completed = true), Fake(false)).forEach { api ->
-            var claims = 0
-            val model = OnboardingViewModel(
-                OnboardingRepository(api, { ApiResult.Success("verified") }), "uz",
-                claimGuestDraft = { claims++; GuestLiDraft.from(OnboardingUiState()) },
-            )
-            runCurrent()
-            assertEquals(1, claims)
-            assertEquals(0, api.writes)
-            assertEquals(0, model.state.value.ui.step)
+            val model = OnboardingViewModel(api.repository(), "uz", claimGuestDraft = { GuestLiDraft.from(OnboardingUiState()) })
+            runCurrent(); assertEquals(0, api.writes); assertEquals(0, model.state.value.ui.step)
         }
     }
-
     @Test fun guestTrackWithoutVerifiedAccessReturnsToTrackChoice() = runTest(dispatcher) {
-        val api = Fake(true).apply {
-            track = AndroidHsk30OnboardingDto(enabled = true, allowed = false, liveLevels = listOf("nhsk1"))
-        }
-        val model = OnboardingViewModel(
-            OnboardingRepository(api, { ApiResult.Success("verified") }), "uz",
-            claimGuestDraft = {
-                GuestLiDraft.from(OnboardingUiState(selectedTrack = "hsk30", selectedLevel = "nhsk1", dailyMinutes = 20))
-            },
-        )
-        runCurrent()
-        assertEquals(0, api.writes)
-        assertEquals(1, model.state.value.ui.step)
-        assertEquals("hsk20", model.state.value.ui.selectedTrack)
-        assertEquals(20, model.state.value.ui.dailyMinutes)
+        val api = Fake(true).apply { track = AndroidHsk30OnboardingDto(enabled = true, liveLevels = listOf("nhsk1")) }
+        val model = OnboardingViewModel(api.repository(), "uz", claimGuestDraft = {
+            GuestLiDraft.from(OnboardingUiState(selectedTrack = "hsk30", selectedLevel = "nhsk1", dailyMinutes = 20))
+        })
+        runCurrent(); assertEquals(0, api.writes); assertEquals(LiOnboardingScene.Version, model.state.value.ui.liScene)
+        assertEquals("hsk20", model.state.value.ui.selectedTrack); assertEquals(20, model.state.value.ui.dailyMinutes)
     }
-    @Test fun newLearnerWithoutHsk30EntitlementDefaultsToAccessibleHsk20() = runTest(dispatcher) {
-        val fake = Fake(true)
-        fake.track = AndroidHsk30OnboardingDto(
-            enabled = true, allowed = false, liveLevels = listOf("nhsk1"),
-        )
-        val model = fake.model()
-        runCurrent()
-        assertEquals("hsk20", model.state.value.ui.selectedTrack)
-        assertTrue(model.state.value.ui.hsk30Enabled)
-        assertFalse(model.state.value.ui.hsk30Allowed)
-    }
-
-    @Test fun unavailableSavedHsk30TrackDoesNotBlockFreshOnboarding() = runTest(dispatcher) {
-        val fake = Fake(true)
-        fake.accountLevel = "nhsk1"
-        fake.track = AndroidHsk30OnboardingDto(
-            enabled = true, allowed = false, liveLevels = listOf("nhsk1"),
-        )
-        val model = fake.model()
-        runCurrent()
-        assertEquals("hsk20", model.state.value.ui.selectedTrack)
-        assertEquals("beginner", model.state.value.ui.selectedLevel)
-    }
-
-    @Test fun allowedNewLearnerStillCanDefaultToHsk30() = runTest(dispatcher) {
-        val fake = Fake(true)
-        fake.track = AndroidHsk30OnboardingDto(
-            enabled = true, allowed = true, liveLevels = listOf("nhsk1"),
-        )
-        val model = fake.model()
-        runCurrent()
-        assertEquals("hsk30", model.state.value.ui.selectedTrack)
-        assertEquals("nhsk1", model.state.value.ui.selectedLevel)
-    }
-
 }

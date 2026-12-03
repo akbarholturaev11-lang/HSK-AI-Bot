@@ -6,8 +6,10 @@ public bootstrap shell the authenticated delivery injects.
 """
 import ast
 import json
+import logging
 import mimetypes
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -160,7 +162,22 @@ def pwa_document():
     # The first Course shell and all four layout-specific existing tab shells
     # must be present; variant classes are required for geometry fidelity.
     assert source.count('class="pwa-initial-shell') >= 5
-    return source.replace("</head>", css + "</head>", 1).replace(sdk, "", 1)
+    source = source.replace("</head>", css + "</head>", 1).replace(sdk, "", 1)
+    # Task 2.9: production's own move of the four character scripts, run here
+    # without importing the app.
+    move = {"re": re, "logging": logging}
+    names = ("_PWA_CHARACTER", "_TABLER_CDN_CSS", "_PWA_ICONS_CSS")
+    nodes = [node for node in tree.body
+             if (isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id.startswith(names)
+                                                       for t in node.targets))
+             or (isinstance(node, ast.FunctionDef) and node.name == "_pwa_character_scripts_after_shell")]
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), "app/api/pwa_auth.py", "exec"), move)
+    moved = move["_pwa_character_scripts_after_shell"](source.encode("utf-8")).decode("utf-8")
+    assert moved != source, "the character scripts left <head>"
+    # Task 2.14: the app's icon subset instead of the cdnjs stylesheet.
+    cdn, icons = move["_TABLER_CDN_CSS"].decode(), move["_PWA_ICONS_CSS"].decode()
+    assert moved.count(cdn) == 1
+    return moved.replace(cdn, icons)
 
 
 def test_course_goal_ring_navigates_and_renders_profile_once():
@@ -767,6 +784,135 @@ def test_rating_retry_keeps_podium_and_rows_in_place():
             page.locator("#s-rating .pwa-rating-body[aria-busy=true]").wait_for()
             assert len(held) == 1
             assert page.locator("#s-course .uban").count() > 0
+        finally:
+            browser.close()
+
+
+def _leaderboard(prefix, count=8):
+    return {"ok": True, "league": "Bronze", "league_size": count,
+            "leaderboard": [{"name": f"{prefix} {i}", "rank": i, "xp": 100 - i * 10, "total_xp": 900 - i * 25}
+                            for i in range(1, count + 1)]}
+
+
+# Every frame from the tap until stop: was a Rating placeholder visible?
+RATING_PLACEHOLDER_PROBE = """() => { window.__ratingBusy = 0; window.__ratingProbe = true;
+  (function tick() {
+    const busy = document.querySelector('#s-rating [aria-busy=true]');
+    if (busy && busy.getClientRects().length) window.__ratingBusy++;
+    if (window.__ratingProbe) requestAnimationFrame(tick);
+  })(); }"""
+
+
+@pytest.mark.parametrize("width", [320, 390, 430])
+def test_rating_repeat_open_shows_the_list_it_has_and_refreshes_in_place(width):
+    """Task 2.16: a repeat open shows the verified list at once and refreshes it.
+
+    Returning to Course refreshes the course progress, which marks Rating for
+    a reload. The next open must not go back to the placeholders: it shows
+    the list this session already verified, then the fresh one in place. A
+    failed refresh keeps the list; another owner never sees it.
+    """
+    from tests.pwa_layout_geometry import capture_geometry, assert_reserved_layout
+
+    payload = json.loads((STATIC / "course_v3_data/hsk1.json").read_text(encoding="utf-8"))
+    payload.update(authenticated=True, level="hsk1")
+    payload["user"] = {"name": "Verified", "avatar": "阿", "language": "ru",
+                       "is_paid": True, "state": "PRO_ACTIVE", "onboarding_completed": True}
+    held, errors, session_owner = [], [], [31]
+
+    def serve(route):
+        path = urlsplit(route.request.url).path
+        if path == "/iphone-pwa/course":
+            route.fulfill(status=200, content_type="text/html", body=pwa_document())
+        elif path == "/iphone-pwa":
+            route.fulfill(status=200, content_type="text/html", body="<h1>Sign in</h1>")
+        elif path == "/api/v3/pwa-auth/session":
+            route.fulfill(status=200, json={"ok": True, "user_id": session_owner[0], "csrf": "test-csrf"})
+        elif path == "/api/v3/pwa/map":
+            route.fulfill(status=200, json=payload, headers={"X-HSK-PWA-User-ID": "31"})
+        elif path == "/api/v3/pwa/gamification":
+            held.append(route)
+        elif path.startswith("/api/"):
+            route.fulfill(status=404, json={"ok": False})
+        else:
+            file = (STATIC / path.lstrip("/")).resolve()
+            if file.is_file() and file.is_relative_to(STATIC.resolve()):
+                mime, _ = mimetypes.guess_type(file)
+                route.fulfill(path=str(file), content_type=mime or "application/octet-stream")
+            else:
+                route.fulfill(status=404, body="")
+
+    anchors = {"title": "#s-rating .rating-title", "podium": "#s-rating .rating-podium-list",
+               "members": "#s-rating .rating-podium-meta", "first-row": "#s-rating .lr", "nav": "#nav"}
+
+    def leave_and_refresh(page):
+        # Showing Course refreshes the progress, which resets ratingLoaded.
+        page.locator('#nav button[data-s="course"]').click()
+        page.wait_for_function("ratingLoaded === false && !PROGRESS_REFRESH")
+
+    def open_rating(page):
+        page.evaluate(RATING_PLACEHOLDER_PROBE)
+        page.locator('#nav button[data-s="rating"]').click()
+        # The tap's own task already shows the kept list.
+        return page.evaluate("""() => ({busy: !!document.querySelector('#s-rating [aria-busy=true]'),
+          rows: [...document.querySelectorAll('#s-rating .lr')].map(r => r.textContent)})""")
+
+    with sync_playwright() as playwright:
+        browser = getattr(playwright, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
+        try:
+            page = browser.new_context(viewport={"width": width, "height": 844},
+                                       is_mobile=True, reduced_motion="reduce").new_page()
+            page.set_default_timeout(15000)
+            page.on("pageerror", lambda err: errors.append(str(err)))
+            page.route("**/*", serve)
+            page.goto(ORIGIN + "/iphone-pwa/course?lang=ru", wait_until="domcontentloaded")
+            page.locator("#s-course .uban").first.wait_for()
+            # First open: the placeholders, then the list (unchanged).
+            page.locator('#nav button[data-s="rating"]').click()
+            page.locator("#s-rating .pwa-rating-shell[aria-busy=true]").wait_for()
+            held.pop().fulfill(status=200, json=_leaderboard("First"))
+            page.get_by_text("First 1", exact=True).wait_for()
+            first = capture_geometry(page, anchors)
+
+            # Repeat open: the list at once, no placeholder frame, then the fresh list in place.
+            leave_and_refresh(page)
+            shown = open_rating(page)
+            assert shown["busy"] is False and any("First 1" in row for row in shown["rows"]), shown
+            page.wait_for_function("() => window.__ratingBusy === 0 && document.querySelectorAll('#s-rating .lr').length")
+            assert len(held) == 1, "the kept list is refreshed once"
+            assert_reserved_layout(first, capture_geometry(page, anchors))
+            held.pop().fulfill(status=200, json=_leaderboard("Fresh"))
+            page.get_by_text("Fresh 1", exact=True).wait_for()
+            assert page.get_by_text("First 1", exact=True).count() == 0
+            assert_reserved_layout(first, capture_geometry(page, anchors))
+            page.evaluate("window.__ratingProbe = false")
+            assert page.evaluate("window.__ratingBusy") == 0, "no placeholder frame on a repeat open"
+
+            # A failed refresh keeps the list; the next open tries again.
+            leave_and_refresh(page)
+            assert open_rating(page)["busy"] is False
+            held.pop().fulfill(status=503, json={"ok": False})
+            page.wait_for_function("!ratingPending")
+            assert page.get_by_text("Fresh 1", exact=True).is_visible()
+            assert page.locator("#s-rating .pwa-rating-error").count() == 0
+            page.evaluate("window.__ratingProbe = false")
+            assert page.evaluate("window.__ratingBusy") == 0
+            leave_and_refresh(page)
+            assert open_rating(page)["busy"] is False
+            assert len(held) == 1
+            held.pop().fulfill(status=200, json=_leaderboard("Again"))
+            page.get_by_text("Again 1", exact=True).wait_for()
+            page.evaluate("window.__ratingProbe = false")
+
+            # Another owner never sees this list: the placeholders, then sign-in.
+            leave_and_refresh(page)
+            session_owner[0] = 32
+            page.evaluate("PWA_COURSE_USER_ID = 32")
+            shown = open_rating(page)
+            # Only the placeholder rows (no text): none of the previous owner's names.
+            assert shown["busy"] is True and not any(row.strip() for row in shown["rows"]), shown
+            assert page.get_by_text("Again 1", exact=True).count() == 0
+            assert not errors
         finally:
             browser.close()
 

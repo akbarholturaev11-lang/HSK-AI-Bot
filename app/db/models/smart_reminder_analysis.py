@@ -53,6 +53,15 @@ class SmartReminderAnalysisMonthly(Base):
     fact_count: Mapped[int] = mapped_column(BigInteger)
 
 
+class SmartReminderAnalysisCheckpoint(Base):
+    """Operational recheck time; never an analytics fact or source watermark."""
+    __tablename__ = "smart_reminder_analysis_checkpoints"
+    __table_args__ = (Index("ix_smart_analysis_checkpoint_checked", "checked_at"),)
+    job_id: Mapped[str] = mapped_column(
+        ForeignKey("smart_reminder_jobs.id", ondelete="CASCADE"), primary_key=True)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class SmartReminderReservationObservation(Base):
     __tablename__ = "smart_reminder_reservation_observations"
     __table_args__ = (
@@ -88,6 +97,7 @@ class SmartReminderBaselineMember(Base):
     timezone_name: Mapped[str] = mapped_column(String(64))
     course_key: Mapped[str] = mapped_column(String(32))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_reconciled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     observed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     observed_active_days: Mapped[int] = mapped_column(Integer, server_default="0")
     observed_units: Mapped[int] = mapped_column(BigInteger, server_default="0")

@@ -26,6 +26,23 @@
     <string name="li_goals_work_china_hd" formatted="false">Работа с Китаем</string>
     <string name="li_goals_work_china_s" formatted="false">Вежливая рабочая речь</string>
     <string name="li_goals_work_china_say" formatted="false">Навстречу новым возможностям!</string>
+    <string name="li_lv20_beginner_hd" formatted="false">Начинаю с нуля</string>
+    <string name="li_lv20_beginner_s" formatted="false">Сначала ханцзы, пиньинь и тоны</string>
+    <string name="li_lv20_beginner_say" formatted="false">Тогда начнём с чистого листа!</string>
+    <string name="li_lv20_hsk1_s" formatted="false">Уже немного знаю китайский</string>
+    <string name="li_lv20_hsk1_say" formatted="false">Отлично! Освежим базу и пойдём дальше.</string>
+    <string name="li_lv20_hsk2_s" formatted="false">Базовое общение</string>
+    <string name="li_lv20_hsk2_say" formatted="false">Хорошая база — будем её расширять!</string>
+    <string name="li_lv20_hsk3_s" formatted="false">Повседневное общение</string>
+    <string name="li_lv20_hsk3_say" formatted="false">Впечатляет! Добавим больше живой речи.</string>
+    <string name="li_lv20_hsk4_s" formatted="false">Свободное общение</string>
+    <string name="li_lv20_hsk4_say" formatted="false">Серьёзный уровень — доведём речь до свободы!</string>
+    <string name="li_lv30_nhsk1_s" formatted="false">Новый стандарт · уровень 1</string>
+    <string name="li_lv30_nhsk1_say" formatted="false">Новый стандарт с первого шага — отличный выбор!</string>
+    <string name="li_lv30_nhsk2_s" formatted="false">Новый стандарт · уровень 2</string>
+    <string name="li_lv30_nhsk2_say" formatted="false">Хорошая база — будем её расширять!</string>
+    <string name="li_lv30_nhsk3_s" formatted="false">Новый стандарт · уровень 3</string>
+    <string name="li_lv30_nhsk3_say" formatted="false">Впечатляет! Добавим больше живой речи.</string>
     <string name="li_streaks_14_len" formatted="false">2 недели</string>
     <string name="li_streaks_14_say" formatted="false">Две недели — это уже не случайность!</string>
     <string name="li_streaks_30_len" formatted="false">1 месяц</string>
@@ -40,27 +57,52 @@
     <string name="li_times_30_say" formatted="false">Мощно! Составим насыщенный план.</string>
     <string name="li_times_5_say" formatted="false">Даже 5 минут в день — это шаг вперёд!</string>
     <string name="li_copy_accounttitle" formatted="false">У вас есть аккаунт в HSK AI?</string>
+    <string name="li_copy_ask" formatted="false">Сколько китайского вы уже знаете?</string>
+    <string name="li_copy_askgoal" formatted="false">Зачем вам китайский?</string>
+    <string name="li_copy_askversion" formatted="false">С какой версии HSK вы хотите начать?</string>
     <string name="li_copy_back" formatted="false">Назад</string>
+    <string name="li_copy_close" formatted="false">Закрыть</string>
     <string name="li_copy_cont" formatted="false">Продолжить</string>
     <string name="li_copy_days" formatted="false">дней</string>
+    <string name="li_copy_endnote" formatted="false">Всё готово. Перейдём к вашему первому уроку.</string>
     <string name="li_copy_first" formatted="false">Начать первый урок</string>
     <string name="li_copy_firsttime" formatted="false">Я впервые в HSK AI</string>
     <string name="li_copy_focusq" formatted="false">На чём сделать упор?</string>
     <string name="li_copy_focussub" formatted="false">Это подсказка для плана. Ошибки система найдёт сама.</string>
+    <string name="li_copy_goalhint" formatted="false">Подберём акцент в вашем плане на день.</string>
+    <string name="li_copy_gotit" formatted="false">Понятно</string>
+    <string name="li_copy_habit" formatted="false">Отлично! Теперь будем закреплять полезную привычку — заниматься нужно каждый день!</string>
     <string name="li_copy_haveaccount" formatted="false">У меня уже есть аккаунт</string>
     <string name="li_copy_hello" formatted="false">Привет! Я учитель Ли.</string>
+    <string name="li_copy_hello1" formatted="false">你好</string>
+    <string name="li_copy_hello1py" formatted="false">nǐ hǎo</string>
+    <string name="li_copy_hello1tr" formatted="false">Привет</string>
+    <string name="li_copy_hsk20note" formatted="false">Учебники старого HSK 2.0</string>
+    <string name="li_copy_hsk30note" formatted="false">Новые учебники HSK 3.0</string>
     <string name="li_copy_intro" formatted="false">Ответьте на 5 коротких вопросов — и начнём первый урок!</string>
     <string name="li_copy_later" formatted="false">Позже</string>
+    <string name="li_copy_letsgo" formatted="false">Поехали</string>
+    <string name="li_copy_levelhint" formatted="false">HSK — это уровни знания китайского языка.</string>
+    <string name="li_copy_loadcourse" formatted="false">Загружаем курс…</string>
+    <string name="li_copy_loadcoursetext" formatted="false">Курс построен по учебникам HSK: от иероглифов и тонов до свободной речи.</string>
+    <string name="li_copy_loadlesson" formatted="false">Загружаем…</string>
+    <string name="li_copy_loadlessontext" formatted="false">В каждом уроке — иероглифы, пиньинь и перевод, шаг за шагом.</string>
     <string name="li_copy_min" formatted="false">мин</string>
     <string name="li_copy_multihint" formatted="false">Можно выбрать несколько.</string>
+    <string name="li_copy_noads" formatted="false">Без рекламы</string>
     <string name="li_copy_nocharge" formatted="false">Деньги автоматически не спишутся.</string>
+    <string name="li_copy_opta" formatted="false">再见 zàijiàn</string>
+    <string name="li_copy_optb" formatted="false">你好 nǐ hǎo</string>
+    <string name="li_copy_optok" formatted="false">谢谢 xièxie</string>
     <string name="li_copy_probody" formatted="false">Попробуете все основные возможности. Деньги автоматически не спишутся.</string>
     <string name="li_copy_procta" formatted="false">Попробовать 7 дней бесплатно</string>
     <string name="li_copy_protitle" formatted="false">HSK AI Pro — 7 дней бесплатно</string>
     <string name="li_copy_profile" formatted="false">Не потеряйте свой прогресс! Давайте создадим вам профиль.</string>
+    <string name="li_copy_q1" formatted="false">«Спасибо» по-китайски?</string>
     <string name="li_copy_ready" formatted="false">Отлично! Приступим к вашему первому уроку!</string>
     <string name="li_copy_signupsub" formatted="false">Выберите способ создания аккаунта</string>
     <string name="li_copy_signuptitle" formatted="false">Создайте профиль</string>
+    <string name="li_copy_streakcta" formatted="false">Идти к цели</string>
     <string name="li_copy_streakq" formatted="false">Давайте поставим цель по дням в ударе, чтобы всё было серьёзно!</string>
     <string name="li_copy_t1" formatted="false">Внимание только на учёбе</string>
     <string name="li_copy_t1s" formatted="false">Учите китайский каждый день в удобном для вас темпе.</string>
@@ -71,6 +113,9 @@
     <string name="li_copy_timeq" formatted="false">Сколько минут в день у вас есть?</string>
     <string name="li_copy_timesub" formatted="false">От этого зависит длина плана на день.</string>
     <string name="li_copy_trialon" formatted="false">HSK AI Pro открыт на 7 дней</string>
+    <string name="li_copy_versionhint" formatted="false">Выбранная версия определит учебники курса.</string>
+    <string name="li_copy_voiceme" formatted="false">Хорошо, спасибо!</string>
+    <string name="li_copy_voicetr" formatted="false">Привет! Как дела?</string>
     <string name="li_progoal_daily_communication_subtitle" formatted="false">Общайтесь с ИИ, слушайте и учитесь отвечать.</string>
     <string name="li_progoal_daily_communication_title" formatted="false">Тренируйте разговорный китайский</string>
     <string name="li_progoal_hsk_exam_subtitle" formatted="false">Проверяйте свои знания с заданиями и тестами HSK.</string>
@@ -81,4 +126,8 @@
     <string name="li_progoal_travel_title" formatted="false">Общайтесь по-китайски в поездке</string>
     <string name="li_progoal_work_china_subtitle" formatted="false">Тренируйте повседневные рабочие диалоги и важные слова.</string>
     <string name="li_progoal_work_china_title" formatted="false">Развивайте китайский для работы</string>
+    <string name="li_trialoffer_activated" formatted="false">7 бесплатных дней активированы</string>
+    <string name="li_trialoffer_begin" formatted="false">Начинаем 🔥</string>
+    <string name="li_trialoffer_daily" formatted="false">Ваш ритм — {minutes} минут в день.</string>
+    <string name="li_trialoffer_streak" formatted="false">Ваша цель серии — {days} дней подряд.</string>
 </resources>

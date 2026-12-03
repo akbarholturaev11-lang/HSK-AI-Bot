@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -50,6 +49,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pomp.hskai.R
+import com.pomp.hskai.core.design.components.HskContentSkeleton
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.settings.AppSettings
 import com.pomp.hskai.core.text.PinyinSearch
@@ -104,6 +107,8 @@ fun ReadyPhrasesScreen(
     json: Json,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The catalogue's JSON text; tests hold it to see the loading frame. */
+    catalogText: suspend (Context) -> String = { readReadyPhrasesAsset(it) },
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -121,9 +126,7 @@ fun ReadyPhrasesScreen(
         scope.launch {
             val result = runCatching {
                 withContext(Dispatchers.IO) {
-                    context.assets.open("ready-phrases-v1.json").bufferedReader().use {
-                        json.decodeFromString<ReadyPhraseCatalog>(it.readText())
-                    }
+                    json.decodeFromString<ReadyPhraseCatalog>(catalogText(context))
                 }
             }
             catalog = result.getOrNull()?.takeIf { it.phrases.isNotEmpty() && it.categories.isNotEmpty() }
@@ -222,19 +225,23 @@ fun ReadyPhrasesScreen(
             }
         }
         val total = if (selectedFilter == "saved") favorites.size else currentCatalog?.phrases?.size ?: 0
+        // NXT-001 3.3: while the catalogue loads the count keeps its line but
+        // shows nothing (not "0 / 0"), and placeholder cards stand where the
+        // first phrases land, so nothing below the search moves.
         Text(
             stringResource(R.string.ready_phrases_count, visible.size, total),
-            modifier = Modifier.padding(start = 2.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 2.dp, bottom = 8.dp)
+                .then(if (loading) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier),
             style = MaterialTheme.typography.labelMedium,
             color = PompColors.InkSecondary,
         )
 
         when {
-            loading -> Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) { CircularProgressIndicator(color = PompColors.Cinnabar) }
+            loading -> HskContentSkeleton(
+                rows = 4,
+                modifier = Modifier.fillMaxWidth(),
+                leadingCircle = false,
+            )
             loadError -> Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -258,7 +265,7 @@ fun ReadyPhrasesScreen(
                 )
             }
             else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().testTag(READY_PHRASES_LIST_TAG),
                 contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(9.dp),
             ) {
@@ -277,6 +284,8 @@ fun ReadyPhrasesScreen(
         }
     }
 }
+
+internal const val READY_PHRASES_LIST_TAG = "ready-phrases-list"
 
 @Composable
 private fun ReadyPhraseCard(
@@ -322,6 +331,9 @@ private fun ReadyPhraseCard(
         }
     }
 }
+
+private fun readReadyPhrasesAsset(context: Context): String =
+    context.assets.open("ready-phrases-v1.json").bufferedReader().use { it.readText() }
 
 private fun searchablePhraseFields(phrase: ReadyPhrase): List<String> =
     listOf(phrase.zh, PinyinSearch.plain(phrase.pinyin)) + phrase.translations.values.map(::normalizePhraseQuery)

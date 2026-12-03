@@ -68,6 +68,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -98,6 +99,8 @@ import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.components.HskSceneSurface
 import com.pomp.hskai.core.design.components.HskSectionTitle
 import com.pomp.hskai.core.design.components.HskBrandLoader
+import com.pomp.hskai.core.design.components.HskContentSkeleton
+import com.pomp.hskai.core.design.components.HskSkeletonBlock
 import com.pomp.hskai.core.design.components.Hsk30BooksHeader
 import com.pomp.hskai.core.design.components.HskGlassButton
 import com.pomp.hskai.core.design.components.HskGlassSurface
@@ -156,6 +159,10 @@ fun CourseScreen(
 ) {
     AssistantScreen(courseAssistantContext(state), bottomBar = true)
     val map = state.map
+    // NXT-001 3.2: the app is fully drawn at the first useful Course frame — a
+    // cached map, or the skeleton of a first-ever open. The activity's
+    // FullyDrawnReporter reports once; later frames change nothing.
+    ReportDrawnWhen { map != null || state.isLoading }
     var pendingTrackSwitch by remember { mutableStateOf<Pair<String, String?>?>(null) }
     var showCourseChoice by remember { mutableStateOf(false) }
     // The limit window belongs to the map, not to the lesson host: the Mini App
@@ -177,10 +184,7 @@ fun CourseScreen(
                 modifier = Modifier.fillMaxSize().testTag("course-refresh"),
             ) {
                 when {
-                    state.isLoading && map == null -> Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) { HskBrandLoader() }
+                    state.isLoading && map == null -> CourseMapSkeleton()
 
                     map == null -> CourseErrorBlock(
                         messageRes = state.error?.messageRes ?: R.string.error_unknown,
@@ -231,7 +235,8 @@ fun CourseScreen(
                             )
                             if (!foundationMustComeFirst) {
                                 map.today?.takeIf { it.tasks.isNotEmpty() }?.let { today ->
-                                    TodayPlanCard(today = today, onTask = onTodayTask)
+                                    TodayPlanCard(today = today, onTask = onTodayTask,
+                                        modifier = Modifier.testTag(COURSE_TODAY_PLAN_TAG))
                                 }
                             }
                             if (state.isStale) StaleBanner()
@@ -846,6 +851,45 @@ private fun courseLevelLabel(level: String): String {
     return if (number != null) "HSK $number" else level.uppercase()
 }
 
+/**
+ * NXT-001 3.3: the first-ever Course open, before any map is cached, shows the
+ * map's own frame at once instead of a centred loader. The header placeholder
+ * has the real header's padding and 40 dp row (the goal ring), so the header
+ * does not move when the map lands. The rows start 8 dp below it: halfway
+ * between where today's plan card and the first unit sit, so the first row
+ * moves at most 8 dp whichever comes first.
+ */
+@Composable
+internal fun CourseMapSkeleton(modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxSize().testTag(COURSE_SKELETON_TAG)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)
+                .testTag(COURSE_SKELETON_HEADER_TAG),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HskSkeletonBlock(Modifier.width(96.dp).height(22.dp))
+            Spacer(Modifier.weight(1f))
+            HskSkeletonBlock(Modifier.width(38.dp).height(14.dp))
+            Spacer(Modifier.width(16.dp))
+            HskSkeletonBlock(Modifier.width(38.dp).height(14.dp))
+            Spacer(Modifier.width(16.dp))
+            HskSkeletonBlock(Modifier.size(40.dp), CircleShape)
+        }
+        HskContentSkeleton(
+            rows = 5,
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
+        )
+    }
+}
+
+internal const val COURSE_SKELETON_TAG = "course-skeleton"
+internal const val COURSE_SKELETON_HEADER_TAG = "course-skeleton-header"
+internal const val COURSE_HEADER_TAG = "course-header"
+internal const val COURSE_UNIT_HEADER_TAG = "course-unit-header"
+internal const val COURSE_TODAY_PLAN_TAG = "course-today-plan"
+
 @Composable
 private fun CourseHeader(
     map: CourseMap,
@@ -869,7 +913,8 @@ private fun CourseHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)
+            .testTag(COURSE_HEADER_TAG),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1010,6 +1055,7 @@ private fun UnitHeader(unit: CourseUnit) {
     val bannerModifier = Modifier
         .fillMaxWidth()
         .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+        .testTag(COURSE_UNIT_HEADER_TAG)
         .then(
             if (unit.isLocked) Modifier else Modifier.background(
                 brush = Brush.linearGradient(

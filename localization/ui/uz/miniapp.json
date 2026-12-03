@@ -235,6 +235,15 @@
     "ui.course_v3.m.copy6.pron": "Bugungi bepul talaffuz tekshiruvlaring tugadi. Ertaga yana bepul ochiladi — obuna bilan esa bugun ham cheksiz gapirib mashq qilasan.",
     "ui.course_v3_test.resultCopy.copy1.label": "To‘g‘ri javoblar",
     "ui.course_v3_test.resultCopy.copy1.note": "Bu qisqa testdagi javoblar soni, darajani o‘zlashtirish foizi emas. Tavsiya oldingi darajalardagi natijalarni ham hisobga oladi.",
+    "ui.course_v3_test.exitConfirm.title": "Testdan chiqasizmi?",
+    "ui.course_v3_test.exitConfirm.body": "Javoblaringiz saqlanmaydi.",
+    "ui.course_v3_test.exitConfirm.keep": "Testni davom ettirish",
+    "ui.course_v3_mistakes.exitConfirm.title": "Xatolar ustida ishlashni to‘xtatasizmi?",
+    "ui.course_v3_mistakes.exitConfirm.body": "Bu urinish natijasi saqlanmaydi.",
+    "ui.course_v3_mistakes.exitConfirm.keep": "Davom ettirish",
+    "ui.course_v3_practice.exitConfirm.title": "Mashqdan chiqasizmi?",
+    "ui.course_v3_practice.exitConfirm.body": "Istalgan vaqtda qaytadan boshlashingiz mumkin.",
+    "ui.course_v3_practice.exitConfirm.keep": "Mashqni davom ettirish",
     "ui.hsk_lugat.lbl.copy1": "Keyingi so'z",
     "ui.hsk_lugat.disclosure.copy1": "Quyidagi bog‘lanishlar so‘zni tashkil etgan belgilarni eslashga yordam beradi; ular so‘zning kelib chiqishi haqida da’vo emas.",
     "ui.hsk_lugat.recall.copy1": "Pinyinni ovoz chiqarib ayting, so‘zni yopib ma’nosini eslang, keyin ma’nodan xitoycha so‘zni qayta toping.",
@@ -2844,6 +2853,63 @@
         },
         "note": {
           "message": "ui.course_v3_test.resultCopy.copy1.note"
+        }
+      }
+    },
+    "ui.course_v3_test.exitConfirm": {
+      "object": {
+        "title": {
+          "message": "ui.course_v3_test.exitConfirm.title"
+        },
+        "body": {
+          "message": "ui.course_v3_test.exitConfirm.body"
+        },
+        "keep": {
+          "message": "ui.course_v3_test.exitConfirm.keep"
+        },
+        "exit": {
+          "reference": {
+            "namespace": "common",
+            "key": "action.exit"
+          }
+        }
+      }
+    },
+    "ui.course_v3_mistakes.exitConfirm": {
+      "object": {
+        "title": {
+          "message": "ui.course_v3_mistakes.exitConfirm.title"
+        },
+        "body": {
+          "message": "ui.course_v3_mistakes.exitConfirm.body"
+        },
+        "keep": {
+          "message": "ui.course_v3_mistakes.exitConfirm.keep"
+        },
+        "exit": {
+          "reference": {
+            "namespace": "common",
+            "key": "action.exit"
+          }
+        }
+      }
+    },
+    "ui.course_v3_practice.exitConfirm": {
+      "object": {
+        "title": {
+          "message": "ui.course_v3_practice.exitConfirm.title"
+        },
+        "body": {
+          "message": "ui.course_v3_practice.exitConfirm.body"
+        },
+        "keep": {
+          "message": "ui.course_v3_practice.exitConfirm.keep"
+        },
+        "exit": {
+          "reference": {
+            "namespace": "common",
+            "key": "action.exit"
+          }
         }
       }
     },

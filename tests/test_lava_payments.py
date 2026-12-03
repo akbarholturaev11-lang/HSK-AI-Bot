@@ -170,6 +170,17 @@ class LavaPaymentTests(unittest.IsolatedAsyncioTestCase):
             old=await session.get(LavaInvoice,first['checkout_id']);new=await session.get(LavaInvoice,second['checkout_id'])
             self.assertEqual((str(old.expected_amount),str(new.expected_amount)),('10.00','12.00'))
 
+    async def test_overview_shows_the_last_catalog_after_expiry_but_the_invoice_reads_fresh(self):
+        with patch.object(events,'monotonic',return_value=100):
+            block=await self.checkout.overview_block(self.sessions,await self._user(),supports_lava=True)
+        self.assertEqual(block['plans'][0]['amount'],'10.00')
+        self.fake.prices['MONTHLY']='12.00'
+        with patch.object(events,'monotonic',return_value=160):
+            shown=await self.checkout.overview_block(self.sessions,await self._user(),supports_lava=True)
+            created=await self._start()
+        self.assertEqual(shown['plans'][0]['amount'],'10.00')
+        self.assertEqual(created['amount'],'12.00')
+
     async def test_unavailable_catalog_cannot_create_an_invoice_from_a_saved_price(self):
         self.fake.unavailable=True
         with patch('app.services.monitoring.backend.report_server_failure') as report:

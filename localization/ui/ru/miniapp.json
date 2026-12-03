@@ -235,6 +235,15 @@
     "ui.course_v3.m.copy6.pron": "Бесплатные проверки произношения на сегодня закончились. Завтра снова бесплатно — а с подпиской говорите без ограничений уже сегодня.",
     "ui.course_v3_test.resultCopy.copy1.label": "Правильные ответы",
     "ui.course_v3_test.resultCopy.copy1.note": "Это ответы в коротком тесте, а не процент освоения уровня. Рекомендация учитывает результаты предыдущих уровней.",
+    "ui.course_v3_test.exitConfirm.title": "Выйти из теста?",
+    "ui.course_v3_test.exitConfirm.body": "Ваши ответы не сохранятся.",
+    "ui.course_v3_test.exitConfirm.keep": "Продолжить тест",
+    "ui.course_v3_mistakes.exitConfirm.title": "Прервать работу над ошибками?",
+    "ui.course_v3_mistakes.exitConfirm.body": "Результат этой попытки не сохранится.",
+    "ui.course_v3_mistakes.exitConfirm.keep": "Продолжить",
+    "ui.course_v3_practice.exitConfirm.title": "Выйти из практики?",
+    "ui.course_v3_practice.exitConfirm.body": "Можно начать заново в любое время.",
+    "ui.course_v3_practice.exitConfirm.keep": "Продолжить практику",
     "ui.hsk_lugat.lbl.copy1": "Следующее слово",
     "ui.hsk_lugat.disclosure.copy1": "Эти ассоциации помогают запомнить знаки в составе слова и не описывают происхождение самого слова.",
     "ui.hsk_lugat.recall.copy1": "Произнесите пиньинь, вспомните значение с закрытым словом, затем восстановите слово по значению.",
@@ -2844,6 +2853,63 @@
         },
         "note": {
           "message": "ui.course_v3_test.resultCopy.copy1.note"
+        }
+      }
+    },
+    "ui.course_v3_test.exitConfirm": {
+      "object": {
+        "title": {
+          "message": "ui.course_v3_test.exitConfirm.title"
+        },
+        "body": {
+          "message": "ui.course_v3_test.exitConfirm.body"
+        },
+        "keep": {
+          "message": "ui.course_v3_test.exitConfirm.keep"
+        },
+        "exit": {
+          "reference": {
+            "namespace": "common",
+            "key": "action.exit"
+          }
+        }
+      }
+    },
+    "ui.course_v3_mistakes.exitConfirm": {
+      "object": {
+        "title": {
+          "message": "ui.course_v3_mistakes.exitConfirm.title"
+        },
+        "body": {
+          "message": "ui.course_v3_mistakes.exitConfirm.body"
+        },
+        "keep": {
+          "message": "ui.course_v3_mistakes.exitConfirm.keep"
+        },
+        "exit": {
+          "reference": {
+            "namespace": "common",
+            "key": "action.exit"
+          }
+        }
+      }
+    },
+    "ui.course_v3_practice.exitConfirm": {
+      "object": {
+        "title": {
+          "message": "ui.course_v3_practice.exitConfirm.title"
+        },
+        "body": {
+          "message": "ui.course_v3_practice.exitConfirm.body"
+        },
+        "keep": {
+          "message": "ui.course_v3_practice.exitConfirm.keep"
+        },
+        "exit": {
+          "reference": {
+            "namespace": "common",
+            "key": "action.exit"
+          }
         }
       }
     },

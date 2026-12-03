@@ -625,6 +625,11 @@ data class MistakeReviewStartRequest(
      * old build and sends only option questions.
      */
     @SerialName("formats") val formats: List<String>? = null,
+    /**
+     * NXT-001 3.7: this build grades on the phone, so each question carries
+     * its `key`. Left false (and so unsent), the server keeps today's shape.
+     */
+    @SerialName("local_grading") val localGrading: Boolean = false,
 )
 
 @Serializable
@@ -656,9 +661,20 @@ data class MistakeReviewQuestionDto(
     @SerialName("tokens") val tokens: List<String> = emptyList(),
     /** A listening exercise: the audio plays by itself when it opens. */
     @SerialName("autoplay") val autoplay: Boolean = false,
+    /** What the server grades with; sent only when the request asked for local grading. */
+    @SerialName("key") val key: MistakeReviewKeyDto? = null,
 ) {
     val isBuilder: Boolean get() = tokens.isNotEmpty()
 }
+
+/** NXT-001 3.7: one of [answerIndex] / [answerTokens], as `mistake_drill_factory.grading_key` builds it. */
+@Serializable
+data class MistakeReviewKeyDto(
+    @SerialName("answer_index") val answerIndex: Int? = null,
+    @SerialName("answer_tokens") val answerTokens: List<String>? = null,
+    @SerialName("correct_answer") val correctAnswer: String = "",
+    @SerialName("explanation") val explanation: String = "",
+)
 
 /** Exactly one of [selectedIndex] / [selectedTokens]; the other stays null and is not sent. */
 @Serializable
@@ -667,6 +683,8 @@ data class MistakeReviewAnswerRequest(
     @SerialName("question_id") val questionId: String,
     @SerialName("selected_index") val selectedIndex: Int? = null,
     @SerialName("selected_tokens") val selectedTokens: List<String>? = null,
+    /** The verdict this phone showed. The server never uses it; a mismatch is only logged. */
+    @SerialName("local_correct") val localCorrect: Boolean? = null,
 )
 
 @Serializable

@@ -27,6 +27,7 @@ on:
       - "app/services/course_p3_grammar_localization.py"
       - "app/services/entitlements/lesson_access.py"
       - "app/services/entitlements/engine.py"
+      - "tests/test_limit_hit_deferred_analytics.py"
       - "app/services/desktop_course_service.py"
       - "app/services/account_identity.py"
       - "app/services/ai_usage_budget_service.py"
@@ -122,6 +123,11 @@ on:
       - "tests/test_i18n_native_account_ownership.py"
       - "tests/test_i18n_miniapp_reservation_asgi.py"
       - "tests/test_miniapp_course_context.py"
+      - "app/services/course_gamification_service.py"
+      - "tests/test_lesson_complete_rank_window.py"
+      - "tests/test_voice_practice_ai_transaction.py"
+      - "app/services/ai_provider.py"
+      - "tests/test_ai_provider.py"
       - "tests/test_course_lesson_completion_proof.py"
       - "tests/test_miniapp_course_map_concurrency.py"
       - "tests/test_course_v3_static_data.py"
@@ -193,7 +199,7 @@ jobs:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
           DATABASE_URL: "postgresql+asyncpg://qa:qa@127.0.0.1:1/qa"
           REDIS_URL: "redis://127.0.0.1:1/0"
-        run: python -m unittest tests.test_course_lesson_completion_proof tests.test_miniapp_course_context tests.test_course_v3_static_data tests.test_desktop_course_api
+        run: python -m unittest tests.test_course_lesson_completion_proof tests.test_miniapp_course_context tests.test_course_v3_static_data tests.test_desktop_course_api tests.test_lesson_complete_rank_window
       - name: Verify language callback validation and onboarding state preservation
         env:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
@@ -257,7 +263,7 @@ jobs:
           REDIS_URL: "redis://127.0.0.1:1/0"
         run: |
           python -m unittest tests.test_course_adaptive_lesson_service tests.test_course_adaptive_api
-          python -m unittest tests.test_mistake_target_resolver tests.test_mistake_drill_factory
+          python -m unittest tests.test_mistake_target_resolver tests.test_mistake_drill_factory tests.test_local_grading_parity
           node tests/test_course_adaptive_pwa.js
       - name: Test 0108 native audit facts and personal discount account isolation
         run: |
@@ -352,6 +358,7 @@ jobs:
           tests.test_subscription_miniapp_submit tests.test_subscription_service
           tests.test_hsk30_admin_payment_flow tests.test_access_state_service
           tests.test_voice_practice_daily_limit
+          tests.test_voice_practice_ai_transaction tests.test_ai_provider
       - name: Check Alembic has exactly one head
         run: |
           python - <<'PY'
@@ -442,6 +449,9 @@ jobs:
             tests/test_pwa_learning_parity_postgres.py \
             tests/test_native_account_concurrency.py \
             tests/test_miniapp_course_map_concurrency.py \
+            tests/test_lesson_complete_rank_window.py::PostgreSQLRankWindowTests \
+            tests/test_voice_practice_ai_transaction.py::PostgreSQLVoiceAITransactionTests \
+            tests/test_limit_hit_deferred_analytics.py::LessonStartLimitHitPostgreSQLTests \
             tests/test_native_course_lesson_locking.py \
             tests/test_native_oauth_lifecycle.py::NativeOAuthConcurrencyTests \
             tests/test_telegram_identity_link.py::TelegramIdentityConcurrencyTests \

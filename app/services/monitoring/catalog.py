@@ -155,12 +155,25 @@ CLIENT_SITES = frozenset({
     # self-checks
     "queue", "backend_writer",
 })
-INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider"})
+INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider", "learning_loop_retention"})
 
 # Exact learner route path -> (feature_code, site_code). Generated once from the
 # source inventory (task 1.1) and reviewed; each new learner route adds one line.
 # The coverage check fails on a missing or stale entry.
 ROUTE_MAP = {
+    "/api/v3/learning-loop/receipts/issue": ("lessons", "v3_loop_issue"),
+    "/api/v3/learning-loop/receipts/start": ("lessons", "v3_loop_start"),
+    "/api/v3/learning-loop/receipts/reveal": ("lessons", "v3_loop_reveal"),
+    "/api/v3/learning-loop/receipts/answer": ("lessons", "v3_loop_answer"),
+    "/api/v3/pwa/learning-loop/receipts/issue": ("lessons", "v3_loop_issue"),
+    "/api/v3/pwa/learning-loop/receipts/start": ("lessons", "v3_loop_start"),
+    "/api/v3/pwa/learning-loop/receipts/reveal": ("lessons", "v3_loop_reveal"),
+    "/api/v3/pwa/learning-loop/receipts/answer": ("lessons", "v3_loop_answer"),
+    "/api/v3/android/learning-loop/receipts/issue": ("lessons", "v3_loop_issue"),
+    "/api/v3/android/learning-loop/receipts/start": ("lessons", "v3_loop_start"),
+    "/api/v3/android/learning-loop/receipts/reveal": ("lessons", "v3_loop_reveal"),
+    "/api/v3/android/learning-loop/receipts/answer": ("lessons", "v3_loop_answer"),
+
     "/api/account-deletion/confirm": ("auth_session", "account_deletion_confirm"),
     "/api/account-deletion/prepare": ("auth_session", "account_deletion_prepare"),
     "/api/account-deletion/providers": ("auth_session", "account_deletion_providers"),
@@ -246,6 +259,7 @@ ROUTE_MAP = {
     "/api/v3/android/mistakes/review/answer": ("mistake_review", "v3_android_mistakes_review_answer"),
     "/api/v3/android/mistakes/review/complete": ("mistake_review", "v3_android_mistakes_review_complete"),
     "/api/v3/android/mistakes/review/start": ("mistake_review", "v3_android_mistakes_review_start"),
+    "/api/v3/android/notifications": ("notifications", "v3_android_notifications"),
     "/api/v3/android/notices/{notice_id}": ("notifications", "v3_android_notices_x"),
     "/api/v3/android/notices/{notice_id}/ack": ("notifications", "v3_android_notices_x_ack"),
     "/api/v3/android/practice/complete": ("practice", "v3_android_practice_complete"),

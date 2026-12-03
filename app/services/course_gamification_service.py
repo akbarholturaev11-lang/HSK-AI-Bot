@@ -250,7 +250,52 @@ class CourseGamificationService:
             profile.timezone_offset_minutes = max(-720, min(840, int(timezone_offset_minutes)))
         snapshot = await self.snapshot(user, profile=profile)
         day = self._local_day(profile.timezone_offset_minutes)
-        week_start = self._week_start(day)
+        query, weekly_xp = self._league_query(self._week_start(day))
+        rows = (await self.session.execute(query.order_by(weekly_xp.desc(), User.id.asc()))).all()
+        ranked = []
+        current_rank = 0
+        max_items = max(1, min(500, int(limit))) if limit else None
+        for index, row in enumerate(rows, 1):
+            if int(row[0]) == int(user.id):
+                current_rank = index
+            if max_items is None or index <= max_items or int(row[0]) == int(user.id):
+                ranked.append(self._leaderboard_row(index, row, user))
+        if current_rank and profile.last_known_rank is None:
+            profile.last_known_rank = current_rank
+        return {**snapshot, "rank": current_rank or 1, "league_size": len(rows), "leaderboard": ranked}
+
+    async def rank_window(self, user, *, neighbours: bool = False) -> tuple[int, list[dict]]:
+        """The user's weekly rank, and with `neighbours` the rows just above and below.
+
+        Same order, rank and row fields as `leaderboard`, but the database
+        returns at most three rows instead of every learner: lesson completion
+        needs only these (NXT-001 4.1).
+        """
+        profile = await self.profiles.get_or_create(user.id)
+        day = self._local_day(profile.timezone_offset_minutes)
+        query, weekly_xp = self._league_query(self._week_start(day))
+        # A CTE, so the ranking runs once although the neighbour filter reads
+        # it again for the user's own position.
+        ranked = query.add_columns(
+            func.row_number().over(order_by=(weekly_xp.desc(), User.id.asc())).label("position")
+        ).cte("ranked")
+        if neighbours:
+            mine = select(ranked.c.position).where(ranked.c.id == user.id).scalar_subquery()
+            window = ranked.c.position.between(mine - 1, mine + 1)
+        else:
+            window = ranked.c.id == user.id
+        rows = (await self.session.execute(
+            select(ranked).where(window).order_by(ranked.c.position)
+        )).all()
+        current_rank = next((int(row[-1]) for row in rows if int(row[0]) == int(user.id)), 0)
+        if current_rank and profile.last_known_rank is None:
+            profile.last_known_rank = current_rank
+        board = [self._leaderboard_row(int(row[-1]), row, user) for row in rows] if neighbours else []
+        return current_rank or 1, board
+
+    @staticmethod
+    def _league_query(week_start: date):
+        """Every learner with a profile and their weekly XP, before ordering."""
         weekly = (
             select(
                 CourseXpEvent.user_id.label("user_id"),
@@ -260,6 +305,7 @@ class CourseGamificationService:
             .group_by(CourseXpEvent.user_id)
             .subquery()
         )
+        weekly_xp = func.coalesce(weekly.c.weekly_xp, 0)
         query = (
             select(
                 User.id,
@@ -274,21 +320,17 @@ class CourseGamificationService:
                 CourseMiniAppProfile.avatar_key,
                 CourseProgress.level,
                 CourseProgress.completed_lessons_count,
-                func.coalesce(weekly.c.weekly_xp, 0),
+                weekly_xp.label("weekly_xp"),
             )
             .join(CourseMiniAppProfile, CourseMiniAppProfile.user_id == User.id)
             .outerjoin(CourseProgress, CourseProgress.user_id == User.id)
             .outerjoin(weekly, weekly.c.user_id == User.id)
-            .order_by(
-                func.coalesce(weekly.c.weekly_xp, 0).desc(),
-                User.id.asc(),
-            )
         )
-        rows = (await self.session.execute(query)).all()
-        ranked = []
-        current_rank = 0
-        max_items = max(1, min(500, int(limit))) if limit else None
-        for index, (
+        return query, weekly_xp
+
+    @staticmethod
+    def _leaderboard_row(rank: int, row, user) -> dict:
+        (
             user_id,
             telegram_id,
             full_name,
@@ -302,32 +344,24 @@ class CourseGamificationService:
             course_level,
             completed_lessons_count,
             weekly_xp,
-        ) in enumerate(rows, 1):
-            if int(user_id) == int(user.id):
-                current_rank = index
-            if max_items is None or index <= max_items or int(user_id) == int(user.id):
-                ranked.append(
-                    {
-                        "rank": index,
-                        "name": str(profile_display_name or full_name or "HSK Student").strip()[:40],
-                        "telegram_id": int(telegram_id) if telegram_id else None,
-                        "user_id": int(user_id),
-                        "username": str(username or "").strip().lstrip("@")[:32],
-                        "avatar_key": str(avatar_key or "").strip()[:32],
-                        "xp": int(weekly_xp or 0),
-                        "league_points": int(weekly_xp or 0),
-                        "total_xp": int(xp_total or 0),
-                        "course_level": str(course_level or "").strip()[:32],
-                        "completed_lessons": int(completed_lessons_count or 0),
-                        "is_paid": CourseMiniAppAccessService.is_paid_user(
-                            SimpleNamespace(status=status, payment_status=payment_status, end_date=end_date)
-                        ),
-                        "is_current_user": int(user_id) == int(user.id),
-                    }
-                )
-        if current_rank and profile.last_known_rank is None:
-            profile.last_known_rank = current_rank
-        return {**snapshot, "rank": current_rank or 1, "league_size": len(rows), "leaderboard": ranked}
+        ) = tuple(row)[:13]
+        return {
+            "rank": rank,
+            "name": str(profile_display_name or full_name or "HSK Student").strip()[:40],
+            "telegram_id": int(telegram_id) if telegram_id else None,
+            "user_id": int(user_id),
+            "username": str(username or "").strip().lstrip("@")[:32],
+            "avatar_key": str(avatar_key or "").strip()[:32],
+            "xp": int(weekly_xp or 0),
+            "league_points": int(weekly_xp or 0),
+            "total_xp": int(xp_total or 0),
+            "course_level": str(course_level or "").strip()[:32],
+            "completed_lessons": int(completed_lessons_count or 0),
+            "is_paid": CourseMiniAppAccessService.is_paid_user(
+                SimpleNamespace(status=status, payment_status=payment_status, end_date=end_date)
+            ),
+            "is_current_user": int(user_id) == int(user.id),
+        }
 
     async def open_reward_chest(self, user) -> dict:
         profile = await self.profiles.get_or_create(user.id)

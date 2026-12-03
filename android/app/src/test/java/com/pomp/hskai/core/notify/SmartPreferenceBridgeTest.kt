@@ -7,6 +7,9 @@ import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.data.api.*
 import com.pomp.hskai.widget.WidgetStore
+import com.pomp.hskai.widget.StudyPreferenceIntent
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +60,7 @@ class SmartPreferenceBridgeTest {
                 } else {
                     pref = pref.copy(revision = pref.revision + 1,
                         timezoneName = body.timezoneName ?: pref.timezoneName,
+                        masterEnabled = body.masterEnabled ?: pref.masterEnabled,
                         channels = body.studyEnabled?.let { SmartStudyPreferenceChannels(
                             SmartStudyPhonePreference(if (it) "on" else "off")) } ?: pref.channels)
                     val ack = SmartStudyPreferenceAck(true, body.requestId, pref.revision, false)
@@ -67,20 +71,96 @@ class SmartPreferenceBridgeTest {
             stopLocal = { stops++ }, queueSync = { queued++ }, zone = { "Asia/Tashkent" })
     }
 
-    @Test fun `deletion refusal rolls back ON and preserves immediate OFF`() = runTest {
-        val f = Fixture()
-        f.setup()
+    @Test fun `deletion refusal preserves durable ON and retries after restart`() = runTest {
+        val f = Fixture(); f.setup()
         f.readError = ApiError.fromCode("smart_account_deletion_pending")
-        val result = f.bridge().setEnabled(true)
-        assertEquals("smart_account_deletion_pending", ((result as ApiResult.Failure).error as ApiError.Server).code)
+        assertTrue(f.bridge().setEnabled(true) is ApiResult.Success)
+        assertTrue(f.store.read().studyNotificationsEnabled)
+        assertNotNull(f.store.read().pendingStudyPreference)
+        assertFalse(f.store.read().reminderEnabled) // Still no delivery grant.
+        f.store = WidgetStore(f.disk)
+        assertTrue(f.store.read().studyNotificationsEnabled)
+        f.readError = null
+        f.bridge().sync()
+        assertTrue(f.store.read().reminderEnabled)
         assertNull(f.store.read().pendingStudyPreference)
-        assertFalse(f.store.read().reminderEnabled)
-        assertTrue(f.bodies.isEmpty())
-
         f.bridge().setEnabled(false)
-        assertEquals(false, f.store.read().pendingStudyPreference?.enabled)
-        assertFalse(f.store.read().reminderEnabled)
+        assertFalse(f.store.read().studyNotificationsEnabled)
+    }
+
+    @Test fun `OS permission enables default once and explicit OFF survives restart`() = runTest {
+        val f = Fixture(); f.setup(); val epoch = f.store.read().epoch
+        assertTrue(f.store.read().studyNotificationsEnabled)
+        f.bridge().enableDefault(epoch, false)
         assertTrue(f.bodies.isEmpty())
+        f.bridge().enableDefault(epoch, true)
+        assertTrue(f.store.read().reminderEnabled)
+        val count = f.bodies.size
+        f.bridge().enableDefault(epoch, true)
+        assertEquals(count, f.bodies.size)
+        f.bridge().setEnabled(false)
+        f.store = WidgetStore(f.disk)
+        f.bridge().enableDefault(epoch, true)
+        assertFalse(f.store.read().studyNotificationsEnabled)
+        assertEquals("off", f.pref.channels!!.android!!.thisDeviceConsent)
+    }
+
+    @Test fun `offline default cannot override saved account OFF on reconnect`() = runTest {
+        val f = Fixture(); f.setup(); val epoch = f.store.read().epoch
+        f.online = false
+        f.bridge().enableDefault(epoch, true)
+        assertTrue(f.store.read().studyNotificationsEnabled)
+        f.online = true; f.pref = f.pref.copy(masterEnabled = false)
+        f.bridge().sync(epoch)
+        assertFalse(f.store.read().studyNotificationsEnabled)
+        assertTrue(f.bodies.isEmpty())
+    }
+
+    @Test fun `account OFF by user on another client is respected and phone can reenable`() = runTest {
+        val f = Fixture(); f.setup()
+        f.bridge().setEnabled(true)
+        f.pref = f.pref.copy(revision = f.pref.revision + 1, masterEnabled = false)
+        f.bridge().sync()
+        assertFalse(f.store.read().studyNotificationsEnabled)
+        assertFalse(f.store.read().reminderEnabled)
+        f.bridge().setEnabled(true)
+        assertTrue(f.pref.masterEnabled == true)
+        assertTrue(f.store.read().reminderEnabled)
+    }
+
+    @Test fun `unrelated revision conflict does not discard selected ON`() = runTest {
+        val f = Fixture(); f.setup()
+        f.beforePatch = { if (f.bodies.size == 1) f.pref = f.pref.copy(revision = 3) }
+        f.bridge().setEnabled(true)
+        assertEquals(2, f.bodies.size)
+        assertNotEquals(f.bodies[0].requestId, f.bodies[1].requestId)
+        assertTrue(f.store.read().studyNotificationsEnabled)
+        assertTrue(f.store.read().reminderEnabled)
+        assertNull(f.store.read().pendingStudyPreference)
+    }
+
+    @Test fun `pre upgrade frozen request keeps original UUID and body`() = runTest {
+        val f = Fixture(); f.setup()
+        val old = StudyPreferenceIntent(requestId = "00000000-0000-4000-8000-000000000001",
+            enabled = true, expectedRevision = 0, timezoneName = "Asia/Tashkent")
+        val saved = Json.encodeToString(f.store.read().copy(pendingStudyPreference = old))
+        f.disk.updateData { it.toMutablePreferences().apply { this[stringPreferencesKey("session_v1")] = saved } }
+        f.store = WidgetStore(f.disk)
+        f.bridge().sync()
+        assertEquals(old.requestId, f.bodies.single().requestId)
+        assertNull(f.bodies.single().masterEnabled)
+        assertFalse(Json.encodeToString(f.bodies.single()).contains("master_enabled"))
+    }
+
+    @Test fun `offline ON stays selected without inventing delivery acknowledgement`() = runTest {
+        val f = Fixture(); f.setup(); f.online = false
+        assertTrue(f.bridge().setEnabled(true) is ApiResult.Success)
+        f.store = WidgetStore(f.disk)
+        assertTrue(f.store.read().studyNotificationsEnabled)
+        assertFalse(f.store.read().reminderEnabled)
+        f.online = true; f.bridge().sync()
+        assertTrue(f.store.read().reminderEnabled)
+        assertNull(f.store.read().pendingStudyPreference)
     }
 
     @Test fun `first use initializes actual zone without importing legacy local ON`() = runTest {
@@ -107,7 +187,7 @@ class SmartPreferenceBridgeTest {
 
     @Test fun `offline OFF stops now and survives process restart without a widget`() = runTest {
         val f = Fixture(); f.setup(); f.store.setReminder(true); f.online = false
-        assertTrue(f.bridge().setEnabled(false) is ApiResult.Failure)
+        assertTrue(f.bridge().setEnabled(false) is ApiResult.Success)
         assertFalse(f.store.read().reminderEnabled)
         assertEquals(1, f.stops); assertEquals(1, f.queued)
         assertNotNull(f.store.read().pendingStudyPreference)
@@ -151,20 +231,19 @@ class SmartPreferenceBridgeTest {
         assertNull(f.store.read().pendingStudyPreference)
     }
 
-    @Test fun `global OFF cannot be cleared by phone ON or timezone initialization`() = runTest {
+    @Test fun `default honors global OFF but explicit phone ON enables account`() = runTest {
         val f = Fixture(); f.setup(); f.pref = f.pref.copy(masterEnabled = false)
         f.bridge().sync()
         assertFalse(f.pref.masterEnabled!!); assertNull(f.bodies.single().studyEnabled)
-        val result = f.bridge().setEnabled(true) as ApiResult.Failure
-        assertEquals("smart_master_off", (result.error as ApiError.Server).code)
-        assertEquals(1, f.bodies.size)
-        assertFalse(f.store.read().reminderEnabled)
+        assertTrue(f.bridge().setEnabled(true) is ApiResult.Success)
+        assertEquals(true, f.bodies.last().masterEnabled)
+        assertTrue(f.store.read().reminderEnabled)
     }
 
     @Test fun `stale ON is not rebased over a concurrent global OFF`() = runTest {
         val f = Fixture(); f.setup()
         f.beforePatch = { f.pref = f.pref.copy(revision = 1, masterEnabled = false) }
-        assertTrue(f.bridge().setEnabled(true) is ApiResult.Failure)
+        assertTrue(f.bridge().setEnabled(true) is ApiResult.Success)
         assertEquals(1, f.bodies.size); assertNull(f.store.read().pendingStudyPreference)
         assertFalse(f.store.read().reminderEnabled)
     }

@@ -26,6 +26,7 @@ TELEGRAM_ID = 1001
                      "set MONITORING_TEST_DATABASE_URL or ANALYTICS_TEST_DATABASE_URL")
 class AndroidMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
     API_SIGNALS = (
+        ("notifications", "api_5xx", "app"),
         ("lessons", "api_5xx", "lesson_complete"),
         ("auth_session", "api_5xx", "login"),
         ("onboarding_activation", "api_5xx", "onboarding"),

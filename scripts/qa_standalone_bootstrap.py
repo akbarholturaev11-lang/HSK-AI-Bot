@@ -24,13 +24,14 @@ QA_ENVIRONMENT = "qa"
 QA_HOST = "postgres.railway.internal"
 QA_DATABASE = "railway"
 EXPECTED_BASELINE = "0102_payment_review_preview"
-EXPECTED_HEAD = "0161_android_pro_funnel"
+EXPECTED_HEAD = "0164_course_exercise_receipts"
 # These reviewed migrations create tables unconditionally. Defer their DDL
 # until after the empty ORM baseline is stamped; never precreate and then skip
 # their migrations. This list is reviewed alongside EXPECTED_HEAD.
 MIGRATION_CREATED_TABLES = frozenset({
     "smart_reminder_baseline_members", "smart_reminder_baseline_totals",
     "smart_reminder_analysis_events", "smart_reminder_analysis_monthly",
+    "smart_reminder_analysis_checkpoints",
     "smart_reminder_reservation_observations",
     "smart_reminder_android_grants",
     "smart_reminder_rollout",
@@ -53,7 +54,7 @@ MIGRATION_CREATED_TABLES = frozenset({
     "learner_pwa_push_subscriptions", "learner_pwa_push_outbox",
     "admin_pwa_mcp_audit", "admin_pwa_mcp_quotas",
     "diagnostic_incidents", "diagnostic_receipts",
-    "course_adaptive_plans",
+    "course_adaptive_plans", "course_exercise_receipts",
 })
 
 
@@ -120,7 +121,16 @@ async def verify_qa_tables() -> None:
             for table in ("users", "payments", "referrals", "course_progress",
                           "user_identities", *sorted(MIGRATION_CREATED_TABLES)):
                 n = (await con.execute(text(f"SELECT count(*) FROM {table}"))).scalar()
-                if n != 0:
+                if table == "smart_reminder_rollout":
+                    # 0150 seeds one inert control row, never learner activity.
+                    if n != 1:
+                        raise RuntimeError("standalone_qa_unexpected_control_state")
+                    row = (await con.execute(text(
+                        "SELECT id, generation, stage, status FROM smart_reminder_rollout"
+                    ))).one()
+                    if tuple(row) != (1, 0, 0, "waiting"):
+                        raise RuntimeError("standalone_qa_unexpected_control_state")
+                elif n != 0:
                     raise RuntimeError("standalone_qa_unexpected_user_rows")
     finally:
         await engine.dispose()

@@ -34,7 +34,10 @@ class LessonAccessService:
         ).limit(1))
         return result.scalar_one_or_none() is not None
 
-    async def status(self, user, *, level, lesson_order, completed=0, consume=False, bot=None):
+    async def status(self, user, *, level, lesson_order, completed=0, consume=False, bot=None,
+                     limit_hit_in_transaction=False):
+        """``limit_hit_in_transaction`` is only for a caller that commits after
+        a denial: a denied start then records limit_hit in this transaction."""
         # Serialize starts across Mini App, bot, Android and desktop.
         if consume:
             await self.session.execute(select(User.id).where(User.id == user.id).with_for_update())
@@ -128,7 +131,10 @@ class LessonAccessService:
             return idempotent_payload
 
         if consume and not unlimited_course_access:
-            decision = await engine.consume(user, A.LESSON_START, ref=reference, notify_bot=bot)
+            decision = await engine.consume(
+                user, A.LESSON_START, ref=reference, notify_bot=bot,
+                limit_hit_in_transaction=limit_hit_in_transaction,
+            )
             payload = decision.as_dict(language=getattr(user, "language", "ru"))
 
         if hsk30_access_payload is not None:

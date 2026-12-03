@@ -327,9 +327,8 @@ fun PronunciationCardView(
     coach: (@Composable () -> Unit)? = null,
     /** The last try was not heard clearly; no verdict was given. */
     isUnclear: Boolean = false,
+    showControls: Boolean = true,
 ) {
-    var permissionDenied by remember { mutableStateOf(false) }
-    val micEnabled = !isRecording && !isScoring && !isAnswered
     val canListen = !isRecording && !isScoring && !isAudioLoading
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         CardTitle(stringResource(R.string.lesson_repeat_after_teacher))
@@ -381,9 +380,27 @@ fun PronunciationCardView(
             Spacer(Modifier.height(PompSpacing.Medium))
             coach()
         }
-        Spacer(Modifier.height(PompSpacing.Large))
+        if (showControls) {
+            Spacer(Modifier.height(PompSpacing.Large))
+            PronunciationControls(isRecording, isScoring, isAnswered, onSpeak, onSkip, isUnclear)
+        }
+    }
+}
+
+/** Kept outside the scrolling material by LessonScreen. */
+@Composable
+internal fun PronunciationControls(
+    isRecording: Boolean,
+    isScoring: Boolean,
+    isAnswered: Boolean,
+    onSpeak: () -> Unit,
+    onSkip: () -> Unit,
+    isUnclear: Boolean,
+) {
+    var permissionDenied by remember { mutableStateOf(false) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         LessonMicButton(
-            enabled = micEnabled,
+            enabled = !isRecording && !isScoring && !isAnswered,
             isRecording = isRecording,
             onSpeak = onSpeak,
             onPermissionResult = { denied -> permissionDenied = denied },
@@ -409,7 +426,7 @@ fun PronunciationCardView(
                 textAlign = TextAlign.Center,
             )
         }
-        Spacer(Modifier.height(PompSpacing.XLarge))
+        Spacer(Modifier.height(PompSpacing.Small))
         // A quiet way out, not a second button competing with the microphone.
         TextButton(onClick = onSkip, enabled = !isRecording && !isScoring, modifier = Modifier.heightIn(min = 48.dp)) {
             Text(

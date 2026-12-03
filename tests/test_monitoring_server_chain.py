@@ -31,6 +31,74 @@ def reporter_for(sessions):
 @unittest.skipUnless(PG_URL.startswith("postgresql+asyncpg://"),
                      "set MONITORING_TEST_DATABASE_URL or ANALYTICS_TEST_DATABASE_URL")
 class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
+    async def test_learning_loop_retention_failure_reaches_inbox_without_private_content(self):
+        from app.services.course_exercise_receipt_service import cleanup_receipt_retention
+
+        async with pg_sessions(PG_URL) as sessions:
+            reporter = reporter_for(sessions)
+
+            async def retention_failure():
+                with patch("app.services.course_exercise_receipt_service.purge_expired_receipts",
+                           side_effect=RuntimeError("private answer/token")):
+                    with self.assertLogs("app.services.course_exercise_receipt_service", level="WARNING") as logs:
+                        self.assertIsNone(await cleanup_receipt_retention(sessions))
+                    self.assertNotIn("private", " ".join(logs.output))
+
+            with patch.object(backend, "reporter", reporter):
+                await assert_monitoring_chain(self, platform="server", feature="lessons",
+                    failure="server_exception", site="learning_loop_retention", sessions=sessions,
+                    reporter=reporter, trigger=retention_failure, inbox_route="/api/admin/v1/inbox/list")
+
+    async def test_learning_loop_receipt_failure_falls_back_and_reaches_inbox(self):
+        from app.api.course_exercise_receipts import create_course_exercise_receipts_router
+        from app.services.course_exercise_receipt_service import LearningLoopModeCache
+        from app.services.course_learning_loop_service import CAPABILITY_HEADER, EXPERIMENT_ID
+        from tests import test_analytics_platform_chain as transport
+        from uuid import uuid4
+
+        async with pg_sessions(PG_URL) as sessions:
+            reporter = reporter_for(sessions)
+            settings = SimpleNamespace(BOT_TOKEN="123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijk")
+            app = FastAPI()
+            app.include_router(create_course_exercise_receipts_router(session_factory=sessions, settings_obj=settings))
+            headers = transport.CoursePlatformChainTests.telegram_headers(SimpleNamespace(settings=settings))
+
+            async def receipt_failure():
+                with patch.object(LearningLoopModeCache, "get", side_effect=RuntimeError("private token/answer")):
+                    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://hskai.app") as client:
+                        response = await client.post("/api/v3/learning-loop/receipts/issue",
+                            headers={**headers, CAPABILITY_HEADER: EXPERIMENT_ID}, json={
+                                "request_id": str(uuid4()), "level": "hsk1", "lesson_order": 1,
+                                "item_id": "greeting.1", "language": "uz", "purpose": "probe_immediate"})
+                self.assertEqual(response.status_code, 200)
+                self.assertFalse(response.json()["enabled"])
+                self.assertNotIn("private", response.text)
+
+            with patch.object(backend, "reporter", reporter):
+                await assert_monitoring_chain(self, platform="server", feature="lessons",
+                    failure="server_exception", site="v3_loop_issue", sessions=sessions,
+                    reporter=reporter, trigger=receipt_failure, inbox_route="/api/admin/v1/inbox/list")
+
+    async def test_learning_loop_allocation_failure_falls_back_and_reaches_inbox(self):
+        from app.db.models.user import User
+        from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID
+
+        async with pg_sessions(PG_URL) as sessions:
+            reporter = reporter_for(sessions)
+
+            async def allocation_failure():
+                async with sessions() as db:
+                    service = CourseLearningLoopService(db)
+                    with patch.object(service.settings, "get", side_effect=RuntimeError("private answer/token")):
+                        self.assertIsNone(await service.resolve_map(await db.get(User, 1),
+                            client="iphone_pwa", capability=EXPERIMENT_ID))
+                    await db.commit()
+
+            with patch.object(backend, "reporter", reporter):
+                await assert_monitoring_chain(self, platform="server", feature="lessons",
+                    failure="server_exception", site="v3_pwa_map", sessions=sessions,
+                    reporter=reporter, trigger=allocation_failure, inbox_route="/api/admin/v1/inbox/list")
+
     async def test_lava_integration_failure_reaches_postgres(self):
         async with pg_sessions(PG_URL) as sessions:
             reporter = reporter_for(sessions)
@@ -177,6 +245,34 @@ class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
                 self, platform="server", feature="lessons", failure="server_exception",
                 site="v3_lesson_complete", sessions=sessions, reporter=reporter, trigger=route_5xx,
                 inbox_route="/api/admin/v1/inbox/list")
+
+    async def test_native_inbox_failure_reaches_admin_inbox(self):
+        from uuid import uuid4
+        import tests.test_pwa_browser_auth as pwa
+        from app.api.android_features import create_android_features_router
+        from app.services.desktop_auth_service import DesktopAuthService
+        async with pg_sessions(PG_URL) as sessions:
+            settings = pwa.settings(MONITORING_MODE="all", admin_id_list=[])
+            reporter = reporter_for(sessions)
+            app = FastAPI()
+            app.include_router(create_android_features_router(session_factory=sessions, settings_obj=settings))
+            app.add_middleware(DiagnosticMiddleware, reporter_obj=reporter)
+            async with sessions() as db:
+                auth = DesktopAuthService(db, settings)
+                link = await auth.start_link(platform="android", app_version="1.8.0", installation_key=uuid4().hex * 2)
+                await auth.approve_link(display_code=link["display_code"], telegram_id=1001)
+                linked = await auth.poll_link(link_request_id=link["link_request_id"], polling_secret=link["polling_secret"])
+            async def fail_read():
+                async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                    with patch("app.services.learner_inbox_service.account_inbox", AsyncMock(side_effect=RuntimeError("private notice"))):
+                        response = await client.get("/api/v3/android/notifications", headers={"Authorization": "Bearer " + linked["access_token"]})
+                        self.assertEqual(response.status_code, 503)
+                        self.assertNotIn("private notice", response.text)
+            with patch.object(backend, "reporter", reporter):
+                await assert_monitoring_chain(
+                    self, platform="server", feature="notifications", failure="server_exception",
+                    site="v3_android_notifications", sessions=sessions, reporter=reporter, trigger=fail_read,
+                    inbox_route="/api/admin/v1/inbox/list")
 
     async def test_saturated_backend_writer_reports_its_drop_to_inbox(self):
         async with pg_sessions(PG_URL) as sessions:

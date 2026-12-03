@@ -172,7 +172,7 @@ Muhim:
 - Google/Apple orqali kirgan, Telegramga ulanmagan foydalanuvchi uchun
   account deletion oqimini tekshirish va to‘ldirish kerak.
 - **Actions -> Android Play preflight** signed direct APK va Play AAB
-  sertifikatlarini solishtiradi, lekin Google'ga avtomatik yuklamaydi.
+  sertifikatlarini solishtiradi. Default `build-only` Google'ga hech narsa yuklamaydi.
 
 ---
 
@@ -191,3 +191,12 @@ o'rnatish dialogini ko'rsatadi. Bir bosish + dialog. Foydalanuvchiga «avtomatik
 yangilanadi» deb aytmang. Jim yangilanishni faqat Play Market beradi.
 
 > **2026-10-22 Play code audit (newer):** [Play release code audit and Data Safety checklist](docs/GOOGLE_PLAY_RELEASE_AUDIT_2026-10-22.md). Follow the new audit's test and signing gates before any Play submission; this older checklist is not proof of live release status.
+
+## Google Play API submission (manual opt-in)
+
+- `Android Play preflight` → `auth-check` uses only the live alpha GET endpoint; it does not open an edit or change the closed test. Requires `ANDROID_PLAY_UPLOAD_SERVICE_ACCOUNT_JSON`. Successful read is not proof of write permission or production access.
+- `build-only` remains the default; signed AAB and readiness report remain in Actions artifacts. Direct/R2 publishing continues through the existing separate Android release workflow.
+- For an explicitly approved closed-test update, review Play Console Publishing overview: no pending/review/draft changes; keep the existing tester enrollment and active track; do not make concurrent Console edits. Only then enable repository variable `ANDROID_PLAY_UPLOAD_ENABLED=true`. Production additionally requires completed closed-test eligibility, Google production access and explicit `ANDROID_PLAY_PRODUCTION_ENABLED=true`.
+- Run from `main`, choose `closed-testing` or `production`, provide the exact approved versionCode and type `PUBLISH alpha` or `PUBLISH production`. This authorizes submission of that release. Build, regression tests, signatures and artifact hash must pass before any edit. A successful upload/commit is not a public release; Google review and managed publishing are separate. Do not retry an uncertain commit before checking the Console. An already uploaded matching AAB can be reused; if rebuilt bytes differ, the workflow rejects the same versionCode rather than replacing it. To submit an earlier verified AAB without rebuilding, set `source_run_id` and `source_commit_sha` to its exact successful same-repository manual Play preflight run and commit. Source must be main or a release/play-closed-testing-X.Y.Z branch. The workflow rechecks provenance, the readiness-report hash and versionCode, and the pinned signing certificate; it never executes artifact content. Leave both source fields empty to build from current main. An expired artifact cannot be reused. For the verified 1.7.31 / 62 candidate, source run `46433526071`, source commit `0c4faeebd1c23713ef832efc9cb9c45c6f69a543`. The current closed test must remain active with its existing testers; the owner explicitly approves any test update. Check Publishing overview for pending changes before the first API submission.
+- The existing production history mirror remains separate and disabled until explicitly configured. It expects `ANDROID_PLAY_SERVICE_ACCOUNT_JSON` (prefer separate read-only account) and `ANDROID_PLAY_RELEASE_SYNC_ENABLED=true`; submission never writes the published release ledger. Do not enable until first actual production publication. Verify R2 mirror and live Play Core availability before claiming force-update acceptance.
+- Google API reference: https://developers.google.com/android-publisher/concurrency-considerations and https://developers.google.com/android-publisher/api-ref/rest/v3/edits/commit. The script commits with `ERROR_IF_IN_REVIEW` and does not automatically retry writes.

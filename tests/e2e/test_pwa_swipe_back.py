@@ -211,3 +211,183 @@ def test_dragged_word_page_is_opaque_and_closes_before_it_snaps_back(browser):
     assert word_closed(page), page.evaluate(STATE_JS)
     assert not errors
     page.context.close()
+
+
+# The browser's own back (iPhone Safari's back button or history swipe) closes
+# one course layer and leaves the course where the learner left it, as the
+# in-page back does. WebKit put the page at the base history entry's saved
+# scroll, the top, after the popstate (NXT-001 2.6(b)).
+COURSE_LAYERS = {
+    "lesson-sheet": "openLessonSheet(0)",
+    "inbox": "HskPwaInbox.open()",
+    "writer": "App.openWriter('你')",
+    "limit-sheet": "App.openPaywall('lockedLesson')",
+}
+# scrollY after each painted frame (a message posted from rAF runs after the paint).
+PAINTED_JS = """() => { window.__painted = []; const t0 = performance.now();
+  const post = () => { const ch = new MessageChannel(); ch.port1.onmessage = () => {
+    __painted.push(scrollY); if (performance.now() - t0 < 600) requestAnimationFrame(post); };
+    ch.port2.postMessage(0); };
+  requestAnimationFrame(post); }"""
+
+
+@pytest.mark.parametrize("layer", COURSE_LAYERS)
+def test_browser_back_closes_a_course_layer_where_the_course_was(browser, layer):
+    page = ScreenPage("uz").open(browser)
+    errors = []; page.on("pageerror", lambda error: errors.append(str(error)))
+    page.evaluate("scrollTo(0, 400)")
+    page.wait_for_timeout(150)
+    page.evaluate(COURSE_LAYERS[layer])
+    page.wait_for_timeout(500)
+    assert page.evaluate("(NavBack.top() || {}).id"), layer
+    page.evaluate(PAINTED_JS)
+    page.evaluate("history.back()")
+    page.wait_for_timeout(800)
+    assert page.evaluate("[SCREEN, (NavBack.top() || {}).id || null, scrollY]") == ["course", None, 400]
+    assert set(page.evaluate("__painted")) == {400}, "no frame may show the course at another place"
+    # The current entry keeps the default, so a reload still restores its place.
+    assert page.evaluate("history.scrollRestoration") == "auto"
+    assert not errors
+    page.context.close()
+
+
+# ------------------------------------------------- root-tab live peek (2.5)
+# A root tab's edge drag shows the screen back opens under it: the last one in
+# SCREEN_HISTORY, else Course, at the scroll App.show gives it. The release
+# lands there without a jump; a cancel changes nothing (NXT-001 2.5, design
+# decision 6). The fixture's context has reduced motion; these cases allow it.
+
+def deep_course(fixture, current=16):
+    """The current lesson far down the map, so Course opens scrolled."""
+    lessons = [lesson for unit in fixture.data["units"] for lesson in unit["lessons"]]
+    for i, lesson in enumerate(lessons):
+        lesson["status"] = "done" if i < current else "current" if i == current else "locked"
+    fixture.data["progress"]["completed"] = current
+    return fixture
+
+
+def peek_page(browser, width, tabs, motion=True):
+    page = deep_course(ScreenPage("uz")).open(browser, width)
+    if motion:
+        page.emulate_media(reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    for tab in tabs:
+        page.locator(f'#nav [data-s="{tab}"]').click()
+        page.wait_for_timeout(250)
+    page.add_script_tag(content=SWIPE_JS)
+    return page, errors
+
+
+# The destination's anchor: Course's current lesson, else the first card under
+# the header. Returned as a path, so it is found again after the landing.
+ANCHOR_JS = """id => { const root = document.getElementById('s-' + id);
+  const pick = id === 'course' ? root.querySelector('.node.current')
+    : [...root.querySelectorAll('*')].find(el => { const r = el.getBoundingClientRect();
+        return r.height >= 40 && r.top >= 80 && !el.closest('.htop'); });
+  const path = []; for (let el = pick; el && el !== root; el = el.parentElement)
+    path.unshift([...el.parentElement.children].indexOf(el));
+  return {path, top: Math.round(pick.getBoundingClientRect().top)}; }"""
+ANCHOR_AT_JS = """([id, path]) => { let el = document.getElementById('s-' + id);
+  for (const i of path) el = el && el.children[i];
+  return el ? Math.round(el.getBoundingClientRect().top) : null; }"""
+# What is on top in the uncovered strip. The underlay is inert and lets
+# touches through, so it is hit-tested here with both switched off for the read.
+STRIP_JS = """([id, x]) => { const u = document.getElementById('s-' + id);
+  u.inert = false; u.style.pointerEvents = 'auto';
+  const hits = [120, 260, 420, 600].map(y => { const el = document.elementFromPoint(x, y);
+    return el && el.closest('#s-' + id) ? (el === u ? 'box' : 'content') : el ? (el.id || el.tagName) : null; });
+  u.inert = true; u.style.pointerEvents = ''; return hits; }"""
+STATE_PEEK_JS = """() => ({screen: SCREEN, history: SCREEN_HISTORY.slice(), length: history.length,
+  under: [...document.querySelectorAll('.nb-under')].map(el => el.id),
+  tab: [...document.querySelectorAll('.nb-tab')].map(el => el.id)})"""
+
+
+@pytest.mark.parametrize("tabs,destination", [(["profile"], "course"), (["mashq", "profile"], "mashq")])
+@pytest.mark.parametrize("width", [320, 390, 430])
+def test_root_tab_drag_peeks_its_back_destination_and_lands_on_it(browser, width, tabs, destination):
+    page, errors = peek_page(browser, width, tabs)
+    before = page.evaluate(STATE_PEEK_JS)
+    page.evaluate("__swipe(4, 200, false)")
+    held = page.evaluate(STATE_PEEK_JS)
+    assert held["under"] == [f"s-{destination}"] and held["tab"] == [f"s-{tabs[-1]}"], held
+    assert page.evaluate(f"document.getElementById('s-{destination}').getAttribute('aria-hidden')") == "true"
+    # The strip left of the dragged tab shows the destination's own content.
+    hits = page.evaluate(STRIP_JS, [destination, 100])
+    assert "content" in hits and all(hit in ("content", "box") for hit in hits), hits
+    anchor = page.evaluate(ANCHOR_JS, destination)
+    if destination == "course":
+        assert page.evaluate("document.querySelector('.nb-under').scrollTop") > 0, "Course peeks at its lesson"
+    page.evaluate("NavBack.end()")
+    page.wait_for_timeout(500)
+    after = page.evaluate(STATE_PEEK_JS)
+    assert after["screen"] == destination and after["history"] == before["history"][:-1], (before, after)
+    assert after["length"] == before["length"] and not after["under"] and not after["tab"], after
+    landed = page.evaluate(ANCHOR_AT_JS, [destination, anchor["path"]])
+    assert landed is not None and abs(landed - anchor["top"]) <= 8, (anchor, landed)
+    assert not errors
+    page.context.close()
+
+
+@pytest.mark.parametrize("width", [320, 390])
+def test_settings_drag_peeks_profile_and_lands_on_it(browser, width):
+    # Owner, 2026-11-30: Settings (opened from Profile) slid over an empty
+    # background; it now peeks the screen its back opens, as the tabs do.
+    page, errors = peek_page(browser, width, ["profile"])
+    page.evaluate("App.openSettings()")
+    page.locator("#s-settings.on").wait_for()
+    page.wait_for_timeout(250)
+    before = page.evaluate(STATE_PEEK_JS)
+    assert before["screen"] == "settings" and before["history"][-1] == "profile", before
+    page.evaluate("__swipe(4, 200, false)")
+    held = page.evaluate(STATE_PEEK_JS)
+    assert held["under"] == ["s-profile"] and held["tab"] == ["s-settings"], held
+    hits = page.evaluate(STRIP_JS, ["profile", 100])
+    assert "content" in hits and all(hit in ("content", "box") for hit in hits), hits
+    page.evaluate("NavBack.end()")
+    page.wait_for_timeout(500)
+    after = page.evaluate(STATE_PEEK_JS)
+    assert after["screen"] == "profile" and after["history"] == before["history"][:-1], (before, after)
+    assert not after["under"] and not after["tab"], after
+    assert not errors
+    page.context.close()
+
+
+def test_root_tab_drag_cancel_changes_nothing(browser):
+    page, errors = peek_page(browser, 390, ["mashq", "profile"])
+    before = page.evaluate(STATE_PEEK_JS)
+    y = page.evaluate("scrollTo(0, 120), scrollY")
+    page.evaluate("__swipe(4, 30, false)")  # too short: it snaps back
+    assert page.evaluate(STATE_PEEK_JS)["under"] == ["s-mashq"]
+    page.evaluate("NavBack.end()")
+    page.wait_for_timeout(450)
+    page.evaluate("__swipe(4, 200, false)")
+    # Chromium's mobile emulation widens the layout viewport while a tab is
+    # held off its place, as it did before the peek (ac8bc491), and that
+    # clamps the scroll; WebKit keeps the viewport, so the scroll is checked there.
+    widened = page.evaluate("innerWidth") > 390
+    page.evaluate("NavBack.cancel()")  # the system took the touch
+    page.wait_for_timeout(450)
+    after = page.evaluate(STATE_PEEK_JS)
+    assert after == before and (widened or page.evaluate("scrollY") == y), (before, after)
+    assert page.evaluate("[getComputedStyle(document.getElementById('s-mashq')).display, "
+                         "document.getElementById('s-mashq').inert, "
+                         "document.getElementById('s-mashq').hasAttribute('aria-hidden'), "
+                         "document.getElementById('s-profile').style.minHeight]") == ["none", False, False, ""]
+    assert not errors
+    page.context.close()
+
+
+def test_root_tab_drag_with_reduced_motion_has_no_peek_and_goes_back_one_step(browser):
+    page, errors = peek_page(browser, 390, ["mashq", "profile"], motion=False)
+    before = page.evaluate(STATE_PEEK_JS)
+    page.evaluate("__swipe(4, 200, false)")
+    held = page.evaluate(STATE_PEEK_JS)
+    assert not held["under"] and not held["tab"], held
+    assert page.evaluate("getComputedStyle(document.getElementById('s-profile')).transform") == "none"
+    page.evaluate("NavBack.end()")
+    page.wait_for_timeout(450)
+    after = page.evaluate(STATE_PEEK_JS)
+    assert after["screen"] == "mashq" and after["history"] == before["history"][:-1], after
+    assert not errors
+    page.context.close()

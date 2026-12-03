@@ -222,6 +222,14 @@ class PictureReviewDeckTest {
         // hardware Back to Android's focused window. Instrumentation supplies
         // the keyboard source and FLAG_FROM_SYSTEM required for system Back;
         // raw UiAutomation key events do not normalize those fields.
+        // Android gives the sheet's window focus only after it is drawn, later
+        // than its semantics appear. A Back sent before that goes to the
+        // Activity window and the sheet stays (a slow CI emulator run).
+        compose.waitUntil(timeoutMillis = 5_000) {
+            var activityFocused = true
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { activityFocused = base.hasWindowFocus() }
+            !activityFocused
+        }
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText(exit).fetchSemanticsNodes().isEmpty()
@@ -328,7 +336,7 @@ class PictureReviewDeckTest {
     /**
      * The whole lesson screen around the deck, like the Mini App's header: the
      * real progress counter has no hearts, the compact coach states the
-     * instruction once, and the microphone/Skip remain reachable by scrolling.
+     * instruction once, and the microphone/Skip stay pinned below the material.
      */
     @Test
     fun theLessonHeaderAndTheBottomControlsMatchTheMiniApp() {
@@ -375,7 +383,7 @@ class PictureReviewDeckTest {
         compose.onAllNodesWithText(heading).assertCountEquals(1)
         val label = bounds(compose.onNodeWithText(heading).assertIsDisplayed())
         assertTrue("the instruction follows the progress row", label.top >= counter.bottom)
-        compose.onNodeWithText(text(R.string.hsk_course_pronunciation_skip)).performScrollTo()
+        compose.onNodeWithText(text(R.string.hsk_course_pronunciation_skip)).assertIsDisplayed()
         val mic = compose.onNodeWithContentDescription(text(R.string.hsk_course_course_voice_inline_a11y_mic))
             .assertIsDisplayed().let(::bounds)
         val skip = compose.onNodeWithText(text(R.string.hsk_course_pronunciation_skip))

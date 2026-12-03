@@ -16,7 +16,10 @@ from app.db.models.user import User
 from app.db.models.course_miniapp_event import CourseMiniAppEvent
 from app.db.models.course_xp_event import CourseXpEvent
 from app.repositories.user_repo import UserRepository
-from app.services.smart_reminder_analysis import EVENT, MONTHLY, RAW_RETENTION, RETURN_WINDOW, SmartReminderAnalysisObserver
+from app.services.smart_reminder_analysis import (
+    CHECKPOINT, EVENT, MONTHLY, RAW_RETENTION, RECONCILIATION_RECHECK, RETURN_WINDOW,
+    SmartReminderAnalysisObserver,
+)
 from app.services.smart_reminder_policy import day_window
 from app.services.smart_reminder_preferences import _utc
 from tests import test_smart_reminder_analysis as schema
@@ -49,7 +52,7 @@ class ReturnChecks:
     async def rebase(self,at,zone="Etc/UTC"):
         old=_utc((await self.storage.rows(schema.ATTEMPT))[0]["started_at"])
         delta=at-old
-        snapshots={table:await self.storage.rows(table) for table in (schema.JOB,schema.ATTEMPT,schema.GRANT)}
+        snapshots={table:await self.storage.rows(table) for table in (schema.JOB,schema.ATTEMPT,schema.GRANT,CHECKPOINT)}
         async with self.case.sessions.begin() as s:
             for table,rows in snapshots.items():
                 for row in rows:
@@ -58,7 +61,11 @@ class ReturnChecks:
                         day=at.astimezone(ZoneInfo(zone)).date()
                         start,end=day_window(zone,day.isoformat())
                         values.update(local_day=day,timezone_name=zone,day_start_utc=start,day_end_utc=end)
-                    await s.execute(update(table).where(table.c.id==row["id"]).values(**values))
+                    # Checkpoints use the same synthetic clock as the rebased
+                    # source. A wall-clock checkpoint must not suppress a past
+                    # fixture forever after its job/attempt/grant were moved.
+                    key = "job_id" if table is CHECKPOINT else "id"
+                    await s.execute(update(table).where(table.c[key]==row[key]).values(**values))
         self.contact_at=at
         self.storage.moment=at+timedelta(minutes=30)
 
@@ -278,6 +285,7 @@ class ReturnChecks:
         with patch.object(self.analysis,"_insert",side_effect=broken):
             with self.assertRaises(RuntimeError): await self.capture()
         self.assertEqual(await self.facts(),[])
+        self.storage.moment+=RECONCILIATION_RECHECK
         observer=SmartReminderAnalysisObserver(self.case.settings,self.case.sessions,clock=lambda:self.storage.moment)
         await observer.reconcile_tick()
         self.assertEqual({r["stage"] for r in await self.facts()},STAGES)

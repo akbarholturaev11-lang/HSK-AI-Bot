@@ -44,38 +44,27 @@ internal fun LiGuestEntry(
     provider: @Composable (signup: Boolean, onBack: () -> Unit) -> Unit,
 ) {
     var entry by rememberSaveable { mutableStateOf(if (initialDraft == null) GuestEntry.CHOOSE else GuestEntry.SIGNUP) }
+    val model: OnboardingViewModel = viewModel(
+        viewModelStoreOwner = owner, key = "guest-li",
+        factory = OnboardingViewModel.Factory(
+            repository, language.backendCode, preview, initialDraft,
+            onGuestReady = { draft -> saveDraft(draft); entry = GuestEntry.SIGNUP },
+        ),
+    )
+    val flow by model.state.collectAsStateWithLifecycle()
     when (entry) {
         GuestEntry.CHOOSE -> LiGuestStartScreen(language, onLanguageSelected,
             onFirstTime = { entry = GuestEntry.QUESTIONS },
             onExistingAccount = { entry = GuestEntry.LOGIN })
         GuestEntry.LOGIN -> provider(false) { entry = GuestEntry.CHOOSE }
-        GuestEntry.SIGNUP -> provider(true) { entry = GuestEntry.QUESTIONS }
-        GuestEntry.QUESTIONS -> {
-            val model: OnboardingViewModel = viewModel(
-                viewModelStoreOwner = owner,
-                key = "guest-li",
-                factory = OnboardingViewModel.Factory(
-                    repository, language.backendCode, preview, initialDraft,
-                    onGuestReady = { draft -> saveDraft(draft); entry = GuestEntry.SIGNUP },
-                ),
-            )
-            val flow by model.state.collectAsStateWithLifecycle()
-            if (flow.ui.step >= 3) {
-                LiOnboardingChoices(
-                    state = flow.ui, profile = ProfileUiState(), onGoal = model::selectGoal,
-                    onMinutes = model::selectDailyMinutes, onFocus = model::selectFocus, onStreak = model::selectStreak,
-                    onBack = model::back, onNext = model::next, onFinish = {}, onTrial = {},
-                    onRetryTrial = {}, guestEntry = true,
-                )
-            } else {
-                OnboardingScreen(
-                    language = language.backendCode, state = flow.ui,
-                    onTrackSelected = model::selectTrack, onLevelSelected = model::selectLevel,
-                    onGoalSelected = model::selectGoal, onNext = model::next, guestEntry = true,
-                    onBack = { if (flow.ui.step == 0) entry = GuestEntry.CHOOSE else model.back() },
-                )
-            }
-        }
+        GuestEntry.SIGNUP -> provider(true) { model.back(); entry = GuestEntry.QUESTIONS }
+        GuestEntry.QUESTIONS -> if (!flow.ui.liEnabled) provider(false) { entry = GuestEntry.CHOOSE } else LiOnboardingChoices(
+            state = flow.ui, profile = ProfileUiState(), onGoal = model::selectGoal,
+            onMinutes = model::selectDailyMinutes, onFocus = model::selectFocus, onStreak = model::selectStreak,
+            onTrack = model::selectTrack, onLevel = model::selectLevel,
+            onBack = { if (flow.ui.liScene == LiOnboardingScene.Hello) entry = GuestEntry.CHOOSE else model.back() },
+            onNext = model::next, onFinish = {}, onTrial = {}, onRetryTrial = {}, guestEntry = true,
+        )
     }
 }
 
@@ -86,26 +75,20 @@ internal fun LiGuestStartScreen(
     onFirstTime: () -> Unit,
     onExistingAccount: () -> Unit,
 ) {
-    val motion = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
     HskSceneSurface(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
+            val short = maxHeight <= 700.dp
             val horizontal = if (maxWidth <= 360.dp) 16.dp else 24.dp
-            val pandaHeight = if (maxHeight <= 700.dp) 132.dp else 164.dp
             val buttonShape = RoundedCornerShape(13.dp)
-            Column(Modifier.widthIn(max = 520.dp).fillMaxSize().padding(horizontal = horizontal)) {
-                Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.End) {
+            Column(Modifier.widthIn(max = 520.dp).fillMaxSize()) {
+                Row(Modifier.fillMaxWidth().padding(start = horizontal, end = horizontal, top = 16.dp), horizontalArrangement = Arrangement.End) {
                     LanguageSwitch(language, onLanguageSelected)
                 }
-                Column(
-                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    SpeechBubble(stringResource(R.string.li_copy_accounttitle), centeredTail = true, large = true)
-                    Spacer(Modifier.height(22.dp))
-                    OnboardingPandaMascot(happy = false, motionEnabled = motion, modifier = Modifier.size(150.dp, pandaHeight))
+                Box(Modifier.weight(1f)) {
+                    LiCenterScene(stringResource(R.string.li_copy_accounttitle), LiPandaPose.Think,
+                        short = short, halo = PompColors.CinnabarSoft, question = true)
                 }
-                Column(Modifier.fillMaxWidth().padding(bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.fillMaxWidth().padding(start = horizontal, end = horizontal, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button(
                         onClick = onFirstTime, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp), shape = buttonShape,
                         colors = ButtonDefaults.buttonColors(containerColor = PompColors.Cinnabar, contentColor = PompColors.OnCinnabar),

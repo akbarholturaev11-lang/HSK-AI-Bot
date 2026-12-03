@@ -54,3 +54,60 @@ html.hsk-pwa-practice #hsk-pwa-practice-loader .hsk-study-preparing-panda{max-wi
 html.hsk-pwa-practice .ix,html.hsk-pwa-practice .hsk-native-back-duplicate{
   background:transparent;border:0;box-shadow:none;
 }
+/* A session start inside an open page (decision 9): for the first 300 ms the
+   loader is transparent but still above the page, so a second tap cannot
+   start another session. */
+html.hsk-pwa-practice #hsk-pwa-practice-loader.is-waiting{opacity:0}
+/* The 20 s fallback: the message, Retry, then Back. */
+html.hsk-pwa-practice #hsk-pwa-practice-loader p{margin:0 0 16px;font-size:14px;line-height:1.45;color:var(--ink2,#665D50)}
+html.hsk-pwa-practice #hsk-pwa-practice-loader button{width:100%;max-width:280px;min-height:44px;border-radius:14px;font:inherit;font-size:15px;font-weight:500}
+html.hsk-pwa-practice .hsk-pwa-practice-retry{border:0;background:var(--cin,#E04A40);color:#fff}
+html.hsk-pwa-practice .hsk-pwa-practice-back{margin-top:10px;border:1px solid var(--line,#EAE0CC);background:transparent;color:var(--ink,#211D17)}
+/* Mistakes centre while its list loads: the review card, two category chips
+   and target rows, at the list's own sizes. The course's entry cover draws
+   the same shapes (PRACTICE_COVER in course-v3.html). */
+html.hsk-pwa-practice .mk-skel-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.hsk-pwa-practice .mk-skel i:not(.ti),html.hsk-pwa-practice .mk-skel .mk-cta{display:block;background:var(--line,#EAE0CC);border-radius:9px;opacity:.7}
+/* The review card takes its height from its own hidden copy, so it wraps like the real card. */
+html.hsk-pwa-practice .mk-skel .mk-cta{padding:17px;border-radius:18px;margin-bottom:14px}
+html.hsk-pwa-practice .mk-skel .mk-cta>*{visibility:hidden}
+html.hsk-pwa-practice .mk-skel .mk-cta b{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px}
+html.hsk-pwa-practice .mk-skel .mk-cta p{margin:5px 0 13px;font-size:13px}
+html.hsk-pwa-practice .mk-skel .mk-btn{display:inline-flex;align-items:center;gap:7px;padding:12px 18px;font-size:14px;font-weight:500}
+html.hsk-pwa-practice .mk-skel .mk-chips{display:flex;gap:7px;margin-bottom:14px}
+html.hsk-pwa-practice .mk-skel .mk-chips i{width:96px;height:30px;border-radius:18px}
+html.hsk-pwa-practice .mk-skel .mk-chips i+i{width:88px}
+html.hsk-pwa-practice .mk-skel .mk-row{display:flex;align-items:center;gap:12px;height:117px;padding:13px;margin-bottom:10px;border:1px solid var(--line,#EAE0CC);border-radius:15px;background:var(--card,#fff)}
+html.hsk-pwa-practice .mk-skel .mk-tl{flex:0 0 44px;height:44px;border-radius:12px}
+html.hsk-pwa-practice .mk-skel .mk-mid{flex:1;min-width:0}
+html.hsk-pwa-practice .mk-skel .mk-mid i{height:12px;width:38%}
+html.hsk-pwa-practice .mk-skel .mk-mid i+i{height:20px;width:56%;margin-top:9px}
+html.hsk-pwa-practice .mk-skel .mk-mid i+i+i{height:12px;width:72%}
+html.hsk-pwa-practice .mk-skel .mk-prog{flex:0 0 42px;height:21px}
+@keyframes hsk-pwa-mk-pulse{from{opacity:.55}to{opacity:.86}}
+@media (prefers-reduced-motion:no-preference){
+  html.hsk-pwa-practice .mk-skel i:not(.ti),html.hsk-pwa-practice .mk-skel .mk-cta{animation:hsk-pwa-mk-pulse 1.5s ease-in-out infinite alternate}
+}
+/* Leaving a running Recognition or Pronunciation round asks first. Same
+   sheet as the lesson's exit question (course-v3 #sheet.lesson-exit-confirm):
+   panda, question, one main action, a quiet way out. */
+html.hsk-pwa-practice .hsk-pwa-exit{position:fixed;inset:0;z-index:20010;display:flex;align-items:flex-end;justify-content:center}
+html.hsk-pwa-practice .hsk-pwa-exit[hidden]{display:none}
+html.hsk-pwa-practice .hsk-pwa-exit-bd{position:absolute;inset:0;background:rgba(20,17,13,.5);animation:hskPwaExitFade .2s ease-out}
+html.hsk-pwa-practice .hsk-pwa-exit-sh{
+  position:relative;width:100%;max-width:480px;box-sizing:border-box;text-align:center;
+  background:var(--paper,#FDF9F0);border-radius:28px 28px 0 0;box-shadow:0 -12px 40px rgba(20,17,13,.16);
+  padding:16px 20px calc(12px + env(safe-area-inset-bottom,0px));animation:hskPwaExitUp .28s cubic-bezier(.32,.72,0,1);
+}
+html.hsk-pwa-practice .hsk-pwa-exit-panda{width:84px;margin:0 auto 8px}
+html.hsk-pwa-practice .hsk-pwa-exit-panda:empty{display:none}
+html.hsk-pwa-practice .hsk-pwa-exit-panda svg{display:block;width:100%;height:auto}
+html.hsk-pwa-practice .hsk-pwa-exit h2{margin:0 0 6px;font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink,#211D17)}
+html.hsk-pwa-practice .hsk-pwa-exit h2:focus{outline:none} /* focused by script for screen readers; not a control */
+html.hsk-pwa-practice .hsk-pwa-exit p{margin:0 auto 20px;max-width:300px;font-size:15px;line-height:1.45;color:var(--ink2,#665D50)}
+html.hsk-pwa-practice .hsk-pwa-exit button{display:flex;align-items:center;justify-content:center;width:100%;border:0;font-family:inherit;cursor:pointer}
+html.hsk-pwa-practice .hsk-pwa-exit-keep{min-height:52px;border-radius:16px;background:var(--cin,#E04A40);color:#160C09;font-size:16px;font-weight:600}
+html.hsk-pwa-practice .hsk-pwa-exit-leave{min-height:48px;margin-top:4px;background:transparent;color:var(--ink2,#665D50);font-size:15px;font-weight:600}
+@keyframes hskPwaExitUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes hskPwaExitFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){html.hsk-pwa-practice .hsk-pwa-exit-sh,html.hsk-pwa-practice .hsk-pwa-exit-bd{animation:none}}

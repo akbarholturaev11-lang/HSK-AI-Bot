@@ -124,6 +124,87 @@ va push ruxsatlari, APK tarqatish va barcha tafsilotlar
   ammo teng code bilan boshqa artifact’ni alohida bloklamaydi; shu sabab yangi
   release oldidan published manifest bilan qo‘lda solishtiring.
 
+## 4. NXT-001 3-guruh (perf-pwa-android-backend): holat, 2026-11-30
+
+Lab: lokal backend (`android/tools/lab/lab_backend.py`), lab CA'ga ishonadigan
+QA release build va `android/lab/` UiAutomator testlari — `android/README.md`,
+"Lab". Hammasi shu kompyuterda; hisoblar sintetik (990000000–990000999).
+
+**Bajarilgan:**
+- 3.2 (qisman): `reportFullyDrawn` Course'ning birinchi foydali kadrida bir
+  marta (`CourseReportFullyDrawnTest`).
+- 3.3: Course birinchi ochilishi va Tayyor iboralar skeletonlari
+  (`CourseFirstOpenSkeletonTest`, `ReadyPhrasesSkeletonTest`).
+- 3.4: back/scroll auditi (`PracticeBackStateTest`, `RatingBackStateTest`,
+  `ProfileLoadingLayoutTest`).
+- 3.5 (qisman), dublikat so'rovlar: cold start + bitta Course ochilishi
+  11 → 8 so'rov (lab server logi; ilovada OkHttp event log yo'q, shuning
+  uchun server sanaydi). Ilova oldinga qaytganda va Kurs tabi ko'rsatilganda
+  xarita ViewModel'ning o'z yuklashi ustidan yana so'ralar edi. Endi
+  `CourseViewModel.refreshOnShow()` ketayotgan o'qishga qo'shiladi va 3 s
+  ichida kelgan yangi xaritani qayta so'ramaydi; `foregroundReturnObserver`
+  birinchi `ON_RESUME`ni qaytish deb sanamaydi. Testlar: `CourseRefreshQueueTest`
+  (3 ta yangi), `ForegroundReturnsTest`.
+- 3.6: uch test, `android/lab/` (ikki marta ketma-ket o'tdi, Pixel_8, direct
+  QA release): `ProcessDeathTest` (Course va dars ichida Home → `am kill` →
+  launcher; dars o'sha qadamda davom etadi), `AccountSwitchTest` (qurilmani
+  uzish → boshqa lab hisobi; oldingi daraja/ism/reyting bir kadr ham
+  chizilmaydi), `AutomaticReconnectTest` (samolyot rejimi yoqilgan holda
+  ochish → o'chirish → "Internet yo‘q" bosilmasdan yo'qoladi). Test topgan
+  nuqson tuzatildi: tarmoq almashganda (Wi-Fi ↔ mobil, samolyot rejimi)
+  birinchi so'rov tashlab ketilgan tarmoqning pool'dagi socketiga tushib
+  "internet yo'q" berardi, chunki API klienti POST ikki marta ketmasligi
+  uchun qayta urinmaydi. `NetworkHandover.kt` default tarmoq o'zgarganda
+  bo'sh ulanishlarni yopadi (`NetworkHandoverTest`). Burilish (rotation)
+  qo'llanilmaydi: `MainActivity` `configChanges` e'lon qiladi.
+- 3.7 (qisman): mahalliy baholash, Pro/trial/limit tuzilmasi va ushlab
+  turilgan javob testi tayyor.
+
+**§4 oqimlari → testlar (3.6):**
+
+| Oqim | Test |
+|---|---|
+| Offline ochilish, bosib qayta urinish | `OfflineModeTest` (androidTest) |
+| Tarmoq qaytganda o'zi tiklanish | `AutomaticReconnectTest` (lab) |
+| Deep link | `DeepLinkRouterTest` (unit) |
+| OAuth kirish | `AuthRepositoryOauthTest` (unit), `ExternalAuthLaunchTest` (androidTest) |
+| Majburiy yangilanish | `MandatoryUpdateStatesTest` (androidTestDirect), `PlayUpdateMigrationTest` (androidTest) |
+| Chiqishda kesh tozalanishi | `CourseRepositoryTest` (unit) |
+| Hisob almashishi, qayta ishga tushirmasdan | `AccountSwitchTest` (lab) |
+| Jarayon o'limi va tiklanish | `ProcessDeathTest` (lab) |
+| Burilish | qo'llanilmaydi (`configChanges`) |
+
+**Qolgan (to'xtatilgan, egasining buyrug'i bilan):**
+- 3.2: startup o'lchovlari (10× cold/warm `am start -W`, fully drawn, PSS,
+  so'rov/bayt, sekin tarmoq, baseline profile qarori) Pixel_8 va past
+  profilda. 2026-11-30 da raqamlar yozilmadi: host (8 yadro) boshqa ishlar
+  bilan load 20–40 da edi, Pixel_8 emulyatori (2 GB RAM) swap'ga tushdi va
+  cold start ~2 s o'rniga 6–17 s chiqdi. O'lchashdan oldin Chrome'dagi
+  sign-in tablarini yoping va guest `/proc/loadavg` < 4 ni kuting.
+  Oldingi o'lchov uchun origin/main + faqat QA CA bloki + `ReportDrawnWhen`
+  o'lchov ilgagi bilan build qilinadi. Egasining telefoni: berilmagan.
+- 3.5: Course va Lug'at scroll gfxinfo; ANR/crash. Play vitals berilmagan.
+  Exit reason'lar production *log*ga emas, `diagnostic_incidents` /
+  `diagnostic_receipts` jadvallariga yoziladi (`/api/v3/android/diagnostics`);
+  o'qish uchun `railway connect Postgres` (CLI sessiyasi 2026-11-30 da
+  eskirgan edi, `railway login` kerak).
+- 3.7: 1.3-uslubidagi oldin/keyin (javob bosish → feedback, server ushlab
+  turilgan; limit/Pro oynasi). Lab tayyor: `serve --adaptive --hold-file`,
+  `seed-mistakes`. Shaxsiy takror faqat oldingi darsning xatolarini so'raydi.
+- Past profil AVD: `HSK_LowEnd_API36_20261130` (API 36, 2 GB, 2 yadro,
+  720×1280), hali lab hisobi bilan kirilmagan.
+
+**Ko'rilgan, tuzatilmagan:**
+- Tarmoq qaytgach ikkinchi so'rovlar to'plami (course/map, profile, trial,
+  smart-reminder ×2): `LaunchedEffect(offline)` qayta yuklashi VM
+  yuklashlari ustidan — 3.5 nomzodi.
+- Birinchi kirishda bootstrap ×2 (til sinxroni activity'ni qayta ochadi).
+- Bir marta: rad etilgan kirishdan keyin onboarding salomi allaqachon
+  onboard qilingan hisobga chiqdi; 3 urinishda takrorlanmadi.
+- Lab artefakti: uvicorn'ning 5 s keep-alive'i soxta "eskirgan ma'lumot"
+  banneri berardi; lab 75 s qo'yadi. Production Railway orqali HTTP/2, qayta
+  urinish siyosati o'zgartirilmadi.
+
 ## 5. Qayerga qarash kerak
 
 | Nima | Qayerda |

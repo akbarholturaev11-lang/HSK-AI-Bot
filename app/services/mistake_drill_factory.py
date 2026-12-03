@@ -14,6 +14,7 @@ from __future__ import annotations
 from app.bot.generated.bot_i18n import bot_locale_map
 
 import hashlib
+import logging
 import re
 
 from app.services import mistake_drill_bank as bank
@@ -743,11 +744,62 @@ def validate_question(question: dict) -> str | None:
     return None
 
 
-def public_question(question: dict) -> dict:
-    """Klientga: baholash maydonlarisiz."""
+def grading_key(question: dict) -> dict | None:
+    """What the server's graders compare and show, for a client that grades on
+    the device (NXT-001 2.11, design decision 15). The server still re-grades
+    every recorded answer against its own snapshot; `None` keeps server grading."""
+    explanation = _text(question.get("explanation"), 600)
+    tokens = question.get("tokens")
+    if isinstance(tokens, list) and tokens:
+        answer = [_text(value, 200) for value in (question.get("answer_tokens") or [])[:30]]
+        if not answer or any(not value for value in answer):
+            return None
+        return {
+            "answer_tokens": answer,
+            "correct_answer": _text(question.get("correct_answer")) or "".join(answer),
+            "explanation": explanation,
+        }
+    options = question.get("options")
+    index = question.get("answer_index")
+    if (
+        not isinstance(options, list)
+        or not isinstance(index, int)
+        or isinstance(index, bool)
+        or not 0 <= index < len(options)
+    ):
+        return None
+    return {"answer_index": index, "correct_answer": _text(options[index]), "explanation": explanation}
+
+
+def log_local_grading_mismatch(
+    surface: str, session_kind: str, item_id: str, local_correct, result: dict
+) -> None:
+    """NXT-001 2.11: the server's verdict counts and the device's feedback is
+    not changed afterwards; a disagreement is a server diagnostic only."""
+    if (
+        local_correct is None
+        or not isinstance(result, dict)
+        or result.get("ok") is not True
+        or result.get("duplicate")
+        or "correct" not in result
+        or bool(result["correct"]) == bool(local_correct)
+    ):
+        return
+    logging.getLogger(__name__).warning(
+        "Local grading mismatch (%s, %s): %s", surface, session_kind, str(item_id)[:160]
+    )
+
+
+def public_question(question: dict, *, local_grading: bool = False) -> dict:
+    """Klientga: baholash maydonlarisiz. A client that declares local grading
+    also gets the question's `key` (one serializer for every surface)."""
     hidden = {"answer_index", "answer_tokens", "correct_answer", "explanation", "target_id", "replay_format"}
     public = {key: value for key, value in question.items() if key not in hidden}
     public["autoplay"] = bool(question.get("audio_text")) and (
         question.get("format") in LISTEN_FORMATS
     )
+    if local_grading:
+        key = grading_key(question)
+        if key:
+            public["key"] = key
     return public

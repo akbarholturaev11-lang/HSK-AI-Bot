@@ -755,8 +755,12 @@ def create_miniapp_entitlements_router(
             return _private_content_response(
                 {"ok": False, "error": "android_foundation_required"}, status_code=403,
             )
+        # This function always commits after the decision, so a denial can
+        # record limit_hit in this transaction instead of waiting on a second
+        # connection that the user row lock blocks (NXT-001 4.2).
         result = await LessonAccessService(session).status(
             user, level=level, lesson_order=order, completed=completed, consume=True,
+            limit_hit_in_transaction=True,
         )
         if result["allowed"]:
             if order == completed + 1:

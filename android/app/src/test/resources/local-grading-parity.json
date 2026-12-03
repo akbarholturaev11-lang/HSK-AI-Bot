@@ -1,0 +1,12277 @@
+{
+"cases": [
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:1:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"ní",
+"nì",
+"zài",
+"nǐ"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:1:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"ní",
+"nì",
+"zài",
+"nǐ"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:1:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"ní",
+"nì",
+"zài",
+"nǐ"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:1:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"ní",
+"nì",
+"zài",
+"nǐ"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:2:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"chī fàn",
+"měi guānxi",
+"méi guānxi",
+"mèi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:2:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"chī fàn",
+"měi guānxi",
+"méi guānxi",
+"mèi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:2:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"chī fàn",
+"měi guānxi",
+"méi guānxi",
+"mèi guānxi"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:2:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"chī fàn",
+"měi guānxi",
+"méi guānxi",
+"mèi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:3:listening_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "jiào",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"nín",
+"jiào",
+"jiáo",
+"jiǎo"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:3:listening_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "jiào",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"nín",
+"jiào",
+"jiáo",
+"jiǎo"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:3:listening_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "jiào",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"nín",
+"jiào",
+"jiáo",
+"jiǎo"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:3:listening_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "jiào",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"nín",
+"jiào",
+"jiáo",
+"jiǎo"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:4:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "lǎoshī",
+"explanation": "老师 (lǎoshī) — o'qituvchi, muallim"
+},
+"options": [
+"shíhou",
+"làoshī",
+"lǎoshī",
+"láoshī"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:4:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "lǎoshī",
+"explanation": "老师 (lǎoshī) — o'qituvchi, muallim"
+},
+"options": [
+"shíhou",
+"làoshī",
+"lǎoshī",
+"láoshī"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:4:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "lǎoshī",
+"explanation": "老师 (lǎoshī) — o'qituvchi, muallim"
+},
+"options": [
+"shíhou",
+"làoshī",
+"lǎoshī",
+"láoshī"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:4:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "lǎoshī",
+"explanation": "老师 (lǎoshī) — o'qituvchi, muallim"
+},
+"options": [
+"shíhou",
+"làoshī",
+"lǎoshī",
+"láoshī"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:5:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "Měiguó",
+"explanation": "美国 (Měiguó) — Америка, США"
+},
+"options": [
+"Mēiguó",
+"tā",
+"Mèiguó",
+"Měiguó"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:5:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "Měiguó",
+"explanation": "美国 (Měiguó) — Америка, США"
+},
+"options": [
+"Mēiguó",
+"tā",
+"Mèiguó",
+"Měiguó"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:5:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "Měiguó",
+"explanation": "美国 (Měiguó) — Америка, США"
+},
+"options": [
+"Mēiguó",
+"tā",
+"Mèiguó",
+"Měiguó"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:5:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "Měiguó",
+"explanation": "美国 (Měiguó) — Америка, США"
+},
+"options": [
+"Mēiguó",
+"tā",
+"Mèiguó",
+"Měiguó"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:6:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǎ",
+"explanation": "哪 (nǎ) — кадом, аз куҷо"
+},
+"options": [
+"nā",
+"nà",
+"tóngxué",
+"nǎ"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:6:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǎ",
+"explanation": "哪 (nǎ) — кадом, аз куҷо"
+},
+"options": [
+"nā",
+"nà",
+"tóngxué",
+"nǎ"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:6:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǎ",
+"explanation": "哪 (nǎ) — кадом, аз куҷо"
+},
+"options": [
+"nā",
+"nà",
+"tóngxué",
+"nǎ"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "listening_pinyin",
+"id": "t:6:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǎ",
+"explanation": "哪 (nǎ) — кадом, аз куҷо"
+},
+"options": [
+"nā",
+"nà",
+"tóngxué",
+"nǎ"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"你",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10000:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"你"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10000:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10000:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10000:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10000:sentence_meaning",
+"key": {
+"answer_index": 1,
+"correct_answer": "Salom!",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"Siz necha yoshdasiz?",
+"Salom!",
+"U ellik yoshga kirdi.",
+"Ob-havo juda sovuq."
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10000:sentence_meaning",
+"key": {
+"answer_index": 1,
+"correct_answer": "Salom!",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"Siz necha yoshdasiz?",
+"Salom!",
+"U ellik yoshga kirdi.",
+"Ob-havo juda sovuq."
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10000:sentence_meaning",
+"key": {
+"answer_index": 1,
+"correct_answer": "Salom!",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"Siz necha yoshdasiz?",
+"Salom!",
+"U ellik yoshga kirdi.",
+"Ob-havo juda sovuq."
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10000:sentence_meaning",
+"key": {
+"answer_index": 1,
+"correct_answer": "Salom!",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"Siz necha yoshdasiz?",
+"Salom!",
+"U ellik yoshga kirdi.",
+"Ob-havo juda sovuq."
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10000:sentence_listening",
+"key": {
+"answer_index": 3,
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"今天星期几？",
+"我在家喝茶",
+"昨天月号",
+"你好"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10000:sentence_listening",
+"key": {
+"answer_index": 3,
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"今天星期几？",
+"我在家喝茶",
+"昨天月号",
+"你好"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10000:sentence_listening",
+"key": {
+"answer_index": 3,
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"今天星期几？",
+"我在家喝茶",
+"昨天月号",
+"你好"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10000:sentence_listening",
+"key": {
+"answer_index": 3,
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"今天星期几？",
+"我在家喝茶",
+"昨天月号",
+"你好"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"你",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10000:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"你"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10000:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10000:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10000:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"你们",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10001:sentence_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"你们"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10001:sentence_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你们",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10001:sentence_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10001:sentence_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10001:sentence_meaning",
+"key": {
+"answer_index": 0,
+"correct_answer": "Здравствуйте все!",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"Здравствуйте все!",
+"твой друг",
+"Я сейчас читаю книгу.",
+"Сегодня 1 сентября."
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10001:sentence_meaning",
+"key": {
+"answer_index": 0,
+"correct_answer": "Здравствуйте все!",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"Здравствуйте все!",
+"твой друг",
+"Я сейчас читаю книгу.",
+"Сегодня 1 сентября."
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10001:sentence_meaning",
+"key": {
+"answer_index": 0,
+"correct_answer": "Здравствуйте все!",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"Здравствуйте все!",
+"твой друг",
+"Я сейчас читаю книгу.",
+"Сегодня 1 сентября."
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10001:sentence_meaning",
+"key": {
+"answer_index": 0,
+"correct_answer": "Здравствуйте все!",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"Здравствуйте все!",
+"твой друг",
+"Я сейчас читаю книгу.",
+"Сегодня 1 сентября."
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10001:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"你们好！",
+"我在看书呢",
+"三天后见。",
+"今天是年月号"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10001:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"你们好！",
+"我在看书呢",
+"三天后见。",
+"今天是年月号"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10001:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"你们好！",
+"我在看书呢",
+"三天后见。",
+"今天是年月号"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10001:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"你们好！",
+"我在看书呢",
+"三天后见。",
+"今天是年月号"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你们",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10001:listen_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"你们"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10001:listen_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你们",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10001:listen_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10001:listen_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"不",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10002:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"不"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10002:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10002:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10002:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10002:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "хуб нест",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"Ҳоло соат чанд аст?",
+"Обу ҳаво хеле сард аст.",
+"хуб нест",
+"Дирӯз 31-уми август буд."
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10002:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "хуб нест",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"Ҳоло соат чанд аст?",
+"Обу ҳаво хеле сард аст.",
+"хуб нест",
+"Дирӯз 31-уми август буд."
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10002:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "хуб нест",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"Ҳоло соат чанд аст?",
+"Обу ҳаво хеле сард аст.",
+"хуб нест",
+"Дирӯз 31-уми август буд."
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10002:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "хуб нест",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"Ҳоло соат чанд аст?",
+"Обу ҳаво хеле сард аст.",
+"хуб нест",
+"Дирӯз 31-уми август буд."
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10002:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"三天后见。",
+"我是学生",
+"不好",
+"你是学生吗"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10002:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"三天后见。",
+"我是学生",
+"不好",
+"你是学生吗"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10002:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"三天后见。",
+"我是学生",
+"不好",
+"你是学生吗"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10002:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"三天后见。",
+"我是学生",
+"不好",
+"你是学生吗"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10002:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"不"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10002:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10002:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10002:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"不",
+"谢"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10003:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"谢",
+"不"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10003:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"谢"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10003:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"谢"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10003:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10003:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"2011-yilning sentabrida tanishgan",
+"U xitoylik (ayol).",
+"iltimos (so'zma-so'z: rahmat yo'q)",
+"Bugun 1-sentabr."
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10003:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"2011-yilning sentabrida tanishgan",
+"U xitoylik (ayol).",
+"iltimos (so'zma-so'z: rahmat yo'q)",
+"Bugun 1-sentabr."
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10003:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"2011-yilning sentabrida tanishgan",
+"U xitoylik (ayol).",
+"iltimos (so'zma-so'z: rahmat yo'q)",
+"Bugun 1-sentabr."
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10003:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"2011-yilning sentabrida tanishgan",
+"U xitoylik (ayol).",
+"iltimos (so'zma-so'z: rahmat yo'q)",
+"Bugun 1-sentabr."
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10003:sentence_listening",
+"key": {
+"answer_index": 1,
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"我想喝茶",
+"不谢",
+"你的朋友",
+"爸爸不在家"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10003:sentence_listening",
+"key": {
+"answer_index": 1,
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"我想喝茶",
+"不谢",
+"你的朋友",
+"爸爸不在家"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10003:sentence_listening",
+"key": {
+"answer_index": 1,
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"我想喝茶",
+"不谢",
+"你的朋友",
+"爸爸不在家"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10003:sentence_listening",
+"key": {
+"answer_index": 1,
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"我想喝茶",
+"不谢",
+"你的朋友",
+"爸爸不在家"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"谢"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10003:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"谢",
+"不"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10003:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"谢"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10003:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"谢"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10003:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10005:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"名字",
+"你",
+"叫",
+"什么"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"名字",
+"你",
+"叫",
+"什么"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10005:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"名字",
+"你",
+"叫",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"什么",
+"叫",
+"你",
+"名字"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10005:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"名字",
+"你",
+"叫",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"名字",
+"你",
+"叫"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10005:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"名字",
+"你",
+"叫",
+"什么"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10005:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "Номи шумо чист?",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"Ӯ хеле зиёд либос харид.",
+"Гурба куҷост?",
+"Номи шумо чист?",
+"Салом! Ин пиёла чанд пул аст?"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10005:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "Номи шумо чист?",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"Ӯ хеле зиёд либос харид.",
+"Гурба куҷост?",
+"Номи шумо чист?",
+"Салом! Ин пиёла чанд пул аст?"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10005:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "Номи шумо чист?",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"Ӯ хеле зиёд либос харид.",
+"Гурба куҷост?",
+"Номи шумо чист?",
+"Салом! Ин пиёла чанд пул аст?"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10005:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "Номи шумо чист?",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"Ӯ хеле зиёд либос харид.",
+"Гурба куҷост?",
+"Номи шумо чист?",
+"Салом! Ин пиёла чанд пул аст?"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10005:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"你叫什么名字",
+"汉语怎么说",
+"今天是年月号",
+"她买了不少衣服。"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10005:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"你叫什么名字",
+"汉语怎么说",
+"今天是年月号",
+"她买了不少衣服。"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10005:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"你叫什么名字",
+"汉语怎么说",
+"今天是年月号",
+"她买了不少衣服。"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10005:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"你叫什么名字",
+"汉语怎么说",
+"今天是年月号",
+"她买了不少衣服。"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10005:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"什么",
+"名字",
+"叫",
+"你"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"什么",
+"名字",
+"叫",
+"你"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10005:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"什么",
+"名字",
+"叫",
+"你"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你",
+"叫",
+"名字",
+"什么"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10005:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"什么",
+"名字",
+"叫",
+"你"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"什么",
+"名字",
+"叫"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10005:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"什么",
+"名字",
+"叫",
+"你"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"我",
+"是",
+"学生"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10006:sentence_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"是",
+"学生",
+"我"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10006:sentence_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"我",
+"学生",
+"是"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10006:sentence_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"是",
+"学生"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "t:10006:sentence_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10006:sentence_meaning",
+"key": {
+"answer_index": 3,
+"correct_answer": "Men talabaman.",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"Xitoy taomlari juda mazali.",
+"Uch kundan keyin ko'rishamiz.",
+"Men samolyot bilan keldim.",
+"Men talabaman."
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10006:sentence_meaning",
+"key": {
+"answer_index": 3,
+"correct_answer": "Men talabaman.",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"Xitoy taomlari juda mazali.",
+"Uch kundan keyin ko'rishamiz.",
+"Men samolyot bilan keldim.",
+"Men talabaman."
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10006:sentence_meaning",
+"key": {
+"answer_index": 3,
+"correct_answer": "Men talabaman.",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"Xitoy taomlari juda mazali.",
+"Uch kundan keyin ko'rishamiz.",
+"Men samolyot bilan keldim.",
+"Men talabaman."
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10006:sentence_meaning",
+"key": {
+"answer_index": 3,
+"correct_answer": "Men talabaman.",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"Xitoy taomlari juda mazali.",
+"Uch kundan keyin ko'rishamiz.",
+"Men samolyot bilan keldim.",
+"Men talabaman."
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10006:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"她是中国人。",
+"她买了不少衣服。",
+"我是学生",
+"今天星期几？"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10006:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"她是中国人。",
+"她买了不少衣服。",
+"我是学生",
+"今天星期几？"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10006:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"她是中国人。",
+"她买了不少衣服。",
+"我是学生",
+"今天星期几？"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "sentence_listening",
+"id": "t:10006:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"她是中国人。",
+"她买了不少衣服。",
+"我是学生",
+"今天星期几？"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"我",
+"是",
+"学生"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10006:listen_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"是",
+"学生",
+"我"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10006:listen_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"我",
+"学生",
+"是"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10006:listen_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"是",
+"学生"
+],
+"grader": "adaptive",
+"question": {
+"format": "listen_builder",
+"id": "t:10006:listen_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Salom!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Salom!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Salom!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Salom!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Привет!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Привет!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Привет!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Привет!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Салом!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Салом!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Салом!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Салом!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Я студент."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Я студент."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Я студент."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Я студент."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Я студент."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Ман донишҷӯ ҳастам."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Ман донишҷӯ ҳастам."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Ман донишҷӯ ҳастам."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Ман донишҷӯ ҳастам."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Ман донишҷӯ ҳастам."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "adaptive",
+"question": {
+"format": "replay",
+"id": "t:90011:replay",
+"key": {
+"answer_index": 0,
+"correct_answer": "对",
+"explanation": "izoh bor"
+},
+"options": [
+"对",
+"错",
+"好"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "adaptive",
+"question": {
+"format": "replay",
+"id": "t:90011:replay",
+"key": {
+"answer_index": 0,
+"correct_answer": "对",
+"explanation": "izoh bor"
+},
+"options": [
+"对",
+"错",
+"好"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "adaptive",
+"question": {
+"format": "replay",
+"id": "t:90011:replay",
+"key": {
+"answer_index": 0,
+"correct_answer": "对",
+"explanation": "izoh bor"
+},
+"options": [
+"对",
+"错",
+"好"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"我",
+"是",
+"学生"
+],
+"grader": "adaptive",
+"question": {
+"format": "word_order",
+"id": "t:90010:replay",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"学生",
+"是",
+"我"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"学生",
+"是",
+"我"
+],
+"grader": "adaptive",
+"question": {
+"format": "word_order",
+"id": "t:90010:replay",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"学生",
+"是",
+"我"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"我",
+"是",
+"学生"
+],
+"grader": "adaptive",
+"question": {
+"format": "word_order",
+"id": "t:90010:replay",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"学生",
+"是",
+"我"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"学生",
+"是"
+],
+"grader": "adaptive",
+"question": {
+"format": "word_order",
+"id": "t:90010:replay",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"学生",
+"是",
+"我"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:1:hanzi_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"现在",
+"你",
+"点",
+"坐"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:1:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"工作",
+"医院",
+"你",
+"儿子"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:1:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"ní",
+"nì",
+"zài",
+"nǐ"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:1:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"ní",
+"nì",
+"zài",
+"nǐ"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:1:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"ní",
+"nì",
+"zài",
+"nǐ"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:1:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"ní",
+"nì",
+"zài",
+"nǐ"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:1:pinyin_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "nǐ",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"nǐ",
+"ní",
+"xiǎojiě",
+"nì"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:1:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "sen (birlik)",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"va, bilan",
+"sen (birlik)",
+"dona (kitob uchun o'lchov so'zi)",
+"kompyuter"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:1:hanzi_from_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "你",
+"explanation": "你 (nǐ) — sen (birlik)"
+},
+"options": [
+"了",
+"岁",
+"你",
+"今年"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:2:hanzi_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"不客气",
+"再见",
+"没关系",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_choice",
+"id": "t:2:listening_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"妈妈",
+"今年",
+"没关系",
+"好吃"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:2:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"chī fàn",
+"měi guānxi",
+"méi guānxi",
+"mèi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:2:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"chī fàn",
+"měi guānxi",
+"méi guānxi",
+"mèi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:2:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"chī fàn",
+"měi guānxi",
+"méi guānxi",
+"mèi guānxi"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:2:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"chī fàn",
+"měi guānxi",
+"méi guānxi",
+"mèi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "pinyin_choice",
+"id": "t:2:pinyin_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "méi guānxi",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"měi guānxi",
+"méi guānxi",
+"bú kèqi",
+"mēi guānxi"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "meaning_choice",
+"id": "t:2:meaning_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "ничего страшного, всё в порядке",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"полдень",
+"ничего страшного, всё в порядке",
+"время, момент",
+"есть, обедать"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_from_pinyin",
+"id": "t:2:hanzi_from_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "没关系",
+"explanation": "没关系 (méi guānxi) — ничего страшного, всё в порядке"
+},
+"options": [
+"怎么样",
+"没关系",
+"天气",
+"北京"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "hanzi_choice",
+"id": "t:3:hanzi_choice",
+"key": {
+"answer_index": 3,
+"correct_answer": "叫",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"坐",
+"现在",
+"能",
+"叫"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:3:listening_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "jiào",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"nín",
+"jiào",
+"jiáo",
+"jiǎo"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:3:listening_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "jiào",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"nín",
+"jiào",
+"jiáo",
+"jiǎo"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:3:listening_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "jiào",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"nín",
+"jiào",
+"jiáo",
+"jiǎo"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:3:listening_pinyin",
+"key": {
+"answer_index": 1,
+"correct_answer": "jiào",
+"explanation": "叫 (jiào) — номида шудан, даъват кардан"
+},
+"options": [
+"nín",
+"jiào",
+"jiáo",
+"jiǎo"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:4:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "lǎoshī",
+"explanation": "老师 (lǎoshī) — o'qituvchi, muallim"
+},
+"options": [
+"shíhou",
+"làoshī",
+"lǎoshī",
+"láoshī"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:4:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "lǎoshī",
+"explanation": "老师 (lǎoshī) — o'qituvchi, muallim"
+},
+"options": [
+"shíhou",
+"làoshī",
+"lǎoshī",
+"láoshī"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:4:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "lǎoshī",
+"explanation": "老师 (lǎoshī) — o'qituvchi, muallim"
+},
+"options": [
+"shíhou",
+"làoshī",
+"lǎoshī",
+"láoshī"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:4:listening_pinyin",
+"key": {
+"answer_index": 2,
+"correct_answer": "lǎoshī",
+"explanation": "老师 (lǎoshī) — o'qituvchi, muallim"
+},
+"options": [
+"shíhou",
+"làoshī",
+"lǎoshī",
+"láoshī"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:5:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "Měiguó",
+"explanation": "美国 (Měiguó) — Америка, США"
+},
+"options": [
+"Mēiguó",
+"tā",
+"Mèiguó",
+"Měiguó"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:5:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "Měiguó",
+"explanation": "美国 (Měiguó) — Америка, США"
+},
+"options": [
+"Mēiguó",
+"tā",
+"Mèiguó",
+"Měiguó"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:5:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "Měiguó",
+"explanation": "美国 (Měiguó) — Америка, США"
+},
+"options": [
+"Mēiguó",
+"tā",
+"Mèiguó",
+"Měiguó"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:5:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "Měiguó",
+"explanation": "美国 (Měiguó) — Америка, США"
+},
+"options": [
+"Mēiguó",
+"tā",
+"Mèiguó",
+"Měiguó"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:6:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǎ",
+"explanation": "哪 (nǎ) — кадом, аз куҷо"
+},
+"options": [
+"nā",
+"nà",
+"tóngxué",
+"nǎ"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:6:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǎ",
+"explanation": "哪 (nǎ) — кадом, аз куҷо"
+},
+"options": [
+"nā",
+"nà",
+"tóngxué",
+"nǎ"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:6:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǎ",
+"explanation": "哪 (nǎ) — кадом, аз куҷо"
+},
+"options": [
+"nā",
+"nà",
+"tóngxué",
+"nǎ"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "listening_pinyin",
+"id": "t:6:listening_pinyin",
+"key": {
+"answer_index": 3,
+"correct_answer": "nǎ",
+"explanation": "哪 (nǎ) — кадом, аз куҷо"
+},
+"options": [
+"nā",
+"nà",
+"tóngxué",
+"nǎ"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"你",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10000:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"你"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10000:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10000:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10000:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10000:sentence_meaning",
+"key": {
+"answer_index": 1,
+"correct_answer": "Salom!",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"Siz necha yoshdasiz?",
+"Salom!",
+"U ellik yoshga kirdi.",
+"Ob-havo juda sovuq."
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10000:sentence_meaning",
+"key": {
+"answer_index": 1,
+"correct_answer": "Salom!",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"Siz necha yoshdasiz?",
+"Salom!",
+"U ellik yoshga kirdi.",
+"Ob-havo juda sovuq."
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10000:sentence_meaning",
+"key": {
+"answer_index": 1,
+"correct_answer": "Salom!",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"Siz necha yoshdasiz?",
+"Salom!",
+"U ellik yoshga kirdi.",
+"Ob-havo juda sovuq."
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10000:sentence_meaning",
+"key": {
+"answer_index": 1,
+"correct_answer": "Salom!",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"Siz necha yoshdasiz?",
+"Salom!",
+"U ellik yoshga kirdi.",
+"Ob-havo juda sovuq."
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10000:sentence_listening",
+"key": {
+"answer_index": 3,
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"今天星期几？",
+"我在家喝茶",
+"昨天月号",
+"你好"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10000:sentence_listening",
+"key": {
+"answer_index": 3,
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"今天星期几？",
+"我在家喝茶",
+"昨天月号",
+"你好"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10000:sentence_listening",
+"key": {
+"answer_index": 3,
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"今天星期几？",
+"我在家喝茶",
+"昨天月号",
+"你好"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10000:sentence_listening",
+"key": {
+"answer_index": 3,
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [
+"今天星期几？",
+"我在家喝茶",
+"昨天月号",
+"你好"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"你",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10000:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"你"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10000:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10000:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10000:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"好"
+],
+"correct_answer": "你好",
+"explanation": "你好 (nǐ hǎo) — Salom!"
+},
+"options": [],
+"tokens": [
+"好",
+"你"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"你们",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10001:sentence_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"你们"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10001:sentence_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你们",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10001:sentence_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10001:sentence_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10001:sentence_meaning",
+"key": {
+"answer_index": 0,
+"correct_answer": "Здравствуйте все!",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"Здравствуйте все!",
+"твой друг",
+"Я сейчас читаю книгу.",
+"Сегодня 1 сентября."
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10001:sentence_meaning",
+"key": {
+"answer_index": 0,
+"correct_answer": "Здравствуйте все!",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"Здравствуйте все!",
+"твой друг",
+"Я сейчас читаю книгу.",
+"Сегодня 1 сентября."
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10001:sentence_meaning",
+"key": {
+"answer_index": 0,
+"correct_answer": "Здравствуйте все!",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"Здравствуйте все!",
+"твой друг",
+"Я сейчас читаю книгу.",
+"Сегодня 1 сентября."
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10001:sentence_meaning",
+"key": {
+"answer_index": 0,
+"correct_answer": "Здравствуйте все!",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"Здравствуйте все!",
+"твой друг",
+"Я сейчас читаю книгу.",
+"Сегодня 1 сентября."
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10001:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"你们好！",
+"我在看书呢",
+"三天后见。",
+"今天是年月号"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10001:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"你们好！",
+"我在看书呢",
+"三天后见。",
+"今天是年月号"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10001:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"你们好！",
+"我在看书呢",
+"三天后见。",
+"今天是年月号"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10001:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [
+"你们好！",
+"我在看书呢",
+"三天后见。",
+"今天是年月号"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你们",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10001:listen_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"你们"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10001:listen_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你们",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10001:listen_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10001:listen_builder",
+"key": {
+"answer_tokens": [
+"你们",
+"好"
+],
+"correct_answer": "你们好！",
+"explanation": "你们好！ (nǐmen hǎo) — Здравствуйте все!"
+},
+"options": [],
+"tokens": [
+"好",
+"你们"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"不",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10002:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"不"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10002:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10002:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10002:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10002:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "хуб нест",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"Ҳоло соат чанд аст?",
+"Обу ҳаво хеле сард аст.",
+"хуб нест",
+"Дирӯз 31-уми август буд."
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10002:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "хуб нест",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"Ҳоло соат чанд аст?",
+"Обу ҳаво хеле сард аст.",
+"хуб нест",
+"Дирӯз 31-уми август буд."
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10002:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "хуб нест",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"Ҳоло соат чанд аст?",
+"Обу ҳаво хеле сард аст.",
+"хуб нест",
+"Дирӯз 31-уми август буд."
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10002:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "хуб нест",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"Ҳоло соат чанд аст?",
+"Обу ҳаво хеле сард аст.",
+"хуб нест",
+"Дирӯз 31-уми август буд."
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10002:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"三天后见。",
+"我是学生",
+"不好",
+"你是学生吗"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10002:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"三天后见。",
+"我是学生",
+"不好",
+"你是学生吗"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10002:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"三天后见。",
+"我是学生",
+"不好",
+"你是学生吗"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10002:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [
+"三天后见。",
+"我是学生",
+"不好",
+"你是学生吗"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10002:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好",
+"不"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10002:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10002:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"好"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10002:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"好"
+],
+"correct_answer": "不好",
+"explanation": "不好 (bù hǎo) — хуб нест"
+},
+"options": [],
+"tokens": [
+"好",
+"不"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"不",
+"谢"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10003:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"谢",
+"不"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10003:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"谢"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10003:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"谢"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10003:sentence_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10003:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"2011-yilning sentabrida tanishgan",
+"U xitoylik (ayol).",
+"iltimos (so'zma-so'z: rahmat yo'q)",
+"Bugun 1-sentabr."
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10003:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"2011-yilning sentabrida tanishgan",
+"U xitoylik (ayol).",
+"iltimos (so'zma-so'z: rahmat yo'q)",
+"Bugun 1-sentabr."
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10003:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"2011-yilning sentabrida tanishgan",
+"U xitoylik (ayol).",
+"iltimos (so'zma-so'z: rahmat yo'q)",
+"Bugun 1-sentabr."
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10003:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "iltimos (so'zma-so'z: rahmat yo'q)",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"2011-yilning sentabrida tanishgan",
+"U xitoylik (ayol).",
+"iltimos (so'zma-so'z: rahmat yo'q)",
+"Bugun 1-sentabr."
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10003:sentence_listening",
+"key": {
+"answer_index": 1,
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"我想喝茶",
+"不谢",
+"你的朋友",
+"爸爸不在家"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10003:sentence_listening",
+"key": {
+"answer_index": 1,
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"我想喝茶",
+"不谢",
+"你的朋友",
+"爸爸不在家"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10003:sentence_listening",
+"key": {
+"answer_index": 1,
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"我想喝茶",
+"不谢",
+"你的朋友",
+"爸爸不在家"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10003:sentence_listening",
+"key": {
+"answer_index": 1,
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [
+"我想喝茶",
+"不谢",
+"你的朋友",
+"爸爸不在家"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"谢"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10003:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"谢",
+"不"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10003:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"不",
+"谢"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10003:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"谢"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10003:listen_builder",
+"key": {
+"answer_tokens": [
+"不",
+"谢"
+],
+"correct_answer": "不谢",
+"explanation": "不谢 — iltimos (so'zma-so'z: rahmat yo'q)"
+},
+"options": [],
+"tokens": [
+"谢",
+"不"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10005:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"名字",
+"你",
+"叫",
+"什么"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"名字",
+"你",
+"叫",
+"什么"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10005:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"名字",
+"你",
+"叫",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"什么",
+"叫",
+"你",
+"名字"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10005:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"名字",
+"你",
+"叫",
+"什么"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"名字",
+"你",
+"叫"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10005:sentence_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"名字",
+"你",
+"叫",
+"什么"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10005:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "Номи шумо чист?",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"Ӯ хеле зиёд либос харид.",
+"Гурба куҷост?",
+"Номи шумо чист?",
+"Салом! Ин пиёла чанд пул аст?"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10005:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "Номи шумо чист?",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"Ӯ хеле зиёд либос харид.",
+"Гурба куҷост?",
+"Номи шумо чист?",
+"Салом! Ин пиёла чанд пул аст?"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10005:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "Номи шумо чист?",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"Ӯ хеле зиёд либос харид.",
+"Гурба куҷост?",
+"Номи шумо чист?",
+"Салом! Ин пиёла чанд пул аст?"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10005:sentence_meaning",
+"key": {
+"answer_index": 2,
+"correct_answer": "Номи шумо чист?",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"Ӯ хеле зиёд либос харид.",
+"Гурба куҷост?",
+"Номи шумо чист?",
+"Салом! Ин пиёла чанд пул аст?"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10005:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"你叫什么名字",
+"汉语怎么说",
+"今天是年月号",
+"她买了不少衣服。"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10005:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"你叫什么名字",
+"汉语怎么说",
+"今天是年月号",
+"她买了不少衣服。"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10005:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"你叫什么名字",
+"汉语怎么说",
+"今天是年月号",
+"她买了不少衣服。"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10005:sentence_listening",
+"key": {
+"answer_index": 0,
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [
+"你叫什么名字",
+"汉语怎么说",
+"今天是年月号",
+"她买了不少衣服。"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10005:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"什么",
+"名字",
+"叫",
+"你"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"什么",
+"名字",
+"叫",
+"你"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10005:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"什么",
+"名字",
+"叫",
+"你"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"你",
+"叫",
+"名字",
+"什么"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10005:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"什么",
+"名字",
+"叫",
+"你"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"什么",
+"名字",
+"叫"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10005:listen_builder",
+"key": {
+"answer_tokens": [
+"你",
+"叫",
+"什么",
+"名字"
+],
+"correct_answer": "你叫什么名字",
+"explanation": "你叫什么名字 (nǐ jiào shénme míngzi) — Номи шумо чист?"
+},
+"options": [],
+"tokens": [
+"什么",
+"名字",
+"叫",
+"你"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"我",
+"是",
+"学生"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10006:sentence_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"是",
+"学生",
+"我"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10006:sentence_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"我",
+"学生",
+"是"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10006:sentence_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"是",
+"学生"
+],
+"grader": "mistakes",
+"question": {
+"format": "sentence_builder",
+"id": "t:10006:sentence_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10006:sentence_meaning",
+"key": {
+"answer_index": 3,
+"correct_answer": "Men talabaman.",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"Xitoy taomlari juda mazali.",
+"Uch kundan keyin ko'rishamiz.",
+"Men samolyot bilan keldim.",
+"Men talabaman."
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10006:sentence_meaning",
+"key": {
+"answer_index": 3,
+"correct_answer": "Men talabaman.",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"Xitoy taomlari juda mazali.",
+"Uch kundan keyin ko'rishamiz.",
+"Men samolyot bilan keldim.",
+"Men talabaman."
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10006:sentence_meaning",
+"key": {
+"answer_index": 3,
+"correct_answer": "Men talabaman.",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"Xitoy taomlari juda mazali.",
+"Uch kundan keyin ko'rishamiz.",
+"Men samolyot bilan keldim.",
+"Men talabaman."
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_meaning",
+"id": "t:10006:sentence_meaning",
+"key": {
+"answer_index": 3,
+"correct_answer": "Men talabaman.",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"Xitoy taomlari juda mazali.",
+"Uch kundan keyin ko'rishamiz.",
+"Men samolyot bilan keldim.",
+"Men talabaman."
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10006:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"她是中国人。",
+"她买了不少衣服。",
+"我是学生",
+"今天星期几？"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10006:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"她是中国人。",
+"她买了不少衣服。",
+"我是学生",
+"今天星期几？"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10006:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"她是中国人。",
+"她买了不少衣服。",
+"我是学生",
+"今天星期几？"
+]
+},
+"verdict": true
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "sentence_listening",
+"id": "t:10006:sentence_listening",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"她是中国人。",
+"她买了不少衣服。",
+"我是学生",
+"今天星期几？"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"我",
+"是",
+"学生"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10006:listen_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"是",
+"学生",
+"我"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10006:listen_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"我",
+"学生",
+"是"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10006:listen_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"是",
+"学生"
+],
+"grader": "mistakes",
+"question": {
+"format": "listen_builder",
+"id": "t:10006:listen_builder",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": "我是学生 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [],
+"tokens": [
+"是",
+"学生",
+"我"
+]
+},
+"verdict": null
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Salom!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Salom!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Salom!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Salom!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Привет!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Привет!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Привет!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Привет!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Салом!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Салом!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": true
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Салом!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 3,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20000:gap_fill",
+"key": {
+"answer_index": 1,
+"correct_answer": "你",
+"explanation": "你好！ (nǐ hǎo) — Салом!"
+},
+"options": [
+"们",
+"你",
+"不",
+"关"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Men talabaman."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Я студент."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Я студент."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Я студент."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Я студент."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Я студент."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Ман донишҷӯ ҳастам."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Ман донишҷӯ ҳастам."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "dialog_choice",
+"id": "t:20001:dialog_choice",
+"key": {
+"answer_index": 2,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Ман донишҷӯ ҳастам."
+},
+"options": [
+"我不好。",
+"他是老师。",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Ман донишҷӯ ҳастам."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": false
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20001:correct_choice",
+"key": {
+"answer_index": 1,
+"correct_answer": "我是学生。",
+"explanation": "我是学生。 (wǒ shì xuésheng) — Ман донишҷӯ ҳастам."
+},
+"options": [
+"我是学生吗",
+"我是学生。"
+]
+},
+"verdict": true
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "gap_fill",
+"id": "t:20002:gap_fill",
+"key": {
+"answer_index": 0,
+"correct_answer": "老师",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"老师",
+"学生",
+"医生"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "correct_choice",
+"id": "t:20002:correct_choice",
+"key": {
+"answer_index": 0,
+"correct_answer": "他是老师。",
+"explanation": "他是老师。 (tā shì lǎoshī)"
+},
+"options": [
+"他是老师。",
+"他老师是"
+]
+},
+"verdict": false
+},
+{
+"answer": 0,
+"grader": "mistakes",
+"question": {
+"format": "replay",
+"id": "t:90011:replay",
+"key": {
+"answer_index": 0,
+"correct_answer": "对",
+"explanation": "izoh bor"
+},
+"options": [
+"对",
+"错",
+"好"
+]
+},
+"verdict": true
+},
+{
+"answer": 1,
+"grader": "mistakes",
+"question": {
+"format": "replay",
+"id": "t:90011:replay",
+"key": {
+"answer_index": 0,
+"correct_answer": "对",
+"explanation": "izoh bor"
+},
+"options": [
+"对",
+"错",
+"好"
+]
+},
+"verdict": false
+},
+{
+"answer": 2,
+"grader": "mistakes",
+"question": {
+"format": "replay",
+"id": "t:90011:replay",
+"key": {
+"answer_index": 0,
+"correct_answer": "对",
+"explanation": "izoh bor"
+},
+"options": [
+"对",
+"错",
+"好"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"我",
+"是",
+"学生"
+],
+"grader": "mistakes",
+"question": {
+"format": "word_order",
+"id": "t:90010:replay",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"学生",
+"是",
+"我"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"学生",
+"是",
+"我"
+],
+"grader": "mistakes",
+"question": {
+"format": "word_order",
+"id": "t:90010:replay",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"学生",
+"是",
+"我"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"我",
+"是",
+"学生"
+],
+"grader": "mistakes",
+"question": {
+"format": "word_order",
+"id": "t:90010:replay",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"学生",
+"是",
+"我"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"学生",
+"是"
+],
+"grader": "mistakes",
+"question": {
+"format": "word_order",
+"id": "t:90010:replay",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"学生",
+"是",
+"我"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"我",
+"是",
+"学 生"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "ws",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学 生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　我\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　",
+"是",
+"学 生"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　我\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　",
+"是",
+"学 生"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "ws",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学 生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　我\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　",
+"是",
+"学 生"
+]
+},
+"verdict": true
+},
+{
+"answer": [
+"我﻿",
+"是",
+"学 生"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "ws",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学 生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　我\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　",
+"是",
+"学 生"
+]
+},
+"verdict": null
+},
+{
+"answer": [
+"是",
+"我",
+"学 生"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "ws",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学 生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　我\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　",
+"是",
+"学 生"
+]
+},
+"verdict": false
+},
+{
+"answer": [
+"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"是",
+"学 生"
+],
+"grader": "adaptive",
+"question": {
+"format": "sentence_builder",
+"id": "ws",
+"key": {
+"answer_tokens": [
+"我",
+"是",
+"学 生"
+],
+"correct_answer": "我是学生",
+"explanation": ""
+},
+"options": [],
+"tokens": [
+"\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　我\t\n\u000b\f\r\u001c\u001d\u001e\u001f             　",
+"是",
+"学 生"
+]
+},
+"verdict": null
+}
+],
+"note": "Generated by android/tools/build_local_grading_fixture.py from the server graders; do not edit."
+}

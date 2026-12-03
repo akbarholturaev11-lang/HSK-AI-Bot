@@ -70,8 +70,18 @@ spec_pwa_analysis = importlib.util.spec_from_file_location("analysis_0149", Path
     "alembic/versions/0149_smart_pwa_analysis_channel.py")
 pwa_analysis_migration = importlib.util.module_from_spec(spec_pwa_analysis)
 spec_pwa_analysis.loader.exec_module(pwa_analysis_migration)
+spec_checkpoint = importlib.util.spec_from_file_location("analysis_0162", Path(__file__).resolve().parents[1] /
+    "alembic/versions/0162_smart_analysis_checkpoints.py")
+checkpoint_migration = importlib.util.module_from_spec(spec_checkpoint)
+spec_checkpoint.loader.exec_module(checkpoint_migration)
+spec_baseline_recheck = importlib.util.spec_from_file_location("analysis_0163", Path(__file__).resolve().parents[1] /
+    "alembic/versions/0163_smart_baseline_recheck.py")
+baseline_recheck_migration = importlib.util.module_from_spec(spec_baseline_recheck)
+spec_baseline_recheck.loader.exec_module(baseline_recheck_migration)
 from app.db.models.smart_reminder_analysis import SmartReminderBaselineMember, SmartReminderBaselineTotal
 BASELINE_MEMBER, BASELINE_TOTAL = SmartReminderBaselineMember.__table__, SmartReminderBaselineTotal.__table__
+from app.db.models.smart_reminder_analysis import SmartReminderAnalysisCheckpoint
+CHECKPOINT = SmartReminderAnalysisCheckpoint.__table__
 
 
 class AnalysisChecks:
@@ -91,6 +101,7 @@ class AnalysisChecks:
         async with self.sessions.begin() as session:
             await session.execute(update(JOB).values(created_at=self.moment, updated_at=self.moment))
         async with self.engine.begin() as c:
+            await c.run_sync(CHECKPOINT.drop)
             await c.run_sync(BASELINE_MEMBER.drop)
             await c.run_sync(BASELINE_TOTAL.drop)
             await c.run_sync(RESERVATION.drop)
@@ -116,7 +127,11 @@ class AnalysisChecks:
                 baseline_migration.upgrade()
                 baseline_outcomes_migration.upgrade()
                 pwa_analysis_migration.upgrade()
+                checkpoint_migration.upgrade()
+                baseline_recheck_migration.upgrade()
             else:
+                baseline_recheck_migration.downgrade()
+                checkpoint_migration.downgrade()
                 pwa_analysis_migration.downgrade()
                 baseline_outcomes_migration.downgrade()
                 baseline_migration.downgrade()
@@ -233,6 +248,32 @@ class AnalysisChecks:
             await session.execute(update(JOB).values(created_at=self.moment))
         self.assertEqual(await self.capture(), 1)
 
+    async def test_capture_batches_raw_facts_and_monthly_buckets(self):
+        attempt_id = str(uuid4())
+        async with self.sessions.begin() as session:
+            await session.execute(update(JOB).where(JOB.c.id == self.case.job_id).values(
+                state="provider_accepted", policy_version="smart-telegram-v1:synthetic",
+                selected_channel="telegram", selected_device_id=None, updated_at=self.moment))
+            await session.execute(insert(ATTEMPT).values(
+                id=attempt_id, job_id=self.case.job_id, attempt_key="b" * 64,
+                channel="telegram", device_id=None, grant_epoch=1, state="provider_accepted",
+                prepared_at=self.moment-timedelta(seconds=2), started_at=self.moment-timedelta(seconds=1),
+                resolved_at=self.moment, expires_at=self.moment+timedelta(minutes=5),
+                reason_code="provider_accepted"))
+        statements=[]
+        def trace(_conn,_cursor,statement,_parameters,_context,_many): statements.append(statement.lower())
+        from sqlalchemy import event
+        event.listen(self.engine.sync_engine,"before_cursor_execute",trace)
+        try:
+            self.assertEqual(await self.capture(),3)
+        finally:
+            event.remove(self.engine.sync_engine,"before_cursor_execute",trace)
+        raw_writes=[s for s in statements if "insert into smart_reminder_analysis_events" in s]
+        monthly_writes=[s for s in statements if "insert into smart_reminder_analysis_monthly" in s]
+        self.assertEqual((len(raw_writes),len(monthly_writes)),(1,1))
+        self.assertEqual(len(await self.rows(EVENT)),3)
+        self.assertEqual(sum(row["fact_count"] for row in await self.rows(MONTHLY)),3)
+
     async def test_retention_exact_boundary_and_expired_replay_preserve_source_evidence(self):
         grant = await self.case.claim()
         await self.case.receipt(grant)
@@ -303,18 +344,32 @@ class AnalysisChecks:
                 await self.capture()
         self.assertEqual(await self.rows(EVENT), [])
         self.assertEqual(await self.rows(MONTHLY), [])
+        self.assertEqual(await self.rows(CHECKPOINT), [])
         self.assertEqual([await self.rows(table) for table in (JOB, ATTEMPT, GRANT)], before)
 
     async def test_actual_ddl_matches_models_and_populated_downgrade_refuses(self):
         async with self.engine.begin() as connection:
             self.assertEqual(await connection.run_sync(lambda c: compare_metadata(
                 MigrationContext.configure(c), Base.metadata)), [])
-            await connection.run_sync(self.migrate, "downgrade")
-            await connection.run_sync(self.migrate, "upgrade")
         await self.capture()
+        async with self.sessions.begin() as session:
+            await session.execute(delete(CHECKPOINT))
         with self.assertRaisesRegex(RuntimeError, "Refusing populated"):
             async with self.engine.begin() as connection:
                 await connection.run_sync(self.migrate, "downgrade")
+
+    async def test_checkpoint_downgrade_refuses_populated_progress(self):
+        async with self.sessions.begin() as session:
+            await session.execute(insert(CHECKPOINT).values(job_id=self.case.job_id, checked_at=self.moment))
+        with self.assertRaisesRegex(RuntimeError, "Refusing populated Smart analysis checkpoint downgrade"):
+            async with self.engine.begin() as connection:
+                await connection.run_sync(lambda c: self._run_migration(c, checkpoint_migration.downgrade))
+        self.assertEqual(len(await self.rows(CHECKPOINT)), 1)
+
+    @staticmethod
+    def _run_migration(connection, action):
+        with Operations.context(MigrationContext.configure(connection)):
+            action()
 
     async def test_pwa_provider_acceptance_is_analyzed_once_and_blocks_evidence_downgrade(self):
         device_id, attempt_id = "pwa-analysis-device", str(uuid4())
@@ -353,8 +408,12 @@ class AnalysisChecks:
         await self.case.receipt(grant)
         await self.capture()
         before = [await self.rows(table) for table in (EVENT, MONTHLY, JOB, ATTEMPT, GRANT)]
+        async with self.sessions.begin() as session:
+            await session.execute(delete(CHECKPOINT))
         def roundtrip(connection):
             with Operations.context(MigrationContext.configure(connection)):
+                baseline_recheck_migration.downgrade()
+                checkpoint_migration.downgrade()
                 pwa_analysis_migration.downgrade()
                 baseline_outcomes_migration.downgrade()
                 baseline_migration.downgrade()
@@ -373,6 +432,8 @@ class AnalysisChecks:
                 baseline_migration.upgrade()
                 baseline_outcomes_migration.upgrade()
                 pwa_analysis_migration.upgrade()
+                checkpoint_migration.upgrade()
+                baseline_recheck_migration.upgrade()
             return compare_metadata(MigrationContext.configure(connection), Base.metadata)
         async with self.engine.begin() as connection:
             self.assertEqual(await connection.run_sync(roundtrip), [])

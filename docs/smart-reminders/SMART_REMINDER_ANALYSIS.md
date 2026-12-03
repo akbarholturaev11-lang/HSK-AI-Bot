@@ -55,6 +55,17 @@ only raw/monthly stage constraints for the separate `client_reported_open` fact:
   duplicate capture increments nothing. These are stage facts, not unique
   learners/messages, a causal learning effect or a denominator.
 
+Migration `0162_smart_analysis_checkpoints` adds an operational `job_id` and
+`checked_at` row for successful reconciliation. It is not a metric or source
+watermark. Checkpoints are written atomically with capture, revisited within six
+hours, and expired within the existing 90-day analysis retention. Its downgrade
+refuses populated rows so rollback cannot silently erase worker progress.
+Migration `0163_smart_baseline_recheck` adds nullable `last_reconciled_at` to
+the retained baseline member. Mature unobserved members are observed at D7;
+already observed members are rechecked every six hours for late source evidence.
+The timestamp is operational state, not a measured outcome, and populated
+timestamps prevent destructive downgrade.
+
 ## Committed terminal shadow decisions
 
 The same source capture/reconciliation records the already committed queue
@@ -543,31 +554,51 @@ reservation, terminal cancel/expiry, attempt start/resolution or native receipt.
 A recent child outcome can therefore qualify even if its parent creation is
 older; expired parent facts cannot be recreated or extend their retention.
 
-Each tick has a total technical time budget (two seconds by default). It calls
-the existing User-first capture transaction for each source, preserving fresh
-ownership/deletion/policy and receipt validation. A failed/locked owner is
-cancelled safely and its cursor position advances so later jobs can progress
-on subsequent ticks. The next pass retries it. A page-query failure keeps the
-position; parent cancellation propagates and leaves unfinished capture for a
-safe retry. Fixed warnings contain no actor, SQL, exception or credential data.
-Retention and reconciliation do not await each other or the delivery scheduler;
-lifespan cancels and awaits both on shutdown. Disabled means zero scan SQL.
+Each tick keeps its existing two-second technical time budget and User-first
+capture transaction, including ownership/deletion/policy and receipt
+validation. Successful capture advances that job's durable checkpoint in the
+same transaction as its facts. A job is eligible when it has no checkpoint or
+the previous check is at least six hours old; missed late sources are therefore
+recovered within six hours, while the existing post-commit hook can capture
+them immediately. A failure, lock timeout or cancellation rolls back facts and
+checkpoint together. The keyset cursor still bounds traversal within a pass,
+but restart no longer reprocesses every recently checked job. The first rollout
+has no checkpoints and safely replays eligible sources once; existing source
+keys and returned-row-only aggregate increments make that replay idempotent.
 
-The cursor is process-local scheduling state, never an authorization or
-measurement watermark. End-of-pass and restart rescan durable source records;
-existing source-stage uniqueness makes concurrent callbacks/replicas/restarts
-idempotent. Returned examined/inserted/unavailable counts describe that tick
-only; `pass_finished` is traversal progress, not evidence that all outcomes were
-captured or that a learner did not study. Source loss, mutation, expiry or
-unimplemented instrumentation can still leave gaps. There is no token/device
-inventory read, new metric stage, schema, provider, retry/fallback send or
-operational source write. No production flag or reconciliation run is enabled
-by this source change. Rollback uses the existing analysis boolean; retained
-delivery guards and original timestamps remain intact.
+Analytics PostgreSQL transactions use a 1500 ms statement timeout and a 750 ms
+lock timeout, below the unchanged two-second Python operation timeout. These
+limits apply only to optional analytics work, leaving time for rollback before
+the Python envelope expires. Diagnostics classify connection checkout, source
+reads, fact writes, aggregate writes, and commit and report elapsed time, pool
+wait, SQL duration, held-owner-lock duration, and statement count. Successful
+operations emit timing records only when they take at least 750 ms, wait at
+least 100 ms for a pool connection, or hold the owner lock at least 500 ms.
+Fixed reason categories distinguish Python timeout, pool wait, SQL statement
+timeout and lock timeout; logs never include SQL, parameters, exception text,
+account IDs or job IDs. This cannot reconstruct phases from warnings that were
+emitted before these fields existed.
+
+The baseline page computes maturity with the same frozen timezone/calendar
+function as observation and opens owner-lock transactions only for mature
+unobserved members or already observed members whose six-hour recheck is due.
+Immature members remain in bounded keyset traversal and become eligible at
+maturity. A successful unchanged recheck advances only `last_reconciled_at`;
+source history and aggregate rows are untouched until the next due interval.
+Reconciliation and retention do not await the delivery scheduler; disabled
+means zero scan SQL. Returned examined/inserted/unavailable counts still
+describe only that tick; `pass_finished` and checkpoints are not complete
+coverage, proof of no learning, or measured zeros. Source loss, mutation, expiry
+or unimplemented instrumentation can still leave gaps. No token/device
+inventory read, new metric stage, provider, retry/fallback send or delivery
+write is introduced. No production flag or reconciliation run is enabled by
+this source change. Rollback uses the existing analysis boolean; the additive
+checkpoint table may remain unused and retained delivery guards/original
+timestamps remain intact.
 
 `python -m scripts.smart_reminder_analysis_retention` returns anonymous expiry
 counts only. `--purge-expired --limit 128` explicitly removes at most one job-detail page,
-one reservation-detail page and one monthly page; valid limits are 1–128. It never deletes a source
+one reservation-detail page, one checkpoint page and one monthly page; valid limits are 1–128. It never deletes a source
 job, attempt, grant, preference, course/XP record or another non-analysis class.
 The enabled task or operator must run enough pages to drain a backlog; no live
 production execution is implied. Source-time checks refuse expired replay after raw
