@@ -212,7 +212,9 @@ private fun LiTrialSlide(page: Int, state: OnboardingUiState) {
                 border = BorderStroke(8.dp, ProColors.Ink), modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp)) {
                 Column(Modifier.padding(start = PompSpacing.XLarge, end = PompSpacing.XLarge, top = 40.dp, bottom = PompSpacing.Large), verticalArrangement = Arrangement.spacedBy(PompSpacing.Small),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (page != 2) Box(Modifier.fillMaxWidth().height(6.dp).background(ProColors.Line, CircleShape))
+                    if (page != 2) Box(Modifier.fillMaxWidth().height(6.dp).background(ProColors.Line, CircleShape)) {
+                        Box(Modifier.fillMaxWidth(if (page == 3) 0.7f else 0.45f).fillMaxHeight().background(ProColors.Cta, CircleShape))
+                    }
                     when (page) {
                         1 -> {
                             Surface(shape = RoundedCornerShape(12.dp), color = ProColors.Surface, border = BorderStroke(1.dp, ProColors.Line)) {
@@ -227,7 +229,7 @@ private fun LiTrialSlide(page: Int, state: OnboardingUiState) {
                         }
                         2 -> {
                             TrialDialogue("你好！你好吗？", "nǐ hǎo! nǐ hǎo ma?", stringResource(R.string.li_copy_voicetr))
-                            TrialDialogue("我很好，谢谢！", "wǒ hěn hǎo, xièxie!", stringResource(R.string.li_copy_voiceme))
+                            TrialDialogue("我很好，谢谢！", "wǒ hěn hǎo, xièxie!", stringResource(R.string.li_copy_voiceme), mine = true)
                             Box(Modifier.size(52.dp).background(ProColors.Cta, CircleShape), contentAlignment = Alignment.Center) {
                                 MiniAppOnboardingIcon(OnboardingIconKind.Microphone, ProColors.OnCta)
                             }
@@ -254,7 +256,7 @@ private fun LiTrialSlide(page: Int, state: OnboardingUiState) {
             }
             HskCharacterStage(
                 when (page) { 1 -> HskCharacter.Rabbit; 2 -> HskCharacter.Panda; else -> HskCharacter.Dragon },
-                if (page == 3) HskCharacterMood.Celebrate else HskCharacterMood.Proud,
+                when (page) { 3 -> HskCharacterMood.Celebrate; 2 -> HskCharacterMood.Idle; else -> HskCharacterMood.Proud },
                 modifier = Modifier.size(128.dp, 140.dp).align(if (page == 2) Alignment.BottomEnd else Alignment.BottomStart),
             )
         }
@@ -264,7 +266,8 @@ private fun LiTrialSlide(page: Int, state: OnboardingUiState) {
 
 @Composable
 private fun TrialExampleRow(text: String, correct: Boolean = false) {
-    Surface(color = if (correct) PompColors.JadeSoft else ProColors.Paper, shape = RoundedCornerShape(8.dp),
+    Surface(color = if (correct) PompColors.JadeSoft else ProColors.Surface, shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, if (correct) PompColors.Jade else ProColors.Line),
         modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(PompSpacing.Small), verticalAlignment = Alignment.CenterVertically) {
             Text(text, style = MaterialTheme.typography.bodyMedium, color = ProColors.Ink, modifier = Modifier.weight(1f))
@@ -274,12 +277,15 @@ private fun TrialExampleRow(text: String, correct: Boolean = false) {
 }
 
 @Composable
-private fun TrialDialogue(hanzi: String, pinyin: String, translation: String) {
-    Surface(color = ProColors.GoldSoft, shape = RoundedCornerShape(12.dp)) {
+private fun TrialDialogue(hanzi: String, pinyin: String, translation: String, mine: Boolean = false) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
+    Surface(color = if (mine) PompColors.CinnabarSoft else ProColors.Surface,
+        shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, ProColors.Line)) {
         Column(Modifier.padding(PompSpacing.Small), verticalArrangement = Arrangement.spacedBy(PompSpacing.XSmall)) {
             Text(hanzi, style = MaterialTheme.typography.titleMedium, color = ProColors.Ink)
             Text(pinyin, style = MaterialTheme.typography.bodyMedium, color = ProColors.Muted)
             Text(translation, style = MaterialTheme.typography.bodyMedium, color = ProColors.Ink)
         }
+    }
     }
 }

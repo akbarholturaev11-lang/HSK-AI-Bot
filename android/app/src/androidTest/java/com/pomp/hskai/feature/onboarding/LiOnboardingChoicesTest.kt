@@ -79,6 +79,20 @@ class LiOnboardingChoicesTest {
     @Test fun shortViewportScrollsChoicesWithoutMovingFooter() = renderChoices("ru", height = 510)
     @Test fun enlargedTajikTextKeepsChoicesAndFooterReachable() = renderChoices("tg", height = 700, fontScale = 2f)
 
+    @Test fun versionBooksBlendIntoTheSameLightPaperAsThePwa() {
+        compose.setContent { PompHskAiTheme {
+            LiOnboardingChoices(OnboardingUiState(liEnabled = true, step = LiOnboardingScene.Version.ordinal), ProfileUiState(),
+                onGoal = {}, onMinutes = {}, onFocus = {}, onStreak = {}, onBack = {}, onNext = {},
+                onFinish = {}, onTrial = {}, onRetryTrial = {})
+        } }
+        val bitmap = compose.onNodeWithContentDescription(context.getString(R.string.li_copy_hsk20note))
+            .captureToImage().asAndroidBitmap()
+        val pixel = bitmap.getPixel(2, 2)
+        assertTrue(kotlin.math.abs(android.graphics.Color.red(pixel) - 253) <= 3)
+        assertTrue(kotlin.math.abs(android.graphics.Color.green(pixel) - 249) <= 3)
+        assertTrue(kotlin.math.abs(android.graphics.Color.blue(pixel) - 240) <= 3)
+    }
+
     @Test fun goalsUseCheckboxesAndClearingLastChoiceDisablesContinue() {
         var state by mutableStateOf(OnboardingUiState(liEnabled = true, step = LiOnboardingScene.Goal.ordinal, selectedGoals = emptyList()))
         compose.setContent { PompHskAiTheme {

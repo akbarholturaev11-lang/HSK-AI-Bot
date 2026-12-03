@@ -21,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -266,6 +268,9 @@ private fun LiCourseBooks(state: OnboardingUiState) {
     Image(painterResource(if (fresh) R.drawable.hsk30_course_books else R.drawable.hsk20_course_books),
         stringResource(if (fresh) R.string.li_copy_hsk30note else R.string.li_copy_hsk20note),
         contentScale = ContentScale.Fit,
+        // Same light-paper blend as the PWA's book image; retain readable
+        // original artwork in the native dark theme instead of tinting it blue.
+        colorFilter = if (PompColors.IsDark) null else ColorFilter.tint(PompColors.Paper, BlendMode.Multiply),
         modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp).aspectRatio(4f / 3f))
 }
 
