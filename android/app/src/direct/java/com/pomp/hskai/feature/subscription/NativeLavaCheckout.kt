@@ -87,8 +87,15 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     var awaitingBrowserReturn by rememberSaveable(origin) { mutableStateOf(false) }
     var browserBackgrounded by rememberSaveable(origin) { mutableStateOf(false) }
     var browserReturned by rememberSaveable(origin) { mutableStateOf(false) }
-    LaunchedEffect(state.paymentFailed) {
-        if (state.paymentFailed) { emailStep = false; emailInvalid = false }
+    LaunchedEffect(state.choosingPlans, state.checkoutId) {
+        if (state.choosingPlans && state.checkoutId == 0) {
+            emailStep = false
+            emailInvalid = false
+            awaitingBrowserReturn = false
+            browserBackgrounded = false
+            browserReturned = false
+            if (limitOffer && !state.paymentFailed) setAllPlans(true)
+        }
     }
     var emailFocused by remember { mutableStateOf(false) }
     var manual by rememberSaveable(origin) { mutableStateOf(false) }
@@ -177,7 +184,7 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
     // only in the foreground; backgrounding cancels the timer, never starts a sale.
     LaunchedEffect(lifecycle, model, state.checkoutId, state.uncertainStart) {
         lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            if (model.state.value.uncertainStart) model.load()
+            if (model.state.value.uncertainStart && !model.state.value.loading) model.load()
             if (model.state.value.checkoutId > 0) {
                 repeat(180) {
                     val current = model.state.value
@@ -298,7 +305,7 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                 if (state.uncertainStart && !state.paymentFailed) Text(stringResource(R.string.lava_uncertain), color = com.pomp.hskai.core.design.ProColors.Muted)
                 if (state.error) {
                     Text(stringResource(R.string.lava_error), color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = { if (state.checkoutId > 0) model.refresh() else model.load() }, enabled = !state.busy) {
+                    if (state.checkoutId == 0) TextButton(onClick = model::load, enabled = !state.busy) {
                         Text(stringResource(R.string.hsk_course_lesson_flow_retry))
                     }
                 }
@@ -313,13 +320,15 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
                         }
                     }
                     state.checkoutId > 0 -> {
-                        CheckoutPrimary(stringResource(R.string.sub_return_app), onClick = onClose)
-                        if (state.status != "paid") {
-                            TextButton(onClick = model::refresh, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(if (state.busy) R.string.sub_payment_checking else R.string.lava_check))
+                        if (state.status == "paid") {
+                            CheckoutPrimary(stringResource(R.string.sub_return_app), onClick = onClose)
+                        } else {
+                            CheckoutPrimary(stringResource(if (state.busy) R.string.sub_payment_checking else R.string.lava_check),
+                                busy = state.busy, onClick = model::refresh)
+                            TextButton(onClick = model::chooseOtherPlans, enabled = !state.busy,
+                                modifier = Modifier.fillMaxWidth().testTag("provider-other-plans")) {
+                                Text(stringResource(R.string.lava_other_plans))
                             }
-                            if (state.paymentUrl != null) TextButton(onClick = model::reopenPayment,
-                                enabled = !state.busy, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.lava_open)) }
                         }
                     }
                     block?.subscription != null -> CheckoutPrimary(stringResource(R.string.sub_return_app), onClick = onClose)

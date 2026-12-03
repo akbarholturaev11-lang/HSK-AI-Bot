@@ -38,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
-import com.pomp.hskai.core.design.components.HskContentSkeleton
 import com.pomp.hskai.core.design.components.HskSceneSurface
 import com.pomp.hskai.feature.profile.ProfileUiState
 
@@ -101,18 +100,6 @@ fun LiOnboardingChoices(
                                     else -> PompColors.GoldSoft
                                 },
                             )
-                            LiOnboardingScene.CourseLoading, LiOnboardingScene.LessonLoading -> {
-                                val tracks = state.liScene == LiOnboardingScene.CourseLoading
-                                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                                    LiGuide(stringResource(if (tracks) R.string.li_copy_loadcourse else R.string.li_copy_loadlesson),
-                                        LiPandaPose.Read, layout)
-                                    Column(Modifier.padding(horizontal = layout.horizontalPadding.dp)) {
-                                        LiHelper(stringResource(if (tracks) R.string.li_copy_loadcoursetext else R.string.li_copy_loadlessontext))
-                                        if (tracks) LiCourseBooks(state)
-                                        HskContentSkeleton(rows = if (tracks) 2 else 3)
-                                    }
-                                }
-                            }
                             LiOnboardingScene.Streak -> LiStreakChoices(state, onStreak, layout, short, motion)
                             else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                                 LiGuide(stringResource(liQuestion(state)),
@@ -183,17 +170,14 @@ fun LiOnboardingChoices(
                         }
                     }
                 }
-                val loading = state.liScene in setOf(LiOnboardingScene.CourseLoading, LiOnboardingScene.LessonLoading)
-                if (!loading || state.error) {
-                    LiFooter(label = stringResource(when {
-                        state.submitting -> R.string.hsk_course_onboarding_saving
-                        state.error -> R.string.hsk_course_onboarding_retry
-                        state.liScene == LiOnboardingScene.Streak -> R.string.li_copy_streakcta
-                        else -> R.string.li_copy_cont
-                    }), enabled = state.liCanContinue, onClick = onNext, layout = layout,
-                        arrow = state.liScene.question > 0,
-                        error = if (state.error) stringResource(R.string.hsk_course_android_onboarding_save_error) else null)
-                }
+                LiFooter(label = stringResource(when {
+                    state.submitting -> R.string.hsk_course_onboarding_saving
+                    state.error -> R.string.hsk_course_onboarding_retry
+                    state.liScene == LiOnboardingScene.Streak -> R.string.li_copy_streakcta
+                    else -> R.string.li_copy_cont
+                }), enabled = state.liCanContinue, onClick = onNext, layout = layout,
+                    arrow = state.liScene.question > 0,
+                    error = if (state.error) stringResource(R.string.hsk_course_android_onboarding_save_error) else null)
             }
         }
     }

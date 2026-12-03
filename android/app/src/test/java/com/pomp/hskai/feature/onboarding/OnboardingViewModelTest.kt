@@ -41,7 +41,7 @@ class OnboardingViewModelTest {
     }
     private fun TestScope.toLevel(vm: OnboardingViewModel) {
         vm.next(); assertEquals(LiOnboardingScene.Intro, vm.state.value.ui.liScene)
-        vm.next(); assertEquals(LiOnboardingScene.CourseLoading, vm.state.value.ui.liScene)
+        vm.next(); assertEquals(LiOnboardingScene.Version, vm.state.value.ui.liScene)
         runCurrent(); assertEquals(LiOnboardingScene.Version, vm.state.value.ui.liScene)
         vm.next(); assertEquals(LiOnboardingScene.Level, vm.state.value.ui.liScene)
     }
@@ -122,7 +122,7 @@ class OnboardingViewModelTest {
         late.complete(Response.success(AndroidOnboardingStatusDto(ok = true, completed = false)))
         runCurrent(); assertTrue(vm.state.value.completed); assertEquals(1, vm.state.value.launch?.lesson)
     }
-    @Test fun backFromRealLoadingCannotBeUndoneByLateResponse() = runTest(dispatcher) {
+    @Test fun backDuringBackgroundRefreshCannotBeUndoneByLateResponse() = runTest(dispatcher) {
         val late = CompletableDeferred<Response<AndroidOnboardingStatusDto>>()
         var reads = 0
         val api = object : AndroidOnboardingApi {
@@ -134,6 +134,41 @@ class OnboardingViewModelTest {
         runCurrent(); vm.next(); vm.next(); runCurrent(); vm.back()
         late.complete(Response.success(AndroidOnboardingStatusDto(ok = true, liEnabled = true)))
         runCurrent(); assertEquals(LiOnboardingScene.Intro, vm.state.value.ui.liScene)
+    }
+    @Test fun slowOrFailedMetadataNeverBlocksChoicesOrReadyToHabit() = runTest(dispatcher) {
+        for (failure in listOf(false, true)) {
+            val late = CompletableDeferred<Response<AndroidOnboardingStatusDto>>()
+            var reads = 0
+            val api = object : AndroidOnboardingApi {
+                override suspend fun status(authorization: String) = if (++reads == 1)
+                    Response.success(AndroidOnboardingStatusDto(ok = true, liEnabled = true)) else late.await()
+                override suspend fun complete(authorization: String, body: AndroidOnboardingRequestDto): Response<AndroidOnboardingCompleteDto> =
+                    error("Background refresh must not save a profile or load a lesson")
+            }
+            val vm = OnboardingViewModel(OnboardingRepository(api, { ApiResult.Success("test") }), "uz")
+            runCurrent(); toLevel(vm)
+            vm.selectLevel("hsk1"); vm.next(); vm.selectGoal("travel"); vm.next()
+            vm.selectDailyMinutes(20); vm.next(); vm.selectFocus("listening"); vm.next()
+            assertEquals(LiOnboardingScene.Ready, vm.state.value.ui.liScene)
+            vm.next()
+            assertEquals(LiOnboardingScene.Habit, vm.state.value.ui.liScene)
+            runCurrent(); assertEquals(2, reads)
+            late.complete(if (failure) Response.error(503, "".toResponseBody())
+                else Response.success(AndroidOnboardingStatusDto(ok = true, liEnabled = true)))
+            runCurrent()
+            assertEquals(LiOnboardingScene.Habit, vm.state.value.ui.liScene)
+            assertFalse(vm.state.value.ui.error)
+            assertEquals(listOf("travel"), vm.state.value.ui.selectedGoals)
+            assertNull(vm.state.value.launch)
+        }
+    }
+    @Test fun successfulMetadataRefreshIsReusedOnBackAndReentry() = runTest(dispatcher) {
+        val fake = Fake(true); val vm = fake.model(); runCurrent(); toLevel(vm)
+        vm.back(); vm.back()
+        assertEquals(LiOnboardingScene.Intro, vm.state.value.ui.liScene)
+        vm.next(); runCurrent()
+        assertEquals(LiOnboardingScene.Version, vm.state.value.ui.liScene)
+        assertEquals(2, fake.statusReads)
     }
     @Test fun guestFinishesChoicesWithoutReadingBearerOrWritingProfile() = runTest(dispatcher) {
         val api = Fake(true); var saved: GuestLiDraft? = null

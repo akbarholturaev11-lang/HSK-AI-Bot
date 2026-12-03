@@ -17,6 +17,7 @@ Use the existing Compose/ViewModel transport and guest store. Avoid a WebView, b
 - Native signup keeps the existing LinkScreen proof/launch/wait callbacks but adopts the PWA final speech/panda/provider composition only for signup. Returning login stays native.
 - After confirmed save, reuse ProfileViewModel trial status/start and existing server reconciliation. Trial pages are presentation state only; no lesson launch occurs until final continuation. Failure and active/ineligible cases retain truthful exits.
 - Owner follow-up: omit the Later/Keyinroq button from every new onboarding scene, including trial loading/error/slides. Keep the existing retry and native system Back behavior.
+- Owner tablet/device follow-up: entry already contains the course metadata, so render version/choices immediately and revalidate once in the background. Remove the two metadata-loading scenes and the redundant Ready-step read; no lesson is downloaded there. Late-response generation guards, final server save and real save/trial errors remain authoritative. Center the bounded signup column in the full-width scene on portrait and landscape tablets.
 
 ## Risks / Trade-offs
 
