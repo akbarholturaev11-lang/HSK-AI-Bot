@@ -187,6 +187,8 @@ jobs:
       # ViewModel. Run the actual course and checkout screens before building.
       - name: Course, checkout and Voice emulator regressions
         uses: ./.github/actions/android-flow-regressions
+        with:
+          verify-inbox-launcher: "true"
         timeout-minutes: 25
 
       - name: Assemble debug
