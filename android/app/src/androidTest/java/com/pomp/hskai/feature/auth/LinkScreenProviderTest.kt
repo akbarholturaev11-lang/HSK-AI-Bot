@@ -4,6 +4,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -228,4 +231,35 @@ class LinkScreenProviderTest {
         compose.onNodeWithText(strings.getString(R.string.auth_open_telegram_again))
             .assertDoesNotExist()
     }
+    @Test fun liSignupKeepsTheOriginalProfileSpeechAndProviderAvailabilityInThreeLanguages() {
+        var language by androidx.compose.runtime.mutableStateOf("uz")
+        compose.setContent {
+            val base = androidx.compose.ui.platform.LocalContext.current
+            val config = android.content.res.Configuration(base.resources.configuration).apply {
+                setLocale(java.util.Locale.forLanguageTag(language))
+            }
+            val localized = base.createConfigurationContext(config)
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalContext provides localized,
+                androidx.compose.ui.platform.LocalConfiguration provides config,
+                androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
+                    androidx.compose.ui.platform.LocalDensity.current.density, 2f),
+            ) {
+                PompHskAiTheme { LinkScreen(LinkUiState(), signup = true, onBack = {}) }
+            }
+        }
+        for (locale in listOf("uz", "ru", "tg")) {
+            compose.runOnIdle { language = locale }
+            val base = InstrumentationRegistry.getInstrumentation().targetContext
+            val config = android.content.res.Configuration(base.resources.configuration).apply {
+                setLocale(java.util.Locale.forLanguageTag(locale))
+            }
+            val copy = base.createConfigurationContext(config)
+            compose.onNodeWithText(copy.getString(R.string.li_copy_profile)).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText(copy.getString(R.string.li_copy_signuptitle)).assertDoesNotExist()
+            compose.onNodeWithText(copy.getString(R.string.auth_continue_google_short)).performScrollTo().assertIsNotEnabled()
+            compose.onNodeWithText(copy.getString(R.string.auth_continue_telegram)).performScrollTo().assertIsDisplayed()
+        }
+    }
+
 }

@@ -71,6 +71,18 @@ class LiOnboardingCanonicalCatalogTests(unittest.TestCase):
         for relative, data in output.items():
             self.assertEqual((Path(relative)).read_text(encoding="utf-8"), data)
 
+    def test_android_art_is_exported_from_current_original_pwa_renderer(self):
+        manifest = json.loads(Path("android/tools/li_onboarding_art.json").read_text())
+        source = Path(manifest["source"]).read_text()
+        panda = source[source.index("function panda(pose)"):source.index("/* Where the halo sits")]
+        flame = source[source.index("function flame()"):source.index("function books()")]
+        self.assertEqual(hashlib.sha256((panda + flame).encode()).hexdigest(), manifest["renderer_sha256"])
+        self.assertEqual(len(manifest["images"]), 8)
+        for path, digest in manifest["images"].items():
+            data = Path(path).read_bytes()
+            self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(hashlib.sha256(data).hexdigest(), digest, path)
+
     def test_guest_li_install_assets_use_current_versioned_blobs(self):
         # The guest Li page is outside the shared cache-token generator.
         # Stale versions make Safari PWA Cache First serve old UI and copy.
@@ -95,7 +107,7 @@ class LiOnboardingCanonicalCatalogTests(unittest.TestCase):
 
 
 class PwaTrialCopyTests(unittest.TestCase):
-    def test_trial_copy_has_localized_time_placeholders_and_no_new_native_keys(self):
+    def test_trial_copy_has_localized_time_placeholders_and_exact_native_projection(self):
         sources = li.read_sources()
         generated = li.output_files(sources)
         for language, messages in sources.items():
@@ -106,4 +118,8 @@ class PwaTrialCopyTests(unittest.TestCase):
             self.assertIn("0.00$", messages["trialOffer.start"])
         for path, text in generated.items():
             if path.startswith("android/"):
-                self.assertNotIn("trialoffer", text)
+                self.assertIn('name="li_trialoffer_daily"', text)
+                self.assertIn('name="li_trialoffer_streak"', text)
+                self.assertIn('name="li_trialoffer_activated"', text)
+                self.assertNotIn('name="li_trialoffer_start"', text)
+                self.assertNotIn('name="li_install_', text)

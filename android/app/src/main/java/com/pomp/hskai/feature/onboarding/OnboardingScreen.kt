@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -552,6 +553,7 @@ internal fun OnboardingTopBar(
     totalSteps: Int = 3,
     showStepCount: Boolean = true,
     showProgress: Boolean = true,
+    nativeLi: Boolean = false,
 ) {
     val progress by animateFloatAsState(
         targetValue = (step.toFloat() / totalSteps).coerceIn(0f, 1f),
@@ -574,7 +576,7 @@ internal fun OnboardingTopBar(
     ) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(if (nativeLi) 48.dp else 44.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .clickable(enabled = !disabled, role = Role.Button, onClick = onBack)
                 .semantics { contentDescription = backLabel },
@@ -1019,7 +1021,7 @@ private fun LevelChoices(
 }
 
 @Composable
-private fun LevelBars(active: Int) {
+internal fun LevelBars(active: Int) {
     Row(
         modifier = Modifier.width(42.dp).height(30.dp),
         horizontalArrangement = Arrangement.Center,
@@ -1087,10 +1089,14 @@ internal fun ChoiceCard(
     layoutSpec: OnboardingLayoutSpec,
     title: String,
     subtitle: String,
-    leading: @Composable () -> Unit,
+    leading: (@Composable () -> Unit)?,
     onClick: () -> Unit,
     badge: String? = null,
     minHeight: Dp = 72.dp,
+    nativeLi: Boolean = false,
+    multiple: Boolean = false,
+    aside: String? = null,
+    showCheck: Boolean = true,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
@@ -1131,26 +1137,34 @@ internal fun ChoiceCard(
                 scaleX = cardScale
                 scaleY = cardScale
             }
-            .selectable(
+            .then(if (multiple) Modifier.toggleable(
+                value = selected, enabled = enabled, role = Role.Checkbox,
+                interactionSource = interactionSource, indication = null,
+                onValueChange = { onClick() },
+            ) else Modifier.selectable(
                 selected = selected,
                 interactionSource = interactionSource,
                 indication = null,
                 enabled = enabled,
                 role = Role.RadioButton,
                 onClick = onClick,
-            ),
+            )),
     ) {
         Row(
             modifier = Modifier.padding(layoutSpec.cardPadding.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(if (subtitle.isBlank()) 32.dp else 42.dp), contentAlignment = Alignment.Center) { leading() }
-            Spacer(Modifier.width(layoutSpec.cardGap.dp))
+            if (leading != null) {
+                Box(Modifier.size(if (subtitle.isBlank()) 32.dp else 42.dp), contentAlignment = Alignment.Center) { leading() }
+                Spacer(Modifier.width(layoutSpec.cardGap.dp))
+            }
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         title,
-                        color = if (selected) PompColors.CinnabarDark else PompColors.Ink,
+                        color = if (selected) {
+                            if (nativeLi) PompColors.CinnabarInk else PompColors.CinnabarDark
+                        } else PompColors.Ink,
                         fontSize = 15.sp,
                         lineHeight = 21.sp,
                         fontWeight = FontWeight.Medium,
@@ -1163,10 +1177,16 @@ internal fun ChoiceCard(
                 }
                 if (subtitle.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(subtitle, color = PompColors.InkSecondary, fontSize = 12.sp, lineHeight = 17.sp)
+                    Text(subtitle, color = PompColors.InkSecondary, fontSize = if (nativeLi) 14.sp else 12.sp, lineHeight = if (nativeLi) 20.sp else 17.sp)
                 }
             }
-            Spacer(Modifier.width(10.dp))
+            if (aside != null) {
+                Spacer(Modifier.width(12.dp))
+                Text(aside, color = if (selected) PompColors.CinnabarInk else PompColors.InkSecondary,
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+            if (showCheck) {
+            Spacer(Modifier.width(if (nativeLi) 12.dp else 10.dp))
             Surface(
                 modifier = Modifier
                     .size(20.dp)
@@ -1174,7 +1194,7 @@ internal fun ChoiceCard(
                         scaleX = if (selected) checkScale.value else 1f
                         scaleY = if (selected) checkScale.value else 1f
                     },
-                shape = CircleShape,
+                shape = if (multiple) RoundedCornerShape(6.dp) else CircleShape,
                 color = if (selected) PompColors.Cinnabar else Color.Transparent,
                 border = BorderStroke(1.dp, if (selected) PompColors.Cinnabar else PompColors.Divider),
             ) {
@@ -1182,11 +1202,12 @@ internal fun ChoiceCard(
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         MiniAppOnboardingIcon(
                             kind = OnboardingIconKind.Check,
-                            tint = PompColors.OnCinnabar,
+                            tint = if (nativeLi && !PompColors.IsDark) PompColors.PaperRaised else PompColors.OnCinnabar,
                             size = 14.dp,
                         )
                     }
                 }
+            }
             }
         }
     }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -71,6 +72,11 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.auth.authActivity
 import com.pomp.hskai.core.auth.AuthProvider
 import com.pomp.hskai.core.design.PompColors
+import com.pomp.hskai.core.design.PompSpacing
+import com.pomp.hskai.core.design.components.HskSceneSurface
+import com.pomp.hskai.feature.onboarding.LiPanda
+import com.pomp.hskai.feature.onboarding.LiPandaPose
+import com.pomp.hskai.feature.onboarding.SpeechBubble
 import com.pomp.hskai.core.design.components.HskBrandLoader
 import com.pomp.hskai.core.design.components.HskCharacter
 import com.pomp.hskai.core.design.components.HskCharacterMood
@@ -128,6 +134,34 @@ fun LinkScreen(
             if (openTelegram(context, url)) onTelegramUrlOpened()
             else onExternalLaunchFailed(url)
         }
+    }
+    if (signup) {
+        HskSceneSurface(modifier.fillMaxSize()) {
+            Column(Modifier.widthIn(max = 520.dp).fillMaxSize().safeDrawingPadding(),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = PompSpacing.Large)) {
+                    IconButton(onClick = { if (waiting) onDismissWaiting() else onBack?.invoke() },
+                        enabled = !state.isLinked, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.li_copy_back), tint = PompColors.InkSecondary)
+                    }
+                }
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(PompSpacing.XLarge),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    SpeechBubble(stringResource(R.string.li_copy_profile), centeredTail = true, large = false)
+                    Spacer(Modifier.height(PompSpacing.Large))
+                    Box(Modifier.size(160.dp).background(Brush.radialGradient(listOf(PompColors.GoldSoft, Color.Transparent))),
+                        contentAlignment = Alignment.Center) {
+                        LiPanda(LiPandaPose.Hug, Modifier.size(120.dp, 132.dp))
+                    }
+                    Spacer(Modifier.height(PompSpacing.Large))
+                    if (waiting) {
+                        WaitingBlock(telegram = state.busyProvider != AuthProvider.GOOGLE && state.busyProvider != AuthProvider.APPLE,
+                            onOpenTelegramAgain = onContinueWithTelegram, onDismiss = onDismissWaiting)
+                    } else ProviderCards(state, onContinueWithTelegram, onSignInWithGoogle, onSignInWithApple)
+                }
+            }
+        }
+        return
     }
     Surface(modifier = modifier.fillMaxSize(), color = PompColors.Paper) {
         Box(Modifier.fillMaxSize()) {

@@ -1345,10 +1345,12 @@ private fun AppRoot(
             } else if (onboardingState.loading && !onboardingUnknown) {
                 LaunchWaitScreen()
             } else if (!onboardingState.completed && !onboardingUnknown) {
-                if (onboardingState.ui.liEnabled && onboardingState.ui.step >= 3) {
+                if (onboardingState.ui.liEnabled) {
                     com.pomp.hskai.feature.onboarding.LiOnboardingChoices(
                         state = onboardingState.ui, profile = profileState,
                         onGoal = onboardingViewModel::selectGoal,
+                        onTrack = onboardingViewModel::selectTrack,
+                        onLevel = onboardingViewModel::selectLevel,
                         onMinutes = onboardingViewModel::selectDailyMinutes,
                         onFocus = onboardingViewModel::selectFocus,
                         onStreak = onboardingViewModel::selectStreak,
