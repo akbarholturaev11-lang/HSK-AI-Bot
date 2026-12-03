@@ -38,6 +38,7 @@ internal class OnboardingViewModel(
     val state: StateFlow<OnboardingFlowState> = _state.asStateFlow()
     private var statusGeneration = 0L
     private var liRead: Job? = null
+    private var liMetadataChecked = false
 
     private var checkedGuestDraft = false
     private var claimingGuestDraft = false
@@ -183,11 +184,7 @@ internal class OnboardingViewModel(
         ++statusGeneration
         liRead?.cancel()
         _state.update {
-            val previous = if (it.ui.liEnabled) when (it.ui.liScene) {
-                LiOnboardingScene.CourseLoading, LiOnboardingScene.Version -> LiOnboardingScene.Intro.ordinal
-                LiOnboardingScene.LessonLoading, LiOnboardingScene.Habit -> LiOnboardingScene.Ready.ordinal
-                else -> (it.ui.step - 1).coerceAtLeast(0)
-            } else (it.ui.step - 1).coerceAtLeast(0)
+            val previous = (it.ui.step - 1).coerceAtLeast(0)
             it.copy(error = null, ui = it.ui.copy(step = previous, error = false))
         }
     }
@@ -198,8 +195,10 @@ internal class OnboardingViewModel(
         if (current.ui.liEnabled) {
             if (!current.ui.liCanContinue) return
             when (current.ui.liScene) {
-                LiOnboardingScene.Intro, LiOnboardingScene.CourseLoading -> loadLiTracks(LiOnboardingScene.Version)
-                LiOnboardingScene.Ready, LiOnboardingScene.LessonLoading -> loadLiTracks(LiOnboardingScene.Habit)
+                LiOnboardingScene.Intro -> {
+                    _state.update { it.copy(ui = it.ui.copy(step = LiOnboardingScene.Version.ordinal, error = false)) }
+                    refreshLiTracks()
+                }
                 LiOnboardingScene.Profile -> submit()
                 LiOnboardingScene.Streak -> {
                     _state.update { it.copy(ui = it.ui.copy(step = LiOnboardingScene.Profile.ordinal)) }
@@ -216,30 +215,31 @@ internal class OnboardingViewModel(
         submit()
     }
 
-    private fun loadLiTracks(next: LiOnboardingScene) {
-        if (liRead?.isActive == true) return
+    /** The entry already supplied metadata. Revalidate once without blocking local choices. */
+    private fun refreshLiTracks() {
+        if (liMetadataChecked || liRead?.isActive == true) return
         val generation = ++statusGeneration
-        val loading = if (next == LiOnboardingScene.Version) LiOnboardingScene.CourseLoading else LiOnboardingScene.LessonLoading
-        _state.update { it.copy(error = null, ui = it.ui.copy(step = loading.ordinal, error = false)) }
         liRead = viewModelScope.launch {
             val result = if (guestPreview != null) {
                 repository.guestPreview(requireEnabled = false)?.let { ApiResult.Success(it) } ?: ApiResult.Failure(ApiError.Offline)
             } else repository.status()
             if (generation != statusGeneration) return@launch
             when (result) {
-                is ApiResult.Success -> _state.update {
-                    if (!result.value.ok) return@update it.copy(error = ApiError.Unknown, ui = it.ui.copy(error = true))
-                    val fresh = it.withStatus(result.value)
-                    if (!fresh.ui.liEnabled) fresh
-                    else if (fresh.ui.selectedTrack == "hsk30" &&
-                        (!fresh.ui.hsk30Enabled || fresh.ui.selectedLevel !in fresh.ui.hsk30LiveLevels)) {
-                        fresh.copy(ui = fresh.ui.copy(step = LiOnboardingScene.Version.ordinal,
-                            selectedTrack = "hsk20", selectedLevel = ""))
-                    } else fresh.copy(ui = fresh.ui.copy(step = next.ordinal))
+                is ApiResult.Success -> {
+                    if (!result.value.ok) return@launch
+                    liMetadataChecked = true
+                    _state.update {
+                        val fresh = it.withStatus(result.value)
+                        if (!fresh.ui.liEnabled) fresh
+                        else if (fresh.ui.selectedTrack == "hsk30" &&
+                            (!fresh.ui.hsk30Enabled || (fresh.ui.selectedLevel.isNotBlank() && fresh.ui.selectedLevel !in fresh.ui.hsk30LiveLevels))) {
+                            fresh.copy(ui = fresh.ui.copy(step = LiOnboardingScene.Version.ordinal,
+                                selectedTrack = "hsk20", selectedLevel = ""))
+                        } else fresh
+                    }
                 }
-                is ApiResult.Failure -> _state.update {
-                    it.copy(error = result.error, ui = it.ui.copy(error = true))
-                }
+                // Existing entry metadata still renders the form. Saving rechecks real access/rollout.
+                is ApiResult.Failure -> Unit
             }
         }
     }

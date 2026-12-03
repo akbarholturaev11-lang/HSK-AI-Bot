@@ -1,9 +1,9 @@
 package com.pomp.hskai.feature.onboarding
 
-/** Live PWA order. Loading is system work, never a numbered question. */
+/** Live PWA content order. Metadata refresh never becomes an onboarding screen. */
 internal enum class LiOnboardingScene {
-    Hello, Intro, CourseLoading, Version, Level, Goal, Time, Focus, Ready,
-    LessonLoading, Habit, Streak, Profile, ProIntro;
+    Hello, Intro, Version, Level, Goal, Time, Focus, Ready,
+    Habit, Streak, Profile, ProIntro;
 
     val question: Int get() = when (this) {
         Version -> 1
@@ -31,7 +31,6 @@ internal val OnboardingUiState.liCanContinue: Boolean
         LiOnboardingScene.Time -> dailyMinutes in setOf(5, 10, 15, 20, 30)
         LiOnboardingScene.Focus -> preferredFocus.isNotBlank()
         LiOnboardingScene.Streak, LiOnboardingScene.Profile -> liChoicesComplete
-        LiOnboardingScene.CourseLoading, LiOnboardingScene.LessonLoading -> error
         LiOnboardingScene.ProIntro -> false
         else -> true
     }

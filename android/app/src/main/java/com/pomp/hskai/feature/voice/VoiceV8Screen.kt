@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,14 +53,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -606,7 +609,7 @@ fun VoiceV8Screen(
     }
 
     // --- geometry ---------------------------------------------------------
-    val safeTop = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
+    val safeTop = with(density) { WindowInsets.safeDrawing.getTop(this).toDp() }
     val navBottom = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
     val imeBottom = with(density) { WindowInsets.ime.getBottom(this).toDp() }
     val keyboard = imeBottom > navBottom
@@ -616,28 +619,22 @@ fun VoiceV8Screen(
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(bottom = if (keyboard) imeBottom else 0.dp),
         ) {
-            val framed = maxWidth >= 480.dp
-            val appWidth = if (framed) 430.dp else maxWidth
-            val appHeight = if (framed) min(900.dp, maxHeight * 0.96f) else maxHeight
+            val appWidth = maxWidth
+            val appHeight = maxHeight
             Box(
                 Modifier
                     .align(Alignment.Center)
                     .size(appWidth, appHeight)
-                    .then(
-                        if (framed) Modifier
-                            .clip(RoundedCornerShape(44.dp))
-                            .border(1.dp, Color(0xFF262626), RoundedCornerShape(44.dp))
-                        else Modifier.clip(RoundedCornerShape(0.dp)),
-                    )
                     .background(Color.Black),
             ) {
                 V8App(
                     width = appWidth,
                     height = appHeight,
-                    safeTop = if (framed) 0.dp else safeTop,
-                    safeBottom = if (framed) 0.dp else safeBottom,
+                    safeTop = safeTop,
+                    safeBottom = safeBottom,
                     reduced = reduced,
                     state = state,
                     topic = topic,
