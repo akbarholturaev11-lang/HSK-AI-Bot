@@ -79,16 +79,20 @@ class LaunchMarkContractTests(unittest.TestCase):
             self.assertIn(path, logo)
         self.assertIn("RoundRect(35f, 35f, 73f, 73f, CornerRadius(4.5f))", LAUNCH_KT)
 
-    def test_is_not_wired_and_the_golden_logo_stays_shipped(self):
+    def test_launch_mark_stays_unwired_and_existing_pro_panda_wiring_is_scoped(self):
         for name in ("course-v3.html", "course_v3_li_onboarding.html", "iphone-pwa-login.html"):
             text = (STATIC / name).read_text(encoding="utf-8")
             self.assertNotIn("hsk-launch-mark", text, name)
             self.assertNotIn("hsk-pro-panda", text, name)
         self.assertIn('id="hsk-launch-splash"', (STATIC / "course-v3.html").read_text(encoding="utf-8"))
-        main = "".join(p.read_text(encoding="utf-8") for p in ANDROID.rglob("*.kt")
-                       if p.name not in {"HskLaunchMark.kt", "ProPanda.kt", "HskProGlint.kt"})
-        self.assertNotIn("HskLaunchMark(", main)
-        self.assertNotIn("ProPanda(", main)
+        sources = {p.relative_to(ANDROID).as_posix(): p.read_text(encoding="utf-8")
+                   for p in ANDROID.rglob("*.kt")
+                   if p.name not in {"HskLaunchMark.kt", "ProPanda.kt", "HskProGlint.kt"}}
+        self.assertEqual([], [name for name, text in sources.items() if "HskLaunchMark(" in text])
+        # Already wired on main in PR #348. Preserve that approved consumer;
+        # reject an accidental rollout of this separate component elsewhere.
+        self.assertEqual(["feature/limit/SectionLimitOverlay.kt"],
+                         [name for name, text in sources.items() if "ProPanda(" in text])
 
 
 class ProPandaContractTests(unittest.TestCase):
