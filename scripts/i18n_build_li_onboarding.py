@@ -125,10 +125,17 @@ def output_files(catalogs: dict[str, dict[str, str]]) -> dict[str, str]:
     outputs = {OUTPUT: contents}
     native_copy = {"timeQ", "timeSub", "min", "focusQ", "focusSub", "streakQ", "days", "cont", "back", "ready", "first", "later", "proTitle", "proBody", "proCta", "noCharge", "trialOn", "multiHint", "t1", "t1s", "t2", "t2s", "t3", "t3s"}
     native_copy.update({"accountTitle", "firstTime", "haveAccount", "hello", "intro", "profile", "signupTitle", "signupSub"})
+    # Native parity uses the live PWA scenes, not new platform-specific copy.
+    native_copy.update({"ask", "askGoal", "askVersion", "levelHint", "goalHint", "versionHint",
+                        "hsk20Note", "hsk30Note", "loadCourse", "loadCourseText", "loadLesson",
+                        "loadLessonText", "habit", "streakCta", "endNote", "close", "letsGo",
+                        "gotIt", "hello1", "hello1py", "hello1tr", "voiceTr", "voiceMe",
+                        "q1", "optA", "optB", "optOk", "noAds"})
     for lang, tag in (("uz", "values"), ("ru", "values-ru"), ("tj", "values-tg")):
         rows = []
         for key, value in sorted(catalogs[lang].items()):
-            if not (key.startswith(("GOALS.", "FOCUS.", "TIMES.", "STREAKS.", "proGoal."))
+            if not (key.startswith(("LV20.", "LV30.", "GOALS.", "FOCUS.", "TIMES.", "STREAKS.", "proGoal."))
+                    or key in set(TRIAL_OFFER_KEYS) - {"trialOffer.start"}
                     or key in {"copy." + item for item in native_copy}):
                 continue
             name = "li_" + re.sub(r"[^a-z0-9_]", "_", key.lower())
