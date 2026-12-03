@@ -16,6 +16,7 @@ Use the existing Compose/ViewModel transport and guest store. Avoid a WebView, b
 - Export original Li SVG poses from the actual PWA renderer as bundled transparent resources using the existing local Playwright art-export approach. No new illustration or dependency. Native one-shot selection/entry feedback respects reduced motion.
 - Native signup keeps the existing LinkScreen proof/launch/wait callbacks but adopts the PWA final speech/panda/provider composition only for signup. Returning login stays native.
 - After confirmed save, reuse ProfileViewModel trial status/start and existing server reconciliation. Trial pages are presentation state only; no lesson launch occurs until final continuation. Failure and active/ineligible cases retain truthful exits.
+- Owner follow-up: omit the Later/Keyinroq button from every new onboarding scene, including trial loading/error/slides. Keep the existing retry and native system Back behavior.
 
 ## Risks / Trade-offs
 

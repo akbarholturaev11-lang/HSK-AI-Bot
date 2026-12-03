@@ -108,12 +108,12 @@ class LiOnboardingChoicesTest {
         travel.performScrollTo().performClick()
         compose.onNodeWithText(context.getString(R.string.li_copy_cont)).assertIsNotEnabled()
     }
-    private fun trial(state: State<ProfileUiState>, onTrial: () -> Unit = {}) {
+    private fun trial(state: State<ProfileUiState>, onRetry: () -> Unit = {}, onTrial: () -> Unit = {}) {
         compose.setContent { PompHskAiTheme {
             LiOnboardingChoices(OnboardingUiState(liEnabled = true, step = LiOnboardingScene.ProIntro.ordinal,
                 selectedGoals = listOf("travel"), dailyMinutes = 20, streakTargetDays = 30), state.value,
                 onGoal = {}, onMinutes = {}, onFocus = {}, onStreak = {}, onBack = {}, onNext = {},
-                onFinish = {}, onTrial = onTrial, onRetryTrial = {})
+                onFinish = {}, onTrial = onTrial, onRetryTrial = onRetry)
         } }
     }
     @Test fun loadingTrialStatusShowsTheProStepFrameWithoutASpinner() {
@@ -121,7 +121,14 @@ class LiOnboardingChoicesTest {
         compose.onNodeWithText("HSK AI PRO").assertIsDisplayed()
         compose.onAllNodesWithTag(com.pomp.hskai.core.design.components.HSK_SKELETON_TAG, useUnmergedTree = true).onFirst().assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.li_copy_procta)).assertDoesNotExist()
-        compose.onNodeWithText(context.getString(R.string.li_copy_later)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.li_copy_later)).assertDoesNotExist()
+    }
+    @Test fun unknownTrialStatusRetainsRetryWithoutALaterButton() {
+        var retries = 0
+        trial(mutableStateOf(ProfileUiState(trialLoading = false)), onRetry = { retries++ })
+        compose.onNodeWithText(context.getString(R.string.li_copy_later)).assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.hsk_course_onboarding_retry)).performClick()
+        compose.runOnIdle { assertEquals(1, retries) }
     }
     @Test fun ineligibleServerTrialNeverDisplaysFreeTrialOffer() {
         trial(mutableStateOf(ProfileUiState(trialLoading = false, trial = AndroidTrialDto(eligible = false))))
@@ -133,10 +140,13 @@ class LiOnboardingChoicesTest {
         val state = mutableStateOf(ProfileUiState(trialLoading = false, trial = AndroidTrialDto(eligible = true)))
         var starts = 0
         trial(state) { starts++; state.value = state.value.copy(trialStarting = true) }
+        compose.onNodeWithText(context.getString(R.string.li_copy_later)).assertDoesNotExist()
         compose.onNodeWithText(context.getString(R.string.li_copy_letsgo)).performClick()
+        compose.onNodeWithText(context.getString(R.string.li_copy_later)).assertDoesNotExist()
         capture("trial-1")
         for (page in 2..3) {
             compose.onNodeWithText(context.getString(R.string.li_copy_cont)).performClick()
+            compose.onNodeWithText(context.getString(R.string.li_copy_later)).assertDoesNotExist()
             capture("trial-$page")
         }
         compose.onNodeWithText(context.getString(R.string.li_copy_procta)).performClick()
@@ -192,6 +202,9 @@ class LiOnboardingChoicesTest {
                 PompColors.useDarkTheme(dark)
             }
             compose.waitForIdle()
+            val noLaterConfig = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(lang)) }
+            val noLaterLabel = context.createConfigurationContext(noLaterConfig).getString(R.string.li_copy_later)
+            compose.onNodeWithText(noLaterLabel).assertDoesNotExist()
             if (step != LiOnboardingScene.ProIntro) {
                 val config = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(lang)) }
                 val backLabel = context.createConfigurationContext(config).getString(R.string.li_copy_back)

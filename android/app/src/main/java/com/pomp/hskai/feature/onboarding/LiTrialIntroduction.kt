@@ -11,7 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -130,14 +129,6 @@ internal fun LiTrialIntroduction(
                         }
                     }, layout = layout,
                     error = if (profile.trialError.isNotEmpty()) stringResource(R.string.hsk_course_onboarding_save_error) else null,
-                    supporting = if (end || page == 4) null else {
-                        {
-                            TextButton(onClick = onFinish, enabled = !profile.trialStarting,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                                Text(stringResource(R.string.li_copy_later), color = ProColors.Muted)
-                            }
-                        }
-                    },
                 )
             }
         }

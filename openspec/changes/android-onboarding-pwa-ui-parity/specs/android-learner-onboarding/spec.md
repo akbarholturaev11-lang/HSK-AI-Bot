@@ -21,11 +21,11 @@ Level, goals, time, focus and streak SHALL begin unselected for a fresh learner.
 - **THEN** prior compatible choices persist, level is cleared on version change, and no fabricated selection is submitted.
 
 ### Requirement: Retain verified account and trial outcomes
-Native signup SHALL retain its original proof and one-use guest-draft ownership. After a confirmed save, eligible learners SHALL see the existing PWA goal-aware trial sequence. Active trial success SHALL require server active state and expiry; unknown status SHALL allow retry or free continuation. Flag-off onboarding and Play restrictions SHALL remain unchanged.
+Native signup SHALL retain its original proof and one-use guest-draft ownership. After a confirmed save, eligible learners SHALL see the existing PWA goal-aware trial sequence. Active trial success SHALL require server active state and expiry; unknown status SHALL allow retry and retain native system Back. Per the owner's explicit instruction, the new onboarding SHALL NOT show a Later/Keyinroq button in any scene or state. Flag-off onboarding and Play restrictions SHALL remain unchanged.
 
 #### Scenario: Unknown or failed activation
 - **WHEN** trial status or activation fails
-- **THEN** no success is claimed, no local access is granted, and a real retry or safe course continuation remains available.
+- **THEN** no success is claimed, no local access is granted, and a real retry and native system Back remain available without a Later button.
 
 ### Requirement: Remain usable across Android layouts
 The flow SHALL support UZ/RU/TJ, native safe insets, 48 dp targets, system Back, reduced motion and scrollable large text, with one primary action and no footer overlap.

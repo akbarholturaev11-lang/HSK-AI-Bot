@@ -82,7 +82,7 @@ EXPECTED_GENERATED_CALLS = {
     "hsk_common_state_loading": 2,  # Includes the native Profile Inbox.
     # The AI Voice V8 screen replaced the call screen that used these two.
     "hsk_course_voice_page_what_to_say": 0,
-    "hsk_course_lesson_flow_retry": 13,  # Includes the native Profile Inbox.
+    "hsk_course_lesson_flow_retry": 12,  # Native Li trial uses its existing onboarding-specific retry resource.
     "hsk_common_desktopAuth_referralInvalid": 1,
     "hsk_common_desktopAuth_providerFailed": 1,
     "hsk_course_rating_weekly_top_five": 1,
