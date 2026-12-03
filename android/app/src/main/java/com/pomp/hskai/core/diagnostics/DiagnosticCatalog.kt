@@ -20,6 +20,7 @@ enum class DiagFeature(val code: String) {
     SUBSCRIPTION_ENTRIES(code = "subscription_entries"),
     CHECKOUT_PAYMENTS(code = "checkout_payments"),
     MONITORING(code = "monitoring"),
+    NOTIFICATIONS(code = "notifications"),
 }
 
 enum class DiagFailure(val code: String) {
@@ -71,6 +72,7 @@ data class DiagTag(val feature: DiagFeature, val site: DiagSite)
 
 /** The tags used by the priority flows. */
 object DiagTags {
+    val NOTIFICATIONS = DiagTag(DiagFeature.NOTIFICATIONS, DiagSite.APP)
     val LOGIN = DiagTag(DiagFeature.AUTH_SESSION, DiagSite.LOGIN)
     val SESSION_RESTORE = DiagTag(DiagFeature.AUTH_SESSION, DiagSite.SESSION_RESTORE)
     val ONBOARDING = DiagTag(DiagFeature.ONBOARDING_ACTIVATION, DiagSite.ONBOARDING)

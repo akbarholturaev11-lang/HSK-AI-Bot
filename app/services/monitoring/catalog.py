@@ -246,6 +246,7 @@ ROUTE_MAP = {
     "/api/v3/android/mistakes/review/answer": ("mistake_review", "v3_android_mistakes_review_answer"),
     "/api/v3/android/mistakes/review/complete": ("mistake_review", "v3_android_mistakes_review_complete"),
     "/api/v3/android/mistakes/review/start": ("mistake_review", "v3_android_mistakes_review_start"),
+    "/api/v3/android/notifications": ("notifications", "v3_android_notifications"),
     "/api/v3/android/notices/{notice_id}": ("notifications", "v3_android_notices_x"),
     "/api/v3/android/notices/{notice_id}/ack": ("notifications", "v3_android_notices_x_ack"),
     "/api/v3/android/practice/complete": ("practice", "v3_android_practice_complete"),

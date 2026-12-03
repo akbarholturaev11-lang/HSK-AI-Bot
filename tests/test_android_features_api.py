@@ -1658,6 +1658,7 @@ class AndroidFeatureAuthTests(unittest.IsolatedAsyncioTestCase):
         ("POST", "/api/v3/android/trial/start"),
         ("GET", "/api/v3/android/trial/status"),
         ("GET", "/api/v3/android/profile"),
+        ("GET", "/api/v3/android/notifications"),
         ("PATCH", "/api/v3/android/profile"),
         ("POST", "/api/v3/android/bug-report"),
         ("POST", "/api/v3/android/feedback/prepare"),

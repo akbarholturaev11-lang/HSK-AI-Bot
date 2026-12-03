@@ -178,6 +178,34 @@ class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
                 site="v3_lesson_complete", sessions=sessions, reporter=reporter, trigger=route_5xx,
                 inbox_route="/api/admin/v1/inbox/list")
 
+    async def test_native_inbox_failure_reaches_admin_inbox(self):
+        from uuid import uuid4
+        import tests.test_pwa_browser_auth as pwa
+        from app.api.android_features import create_android_features_router
+        from app.services.desktop_auth_service import DesktopAuthService
+        async with pg_sessions(PG_URL) as sessions:
+            settings = pwa.settings(MONITORING_MODE="all", admin_id_list=[])
+            reporter = reporter_for(sessions)
+            app = FastAPI()
+            app.include_router(create_android_features_router(session_factory=sessions, settings_obj=settings))
+            app.add_middleware(DiagnosticMiddleware, reporter_obj=reporter)
+            async with sessions() as db:
+                auth = DesktopAuthService(db, settings)
+                link = await auth.start_link(platform="android", app_version="1.8.0", installation_key=uuid4().hex * 2)
+                await auth.approve_link(display_code=link["display_code"], telegram_id=1001)
+                linked = await auth.poll_link(link_request_id=link["link_request_id"], polling_secret=link["polling_secret"])
+            async def fail_read():
+                async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                    with patch("app.services.learner_inbox_service.account_inbox", AsyncMock(side_effect=RuntimeError("private notice"))):
+                        response = await client.get("/api/v3/android/notifications", headers={"Authorization": "Bearer " + linked["access_token"]})
+                        self.assertEqual(response.status_code, 503)
+                        self.assertNotIn("private notice", response.text)
+            with patch.object(backend, "reporter", reporter):
+                await assert_monitoring_chain(
+                    self, platform="server", feature="notifications", failure="server_exception",
+                    site="v3_android_notifications", sessions=sessions, reporter=reporter, trigger=fail_read,
+                    inbox_route="/api/admin/v1/inbox/list")
+
     async def test_saturated_backend_writer_reports_its_drop_to_inbox(self):
         async with pg_sessions(PG_URL) as sessions:
             reporter = BackendReporter(session_factory=sessions, settings_obj=SimpleNamespace(MONITORING_MODE="all"),
