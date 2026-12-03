@@ -383,7 +383,10 @@ class SubscriptionCheckoutHostTest {
         compose.onNodeWithTag("checkout-support").performClick()
         compose.onNodeWithText(copy.getString(R.string.sub_help_title)).assertIsDisplayed()
         auditScreenshot("checkout-manual-support")
-        androidx.test.espresso.Espresso.pressBack()
+        // The modal owns focus. Dispatch Android Back to that window instead
+        // of asking Espresso to focus the underlying checkout activity.
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         compose.onNodeWithText(copy.getString(R.string.sub_help_title)).assertDoesNotExist()
         expectPlan(R.string.sub_plan_1)
         assertEquals(0, closeCount)
