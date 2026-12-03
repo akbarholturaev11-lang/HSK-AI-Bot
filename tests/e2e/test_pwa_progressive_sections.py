@@ -1045,8 +1045,8 @@ def test_practice_initial_loading_geometry_matches_six_real_cards(width, motion,
 
 
 @pytest.mark.parametrize("width", [320, 390, 430])
-@pytest.mark.parametrize("motion", ["reduce", "no-preference"])
-def test_voice_shell_matches_panda_quota_and_call_layout(width, motion):
+@pytest.mark.parametrize("motion,animation_rate", [("reduce", 1), ("no-preference", 1), ("no-preference", .25)])
+def test_voice_shell_matches_panda_quota_and_call_layout(width, motion, animation_rate):
     """Check real Voice static→verified DOM geometry with optional quota held."""
     from tests.pwa_layout_geometry import assert_reserved_layout, capture_geometry
 
@@ -1103,6 +1103,14 @@ def test_voice_shell_matches_panda_quota_and_call_layout(width, motion):
                 reduced_motion=motion,
             ).new_page()
             page.set_default_timeout(15000)
+            page.add_init_script("""(() => {
+              const original = Element.prototype.animate;
+              Element.prototype.animate = function(frames, options) {
+                const animation = original.call(this, frames, options);
+                if (this.matches('#s-voice .voicebox .pd')) animation.playbackRate = %s;
+                return animation;
+              };
+            })();""" % animation_rate)
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.route("**/*", serve)
             page.goto(ORIGIN + "/iphone-pwa/course?lang=ru", wait_until="domcontentloaded")
@@ -1121,11 +1129,16 @@ def test_voice_shell_matches_panda_quota_and_call_layout(width, motion):
             })
             page.locator("#s-voice .voicebox button").wait_for()
             page.wait_for_function("() => typeof renderVoice !== 'undefined' && !!renderVoice._quotaPending")
-            # Existing Panda entrance animates the illustration's transform for
-            # 620ms. Measure stable layout after it settles, not its intentional
-            # visual bounce; reduced-motion is measured without any delay.
+            # Existing Panda entrance has its own animation timeline. Await
+            # actual completion, including delayed/slower playback; 650ms of
+            # runner wall time does not establish that it finished in WebKit.
+            # Preserve the animation and the original 8px geometry tolerance.
             if motion != "reduce":
-                page.wait_for_timeout(650)
+                page.locator("#s-voice .voicebox .pd").evaluate("""async el => {
+                  const finite = el.getAnimations().filter(animation =>
+                    Number.isFinite(animation.effect.getComputedTiming().endTime));
+                  await Promise.all(finite.map(animation => animation.finished));
+                }""")
             after = geometry(page, ready=True)
             assert_reserved_layout(before, after)
             assert page.locator("#s-voice .pwa-voice-shell").count() == 0
