@@ -10,6 +10,15 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.R
@@ -17,6 +26,7 @@ import com.pomp.hskai.core.auth.AuthProvider
 import com.pomp.hskai.core.auth.PendingLink
 import com.pomp.hskai.core.design.PompHskAiTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -260,6 +270,51 @@ class LinkScreenProviderTest {
             compose.onNodeWithText(copy.getString(R.string.auth_continue_google_short)).performScrollTo().assertIsNotEnabled()
             compose.onNodeWithText(copy.getString(R.string.auth_continue_telegram)).performScrollTo().assertIsDisplayed()
         }
+    }
+
+    @Test fun liSignupStaysCenteredOnPhoneAndBothTabletOrientations() {
+        var viewport by androidx.compose.runtime.mutableStateOf(Triple(360, 700, "uz"))
+        var googleClicks = 0
+        compose.setContent {
+            val base = androidx.compose.ui.platform.LocalContext.current
+            val config = android.content.res.Configuration(base.resources.configuration).apply {
+                setLocale(java.util.Locale.forLanguageTag(viewport.third))
+            }
+            val localized = base.createConfigurationContext(config)
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalContext provides localized,
+                androidx.compose.ui.platform.LocalConfiguration provides config,
+            ) {
+                PompHskAiTheme {
+                    Box(Modifier.requiredSize(viewport.first.dp, viewport.second.dp).testTag("signup-viewport")) {
+                        LinkScreen(LinkUiState(providers = listOf(AuthProvider.GOOGLE)),
+                            modifier = Modifier.fillMaxSize(), signup = true, onBack = {},
+                            onSignInWithGoogle = { googleClicks++ })
+                    }
+                }
+            }
+        }
+        for (locale in listOf("uz", "ru", "tg")) for ((width, height) in listOf(360 to 700, 800 to 1200, 1200 to 800)) {
+            compose.runOnIdle { viewport = Triple(width, height, locale) }
+            val base = InstrumentationRegistry.getInstrumentation().targetContext
+            val config = android.content.res.Configuration(base.resources.configuration).apply {
+                setLocale(java.util.Locale.forLanguageTag(locale))
+            }
+            val copy = base.createConfigurationContext(config)
+            val frame = compose.onNodeWithTag("signup-viewport")
+            val screen = frame.fetchSemanticsNode().boundsInRoot
+            val google = compose.onNodeWithText(copy.getString(R.string.auth_continue_google_short))
+                .performScrollTo().assertIsDisplayed().assertIsEnabled()
+            val bounds = google.fetchSemanticsNode().boundsInRoot
+            assertEquals("$locale $width×$height signup must be horizontally centered", screen.center.x, bounds.center.x, 1f)
+            assertTrue(bounds.left >= screen.left && bounds.right <= screen.right)
+            compose.onNodeWithText(copy.getString(R.string.auth_continue_telegram)).assertIsDisplayed()
+            google.performClick()
+            val image = frame.captureToImage().asAndroidBitmap()
+            val file = java.io.File(base.cacheDir, "li-tablet-signup-$locale-$width-$height.png")
+            file.outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        compose.runOnIdle { assertEquals(9, googleClicks) }
     }
 
 }
