@@ -100,9 +100,12 @@ class InboxNavigationTest {
                     fun shot(name: String) {
                         compose.waitUntil(5_000) { PompColors.IsDark == dark }
                         val bitmap = compose.onNodeWithTag("inbox-surface").captureToImage().asAndroidBitmap()
-                        File(folder, "${BuildConfig.FLAVOR}-$locale-${if (dark) "dark" else "light"}-${if (largeType) "large" else "normal"}-$name.png").outputStream().use {
-                            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                        val image = File(folder, "${BuildConfig.FLAVOR}-$locale-${if (dark) "dark" else "light"}-${if (largeType) "large" else "normal"}-$name.png")
+                        val pending = File(folder, image.name + ".part")
+                        pending.outputStream().use {
+                            check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
                         }
+                        check(pending.renameTo(image))
                     }
                     shot("empty")
                     compose.runOnIdle { state.value = InboxUiState(loading = true) }
