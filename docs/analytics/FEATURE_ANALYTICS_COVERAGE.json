@@ -1757,15 +1757,15 @@
       "platforms": {
         "android": {
           "status": "partial",
-          "reason": "Android can complete the existing canonical BotFeedback row; separate Feedback analytics reads completed rows, without Android attribution."
+          "reason": "Android completes canonical BotFeedback, ReleaseFeedbackResponse and native bug-report rows with explicit submitted_platform=android surfaced in Admin notifications and Admin PWA Inbox/Read; V10 Analytics projections remain unscoped by feedback platform."
         },
         "telegram": {
           "status": "partial",
-          "reason": "Separate Feedback analytics reads completed BotFeedback, outside V10 and without a Mini App-scoped measure."
+          "reason": "Telegram bot handlers persist submitted_platform=telegram_bot on completed BotFeedback and ReleaseFeedbackResponse rows for Admin notifications and Admin PWA Inbox/Read; separate Feedback analytics remains outside V10 without a Mini App-scoped measure."
         },
         "iphone_pwa": {
           "status": "partial",
-          "reason": "PWA can complete the existing canonical BotFeedback row; separate Feedback analytics reads completed rows, without PWA attribution."
+          "reason": "PWA completes canonical BotFeedback, ReleaseFeedbackResponse and shake bug-report rows with explicit submitted_platform=iphone_pwa surfaced in Admin notifications and Admin PWA Inbox/Read; V10 Analytics projections remain unscoped by feedback platform."
         },
         "macos": {
           "status": "not_instrumented",
@@ -2455,7 +2455,7 @@
     "exemptions": [
       {"target": "/api/v3/pwa/account-notices", "reason": "Pure extraction of the same owned, bounded read-only account/payment projection into learner_inbox_service.py. PWA auth, response fields, query limits, privacy, exception path and delivery state are unchanged. Existing PWA account-notice/payment-action regressions pass; Android new route and the shared projection have notifications/server coverage. This does not claim broader legacy PWA app-shell coverage."},
       {"target": "android/app/src/main/java/com/pomp/hskai/feature/rating", "reason": "Rating bell moves into the general Profile inbox; a deduplicated challenge-only read reuses the same bearer challenge endpoint and existing respond/start operations. No XP, reward writer, scoring or new learning-rewards diagnostic behavior. InboxViewModelTest protects lazy challenge reads/retry and RatingNavigationTest protects the removed bell and existing leaderboard routes."},
-      {"target": "android/app/src/main/java/com/pomp/hskai/feature/profile", "reason": "Profile adds a 48dp notification entry and read-only inbox UI using the tagged notifications API (notifications/android coverage). Existing app-shell account/settings calls are unchanged; no broader app-shell coverage is claimed. InboxNavigationTest and InboxViewModelTest protect empty/error/retry/navigation and retained rows."},
+      {"target": "android/app/src/main/java/com/pomp/hskai/feature/profile", "reason": "Profile adds a 48dp notification entry and read-only inbox UI using the tagged notifications API (notifications/android coverage). Existing app-shell account/settings calls are unchanged; no broader app-shell coverage is claimed. InboxNavigationTest and InboxViewModelTest protect empty/error/retry/navigation and retained rows. 2026-12-04: AccountDeletionDialog and DisconnectConfirmDialog move onto the shared HskCenteredModal UI wrapper without changing auth, deletion/disconnect API calls, error handling or account state; AccountDeletionDialogTest verifies the 2-step confirmation flow."},
       {"target": "/api/v3/android/mistakes/review/start", "reason": "NXT-001 3.7: when the Android request sends local_grading, it is passed to the existing CourseMistakeService.start_review, so each question also carries its grading key, as the PWA route does since 2.11. The same verified Bearer actor, error handling, the response for older builds and the mistake_review_started writer remain; mistake review server monitoring stays partial."},
       {"target": "/api/v3/android/mistakes/review/answer", "reason": "NXT-001 3.7: the Android answer may carry local_correct, which is never used for grading and is only logged as a diagnostic when it differs from the server's verdict. The answer is recorded and graded by the same service call against the stored snapshot, with the same errors and answered event; mistake review server monitoring stays partial."},
       {"target": "android/app/src/main/java/com/pomp/hskai/core/notify/SmartPreferenceBridge.kt", "reason": "Owner Android notification-preference fix: persist the requested phone choice separately from delivery acknowledgement, initialize the default after OS permission, and retain queued intent on temporary refusal. This adds no delivery endpoint, provider call, diagnostic category or metric. Existing permission/session/claim guards, authenticated widget/open events and worker retry remain. Expected offline/deletion-pending preference refusals are retry states, not new Admin incidents; notification-specific failure-to-Inbox coverage remains not_instrumented and is not claimed here. SmartPreferenceBridgeTest covers retry, OFF, CAS, old bodies and account races; WidgetLayoutTest covers rendering. Exact-source exemption is limited to this preference repair.", "sha256": "9105feb0d6880d9a2a57847f3d5ff9ef5d432b368feb360cf24424cddb957640"},
@@ -2468,7 +2468,7 @@
       },
       {
         "target": "android/app/src/main/java/com/pomp/hskai/feature/feedback",
-        "reason": "PR #357 renders the two server-localized feedback labels and observes the existing 24-hour retry interval in the same live session. The same authenticated prepare and submit calls, questionnaire, reward rules and error behavior remain. No new feedback monitoring signal; previously uninstrumented coverage is not claimed as covered. Regression: ActivityFeedbackViewModelTest and ActivityFeedbackDialogTest."
+        "reason": "PR #357 renders the two server-localized feedback labels and observes the existing 24-hour retry interval in the same live session. The same authenticated prepare and submit calls, questionnaire, reward rules and error behavior remain. No new feedback monitoring signal; previously uninstrumented coverage is not claimed as covered. Regression: ActivityFeedbackViewModelTest and ActivityFeedbackDialogTest. 2026-12-04: ActivityFeedbackDialog and BugReportDialog adopt the shared HskCenteredModal hsk-ai-ui layout (top-right X, header back arrow, single contextual primary action); prepare/submit/bug-report endpoints, payloads and error states are unchanged."
       },
       {
         "target": "/api/v3/pwa/trial/status",
@@ -2511,7 +2511,7 @@
       },
       {
         "target": "android/app/src/main/java/com/pomp/hskai/feature/assistant",
-        "reason": "UIUX-008 adds one line to the assistant's lesson-context text so the new picture card is described (no answer is included). Chat requests, prompts, quota and events are unchanged; chat monitoring remains not instrumented."
+        "reason": "UIUX-008 adds one line to the assistant's lesson-context text so the new picture card is described (no answer is included). Chat requests, prompts, quota and events are unchanged; chat monitoring remains not instrumented. 2026-12-04: ClearHistoryDialog adopts the shared HskCenteredModal UI wrapper; chat history clearing, requests, quota and error handling are unchanged."
       },
       {
         "target": "app/static/course_v3_data/iphone-pwa-inline-pro.js",
@@ -2550,7 +2550,13 @@
       {
         "target": "/api/v3/pwa/subscription/event",
         "reason": "Attempt-id validation moved into one helper shared with the overview, with identical rules (trimmed, 1-80 chars of A-Za-z0-9:.-). Responses and stored stage rows are unchanged; subscription monitoring remains partial."
-      }
+      },
+      {"target": "/api/v3/android/bug-report", "reason": "2026-12-04: passes explicit submitted_platform=android to reserve_native_report for Admin notification and Inbox attribution; Bearer auth, rate limits, attachment bounds, response contract and backend 5xx reporting remain unchanged; feedback server monitoring stays partial."},
+      {"target": "/api/v3/android/feedback/submit", "reason": "2026-12-04: passes explicit platform=android to ActivityFeedbackService.submit and AdminNotifyService.notify_bot_feedback; Bearer auth, reward rules, post-commit notification isolation and backend 5xx reporting remain unchanged; feedback server monitoring stays partial."},
+      {"target": "/api/v3/pwa/bug-report", "reason": "2026-12-04: passes explicit submitted_platform=iphone_pwa to reserve_native_report for Admin notification and Inbox attribution; cookie/CSRF auth, rate limits, attachment bounds, response contract and backend 5xx reporting remain unchanged; feedback server monitoring stays partial."},
+      {"target": "/api/v3/pwa/feedback/ordinary/submit", "reason": "2026-12-04: passes explicit platform=iphone_pwa to ActivityFeedbackService.submit and AdminNotifyService.notify_bot_feedback; cookie/CSRF auth, reward rules, post-commit notification isolation and backend 5xx reporting remain unchanged; feedback server monitoring stays partial."},
+      {"target": "/api/v3/pwa/feedback/release/comment", "reason": "2026-12-04: records submitted_platform=iphone_pwa on ReleaseFeedbackResponse comment updates and post-commit Admin notifications; cookie/CSRF auth, campaign ownership and backend 5xx reporting remain unchanged; feedback server monitoring stays partial."},
+      {"target": "/api/v3/pwa/feedback/release/respond", "reason": "2026-12-04: records submitted_platform=iphone_pwa on ReleaseFeedbackResponse rating submissions and post-commit Admin notifications; cookie/CSRF auth, discount rules and backend 5xx reporting remain unchanged; feedback server monitoring stays partial."}
     ]
   }
 }
