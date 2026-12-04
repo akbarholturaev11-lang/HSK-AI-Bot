@@ -50,8 +50,11 @@ import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import com.pomp.hskai.core.design.components.HskCenteredModal
+import com.pomp.hskai.core.design.components.HskModalDestructiveButton
+import com.pomp.hskai.core.design.components.HskModalSecondaryButton
+import com.pomp.hskai.core.design.components.HskModalTone
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -997,19 +1000,25 @@ private fun ProfileSettingsScreen(
         }
     }
     if (confirmUnlink) {
-        AlertDialog(
+        HskCenteredModal(
             onDismissRequest = { confirmUnlink = false },
-            title = { Text(stringResource(R.string.profile_unlink_device)) },
-            text = { Text(stringResource(R.string.profile_unlink_explain)) },
-            confirmButton = {
-                TextButton(onClick = { confirmUnlink = false; onUnlinkDevice() }) {
-                    Text(stringResource(R.string.profile_unlink_device), color = PompColors.FlameInk)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmUnlink = false }) {
-                    Text(stringResource(R.string.action_cancel), color = PompColors.InkSecondary)
-                }
+            title = stringResource(R.string.profile_unlink_device),
+            subtitle = stringResource(R.string.profile_unlink_explain),
+            icon = Icons.Filled.WarningAmber,
+            tone = HskModalTone.DESTRUCTIVE,
+            centeredHeader = true,
+            footer = {
+                HskModalDestructiveButton(
+                    text = stringResource(R.string.profile_unlink_device),
+                    onClick = {
+                        confirmUnlink = false
+                        onUnlinkDevice()
+                    },
+                )
+                HskModalSecondaryButton(
+                    text = stringResource(R.string.action_cancel),
+                    onClick = { confirmUnlink = false },
+                )
             },
         )
     }

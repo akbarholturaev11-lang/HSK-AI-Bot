@@ -229,13 +229,16 @@ async function main(){
   await guided.window.HskPwaFeedback.open(activity);
   assert.equal(guided.root().querySelector("#hsk-pwa-feedback-title").textContent,"pwaFeedback.likedQ");
   assert.equal(guided.root().querySelector("#hsk-pwa-feedback-context").textContent,"30 minutes Pro");
-  assert.equal(guided.root().querySelector(".hsk-pwa-feedback-close").textContent,"Not now");
+  assert.equal(guided.root().querySelector(".hsk-pwa-feedback-close").textContent,"×");
+  assert.equal(guided.root().querySelector(".hsk-pwa-feedback-close").attributes["aria-label"],"Not now");
+  assert.equal(guided.root().querySelector("#hsk-pwa-feedback-back").hidden,true);
   assert.equal(guided.form().children[0].children.length,1,"question is in the heading, without a duplicate line");
   assert.equal(guided.selects().length,1,"one bot question at a time");
   assert.deepEqual(JSON.parse(guided.requests.find(r=>r.url.endsWith("/ordinary/prepare")).opt.body),
     {context:{kind:"practice",level:"hsk1"},presentation:"bot"});
   guided.choose("👍","practice");
   assert.equal(guided.selects()[0].symbol,"›");
+  assert.equal(guided.root().querySelector("#hsk-pwa-feedback-back").hidden,false);
   guided.window.HskPwaFeedback.back();
   assert.equal(guided.selects()[0].symbol,"👍","back edits the previous answer");
   guided.choose("👍","practice");

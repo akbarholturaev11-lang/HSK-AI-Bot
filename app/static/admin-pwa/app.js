@@ -2894,15 +2894,24 @@ function inboxKind(row){
   if(row.source==='diagnostic')return diagnosticTitle(row);
   if(row.source==='technical'&&Object.prototype.hasOwnProperty.call(technicalDescriptions,row.technical_code))
     return t('inboxTechOnboardingTitle');
+  if(row.source==='android'&&row.platform==='iphone_pwa')return t('inboxPwaReport');
+  if(row.source==='bot'){
+    if(row.platform==='android')return t('androidFeedback');
+    if(row.platform==='iphone_pwa')return t('pwaFeedback');
+  }
   const label=row.source==='payment'?'inboxPaymentReceipt':row.source==='android'?'inboxAndroid':row.source==='technical'?'inboxTechnical':row.source==='release'?'releaseFeedback':'botFeedback';
   return t(label);
 }
 function inboxPlatform(row){
   // Never attribute an unmarked payment to Android, Telegram or Desktop.
-  if(row.source==='android')return 'Android';
+  if(row.source==='android')return row.platform==='iphone_pwa'?t('analyticsIphonePwa'):'Android';
   if(row.source==='technical')return 'Telegram Mini App';
   if(row.source==='diagnostic')return t(diagnosticPlatforms[row.platform]);
-  if(row.source==='bot'||row.source==='release')return 'Telegram Bot';
+  if(row.source==='bot'||row.source==='release'){
+    if(row.platform==='android')return 'Android';
+    if(row.platform==='iphone_pwa')return t('analyticsIphonePwa');
+    return 'Telegram Bot';
+  }
   return null;
 }
 function inboxTitle(row){return inboxKind(row)+(row.user_id?' · '+t('account')+' '+row.user_id:'');}
@@ -3001,17 +3010,19 @@ function inboxDetails(row) {
   const parts=row.feedback_parts||{};
   const paid=source==='bot'&&parts.paid===true;
   const kindIcon=icon(source==='android'?'device':source==='payment'?'credit':source==='technical'?'settings':'send');
-  const title=source==='bot'?t(paid?'inboxPaidFeedbackTitle':'inboxBotFeedbackTitle'):inboxKind(row);
+  const botTitleKey=paid?'inboxPaidFeedbackTitle':row.platform==='android'?'inboxAndroidFeedbackTitle':row.platform==='iphone_pwa'?'inboxPwaFeedbackTitle':'inboxBotFeedbackTitle';
+  const title=source==='bot'?t(botTitleKey):inboxKind(row);
   const userId=Number.isSafeInteger(row.user_id)&&row.user_id>0?row.user_id:null;
   const info=source==='bot'||source==='release';
   const mode=row.mode==='qa'?t('questionAnswer'):row.mode==='course'?t('course'):row.mode;
+  const ageLabelKey=row.platform==='android'||row.platform==='iphone_pwa'?'inboxPlatformAge':'inboxFeedbackAge';
   const fields=info?[
     ['👤',t('inboxFeedbackUser'),row.name],
     ['🆔',t('inboxFeedbackTelegramId'),row.telegram_id],
     ['🌐',t('language'),row.language],
     ['📚',t('level'),row.level?.toLowerCase()==='beginner'?t('messageBeginner'):row.level?.toUpperCase()],
     ['🎛',t('messageMode'),mode],
-    ['⏱',t('inboxFeedbackAge'),Number.isSafeInteger(row.bot_days)?row.bot_days+' '+t('relativeDay'):null]
+    ['⏱',t(ageLabelKey),Number.isSafeInteger(row.bot_days)?row.bot_days+' '+t('relativeDay'):null]
   ].filter(field=>field[2]!==null&&field[2]!==undefined&&field[2]!==''):[];
   const userInfo=fields.length?'<div class="inbox-feedback-person">'+fields.map(([emoji,label,value])=>
     '<div class="inbox-feedback-person-row"><span aria-hidden="true">'+emoji+'</span><span><strong>'+

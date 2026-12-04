@@ -95,9 +95,16 @@ class BotFeedbackRepository:
         feedback.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
 
-    async def complete(self, feedback: BotFeedback) -> None:
+    async def complete(
+        self,
+        feedback: BotFeedback,
+        *,
+        platform: Optional[str] = None,
+    ) -> None:
         now = datetime.now(timezone.utc)
         feedback.status = "completed"
+        if platform:
+            feedback.submitted_platform = platform
         feedback.completed_at = now
         feedback.updated_at = now
         await self.session.flush()
