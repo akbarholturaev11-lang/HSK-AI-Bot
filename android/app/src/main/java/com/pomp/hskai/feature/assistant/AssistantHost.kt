@@ -62,6 +62,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import com.pomp.hskai.core.design.components.HskCenteredModal
+import com.pomp.hskai.core.design.components.HskModalDestructiveButton
+import com.pomp.hskai.core.design.components.HskModalPrimaryButton
+import com.pomp.hskai.core.design.components.HskModalTone
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -215,21 +219,32 @@ fun AssistantHost(app: HskAiApplication, onNavigate: (String) -> Unit, content: 
             }
         }
         destination?.let { uri ->
-            AlertDialog(
+            HskCenteredModal(
                 onDismissRequest = { destination = null },
-                title = { Text(stringResource(R.string.assistant_leave_title)) },
-                text = { Text(stringResource(R.string.assistant_leave_body)) },
-                confirmButton = { TextButton(onClick = {
-                    scope.launch {
-                        try {
-                            val current = registry.current?.context
-                            if (current?.screen in setOf("exam", "challenge")) app.assistant.repository.abandon(current!!.attemptId)
-                            destination = null; open = false; onNavigate(uri)
-                        } catch (cancel: CancellationException) { throw cancel }
-                        catch (_: Exception) { app.assistant.error("assistant_network"); destination = null }
-                    }
-                }) { Text(stringResource(R.string.assistant_continue)) } },
-                dismissButton = { TextButton(onClick = { destination = null }) { Text(stringResource(R.string.assistant_stay)) } },
+                title = stringResource(R.string.assistant_leave_title),
+                subtitle = stringResource(R.string.assistant_leave_body),
+                icon = Icons.Filled.WarningAmber,
+                tone = HskModalTone.WARNING,
+                centeredHeader = true,
+                footer = {
+                    HskModalPrimaryButton(
+                        text = stringResource(R.string.assistant_stay),
+                        onClick = { destination = null },
+                    )
+                    HskModalDestructiveButton(
+                        text = stringResource(R.string.assistant_continue),
+                        onClick = {
+                            scope.launch {
+                                try {
+                                    val current = registry.current?.context
+                                    if (current?.screen in setOf("exam", "challenge")) app.assistant.repository.abandon(current!!.attemptId)
+                                    destination = null; open = false; onNavigate(uri)
+                                } catch (cancel: CancellationException) { throw cancel }
+                                catch (_: Exception) { app.assistant.error("assistant_network"); destination = null }
+                            }
+                        },
+                    )
+                },
             )
         }
     }

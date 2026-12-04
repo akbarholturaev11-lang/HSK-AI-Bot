@@ -24,6 +24,7 @@ class AdminPwaNativeReport(Base):
     description: Mapped[str] = mapped_column(Text, nullable=False)
     app_version: Mapped[str] = mapped_column(String(40), nullable=False)
     screen: Mapped[str] = mapped_column(String(80), nullable=False)
+    submitted_platform: Mapped[str | None] = mapped_column(String(24), nullable=True)
     attachment_bytes: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     notification_state: Mapped[str] = mapped_column(String(16), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

@@ -85,6 +85,7 @@ class SubscriptionChurnService:
             user_id=user.id,
             telegram_id=user.telegram_id,
             language=lang,
+            submitted_platform="telegram_bot",
             status="completed",
             disliked_code=feedback_code,
             disliked_text=f"Subscription churn reason: {label}",

@@ -19,11 +19,15 @@
         '<button type="button" id="hsk-pwa-push-action"></button></div>' +
       '<div class="hsk-pwa-notice-list" id="hsk-pwa-notice-list" role="region" aria-labelledby="hsk-pwa-notice-title" tabindex="0"></div>' +
       '<div class="hsk-pwa-notice-urgent" hidden>' +
-        '<div class="hsk-pwa-notice-icon" aria-hidden="true"><i class="ti ti-credit-card-off"></i></div>' +
+        '<button type="button" class="hsk-pwa-urgent-close" data-pwa-close aria-label="Close">×</button>' +
+        '<div class="hsk-pwa-notice-icon" aria-hidden="true">' +
+          '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+        '</div>' +
         '<h2 id="hsk-pwa-urgent-title"></h2>' +
         '<p id="hsk-pwa-urgent-body"></p><small id="hsk-pwa-urgent-meta"></small>' +
-        '<button type="button" class="hsk-pwa-notice-primary" data-pwa-retry></button>' +
-        '<button type="button" class="hsk-pwa-notice-secondary" data-pwa-close></button>' +
+        '<div class="hsk-pwa-notice-urgent-actions">' +
+          '<button type="button" class="hsk-pwa-notice-primary" data-pwa-retry></button>' +
+        '</div>' +
       '</div>' +
     '</section>';
   document.body.appendChild(overlay);
@@ -200,7 +204,7 @@
       overlay.querySelector("#hsk-pwa-urgent-body").textContent = urgentPay && urgentPay.reason || "";
       overlay.querySelector("#hsk-pwa-urgent-meta").textContent = paymentMeta(urgentPay);
       overlay.querySelector("[data-pwa-retry]").textContent = t.retry;
-      urgent.querySelector("[data-pwa-close]").textContent = t.close;
+      urgent.querySelector("[data-pwa-close]").setAttribute("aria-label", t.close);
     } else {
       heading.textContent = isPush ? t.pushTitle : t.title;
       var back = overlay.querySelector(".hsk-pwa-close");
@@ -776,4 +780,60 @@
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible") return scheduleRecheck(false);
   });
+
+  var confirmRoot = document.createElement("div");
+  confirmRoot.id = "hsk-pwa-confirm-root";
+  confirmRoot.hidden = true;
+  confirmRoot.innerHTML =
+    '<div class="hsk-pwa-confirm-scrim" data-pwa-confirm-cancel></div>' +
+    '<section class="hsk-pwa-confirm-card" role="dialog" aria-modal="true" aria-labelledby="hsk-pwa-confirm-title" tabindex="-1">' +
+      '<div class="hsk-pwa-confirm-icon" aria-hidden="true">' +
+        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+      '</div>' +
+      '<h2 class="hsk-pwa-confirm-title" id="hsk-pwa-confirm-title"></h2>' +
+      '<p class="hsk-pwa-confirm-body" id="hsk-pwa-confirm-body"></p>' +
+      '<div class="hsk-pwa-confirm-actions">' +
+        '<button type="button" class="hsk-pwa-confirm-danger" id="hsk-pwa-confirm-accept"></button>' +
+        '<button type="button" class="hsk-pwa-confirm-cancel" id="hsk-pwa-confirm-cancel" data-pwa-confirm-cancel></button>' +
+      '</div>' +
+    '</section>';
+  var confirmMounted = false;
+  var confirmAcceptCb = null;
+  var confirmLastFocus = null;
+  function closeConfirm(runAccept) {
+    if (confirmRoot.hidden) return;
+    var cb = confirmAcceptCb;
+    confirmAcceptCb = null;
+    confirmRoot.hidden = true;
+    if (confirmLastFocus && confirmLastFocus.isConnected && typeof confirmLastFocus.focus === "function") {
+      confirmLastFocus.focus({preventScroll:true});
+    }
+    if (runAccept && typeof cb === "function") cb();
+  }
+  confirmRoot.addEventListener("click", function (ev) {
+    if (ev.target.closest("[data-pwa-confirm-cancel]")) closeConfirm(false);
+  });
+  confirmRoot.querySelector("#hsk-pwa-confirm-accept").addEventListener("click", function () {
+    closeConfirm(true);
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (!confirmRoot.hidden && ev.key === "Escape") {
+      ev.preventDefault();
+      closeConfirm(false);
+    }
+  });
+  window.HskPwaConfirm = function (title, body, acceptText, cancelText, onAccept) {
+    if (!confirmMounted) {
+      document.body.appendChild(confirmRoot);
+      confirmMounted = true;
+    }
+    confirmLastFocus = document.activeElement;
+    confirmAcceptCb = onAccept;
+    confirmRoot.querySelector("#hsk-pwa-confirm-title").textContent = title || "";
+    confirmRoot.querySelector("#hsk-pwa-confirm-body").textContent = body || "";
+    confirmRoot.querySelector("#hsk-pwa-confirm-accept").textContent = acceptText || commonLabel("action.continue") || "OK";
+    confirmRoot.querySelector("#hsk-pwa-confirm-cancel").textContent = cancelText || commonLabel("action.cancel") || "Cancel";
+    confirmRoot.hidden = false;
+    confirmRoot.querySelector(".hsk-pwa-confirm-card").focus({preventScroll:true});
+  };
 }());

@@ -44,10 +44,16 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.TrackChanges
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.CompositionLocalProvider
+import com.pomp.hskai.core.design.components.HskCenteredModal
+import com.pomp.hskai.core.design.components.HskModalOptionCard
+import com.pomp.hskai.core.design.components.HskModalPrimaryButton
+import com.pomp.hskai.core.design.components.HskModalSecondaryButton
+import com.pomp.hskai.core.design.components.HskModalTone
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -387,40 +393,26 @@ fun CourseScreen(
                     )
                 } else {
                     val targetLabel = "HSK 2.0"
-                    AlertDialog(
+                    HskCenteredModal(
                         onDismissRequest = { pendingTrackSwitch = null },
-                        title = {
-                            Text(
-                                stringResource(R.string.profile_course_version_confirm_title, targetLabel),
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        },
-                        text = {
-                            Text(
-                                stringResource(R.string.profile_course_version_confirm_body),
-                                color = PompColors.InkSecondary,
-                            )
-                        },
-                        confirmButton = {
-                            Button(
+                        title = stringResource(R.string.profile_course_version_confirm_title, targetLabel),
+                        subtitle = stringResource(R.string.profile_course_version_confirm_body),
+                        icon = Icons.Filled.TrackChanges,
+                        tone = HskModalTone.COURSE,
+                        centeredHeader = true,
+                        footer = {
+                            HskModalPrimaryButton(
+                                text = stringResource(R.string.hsk_common_action_continue),
                                 onClick = {
                                     pendingTrackSwitch = null
                                     onSwitchTrack(targetTrack, targetLevel)
                                 },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = PompColors.Cinnabar,
-                                    contentColor = PompColors.OnCinnabar,
-                                ),
-                            ) {
-                                Text(stringResource(R.string.hsk_common_action_continue))
-                            }
+                            )
+                            HskModalSecondaryButton(
+                                text = stringResource(R.string.action_cancel),
+                                onClick = { pendingTrackSwitch = null },
+                            )
                         },
-                        dismissButton = {
-                            TextButton(onClick = { pendingTrackSwitch = null }) {
-                                Text(stringResource(R.string.action_cancel), color = PompColors.InkSecondary)
-                            }
-                        },
-                        containerColor = PompColors.PaperRaised,
                     )
                 }
             }
@@ -434,8 +426,13 @@ internal fun Hsk30BookDialog(
     isNew: Boolean,
     onDismiss: () -> Unit,
     dismissible: Boolean = true,
+    onCloseClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val parentContext = androidx.compose.ui.platform.LocalContext.current
+    val parentConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
+    val parentDensity = LocalDensity.current
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -444,26 +441,51 @@ internal fun Hsk30BookDialog(
             dismissOnClickOutside = dismissible,
         ),
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Surface(
-                modifier = Modifier
-                    .padding(horizontal = 20.dp)
-                    .widthIn(max = 380.dp)
-                    .fillMaxWidth()
-                    .heightIn(max = maxHeight * 0.94f),
-                shape = RoundedCornerShape(26.dp),
-                color = PompColors.Paper,
-                shadowElevation = 18.dp,
-            ) {
-                Column(
+        CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalContext provides parentContext,
+            androidx.compose.ui.platform.LocalConfiguration provides parentConfiguration,
+            LocalDensity provides parentDensity,
+        ) {
+            BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Surface(
                     modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                        .padding(horizontal = 16.dp)
+                        .widthIn(max = 388.dp)
+                        .fillMaxWidth()
+                        .heightIn(max = maxHeight * 0.92f),
+                    shape = RoundedCornerShape(24.dp),
+                    color = PompColors.PaperRaised,
+                    border = BorderStroke(1.dp, PompColors.Divider),
+                    shadowElevation = 18.dp,
                 ) {
-                    Hsk30BooksHeader(isNew = isNew, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(16.dp))
-                    content()
+                    Box(Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Hsk30BooksHeader(isNew = isNew, modifier = Modifier.fillMaxWidth())
+                            Spacer(Modifier.height(16.dp))
+                            content()
+                        }
+                        if (onCloseClick != null) {
+                            IconButton(
+                                onClick = onCloseClick,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(top = 8.dp, end = 8.dp)
+                                    .size(40.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Close,
+                                    contentDescription = stringResource(R.string.hsk_common_action_close),
+                                    tint = PompColors.InkSecondary,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -476,51 +498,58 @@ internal fun Hsk30BookTitle(title: String, body: String) {
         title,
         modifier = Modifier.testTag("hsk30-book-title"),
         color = PompColors.Ink,
-        fontSize = 25.sp,
-        lineHeight = 30.sp,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
     )
-    Spacer(Modifier.height(9.dp))
+    Spacer(Modifier.height(8.dp))
     Text(
         body,
         color = PompColors.InkSecondary,
-        fontSize = 15.sp,
-        lineHeight = 22.sp,
+        fontSize = 14.sp,
+        lineHeight = 21.sp,
         textAlign = TextAlign.Center,
     )
 }
 
 @Composable
 internal fun Hsk30BookPrice(price: String) {
-    Spacer(Modifier.height(20.dp))
-    Box(Modifier.fillMaxWidth().height(1.dp).background(PompColors.Divider))
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    Spacer(Modifier.height(16.dp))
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = PompColors.Paper,
+        border = BorderStroke(1.dp, PompColors.Divider),
     ) {
-        Column(Modifier.weight(1f)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.hsk30_access_permanent),
+                    color = PompColors.Ink,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.hsk30_access_one_time),
+                    color = PompColors.InkSecondary,
+                    fontSize = 12.sp,
+                )
+            }
             Text(
-                stringResource(R.string.hsk30_access_permanent),
+                price,
                 color = PompColors.Ink,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                stringResource(R.string.hsk30_access_one_time),
-                color = PompColors.InkSecondary,
-                fontSize = 12.sp,
+                fontSize = if (price.length > 10) 20.sp else 26.sp,
+                fontWeight = FontWeight.Bold,
             )
         }
-        Text(
-            price,
-            color = PompColors.Ink,
-            fontSize = if (price.length > 10) 22.sp else 29.sp,
-            fontWeight = FontWeight.Bold,
-        )
     }
+    Spacer(Modifier.height(16.dp))
 }
 
 @Composable
@@ -551,15 +580,10 @@ internal fun Hsk30BookPrimary(label: String, enabled: Boolean = true, onClick: (
 @Composable
 internal fun Hsk30BookSecondary(label: String, onClick: () -> Unit) {
     Spacer(Modifier.height(8.dp))
-    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-        Text(
-            label,
-            color = PompColors.InkSecondary,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-        )
-    }
+    HskModalSecondaryButton(
+        text = label,
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -627,23 +651,24 @@ internal fun Hsk30LevelChoiceDialog(
     val selectable = levels
         .filter { Regex("^nhsk[1-3]$").matches(it.lowercase()) }
         .distinct()
-    Hsk30BookDialog(isNew = false, onDismiss = onDismiss) {
+    Hsk30BookDialog(isNew = false, onDismiss = onDismiss, onCloseClick = onDismiss) {
         Hsk30BookTitle(
             title = stringResource(R.string.hsk30_level_picker_title),
             body = stringResource(R.string.hsk30_level_picker_body),
         )
         Spacer(Modifier.height(16.dp))
-        selectable.forEach { level ->
+        selectable.forEachIndexed { index, level ->
             val band = Regex("^nhsk([1-3])$").find(level.lowercase())
                 ?.groupValues?.getOrNull(1)
                 ?: level
-            Hsk30BookPrimary(
+            HskModalOptionCard(
                 label = "HSK $band",
                 onClick = { onChoose(level) },
             )
-            Spacer(Modifier.height(8.dp))
+            if (index < selectable.lastIndex) {
+                Spacer(Modifier.height(8.dp))
+            }
         }
-        Hsk30BookSecondary(stringResource(R.string.action_cancel), onDismiss)
     }
 }
 
