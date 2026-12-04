@@ -137,3 +137,39 @@ jobs:
           path: /tmp/hsk-w0-audit.json
           retention-days: 7
           if-no-files-found: error
+      - name: Export pinned tracked source for offline dependency review
+        shell: bash
+        run: |
+          python3 - <<'PY_SOURCE'
+          import hashlib, json, pathlib, subprocess, zipfile
+          root = pathlib.Path.cwd()
+          files = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
+          suffixes = {'.py','.js','.html','.kt','.kts','.yml','.yaml','.mjs','.md','.css','.ts','.tsx'}
+          roots = ('app/','android/app/src/','tests/','alembic/versions/','scripts/','.github/workflows/','docs/admin-pwa/','openspec/','.agents/skills/hsk-ai-openspec-planning/','.agents/skills/hsk-ai-ui/')
+          exact = {'AGENTS.md','AI_RULES.md','PROJECT_MEMORY.md','NEXTATION.md','android/app/build.gradle.kts','openspec/config.yaml'}
+          manifest = []
+          with zipfile.ZipFile('/tmp/w0-pinned-source.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+              for name in files:
+                  p = root / name
+                  if not name or not (name in exact or name.startswith(roots)) or p.suffix not in suffixes or p.is_symlink() or not p.is_file():
+                      continue
+                  if p.stat().st_size > 8000000:
+                      continue
+                  # Tracked source only: no environment files, private keys, live records, binary assets or secret files.
+                  if any(part.lower() in {'.env','secrets','credentials','keystore'} for part in pathlib.PurePosixPath(name).parts):
+                      continue
+                  data = p.read_bytes()
+                  try: data.decode('utf-8')
+                  except UnicodeDecodeError: continue
+                  manifest.append({'path':name,'sha256':hashlib.sha256(data).hexdigest(),'size':len(data)})
+                  z.writestr(name,data)
+              z.writestr('_w0_source_manifest.json',json.dumps({'head':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'files':manifest},sort_keys=True))
+          print('W0_SOURCE_COUNT=',len(manifest))
+          print('W0_SOURCE_BYTES=',sum(x['size'] for x in manifest))
+          PY_SOURCE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w0-pinned-source
+          path: /tmp/w0-pinned-source.zip
+          retention-days: 1
+          if-no-files-found: error
