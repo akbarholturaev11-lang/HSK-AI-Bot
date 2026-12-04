@@ -171,7 +171,12 @@ class LiOnboardingChoicesTest {
             }
         }
         compose.waitForIdle()
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        // Dispatch the OS Back action after native window events settle;
+        // keyboard injection can be accepted without reaching the focused sheet.
+        automation.waitForIdle(100L, 5_000L)
+        assertTrue("Android must accept system Back", automation.performGlobalAction(
+            android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
         compose.waitUntil(5_000) { calls == 1 }
         compose.onNodeWithText(context.getString(R.string.li_copy_askgoal)).assertIsDisplayed()
         compose.runOnIdle { assertEquals(1, calls) }
