@@ -2099,8 +2099,10 @@ private fun AppRoot(
                     icon = Icons.Filled.WarningAmber,
                     tone = HskModalTone.WARNING,
                     centeredHeader = true,
+                    dismissOnBackPress = false,
+                    dismissOnClickOutside = false,
                     onCloseClick = dismissRejected,
-                    closeContentDescription = stringResource(R.string.hsk_common_action_close),
+                    closeContentDescription = stringResource(R.string.hsk30_access_back_hsk20),
                     footer = {
                         HskModalPrimaryButton(
                             text = stringResource(R.string.hsk30_payment_retry),

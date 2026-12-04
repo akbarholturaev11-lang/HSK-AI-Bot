@@ -451,7 +451,7 @@ html.hsk-pwa-browser body.pwa-qr-preview #supportSheet{z-index:32}
   </div>
 </div>
 <div class="renewal-modal is-destructive" id="lavaCancelDialog" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lavaCancelTitle">
-  <button class="renewal-backdrop" type="button" id="lavaCancelBackdrop" aria-label="Close"></button>
+  <button class="renewal-backdrop" type="button" id="lavaCancelBackdrop"></button>
   <div class="renewal-card">
     <div class="renewal-badge" aria-hidden="true">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -1460,6 +1460,7 @@ function scheduleLavaPoll(reset){
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible"&&state.lavaStatus==="waiting"){checkLavaStatus();scheduleLavaPoll(true)}
 });
+let lavaCancelPromptOpen=false;
 function confirmLava(message){
   return new Promise(resolve=>{
     try{
@@ -1467,28 +1468,46 @@ function confirmLava(message){
     }catch(e){}
     const dialog=$("#lavaCancelDialog");
     if(!dialog){resolve(window.confirm(message));return}
+    const confirmButton=$("#lavaCancelConfirmBtn"),backButton=$("#lavaCancelBackBtn");
+    const previousFocus=document.activeElement;
     $("#lavaCancelTitle").textContent=lavaText("cancel");
     $("#lavaCancelText").textContent=message;
-    $("#lavaCancelConfirmBtn").textContent=lavaText("cancel");
-    $("#lavaCancelBackBtn").textContent=tr().back;
+    confirmButton.textContent=lavaText("cancel");
+    backButton.textContent=tr().back;
+    $("#lavaCancelBackdrop").setAttribute("aria-label",tr().close);
     dialog.classList.add("show");
     dialog.setAttribute("aria-hidden","false");
+    let settled=false;
     const finish=ok=>{
+      if(settled)return;
+      settled=true;
       dialog.classList.remove("show");
       dialog.setAttribute("aria-hidden","true");
       document.removeEventListener("keydown",onKey);
+      if(previousFocus&&previousFocus.isConnected&&typeof previousFocus.focus==="function")previousFocus.focus();
       resolve(ok);
     };
-    const onKey=ev=>{if(ev.key==="Escape"){ev.preventDefault();finish(false);}};
+    const onKey=ev=>{
+      if(ev.key==="Escape"){ev.preventDefault();finish(false);return}
+      if(ev.key!=="Tab")return;
+      if(ev.shiftKey&&document.activeElement===confirmButton){ev.preventDefault();backButton.focus()}
+      else if(!ev.shiftKey&&document.activeElement===backButton){ev.preventDefault();confirmButton.focus()}
+      else if(!dialog.contains(document.activeElement)){ev.preventDefault();backButton.focus()}
+    };
     document.addEventListener("keydown",onKey);
-    $("#lavaCancelConfirmBtn").onclick=()=>finish(true);
-    $("#lavaCancelBackBtn").onclick=()=>finish(false);
+    confirmButton.onclick=()=>finish(true);
+    backButton.onclick=()=>finish(false);
     $("#lavaCancelBackdrop").onclick=()=>finish(false);
+    backButton.focus();
   });
 }
 async function cancelLavaRenewal(){
-  if(state.busy||state.preview)return;
-  if(!await confirmLava(lavaText("cancelConfirm")))return;
+  if(state.busy||state.preview||lavaCancelPromptOpen)return;
+  lavaCancelPromptOpen=true;
+  let confirmed=false;
+  try{confirmed=await confirmLava(lavaText("cancelConfirm"))}
+  finally{lavaCancelPromptOpen=false}
+  if(!confirmed)return;
   setBusy(true);
   try{
     await api(API.lavaCancel,{});

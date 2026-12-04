@@ -58,3 +58,15 @@ class ProfileHsk30BookFlowTests(unittest.TestCase):
         )
         self.assertIn("if (BuildConfig.EXTERNAL_CHECKOUT_ENABLED && checkoutVisible)", ACTIVITY)
         self.assertNotIn("if (checkoutVisible) {", ACTIVITY)
+
+    def test_payment_rejection_requires_an_explicit_retry_or_return_action(self):
+        rejection = ACTIVITY.split(
+            "if (BuildConfig.EXTERNAL_CHECKOUT_ENABLED && hsk30PaymentRejectionVisible)",
+            1,
+        )[1].split("if (bugReportIntroVisible)", 1)[0]
+        self.assertIn("dismissOnBackPress = false", rejection)
+        self.assertIn("dismissOnClickOutside = false", rejection)
+        self.assertIn(
+            "closeContentDescription = stringResource(R.string.hsk30_access_back_hsk20)",
+            rejection,
+        )
