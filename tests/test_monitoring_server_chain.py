@@ -79,6 +79,32 @@ class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
                     failure="server_exception", site="v3_loop_issue", sessions=sessions,
                     reporter=reporter, trigger=receipt_failure, inbox_route="/api/admin/v1/inbox/list")
 
+    async def test_learning_loop_shown_failure_reaches_inbox_without_private_content(self):
+        from app.api.course_exercise_receipts import create_course_exercise_receipts_router
+        from app.services.course_exercise_receipt_service import CourseExerciseReceiptService
+        from tests import test_analytics_platform_chain as transport
+        from uuid import uuid4
+
+        async with pg_sessions(PG_URL) as sessions:
+            reporter = reporter_for(sessions)
+            settings = SimpleNamespace(BOT_TOKEN="123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijk")
+            app = FastAPI()
+            app.include_router(create_course_exercise_receipts_router(session_factory=sessions, settings_obj=settings))
+            headers = transport.CoursePlatformChainTests.telegram_headers(SimpleNamespace(settings=settings))
+
+            async def shown_failure():
+                with patch.object(CourseExerciseReceiptService, "shown", side_effect=RuntimeError("private token/answer")):
+                    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://hskai.app") as client:
+                        response = await client.post("/api/v3/learning-loop/receipts/shown", headers=headers,
+                            json={"receipt_id":str(uuid4()), "purpose":"mission", "session_id":str(uuid4())})
+                self.assertEqual(response.status_code, 503)
+                self.assertNotIn("private", response.text)
+
+            with patch.object(backend, "reporter", reporter):
+                await assert_monitoring_chain(self, platform="server", feature="lessons",
+                    failure="server_exception", site="v3_loop_shown", sessions=sessions,
+                    reporter=reporter, trigger=shown_failure, inbox_route="/api/admin/v1/inbox/list")
+
     async def test_learning_loop_allocation_failure_falls_back_and_reaches_inbox(self):
         from app.db.models.user import User
         from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID

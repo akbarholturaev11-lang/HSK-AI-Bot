@@ -129,6 +129,15 @@ class ReceiptTests(unittest.IsolatedAsyncioTestCase):
             await db.commit()
             return result
 
+    async def test_server_preallocated_planner_seed_is_the_immutable_receipt_id(self):
+        request, opaque = str(uuid4()), uuid4()
+        issued = await self.issue(request_id=request, preallocated_id=opaque)
+        self.assertEqual(issued["receipt"]["id"], str(opaque))
+        self.assertEqual(await self.issue(request_id=request, preallocated_id=uuid4()), issued)
+        async with self.sessions() as db:
+            row = await db.get(Receipt, str(opaque))
+            self.assertEqual(row.request_id, request)
+
     async def test_question_keys_are_withheld_exact_retry_cannot_renew_or_change_purpose(self):
         request = str(uuid4())
         issued = await self.issue(request_id=request)
@@ -326,7 +335,7 @@ class ReceiptTests(unittest.IsolatedAsyncioTestCase):
             for value in ("answer_index", "selected_index", "correct_answer", "receipt_private_explanation", "Salom"):
                 self.assertNotIn(value, json.dumps([json.loads(row.payload_json) for row in events]))
             result = await allocation_counts(db, since=STAMP, now=self.stamp)
-            self.assertEqual(result["receipts"], dict(issued=1, started=1, revealed=0, answered=1))
+            self.assertEqual(result["receipts"], dict(issued=1, started=1, shown=0, revealed=0, answered=1))
             self.assertIsNone(result["outcomes"])
             self.assertEqual(await db.scalar(select(func.count()).select_from(CourseXpEvent)), 0)
             self.assertEqual(await receipts.purge_expired_receipts(db, now=STAMP+timedelta(days=90)-timedelta(microseconds=1)), 0)

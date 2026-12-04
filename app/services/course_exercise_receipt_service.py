@@ -16,7 +16,7 @@ from pathlib import Path
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import delete, select
@@ -266,7 +266,7 @@ class CourseExerciseReceiptService:
             result["receipt"]["presentation"] = snapshot.presentation.before_answer()
         return result
 
-    async def _fact(self, row, stage, stamp, **verdict):
+    async def _fact(self, row, stage, stamp, *, session_id=None, **verdict):
         snapshot = self._snapshot(row)
         await self.loop._fact(row.user_id, "learning_loop_receipt_" + stage,
             snapshot.exposure_key(row.level, row.lesson_order) if stage == "key_exposed" else f"{EXPERIMENT_ID}:receipt:{row.id}:{stage}", {
@@ -274,14 +274,20 @@ class CourseExerciseReceiptService:
                 "objective_id": snapshot.objective_id, "response_mode": snapshot.response_mode,
                 "rubric_version": snapshot.rubric_version, "source_sha": snapshot.source_sha,
                 "snapshot_digest": row.snapshot_digest, "key_exposed": row.key_exposed,
-                **verdict}, stamp)
+                **verdict}, stamp, session_id=session_id)
 
     async def _exposed(self, snapshot, user_id, level, lesson_order):
         return await self.session.scalar(select(Event.id).where(Event.user_id == user_id,
             Event.event_name == "learning_loop_receipt_key_exposed",
             Event.dedupe_key == snapshot.exposure_key(level, lesson_order)).limit(1)) is not None
 
-    async def issue(self, user, *, request_id, level, lesson_order, language, item_id, purpose, client, capability):
+    async def issue(self, user, *, request_id, level, lesson_order, language, item_id, purpose, client, capability,
+                    preallocated_id=None):
+        # Internal planner boundary only; the public request model forbids it.
+        # The server may allocate an opaque UUID before receipt-seeded choice,
+        # then persist that exact seed. Retries still return the stored winner.
+        if preallocated_id is not None and not isinstance(preallocated_id, UUID):
+            raise ReceiptError("learning_loop_receipt_id_invalid", 422)
         if not has_capability(capability):
             return dict(BASE)
         sample = await self.mode_cache.get(self.session)
@@ -327,7 +333,7 @@ class CourseExerciseReceiptService:
             pending.slot_open = False
             await self.session.flush()
         raw = snapshot.model_dump_json()
-        row = Receipt(id=str(uuid4()), user_id=owner.id, request_id=request_id, request_digest=fingerprint,
+        row = Receipt(id=str(preallocated_id or uuid4()), user_id=owner.id, request_id=request_id, request_digest=fingerprint,
             purpose=purpose, level=level, lesson_order=lesson_order, language=language, client=client,
             capability=capability, snapshot_json=raw, snapshot_digest=_digest(raw),
             assignment_json=assignment.model_dump_json(), slot_open=True, key_exposed=snapshot.key_exposed,
@@ -366,6 +372,19 @@ class CourseExerciseReceiptService:
             row.started_at, row.slot_open = stamp, False
             await self._fact(row, "started", stamp)
         return {"ok": True, "started": True}
+
+    async def shown(self, user, *, receipt_id, purpose, client, session_id):
+        # A separate acknowledgement after successful rendering. Issue/start
+        # alone never supplies shown-family history or a delivery outcome.
+        _, row = await self._owned_receipt(user, receipt_id, purpose, client)
+        if row.started_at is None:
+            raise ReceiptError("learning_loop_not_started")
+        snapshot = self._snapshot(row)
+        if snapshot.presentation is None:
+            return {"ok": True, "shown": False}
+        await self._fact(row, "shown", _utc(self.now()), session_id=str(session_id),
+            family=snapshot.presentation.family, level=row.level, lesson_order=row.lesson_order)
+        return {"ok": True, "shown": True}
 
     async def reveal(self, user, *, receipt_id, purpose, client):
         _, row = await self._owned_receipt(user, receipt_id, purpose, client)

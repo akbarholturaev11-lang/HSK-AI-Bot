@@ -70,7 +70,7 @@ class ReceiptAdapterTests(unittest.IsolatedAsyncioTestCase):
             retry = await self.call(prefix, "answer", auth, {**owned, "selected_index": 0})
             self.assertEqual(answered.json(), retry.json())
         report = await self.admin_read("overall", section="experiments")
-        self.assertEqual(report["metrics"]["learning_loop"]["receipts"], dict(issued=3, started=3, revealed=0, answered=3))
+        self.assertEqual(report["metrics"]["learning_loop"]["receipts"], dict(issued=3, started=3, shown=0, revealed=0, answered=3))
         self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"])
         for private in ("greeting", "Salom", "receipt_private_explanation", "source_refs", "selected_index", "1001"):
             self.assertNotIn(private, json.dumps(report))

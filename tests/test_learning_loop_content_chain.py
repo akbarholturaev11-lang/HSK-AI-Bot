@@ -2,18 +2,21 @@
 import json
 import os
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
 from unittest.mock import patch
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, event as sql_event, func, select
 
 from app.api.course_exercise_receipts import create_course_exercise_receipts_router
 from app.db.models.course_exercise_receipt import CourseExerciseReceipt as Receipt
 from app.db.models.course_progress import CourseProgress
+from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
 from app.db.models.user import User
 from app.services.course_exercise_receipt_service import load_receipt_snapshot
+from app.services.course_learning_loop_content import load_part_content
+from app.services.course_lesson_plan_service import learning_loop_plan_context
 from app.services.course_learning_loop_service import CAPABILITY_HEADER, EXPERIMENT_ID, CourseLearningLoopService, assignment_bucket
 from tests import test_analytics_platform_chain as fixture
 
@@ -117,10 +120,40 @@ class CompiledLearningLoopChainTests(unittest.IsolatedAsyncioTestCase):
                 for private in ("answer_tokens", "display_overrides", "original_digest", "qa_note", "model"):
                     self.assertNotIn(private, response.text)
                 owned = dict(receipt_id=item["id"], purpose="mission")
+                if lang == "uz":
+                    premature = await self.client.post(base + "shown", headers=headers,
+                        json={**owned, "session_id": str(uuid4())})
+                    self.assertEqual(premature.status_code, 409)
                 self.assertEqual((await self.client.post(base + "start", headers=headers, json=owned)).status_code, 200)
                 snapshot = load_receipt_snapshot(level="hsk1", lesson_order=33, language=lang,
                     item_id="hsk1.state_workplace.v1.mission", purpose="mission")
                 started.append((lang, owned, snapshot))
+            material = load_part_content(level="hsk1", lesson_order=33)
+            context_args = dict(user_id=uid, receipt_id=started[0][1]["receipt_id"], content=material,
+                source_sha=material.source_sha, admissible_task_ids=material.available_task_ids, authorized=True)
+            async with self.sessions() as db:
+                context = await learning_loop_plan_context(db, **context_args)
+                self.assertEqual(context.shown_families, ())  # Issued/started is not shown.
+            sid = str(uuid4())
+            shown_body = {**started[0][1], "session_id": sid}
+            forged = await self.client.post(base + "shown", headers=headers,
+                json={**shown_body, "family": "scene"})
+            self.assertEqual(forged.status_code, 422)
+            wrong_owner = await self.client.post("/api/v3/learning-loop/receipts/shown",
+                headers=self.telegram_headers(), json=shown_body)
+            self.assertNotEqual(wrong_owner.status_code, 200)
+            shown = await self.client.post(base + "shown", headers=headers, json=shown_body)
+            self.assertEqual(shown.json(), {"ok": True, "shown": True})
+            retry = await self.client.post(base + "shown", headers=headers,
+                json={**shown_body, "session_id": str(uuid4())})
+            self.assertEqual(retry.json(), shown.json())
+            async with self.sessions() as db:
+                event = await db.scalar(select(Event).where(Event.user_id == uid,
+                    Event.event_name == "learning_loop_receipt_shown"))
+                self.assertEqual(event.session_id, sid)
+                self.assertNotIn("answer", event.payload_json)
+                context = await learning_loop_plan_context(db, **context_args)
+                self.assertEqual(context.shown_families, ("mission",))
             # All three were issued while unseen. A committed first answer
             # makes the already-started other locale variants aided too.
             for index, (lang, owned, snapshot) in enumerate(started):
@@ -145,10 +178,61 @@ class CompiledLearningLoopChainTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(answered, 0)
         report = await self.admin_read("overall", section="experiments")
         self.assertEqual(report["metrics"]["learning_loop"]["receipts"]["answered"], answered)
+        self.assertEqual(report["metrics"]["learning_loop"]["receipts"]["shown"], answered // 3)
         self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"])
         for private in ("ishlayman", "answer_tokens", "display_overrides", "original_digest", "qa_note"):
             self.assertNotIn(private, json.dumps(report))
         self.assertEqual(source.read_bytes(), frozen)
+
+    async def test_history_is_owned_bounded_recent_and_weakness_needs_current_unaided_server_verdict(self):
+        material = load_part_content(level="hsk1", lesson_order=33)
+        objective = material.can_do
+        now = datetime.now(timezone.utc)
+        base = dict(version=1, family="scene", purpose="mission", objective_id=objective.id,
+            source_sha=material.source_sha, rubric_version=objective.rubric_version,
+            response_mode=objective.response_mode, correct=False, unaided=True, key_exposed=False)
+        async with self.sessions() as db:
+            for index in range(7):
+                db.add(Event(user_id=2, event_name="learning_loop_receipt_shown", source=EXPERIMENT_ID,
+                    session_id=str(uuid4()), dedupe_key="history:"+str(index),
+                    created_at=now-timedelta(seconds=index), payload_json=json.dumps(base)))
+            for index, (uid, delta) in enumerate(((1, 0), (2, -31), (2, 1))):
+                db.add(Event(user_id=uid, event_name="learning_loop_receipt_shown", source=EXPERIMENT_ID,
+                    session_id=str(uuid4()), dedupe_key="excluded:"+str(index),
+                    created_at=now+timedelta(days=delta), payload_json=json.dumps({**base,"family":"mission"})))
+            for index, change in enumerate(({}, {"unaided":False}, {"source_sha":"b"*64},
+                    {"response_mode":"listening_choice"}, {"rubric_version":"old"}, {"correct":True},
+                    {"key_exposed":True}, {"objective_id":"other"}, {"version":2})):
+                db.add(Event(user_id=2, event_name="learning_loop_receipt_answered", source=EXPERIMENT_ID,
+                    dedupe_key="weak:"+str(index), created_at=now-timedelta(seconds=index),
+                    payload_json=json.dumps({**base, **change})))
+            await db.commit()
+            args = dict(user_id=2, receipt_id=str(uuid4()), content=material, source_sha=material.source_sha,
+                admissible_task_ids=material.available_task_ids, authorized=True, now=now)
+            reads = []
+            def counted_read(*_args):
+                reads.append(1)
+            sql_event.listen(self.engine.sync_engine, "before_cursor_execute", counted_read)
+            try:
+                context = await learning_loop_plan_context(db, **args)
+            finally:
+                sql_event.remove(self.engine.sync_engine, "before_cursor_execute", counted_read)
+            self.assertEqual(len(reads), 1)
+            self.assertEqual(context.shown_families, ("scene",)*6)
+            self.assertEqual(context.weak_modes, frozenset({objective.response_mode}))
+            await db.execute(delete(Event).where(Event.user_id == 2, Event.dedupe_key == "weak:0"))
+            await db.commit()
+            invalid_only = await learning_loop_plan_context(db, **args)
+            self.assertEqual(invalid_only.weak_modes, frozenset())
+            newest_session = str(uuid4())
+            for index in range(30):
+                db.add(Event(user_id=2, event_name="learning_loop_receipt_shown", source=EXPERIMENT_ID,
+                    session_id=newest_session, dedupe_key="limit:"+str(index),
+                    created_at=now+timedelta(microseconds=index+1), payload_json=json.dumps(base)))
+            await db.commit()
+            args["now"] = now + timedelta(seconds=1)
+            context = await learning_loop_plan_context(db, **args)
+            self.assertEqual(len(context.shown_families), 24)
 
     async def test_invalid_compiled_model_uses_existing_sanitized_failure_and_base_fallback(self):
         auth = [self.telegram_headers(), await self.pwa_headers(), await self.android_headers()]

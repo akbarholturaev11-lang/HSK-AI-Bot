@@ -47,6 +47,10 @@ class AnswerRequest(OwnedRequest):
         return self
 
 
+class ShownRequest(OwnedRequest):
+    session_id: UUID
+
+
 def create_course_exercise_receipts_router(*, session_factory, settings_obj, service_factory=None):
     router = APIRouter(tags=["course-exercise-receipts"])
     cache = LearningLoopModeCache()
@@ -55,7 +59,8 @@ def create_course_exercise_receipts_router(*, session_factory, settings_obj, ser
     def endpoint(action, surface):
         async def handle(request: Request):
             try:
-                model = IssueRequest if action == "issue" else AnswerRequest if action == "answer" else OwnedRequest
+                model = (IssueRequest if action == "issue" else AnswerRequest if action == "answer"
+                         else ShownRequest if action == "shown" else OwnedRequest)
                 payload = await _payload(request, model)
                 async with session_factory() as session:
                     user = await authenticated_course_user(session, request, surface, settings_obj)
@@ -91,14 +96,17 @@ def create_course_exercise_receipts_router(*, session_factory, settings_obj, ser
     # source inventory/monitoring guard, as well as FastAPI at runtime.
     router.add_api_route("/api/v3/learning-loop/receipts/issue", endpoint("issue", "telegram"), methods=["POST"])
     router.add_api_route("/api/v3/learning-loop/receipts/start", endpoint("start", "telegram"), methods=["POST"])
+    router.add_api_route("/api/v3/learning-loop/receipts/shown", endpoint("shown", "telegram"), methods=["POST"])
     router.add_api_route("/api/v3/learning-loop/receipts/reveal", endpoint("reveal", "telegram"), methods=["POST"])
     router.add_api_route("/api/v3/learning-loop/receipts/answer", endpoint("answer", "telegram"), methods=["POST"])
     router.add_api_route("/api/v3/pwa/learning-loop/receipts/issue", endpoint("issue", "iphone_pwa"), methods=["POST"])
     router.add_api_route("/api/v3/pwa/learning-loop/receipts/start", endpoint("start", "iphone_pwa"), methods=["POST"])
+    router.add_api_route("/api/v3/pwa/learning-loop/receipts/shown", endpoint("shown", "iphone_pwa"), methods=["POST"])
     router.add_api_route("/api/v3/pwa/learning-loop/receipts/reveal", endpoint("reveal", "iphone_pwa"), methods=["POST"])
     router.add_api_route("/api/v3/pwa/learning-loop/receipts/answer", endpoint("answer", "iphone_pwa"), methods=["POST"])
     router.add_api_route("/api/v3/android/learning-loop/receipts/issue", endpoint("issue", "android"), methods=["POST"])
     router.add_api_route("/api/v3/android/learning-loop/receipts/start", endpoint("start", "android"), methods=["POST"])
+    router.add_api_route("/api/v3/android/learning-loop/receipts/shown", endpoint("shown", "android"), methods=["POST"])
     router.add_api_route("/api/v3/android/learning-loop/receipts/reveal", endpoint("reveal", "android"), methods=["POST"])
     router.add_api_route("/api/v3/android/learning-loop/receipts/answer", endpoint("answer", "android"), methods=["POST"])
     return router

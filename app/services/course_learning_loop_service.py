@@ -29,7 +29,7 @@ ASSIGNED_EVENT = "learning_loop_assigned"
 SHADOW_EVENT = "learning_loop_shadow_seen"
 FALLBACK_EVENT = "learning_loop_fallback"
 EVENT_NAMES = (ASSIGNED_EVENT, SHADOW_EVENT, FALLBACK_EVENT)
-RECEIPT_EVENT_NAMES = tuple("learning_loop_receipt_" + stage for stage in ("issued", "started", "revealed", "answered", "key_exposed"))
+RECEIPT_EVENT_NAMES = tuple("learning_loop_receipt_" + stage for stage in ("issued", "started", "shown", "revealed", "answered", "key_exposed"))
 ASSIGNMENT_KEY = EXPERIMENT_ID + ":assigned:v1"
 ALLOCATION_SEED = "learning_loop_v1:allocation:1"
 BASELINE_REVISION = "434c7af3b557dd147ff1977abf7c13d7d4e985cd"
@@ -162,7 +162,7 @@ class CourseLearningLoopService:
         except (ValidationError, ValueError, TypeError):
             return None, True
 
-    async def _fact(self, user_id: int, name: str, key: str, payload: dict, stamp: datetime):
+    async def _fact(self, user_id: int, name: str, key: str, payload: dict, stamp: datetime, *, session_id=None):
         if await self.session.scalar(select(Event.id).where(
             Event.user_id == user_id, Event.event_name == name, Event.dedupe_key == key,
         ).limit(1)):
@@ -170,7 +170,7 @@ class CourseLearningLoopService:
         try:
             async with self.session.begin_nested():
                 self.session.add(Event(user_id=user_id, telegram_id=None, event_name=name,
-                    source=EXPERIMENT_ID, dedupe_key=key, created_at=stamp,
+                    source=EXPERIMENT_ID, dedupe_key=key, created_at=stamp, session_id=session_id,
                     payload_json=json.dumps(payload, sort_keys=True, separators=(",", ":"))))
                 await self.session.flush()
         except IntegrityError:
@@ -270,5 +270,5 @@ async def allocation_counts(db, *, since: datetime, now: datetime) -> dict:
             "shadow_observations": counts.get(SHADOW_EVENT, (0, 0))[0],
             "fallback_facts": counts.get(FALLBACK_EVENT, (0, 0))[0],
             "receipts": {stage: counts.get("learning_loop_receipt_" + stage, (0, 0))[0]
-                         for stage in ("issued", "started", "revealed", "answered")},
+                         for stage in ("issued", "started", "shown", "revealed", "answered")},
             "outcomes": None, "treatment_delivery": None}

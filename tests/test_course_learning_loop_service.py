@@ -17,7 +17,7 @@ from app.db.models.user import User
 from app.repositories.bot_setting_repo import BotSettingRepository
 from app.repositories.user_repo import UserRepository
 from app.services.course_learning_loop_service import (
-    ASSIGNED_EVENT, ASSIGNMENT_KEY, CAPABILITY_HEADER, EVENT_NAMES, EXPERIMENT_ID,
+    ASSIGNED_EVENT, ASSIGNMENT_KEY, CAPABILITY_HEADER, EVENT_NAMES, EXPERIMENT_ID, RECEIPT_EVENT_NAMES,
     FALLBACK_EVENT, SETTINGS_KEY, SHADOW_EVENT, CourseLearningLoopService,
     LearningLoopSettings, ModeUpdate, allocation_counts, assignment_bucket, has_capability,
 )
@@ -206,9 +206,9 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
     async def test_assignment_names_are_server_only_passive_and_award_nothing(self):
         await self.mode("ab")
         await self.resolve()
-        self.assertTrue(set(EVENT_NAMES) <= PASSIVE_SERVER_EVENT_NAMES)
+        self.assertTrue(set(EVENT_NAMES + RECEIPT_EVENT_NAMES) <= PASSIVE_SERVER_EVENT_NAMES)
         async with self.sessions() as db:
-            for name in EVENT_NAMES:
+            for name in EVENT_NAMES + RECEIPT_EVENT_NAMES:
                 result = await CourseMiniAppAnalyticsService(db).record_client_event(
                     event_name=name, user_id=1, telegram_id=7001, payload={"arm": "treatment"})
                 self.assertFalse(result["ok"])
@@ -235,7 +235,7 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
             result = await allocation_counts(db, since=STAMP - timedelta(days=60), now=STAMP + timedelta(days=1))
             self.assertEqual(result, {"assignment_facts": 1, "assigned_accounts": 1,
                 "shadow_observations": 1, "fallback_facts": 0, "outcomes": None, "treatment_delivery": None,
-                "receipts": dict(issued=0, started=0, revealed=0, answered=0)})
+                "receipts": dict(issued=0, started=0, shown=0, revealed=0, answered=0)})
         self.assertNotIn("ab_enrolled_at", json.dumps(result))
 
     async def test_coverage_counts_exceed_detail_cap_without_loading_payloads(self):
