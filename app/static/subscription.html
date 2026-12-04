@@ -1469,7 +1469,8 @@ function confirmLava(message){
     const dialog=$("#lavaCancelDialog");
     if(!dialog){resolve(window.confirm(message));return}
     const confirmButton=$("#lavaCancelConfirmBtn"),backButton=$("#lavaCancelBackBtn");
-    const previousFocus=document.activeElement;
+    // Safari touch clicks do not focus buttons; restore the actual trigger.
+    const previousFocus=$("#lavaCancelBtn")||document.activeElement;
     $("#lavaCancelTitle").textContent=lavaText("cancel");
     $("#lavaCancelText").textContent=message;
     confirmButton.textContent=lavaText("cancel");
@@ -1490,9 +1491,10 @@ function confirmLava(message){
     const onKey=ev=>{
       if(ev.key==="Escape"){ev.preventDefault();finish(false);return}
       if(ev.key!=="Tab")return;
-      if(ev.shiftKey&&document.activeElement===confirmButton){ev.preventDefault();backButton.focus()}
-      else if(!ev.shiftKey&&document.activeElement===backButton){ev.preventDefault();confirmButton.focus()}
-      else if(!dialog.contains(document.activeElement)){ev.preventDefault();backButton.focus()}
+      // Both directions cycle these two actions, including iOS WebKit where
+      // default Tab navigation can skip buttons and leave the dialog.
+      ev.preventDefault();
+      (document.activeElement===backButton?confirmButton:backButton).focus();
     };
     document.addEventListener("keydown",onKey);
     confirmButton.onclick=()=>finish(true);

@@ -267,6 +267,8 @@ def test_lava_cancellation_dialog_is_localized_keyboard_safe_and_single_flight(l
         assert page.evaluate("document.activeElement.id") == "lavaCancelBackBtn"
         page.keyboard.press("Shift+Tab")
         assert page.evaluate("document.activeElement.id") == "lavaCancelConfirmBtn"
+        page.keyboard.press("Shift+Tab")
+        assert page.evaluate("document.activeElement.id") == "lavaCancelBackBtn"
         page.keyboard.press("Escape")
         assert dialog.get_attribute("aria-hidden") == "true"
         assert page.evaluate("document.activeElement.id") == "lavaCancelBtn"

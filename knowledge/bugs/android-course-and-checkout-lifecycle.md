@@ -41,6 +41,18 @@ The system-action fixture uses the platform's [global Back API](https://develope
 
 ## Rules for future changes
 
+- When moving a shared content heading into a modal header, check every inline
+  caller too. The checkout METHOD stage still needs its own localized title;
+  `PaymentMethodsContent` also renders inside `HskCenteredModal`. Keep the
+  full-stage UZ/RU/TJ and 200% font emulator checks, and assert the shared modal's
+  scroll body and pinned footer rather than its former call-site implementation.
+  A Close text action migrated to an accessible X must retain real click and
+  dismissal assertions using its content description.
+- Trap both Tab directions explicitly in the two-action PWA cancellation dialog.
+  iOS WebKit can skip buttons during default Tab navigation even though they
+  accept programmatic focus. The existing UZ/RU/TJ Chromium/WebKit regression
+  verifies focus cycling, Escape, focus restoration, CSRF and exactly one
+  confirmed cancellation request; retain it when updating reviewed source hashes.
 - A session-owned ViewModel must not keep an immutable screen parameter under an unrelated key.
 - A server-confirmed course change closes temporary destinations and invalidates course-dependent work. Cached or failed map reads cannot confirm a switch.
 - After a successful track POST, retry its map GET; repeating the level POST can reset progress.

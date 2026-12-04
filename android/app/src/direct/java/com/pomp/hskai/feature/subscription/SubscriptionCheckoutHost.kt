@@ -337,8 +337,17 @@ internal fun DirectSubscriptionCheckoutHost(
                         onRetryCurrency = { model.chooseCurrency(currencyForRegion(state.region)) },
                         onDiscount = { waitingInvite = true; model.startDiscount() },
                     )
-                    CheckoutStep.METHOD -> PaymentMethodsContent(state, copy,
-                        onBank = model::chooseBank, onMethod = model::chooseMethod)
+                    CheckoutStep.METHOD -> {
+                        Text(
+                            copy.getString(R.string.sub_method),
+                            color = C.text,
+                            fontSize = 20.sp,
+                            lineHeight = 24.sp,
+                            fontWeight = FontWeight.Black,
+                        )
+                        PaymentMethodsContent(state, copy,
+                            onBank = model::chooseBank, onMethod = model::chooseMethod)
+                    }
                     CheckoutStep.PAY -> PayContent(
                         state = state, copy = copy,
                         qrActions = qrActions, onToggleQr = { qrActions = !qrActions },
