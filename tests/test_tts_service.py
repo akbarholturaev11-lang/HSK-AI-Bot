@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import shutil
 import subprocess
 from io import BytesIO
@@ -410,6 +411,165 @@ class TTSServiceTests(unittest.IsolatedAsyncioTestCase):
                 await tts.synthesize_chinese_mp3("同学好")
         self.assertEqual([], list(Path(self.directory.name).glob("*.mp3")))
         self.assertEqual([], list(Path(self.directory.name).glob("*.wav")))
+
+    async def test_speakers_are_allowlisted_and_do_not_borrow_legacy_or_each_other(self):
+        text = "谢谢"
+        old_key = hashlib.sha1(f"zh-CN-XiaoxiaoNeural|-10%|{text}".encode()).hexdigest()
+        self.assertEqual(old_key, tts._cache_key(text, tts.RATE))
+        calls = []
+        async def edge(text, rate, path, *, speaker):
+            calls.append(speaker)
+            Path(path).write_bytes(FAKE_MP3)
+        with patch.object(tts, "_preset_cache_dir", return_value=Path(self.directory.name)), \
+             patch.object(tts, "_edge", side_effect=edge), \
+             patch.object(tts, "_bundled_word_audio") as bundled:
+            a = await tts.synthesize_chinese_mp3(text, speaker="A")
+            b = await tts.synthesize_chinese_mp3(text, speaker="B")
+            self.assertNotEqual(a, b)
+            self.assertNotEqual(old_key, a.stem)
+            self.assertEqual(a, await tts.synthesize_chinese_mp3(text, speaker="A"))
+            self.assertEqual(["A", "B"], calls)
+            bundled.assert_not_called()
+            for value in ("", "a", "zh-CN-YunxiNeural", "../../bad", 1, []):
+                with self.subTest(speaker=value), self.assertRaises(ValueError):
+                    await tts.synthesize_chinese_mp3(text, speaker=value)
+
+    async def test_provider_voices_match_both_presets(self):
+        class Edge:
+            async def save(self, path):
+                Path(path).write_bytes(FAKE_MP3)
+        fake = FakeHttpClient()
+        with patch("edge_tts.Communicate", return_value=Edge()) as factory, \
+             patch.dict(os.environ, {"GEMINI_API_KEY": "synthetic-only"}), \
+             patch.object(tts.httpx, "AsyncClient", return_value=fake):
+            for speaker, edge_voice, gemini_voice in (
+                ("A", "zh-CN-XiaoxiaoNeural", "Kore"), ("B", "zh-CN-YunxiNeural", "Puck"),
+            ):
+                await tts._edge("请坐。", tts.RATE, Path(self.directory.name) / speaker, speaker=speaker)
+                self.assertEqual(edge_voice, factory.call_args.args[1])
+                wav = await tts._fallback("请坐。", tts.RATE, speaker=speaker)
+                tts._validate_preset_wav(wav)
+                self.assertEqual(gemini_voice, fake.calls[-1][2]["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"])
+
+    async def test_preset_failures_never_cache_silence_or_borrow_unlabelled_recordings(self):
+        silent = tts._wav_from_pcm(bytes(800))
+        for data in (silent, b"not audio" * 50, b"x" * (1024 * 1024 + 1)):
+            with self.subTest(length=len(data)), \
+                 patch.object(tts, "_preset_cache_dir", return_value=Path(self.directory.name)), \
+                 patch.object(tts, "_edge", side_effect=RuntimeError("network")), \
+                 patch.object(tts, "_fallback", return_value=data), \
+                 patch.object(tts, "_public_mp3_fallback") as recording:
+                with self.assertRaises(tts.TTSUnavailable):
+                    await tts.synthesize_chinese_mp3("你好", speaker="B")
+                recording.assert_not_called()
+                self.assertEqual([], list(Path(self.directory.name).iterdir()))
+
+    async def test_preparation_is_readiness_gated_bounded_and_dedupes_by_speaker(self):
+        async def generate(text, rate, *, speaker, background):
+            self.assertTrue(background)
+            if text == "失败":
+                raise tts.TTSUnavailable("quota")
+            return Path(self.directory.name) / speaker
+        lines = [("A", "你好"), ("A", "你好"), ("B", "你好"), ("A", "失败"), ("A", "再见")]
+        with patch.object(tts, "_synthesize", side_effect=generate) as synth:
+            self.assertEqual({}, await tts.prepare_upcoming_lines(lines))
+            self.assertEqual({}, await tts.prepare_upcoming_lines(lines, first_card_ready=1))
+            synth.assert_not_called()
+            ready = await tts.prepare_upcoming_lines(lines, first_card_ready=True)
+            self.assertEqual({("A", "你好"), ("B", "你好")}, set(ready))
+            self.assertEqual(3, synth.await_count)
+            synth.reset_mock()
+            inspected = []
+            def repeated():
+                for n in range(100):
+                    inspected.append(n)
+                    yield ("A", "你好")
+            await tts.prepare_upcoming_lines(repeated(), first_card_ready=True)
+            self.assertEqual(8, len(inspected))
+            synth.assert_awaited_once()
+        self.assertFalse(tts._preparation_tasks)
+
+    async def test_foreground_cancels_only_preparation_child_and_releases_provider_slot(self):
+        entered, released, forever = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        gate = asyncio.Semaphore(1)
+        async def edge(text, rate, path, **kwargs):
+            async with gate:
+                if text == "后台":
+                    entered.set()
+                    try:
+                        await forever.wait()
+                    finally:
+                        released.set()
+                Path(path).write_bytes(FAKE_MP3)
+        with patch.object(tts, "_preset_cache_dir", return_value=Path(self.directory.name)), \
+             patch.object(tts, "_bundled_word_audio", return_value=None), \
+             patch.object(tts, "_edge", side_effect=edge):
+            preparation = asyncio.create_task(tts.prepare_upcoming_lines([("A", "后台")], first_card_ready=True))
+            await asyncio.wait_for(entered.wait(), 1)
+            self.assertEqual({}, await tts.prepare_upcoming_lines([("B", "后台")], first_card_ready=True))
+            result = await asyncio.wait_for(tts.synthesize_chinese_mp3("前台"), 1)
+            self.assertTrue(result.is_file())
+            self.assertTrue(released.is_set())
+            self.assertEqual({}, await preparation)
+        self.assertFalse(tts._preparation_tasks)
+        self.assertEqual([], list(Path(self.directory.name).glob("*.tmp")))
+
+    async def test_caller_cancellation_propagates_and_removes_partial_audio(self):
+        entered = asyncio.Event()
+        async def edge(text, rate, path, **kwargs):
+            Path(path).write_bytes(b"partial")
+            entered.set()
+            await asyncio.Event().wait()
+        with patch.object(tts, "_preset_cache_dir", return_value=Path(self.directory.name)), \
+             patch.object(tts, "_edge", side_effect=edge):
+            task = asyncio.create_task(tts.prepare_upcoming_lines([("B", "你好")], first_card_ready=True))
+            await asyncio.wait_for(entered.wait(), 1)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+        self.assertFalse(tts._preparation_tasks)
+        self.assertEqual([], list(Path(self.directory.name).iterdir()))
+
+    async def test_corrupt_preset_cache_is_not_replayed(self):
+        folder = Path(self.directory.name)
+        bad = folder / (tts._cache_key("你好", tts.RATE, "B") + ".mp3")
+        bad.write_bytes(b"not playable" * 100)
+        good_wav = tts._wav_from_pcm(FAKE_PCM)
+        with patch.object(tts, "_preset_cache_dir", return_value=folder), \
+             patch.object(tts, "_edge", side_effect=RuntimeError("network")), \
+             patch.object(tts, "_fallback", return_value=good_wav) as generate:
+            path = await tts.synthesize_chinese_mp3("你好", speaker="B")
+            self.assertEqual(".wav", path.suffix)
+            self.assertEqual(path, await tts.synthesize_chinese_mp3("你好", speaker="B"))
+            generate.assert_awaited_once()
+
+    async def test_warm_legacy_word_does_not_cancel_useful_preparation(self):
+        entered, finish = asyncio.Event(), asyncio.Event()
+        async def edge(text, rate, path, **kwargs):
+            entered.set()
+            await finish.wait()
+            Path(path).write_bytes(FAKE_MP3)
+        with patch.object(tts, "_preset_cache_dir", return_value=Path(self.directory.name)), \
+             patch.object(tts, "_edge", side_effect=edge):
+            task = asyncio.create_task(tts.prepare_upcoming_lines([("A", "后台")], first_card_ready=True))
+            await asyncio.wait_for(entered.wait(), 1)
+            self.assertTrue((await tts.synthesize_chinese_mp3("你好")).is_file())
+            self.assertFalse(task.done())
+            finish.set()
+            self.assertEqual({("A", "后台")}, set(await task))
+
+    async def test_provider_error_never_logs_private_line_or_provider_message(self):
+        class Error(Exception):
+            message = "private-line-in-provider-error"
+        class FailedEdge:
+            async def save(self, path):
+                raise Error()
+        with patch("edge_tts.Communicate", return_value=FailedEdge()), \
+             self.assertLogs(tts.log, level="WARNING") as logs:
+            with self.assertRaises(Error):
+                await tts._edge("私密内容", tts.RATE, Path(self.directory.name) / "temp", speaker="B")
+        self.assertNotIn("私密内容", str(logs.output))
+        self.assertNotIn(Error.message, str(logs.output))
 
 
 if __name__ == "__main__":

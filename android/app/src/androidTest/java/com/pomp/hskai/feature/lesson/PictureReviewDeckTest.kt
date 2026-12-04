@@ -2,7 +2,6 @@ package com.pomp.hskai.feature.lesson
 
 import android.graphics.Bitmap
 import android.content.res.Configuration
-import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
@@ -217,20 +216,18 @@ class PictureReviewDeckTest {
                 image.compress(Bitmap.CompressFormat.PNG, 100, it)
             }
         }
-        // The sheet owns a separate focused window. Espresso's root picker
-        // waits for the obscured Activity on headless API 35; deliver the real
-        // hardware Back to Android's focused window. Instrumentation supplies
-        // the keyboard source and FLAG_FROM_SYSTEM required for system Back;
-        // raw UiAutomation key events do not normalize those fields.
-        // Android gives the sheet's window focus only after it is drawn, later
-        // than its semantics appear. A Back sent before that goes to the
-        // Activity window and the sheet stays (a slow CI emulator run).
+        // A modal must own focus before its real system Back action.
         compose.waitUntil(timeoutMillis = 5_000) {
             var activityFocused = true
             InstrumentationRegistry.getInstrumentation().runOnMainSync { activityFocused = base.hasWindowFocus() }
             !activityFocused
         }
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        // Dispatch the OS Back action after native window events settle;
+        // keyboard injection can be accepted without reaching the focused sheet.
+        automation.waitForIdle(100L, 5_000L)
+        assertTrue("Android must accept system Back", automation.performGlobalAction(
+            android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText(exit).fetchSemanticsNodes().isEmpty()
         }
