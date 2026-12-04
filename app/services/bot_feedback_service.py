@@ -175,7 +175,11 @@ class BotFeedbackService:
         self,
         feedback: BotFeedback,
         user: User,
+        *,
+        platform: str | None = None,
     ) -> None:
+        if platform:
+            feedback.submitted_platform = platform
         await self.feedback_repo.complete(feedback)
         # Faol obunachiga chegirma taklifi yuborilmaydi — u "obunam tugadimi?"
         # degan noto'g'ri signal beradi.
