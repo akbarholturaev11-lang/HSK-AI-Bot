@@ -163,14 +163,17 @@ INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "vo
 ROUTE_MAP = {
     "/api/v3/learning-loop/receipts/issue": ("lessons", "v3_loop_issue"),
     "/api/v3/learning-loop/receipts/start": ("lessons", "v3_loop_start"),
+    "/api/v3/learning-loop/receipts/shown": ("lessons", "v3_loop_shown"),
     "/api/v3/learning-loop/receipts/reveal": ("lessons", "v3_loop_reveal"),
     "/api/v3/learning-loop/receipts/answer": ("lessons", "v3_loop_answer"),
     "/api/v3/pwa/learning-loop/receipts/issue": ("lessons", "v3_loop_issue"),
     "/api/v3/pwa/learning-loop/receipts/start": ("lessons", "v3_loop_start"),
+    "/api/v3/pwa/learning-loop/receipts/shown": ("lessons", "v3_loop_shown"),
     "/api/v3/pwa/learning-loop/receipts/reveal": ("lessons", "v3_loop_reveal"),
     "/api/v3/pwa/learning-loop/receipts/answer": ("lessons", "v3_loop_answer"),
     "/api/v3/android/learning-loop/receipts/issue": ("lessons", "v3_loop_issue"),
     "/api/v3/android/learning-loop/receipts/start": ("lessons", "v3_loop_start"),
+    "/api/v3/android/learning-loop/receipts/shown": ("lessons", "v3_loop_shown"),
     "/api/v3/android/learning-loop/receipts/reveal": ("lessons", "v3_loop_reveal"),
     "/api/v3/android/learning-loop/receipts/answer": ("lessons", "v3_loop_answer"),
 
