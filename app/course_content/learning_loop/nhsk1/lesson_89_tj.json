@@ -1,0 +1,127 @@
+{
+  "digest": "892f783299a36d40c1f99f448091deeed5e42bc56b0ef1d8ad86b667aaddf2d9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+  "tasks": [
+    {
+      "exposure_id": "nhsk1.allow_another_question.v1",
+      "item_id": "nhsk1.allow_another_question.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "nhsk1.allow_another_question.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Як саволи дигар ба устод",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wáng lǎoshī, wǒ kěyǐ zài wèn nín yí ge wèntí ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Устод Ван, метавонам боз як савол пурсам?",
+            "zh": "王老师，我可以再问您一个问题吗？"
+          },
+          {
+            "pinyin": "Kěyǐ. Nǐ yǒu shénme wèntí?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Мумкин. Чӣ савол дорӣ?",
+            "zh": "可以。你有什么问题？"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "可以",
+          "你",
+          "有",
+          "什么",
+          "问题"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Як саволи дигар ба устод",
+        "tokens": [
+          "问题",
+          "你",
+          "可以",
+          "有",
+          "什么"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk1.allow_another_question.v1",
+      "item_id": "nhsk1.allow_another_question.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.allow_another_question.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Як саволи дигар ба устод",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wáng lǎoshī, wǒ kěyǐ zài wèn nín yí ge wèntí ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Устод Ван, метавонам боз як савол пурсам?",
+            "zh": "王老师，我可以再问您一个问题吗？"
+          },
+          {
+            "pinyin": "Kěyǐ. Nǐ yǒu shénme wèntí?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Мумкин. Чӣ савол дорӣ?",
+            "zh": "可以。你有什么问题？"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "可以",
+          "你",
+          "有",
+          "什么",
+          "问题"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Дар нақши устод иҷозат диҳед ва пурсед, ки чӣ савол дорад.",
+        "tokens": [
+          "问题",
+          "你",
+          "可以",
+          "有",
+          "什么"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

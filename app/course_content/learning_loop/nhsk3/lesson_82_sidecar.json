@@ -1,19 +1,65 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.report_cancelled_afternoon_meeting.v1.scene",
+      "nhsk3.report_cancelled_afternoon_meeting.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "model": {
+        "pinyin": "Jīntiān xiàwǔ jīnglǐ bú zài, bù kāihuì le.",
+        "ru": "Сегодня после обеда менеджера не будет, совещание отменяется.",
+        "tj": "Имрӯз баъд аз нисфирӯзӣ мудир нест, ҷаласа намешавад.",
+        "uz": "Bugun tushdan keyin menejer yo‘q, yig‘ilish bo‘lmaydi.",
+        "zh": "今天下午经理不在，不开会了。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:82:section:1:card:1",
+        "lesson:nhsk3:82:section:1:card:2",
+        "lesson:nhsk3:82:section:1:card:3",
+        "lesson:nhsk3:82:section:1:card:4",
+        "lesson:nhsk3:82:section:1:card:5",
+        "lesson:nhsk3:82:section:1:card:6",
+        "lesson:nhsk3:82:section:1:card:7",
+        "lesson:nhsk3:82:section:1:card:8",
+        "lesson:nhsk3:82:section:1:card:9",
+        "lesson:nhsk3:82:section:1:card:10",
+        "lesson:nhsk3:82:section:1:card:11",
+        "lesson:nhsk3:82:section:2:card:1",
+        "lesson:nhsk3:82:section:2:card:2"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Сегодняшнего совещания не будет",
+        "tj": "Ҷаласаи имрӯза намешавад",
+        "uz": "Bugungi yig‘ilish bo‘lmaydi"
+      },
+      "statement": {
+        "ru": "Сообщить об отмене дневного совещания",
+        "tj": "Бекор шудани ҷаласаи баъд аз нисфирӯзиро гуфтан",
+        "uz": "Tushdan keyingi yig‘ilish bekorligini aytish"
+      },
+      "task_ids": [
+        "nhsk3.report_cancelled_afternoon_meeting.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 82,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, что совещание не состоится?",
+      "tj": "Баргузор нашудани ҷаласаро чӣ тавр мегӯед?",
+      "uz": "Yig‘ilish bo‘lmasligini qanday aytasiz?"
+    },
+    "next_source_sha": "0c6249741a146efb06dbe7ff910716e13d8a53621fa7c7610ceb886161f7849c",
+    "next_task_id": "nhsk3.report_cancelled_afternoon_meeting.v1.mission",
     "source_sha": "013aae126b1cc177ec88571bde21a83a3b6aaf66333d9515ec6e700526e77c2b",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "14351562697062b956c90164fbda51c792e5bdd9e877b7e31b3176579fad5cb1",
+  "digest": "4a5af7a991e35e7a3e1aa24e9dbfa73c7c6555647beb07d70d3977ed466ba261",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

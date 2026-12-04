@@ -1,19 +1,58 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.scene",
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "model": {
+        "pinyin": "Nà wǒ jiù bú kèqi le. Tīngshuō zhè jiā fànguǎn de yú zuò de hěn tèbié?",
+        "ru": "Тогда церемониться не буду. Говорят, здесь рыбу готовят по-особому?",
+        "tj": "Пас таоруф намекунам. Шунидам, ки дар ин тарабхона моҳиро махсус тайёр мекунанд?",
+        "uz": "Unda tortinmayman. Eshitishimcha, bu restoranda baliq o‘zgacha tayyorlanar ekan?",
+        "zh": "那我就不客气了。听说这家饭馆的鱼做得很特别？"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:104:section:2:card:1",
+        "lesson:nhsk3:104:section:2:card:2",
+        "lesson:nhsk3:104:section:2:card:3",
+        "lesson:nhsk3:104:section:2:card:4",
+        "lesson:nhsk3:104:section:2:card:5",
+        "lesson:nhsk3:104:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Вопрос о рыбе в ресторане",
+        "tj": "Савол дар бораи моҳии тарабхона",
+        "uz": "Restoranda baliq haqida savol"
+      },
+      "statement": {
+        "ru": "Принять угощение и спросить о блюде",
+        "tj": "Меҳмондориро қабул карда дар бораи таом пурсидан",
+        "uz": "Mehmondorchilikka javob va taomni so‘rash"
+      },
+      "task_ids": [
+        "nhsk3.accept_host_offer_and_ask_about_fish.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 104,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как предложить помощь с возвратом книги?",
+      "tj": "Барои баргардондани китоб чӣ тавр ёрӣ пешниҳод мекунед?",
+      "uz": "Kitobni qaytarishga yordamni qanday taklif qilasiz?"
+    },
+    "next_source_sha": "911d9c322ed2a7baedae18f24f40299f270dbd631e651b54b211b1a3f38abd90",
+    "next_task_id": "nhsk3.offer_library_return_help.v1.mission",
     "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "784dd0da4c36eb2ee18c82aa39b2f502ce01239e6b68f698d8802d83601677c2",
+  "digest": "c0107857d6210e9247c9a915d4e3d0bc87962073e19dd83e11370fae1953d0ff",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

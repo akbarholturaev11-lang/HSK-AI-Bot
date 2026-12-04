@@ -1,0 +1,163 @@
+{
+  "digest": "3b15dcb794c08c6b93e0f182de7da1e4858a9b4fe8d4e99a76013ab632ece2a0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
+  "tasks": [
+    {
+      "exposure_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "item_id": "nhsk3.explain_outgrown_bicycle.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Bo‘yi o‘sgan qiz va velosiped",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhè liàng zìxíngchē shì Xiǎoxuě bā suì de shíhou mǎi de, kàn qǐlái yǒudiǎnr jiù le.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bu velosiped Xiaoxue sakkiz yoshida olingan, endi biroz eskirgandek ko‘rinadi.",
+            "zh": "这辆自行车是小雪八岁的时候买的，看起来有点儿旧了。"
+          },
+          {
+            "pinyin": "Shì a, tā xiànzài zhǎng gāo le, zhè liàng chē yǐjīng tài ǎi le.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ha, uning bo‘yi o‘sdi, bu velosiped endi unga juda pastlik qilyapti.",
+            "zh": "是啊，她现在长高了，这辆车已经太矮了。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "是",
+          "啊",
+          "她",
+          "现在",
+          "长",
+          "高",
+          "了",
+          "这",
+          "辆",
+          "车",
+          "已经",
+          "太",
+          "矮",
+          "了"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Bo‘yi o‘sgan qiz va velosiped",
+        "tokens": [
+          "是",
+          "了",
+          "啊",
+          "辆",
+          "矮",
+          "太",
+          "这",
+          "已经",
+          "高",
+          "长",
+          "了",
+          "她",
+          "现在",
+          "车"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "item_id": "nhsk3.explain_outgrown_bicycle.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Bo‘yi o‘sgan qiz va velosiped",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhè liàng zìxíngchē shì Xiǎoxuě bā suì de shíhou mǎi de, kàn qǐlái yǒudiǎnr jiù le.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Bu velosiped Xiaoxue sakkiz yoshida olingan, endi biroz eskirgandek ko‘rinadi.",
+            "zh": "这辆自行车是小雪八岁的时候买的，看起来有点儿旧了。"
+          },
+          {
+            "pinyin": "Shì a, tā xiànzài zhǎng gāo le, zhè liàng chē yǐjīng tài ǎi le.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ha, uning bo‘yi o‘sdi, bu velosiped endi unga juda pastlik qilyapti.",
+            "zh": "是啊，她现在长高了，这辆车已经太矮了。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "是",
+          "啊",
+          "她",
+          "现在",
+          "长",
+          "高",
+          "了",
+          "这",
+          "辆",
+          "车",
+          "已经",
+          "太",
+          "矮",
+          "了"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Rozi bo‘lib, qizning bo‘yi o‘sgani va velosiped endi unga juda past ekanini ayting.",
+        "tokens": [
+          "是",
+          "了",
+          "啊",
+          "辆",
+          "矮",
+          "太",
+          "这",
+          "已经",
+          "高",
+          "长",
+          "了",
+          "她",
+          "现在",
+          "车"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

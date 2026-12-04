@@ -1,19 +1,65 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk1.state_milk_purchase_intent.v1.scene",
+      "nhsk1.state_milk_purchase_intent.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk1.state_milk_purchase_intent.v1",
+      "model": {
+        "pinyin": "Wǒ xiǎng mǎi xiē niúnǎi.",
+        "ru": "Я хочу купить немного молока.",
+        "tj": "Ман мехоҳам каме шир харам.",
+        "uz": "Men biroz sut sotib olmoqchiman.",
+        "zh": "我想买些牛奶。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk1:35:section:1:card:1",
+        "lesson:nhsk1:35:section:1:card:2",
+        "lesson:nhsk1:35:section:1:card:3",
+        "lesson:nhsk1:35:section:1:card:4",
+        "lesson:nhsk1:35:section:1:card:5",
+        "lesson:nhsk1:35:section:1:card:6",
+        "lesson:nhsk1:35:section:1:card:7",
+        "lesson:nhsk1:35:section:1:card:8",
+        "lesson:nhsk1:35:section:1:card:9",
+        "lesson:nhsk1:35:section:1:card:10",
+        "lesson:nhsk1:35:section:1:card:11",
+        "lesson:nhsk1:35:section:2:card:1",
+        "lesson:nhsk1:35:section:2:card:2"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Планы на супермаркет",
+        "tj": "Нақша барои супермаркет",
+        "uz": "Supermarket uchun reja"
+      },
+      "statement": {
+        "ru": "Сказать о желании купить молоко",
+        "tj": "Хоҳиши харидани ширро гуфтан",
+        "uz": "Sut sotib olish istagini aytish"
+      },
+      "task_ids": [
+        "nhsk1.state_milk_purchase_intent.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 35,
     "level": "nhsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, что вы хотите купить?",
+      "tj": "Чӣ харидан мехоҳед, чӣ тавр мегӯед?",
+      "uz": "Nima sotib olmoqchi ekaningizni qanday aytasiz?"
+    },
+    "next_source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
+    "next_task_id": "nhsk1.state_milk_purchase_intent.v1.mission",
     "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "b4a220d96844025b37557d6723c14323068a43766444503dcfc681a8d9021c03",
+  "digest": "21b65f5ab47c94f701762cb125c277cd0ceb7b617410a78b9a2a2a2e18ed78c2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

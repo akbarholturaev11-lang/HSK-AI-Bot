@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "unsupported_task",
     "lesson_order": 80,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, что совещание не состоится?",
+      "tj": "Баргузор нашудани ҷаласаро чӣ тавр мегӯед?",
+      "uz": "Yig‘ilish bo‘lmasligini qanday aytasiz?"
+    },
+    "next_source_sha": "f8d06d62240e60cd3b0e0a54afe5708d247120018c07683c2831ea4a9da1bc4f",
+    "next_task_id": "nhsk3.report_cancelled_afternoon_meeting.v1.mission",
     "source_sha": "dbf07bd25a3aa71d5532ab4c2a70977ae044ac6a00c6e832c85c3333cec050d0",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "a9ab07f8c5964b62fd922f0b8fec4ed0f6f61bc4ddacf86a2e50aef3f5f5cdc6",
+  "digest": "ad096943b4842a1b4588381767241e107fba48ded52843b1dfceeae2d37429e3",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

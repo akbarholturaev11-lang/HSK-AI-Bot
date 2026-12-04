@@ -1,0 +1,143 @@
+{
+  "digest": "5be3879bee040870706439e01a489f24c00039c5586c6f8575b20a68db9701ee",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "4677c2b17aa641408ae39ce7d895c01c5a1a7e498e4c1a191bb05bcce09b3f51",
+  "tasks": [
+    {
+      "exposure_id": "nhsk1.suggest_evening_cinema.v1",
+      "item_id": "nhsk1.suggest_evening_cinema.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Maktab oldidagi kinoteatr",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xuéxiào qiánbian yǒu yì jiā diànyǐngyuàn.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Maktab oldida bitta kinoteatr bor.",
+            "zh": "学校前边有一家电影院。"
+          },
+          {
+            "pinyin": "Duì. Wǒmen wǎnshang qù nàge diànyǐngyuàn kàn diànyǐng ba.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ha. Bugun kechqurun o‘sha kinoteatrga film ko‘rgani boraylik.",
+            "zh": "对。我们晚上去那个电影院看电影吧。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "对",
+          "我们",
+          "晚上",
+          "去",
+          "那个",
+          "电影院",
+          "看",
+          "电影",
+          "吧"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Maktab oldidagi kinoteatr",
+        "tokens": [
+          "对",
+          "看",
+          "那个",
+          "电影",
+          "晚上",
+          "电影院",
+          "我们",
+          "去",
+          "吧"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "4677c2b17aa641408ae39ce7d895c01c5a1a7e498e4c1a191bb05bcce09b3f51",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk1.suggest_evening_cinema.v1",
+      "item_id": "nhsk1.suggest_evening_cinema.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Maktab oldidagi kinoteatr",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xuéxiào qiánbian yǒu yì jiā diànyǐngyuàn.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Maktab oldida bitta kinoteatr bor.",
+            "zh": "学校前边有一家电影院。"
+          },
+          {
+            "pinyin": "Duì. Wǒmen wǎnshang qù nàge diànyǐngyuàn kàn diànyǐng ba.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ha. Bugun kechqurun o‘sha kinoteatrga film ko‘rgani boraylik.",
+            "zh": "对。我们晚上去那个电影院看电影吧。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "对",
+          "我们",
+          "晚上",
+          "去",
+          "那个",
+          "电影院",
+          "看",
+          "电影",
+          "吧"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Rozi bo‘lib, kechqurun o‘sha kinoteatrga film ko‘rishga borishni taklif qiling. «To‘g‘ri»dan boshlang.",
+        "tokens": [
+          "对",
+          "看",
+          "那个",
+          "电影",
+          "晚上",
+          "电影院",
+          "我们",
+          "去",
+          "吧"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "4677c2b17aa641408ae39ce7d895c01c5a1a7e498e4c1a191bb05bcce09b3f51",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

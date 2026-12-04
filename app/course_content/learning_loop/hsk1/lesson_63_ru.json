@@ -1,0 +1,131 @@
+{
+  "digest": "111ae833b010b1ae42195825644ed71581d18adff9fb2bc66b020a7aa088dfaf",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.state_arrival_transport.v1",
+      "item_id": "hsk1.state_arrival_transport.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "hsk1.state_arrival_transport.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Приезд в гостиницу на такси",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐmen shì zěnme lái fàndiàn de?",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Как вы добрались до гостиницы?",
+            "zh": "你们是怎么来饭店的？"
+          },
+          {
+            "pinyin": "Wǒmen shì zuò chūzūchē lái de.",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "Мы приехали на такси.",
+            "zh": "我们是坐出租车来的。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我们",
+          "是",
+          "坐",
+          "出租车",
+          "来",
+          "的"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Приезд в гостиницу на такси",
+        "tokens": [
+          "我们",
+          "来",
+          "是",
+          "的",
+          "出租车",
+          "坐"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.state_arrival_transport.v1",
+      "item_id": "hsk1.state_arrival_transport.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.state_arrival_transport.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Приезд в гостиницу на такси",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐmen shì zěnme lái fàndiàn de?",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Как вы добрались до гостиницы?",
+            "zh": "你们是怎么来饭店的？"
+          },
+          {
+            "pinyin": "Wǒmen shì zuò chūzūchē lái de.",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "Мы приехали на такси.",
+            "zh": "我们是坐出租车来的。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我们",
+          "是",
+          "坐",
+          "出租车",
+          "来",
+          "的"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "В этой ситуации вы приехали в гостиницу на такси. Скажите, на чём приехали, начиная с «мы».",
+        "tokens": [
+          "我们",
+          "来",
+          "是",
+          "的",
+          "出租车",
+          "坐"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

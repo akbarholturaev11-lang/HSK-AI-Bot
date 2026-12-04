@@ -3,7 +3,7 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "no_coherent_scene",
     "lesson_order": 32,
     "level": "nhsk2",
     "next_question": null,
@@ -13,7 +13,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "433e01d08bdbe852c4fce713377d93bee90bc1ac54006401005d599399abdc6e",
+  "digest": "3ad8e604cec3e6497af332b6fe9cfd7f39f2d451f032ff83425553b0e38e8b57",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

@@ -1,9 +1,44 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk2.prefer_eating_home.v1.scene",
+      "hsk2.prefer_eating_home.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk2.prefer_eating_home.v1",
+      "model": {
+        "pinyin": "Wǒ bù xiǎng qù wàimiàn chī, wǒ xiǎng zài jiā chī.",
+        "ru": "Я не хочу есть вне дома, хочу поесть дома.",
+        "tj": "Ман намехоҳам берун аз хона хӯрок хӯрам, мехоҳам дар хона хӯрам.",
+        "uz": "Men uydan tashqarida ovqatlanishni istamayman, uyda ovqatlanmoqchiman.",
+        "zh": "我不想去外面吃，我想在家吃。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk2:25:section:2:card:1",
+        "lesson:hsk2:25:section:2:card:2",
+        "lesson:hsk2:25:section:2:card:3",
+        "lesson:hsk2:25:section:2:card:4",
+        "lesson:hsk2:25:section:2:card:5",
+        "lesson:hsk2:25:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Ресторан или дом",
+        "tj": "Тарабхона ё хона",
+        "uz": "Restoran yoki uy"
+      },
+      "statement": {
+        "ru": "Выразить желание поесть дома",
+        "tj": "Хоҳиши дар хона хӯрок хӯрданро гуфтан",
+        "uz": "Uyda ovqatlanish istagini bildirish"
+      },
+      "task_ids": [
+        "hsk2.prefer_eating_home.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 25,
     "level": "hsk2",
     "next_question": null,
@@ -13,7 +48,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "799ef9c2774fb66ba174c48f31a1183654937df61d31d1e85d03a6b8e8d5b41d",
+  "digest": "0522c5c04b0e9ab71bd52dbea43793537396ae33a39c8c5de9aef0c31621cc8d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

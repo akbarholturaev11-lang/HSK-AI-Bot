@@ -1,0 +1,135 @@
+{
+  "digest": "c40134dac2f5b3f955ebcfaaeeb74ac6723c756ba436f714f4af128dfd108fa4",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+  "tasks": [
+    {
+      "exposure_id": "hsk2.report_still_studying.v1",
+      "item_id": "hsk2.report_still_studying.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Он ещё в классе",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Dàwèi huílái le ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Дэвид вернулся?",
+            "zh": "大卫回来了吗？"
+          },
+          {
+            "pinyin": "Méiyǒu, tā hái zài jiàoshì xuéxí ne.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Нет, он ещё занимается в классе.",
+            "zh": "没有，他还在教室学习呢。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "没有",
+          "他",
+          "还",
+          "在",
+          "教室",
+          "学习",
+          "呢"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Он ещё в классе",
+        "tokens": [
+          "呢",
+          "还",
+          "学习",
+          "在",
+          "没有",
+          "教室",
+          "他"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk2.report_still_studying.v1",
+      "item_id": "hsk2.report_still_studying.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Он ещё в классе",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Dàwèi huílái le ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Дэвид вернулся?",
+            "zh": "大卫回来了吗？"
+          },
+          {
+            "pinyin": "Méiyǒu, tā hái zài jiàoshì xuéxí ne.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Нет, он ещё занимается в классе.",
+            "zh": "没有，他还在教室学习呢。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "没有",
+          "他",
+          "还",
+          "在",
+          "教室",
+          "学习",
+          "呢"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Он ещё не вернулся и занимается в классе. Ответьте, начиная с «нет».",
+        "tokens": [
+          "呢",
+          "还",
+          "学习",
+          "在",
+          "没有",
+          "教室",
+          "他"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

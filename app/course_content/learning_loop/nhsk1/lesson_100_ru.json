@@ -1,0 +1,131 @@
+{
+  "digest": "25f1839de34426f55fb795210dfc42172fc526d78fbf53c892249a5c09dd82c4",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "c85728a51fa981f9a12cc3fd27cbe294ab4f0791209586a7dd15befb2545736b",
+  "tasks": [
+    {
+      "exposure_id": "nhsk1.like_both_dishes.v1",
+      "item_id": "nhsk1.like_both_dishes.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "И это блюдо, и то",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐmen ài chī nǎge cài?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Какое блюдо вам нравится?",
+            "zh": "你们爱吃哪个菜？"
+          },
+          {
+            "pinyin": "Wǒ xǐhuan zhège, yě xǐhuan nàge.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Мне нравится это, и то тоже нравится.",
+            "zh": "我喜欢这个，也喜欢那个。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "喜欢",
+          "这个",
+          "也",
+          "喜欢",
+          "那个"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "И это блюдо, и то",
+        "tokens": [
+          "喜欢",
+          "也",
+          "我",
+          "那个",
+          "喜欢",
+          "这个"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "c85728a51fa981f9a12cc3fd27cbe294ab4f0791209586a7dd15befb2545736b",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk1.like_both_dishes.v1",
+      "item_id": "nhsk1.like_both_dishes.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "И это блюдо, и то",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐmen ài chī nǎge cài?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Какое блюдо вам нравится?",
+            "zh": "你们爱吃哪个菜？"
+          },
+          {
+            "pinyin": "Wǒ xǐhuan zhège, yě xǐhuan nàge.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Мне нравится это, и то тоже нравится.",
+            "zh": "我喜欢这个，也喜欢那个。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "喜欢",
+          "这个",
+          "也",
+          "喜欢",
+          "那个"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Скажите сначала, что вам нравится это блюдо, затем что то тоже нравится. Начните с «я».",
+        "tokens": [
+          "喜欢",
+          "也",
+          "我",
+          "那个",
+          "喜欢",
+          "这个"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "c85728a51fa981f9a12cc3fd27cbe294ab4f0791209586a7dd15befb2545736b",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,9 +1,44 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.explain_outgrown_bicycle.v1.scene",
+      "nhsk3.explain_outgrown_bicycle.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.explain_outgrown_bicycle.v1",
+      "model": {
+        "pinyin": "Shì a, tā xiànzài zhǎng gāo le, zhè liàng chē yǐjīng tài ǎi le.",
+        "ru": "Да, она подросла, и этот велосипед уже слишком низкий для неё.",
+        "tj": "Ҳа, қадаш баланд шуд, ин дучарха ҳоло барои ӯ хеле паст аст.",
+        "uz": "Ha, uning bo‘yi o‘sdi, bu velosiped endi unga juda pastlik qilyapti.",
+        "zh": "是啊，她现在长高了，这辆车已经太矮了。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:56:section:2:card:1",
+        "lesson:nhsk3:56:section:2:card:2",
+        "lesson:nhsk3:56:section:2:card:3",
+        "lesson:nhsk3:56:section:2:card:4",
+        "lesson:nhsk3:56:section:2:card:5",
+        "lesson:nhsk3:56:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Подросшая девочка и велосипед",
+        "tj": "Духтари қадкашида ва дучарха",
+        "uz": "Bo‘yi o‘sgan qiz va velosiped"
+      },
+      "statement": {
+        "ru": "Объяснить, что велосипед стал слишком низким",
+        "tj": "Паст омадани дучархаро шарҳ додан",
+        "uz": "Velosiped bo‘yga kichik kelganini aytish"
+      },
+      "task_ids": [
+        "nhsk3.explain_outgrown_bicycle.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 56,
     "level": "nhsk3",
     "next_question": null,
@@ -13,7 +48,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "30801f94da02d64adb3e8f2a134c12b2967eb93f9fb19e16f629baae08905c80",
+  "digest": "49ec08963665c985769caa5e149ef0ba3fbb75e9bbb354898c96729b1757f0d7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

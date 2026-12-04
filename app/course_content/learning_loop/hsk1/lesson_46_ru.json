@@ -1,0 +1,119 @@
+{
+  "digest": "363ca8af31c416206c31633c224a802b0bf584ca24823c5d1e6b96b95ea75261",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.describe_heat.v1",
+      "item_id": "hsk1.describe_heat.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Вчера было очень жарко",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zuótiān Běijīng de tiānqì zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Какая вчера была погода в Пекине?",
+            "zh": "昨天北京的天气怎么样？"
+          },
+          {
+            "pinyin": "Tài rè le.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Было очень жарко.",
+            "zh": "太热了。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "太",
+          "热",
+          "了"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Вчера было очень жарко",
+        "tokens": [
+          "了",
+          "太",
+          "热"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.describe_heat.v1",
+      "item_id": "hsk1.describe_heat.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Вчера было очень жарко",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zuótiān Běijīng de tiānqì zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Какая вчера была погода в Пекине?",
+            "zh": "昨天北京的天气怎么样？"
+          },
+          {
+            "pinyin": "Tài rè le.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Было очень жарко.",
+            "zh": "太热了。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "太",
+          "热",
+          "了"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "На вопрос «Какая вчера была погода?» ответьте, что было очень жарко.",
+        "tokens": [
+          "了",
+          "太",
+          "热"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

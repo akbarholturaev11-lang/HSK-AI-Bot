@@ -1,19 +1,58 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.offer_library_return_help.v1.scene",
+      "nhsk3.offer_library_return_help.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.offer_library_return_help.v1",
+      "model": {
+        "pinyin": "Xiàwǔ wǒ zhǐ yǒu liǎng jié kè, kěyǐ bāng nǐ qù túshūguǎn huán shū.",
+        "ru": "После обеда у меня всего два занятия, могу помочь тебе: сходить в библиотеку и вернуть книгу.",
+        "tj": "Баъд аз нисфирӯзӣ танҳо ду дарс дорам, метавонам китобро ба китобхона баргардонам.",
+        "uz": "Tushdan keyin faqat ikki darsim bor, kutubxonaga borib kitobni qaytarishga yordam bera olaman.",
+        "zh": "下午我只有两节课，可以帮你去图书馆还书。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:112:section:2:card:1",
+        "lesson:nhsk3:112:section:2:card:2",
+        "lesson:nhsk3:112:section:2:card:3",
+        "lesson:nhsk3:112:section:2:card:4",
+        "lesson:nhsk3:112:section:2:card:5",
+        "lesson:nhsk3:112:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Вернуть книгу в библиотеку",
+        "tj": "Китобро ба китобхона баргардондан",
+        "uz": "Kutubxonaga qaytarib berish"
+      },
+      "statement": {
+        "ru": "Предложить помощь с возвратом книги",
+        "tj": "Барои баргардондани китоб ёрӣ пешниҳод кардан",
+        "uz": "Kitobni qaytarishga yordam taklif qilish"
+      },
+      "task_ids": [
+        "nhsk3.offer_library_return_help.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 112,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как описать удобства вокруг жилья?",
+      "tj": "Қулайиҳои атрофи манзилро чӣ тавр тавсиф мекунед?",
+      "uz": "Uy atrofidagi qulayliklarni qanday tasvirlaysiz?"
+    },
+    "next_source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
+    "next_task_id": "nhsk3.describe_neighbourhood_convenience.v1.mission",
     "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "ba9eb6e20c978c088bf0acb501a6498793d8ce4057359449da675b89c11af14a",
+  "digest": "611380d0619fe55f69cc1b39089cf36d651e7038a5724e44eb49ea71a612021f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

@@ -1,19 +1,61 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk1.state_arrival_transport.v1.scene",
+      "hsk1.state_arrival_transport.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.state_arrival_transport.v1",
+      "model": {
+        "pinyin": "Wǒmen shì zuò chūzūchē lái de.",
+        "ru": "Мы приехали на такси.",
+        "tj": "Мо бо таксӣ омадем.",
+        "uz": "Biz taksi bilan keldik.",
+        "zh": "我们是坐出租车来的。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:62:section:1:card:1",
+        "lesson:hsk1:62:section:1:card:2",
+        "lesson:hsk1:62:section:1:card:3",
+        "lesson:hsk1:62:section:1:card:4",
+        "lesson:hsk1:62:section:1:card:5",
+        "lesson:hsk1:62:section:1:card:6",
+        "lesson:hsk1:62:section:1:card:7",
+        "lesson:hsk1:62:section:1:card:8",
+        "lesson:hsk1:62:section:1:card:9"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Приезд в гостиницу на такси",
+        "tj": "Бо таксӣ ба меҳмонхона омадан",
+        "uz": "Mehmonxonaga taksida kelish"
+      },
+      "statement": {
+        "ru": "Сказать, на чём вы приехали",
+        "tj": "Гуфтан, ки бо чӣ омадед",
+        "uz": "Qanday kelganingizni aytish"
+      },
+      "task_ids": [
+        "hsk1.state_arrival_transport.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 62,
     "level": "hsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, на чём вы приехали?",
+      "tj": "Чӣ тавр мегӯед, ки бо кадом нақлиёт омадед?",
+      "uz": "Qanday transportda kelganingizni qanday aytasiz?"
+    },
+    "next_source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
+    "next_task_id": "hsk1.state_arrival_transport.v1.mission",
     "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "518a848eab25cfa0d610fc53ff259a3c9ce7f4150260208a728af581deac9d0d",
+  "digest": "7cc36ffa3c0236711b78a3bf88de00f6c5224f3964a1ceb7e99468ca42cf3379",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

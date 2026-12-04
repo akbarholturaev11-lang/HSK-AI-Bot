@@ -1,9 +1,44 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk1.state_workplace.v1.scene",
+      "hsk1.state_workplace.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.state_workplace.v1",
+      "model": {
+        "pinyin": "Wǒ zài xuéxiào gōngzuò.",
+        "ru": "Я работаю в школе.",
+        "tj": "Ман дар мактаб кор мекунам.",
+        "uz": "Men maktabda ishlayman.",
+        "zh": "我在学校工作。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:35:section:2:card:1",
+        "lesson:hsk1:35:section:2:card:2",
+        "lesson:hsk1:35:section:2:card:3",
+        "lesson:hsk1:35:section:2:card:4",
+        "lesson:hsk1:35:section:2:card:5",
+        "lesson:hsk1:35:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Работа в школе",
+        "tj": "Кор дар мактаб",
+        "uz": "Maktabda ishlash"
+      },
+      "statement": {
+        "ru": "Назвать место работы",
+        "tj": "Ҷои корро гуфтан",
+        "uz": "Ish joyini aytish"
+      },
+      "task_ids": [
+        "hsk1.state_workplace.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 35,
     "level": "hsk1",
     "next_question": null,
@@ -13,7 +48,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "355a24f2636024d232c00bec53285f2534c3ea774553952235c5c70ebac10172",
+  "digest": "69d746b79a5510d1d43d064fa6087b913f0d1da6dd89a10019982022627fb300",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "no_coherent_scene",
     "lesson_order": 4,
     "level": "nhsk2",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как попросить подтвердить предположение?",
+      "tj": "Тахминро чӣ тавр тасдиқ мекунед?",
+      "uz": "Taxminni qanday tasdiqlatib olasiz?"
+    },
+    "next_source_sha": "d1f2744014af2604317fe052dc26b3ddb54c24af37df42acd4c3a9e395c0c4d8",
+    "next_task_id": "nhsk2.confirm_and_check_student_identity.v1.mission",
     "source_sha": "bc9ce6f0f111a0addab59a651eb9cb61d5150fdd6a6655287ad81e8e4674db3f",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "f36286654fb3b8972b99eff0b4479163189a73dc8a8c8bfce341ff594881f475",
+  "digest": "5d9f8b8d24f7137f50ecc9b4839b95f57014050ca687533ca010eab80a45e6ab",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

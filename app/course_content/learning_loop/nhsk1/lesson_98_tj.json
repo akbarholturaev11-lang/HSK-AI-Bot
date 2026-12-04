@@ -1,0 +1,131 @@
+{
+  "digest": "83fab0317b602d087271a2d2aeb08c326835978a85c14f58cca4a559f0515472",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
+  "tasks": [
+    {
+      "exposure_id": "nhsk1.like_both_dishes.v1",
+      "item_id": "nhsk1.like_both_dishes.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Ҳам ин таом, ҳам он",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐmen ài chī nǎge cài?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Кадом таомро дӯст медоред?",
+            "zh": "你们爱吃哪个菜？"
+          },
+          {
+            "pinyin": "Wǒ xǐhuan zhège, yě xǐhuan nàge.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Инро дӯст медорам, онро ҳам дӯст медорам.",
+            "zh": "我喜欢这个，也喜欢那个。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "喜欢",
+          "这个",
+          "也",
+          "喜欢",
+          "那个"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Ҳам ин таом, ҳам он",
+        "tokens": [
+          "喜欢",
+          "也",
+          "我",
+          "那个",
+          "喜欢",
+          "这个"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk1.like_both_dishes.v1",
+      "item_id": "nhsk1.like_both_dishes.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Ҳам ин таом, ҳам он",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐmen ài chī nǎge cài?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Кадом таомро дӯст медоред?",
+            "zh": "你们爱吃哪个菜？"
+          },
+          {
+            "pinyin": "Wǒ xǐhuan zhège, yě xǐhuan nàge.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Инро дӯст медорам, онро ҳам дӯст медорам.",
+            "zh": "我喜欢这个，也喜欢那个。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "喜欢",
+          "这个",
+          "也",
+          "喜欢",
+          "那个"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Аввал гӯед ин таомро дӯст медоред, баъд он таомро ҳам. Аз «ман» оғоз кунед.",
+        "tokens": [
+          "喜欢",
+          "也",
+          "我",
+          "那个",
+          "喜欢",
+          "这个"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

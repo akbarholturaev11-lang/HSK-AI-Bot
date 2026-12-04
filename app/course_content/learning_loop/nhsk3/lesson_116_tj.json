@@ -1,0 +1,171 @@
+{
+  "digest": "3469f1456833dadddc23af1152497a179d6958aad2645c2268db47f403428846",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+  "tasks": [
+    {
+      "exposure_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Супермаркет он сӯйи роҳ",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nín bān dào Lántiān Xiǎoqū yí duàn shíjiān le, juéde zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Муддате шуд ба маҷмааи Лантян кӯчидаед, чӣ хел аст?",
+            "zh": "您搬到蓝天小区一段时间了，觉得怎么样？"
+          },
+          {
+            "pinyin": "Xiǎoqū huánjìng tǐng hǎo de, fùjìn mǎi dōngxi yě hěn fāngbiàn, guò mǎlù jiù shì chāoshì.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Муҳити маҷмаа хуб аст, харид дар наздикӣ ҳам қулай, аз роҳ гузарӣ супермаркет аст.",
+            "zh": "小区环境挺好的，附近买东西也很方便，过马路就是超市。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "小区",
+          "环境",
+          "挺",
+          "好",
+          "的",
+          "附近",
+          "买",
+          "东西",
+          "也",
+          "很",
+          "方便",
+          "过",
+          "马路",
+          "就",
+          "是",
+          "超市"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Супермаркет он сӯйи роҳ",
+        "tokens": [
+          "很",
+          "超市",
+          "就",
+          "买",
+          "是",
+          "小区",
+          "马路",
+          "好",
+          "附近",
+          "方便",
+          "也",
+          "环境",
+          "过",
+          "东西",
+          "的",
+          "挺"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Супермаркет он сӯйи роҳ",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nín bān dào Lántiān Xiǎoqū yí duàn shíjiān le, juéde zěnmeyàng?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Муддате шуд ба маҷмааи Лантян кӯчидаед, чӣ хел аст?",
+            "zh": "您搬到蓝天小区一段时间了，觉得怎么样？"
+          },
+          {
+            "pinyin": "Xiǎoqū huánjìng tǐng hǎo de, fùjìn mǎi dōngxi yě hěn fāngbiàn, guò mǎlù jiù shì chāoshì.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Муҳити маҷмаа хуб аст, харид дар наздикӣ ҳам қулай, аз роҳ гузарӣ супермаркет аст.",
+            "zh": "小区环境挺好的，附近买东西也很方便，过马路就是超市。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "小区",
+          "环境",
+          "挺",
+          "好",
+          "的",
+          "附近",
+          "买",
+          "东西",
+          "也",
+          "很",
+          "方便",
+          "过",
+          "马路",
+          "就",
+          "是",
+          "超市"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Бо ҳамин тартиб гӯед: муҳити маҷмаа хуб аст, харид дар наздикӣ қулай аст ва он сӯйи роҳ супермаркет ҳаст.",
+        "tokens": [
+          "很",
+          "超市",
+          "就",
+          "买",
+          "是",
+          "小区",
+          "马路",
+          "好",
+          "附近",
+          "方便",
+          "也",
+          "环境",
+          "过",
+          "东西",
+          "的",
+          "挺"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,147 @@
+{
+  "digest": "27bd6360b0ff2ac223d2662dcd2474f8995e696f4e336fe4d27566a9e706e340",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "5aa8f6791a8d966612bdfcd6927ee8288ae0c9f86d50f3489f06adca4f76b989",
+  "tasks": [
+    {
+      "exposure_id": "nhsk3.accept_listener_destination_choice.v1",
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Куда захочешь",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhège jiàqī zánmen qù nǎr wánwan ba.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Давай куда-нибудь съездим на этих каникулах.",
+            "zh": "这个假期咱们去哪儿玩玩吧。"
+          },
+          {
+            "pinyin": "Hǎo a, nǐ xiǎng qù nǎr, zánmen jiù qù nǎr.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Хорошо, куда ты захочешь, туда и поедем.",
+            "zh": "好啊，你想去哪儿，咱们就去哪儿。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "好",
+          "啊",
+          "你",
+          "想",
+          "去",
+          "哪儿",
+          "咱们",
+          "就",
+          "去",
+          "哪儿"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Куда захочешь",
+        "tokens": [
+          "咱们",
+          "去",
+          "就",
+          "去",
+          "啊",
+          "想",
+          "你",
+          "哪儿",
+          "好",
+          "哪儿"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "5aa8f6791a8d966612bdfcd6927ee8288ae0c9f86d50f3489f06adca4f76b989",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk3.accept_listener_destination_choice.v1",
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Куда захочешь",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhège jiàqī zánmen qù nǎr wánwan ba.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Давай куда-нибудь съездим на этих каникулах.",
+            "zh": "这个假期咱们去哪儿玩玩吧。"
+          },
+          {
+            "pinyin": "Hǎo a, nǐ xiǎng qù nǎr, zánmen jiù qù nǎr.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Хорошо, куда ты захочешь, туда и поедем.",
+            "zh": "好啊，你想去哪儿，咱们就去哪儿。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "好",
+          "啊",
+          "你",
+          "想",
+          "去",
+          "哪儿",
+          "咱们",
+          "就",
+          "去",
+          "哪儿"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Согласитесь и скажите, что вместе поедете туда, куда захочет собеседник.",
+        "tokens": [
+          "咱们",
+          "去",
+          "就",
+          "去",
+          "啊",
+          "想",
+          "你",
+          "哪儿",
+          "好",
+          "哪儿"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "5aa8f6791a8d966612bdfcd6927ee8288ae0c9f86d50f3489f06adca4f76b989",
+      "version": 1
+    }
+  ],
+  "version": 2
+}
