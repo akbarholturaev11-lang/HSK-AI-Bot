@@ -101,7 +101,8 @@ class VoiceAnswerReportTest {
         val image = compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
         File(context.getExternalFilesDir(null), "voice-report-${if (live) "live" else "turn"}.png")
             .outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        compose.onNodeWithText(context.getString(R.string.hsk_common_action_close)).performClick()
+        compose.onNodeWithContentDescription(context.getString(R.string.hsk_common_action_close))
+            .assertIsDisplayed().performClick()
         compose.onNode(isDialog()).assertDoesNotExist()
     }
 

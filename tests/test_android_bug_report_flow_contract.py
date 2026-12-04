@@ -16,6 +16,7 @@ class AndroidBugReportFlowContracts(unittest.TestCase):
         cls.capture = (ANDROID / "feature/feedback/ReportScreenCapture.kt").read_text(encoding="utf-8")
         cls.profile = (ANDROID / "feature/profile/ProfileScreen.kt").read_text(encoding="utf-8")
         cls.assistant = (ANDROID / "feature/assistant/AssistantHost.kt").read_text(encoding="utf-8")
+        cls.modal = (ANDROID / "core/design/components/HskModal.kt").read_text(encoding="utf-8")
 
     def test_shake_confirmation_precedes_report_form(self):
         self.assertIn("bugReportIntroVisible = true", self.main)
@@ -80,26 +81,45 @@ class AndroidBugReportFlowContracts(unittest.TestCase):
             self.assertEqual(original, bundled)
             self.assertIn('name="assistant_more_actions"', original)
 
-    def test_success_requires_explicit_ok_and_closes_entire_report(self):
+    def test_success_requires_server_ok_and_closes_entire_report(self):
         self.assertIn("sent = response is ApiResult.Success && response.value.ok", self.form)
-        self.assertIn("if (sent) {", self.form)
-        self.assertIn("AlertDialog(", self.form)
-        self.assertIn("R.string.bug_report_thanks_title", self.form)
-        self.assertIn('Text("OK")', self.form)
-        self.assertIn("Button(onClick = onDismiss", self.form)
+        self.assertIn("failed = !sent", self.form)
+        success = self.form.split("\n    if (sent) {", 1)[1].split("\n    HskCenteredModal(", 1)[0]
+        self.assertIn("HskCenteredModal(", success)
+        self.assertIn("R.string.bug_report_thanks_title", success)
+        self.assertIn("tone = HskModalTone.SUCCESS", success)
+        self.assertIn("centeredHeader = true", success)
+        self.assertIn("onDismissRequest = onDismiss", success)
+        self.assertIn("return", success)
+        effect = self.form.split("LaunchedEffect(sent) {", 1)[1].split("val picker =", 1)[0]
+        for token in ("if (sent)", "focusManager.clearFocus(force = true)",
+                      "keyboardController?.hide()", "delay(1200)", "onDismiss()"):
+            self.assertIn(token, effect)
+        self.assertLess(effect.index("delay(1200)"), effect.index("onDismiss()"))
         for locale in ("values", "values-ru", "values-tg"):
             strings = (ROOT / "android/app/src/main/res" / locale / "strings.xml").read_text(encoding="utf-8")
             self.assertIn('name="bug_report_thanks_title"', strings)
 
     def test_fixed_send_action_is_not_inside_scroll_column(self):
-        scroll = self.form.index(".verticalScroll(rememberScrollState())")
-        divider = self.form.index("HorizontalDivider(color = PompColors.Divider)")
-        submit = self.form.index("enabled = !sent && description.trim().length >= 5 && !busy")
-        self.assertLess(scroll, divider)
-        self.assertLess(divider, submit)
-        self.assertIn(").heightIn(min = 52.dp)", self.form)
-        self.assertIn(".imePadding()", self.form)
-        self.assertIn("SOFT_INPUT_ADJUST_RESIZE", self.form)
+        body, footer = self.form.split("        body = {", 1)[1].split("        footer = {", 1)
+        self.assertNotIn("HskModalPrimaryButton(", body)
+        self.assertIn("HskModalPrimaryButton(", footer)
+        self.assertIn("enabled = description.trim().length >= 5 && !busy", footer)
+        self.assertIn("loading = busy", footer)
+        self.assertIn("if (busy || sent) return@HskModalPrimaryButton", footer)
+        container = self.modal.split("fun HskCenteredModal(", 1)[1].split("fun HskModalBadge(", 1)[0]
+        scroll_body, pinned_footer = container.split("                        if (body != null) {", 1)[1].split("                        if (footer != null) {", 1)
+        self.assertIn(".verticalScroll(scrollState)", scroll_body)
+        self.assertIn("content = body", scroll_body)
+        self.assertIn("content = footer", pinned_footer)
+        self.assertNotIn(".verticalScroll(", pinned_footer)
+        self.assertIn(".defaultMinSize(minHeight = 52.dp)", self.modal.split("fun HskModalPrimaryButton(", 1)[1])
+        self.assertIn("adjustResize = true", self.form)
+        self.assertIn(".imePadding()", container)
+        self.assertIn("SOFT_INPUT_ADJUST_RESIZE", container)
+        for token in ("dismissOnBackPress = !busy", "dismissOnClickOutside = !busy",
+                      "closeEnabled = !busy", "onDismissRequest = { if (!busy) onDismiss() }"):
+            self.assertIn(token, self.form)
 
 
 if __name__ == "__main__":
