@@ -280,13 +280,16 @@ async def feedback_callback_handler(callback: CallbackQuery, state: FSMContext, 
             return
 
         await feedback_repo.save_disliked(feedback, f"paid_{sub}", feedback_sub_label(sub, lang))
-        await BotFeedbackService(session).finish_feedback(feedback, user)
+        await BotFeedbackService(session).finish_feedback(
+            feedback, user, platform="telegram_bot",
+        )
         await session.commit()
         await _edit_message(callback.message, _thanks_text(user, lang))
         await AdminNotifyService().notify_bot_feedback(
             bot=callback.bot,
             feedback=feedback,
             user=user,
+            platform="telegram_bot",
         )
         await callback.answer()
         return
@@ -394,13 +397,16 @@ async def feedback_callback_handler(callback: CallbackQuery, state: FSMContext, 
             return
 
         await feedback_repo.save_disliked(feedback, code, feedback_dislike_label(code, lang))
-        await BotFeedbackService(session).finish_feedback(feedback, user)
+        await BotFeedbackService(session).finish_feedback(
+            feedback, user, platform="telegram_bot",
+        )
         await session.commit()
         await _edit_message(callback.message, _thanks_text(user, lang))
         await AdminNotifyService().notify_bot_feedback(
             bot=callback.bot,
             feedback=feedback,
             user=user,
+            platform="telegram_bot",
         )
         await callback.answer()
         return
@@ -587,7 +593,9 @@ async def feedback_other_text_handler(message: Message, state: FSMContext, sessi
     if field in {"disliked", "paid_sub"}:
         code = "paid_other" if field == "paid_sub" else "other"
         await feedback_repo.save_disliked(feedback, code, text[:1000])
-        await BotFeedbackService(session).finish_feedback(feedback, user)
+        await BotFeedbackService(session).finish_feedback(
+            feedback, user, platform="telegram_bot",
+        )
         await state.clear()
         await session.commit()
         await _edit_stored_message(
@@ -599,6 +607,7 @@ async def feedback_other_text_handler(message: Message, state: FSMContext, sessi
             bot=message.bot,
             feedback=feedback,
             user=user,
+            platform="telegram_bot",
         )
         return
 
@@ -658,7 +667,9 @@ async def feedback_dislike_detail_handler(message: Message, state: FSMContext, s
         attachment_file_id=attachment_file_id,
         attachment_type=attachment_type,
     )
-    await BotFeedbackService(session).finish_feedback(feedback, user)
+    await BotFeedbackService(session).finish_feedback(
+        feedback, user, platform="telegram_bot",
+    )
     await state.clear()
     await session.commit()
     await _edit_stored_message(
@@ -671,6 +682,7 @@ async def feedback_dislike_detail_handler(message: Message, state: FSMContext, s
         bot=message.bot,
         feedback=feedback,
         user=user,
+        platform="telegram_bot",
     )
 
 

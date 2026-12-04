@@ -2743,7 +2743,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 admission = await reserve_native_report(
                     session_factory, user_id=actor.id, description=description,
                     app_version=report.app_version, screen=report.screen,
-                    screenshot=screenshot,
+                    screenshot=screenshot, submitted_platform="iphone_pwa",
                 )
             except NativeReportRateLimited:
                 raise PwaAuthError("pwa_report_rate_limited", status_code=429)
@@ -2993,7 +2993,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 data = await _small_json(
                     request, PwaOrdinaryFeedbackSubmit, max_bytes=8192,
                 )
-                learner, feedback = await ActivityFeedbackService(db).submit(actor.id, data)
+                learner, feedback = await ActivityFeedbackService(db).submit(
+                    actor.id, data, platform="iphone_pwa",
+                )
             if bot is not None:
                 # Like the Telegram handler, notify only after commit. Admin
                 # transport failure must never undo an accepted learner answer.
@@ -3001,6 +3003,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     from app.services.admin_notify_service import AdminNotifyService
                     await AdminNotifyService().notify_bot_feedback(
                         bot=bot, feedback=feedback, user=learner,
+                        platform="iphone_pwa",
                     )
                 except Exception:
                     import logging
@@ -3071,6 +3074,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                         # a historical Telegram photo/document when adding text.
                         attachment_file_id=response.attachment_file_id,
                         attachment_type=response.attachment_type,
+                        submitted_platform="iphone_pwa",
                     )
                     await db.commit()
                 response_id = response.id
@@ -3079,7 +3083,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     from app.services.admin_notify_service import AdminNotifyService
                     await AdminNotifyService().notify_release_feedback_response(
                         bot, campaign=campaign, response=response,
-                        user=learner, event="comment",
+                        user=learner, event="comment", platform="iphone_pwa",
                     )
                 except Exception:
                     import logging
@@ -3144,6 +3148,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     user=learner,
                     rating=data.rating,
                     comment_text=comment or None,
+                    submitted_platform="iphone_pwa",
                 )
                 discount_id = await service.create_discount_for_response(
                     campaign=campaign, response=response, user=learner,
@@ -3158,7 +3163,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     from app.services.admin_notify_service import AdminNotifyService
                     await AdminNotifyService().notify_release_feedback_response(
                         bot, campaign=campaign, response=response,
-                        user=learner, event="rating",
+                        user=learner, event="rating", platform="iphone_pwa",
                     )
                 except Exception:
                     import logging

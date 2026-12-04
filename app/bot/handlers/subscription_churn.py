@@ -67,6 +67,7 @@ async def subscription_churn_reason_handler(callback: CallbackQuery, session):
         bot=callback.bot,
         feedback=feedback,
         user=user,
+        platform="telegram_bot",
     )
 
     await callback.answer()

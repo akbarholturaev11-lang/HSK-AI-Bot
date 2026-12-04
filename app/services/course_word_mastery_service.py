@@ -155,16 +155,18 @@ class CourseWordMasteryService:
         )
         return list(result.scalars().all())
 
-    async def _all_rows(self, user_id: int, skill: str) -> dict[str, CourseWordMastery]:
+    async def _all_rows(self, user_id: int, skill: str, *, words=None) -> dict[str, CourseWordMastery]:
         """Shu ko'nikma bo'yicha barcha yozuvlar. Lug'at hajmi bilan
         chegaralangan (~1200), shuning uchun to'liq o'qish xavfsiz — va bu
-        SQL `NOT IN` ga mingta ieroglif uzatishdan ancha arzon."""
-        result = await self.session.execute(
-            sa_select(CourseWordMastery).where(
-                CourseWordMastery.user_id == user_id,
-                CourseWordMastery.skill == skill,
-            )
+        SQL `NOT IN` ga mingta ieroglif uzatishdan ancha arzon.
+        Natija yozishda `words` faqat o'sha bounded batch'ni o'qiydi."""
+        query = sa_select(CourseWordMastery).where(
+            CourseWordMastery.user_id == user_id,
+            CourseWordMastery.skill == skill,
         )
+        if words is not None:
+            query = query.where(CourseWordMastery.zh.in_(words))
+        result = await self.session.execute(query)
         return {row.zh: row for row in result.scalars().all()}
 
     async def weak_seed(self, user_id: int, *, limit: int = SEED_LIMIT) -> list[str]:
@@ -299,6 +301,7 @@ class CourseWordMasteryService:
         skill: str,
         results: list,
         timezone_offset_minutes: int = 0,
+        level: str | None = None,
     ) -> int:
         """Mashq natijasini yozadi. Yozilgan so'zlar sonini qaytaradi.
 
@@ -318,7 +321,7 @@ class CourseWordMasteryService:
             if not isinstance(item, dict):
                 continue
             zh = str(item.get("hanzi") or "").strip()
-            if not zh or not word_position(zh):
+            if not zh or not word_position(zh, level):
                 # Server lug'atida yo'q — mijoz o'ylab topgan bo'lishi mumkin.
                 continue
             correct = bool(item.get("correct"))
@@ -327,7 +330,7 @@ class CourseWordMasteryService:
             return 0
 
         try:
-            rows = await self._all_rows(user_id, skill)
+            rows = await self._all_rows(user_id, skill, words=merged)
             for zh, correct in merged.items():
                 row = rows.get(zh)
                 if row is None:

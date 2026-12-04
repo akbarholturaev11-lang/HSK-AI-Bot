@@ -27,7 +27,7 @@ def _utc(value):
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
-async def reserve_native_report(session_factory, *, user_id, description, app_version, screen, screenshot, now=None):
+async def reserve_native_report(session_factory, *, user_id, description, app_version, screen, screenshot, now=None, submitted_platform: str = "android"):
     now = now or datetime.now(timezone.utc)
     if not 5 <= len(description) <= 2000 or len(app_version) > 40 or len(screen) > 80:
         raise ValueError("Invalid native report bounds")
@@ -57,12 +57,15 @@ async def reserve_native_report(session_factory, *, user_id, description, app_ve
                     raise NativeReportRateLimited()
                 sent = row.notification_state == "sent"
                 row.last_attempt_at = now
+                if not row.submitted_platform and submitted_platform:
+                    row.submitted_platform = submitted_platform
                 if not sent:
                     row.notification_state = "pending"
             else:
                 sent = False
                 row = AdminPwaNativeReport(user_id=user_id, deduplication_key=key,
                     description=description, app_version=app_version, screen=screen,
+                    submitted_platform=submitted_platform,
                     attachment_bytes=screenshot, notification_state="pending",
                     created_at=now, last_attempt_at=now, expires_at=now+timedelta(days=RETENTION_DAYS))
                 db.add(row)

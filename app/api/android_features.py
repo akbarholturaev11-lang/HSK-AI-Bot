@@ -2267,7 +2267,8 @@ def create_android_features_router(
                 try:
                     admission = await reserve_native_report(session_factory, user_id=user.id,
                         description=report.description, app_version=report.app_version,
-                        screen=report.screen, screenshot=screenshot)
+                        screen=report.screen, screenshot=screenshot,
+                        submitted_platform="android")
                 except NativeReportRateLimited:
                     raise AndroidFeatureError("android_bug_report_rate_limited", status_code=429)
                 if admission.already_sent:
@@ -2348,10 +2349,14 @@ def create_android_features_router(
             data = await _validated_payload(request, AndroidActivityFeedbackSubmit)
             async with session_factory() as db:
                 actor = await _user(db, request)
-                learner, feedback = await ActivityFeedbackService(db).submit(actor.id, data)
+                learner, feedback = await ActivityFeedbackService(db).submit(
+                    actor.id, data, platform="android",
+                )
             if bot is not None:
                 try:
-                    await AdminNotifyService().notify_bot_feedback(bot=bot, feedback=feedback, user=learner)
+                    await AdminNotifyService().notify_bot_feedback(
+                        bot=bot, feedback=feedback, user=learner, platform="android",
+                    )
                 except Exception:
                     logger.exception("Android ordinary feedback admin notice failed")
             return JSONResponse({"ok": True, "feedback_id": data.feedback_id, "completed": True},

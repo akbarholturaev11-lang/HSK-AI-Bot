@@ -31,6 +31,51 @@ def reporter_for(sessions):
 @unittest.skipUnless(PG_URL.startswith("postgresql+asyncpg://"),
                      "set MONITORING_TEST_DATABASE_URL or ANALYTICS_TEST_DATABASE_URL")
 class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
+    async def test_learning_loop_collection_failure_reaches_inbox_without_private_content(self):
+        from app.api.course_exercise_receipts import create_course_exercise_receipts_router
+        from app.services.course_knowledge_collection_service import CourseKnowledgeCollectionService
+        from tests import test_analytics_platform_chain as transport
+
+        async with pg_sessions(PG_URL) as sessions:
+            reporter = reporter_for(sessions)
+            settings = SimpleNamespace(BOT_TOKEN="123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijk")
+            app = FastAPI()
+            app.include_router(create_course_exercise_receipts_router(session_factory=sessions, settings_obj=settings))
+            headers = transport.CoursePlatformChainTests.telegram_headers(SimpleNamespace(settings=settings))
+
+            async def read_failure():
+                with patch.object(CourseKnowledgeCollectionService, "project", side_effect=RuntimeError("private answer/token")):
+                    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://hskai.app") as client:
+                        response = await client.post("/api/v3/learning-loop/collection", headers=headers, json={})
+                self.assertEqual(response.status_code, 503)
+                self.assertFalse(response.json()["enabled"])
+                self.assertNotIn("private", response.text)
+
+            with patch.object(backend, "reporter", reporter):
+                await assert_monitoring_chain(self, platform="server", feature="lessons",
+                    failure="server_exception", site="v3_loop_collection", sessions=sessions,
+                    reporter=reporter, trigger=read_failure, inbox_route="/api/admin/v1/inbox/list")
+
+    async def test_learning_loop_optional_schedule_failure_reaches_inbox_without_private_content(self):
+        from app.db.models.user import User
+        from app.services import course_knowledge_collection_service as collection
+
+        async with pg_sessions(PG_URL) as sessions:
+            reporter = reporter_for(sessions)
+
+            async def schedule_failure():
+                async with sessions() as db:
+                    with patch.object(collection.CourseWordMasteryService, "apply_results", side_effect=RuntimeError("private answer/token")):
+                        with self.assertLogs(collection.logger, level="WARNING") as logs:
+                            await collection.schedule_assessment(db, await db.get(User, 1), {"word": "你", "level": "hsk1"},
+                                mode="recognition_choice", correct=True, unaided=True)
+                        self.assertNotIn("private", " ".join(logs.output))
+
+            with patch.object(backend, "reporter", reporter):
+                await assert_monitoring_chain(self, platform="server", feature="lessons",
+                    failure="server_exception", site="v3_loop_mastery", sessions=sessions,
+                    reporter=reporter, trigger=schedule_failure, inbox_route="/api/admin/v1/inbox/list")
+
     async def test_tts_provider_failure_is_unscored_and_reaches_inbox_without_private_text(self):
         import tempfile
         from pathlib import Path

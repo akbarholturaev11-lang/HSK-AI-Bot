@@ -11,6 +11,9 @@ class PaymentMethodDialogContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.host = (SUBSCRIPTION / "SubscriptionCheckoutHost.kt").read_text(encoding="utf-8")
         cls.model = (SUBSCRIPTION / "SubscriptionCheckoutViewModel.kt").read_text(encoding="utf-8")
+        cls.modal = (ROOT / "android/app/src/main/java/com/pomp/hskai/core/design/components/HskModal.kt").read_text(encoding="utf-8").split(
+            "fun HskCenteredModal(", 1
+        )[1].split("fun HskModalBadge(", 1)[0]
 
     def test_payment_method_and_country_are_centered_without_a_second_currency_picker(self):
         # The ViewModel owns the derived currency: choosing a card country
@@ -21,11 +24,27 @@ class PaymentMethodDialogContractTests(unittest.TestCase):
             "// Optional: only for users who want to change the default bank/wallet.", 1
         )[0]
         for block in (dialog, country):
-            self.assertIn("Dialog(", block)
-            self.assertIn("usePlatformDefaultWidth = false", block)
-            self.assertIn("fillMaxWidth(0.92f)", block)
-            self.assertIn("RoundedCornerShape(20.dp)", block)
+            self.assertIn("HskCenteredModal(", block)
+            self.assertIn("body = {", block)
             self.assertNotIn("ModalBottomSheet", block)
+        # Centering, viewport bounds and platform dismissal belong to the shared
+        # container after extraction; the call sites still own checkout state.
+        for token in (
+            "Dialog(", "usePlatformDefaultWidth = false",
+            "contentAlignment = Alignment.Center", ".widthIn(max = maxWidth)",
+            ".heightIn(max = maxHeight * 0.92f)", "RoundedCornerShape(24.dp)",
+            "dismissOnBackPress = dismissOnBackPress",
+            "dismissOnClickOutside = dismissOnClickOutside",
+        ):
+            self.assertIn(token, self.modal)
+        self.assertIn("PaymentMethodsContent(state, copy, onBank, onMethod)", dialog)
+        self.assertIn("onDismissRequest = onDismiss", dialog)
+        self.assertIn("onCloseClick = onDismiss", dialog)
+        self.assertIn("RegionContent(", country)
+        self.assertIn("onDismissRequest = model::dismissRegionSelector", country)
+        self.assertIn("dismissOnBackPress = !state.regionDialogRequired", country)
+        self.assertIn("dismissOnClickOutside = !state.regionDialogRequired", country)
+        self.assertIn("onCloseClick = if (!state.regionDialogRequired) model::dismissRegionSelector else null", country)
         self.assertIn("onRegion = { region ->", country)
         self.assertIn("model.chooseRegion(region)", country)
         self.assertIn("selectedRegion = region", country)
@@ -39,6 +58,14 @@ class PaymentMethodDialogContractTests(unittest.TestCase):
                           ("onSessionReplacing = {", "onSessionLinked = {")):
             block = application.split(hook, 1)[1].split(end, 1)[0]
             self.assertIn("appSettings.clearPaymentRegion()", block)
+
+    def test_inline_method_step_keeps_its_title_after_modal_extraction(self):
+        step = self.host.split("CheckoutStep.METHOD -> {", 1)[1].split("CheckoutStep.PAY ->", 1)[0]
+        self.assertIn("copy.getString(R.string.sub_method)", step)
+        self.assertIn("PaymentMethodsContent(state, copy,", step)
+        self.assertLess(step.index("R.string.sub_method"), step.index("PaymentMethodsContent("))
+        choices = self.host.split("private fun PaymentMethodsContent(", 1)[1].split("private fun PayContent(", 1)[0]
+        self.assertNotIn("R.string.sub_method", choices)
 
     def test_method_selection_is_optional_and_quote_follows_plan_continue(self):
         self.assertIn("listOf(CheckoutStep.PLANS, CheckoutStep.PAY)", self.model)

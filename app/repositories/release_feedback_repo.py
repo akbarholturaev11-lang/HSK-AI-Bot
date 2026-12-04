@@ -300,6 +300,7 @@ class ReleaseFeedbackRepository:
         attachment_file_id: Optional[str] = None,
         attachment_type: Optional[str] = None,
         discount_campaign_id: Optional[int] = None,
+        submitted_platform: Optional[str] = None,
     ) -> ReleaseFeedbackResponse:
         owner = await self._canonical_owner(
             user=user, user_telegram_id=user_telegram_id,
@@ -313,6 +314,7 @@ class ReleaseFeedbackRepository:
             comment_text=comment_text,
             attachment_file_id=attachment_file_id,
             attachment_type=attachment_type,
+            submitted_platform=submitted_platform,
             discount_campaign_id=discount_campaign_id,
             completed_at=now,
             updated_at=now,
@@ -328,10 +330,13 @@ class ReleaseFeedbackRepository:
         comment_text: Optional[str],
         attachment_file_id: Optional[str] = None,
         attachment_type: Optional[str] = None,
+        submitted_platform: Optional[str] = None,
     ) -> None:
         response.comment_text = comment_text
         response.attachment_file_id = attachment_file_id
         response.attachment_type = attachment_type
+        if submitted_platform:
+            response.submitted_platform = submitted_platform
         response.updated_at = datetime.now(timezone.utc)
         await self.session.flush()
 
