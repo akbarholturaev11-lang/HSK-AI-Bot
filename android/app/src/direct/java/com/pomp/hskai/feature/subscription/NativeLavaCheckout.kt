@@ -32,8 +32,14 @@ import androidx.lifecycle.*
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WarningAmber
 import com.pomp.hskai.HskAiApplication
 import com.pomp.hskai.R
+import com.pomp.hskai.core.design.components.HskCenteredModal
+import com.pomp.hskai.core.design.components.HskModalDestructiveButton
+import com.pomp.hskai.core.design.components.HskModalSecondaryButton
+import com.pomp.hskai.core.design.components.HskModalTone
 import com.pomp.hskai.core.design.components.HskSceneSurface
 
 internal data class NativeLavaRoute(val ownsSurface: Boolean, val providerEntryId: Int? = null)
@@ -354,18 +360,31 @@ internal fun NativeLavaCheckout(owner: ViewModelStoreOwner, origin: String, onCl
         }
     }
     if (supportOpen) ProviderSupportSheet(onDismiss = { supportOpen = false })
-    if (cancelConfirm) AlertDialog(onDismissRequest = { cancelConfirm = false },
-        containerColor = com.pomp.hskai.core.design.ProColors.Surface,
-        titleContentColor = com.pomp.hskai.core.design.ProColors.Ink,
-        textContentColor = com.pomp.hskai.core.design.ProColors.Muted,
-        title = { Text(stringResource(R.string.lava_cancel)) },
-        text = { Text(stringResource(R.string.checkout_cancel_confirm)) },
-        confirmButton = { TextButton(onClick = { cancelConfirm = false; model.cancelRenewal() }) {
-            Text(stringResource(R.string.lava_cancel), color = com.pomp.hskai.core.design.ProColors.CtaDeep)
-        } },
-        dismissButton = { TextButton(onClick = { cancelConfirm = false }) {
-            Text(stringResource(R.string.action_back), color = com.pomp.hskai.core.design.ProColors.Muted)
-        } })
+    if (cancelConfirm) {
+        HskCenteredModal(
+            onDismissRequest = { cancelConfirm = false },
+            title = stringResource(R.string.lava_cancel),
+            subtitle = stringResource(R.string.checkout_cancel_confirm),
+            icon = Icons.Filled.WarningAmber,
+            tone = HskModalTone.DESTRUCTIVE,
+            centeredHeader = true,
+            containerColor = com.pomp.hskai.core.design.ProColors.Surface,
+            borderColor = com.pomp.hskai.core.design.ProColors.Line,
+            footer = {
+                HskModalDestructiveButton(
+                    text = stringResource(R.string.lava_cancel),
+                    onClick = {
+                        cancelConfirm = false
+                        model.cancelRenewal()
+                    },
+                )
+                HskModalSecondaryButton(
+                    text = stringResource(R.string.action_back),
+                    onClick = { cancelConfirm = false },
+                )
+            },
+        )
+    }
     return NativeLavaRoute(true)
 }
 

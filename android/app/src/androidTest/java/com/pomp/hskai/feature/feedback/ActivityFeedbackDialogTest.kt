@@ -22,8 +22,7 @@ class ActivityFeedbackDialogTest {
         assertEquals("useful",answer)
         compose.onNodeWithText(context.getString(R.string.hsk_course_pwa_feedback_liked_q)).assertDoesNotExist()
     }
-    @Test fun rewardIsVisibleAndNotNowReplacesCloseWithoutLosingOther() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
+    @Test fun rewardIsVisibleAndHeaderCloseDismissesWithoutExtraButtons() {
         var dismissed = false
         val prompt = ActivityFeedbackPrompt(9, choices = FeedbackChoices(
             liked = listOf(FeedbackOption("other","Other"))),
@@ -32,16 +31,23 @@ class ActivityFeedbackDialogTest {
             onAnswer={},onNext={},onBack={},onClose={dismissed=true}) } }
         compose.onNodeWithText("30 minutes Pro").assertIsDisplayed()
         compose.onNodeWithText("Other").assertIsDisplayed()
-        compose.onNodeWithContentDescription(context.getString(R.string.hsk_common_action_close)).assertDoesNotExist()
-        compose.onNodeWithText("Not now").performClick()
+        compose.onNodeWithText("Not now").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Not now").performClick()
         assertEquals(true,dismissed)
     }
-    @Test fun requiredCommentDoesNotRepeatTheHeadingAsFieldLabel() {
+    @Test fun requiredCommentUsesHeaderBackAndSinglePrimaryAction() {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
+        var backed = false
         val prompt=ActivityFeedbackPrompt(8,choices=FeedbackChoices(liked=listOf(FeedbackOption("other","Other"))))
+        val cleanCommentHeading = context.getString(R.string.hsk_common_bot_releaseFeedback_commentButton)
+            .replace(Regex("^[^\\p{L}\\p{N}]+"), "")
+            .trim()
         compose.setContent { PompHskAiTheme { ActivityFeedbackDialog(ActivityFeedbackState(prompt=prompt,
-            draft=mapOf("liked_code" to "other"),step=1),onAnswer={},onNext={},onBack={},onClose={}) } }
-        compose.onAllNodesWithText(context.getString(R.string.hsk_course_pwa_feedback_detail_q)).assertCountEquals(1)
+            draft=mapOf("liked_code" to "other"),step=1),onAnswer={},onNext={},onBack={backed=true},onClose={}) } }
+        compose.onAllNodesWithText(cleanCommentHeading).assertCountEquals(1)
         compose.onNodeWithContentDescription(context.getString(R.string.hsk_course_pwa_feedback_detail_q)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.hsk_common_action_back)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(context.getString(R.string.hsk_common_action_back)).performClick()
+        assertEquals(true, backed)
     }
 }

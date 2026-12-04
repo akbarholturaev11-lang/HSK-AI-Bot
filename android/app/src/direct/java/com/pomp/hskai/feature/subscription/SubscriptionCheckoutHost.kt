@@ -39,16 +39,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.HeadsetMic
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.pomp.hskai.core.design.components.HskCenteredModal
+import com.pomp.hskai.core.design.components.HskModalPrimaryButton
+import com.pomp.hskai.core.design.components.HskModalSecondaryButton
+import com.pomp.hskai.core.design.components.HskModalTone
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -332,8 +337,17 @@ internal fun DirectSubscriptionCheckoutHost(
                         onRetryCurrency = { model.chooseCurrency(currencyForRegion(state.region)) },
                         onDiscount = { waitingInvite = true; model.startDiscount() },
                     )
-                    CheckoutStep.METHOD -> PaymentMethodsContent(state, copy,
-                        onBank = model::chooseBank, onMethod = model::chooseMethod)
+                    CheckoutStep.METHOD -> {
+                        Text(
+                            copy.getString(R.string.sub_method),
+                            color = C.text,
+                            fontSize = 20.sp,
+                            lineHeight = 24.sp,
+                            fontWeight = FontWeight.Black,
+                        )
+                        PaymentMethodsContent(state, copy,
+                            onBank = model::chooseBank, onMethod = model::chooseMethod)
+                    }
                     CheckoutStep.PAY -> PayContent(
                         state = state, copy = copy,
                         qrActions = qrActions, onToggleQr = { qrActions = !qrActions },
@@ -414,31 +428,32 @@ internal fun DirectSubscriptionCheckoutHost(
     if (renewalConfirmOpen) {
         val dates = renewalDates(state)
         if (dates != null) {
-            AlertDialog(
+            HskCenteredModal(
                 onDismissRequest = { renewalConfirmOpen = false },
+                title = copy.getString(R.string.sub_renewal_confirm_title),
+                subtitle = copy.getString(
+                    R.string.sub_renewal_confirm_body,
+                    dates.current,
+                    copy.getString(planLabelId(state.plan)),
+                    dates.next,
+                ),
+                icon = Icons.Filled.Schedule,
+                tone = HskModalTone.PRO,
+                centeredHeader = true,
                 containerColor = C.surface,
-                title = {
-                    Text(copy.getString(R.string.sub_renewal_confirm_title),
-                        color = C.text, fontWeight = FontWeight.Black)
-                },
-                text = {
-                    Text(copy.getString(
-                        R.string.sub_renewal_confirm_body,
-                        dates.current,
-                        copy.getString(planLabelId(state.plan)),
-                        dates.next,
-                    ), color = C.muted)
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        renewalConfirmOpen = false
-                        model.next()
-                    }) { Text(copy.getString(R.string.action_continue), color = C.accentInk) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { renewalConfirmOpen = false }) {
-                        Text(copy.getString(R.string.sub_renewal_edit), color = C.muted)
-                    }
+                borderColor = C.line,
+                footer = {
+                    HskModalPrimaryButton(
+                        text = copy.getString(R.string.action_continue),
+                        onClick = {
+                            renewalConfirmOpen = false
+                            model.next()
+                        },
+                    )
+                    HskModalSecondaryButton(
+                        text = copy.getString(R.string.sub_renewal_edit),
+                        onClick = { renewalConfirmOpen = false },
+                    )
                 },
             )
         } else {
@@ -462,20 +477,22 @@ internal fun DirectSubscriptionCheckoutHost(
     // derived and saved by the ViewModel; no independent currency picker.
     if (state.regionDialogOpen && !state.loading &&
         state.overview?.checkoutAllowed == true) {
-        Dialog(
+        HskCenteredModal(
             onDismissRequest = model::dismissRegionSelector,
-            properties = DialogProperties(
-                usePlatformDefaultWidth = false,
-                dismissOnBackPress = !state.regionDialogRequired,
-                dismissOnClickOutside = !state.regionDialogRequired,
-            ),
-        ) {
-            Column(
-                Modifier.fillMaxWidth(0.92f).heightIn(max = 650.dp)
-                    .background(C.surface, RoundedCornerShape(20.dp))
-                    .padding(18.dp).verticalScroll(rememberScrollState()),
-            ) {
-                RegionContent(state = state, copy = copy,
+            title = copy.getString(R.string.sub_route_title),
+            subtitle = copy.getString(R.string.sub_route_body),
+            icon = Icons.Filled.Language,
+            tone = HskModalTone.PRO,
+            dismissOnBackPress = !state.regionDialogRequired,
+            dismissOnClickOutside = !state.regionDialogRequired,
+            containerColor = C.surface,
+            borderColor = C.line,
+            onCloseClick = if (!state.regionDialogRequired) model::dismissRegionSelector else null,
+            closeContentDescription = copy.getString(R.string.action_close),
+            body = {
+                RegionContent(
+                    state = state,
+                    copy = copy,
                     allRegions = providerAvailable && state.overview?.mode == "subscription",
                     onRegion = { region ->
                         if (providerAvailable && state.overview?.mode == "subscription") {
@@ -483,15 +500,10 @@ internal fun DirectSubscriptionCheckoutHost(
                             routeOverride = null
                         }
                         model.chooseRegion(region)
-                    })
-                if (!state.regionDialogRequired) {
-                    TextButton(onClick = model::dismissRegionSelector,
-                        modifier = Modifier.align(Alignment.End)) {
-                        Text(copy.getString(R.string.action_close), color = C.accentInk)
-                    }
-                }
-            }
-        }
+                    },
+                )
+            },
+        )
     }
     // Optional: only for users who want to change the default bank/wallet.
     // This is never another mandatory checkout step.
@@ -525,11 +537,6 @@ internal fun DirectSubscriptionCheckoutHost(
 
 @Composable
 private fun RegionContent(state: SubscriptionCheckoutState, copy: Context, allRegions: Boolean = false, onRegion: (String) -> Unit) {
-    Text(copy.getString(R.string.sub_route_title), color = C.text, fontSize = 22.sp,
-        lineHeight = 26.sp, fontWeight = FontWeight.Black)
-    Spacer(Modifier.height(7.dp))
-    Text(copy.getString(R.string.sub_route_body), color = C.muted, fontSize = 13.sp, lineHeight = 19.sp)
-    Spacer(Modifier.height(16.dp))
     val regions = if (allRegions) CHECKOUT_REGIONS else state.overview?.let(::regionalManualRegions).orEmpty()
     ChoiceGroup {
         regions.forEachIndexed { index, region ->
@@ -669,34 +676,24 @@ private fun PaymentMethodDialog(
     onBank: (String) -> Unit,
     onMethod: (String) -> Unit,
 ) {
-    Dialog(
+    HskCenteredModal(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Column(
-            Modifier.fillMaxWidth(0.92f).heightIn(max = 620.dp)
-                .background(C.surface, RoundedCornerShape(20.dp))
-                .padding(18.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(9.dp),
-        ) {
+        title = copy.getString(R.string.sub_method),
+        icon = Icons.Filled.WorkspacePremium,
+        tone = HskModalTone.PRO,
+        containerColor = C.surface,
+        borderColor = C.line,
+        onCloseClick = onDismiss,
+        closeContentDescription = copy.getString(R.string.action_close),
+        body = {
             PaymentMethodsContent(state, copy, onBank, onMethod)
-            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
-                Text(copy.getString(R.string.action_back), color = C.accentInk)
-            }
-        }
-    }
+        },
+    )
 }
 
 @Composable
 private fun PaymentMethodsContent(state: SubscriptionCheckoutState, copy: Context,
     onBank: (String) -> Unit, onMethod: (String) -> Unit) {
-    Text(
-        copy.getString(R.string.sub_method),
-        color = C.text,
-        fontSize = 20.sp,
-        lineHeight = 24.sp,
-        fontWeight = FontWeight.Black,
-    )
     ChoiceGroup {
         if (state.region == "cn") {
             val methods = availablePaymentOptions(

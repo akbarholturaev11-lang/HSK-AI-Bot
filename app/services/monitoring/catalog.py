@@ -155,12 +155,15 @@ CLIENT_SITES = frozenset({
     # self-checks
     "queue", "backend_writer",
 })
-INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider", "learning_loop_retention"})
+INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider", "learning_loop_retention", "v3_loop_mastery"})
 
 # Exact learner route path -> (feature_code, site_code). Generated once from the
 # source inventory (task 1.1) and reviewed; each new learner route adds one line.
 # The coverage check fails on a missing or stale entry.
 ROUTE_MAP = {
+    "/api/v3/learning-loop/collection": ("lessons", "v3_loop_collection"),
+    "/api/v3/pwa/learning-loop/collection": ("lessons", "v3_loop_collection"),
+    "/api/v3/android/learning-loop/collection": ("lessons", "v3_loop_collection"),
     "/api/v3/learning-loop/receipts/issue": ("lessons", "v3_loop_issue"),
     "/api/v3/learning-loop/receipts/start": ("lessons", "v3_loop_start"),
     "/api/v3/learning-loop/receipts/shown": ("lessons", "v3_loop_shown"),

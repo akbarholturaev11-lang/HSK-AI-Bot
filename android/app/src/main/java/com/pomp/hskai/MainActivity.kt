@@ -30,13 +30,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import com.pomp.hskai.core.design.components.HskCenteredModal
+import com.pomp.hskai.core.design.components.HskModalPrimaryButton
+import com.pomp.hskai.core.design.components.HskModalSecondaryButton
+import com.pomp.hskai.core.design.components.HskModalTertiaryButton
+import com.pomp.hskai.core.design.components.HskModalTone
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -2061,68 +2067,53 @@ private fun AppRoot(
             }
 
             courseState.trackError?.let { error ->
-                AlertDialog(
+                HskCenteredModal(
                     onDismissRequest = courseViewModel::consumeTrackError,
-                    title = { Text(stringResource(R.string.hsk_course_course_picker_version)) },
-                    text = { Text(stringResource(error.messageRes)) },
-                    confirmButton = {
-                        TextButton(onClick = courseViewModel::retryTrackSwitch) {
-                            Text(stringResource(R.string.hsk_course_lesson_flow_retry))
-                        }
+                    title = stringResource(R.string.hsk_course_course_picker_version),
+                    subtitle = stringResource(error.messageRes),
+                    icon = Icons.Filled.WarningAmber,
+                    tone = HskModalTone.WARNING,
+                    centeredHeader = true,
+                    onCloseClick = courseViewModel::consumeTrackError,
+                    closeContentDescription = stringResource(R.string.hsk_common_action_close),
+                    footer = {
+                        HskModalPrimaryButton(
+                            text = stringResource(R.string.hsk_course_lesson_flow_retry),
+                            onClick = courseViewModel::retryTrackSwitch,
+                        )
                     },
-                    dismissButton = {
-                        TextButton(onClick = courseViewModel::consumeTrackError) {
-                            Text(stringResource(R.string.hsk_common_action_close))
-                        }
-                    },
-                    containerColor = PompColors.Paper,
                 )
             }
 
             if (BuildConfig.EXTERNAL_CHECKOUT_ENABLED && hsk30PaymentRejectionVisible) {
-                AlertDialog(
-                    onDismissRequest = {},
-                    properties = DialogProperties(
-                        dismissOnBackPress = false,
-                        dismissOnClickOutside = false,
-                    ),
-                    title = {
-                        Text(
-                            stringResource(R.string.hsk30_payment_rejected_title),
-                            color = PompColors.Ink,
-                        )
-                    },
-                    text = {
-                        Text(
-                            stringResource(R.string.hsk30_payment_rejected_body),
-                            color = PompColors.InkSecondary,
-                        )
-                    },
-                    confirmButton = {
-                        TextButton(
+                val dismissRejected: () -> Unit = {
+                    hsk30PaymentRejectionVisible = false
+                    openLesson = null
+                    selectedTab = MainTab.COURSE
+                    courseViewModel.switchCourseTrack("hsk20")
+                }
+                HskCenteredModal(
+                    onDismissRequest = dismissRejected,
+                    title = stringResource(R.string.hsk30_payment_rejected_title),
+                    subtitle = stringResource(R.string.hsk30_payment_rejected_body),
+                    icon = Icons.Filled.WarningAmber,
+                    tone = HskModalTone.WARNING,
+                    centeredHeader = true,
+                    dismissOnBackPress = false,
+                    dismissOnClickOutside = false,
+                    onCloseClick = dismissRejected,
+                    closeContentDescription = stringResource(R.string.hsk30_access_back_hsk20),
+                    footer = {
+                        HskModalPrimaryButton(
+                            text = stringResource(R.string.hsk30_payment_retry),
                             onClick = {
                                 hsk30PaymentRejectionVisible = false
                                 openLesson = null
                                 selectedTab = MainTab.COURSE
                                 openHsk30ContentGate()
                             },
-                        ) {
-                            Text(stringResource(R.string.hsk30_payment_retry))
-                        }
+                        )
                     },
-                    dismissButton = {
-                        TextButton(
-                            onClick = {
-                                hsk30PaymentRejectionVisible = false
-                                openLesson = null
-                                selectedTab = MainTab.COURSE
-                                courseViewModel.switchCourseTrack("hsk20")
-                            },
-                        ) {
-                            Text(stringResource(R.string.hsk30_access_back_hsk20))
-                        }
-                    },
-                    containerColor = PompColors.Paper,
                 )
             }
             if (bugReportIntroVisible) {

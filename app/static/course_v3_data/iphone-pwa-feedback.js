@@ -5,6 +5,9 @@
   "use strict";
   if (location.pathname !== "/iphone-pwa/course") return;
 
+  var CHAT_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  var CHECK_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>';
+  var BACK_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
   var root = document.createElement("div");
   root.id = "hsk-pwa-feedback-root";
   root.hidden = true;
@@ -13,23 +16,32 @@
     '<section class="hsk-pwa-feedback-card" role="dialog" aria-modal="true" style="outline:none" ' +
       'aria-labelledby="hsk-pwa-feedback-title" tabindex="-1">' +
       '<div class="hsk-pwa-feedback-head">' +
+        '<button type="button" class="hsk-pwa-feedback-navback" id="hsk-pwa-feedback-back" hidden>' + BACK_SVG + '</button>' +
+        '<span class="hsk-pwa-feedback-badge" id="hsk-pwa-feedback-badge" aria-hidden="true">' + CHAT_SVG + '</span>' +
         '<h2 class="hsk-pwa-feedback-title" id="hsk-pwa-feedback-title">HSK AI</h2>' +
         '<button type="button" class="hsk-pwa-feedback-close" data-pwa-feedback-close>×</button>' +
       '</div>' +
+      '<div class="hsk-pwa-feedback-steps" id="hsk-pwa-feedback-steps" aria-hidden="true" hidden></div>' +
       '<p class="hsk-pwa-feedback-context" id="hsk-pwa-feedback-context"></p>' +
       '<div id="hsk-pwa-feedback-form"></div>' +
       '<p class="hsk-pwa-feedback-status" id="hsk-pwa-feedback-status" role="status" aria-live="polite"></p>' +
-      '<button type="button" class="hsk-pwa-feedback-primary" id="hsk-pwa-feedback-submit" hidden></button>' +
+      '<div class="hsk-pwa-feedback-foot">' +
+        '<button type="button" class="hsk-pwa-feedback-primary" id="hsk-pwa-feedback-submit" hidden></button>' +
+      '</div>' +
     '</section>';
   document.body.appendChild(root);
 
   var panel = root.querySelector('[role="dialog"]');
   var form = root.querySelector("#hsk-pwa-feedback-form");
+  var badge = root.querySelector("#hsk-pwa-feedback-badge");
   var heading = root.querySelector("#hsk-pwa-feedback-title");
+  var stepDots = root.querySelector("#hsk-pwa-feedback-steps");
   var contextCopy = root.querySelector("#hsk-pwa-feedback-context");
   var status = root.querySelector("#hsk-pwa-feedback-status");
   var submitButton = root.querySelector("#hsk-pwa-feedback-submit");
+  var backButton = root.querySelector("#hsk-pwa-feedback-back");
   submitButton.hidden = true;
+  backButton.hidden = true;
   var closeButton = root.querySelector(".hsk-pwa-feedback-close");
   var lastFocus = null;
   var generation = 0;
@@ -45,11 +57,14 @@
   function markOrdinaryShown() { ordinaryRetryAt = Date.now() + ordinaryRetryMs; sessionPrompted = true; }
   function ordinaryCopy() {
     var label = selected.dismiss_label || course("pwaPush.later");
-    closeButton.textContent = label;
+    closeButton.hidden = false;
+    closeButton.textContent = "×";
     closeButton.setAttribute("aria-label", label);
-    closeButton.setAttribute("style", "width:auto;min-width:44px;flex:0 0 auto;padding:0 10px;font-size:12px;white-space:nowrap;border-radius:12px");
-    contextCopy.setAttribute("style", "font-size:12px;line-height:15px;overflow-wrap:anywhere");
-    contextCopy.textContent = !selected.paid && isValidLabel(selected.reward_hint) ? selected.reward_hint : "";
+    closeButton.setAttribute("data-mode", "icon");
+    badge.innerHTML = CHAT_SVG;
+    var reward = !selected.paid && isValidLabel(selected.reward_hint) ? selected.reward_hint : "";
+    contextCopy.setAttribute("data-tone", reward ? "reward" : "plain");
+    contextCopy.textContent = reward;
   }
   var guided = false;
   var guidedStep = 0;
@@ -90,6 +105,12 @@
     selected = null;
     busy = false;
     submitButton.disabled = false;
+    backButton.hidden = true;
+    badge.hidden = false;
+    badge.innerHTML = CHAT_SVG;
+    closeButton.hidden = false;
+    stepDots.hidden = true;
+    panel.setAttribute("data-stage", "form");
     draft = {};
     guided = false;
     guidedRetry = false;
@@ -206,6 +227,9 @@
 
   function renderOrdinary() {
     if (guided) { renderGuidedOrdinary(); return; }
+    stepDots.hidden = true;
+    backButton.hidden = true;
+    badge.hidden = false;
     form.replaceChildren();
     if (!selected || !selected.choices) return;
     var choices = selected.choices;
@@ -285,8 +309,21 @@
     var steps = ordinarySteps();
     guidedStep = Math.min(guidedStep, steps.length - 1);
     var step = steps[guidedStep];
+    stepDots.replaceChildren();
+    if (steps.length > 1) {
+      stepDots.hidden = false;
+      for (var idx = 0; idx < steps.length; idx++) {
+        var dot = make("span", "hsk-pwa-feedback-dot");
+        dot.setAttribute("data-state", idx === guidedStep ? "active" : (idx < guidedStep ? "passed" : "idle"));
+        stepDots.appendChild(dot);
+      }
+    } else {
+      stepDots.hidden = true;
+    }
+    var cleanCommentTitle = String(common("bot.releaseFeedback.commentButton") || "")
+      .replace(/^[^\p{L}\p{N}]+/u, "").trim();
     heading.textContent = step.options ? course(QUESTIONS[step.mark])
-      : common("bot.releaseFeedback.commentButton");
+      : (cleanCommentTitle || common("bot.releaseFeedback.commentButton"));
     if (step.options) {
       form.appendChild(choiceField(step.mark, step.options, draft[step.key], function (code) {
         draft[step.key] = code;
@@ -300,11 +337,16 @@
       form.appendChild(commentField(common("bot.releaseFeedback.commentButton"), step.key, true));
     }
     // Radio answers advance in one tap, just like the existing bot keyboard.
-    // Text needs one action; a failed final write exposes the same retry action.
+    // Text needs one action; back lives in the header left slot (no 3-button stack).
     submitButton.hidden = !!step.options && !guidedRetry;
     submitButton.textContent = guidedStep < steps.length - 1
       ? common("action.continue") : course("subscriptionPage.submit");
     submitButton.disabled = busy || (!step.options && !String(draft[step.key] || "").trim());
+    var canBack = guidedStep > 0;
+    backButton.hidden = !canBack;
+    badge.hidden = canBack;
+    backButton.disabled = busy;
+    backButton.setAttribute("aria-label", common("action.back"));
     var focus = form.querySelector(step.options ? '[role="radiogroup"]' : "textarea");
     if (focus) {
       focus.tabIndex = -1;
@@ -365,6 +407,12 @@
     kind = null;
     guided = false;
     panel.setAttribute("style", "outline:none");
+    panel.setAttribute("data-stage", "form");
+    stepDots.hidden = true;
+    backButton.hidden = true;
+    badge.hidden = false;
+    badge.innerHTML = CHAT_SVG;
+    closeButton.hidden = false;
     restoreDraft();
     if (Array.isArray(data.release) && data.release.length) {
       var entry = data.release.find(function (item) {
@@ -422,7 +470,7 @@
           !validChoices(feedback.choices.liked).length || !validChoices(feedback.choices.disliked).length) return;
       if (!showAvailable({ordinary:feedback, release:[]})) return;
       guided = true;
-      panel.setAttribute("style", "outline:none;background:var(--hsk-paper)");
+      panel.setAttribute("style", "outline:none");
       guidedRetry = false;
       guidedStep = ordinarySteps().findIndex(function (step) { return !draft[step.key]; });
       if (guidedStep < 0) guidedStep = ordinarySteps().length - 1;
@@ -468,7 +516,10 @@
       lastFocus = document.activeElement;
       heading.textContent = lessonTitle(level, lessonId);
       ordinaryCopy();
-      if (!contextCopy.textContent) contextCopy.textContent = course("pwaFeedback.body");
+      if (!contextCopy.textContent) {
+        contextCopy.setAttribute("data-tone", "plain");
+        contextCopy.textContent = course("pwaFeedback.body");
+      }
       submitButton.disabled = false;
       root.hidden = false;
       markOrdinaryShown();
@@ -502,8 +553,9 @@
       if (!release.length || !showAvailable({ordinary:null, release:release.slice(0, 1)})) return;
       try { localStorage.setItem(RELEASE_SEEN_PREFIX + release[0].campaign_id, "1"); } catch (_) { return; }
       lastFocus = document.activeElement;
-      contextCopy.setAttribute("style", "");
-      closeButton.setAttribute("style", "");
+      contextCopy.setAttribute("data-tone", "plain");
+      closeButton.hidden = false;
+      closeButton.setAttribute("data-mode", "icon");
       closeButton.textContent = "×";
       contextCopy.textContent = isValidLabel(release[0].message_text) ? release[0].message_text.slice(0, 400) : "";
       submitButton.disabled = false;
@@ -607,13 +659,20 @@
       selected = null;
       guided = false;
       guidedRetry = false;
+      stepDots.hidden = true;
+      backButton.hidden = true;
+      badge.hidden = false;
+      badge.innerHTML = CHECK_SVG;
+      closeButton.hidden = true;
+      panel.setAttribute("data-stage", "sent");
       form.replaceChildren();
-      heading.textContent = "HSK AI";
+      heading.textContent = common("bot.releaseFeedback.thanks") || "HSK AI";
+      contextCopy.setAttribute("data-tone", "plain");
       contextCopy.textContent = "";
-      setStatus(common("bot.releaseFeedback.thanks"));
+      setStatus("");
       submitButton.hidden = true;
       if (refreshReward && typeof refreshPwaCheckoutMap === "function") refreshPwaCheckoutMap().catch(function(){});
-      if (compactSubmission) setTimeout(function(){if(token === generation)close();},1200);
+      setTimeout(function(){if(token === generation)close();}, compactSubmission ? 1200 : 1400);
     } catch (_) {
       if (token !== generation || root.hidden) return;
       setStatus(course("subscriptionPage.error"));
@@ -632,6 +691,7 @@
     if (ev.target.closest("[data-pwa-feedback-close]")) close();
   });
   submitButton.addEventListener("click", submit);
+  backButton.addEventListener("click", back);
   document.addEventListener("keydown", function (ev) {
     if (root.hidden) return;
     if (ev.key === "Escape") { ev.preventDefault(); close(); return; }
