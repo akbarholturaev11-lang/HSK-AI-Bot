@@ -38,7 +38,9 @@ MAX_WORDS = 2000
 FACT_LIMIT = 2000
 COMPLETION_LIMIT = 1000
 MODES = ("recognition_choice", "listening_choice", "tiles", "pronunciation")
-SKILLS = {"recognition_choice": "recognition", "listening_choice": "listening", "tiles": "tiles"}
+# Text-only private word rubrics prove no listening or pronunciation. Those
+# need a reviewed audio-bound contract in the later media/client integration.
+SKILLS = {"recognition_choice": "recognition", "tiles": "tiles"}
 BASE = {"ok": True, "enabled": False, "collection": None}
 COMPLETION_SOURCES = ("course_v3", "android_course", "desktop_course")
 
@@ -297,7 +299,7 @@ class CourseKnowledgeCollectionService:
             "scope": {"level": level, "levels": levels,
                 "kind": "current_and_confirmed_earlier_bands" if complete_earlier else "current_band",
                 "earlier_band_history": "complete" if complete_earlier else "unknown" if earlier else "not_applicable",
-                "vocabulary_complete": not word_limit, "receipt_history": "bounded" if len(events) > FACT_LIMIT else "retained",
+                "vocabulary_limit_reached": word_limit, "receipt_history": "bounded" if len(events) > FACT_LIMIT else "retained",
                 "completion_history": "bounded" if len(completed_rows) > COMPLETION_LIMIT else "retained",
                 "invalid_provenance": invalid_facts, "counts_are": "observed_lower_bounds",
                 "knowledge_outcome": False},

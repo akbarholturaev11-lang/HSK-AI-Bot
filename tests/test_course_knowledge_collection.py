@@ -164,10 +164,12 @@ class CollectionTests(unittest.IsolatedAsyncioTestCase):
         await self.answer_word(task=word_snapshot(item_id="tiles", reverse=True, mode="tiles"))
         self.assertEqual([(row.skill, row.correct_count) for row in await self.mastery()], [("recognition", 1)])
         modes = (await self.project())["collection"]["items"][0]["modes"]
-        for mode in ("recognition_choice", "listening_choice", "tiles"):
+        for mode in ("recognition_choice", "tiles"):
             self.assertEqual(modes[mode]["status"], "task_success")
             self.assertIsNone(modes[mode]["delayed_recall"])
         self.assertEqual(modes["pronunciation"]["status"], "unassessed")
+        self.assertEqual(modes["listening_choice"]["status"], "unassessed")
+        self.assertIsNone(modes["listening_choice"]["last_assessment"])
 
     async def test_due_date_is_orthogonal_and_legacy_boxes_or_repaired_mistakes_never_verify(self):
         today = (self.stamp + timedelta(hours=14)).date()
@@ -340,6 +342,11 @@ class CollectionTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(collection, "words_for_exact_level", return_value=[]):
             with self.assertRaisesRegex(ValueError, "content_unavailable"):
                 await self.project()
+        with patch.object(collection, "MAX_WORDS", 1):
+            data = (await self.project())["collection"]
+        self.assertTrue(data["scope"]["vocabulary_limit_reached"])
+        self.assertEqual(data["scope"]["counts_are"], "observed_lower_bounds")
+        self.assertEqual(data["vocabulary_words"], 1)
 
     async def test_non_word_probe_history_cannot_consume_the_word_evidence_read_budget(self):
         await self.answer_word()
