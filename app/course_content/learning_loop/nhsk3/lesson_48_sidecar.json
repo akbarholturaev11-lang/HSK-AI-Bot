@@ -1,9 +1,44 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.propose_first_high_speed_train_ride.v1.scene",
+      "nhsk3.propose_first_high_speed_train_ride.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "model": {
+        "pinyin": "Wǒ hái méi zuò guo gāotiě, zánmen zuò gāotiě qù, zěnmeyàng?",
+        "ru": "Мне ещё не доводилось ездить на скоростном поезде. Давай поедем на нём?",
+        "tj": "Ман ҳоло бо қатораи баландсуръат нарафтаам, бо он равем чӣ хел?",
+        "uz": "Men hali tezyurar poyezdda yurmaganman, shunda tezyurar poyezdda boramizmi?",
+        "zh": "我还没坐过高铁，咱们坐高铁去，怎么样？"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:48:section:2:card:1",
+        "lesson:nhsk3:48:section:2:card:2",
+        "lesson:nhsk3:48:section:2:card:3",
+        "lesson:nhsk3:48:section:2:card:4",
+        "lesson:nhsk3:48:section:2:card:5",
+        "lesson:nhsk3:48:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Первая поездка на скоростном поезде",
+        "tj": "Сафари аввал бо қатораи баландсуръат",
+        "uz": "Tezyurar poyezdda birinchi safar"
+      },
+      "statement": {
+        "ru": "Предложить первую поездку на скоростном поезде",
+        "tj": "Сафари аввал бо қатораи баландсуръатро пешниҳод кардан",
+        "uz": "Ilk tezyurar poyezd safarini taklif qilish"
+      },
+      "task_ids": [
+        "nhsk3.propose_first_high_speed_train_ride.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 48,
     "level": "nhsk3",
     "next_question": null,
@@ -13,7 +48,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "1983dfce27398eeb26249949ae6886697be834120e3ffa317a98653876d64fd1",
+  "digest": "e2e81fda7e603d8da97835a9dbfbb8c3f8176b9a478a115299441a9ee0fd5578",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

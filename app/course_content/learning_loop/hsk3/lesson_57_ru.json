@@ -1,0 +1,143 @@
+{
+  "digest": "445c3a7dd5863ed8ec460054ece6d167c571b13b761318da459bbae560a1c8a5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+  "tasks": [
+    {
+      "exposure_id": "hsk3.request_dictionary_return.v1",
+      "item_id": "hsk3.request_dictionary_return.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Вернуть словарь в библиотеку",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ qù túshūguǎn jiè běn shū.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Пойду в библиотеку взять книгу.",
+            "zh": "我去图书馆借本书。"
+          },
+          {
+            "pinyin": "Bāng wǒ bǎ zhè běn cídiǎn huán le ba.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Верни, пожалуйста, этот словарь за меня.",
+            "zh": "帮我把这本词典还了吧。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "帮",
+          "我",
+          "把",
+          "这",
+          "本",
+          "词典",
+          "还",
+          "了",
+          "吧"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Вернуть словарь в библиотеку",
+        "tokens": [
+          "本",
+          "了",
+          "这",
+          "我",
+          "把",
+          "还",
+          "吧",
+          "帮",
+          "词典"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk3.request_dictionary_return.v1",
+      "item_id": "hsk3.request_dictionary_return.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Вернуть словарь в библиотеку",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ qù túshūguǎn jiè běn shū.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Пойду в библиотеку взять книгу.",
+            "zh": "我去图书馆借本书。"
+          },
+          {
+            "pinyin": "Bāng wǒ bǎ zhè běn cídiǎn huán le ba.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Верни, пожалуйста, этот словарь за меня.",
+            "zh": "帮我把这本词典还了吧。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "帮",
+          "我",
+          "把",
+          "这",
+          "本",
+          "词典",
+          "还",
+          "了",
+          "吧"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Попросите вернуть этот словарь за вас. Начните с «помоги мне».",
+        "tokens": [
+          "本",
+          "了",
+          "这",
+          "我",
+          "把",
+          "还",
+          "吧",
+          "帮",
+          "词典"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

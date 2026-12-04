@@ -1,0 +1,135 @@
+{
+  "digest": "7d5322d961d4839a5e31987c0185f72f4371c08cd150dcb30262efc78315dc0a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
+  "tasks": [
+    {
+      "exposure_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "item_id": "nhsk2.invite_listener_up_toward_speaker.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Ба боло назди ман биё",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jiāyuè, kuài xiàlái ba, dì-yī cì qù Zhōngguó péngyou jiā, bié wǎn le.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Ҷяюэ, зуд поён биё, бори аввал ба хонаи дӯсти чинӣ меравем, дер накун.",
+            "zh": "家月，快下来吧，第一次去中国朋友家，别晚了。"
+          },
+          {
+            "pinyin": "Hái yǒu shíjiān, nǐ shànglái ba.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ҳоло вақт ҳаст, ту боло биё.",
+            "zh": "还有时间，你上来吧。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "还",
+          "有",
+          "时间",
+          "你",
+          "上",
+          "来",
+          "吧"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Ба боло назди ман биё",
+        "tokens": [
+          "来",
+          "你",
+          "上",
+          "还",
+          "有",
+          "吧",
+          "时间"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "item_id": "nhsk2.invite_listener_up_toward_speaker.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Ба боло назди ман биё",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jiāyuè, kuài xiàlái ba, dì-yī cì qù Zhōngguó péngyou jiā, bié wǎn le.",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Ҷяюэ, зуд поён биё, бори аввал ба хонаи дӯсти чинӣ меравем, дер накун.",
+            "zh": "家月，快下来吧，第一次去中国朋友家，别晚了。"
+          },
+          {
+            "pinyin": "Hái yǒu shíjiān, nǐ shànglái ba.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ҳоло вақт ҳаст, ту боло биё.",
+            "zh": "还有时间，你上来吧。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "还",
+          "有",
+          "时间",
+          "你",
+          "上",
+          "来",
+          "吧"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Шумо боло ҳастед. Гӯед, ки ҳоло вақт ҳаст ва ҳамсуҳбатро ба боло назди худ даъват кунед.",
+        "tokens": [
+          "来",
+          "你",
+          "上",
+          "还",
+          "有",
+          "吧",
+          "时间"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,19 +1,64 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk1.state_reading_now.v1.scene",
+      "hsk1.state_reading_now.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.state_reading_now.v1",
+      "model": {
+        "pinyin": "Wǒ zài kàn shū ne.",
+        "ru": "Я сейчас читаю книгу.",
+        "tj": "Ман ҳоло китоб мехонам.",
+        "uz": "Men hozir kitob o'qiyapman.",
+        "zh": "我在看书呢。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:52:section:1:card:1",
+        "lesson:hsk1:52:section:1:card:2",
+        "lesson:hsk1:52:section:1:card:3",
+        "lesson:hsk1:52:section:1:card:4",
+        "lesson:hsk1:52:section:1:card:5",
+        "lesson:hsk1:52:section:1:card:6",
+        "lesson:hsk1:52:section:1:card:7",
+        "lesson:hsk1:52:section:1:card:8",
+        "lesson:hsk1:52:section:1:card:9",
+        "lesson:hsk1:52:section:2:card:1",
+        "lesson:hsk1:52:section:2:card:2",
+        "lesson:hsk1:52:section:2:card:3"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Сейчас читаю книгу",
+        "tj": "Ҳоло китоб мехонам",
+        "uz": "Hozir kitob o‘qish"
+      },
+      "statement": {
+        "ru": "Назвать действие, происходящее сейчас",
+        "tj": "Амали ҳозираро гуфтан",
+        "uz": "Hozirgi harakatni aytish"
+      },
+      "task_ids": [
+        "hsk1.state_reading_now.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 52,
     "level": "hsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, что вы делаете сейчас?",
+      "tj": "Чӣ тавр мегӯед, ки ҳоло чӣ кор мекунед?",
+      "uz": "Hozir nima qilayotganingizni qanday aytasiz?"
+    },
+    "next_source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+    "next_task_id": "hsk1.state_reading_now.v1.mission",
     "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "ea750c2be106969674709a16e543cd6300f8fe0faafc4325875cfe841e57b555",
+  "digest": "53efbed980631d6ff939c04738d15e909593194a2f1020ad3a5043bba92c3dca",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

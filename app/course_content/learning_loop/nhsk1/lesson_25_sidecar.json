@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "unsupported_task",
     "lesson_order": 25,
     "level": "nhsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как назвать месяц и день по-китайски?",
+      "tj": "Моҳу рӯзро ба чинӣ чӣ тавр мегӯед?",
+      "uz": "Oy va kunni xitoycha qanday aytasiz?"
+    },
+    "next_source_sha": "054d207843f89122c232a34800b69e49a1cc4ab362241ff07d6b47f65ad8dafd",
+    "next_task_id": "nhsk1.state_september_date.v1.mission",
     "source_sha": "a6fa18ae87fc570e65f85391d5a8cb268618aacfed13421f469feaa386c57786",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "0a5eb6205de417254bbc9c29199b003a9552a921f59ebddcca5f2bd2e9a836f4",
+  "digest": "7d67c1fcc58d3625227c09206971e94889688ae54d3d1572d0ede4502fa64749",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

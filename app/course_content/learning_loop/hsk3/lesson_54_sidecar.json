@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "teaching_unavailable",
     "lesson_order": 54,
     "level": "hsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как попросить вернуть книгу за вас?",
+      "tj": "Баргардондани китобро аз касе чӣ тавр хоҳиш мекунед?",
+      "uz": "Birovdan kitobni qaytarishni qanday iltimos qilasiz?"
+    },
+    "next_source_sha": "5e938ed180439d7f3d6c06f48b0d00f9235694a9bbe00ad03df5ac7f3bbfc8d7",
+    "next_task_id": "hsk3.request_dictionary_return.v1.mission",
     "source_sha": "68e83c53dbecef286dac4998fac60e2296ab0fb469cdcc13e51a999217535769",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "98d56cd3e97e53231f97c3cc9dbf17a2f2b1ea7c8781b2e2f7112c95ae46d60a",
+  "digest": "95deea3a97e4923af2d22d1b34ec1f0aeb0243f948ce4a1e3515b5db64919af0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

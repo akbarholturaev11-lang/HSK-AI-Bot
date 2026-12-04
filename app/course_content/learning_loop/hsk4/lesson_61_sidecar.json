@@ -3,7 +3,7 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "teaching_unavailable",
     "lesson_order": 61,
     "level": "hsk4",
     "next_question": null,
@@ -13,7 +13,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "0dcc154d9849e4a519d62c28798f7eb8b0bc63468b8d15327abfb3049a74695f",
+  "digest": "28b7e6c479fe3b1d52ef4fef9852099ae8b5080af8db4e65605a6376a36064ed",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

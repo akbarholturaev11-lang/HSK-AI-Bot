@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "teaching_unavailable",
     "lesson_order": 15,
     "level": "hsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, что подходят оба варианта?",
+      "tj": "Мувофиқ будани ҳар ду вариантро чӣ тавр мегӯед?",
+      "uz": "Ikki variantning ikkalasi ham mosligini qanday aytasiz?"
+    },
+    "next_source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+    "next_task_id": "hsk3.offer_either_drink.v1.mission",
     "source_sha": "7ef1cc5fa1bca260a66e6c392a895523fac14d00917baf748b0bd7116a231eac",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "66944f6ff956acb0bd68850cc1aad666ffaab35e6f1c2bf1ee71253832349d00",
+  "digest": "16b46fc31ee0e8be0b840605d5fb6b8e4ed24647cdb51feacc5690ed49850792",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

@@ -1,0 +1,127 @@
+{
+  "digest": "078de8efc9030e62d3f0305a1fd922d944d80920234db4d788444f6a59ca184b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
+  "tasks": [
+    {
+      "exposure_id": "nhsk1.state_milk_purchase_intent.v1",
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Планы на супермаркет",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ qù chāoshì mǎi shénme?",
+            "source_ref": "dialogues.1.dialogue.2",
+            "speaker": "A",
+            "translation": "Что ты собираешься купить в супермаркете?",
+            "zh": "你去超市买什么？"
+          },
+          {
+            "pinyin": "Wǒ xiǎng mǎi xiē niúnǎi.",
+            "source_ref": "dialogues.1.dialogue.3",
+            "speaker": "B",
+            "translation": "Я хочу купить немного молока.",
+            "zh": "我想买些牛奶。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "想",
+          "买",
+          "些",
+          "牛奶"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Планы на супермаркет",
+        "tokens": [
+          "想",
+          "我",
+          "牛奶",
+          "些",
+          "买"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.2",
+        "dialogues.1.dialogue.3"
+      ],
+      "source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk1.state_milk_purchase_intent.v1",
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Планы на супермаркет",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ qù chāoshì mǎi shénme?",
+            "source_ref": "dialogues.1.dialogue.2",
+            "speaker": "A",
+            "translation": "Что ты собираешься купить в супермаркете?",
+            "zh": "你去超市买什么？"
+          },
+          {
+            "pinyin": "Wǒ xiǎng mǎi xiē niúnǎi.",
+            "source_ref": "dialogues.1.dialogue.3",
+            "speaker": "B",
+            "translation": "Я хочу купить немного молока.",
+            "zh": "我想买些牛奶。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "想",
+          "买",
+          "些",
+          "牛奶"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Скажите, что хотите купить немного молока. Начните с «я».",
+        "tokens": [
+          "想",
+          "我",
+          "牛奶",
+          "些",
+          "买"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.2",
+        "dialogues.1.dialogue.3"
+      ],
+      "source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

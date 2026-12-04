@@ -1,0 +1,111 @@
+{
+  "digest": "a7e806d1f550a5ccc07640af906406658259501ca35fa3009d66b678955791a4",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "74dd08e29fa89050200ae8d7b79a4687af5068e5ad863b7ee18bc12b55776b5a",
+  "tasks": [
+    {
+      "exposure_id": "nhsk3.explain_running_over_after_call.v1",
+      "item_id": "nhsk3.explain_running_over_after_call.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Qo‘ng‘iroqdan keyin darhol",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Méi guānxi. Nǐ zěnme zhème kuài jiù guòlái le?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "A",
+            "translation": "Hechqisi yo‘q. Qanday qilib bunchalik tez kelib qolding?",
+            "zh": "没关系。你怎么这么快就过来了？"
+          },
+          {
+            "pinyin": "Wǒ zhèngzài qiúchǎng dǎqiú ne, jiē le nǐ de diànhuà jiù pǎo guòlái le.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "B",
+            "translation": "Men sport maydonida to‘p o‘ynayotgan edim, qo‘ng‘irog‘ingni olib darrov yugurib keldim.",
+            "zh": "我正在球场打球呢，接了你的电话就跑过来了。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "我正在球场打球呢，接了你的电话就跑过来了。",
+          "我正在家里睡觉，还没接电话。",
+          "我接了你的电话以后一直没过来。"
+        ],
+        "pinyin": "",
+        "prompt": "Qo‘ng‘iroqdan keyin darhol",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.1",
+        "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "74dd08e29fa89050200ae8d7b79a4687af5068e5ad863b7ee18bc12b55776b5a",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk3.explain_running_over_after_call.v1",
+      "item_id": "nhsk3.explain_running_over_after_call.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Qo‘ng‘iroqdan keyin darhol",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Méi guānxi. Nǐ zěnme zhème kuài jiù guòlái le?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "A",
+            "translation": "Hechqisi yo‘q. Qanday qilib bunchalik tez kelib qolding?",
+            "zh": "没关系。你怎么这么快就过来了？"
+          },
+          {
+            "pinyin": "Wǒ zhèngzài qiúchǎng dǎqiú ne, jiē le nǐ de diànhuà jiù pǎo guòlái le.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "B",
+            "translation": "Men sport maydonida to‘p o‘ynayotgan edim, qo‘ng‘irog‘ingni olib darrov yugurib keldim.",
+            "zh": "我正在球场打球呢，接了你的电话就跑过来了。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "我正在球场打球呢，接了你的电话就跑过来了。",
+          "我正在家里睡觉，还没接电话。",
+          "我接了你的电话以后一直没过来。"
+        ],
+        "pinyin": "",
+        "prompt": "Maydonda to‘p o‘ynayotgan paytda qo‘ng‘iroqni olib, darhol yugurib kelgan qahramonning javobini tanlang.",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.1",
+        "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "74dd08e29fa89050200ae8d7b79a4687af5068e5ad863b7ee18bc12b55776b5a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

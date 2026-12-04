@@ -1,0 +1,147 @@
+{
+  "digest": "ddfdadef7315c1417d6fe960d11843c0e1269f89abe301fbe692e249a110651a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "c722ebc1e42eb4cfee19a1c0a9a84f6ba4d06005ebbc134f74ab130aad8a95c7",
+  "tasks": [
+    {
+      "exposure_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Аз серкорӣ дер баргаштан",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jīntiān huílái zhème wǎn a!",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Имрӯз ин қадар дер баргаштӣ!",
+            "zh": "今天回来这么晚啊！"
+          },
+          {
+            "pinyin": "Gōngzuò tài duō le, xiàbān de shíhou méi zuòwán.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Кор хеле зиёд буд, дар вақти аз кор баромадан ҳанӯз тамом накарда будам.",
+            "zh": "工作太多了，下班的时候没做完。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "工作",
+          "太",
+          "多",
+          "了",
+          "下班",
+          "的",
+          "时候",
+          "没",
+          "做",
+          "完"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Аз серкорӣ дер баргаштан",
+        "tokens": [
+          "完",
+          "时候",
+          "多",
+          "做",
+          "了",
+          "工作",
+          "太",
+          "的",
+          "没",
+          "下班"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "c722ebc1e42eb4cfee19a1c0a9a84f6ba4d06005ebbc134f74ab130aad8a95c7",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Аз серкорӣ дер баргаштан",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Jīntiān huílái zhème wǎn a!",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Имрӯз ин қадар дер баргаштӣ!",
+            "zh": "今天回来这么晚啊！"
+          },
+          {
+            "pinyin": "Gōngzuò tài duō le, xiàbān de shíhou méi zuòwán.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Кор хеле зиёд буд, дар вақти аз кор баромадан ҳанӯз тамом накарда будам.",
+            "zh": "工作太多了，下班的时候没做完。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "工作",
+          "太",
+          "多",
+          "了",
+          "下班",
+          "的",
+          "时候",
+          "没",
+          "做",
+          "完"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Гӯед, ки кор хеле зиёд буд ва дар вақти аз кор баромадан ҳанӯз тамом нашуда буд. Аз зиёдии кор оғоз кунед.",
+        "tokens": [
+          "完",
+          "时候",
+          "多",
+          "做",
+          "了",
+          "工作",
+          "太",
+          "的",
+          "没",
+          "下班"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "c722ebc1e42eb4cfee19a1c0a9a84f6ba4d06005ebbc134f74ab130aad8a95c7",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

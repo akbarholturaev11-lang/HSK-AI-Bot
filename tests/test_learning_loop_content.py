@@ -7,7 +7,7 @@ import shutil
 import tempfile
 import unittest
 from unittest.mock import patch, Mock
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 
 from app.services import course_exercise_receipt_service as receipts
@@ -15,7 +15,7 @@ from app.services.course_learning_loop_content import (
     LEVELS, LOCALES, PartLearningLoopContent, content_digest, load_part_content,
 )
 from scripts import course_learning_loop_content as compiler
-from scripts.gen_course_v3_from_seed import load_seed_lesson
+from scripts.gen_course_v3_from_seed import load_seed_lesson, loadjson
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,7 +34,12 @@ class LearningLoopContentTests(unittest.TestCase):
         reviewed = json.loads((ROOT / compiler.REVIEW_PATH).read_text())["entries"]
         self.assertEqual(self.summary["reviewed_objectives"], len(reviewed))
         self.assertTrue(0 < self.summary["available_parts"] < 746)
-        self.assertGreater(self.summary["fallback_parts"]["unreviewed"], 0)
+        reviewed_sources = {(row["level"], row["source_lesson"]) for row in reviewed}
+        source_parts = [(json.loads(path.read_text())["level"],
+                         json.loads(path.read_text())["source_lesson"]) for path in self.before]
+        self.assertEqual(reviewed_sources, set(source_parts))
+        self.assertEqual(self.summary["fallback_parts"].get("unreviewed", 0),
+                         sum(source not in reviewed_sources for source in source_parts))
         for path, digest in self.before.items():
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, str(path))
 
@@ -171,6 +176,129 @@ class LearningLoopContentTests(unittest.TestCase):
              patch.object(compiler, "build", side_effect=AssertionError("mixed generation")), \
              redirect_stdout(StringIO()), self.assertRaises(SystemExit):
             compiler.main()
+
+    def test_reviewed_display_corrections_preserve_original_source_keys_and_context(self):
+        catalog = json.loads((ROOT / compiler.REVIEW_PATH).read_text())
+        cases = {
+            "hsk1.state_workplace.v1": (1, "uz", "Men maktabda ishlayman."),
+            "hsk1.describe_table.v1": (0, "tj", "Болои миз чӣ аст?"),
+            "hsk1.state_clock_time.v1": (1, "uz", "Hozir soat o‘ndan o‘n daqiqa o‘tdi."),
+            "hsk1.state_arrival_transport.v1": (0, "ru", "Как вы добрались до гостиницы?"),
+            "hsk4.correct_prior_work_expectation.v1":
+                (1, "ru", "Не напоминай! Казалось, новая работа лучше прежней, а оказалось, что она даже хуже."),
+            "nhsk2.invite_listener_up_toward_speaker.v1":
+                (1, "uz", "Hali vaqt bor, sen yuqoriga oldimga chiq."),
+            "nhsk2.prefer_left_watch_appearance.v1":
+                (3, "ru", "Мне тоже кажется, что часы слева красивее тех, что справа."),
+            "nhsk3.offer_library_return_help.v1":
+                (1, "ru", "После обеда у меня всего два занятия, могу помочь тебе: сходить в библиотеку и вернуть книгу."),
+            "nhsk3.describe_cat_care_duration_and_initial_state.v1":
+                (1, "ru", "Уже больше года. Когда мы впервые его увидели, он был грязным и маленьким."),
+        }
+        for item_id, (index, lang, expected) in cases.items():
+            row = next(item for item in catalog["entries"] if item["id"] == item_id)
+            seed = load_seed_lesson(row["level"], row["source_lesson"])
+            block = loadjson(seed["dialogue_json"], [])[row["source_block"]]
+            source = block["dialogue"][row["start_line"]:row["start_line"] + row["turn_count"]]
+            original = copy.deepcopy(source)
+            shown = compiler.display_lines(row, source)
+            self.assertEqual(shown[index - row["start_line"]][lang], expected)
+            self.assertEqual(source, original)
+            self.assertEqual([(v["zh"], v["pinyin"], v["speaker"]) for v in shown],
+                             [(v["zh"], v["pinyin"], v["speaker"]) for v in source])
+            self.assertEqual(compiler.source_context(row["level"], row["source_lesson"], seed, block), row["context_sha"])
+        # 饭店 is ambiguous in isolation; all three original scene labels
+        # explicitly locate this exchange outside a hotel.
+        hotel = loadjson(load_seed_lesson("hsk1", 15)["dialogue_json"], [])[1]
+        for lang, word in (("uz", "mehmonxona"), ("ru", "гостиниц"), ("tj", "меҳмонхона")):
+            self.assertIn(word, hotel["scene_" + lang].lower())
+
+    def test_display_corrections_reject_drift_foreign_fields_and_unreviewed_copy(self):
+        row = next(v for v in json.loads((ROOT / compiler.REVIEW_PATH).read_text())["entries"]
+                   if v["id"] == "hsk1.state_workplace.v1")
+        lines = loadjson(load_seed_lesson("hsk1", 9)["dialogue_json"], [])[1]["dialogue"][:2]
+        changes = [lambda v: v["display_overrides"][0].update(original_digest="0"*64),
+                   lambda v: v["display_overrides"][0].update(source_line=3),
+                   lambda v: v["display_overrides"][0].update(zh="changed"),
+                   lambda v: v["display_overrides"][0]["values"].update(answer_index=0),
+                   lambda v: v["display_overrides"][0].update(values={lang: lines[1][lang] for lang in LOCALES}),
+                   lambda v: v["display_overrides"].append(copy.deepcopy(v["display_overrides"][0]))]
+        for index, change in enumerate(changes):
+            bad = copy.deepcopy(row); change(bad)
+            with self.subTest(change=index), self.assertRaises(ValueError):
+                compiler.display_lines(bad, lines)
+        with self.assertRaisesRegex(ValueError, "mixed Latin/Cyrillic"):
+            compiler.checked_locale_copy(dict(uz="borаman", ru="Работа", tj="Кор"))
+
+    def test_legacy_price_unit_error_is_excluded_from_the_reviewed_fruit_task(self):
+        # 三块五 means 3.5 yuan (five jiao), while the frozen UZ/TJ line
+        # incorrectly says five fen. Its legacy graded fields need their own
+        # source-bound migration; display QA must not silently approve it.
+        block = loadjson(load_seed_lesson("hsk2", 11)["dialogue_json"], [])[2]
+        self.assertEqual(block["dialogue"][1]["zh"], "三块五一斤。")
+        reviewed = json.loads((ROOT / compiler.REVIEW_PATH).read_text())["entries"]
+        rows = [row for row in reviewed if (row["level"], row["source_lesson"]) == ("hsk2", 11)]
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertFalse(row["source_block"] == 2 and
+                             row["start_line"] <= 1 < row["start_line"] + row["turn_count"])
+
+    def test_named_source_speakers_keep_identity_while_presentation_uses_two_roles(self):
+        row = next(v for v in json.loads((ROOT / compiler.REVIEW_PATH).read_text())["entries"]
+                   if v["id"] == "hsk3.present_weekend_plan.v1")
+        source = loadjson(load_seed_lesson("hsk3", 1)["dialogue_json"], [])[0]["dialogue"][:2]
+        original = copy.deepcopy(source)
+        task = compiler.build_task(row, source, ["dialogues.0.dialogue.0", "dialogues.0.dialogue.1"], "1"*64, "ru", "mission")
+        self.assertEqual([v.speaker for v in task.presentation.turns], ["A", "B"])
+        self.assertEqual([v["speaker"] for v in source], ["小丽", "小刚"])
+        self.assertEqual(source, original)
+        self.assertEqual(task.presentation.turns[1].zh, original[1]["zh"])
+        self.assertEqual(task.presentation.turns[1].pinyin, original[1]["pinyin"])
+        self.assertEqual(compiler.speaker_roles(source + source), {"小丽": "A", "小刚": "B"})
+        self.assertEqual(compiler.speaker_roles([{"speaker": "B"}, {"speaker": "A"}]), {"B": "B", "A": "A"})
+        for invalid in ([{"speaker": "A"}], [{"speaker": v} for v in ("甲", "乙", "丙")],
+                        [{"speaker": []}, {"speaker": "B"}]):
+            with self.assertRaises(ValueError):
+                compiler.speaker_roles(invalid)
+
+    def test_identical_turns_in_a_different_scene_cannot_fulfil_the_reviewed_context(self):
+        source = [dict(speaker="A", zh="你在哪儿？", pinyin="Nǐ zài nǎr?", uz="a", ru="a", tj="a"),
+                  dict(speaker="B", zh="我在这儿。", pinyin="Wǒ zài zhèr.", uz="b", ru="b", tj="b")]
+        original_scene = dict(uz="uy", ru="дом", tj="хона")
+        shown = [{"speaker": v["speaker"], "zh": v["zh"], "pinyin": v["pinyin"],
+                  "text": {lang: v[lang] for lang in LOCALES}} for v in source]
+        lesson = {"dialogues": [{"scene": dict(uz="maktab", ru="школа", tj="мактаб"), "dialogue": shown}]}
+        self.assertIsNone(compiler.admitted_window(lesson, source, source_scene=original_scene))
+        lesson["dialogues"][0]["scene"] = original_scene
+        self.assertIsNotNone(compiler.admitted_window(lesson, source, source_scene=original_scene))
+
+    def test_a_question_cannot_echo_the_model_even_with_extra_words_and_punctuation(self):
+        catalog = json.loads((ROOT / compiler.REVIEW_PATH).read_text())
+        row = copy.deepcopy(catalog["entries"][0])
+        seed = copy.deepcopy(load_seed_lesson(row["level"], row["source_lesson"]))
+        blocks = loadjson(seed["dialogue_json"], [])
+        block = blocks[row["source_block"]]
+        block["dialogue"][0]["zh"] = "你说" + block["dialogue"][1]["zh"].rstrip("！") + "了吗？"
+        seed["dialogue_json"] = blocks
+        row["context_sha"] = compiler.source_context(row["level"], row["source_lesson"], seed, block)
+        catalog["entries"] = [row]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); path = root / compiler.REVIEW_PATH
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(catalog, ensure_ascii=False))
+            with self.assertRaisesRegex(ValueError, "exposes the model"):
+                compiler.read_reviews(root, lambda *_: seed)
+
+    def test_public_compiler_errors_do_not_dump_private_question_or_model(self):
+        captured = StringIO()
+        with patch("sys.argv", ["compiler", "--audit"]), \
+             patch.object(compiler, "build", side_effect=ValueError("answer_index=private model")), \
+             redirect_stderr(captured), self.assertRaises(SystemExit) as raised:
+            compiler.main()
+        self.assertEqual(raised.exception.code, 1)
+        self.assertIn("refused", captured.getvalue())
+        self.assertNotIn("answer_index", captured.getvalue())
+        self.assertNotIn("private model", captured.getvalue())
 
     def test_generated_sidecars_are_deterministic_and_never_target_static_assets(self):
         for path, payload in self.outputs.items():

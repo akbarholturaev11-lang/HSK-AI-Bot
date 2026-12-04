@@ -1,19 +1,65 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk1.state_september_date.v1.scene",
+      "nhsk1.state_september_date.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk1.state_september_date.v1",
+      "model": {
+        "pinyin": "Jīntiān jiǔ yuè bā hào.",
+        "ru": "Сегодня 8 сентября.",
+        "tj": "Имрӯз 8 сентябр аст.",
+        "uz": "Bugun 8-sentabr.",
+        "zh": "今天9月8号。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk1:28:section:1:card:1",
+        "lesson:nhsk1:28:section:1:card:2",
+        "lesson:nhsk1:28:section:1:card:3",
+        "lesson:nhsk1:28:section:1:card:4",
+        "lesson:nhsk1:28:section:1:card:5",
+        "lesson:nhsk1:28:section:1:card:6",
+        "lesson:nhsk1:28:section:1:card:7",
+        "lesson:nhsk1:28:section:1:card:8",
+        "lesson:nhsk1:28:section:1:card:9",
+        "lesson:nhsk1:28:section:1:card:10",
+        "lesson:nhsk1:28:section:1:card:11",
+        "lesson:nhsk1:28:section:2:card:1",
+        "lesson:nhsk1:28:section:2:card:2"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Восьмое сентября",
+        "tj": "Ҳаштуми сентябр",
+        "uz": "Sakkizinchi sentabr"
+      },
+      "statement": {
+        "ru": "Назвать сентябрьскую дату",
+        "tj": "Санаи моҳи сентябрро гуфтан",
+        "uz": "Sentabr sanasini aytish"
+      },
+      "task_ids": [
+        "nhsk1.state_september_date.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 28,
     "level": "nhsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как назвать месяц и день по-китайски?",
+      "tj": "Моҳу рӯзро ба чинӣ чӣ тавр мегӯед?",
+      "uz": "Oy va kunni xitoycha qanday aytasiz?"
+    },
+    "next_source_sha": "994d4e37eeb16d7ee641f7c62935f5c3ace9bce98462a01b89c157c00411f002",
+    "next_task_id": "nhsk1.state_september_date.v1.mission",
     "source_sha": "4731392b82b1cb91d81eabcbc30dc86d94600b9811533043365d1836ce72730f",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "b42ba8873b7094e558eddbb776dd5097244b641caa11022780110ca7d56c5912",
+  "digest": "3c8cc9c45024157c9201cfe4bb4b0a97e5b0acbb63802755020abf7b49c2d4fb",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

@@ -1,19 +1,63 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk3.offer_either_drink.v1.scene",
+      "hsk3.offer_either_drink.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk3.offer_either_drink.v1",
+      "model": {
+        "pinyin": "Chá huòzhě kāfēi dōu kěyǐ. Nǐ ne? Nǐ hē shénme?",
+        "ru": "Чай или кофе, всё подойдёт. А ты? Что будешь пить?",
+        "tj": "Чой ё қаҳва, ҳарду мешавад. Ту чӣ? Чӣ менӯшӣ?",
+        "uz": "Choy yoki qahva, ikkalasi ham bo'ladi. Sen-chi? Nima ichasan?",
+        "zh": "茶或者咖啡都可以。你呢？你喝什么？"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk3:16:section:1:card:1",
+        "lesson:hsk3:16:section:1:card:2",
+        "lesson:hsk3:16:section:1:card:3",
+        "lesson:hsk3:16:section:1:card:4",
+        "lesson:hsk3:16:section:1:card:5",
+        "lesson:hsk3:16:section:1:card:6",
+        "lesson:hsk3:16:section:1:card:7",
+        "lesson:hsk3:16:section:1:card:8",
+        "lesson:hsk3:16:section:1:card:9",
+        "lesson:hsk3:16:section:2:card:1",
+        "lesson:hsk3:16:section:2:card:2"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Подойдёт и чай, и кофе",
+        "tj": "Ҳам чой ва ҳам қаҳва мешавад",
+        "uz": "Choy ham, qahva ham bo‘ladi"
+      },
+      "statement": {
+        "ru": "Назвать два подходящих варианта",
+        "tj": "Ду варианти муносибро гуфтан",
+        "uz": "Ikki mos variantni aytish"
+      },
+      "task_ids": [
+        "hsk3.offer_either_drink.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 16,
     "level": "hsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, что подходят оба варианта?",
+      "tj": "Мувофиқ будани ҳар ду вариантро чӣ тавр мегӯед?",
+      "uz": "Ikki variantning ikkalasi ham mosligini qanday aytasiz?"
+    },
+    "next_source_sha": "70cb55306da4aee986bd3c61236835b27adbfceac9ae82ce6f20637b0bd6c3f8",
+    "next_task_id": "hsk3.offer_either_drink.v1.mission",
     "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "7caf62d0c4789dd9b17cac854209e258a4b0b2732d7721fff2ef8946dec106d9",
+  "digest": "a2163769d4720e367bd6493a8db597e7a6abeed8891fbcbda5efa1402cc4ea0b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

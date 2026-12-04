@@ -1,0 +1,147 @@
+{
+  "digest": "a84e381bb60b2c24ca492266e835c957a60f7ab4ae4c306c772ef5df1a1aaf41",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
+  "tasks": [
+    {
+      "exposure_id": "hsk2.postpone_cinema.v1",
+      "item_id": "hsk2.postpone_cinema.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "В кино завтра после полудня",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒmen xiàwǔ qù kàn diànyǐng, hǎo ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Давай во второй половине дня сходим в кино, хорошо?",
+            "zh": "我们下午去看电影，好吗？"
+          },
+          {
+            "pinyin": "Jīntiān xiàwǔ wǒ méiyǒu shíjiān, míngtiān xiàwǔ zài qù ba.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Сегодня после полудня у меня нет времени, давай пойдём завтра после полудня.",
+            "zh": "今天下午我没有时间，明天下午再去吧。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "今天",
+          "下午",
+          "我",
+          "没有",
+          "时间",
+          "明天",
+          "下午",
+          "再",
+          "去",
+          "吧"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "В кино завтра после полудня",
+        "tokens": [
+          "时间",
+          "去",
+          "明天",
+          "下午",
+          "吧",
+          "下午",
+          "我",
+          "今天",
+          "没有",
+          "再"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk2.postpone_cinema.v1",
+      "item_id": "hsk2.postpone_cinema.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "В кино завтра после полудня",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒmen xiàwǔ qù kàn diànyǐng, hǎo ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Давай во второй половине дня сходим в кино, хорошо?",
+            "zh": "我们下午去看电影，好吗？"
+          },
+          {
+            "pinyin": "Jīntiān xiàwǔ wǒ méiyǒu shíjiān, míngtiān xiàwǔ zài qù ba.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Сегодня после полудня у меня нет времени, давай пойдём завтра после полудня.",
+            "zh": "今天下午我没有时间，明天下午再去吧。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "今天",
+          "下午",
+          "我",
+          "没有",
+          "时间",
+          "明天",
+          "下午",
+          "再",
+          "去",
+          "吧"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Скажите, что сегодня после полудня нет времени, затем предложите пойти завтра после полудня.",
+        "tokens": [
+          "时间",
+          "去",
+          "明天",
+          "下午",
+          "吧",
+          "下午",
+          "我",
+          "今天",
+          "没有",
+          "再"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

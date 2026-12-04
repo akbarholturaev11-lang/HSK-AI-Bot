@@ -1,0 +1,119 @@
+{
+  "digest": "63ef5813b6d9c773035be331b3a902e7319373e0a796c21cf1f249fd19b20452",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "1dd0f9f3d30c8d4d260ef89efcc2be8a11dfe7ff3857e194d8e5152f32f66aab",
+  "tasks": [
+    {
+      "exposure_id": "nhsk1.greet_teacher_politely.v1",
+      "item_id": "nhsk1.greet_teacher_politely.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Dars boshidagi salom",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Dàjiā hǎo!",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Hammaga salom!",
+            "zh": "大家好！"
+          },
+          {
+            "pinyin": "Lǎoshī, nín hǎo!",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ustoz, assalomu alaykum!",
+            "zh": "老师，您好！"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "老师",
+          "您",
+          "好"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Dars boshidagi salom",
+        "tokens": [
+          "老师",
+          "您",
+          "好"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "1dd0f9f3d30c8d4d260ef89efcc2be8a11dfe7ff3857e194d8e5152f32f66aab",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk1.greet_teacher_politely.v1",
+      "item_id": "nhsk1.greet_teacher_politely.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Dars boshidagi salom",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Dàjiā hǎo!",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Hammaga salom!",
+            "zh": "大家好！"
+          },
+          {
+            "pinyin": "Lǎoshī, nín hǎo!",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ustoz, assalomu alaykum!",
+            "zh": "老师，您好！"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "老师",
+          "您",
+          "好"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Ustozga murojaat qilib, hurmat shaklida salom bering.",
+        "tokens": [
+          "老师",
+          "您",
+          "好"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "1dd0f9f3d30c8d4d260ef89efcc2be8a11dfe7ff3857e194d8e5152f32f66aab",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

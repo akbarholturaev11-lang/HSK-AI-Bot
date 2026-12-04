@@ -1,0 +1,111 @@
+{
+  "digest": "cd6ae23e231000439533c69c144611055514d4a3af0278db36ef6180042c8cad",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "0f1d698b82af080171f70914c939ca17aa0a3911e8d6c7022cdb1a97da38c746",
+  "tasks": [
+    {
+      "exposure_id": "hsk4.acknowledge_language_limits.v1",
+      "item_id": "hsk4.acknowledge_language_limits.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Ҷавоби дақиқ ба таъриф",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ lái Zhōngguó cái yì nián, Hànyǔ jiù shuō de zhème liúlì, zhēn lìhai!",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Ба Чин ҳамагӣ як сол шуд омадӣ, вале чинӣ ин қадар равон мегӯӣ, зӯр!",
+            "zh": "你来中国才一年，汉语就说得这么流利，真厉害！"
+          },
+          {
+            "pinyin": "Xièxie! Qíshí wǒ de yǔfǎ bú tài hǎo, hěn duō jùzi shuō de dōu bú tài zhǔnquè.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Раҳмат! Дар асл грамматикаам чандон хуб нест, бисёр ҷумлаҳоро он қадар дуруст намегӯям.",
+            "zh": "谢谢！其实我的语法不太好，很多句子说得都不太准确。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "谢谢！其实我的语法不太好，很多句子说得都不太准确。",
+          "我完全不会说汉语。",
+          "我的语法很好，所有句子都说得很准确。"
+        ],
+        "pinyin": "",
+        "prompt": "Ҷавоби дақиқ ба таъриф",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "0f1d698b82af080171f70914c939ca17aa0a3911e8d6c7022cdb1a97da38c746",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk4.acknowledge_language_limits.v1",
+      "item_id": "hsk4.acknowledge_language_limits.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Ҷавоби дақиқ ба таъриф",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ lái Zhōngguó cái yì nián, Hànyǔ jiù shuō de zhème liúlì, zhēn lìhai!",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Ба Чин ҳамагӣ як сол шуд омадӣ, вале чинӣ ин қадар равон мегӯӣ, зӯр!",
+            "zh": "你来中国才一年，汉语就说得这么流利，真厉害！"
+          },
+          {
+            "pinyin": "Xièxie! Qíshí wǒ de yǔfǎ bú tài hǎo, hěn duō jùzi shuō de dōu bú tài zhǔnquè.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Раҳмат! Дар асл грамматикаам чандон хуб нест, бисёр ҷумлаҳоро он қадар дуруст намегӯям.",
+            "zh": "谢谢！其实我的语法不太好，很多句子说得都不太准确。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "谢谢！其实我的语法不太好，很多句子说得都不太准确。",
+          "我完全不会说汉语。",
+          "我的语法很好，所有句子都说得很准确。"
+        ],
+        "pinyin": "",
+        "prompt": "Ҷавоби бо ташаккурро интихоб кунед: грамматика чандон хуб нест ва бисёр ҷумлаҳо он қадар дуруст гуфта намешаванд.",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "0f1d698b82af080171f70914c939ca17aa0a3911e8d6c7022cdb1a97da38c746",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

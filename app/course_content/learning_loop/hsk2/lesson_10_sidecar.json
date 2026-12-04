@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "teaching_unavailable",
     "lesson_order": 10,
     "level": "hsk2",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, кому принадлежит вещь?",
+      "tj": "Чӣ тавр мегӯед, ки ашё аз они кист?",
+      "uz": "Buyum kimniki ekanini qanday aytasiz?"
+    },
+    "next_source_sha": "e6ddfc7c0c9f4c0e1add6432a517acb18dfec47605a3d65c67d22bf9736d32d3",
+    "next_task_id": "hsk2.identify_watch_owner.v1.mission",
     "source_sha": "bfb3c5d3627512768b50a9a9b8e0eb941a11a3adef4328f4863e7d5ba81f7562",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "a3f5dea60ad005710ee24ab473107e024024cb4859ccb7b90c9f022ae8e76fe0",
+  "digest": "041a17a86c60088b60fc3a3e472cd9f6a7df562147cccf8a2668030ecd011a0e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

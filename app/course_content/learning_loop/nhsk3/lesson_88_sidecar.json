@@ -1,9 +1,44 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.report_cancelled_afternoon_meeting.v1.scene",
+      "nhsk3.report_cancelled_afternoon_meeting.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "model": {
+        "pinyin": "Jīntiān xiàwǔ jīnglǐ bú zài, bù kāihuì le.",
+        "ru": "Сегодня после обеда менеджера не будет, совещание отменяется.",
+        "tj": "Имрӯз баъд аз нисфирӯзӣ мудир нест, ҷаласа намешавад.",
+        "uz": "Bugun tushdan keyin menejer yo‘q, yig‘ilish bo‘lmaydi.",
+        "zh": "今天下午经理不在，不开会了。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:88:section:2:card:1",
+        "lesson:nhsk3:88:section:2:card:2",
+        "lesson:nhsk3:88:section:2:card:3",
+        "lesson:nhsk3:88:section:2:card:4",
+        "lesson:nhsk3:88:section:2:card:5",
+        "lesson:nhsk3:88:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Сегодняшнего совещания не будет",
+        "tj": "Ҷаласаи имрӯза намешавад",
+        "uz": "Bugungi yig‘ilish bo‘lmaydi"
+      },
+      "statement": {
+        "ru": "Сообщить об отмене дневного совещания",
+        "tj": "Бекор шудани ҷаласаи баъд аз нисфирӯзиро гуфтан",
+        "uz": "Tushdan keyingi yig‘ilish bekorligini aytish"
+      },
+      "task_ids": [
+        "nhsk3.report_cancelled_afternoon_meeting.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 88,
     "level": "nhsk3",
     "next_question": null,
@@ -13,7 +48,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "affde7b9af4d96002f2b40a37ccfcd561414af120d86fa8709b71fbddaac6217",
+  "digest": "881dbdadd6eb0b40eebac73339f701d25695d48e862a187f13d0e69327df0c37",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

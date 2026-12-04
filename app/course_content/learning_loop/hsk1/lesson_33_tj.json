@@ -1,0 +1,123 @@
+{
+  "digest": "a1701911a2bbb3d1e1e95d7d97b4d2903c0443428fd732a681e7a40c07ba9563",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "c21ef0691c6c21f9ab013165360a262b9f8a403ebf2475aa0cb211ee6e7108dd",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.state_workplace.v1",
+      "item_id": "hsk1.state_workplace.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "hsk1.state_workplace.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Кор дар мактаб",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ zài nǎr gōngzuò?",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Шумо дар куҷо кор мекунед?",
+            "zh": "你在哪儿工作？"
+          },
+          {
+            "pinyin": "Wǒ zài xuéxiào gōngzuò.",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "Ман дар мактаб кор мекунам.",
+            "zh": "我在学校工作。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "在",
+          "学校",
+          "工作"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Кор дар мактаб",
+        "tokens": [
+          "学校",
+          "我",
+          "在",
+          "工作"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "c21ef0691c6c21f9ab013165360a262b9f8a403ebf2475aa0cb211ee6e7108dd",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.state_workplace.v1",
+      "item_id": "hsk1.state_workplace.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_workplace.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Кор дар мактаб",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ zài nǎr gōngzuò?",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Шумо дар куҷо кор мекунед?",
+            "zh": "你在哪儿工作？"
+          },
+          {
+            "pinyin": "Wǒ zài xuéxiào gōngzuò.",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "Ман дар мактаб кор мекунам.",
+            "zh": "我在学校工作。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "在",
+          "学校",
+          "工作"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Дар ин ҳолат шумо дар мактаб кор мекунед. Инро ба чинӣ аз «ман» оғоз карда гӯед.",
+        "tokens": [
+          "学校",
+          "我",
+          "在",
+          "工作"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "c21ef0691c6c21f9ab013165360a262b9f8a403ebf2475aa0cb211ee6e7108dd",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

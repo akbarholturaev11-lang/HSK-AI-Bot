@@ -1,19 +1,63 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.propose_first_high_speed_train_ride.v1.scene",
+      "nhsk3.propose_first_high_speed_train_ride.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "model": {
+        "pinyin": "Wǒ hái méi zuò guo gāotiě, zánmen zuò gāotiě qù, zěnmeyàng?",
+        "ru": "Мне ещё не доводилось ездить на скоростном поезде. Давай поедем на нём?",
+        "tj": "Ман ҳоло бо қатораи баландсуръат нарафтаам, бо он равем чӣ хел?",
+        "uz": "Men hali tezyurar poyezdda yurmaganman, shunda tezyurar poyezdda boramizmi?",
+        "zh": "我还没坐过高铁，咱们坐高铁去，怎么样？"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:42:section:1:card:1",
+        "lesson:nhsk3:42:section:1:card:2",
+        "lesson:nhsk3:42:section:1:card:3",
+        "lesson:nhsk3:42:section:1:card:4",
+        "lesson:nhsk3:42:section:1:card:5",
+        "lesson:nhsk3:42:section:1:card:6",
+        "lesson:nhsk3:42:section:1:card:7",
+        "lesson:nhsk3:42:section:1:card:8",
+        "lesson:nhsk3:42:section:1:card:9",
+        "lesson:nhsk3:42:section:1:card:10",
+        "lesson:nhsk3:42:section:1:card:11"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Первая поездка на скоростном поезде",
+        "tj": "Сафари аввал бо қатораи баландсуръат",
+        "uz": "Tezyurar poyezdda birinchi safar"
+      },
+      "statement": {
+        "ru": "Предложить первую поездку на скоростном поезде",
+        "tj": "Сафари аввал бо қатораи баландсуръатро пешниҳод кардан",
+        "uz": "Ilk tezyurar poyezd safarini taklif qilish"
+      },
+      "task_ids": [
+        "nhsk3.propose_first_high_speed_train_ride.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 42,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как предложить попробовать новый транспорт?",
+      "tj": "Санҷидани нақлиёти навро чӣ тавр пешниҳод мекунед?",
+      "uz": "Yangi transportni sinashni qanday taklif qilasiz?"
+    },
+    "next_source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
+    "next_task_id": "nhsk3.propose_first_high_speed_train_ride.v1.mission",
     "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "f337b545e83e268b5bc27628e41577d65a62a4c5103efe3573c92d49d7ca09f9",
+  "digest": "4b21274ba4f100805c961ec64d59142b0425654a1c4d7fec4a0197550f801406",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

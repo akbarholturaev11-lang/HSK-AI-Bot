@@ -1,19 +1,58 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.describe_neighbourhood_convenience.v1.scene",
+      "nhsk3.describe_neighbourhood_convenience.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "model": {
+        "pinyin": "Xiǎoqū huánjìng tǐng hǎo de, fùjìn mǎi dōngxi yě hěn fāngbiàn, guò mǎlù jiù shì chāoshì.",
+        "ru": "Обстановка хорошая, покупки рядом делать удобно, через дорогу супермаркет.",
+        "tj": "Муҳити маҷмаа хуб аст, харид дар наздикӣ ҳам қулай, аз роҳ гузарӣ супермаркет аст.",
+        "uz": "Majmuaning muhiti yaxshi, yaqin atrofda xarid qilish ham qulay, yo‘lning narigi tomonida supermarket bor.",
+        "zh": "小区环境挺好的，附近买东西也很方便，过马路就是超市。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:120:section:2:card:1",
+        "lesson:nhsk3:120:section:2:card:2",
+        "lesson:nhsk3:120:section:2:card:3",
+        "lesson:nhsk3:120:section:2:card:4",
+        "lesson:nhsk3:120:section:2:card:5",
+        "lesson:nhsk3:120:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Супермаркет через дорогу",
+        "tj": "Супермаркет он сӯйи роҳ",
+        "uz": "Yo‘lning narigi tomonidagi supermarket"
+      },
+      "statement": {
+        "ru": "Описать окружение и удобство района",
+        "tj": "Муҳит ва қулайии маҳалларо тавсиф кардан",
+        "uz": "Mahalla muhiti va qulaylikni tasvirlash"
+      },
+      "task_ids": [
+        "nhsk3.describe_neighbourhood_convenience.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 120,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как назвать длительность и прежнее состояние?",
+      "tj": "Муддат ва ҳолати пешинаро чӣ тавр мегӯед?",
+      "uz": "Muddat va oldingi holatni qanday aytasiz?"
+    },
+    "next_source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+    "next_task_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.mission",
     "source_sha": "3b501d28157122e461f4abdedac6d667dd359ed0ef0998f1c023eac7540e5974",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "c9c694f342a882ae5d177f28e59496ce132196b35b0845b3868948a256728902",
+  "digest": "2d1a54bcc5534927b443fe273ec6a39df159d4110b8dba18b03be16345f9620a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

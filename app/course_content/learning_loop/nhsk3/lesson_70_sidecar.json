@@ -1,19 +1,63 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.explain_running_over_after_call.v1.scene",
+      "nhsk3.explain_running_over_after_call.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.explain_running_over_after_call.v1",
+      "model": {
+        "pinyin": "Wǒ zhèngzài qiúchǎng dǎqiú ne, jiē le nǐ de diànhuà jiù pǎo guòlái le.",
+        "ru": "Я играл на площадке; как только ответил на твой звонок, сразу прибежал.",
+        "tj": "Ман дар майдон тӯб бозӣ мекардам, зангатро гирифтаму фавран давида омадам.",
+        "uz": "Men sport maydonida to‘p o‘ynayotgan edim, qo‘ng‘irog‘ingni olib darrov yugurib keldim.",
+        "zh": "我正在球场打球呢，接了你的电话就跑过来了。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:70:section:1:card:1",
+        "lesson:nhsk3:70:section:1:card:2",
+        "lesson:nhsk3:70:section:1:card:3",
+        "lesson:nhsk3:70:section:1:card:4",
+        "lesson:nhsk3:70:section:1:card:5",
+        "lesson:nhsk3:70:section:1:card:6",
+        "lesson:nhsk3:70:section:1:card:7",
+        "lesson:nhsk3:70:section:1:card:8",
+        "lesson:nhsk3:70:section:1:card:9",
+        "lesson:nhsk3:70:section:1:card:10",
+        "lesson:nhsk3:70:section:1:card:11"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Сразу после звонка",
+        "tj": "Дарҳол баъд аз занг",
+        "uz": "Qo‘ng‘iroqdan keyin darhol"
+      },
+      "statement": {
+        "ru": "Объяснить, что прибежал после звонка",
+        "tj": "Баъд аз занг давида омаданро шарҳ додан",
+        "uz": "Qo‘ng‘iroqdan keyin yugurib kelishni aytish"
+      },
+      "task_ids": [
+        "nhsk3.explain_running_over_after_call.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 70,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как описать немедленное действие после звонка?",
+      "tj": "Амали фавриро баъд аз занг чӣ тавр мегӯед?",
+      "uz": "Qo‘ng‘iroqdan keyingi tez harakatni qanday aytasiz?"
+    },
+    "next_source_sha": "09ddc2319dca9e6f26f627ddc270c5744810ca848cd9f64342ee644f46b37723",
+    "next_task_id": "nhsk3.explain_running_over_after_call.v1.mission",
     "source_sha": "f8e301c94f07676346bfd74a1fdd1825a370ce08fcaf37abd2211f10eec8eafb",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "46ec0b2a8ac9003cd4d654e2773eabbf572cb90fec3d94859740a40616483349",
+  "digest": "f65c0cc2da6c781b72a1249915aff10155a1d1ac5336600f9759e11e0a186e8d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

@@ -1,0 +1,111 @@
+{
+  "digest": "128ae219b8de306ad81b1fc9c545c278b18f1be06676071cae423be95af5766e",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+  "tasks": [
+    {
+      "exposure_id": "hsk3.offer_either_drink.v1",
+      "item_id": "hsk3.offer_either_drink.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Choy ham, qahva ham bo‘ladi",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhuōzi shang fàngzhe hěn duō yǐnliào, nǐ hē shénme?",
+            "source_ref": "dialogues.3.dialogue.0",
+            "speaker": "A",
+            "translation": "Stol ustida ko'p ichimlik turibdi, nima ichasan?",
+            "zh": "桌子上放着很多饮料，你喝什么？"
+          },
+          {
+            "pinyin": "Chá huòzhě kāfēi dōu kěyǐ. Nǐ ne? Nǐ hē shénme?",
+            "source_ref": "dialogues.3.dialogue.1",
+            "speaker": "B",
+            "translation": "Choy yoki qahva, ikkalasi ham bo'ladi. Sen-chi? Nima ichasan?",
+            "zh": "茶或者咖啡都可以。你呢？你喝什么？"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "茶可以，咖啡不可以。",
+          "茶和咖啡都不可以。",
+          "茶或者咖啡都可以。你呢？你喝什么？"
+        ],
+        "pinyin": "",
+        "prompt": "Choy ham, qahva ham bo‘ladi",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.3.dialogue.0",
+        "dialogues.3.dialogue.1"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk3.offer_either_drink.v1",
+      "item_id": "hsk3.offer_either_drink.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Choy ham, qahva ham bo‘ladi",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhuōzi shang fàngzhe hěn duō yǐnliào, nǐ hē shénme?",
+            "source_ref": "dialogues.3.dialogue.0",
+            "speaker": "A",
+            "translation": "Stol ustida ko'p ichimlik turibdi, nima ichasan?",
+            "zh": "桌子上放着很多饮料，你喝什么？"
+          },
+          {
+            "pinyin": "Chá huòzhě kāfēi dōu kěyǐ. Nǐ ne? Nǐ hē shénme?",
+            "source_ref": "dialogues.3.dialogue.1",
+            "speaker": "B",
+            "translation": "Choy yoki qahva, ikkalasi ham bo'ladi. Sen-chi? Nima ichasan?",
+            "zh": "茶或者咖啡都可以。你呢？你喝什么？"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "茶可以，咖啡不可以。",
+          "茶和咖啡都不可以。",
+          "茶或者咖啡都可以。你呢？你喝什么？"
+        ],
+        "pinyin": "",
+        "prompt": "Choy ham, qahva ham sizga mos. Buni aytib, suhbatdoshingiz nima ichishini so‘ragan javobni tanlang.",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.3.dialogue.0",
+        "dialogues.3.dialogue.1"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

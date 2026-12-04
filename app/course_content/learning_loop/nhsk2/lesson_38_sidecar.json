@@ -1,19 +1,66 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk2.prefer_left_watch_appearance.v1.scene",
+      "nhsk2.prefer_left_watch_appearance.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk2.prefer_left_watch_appearance.v1",
+      "model": {
+        "pinyin": "Wǒ yě juéde zuǒbian de bǐ yòubian de hǎokàn.",
+        "ru": "Мне тоже кажется, что часы слева красивее тех, что справа.",
+        "tj": "Ба назари ман ҳам чапаш аз росташ зеботар аст.",
+        "uz": "Menimcha ham chapdagisi o‘ngdagidan chiroyliroq.",
+        "zh": "我也觉得左边的比右边的好看。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk2:38:section:1:card:1",
+        "lesson:nhsk2:38:section:1:card:2",
+        "lesson:nhsk2:38:section:1:card:3",
+        "lesson:nhsk2:38:section:1:card:4",
+        "lesson:nhsk2:38:section:1:card:5",
+        "lesson:nhsk2:38:section:1:card:6",
+        "lesson:nhsk2:38:section:1:card:7",
+        "lesson:nhsk2:38:section:1:card:8",
+        "lesson:nhsk2:38:section:1:card:9",
+        "lesson:nhsk2:38:section:1:card:10",
+        "lesson:nhsk2:38:section:1:card:11",
+        "lesson:nhsk2:38:section:2:card:1",
+        "lesson:nhsk2:38:section:2:card:2",
+        "lesson:nhsk2:38:section:2:card:3"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Сравнение двух часов",
+        "tj": "Муқоисаи ду соат",
+        "uz": "Ikki soatni taqqoslash"
+      },
+      "statement": {
+        "ru": "Сказать, что левые часы красивее",
+        "tj": "Гуфтан, ки соати чап зеботар аст",
+        "uz": "Chapdagi soat chiroyliroq ekanini aytish"
+      },
+      "task_ids": [
+        "nhsk2.prefer_left_watch_appearance.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 38,
     "level": "nhsk2",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сравнить внешний вид двух предметов?",
+      "tj": "Намуди ду чизро чӣ тавр муқоиса мекунед?",
+      "uz": "Ikki narsaning ko‘rinishini qanday taqqoslaysiz?"
+    },
+    "next_source_sha": "2b8932b8180615cb9fc7ba520eb24f7dcf595498915ec6f0ed513f0a972bb188",
+    "next_task_id": "nhsk2.prefer_left_watch_appearance.v1.mission",
     "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "fa157bc6c2ba5944f6f43b132b6b7af80ef47ba6ad5278dc1e45d5066c955e4a",
+  "digest": "25cdd2a322dfbc4afdc2154fa4366d2780318af20622f7ac7a389384bd28c16f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

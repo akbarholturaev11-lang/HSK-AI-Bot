@@ -1,0 +1,127 @@
+{
+  "digest": "8df562b11b763536b012477d911c52471aafa2aa4f1f6b50f4ee83a7716d9787",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "ed27c87c7b1372a261a3c2abec60baeed9536aedad29d1288191a705f0f8bd35",
+  "tasks": [
+    {
+      "exposure_id": "hsk1.state_reading_now.v1",
+      "item_id": "hsk1.state_reading_now.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Сейчас читаю книгу",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wèi, nǐ zài zuò shénme ne?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Алло, что вы сейчас делаете?",
+            "zh": "喂，你在做什么呢？"
+          },
+          {
+            "pinyin": "Wǒ zài kàn shū ne.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Я сейчас читаю книгу.",
+            "zh": "我在看书呢。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "在",
+          "看",
+          "书",
+          "呢"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Сейчас читаю книгу",
+        "tokens": [
+          "书",
+          "我",
+          "看",
+          "在",
+          "呢"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "ed27c87c7b1372a261a3c2abec60baeed9536aedad29d1288191a705f0f8bd35",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk1.state_reading_now.v1",
+      "item_id": "hsk1.state_reading_now.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Сейчас читаю книгу",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wèi, nǐ zài zuò shénme ne?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Алло, что вы сейчас делаете?",
+            "zh": "喂，你在做什么呢？"
+          },
+          {
+            "pinyin": "Wǒ zài kàn shū ne.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Я сейчас читаю книгу.",
+            "zh": "我在看书呢。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "在",
+          "看",
+          "书",
+          "呢"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Скажите, что сейчас читаете книгу. Начните с «я».",
+        "tokens": [
+          "书",
+          "我",
+          "看",
+          "在",
+          "呢"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "ed27c87c7b1372a261a3c2abec60baeed9536aedad29d1288191a705f0f8bd35",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

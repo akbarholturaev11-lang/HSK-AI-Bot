@@ -1,19 +1,58 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk2.report_still_studying.v1.scene",
+      "hsk2.report_still_studying.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk2.report_still_studying.v1",
+      "model": {
+        "pinyin": "Méiyǒu, tā hái zài jiàoshì xuéxí ne.",
+        "ru": "Нет, он ещё занимается в классе.",
+        "tj": "Не, вай ҳанӯз дар синфхона дарс мехонад.",
+        "uz": "Yo'q, u hali darsxonada o'qiyapti.",
+        "zh": "没有，他还在教室学习呢。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk2:35:section:2:card:1",
+        "lesson:hsk2:35:section:2:card:2",
+        "lesson:hsk2:35:section:2:card:3",
+        "lesson:hsk2:35:section:2:card:4",
+        "lesson:hsk2:35:section:2:card:5",
+        "lesson:hsk2:35:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Он ещё в классе",
+        "tj": "Ӯ ҳанӯз дар синфхона аст",
+        "uz": "U hali darsxonada"
+      },
+      "statement": {
+        "ru": "Объяснить, что человек ещё не вернулся",
+        "tj": "Фаҳмондан, ки касе ҳанӯз барнагаштааст",
+        "uz": "Hali qaytmaganini tushuntirish"
+      },
+      "task_ids": [
+        "hsk2.report_still_studying.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 35,
     "level": "hsk2",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как предложить перенести встречу на другой день?",
+      "tj": "Ба рӯзи дигар гузарондани вохӯриро чӣ тавр пешниҳод мекунед?",
+      "uz": "Taklifni boshqa kunga qanday ko‘chirasiz?"
+    },
+    "next_source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
+    "next_task_id": "hsk2.postpone_cinema.v1.mission",
     "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "9d6cecbd0d65ebd6d69e939d96ca8e4e8b8ec21054dee5f2b19c5f7ba0a6ba04",
+  "digest": "02610822c4b101f55d52daf6cdbccdee41c703e6538c9a807c2dff9667457134",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

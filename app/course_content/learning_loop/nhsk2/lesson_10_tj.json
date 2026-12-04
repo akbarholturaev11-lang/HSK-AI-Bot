@@ -1,0 +1,127 @@
+{
+  "digest": "bee4ea0af69b794c29a5d534c3160645822587d764aa07910d8723670a161000",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+  "tasks": [
+    {
+      "exposure_id": "nhsk2.qualify_bus_availability.v1",
+      "item_id": "nhsk2.qualify_bus_availability.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "nhsk2.qualify_bus_availability.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Истгоҳ каме дур аст",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Qǐngwèn, zhèr yǒu dào Běijīng Dàxué de gōngjiāochē ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Мебахшед, аз ин ҷо то Донишгоҳи Пекин автобус ҳаст?",
+            "zh": "请问，这儿有到北京大学的公交车吗？"
+          },
+          {
+            "pinyin": "Yǒu, dàn chēzhàn yǒudiǎnr yuǎn.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ҳаст, аммо истгоҳ каме дур аст.",
+            "zh": "有，但车站有点儿远。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "有",
+          "但",
+          "车站",
+          "有点儿",
+          "远"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Истгоҳ каме дур аст",
+        "tokens": [
+          "有",
+          "有点儿",
+          "车站",
+          "远",
+          "但"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk2.qualify_bus_availability.v1",
+      "item_id": "nhsk2.qualify_bus_availability.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.qualify_bus_availability.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Истгоҳ каме дур аст",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Qǐngwèn, zhèr yǒu dào Běijīng Dàxué de gōngjiāochē ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Мебахшед, аз ин ҷо то Донишгоҳи Пекин автобус ҳаст?",
+            "zh": "请问，这儿有到北京大学的公交车吗？"
+          },
+          {
+            "pinyin": "Yǒu, dàn chēzhàn yǒudiǎnr yuǎn.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Ҳаст, аммо истгоҳ каме дур аст.",
+            "zh": "有，但车站有点儿远。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "有",
+          "但",
+          "车站",
+          "有点儿",
+          "远"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Гӯед, ки автобус ҳаст, аммо истгоҳ каме дур аст.",
+        "tokens": [
+          "有",
+          "有点儿",
+          "车站",
+          "远",
+          "但"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

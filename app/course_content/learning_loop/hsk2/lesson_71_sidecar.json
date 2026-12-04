@@ -1,19 +1,61 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk2.ask_new_year_plans.v1.scene",
+      "hsk2.ask_new_year_plans.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk2.ask_new_year_plans.v1",
+      "model": {
+        "pinyin": "Xīnnián nǐ zhǔnbèi zuò shénme?",
+        "ru": "Что ты планируешь делать на Новый год?",
+        "tj": "Дар соли нав чӣ кор карданӣ ҳастед?",
+        "uz": "Yangi yilda nima qilishni rejalashtiryapsiz?",
+        "zh": "新年你准备做什么？"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk2:71:section:1:card:1",
+        "lesson:hsk2:71:section:1:card:2",
+        "lesson:hsk2:71:section:1:card:3",
+        "lesson:hsk2:71:section:1:card:4",
+        "lesson:hsk2:71:section:1:card:5",
+        "lesson:hsk2:71:section:1:card:6",
+        "lesson:hsk2:71:section:1:card:7",
+        "lesson:hsk2:71:section:1:card:8",
+        "lesson:hsk2:71:section:1:card:9"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Разговор перед Новым годом",
+        "tj": "Суҳбат пеш аз соли нав",
+        "uz": "Yangi yil oldidan suhbat"
+      },
+      "statement": {
+        "ru": "Спросить о планах на Новый год",
+        "tj": "Нақшаҳои соли навро пурсидан",
+        "uz": "Yangi yil rejasini so‘rash"
+      },
+      "task_ids": [
+        "hsk2.ask_new_year_plans.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 71,
     "level": "hsk2",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как спросить о планах на приближающийся праздник?",
+      "tj": "Нақшаҳои ҷашни наздикро чӣ тавр мепурсед?",
+      "uz": "Yaqinlashayotgan bayram rejasini qanday so‘raysiz?"
+    },
+    "next_source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+    "next_task_id": "hsk2.ask_new_year_plans.v1.mission",
     "source_sha": "2a73851ee295aa9e58cc12188f8981ae21abe386cbe269ed1b064d5798207bbe",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "a3d663149905f64b975a3324351f05f239a5b133eb4968d03737509c5280801f",
+  "digest": "d54cccaa50a25a29e5b3113edcc62e1e691ec8a8ee7aafff11f01ea62d9e5c7e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

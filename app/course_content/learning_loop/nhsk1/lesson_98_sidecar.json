@@ -1,19 +1,66 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk1.like_both_dishes.v1.scene",
+      "nhsk1.like_both_dishes.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk1.like_both_dishes.v1",
+      "model": {
+        "pinyin": "Wǒ xǐhuan zhège, yě xǐhuan nàge.",
+        "ru": "Мне нравится это, и то тоже нравится.",
+        "tj": "Инро дӯст медорам, онро ҳам дӯст медорам.",
+        "uz": "Buni yoqtiraman, anavini ham yoqtiraman.",
+        "zh": "我喜欢这个，也喜欢那个。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk1:98:section:1:card:1",
+        "lesson:nhsk1:98:section:1:card:2",
+        "lesson:nhsk1:98:section:1:card:3",
+        "lesson:nhsk1:98:section:1:card:4",
+        "lesson:nhsk1:98:section:1:card:5",
+        "lesson:nhsk1:98:section:1:card:6",
+        "lesson:nhsk1:98:section:1:card:7",
+        "lesson:nhsk1:98:section:1:card:8",
+        "lesson:nhsk1:98:section:1:card:9",
+        "lesson:nhsk1:98:section:1:card:10",
+        "lesson:nhsk1:98:section:1:card:11",
+        "lesson:nhsk1:98:section:2:card:1",
+        "lesson:nhsk1:98:section:2:card:2",
+        "lesson:nhsk1:98:section:2:card:3"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "И это блюдо, и то",
+        "tj": "Ҳам ин таом, ҳам он",
+        "uz": "Bu taom ham, anavi ham"
+      },
+      "statement": {
+        "ru": "Сказать, что нравятся оба блюда",
+        "tj": "Гуфтан, ки ҳар ду таомро дӯст медоред",
+        "uz": "Ikkala taomni yoqtirishni aytish"
+      },
+      "task_ids": [
+        "nhsk1.like_both_dishes.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 98,
     "level": "nhsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как связать два предпочтения?",
+      "tj": "Ду чизеро, ки дӯст медоред, чӣ тавр пайваст мекунед?",
+      "uz": "Ikki yoqtirgan narsani qanday bog‘laysiz?"
+    },
+    "next_source_sha": "69974e39a108d90f2bf2ceabfe5187561f9fb9ae5e4507b845b0772047caf8a2",
+    "next_task_id": "nhsk1.like_both_dishes.v1.mission",
     "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "db28a51f0925e7a6e5937667bd28c206a25b3d22fadf313a2c578e7300f19b77",
+  "digest": "3116d8725de0a624a74376b53131084dda5fa0144bf9fc08b867ccbc3019f530",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

@@ -1,19 +1,66 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.describe_cat_care_duration_and_initial_state.v1.scene",
+      "nhsk3.describe_cat_care_duration_and_initial_state.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "model": {
+        "pinyin": "Yǐjīng yì nián duō le. Dì yī tiān kànjiàn tā de shíhou, tā yòu zāng yòu xiǎo.",
+        "ru": "Уже больше года. Когда мы впервые его увидели, он был грязным и маленьким.",
+        "tj": "Зиёда аз як сол шуд. Рӯзи аввале ки дидем, ҳам ифлос буд, ҳам хурд.",
+        "uz": "Bir yildan oshdi. Uni birinchi ko‘rganimizda ham iflos, ham kichkina edi.",
+        "zh": "已经一年多了。第一天看见它的时候，它又脏又小。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:125:section:1:card:1",
+        "lesson:nhsk3:125:section:1:card:2",
+        "lesson:nhsk3:125:section:1:card:3",
+        "lesson:nhsk3:125:section:1:card:4",
+        "lesson:nhsk3:125:section:1:card:5",
+        "lesson:nhsk3:125:section:1:card:6",
+        "lesson:nhsk3:125:section:1:card:7",
+        "lesson:nhsk3:125:section:1:card:8",
+        "lesson:nhsk3:125:section:1:card:9",
+        "lesson:nhsk3:125:section:1:card:10",
+        "lesson:nhsk3:125:section:1:card:11",
+        "lesson:nhsk3:125:section:2:card:1",
+        "lesson:nhsk3:125:section:2:card:2",
+        "lesson:nhsk3:125:section:2:card:3"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Уход больше года",
+        "tj": "Нигоҳубин беш аз як сол",
+        "uz": "Bir yildan oshgan parvarish"
+      },
+      "statement": {
+        "ru": "Назвать срок ухода и прежнее состояние",
+        "tj": "Муддати нигоҳубин ва ҳолати пешинаро гуфтан",
+        "uz": "Parvarish muddati va avvalgi holatni aytish"
+      },
+      "task_ids": [
+        "nhsk3.describe_cat_care_duration_and_initial_state.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 125,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как назвать длительность и прежнее состояние?",
+      "tj": "Муддат ва ҳолати пешинаро чӣ тавр мегӯед?",
+      "uz": "Muddat va oldingi holatni qanday aytasiz?"
+    },
+    "next_source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+    "next_task_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.mission",
     "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "2d36ce199a096e76ab4a97babd5c9119cc663699fd2dfb7196fc355acf6633c0",
+  "digest": "d6ba157e63906f59e102434e273743683f34abd372ca162d8b62756a5a9eaf7d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

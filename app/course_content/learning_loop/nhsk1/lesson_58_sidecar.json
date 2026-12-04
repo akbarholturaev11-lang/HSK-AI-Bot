@@ -1,19 +1,63 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk1.suggest_evening_cinema.v1.scene",
+      "nhsk1.suggest_evening_cinema.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk1.suggest_evening_cinema.v1",
+      "model": {
+        "pinyin": "Duì. Wǒmen wǎnshang qù nàge diànyǐngyuàn kàn diànyǐng ba.",
+        "ru": "Да. Давай вечером пойдём в тот кинотеатр посмотреть фильм.",
+        "tj": "Ҳа. Биёед шом ба ҳамон кинотеатр барои тамошои филм равем.",
+        "uz": "Ha. Bugun kechqurun o‘sha kinoteatrga film ko‘rgani boraylik.",
+        "zh": "对。我们晚上去那个电影院看电影吧。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk1:58:section:1:card:1",
+        "lesson:nhsk1:58:section:1:card:2",
+        "lesson:nhsk1:58:section:1:card:3",
+        "lesson:nhsk1:58:section:1:card:4",
+        "lesson:nhsk1:58:section:1:card:5",
+        "lesson:nhsk1:58:section:1:card:6",
+        "lesson:nhsk1:58:section:1:card:7",
+        "lesson:nhsk1:58:section:1:card:8",
+        "lesson:nhsk1:58:section:1:card:9",
+        "lesson:nhsk1:58:section:1:card:10",
+        "lesson:nhsk1:58:section:1:card:11"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Кинотеатр перед школой",
+        "tj": "Кинотеатр пеши мактаб",
+        "uz": "Maktab oldidagi kinoteatr"
+      },
+      "statement": {
+        "ru": "Предложить кино вечером",
+        "tj": "Шом ба кино даъват кардан",
+        "uz": "Kechqurun kinoga taklif etish"
+      },
+      "task_ids": [
+        "nhsk1.suggest_evening_cinema.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 58,
     "level": "nhsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как предложить вечерний поход в кино?",
+      "tj": "Шом ба кино чӣ тавр даъват мекунед?",
+      "uz": "Kechki kinoga qanday taklif qilasiz?"
+    },
+    "next_source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
+    "next_task_id": "nhsk1.suggest_evening_cinema.v1.mission",
     "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "2c7941a755620dd0d8084fd96870d628db965f7150865a845ba24c13c6bdd82f",
+  "digest": "6e0f81606e227cc25182bd1772258a30e66f092746564971de9d1d914e87ada1",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

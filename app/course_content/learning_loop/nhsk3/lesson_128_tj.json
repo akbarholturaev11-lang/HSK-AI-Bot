@@ -1,0 +1,111 @@
+{
+  "digest": "f5941bfa4bc51bb50b02a293bbf0590a7aafee650c564b05227eaf91f79a03bc",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "b0c485af30b7c2f7171d821123789460375dd4f365030152036961385ff106f6",
+  "tasks": [
+    {
+      "exposure_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Нигоҳубин беш аз як сол",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhè zhī xiǎomāo nǐmen yǎng le duō jiǔ le?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Ин гурбачаро чанд вақт боз нигоҳубин мекунед?",
+            "zh": "这只小猫你们养了多久了？"
+          },
+          {
+            "pinyin": "Yǐjīng yì nián duō le. Dì yī tiān kànjiàn tā de shíhou, tā yòu zāng yòu xiǎo.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Зиёда аз як сол шуд. Рӯзи аввале ки дидем, ҳам ифлос буд, ҳам хурд.",
+            "zh": "已经一年多了。第一天看见它的时候，它又脏又小。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "才一个月，它一直很干净。",
+          "已经一年多了。第一天看见它的时候，它又脏又小。",
+          "已经十年了，它从来不小。"
+        ],
+        "pinyin": "",
+        "prompt": "Нигоҳубин беш аз як сол",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "b0c485af30b7c2f7171d821123789460375dd4f365030152036961385ff106f6",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Нигоҳубин беш аз як сол",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Zhè zhī xiǎomāo nǐmen yǎng le duō jiǔ le?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Ин гурбачаро чанд вақт боз нигоҳубин мекунед?",
+            "zh": "这只小猫你们养了多久了？"
+          },
+          {
+            "pinyin": "Yǐjīng yì nián duō le. Dì yī tiān kànjiàn tā de shíhou, tā yòu zāng yòu xiǎo.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Зиёда аз як сол шуд. Рӯзи аввале ки дидем, ҳам ифлос буд, ҳам хурд.",
+            "zh": "已经一年多了。第一天看见它的时候，它又脏又小。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "才一个月，它一直很干净。",
+          "已经一年多了。第一天看见它的时候，它又脏又小。",
+          "已经十年了，它从来不小。"
+        ],
+        "pinyin": "",
+        "prompt": "Ҷавобро интихоб кунед: зиёда аз як сол шуд; вақте бори аввал гурбачаро диданд, ифлос ва хурд буд.",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "b0c485af30b7c2f7171d821123789460375dd4f365030152036961385ff106f6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

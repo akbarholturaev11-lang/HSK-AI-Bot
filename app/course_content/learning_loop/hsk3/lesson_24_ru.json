@@ -1,0 +1,139 @@
+{
+  "digest": "1950ad2dd02f06bc4c5a10024ab5de5f87f433811f211d9d656b74b14f21793a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "1f3a91484d2bcd71a4c495aa6ae7653794c4cd37477f73c5a6edef52f221322b",
+  "tasks": [
+    {
+      "exposure_id": "hsk3.describe_person_qualities.v1",
+      "item_id": "hsk3.describe_person_qualities.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Умная, приветливая и старательная",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ juéde Lǐ Xiǎoměi zěnmeyàng?",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Что ты думаешь о Ли Сяомэй?",
+            "zh": "你觉得李小美怎么样？"
+          },
+          {
+            "pinyin": "Tā yòu cōngming yòu rèqíng, yě hěn nǔlì.",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "Она и умная, и приветливая, и очень старательная.",
+            "zh": "她又聪明又热情，也很努力。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "她",
+          "又",
+          "聪明",
+          "又",
+          "热情",
+          "也",
+          "很",
+          "努力"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Умная, приветливая и старательная",
+        "tokens": [
+          "也",
+          "热情",
+          "努力",
+          "很",
+          "又",
+          "又",
+          "她",
+          "聪明"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "1f3a91484d2bcd71a4c495aa6ae7653794c4cd37477f73c5a6edef52f221322b",
+      "version": 1
+    },
+    {
+      "exposure_id": "hsk3.describe_person_qualities.v1",
+      "item_id": "hsk3.describe_person_qualities.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Умная, приветливая и старательная",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Nǐ juéde Lǐ Xiǎoměi zěnmeyàng?",
+            "source_ref": "dialogues.1.dialogue.0",
+            "speaker": "A",
+            "translation": "Что ты думаешь о Ли Сяомэй?",
+            "zh": "你觉得李小美怎么样？"
+          },
+          {
+            "pinyin": "Tā yòu cōngming yòu rèqíng, yě hěn nǔlì.",
+            "source_ref": "dialogues.1.dialogue.1",
+            "speaker": "B",
+            "translation": "Она и умная, и приветливая, и очень старательная.",
+            "zh": "她又聪明又热情，也很努力。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "她",
+          "又",
+          "聪明",
+          "又",
+          "热情",
+          "也",
+          "很",
+          "努力"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Начните с «она»: назовите сначала ум, затем приветливость и потом большое старание.",
+        "tokens": [
+          "也",
+          "热情",
+          "努力",
+          "很",
+          "又",
+          "又",
+          "她",
+          "聪明"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.1.dialogue.0",
+        "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "1f3a91484d2bcd71a4c495aa6ae7653794c4cd37477f73c5a6edef52f221322b",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

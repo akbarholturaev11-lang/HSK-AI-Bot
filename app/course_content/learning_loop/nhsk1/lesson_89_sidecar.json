@@ -1,9 +1,48 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk1.allow_another_question.v1.scene",
+      "nhsk1.allow_another_question.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk1.allow_another_question.v1",
+      "model": {
+        "pinyin": "Kěyǐ. Nǐ yǒu shénme wèntí?",
+        "ru": "Можно. Какой у тебя вопрос?",
+        "tj": "Мумкин. Чӣ савол дорӣ?",
+        "uz": "Mumkin. Qanday savoling bor?",
+        "zh": "可以。你有什么问题？"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk1:89:section:2:card:1",
+        "lesson:nhsk1:89:section:2:card:2",
+        "lesson:nhsk1:89:section:2:card:3",
+        "lesson:nhsk1:89:section:2:card:4",
+        "lesson:nhsk1:89:section:2:card:5",
+        "lesson:nhsk1:89:section:2:card:6",
+        "lesson:nhsk1:89:section:3:card:1",
+        "lesson:nhsk1:89:section:3:card:2",
+        "lesson:nhsk1:89:section:4:card:1",
+        "lesson:nhsk1:89:section:4:card:2"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Ещё один вопрос учителю",
+        "tj": "Як саволи дигар ба устод",
+        "uz": "Ustozga yana bir savol"
+      },
+      "statement": {
+        "ru": "Разрешить ещё один вопрос",
+        "tj": "Ба саволи дигар иҷозат додан",
+        "uz": "Yana savol berishga ruxsat etish"
+      },
+      "task_ids": [
+        "nhsk1.allow_another_question.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 89,
     "level": "nhsk1",
     "next_question": null,
@@ -13,7 +52,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "7dcf7860758ea465322a7603722bd40bebf7ab73d5dd54fba82170c8f3c12ecb",
+  "digest": "c10e3b8bba738cfe74e544f05ade74ac0001a8b0aeffa4d118d08644cb2e3179",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

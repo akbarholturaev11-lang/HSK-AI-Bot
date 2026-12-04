@@ -3,6 +3,7 @@ import json
 import os
 import unittest
 from datetime import datetime, timezone
+from pathlib import Path
 from uuid import uuid4
 from unittest.mock import patch
 
@@ -87,6 +88,67 @@ class CompiledLearningLoopChainTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"])
         for private in ("没关系", "Méi guānxi", "answer_index", "selected_index", "payload_json"):
             self.assertNotIn(private, json.dumps(report))
+
+    async def test_reviewed_display_reaches_all_locales_without_renewing_cross_locale_evidence(self):
+        source = Path(__file__).resolve().parents[1] / "app/static/course_v3_data/hsk1/lesson_33.json"
+        frozen = source.read_bytes()
+        self.assertIn("ishlaymen", frozen.decode())
+        async with self.sessions() as db:
+            for uid in (1, 2, 3):
+                progress = await db.scalar(select(CourseProgress).where(CourseProgress.user_id == uid))
+                progress.completed_lessons_count = 32
+            await db.commit()
+        auth = [self.telegram_headers(), await self.pwa_headers(), await self.android_headers()]
+        answered = 0
+        for uid, prefix, headers in zip((1, 2, 3), ("/api/v3", "/api/v3/pwa", "/api/v3/android"), auth):
+            if assignment_bucket(uid) >= 50:
+                continue
+            headers = {**headers, CAPABILITY_HEADER: EXPERIMENT_ID}
+            base = prefix + "/learning-loop/receipts/"
+            started = []
+            for lang in ("uz", "ru", "tj"):
+                response = await self.client.post(base + "issue", headers=headers, json=dict(
+                    request_id=str(uuid4()), level="hsk1", lesson_order=33, language=lang,
+                    item_id="hsk1.state_workplace.v1.mission", purpose="mission"))
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertTrue(response.json()["enabled"], response.text)
+                item = response.json()["receipt"]
+                self.assertEqual(item["presentation"]["turns"], [])
+                for private in ("answer_tokens", "display_overrides", "original_digest", "qa_note", "model"):
+                    self.assertNotIn(private, response.text)
+                owned = dict(receipt_id=item["id"], purpose="mission")
+                self.assertEqual((await self.client.post(base + "start", headers=headers, json=owned)).status_code, 200)
+                snapshot = load_receipt_snapshot(level="hsk1", lesson_order=33, language=lang,
+                    item_id="hsk1.state_workplace.v1.mission", purpose="mission")
+                started.append((lang, owned, snapshot))
+            # All three were issued while unseen. A committed first answer
+            # makes the already-started other locale variants aided too.
+            for index, (lang, owned, snapshot) in enumerate(started):
+                body = {**owned, "selected_tokens": snapshot.question.answer_tokens}
+                response = await self.client.post(base + "answer", headers=headers, json=body)
+                self.assertEqual(response.status_code, 200, response.text)
+                result = response.json()
+                self.assertTrue(result["correct"])
+                self.assertEqual(result["verified"], index == 0)
+                model = result["presentation"]["model"]
+                self.assertEqual(model["translation"], snapshot.presentation.turns[1].translation)
+                self.assertEqual(model["zh"], "我在学校工作。")
+                self.assertEqual(model["pinyin"], "Wǒ zài xuéxiào gōngzuò.")
+                if lang == "uz":
+                    self.assertEqual(model["translation"], "Men maktabda ishlayman.")
+                async with self.sessions() as db:
+                    row = await db.get(Receipt, owned["receipt_id"])
+                    self.assertEqual(json.loads(row.verdict_json), result)
+                retry = await self.client.post(base + "answer", headers=headers, json=body)
+                self.assertEqual(retry.json(), result)
+                answered += 1
+        self.assertGreater(answered, 0)
+        report = await self.admin_read("overall", section="experiments")
+        self.assertEqual(report["metrics"]["learning_loop"]["receipts"]["answered"], answered)
+        self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"])
+        for private in ("ishlayman", "answer_tokens", "display_overrides", "original_digest", "qa_note"):
+            self.assertNotIn(private, json.dumps(report))
+        self.assertEqual(source.read_bytes(), frozen)
 
     async def test_invalid_compiled_model_uses_existing_sanitized_failure_and_base_fallback(self):
         auth = [self.telegram_headers(), await self.pwa_headers(), await self.android_headers()]

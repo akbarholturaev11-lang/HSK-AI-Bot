@@ -1,19 +1,63 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk1.greet_teacher_politely.v1.scene",
+      "nhsk1.greet_teacher_politely.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk1.greet_teacher_politely.v1",
+      "model": {
+        "pinyin": "Lǎoshī, nín hǎo!",
+        "ru": "Здравствуйте, преподаватель!",
+        "tj": "Устод, салом!",
+        "uz": "Ustoz, assalomu alaykum!",
+        "zh": "老师，您好！"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk1:3:section:1:card:1",
+        "lesson:nhsk1:3:section:1:card:2",
+        "lesson:nhsk1:3:section:1:card:3",
+        "lesson:nhsk1:3:section:1:card:4",
+        "lesson:nhsk1:3:section:1:card:5",
+        "lesson:nhsk1:3:section:1:card:6",
+        "lesson:nhsk1:3:section:1:card:7",
+        "lesson:nhsk1:3:section:1:card:8",
+        "lesson:nhsk1:3:section:1:card:9",
+        "lesson:nhsk1:3:section:1:card:10",
+        "lesson:nhsk1:3:section:1:card:11"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Приветствие в начале урока",
+        "tj": "Салом дар оғози дарс",
+        "uz": "Dars boshidagi salom"
+      },
+      "statement": {
+        "ru": "Вежливо поздороваться с учителем",
+        "tj": "Бо устод боэҳтиром салом кардан",
+        "uz": "Ustoz bilan hurmat bilan salomlashish"
+      },
+      "task_ids": [
+        "nhsk1.greet_teacher_politely.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 3,
     "level": "nhsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как вежливо поздороваться с учителем?",
+      "tj": "Бо устод боэҳтиром чӣ тавр салом мекунед?",
+      "uz": "Ustoz bilan hurmat bilan qanday salomlashasiz?"
+    },
+    "next_source_sha": "c04f50610c4d270acaad2594fd3ebfe3d9607c78f7f32ce7331df5ddda51633c",
+    "next_task_id": "nhsk1.greet_teacher_politely.v1.mission",
     "source_sha": "1dd0f9f3d30c8d4d260ef89efcc2be8a11dfe7ff3857e194d8e5152f32f66aab",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "e8cbe13f9c27fde849f9e774c2f3bd6660055d777f8b066df10797c94779afe7",
+  "digest": "1656422a5840f96456adbffd006ea469b37074a9ba44eb3109ddc23487bba83c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

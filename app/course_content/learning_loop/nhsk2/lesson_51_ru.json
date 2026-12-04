@@ -1,0 +1,155 @@
+{
+  "digest": "ed6b2cdb2962c0eddee7793d49a24b082e14abbcc1e09305c30cae30dcfecc87",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "009147643b093564abf6a896c946451482e148842d6344eeeef548c6712c0fec",
+  "tasks": [
+    {
+      "exposure_id": "nhsk2.react_to_imminent_school_start.v1",
+      "item_id": "nhsk2.react_to_imminent_school_start.v1.scene",
+      "key_exposed": true,
+      "language": "ru",
+      "objective_id": "nhsk2.react_to_imminent_school_start.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Учёба уже завтра",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xiǎomíng, nǐmen míngtiān kāixué, nǐ zhǔnbèi hǎo le ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Сяомин, завтра начинается учёба, ты готов?",
+            "zh": "小明，你们明天开学，你准备好了吗？"
+          },
+          {
+            "pinyin": "Míngtiān jiù kāixué a? Bàba, wǒ de shūbāo nǐ kànjiàn le ma?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Учёба уже завтра начинается? Папа, ты видел мой рюкзак?",
+            "zh": "明天就开学啊？爸爸，我的书包你看见了吗？"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "明天",
+          "就",
+          "开学",
+          "啊",
+          "爸爸",
+          "我",
+          "的",
+          "书包",
+          "你",
+          "看见",
+          "了",
+          "吗"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Учёба уже завтра",
+        "tokens": [
+          "的",
+          "你",
+          "就",
+          "爸爸",
+          "开学",
+          "我",
+          "书包",
+          "吗",
+          "了",
+          "看见",
+          "啊",
+          "明天"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "009147643b093564abf6a896c946451482e148842d6344eeeef548c6712c0fec",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk2.react_to_imminent_school_start.v1",
+      "item_id": "nhsk2.react_to_imminent_school_start.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.react_to_imminent_school_start.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Учёба уже завтра",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Xiǎomíng, nǐmen míngtiān kāixué, nǐ zhǔnbèi hǎo le ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Сяомин, завтра начинается учёба, ты готов?",
+            "zh": "小明，你们明天开学，你准备好了吗？"
+          },
+          {
+            "pinyin": "Míngtiān jiù kāixué a? Bàba, wǒ de shūbāo nǐ kànjiàn le ma?",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Учёба уже завтра начинается? Папа, ты видел мой рюкзак?",
+            "zh": "明天就开学啊？爸爸，我的书包你看见了吗？"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "明天",
+          "就",
+          "开学",
+          "啊",
+          "爸爸",
+          "我",
+          "的",
+          "书包",
+          "你",
+          "看见",
+          "了",
+          "吗"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Удивитесь, что учёба начинается уже завтра, и спросите папу, видел ли он ваш рюкзак.",
+        "tokens": [
+          "的",
+          "你",
+          "就",
+          "爸爸",
+          "开学",
+          "我",
+          "书包",
+          "吗",
+          "了",
+          "看见",
+          "啊",
+          "明天"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "009147643b093564abf6a896c946451482e148842d6344eeeef548c6712c0fec",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

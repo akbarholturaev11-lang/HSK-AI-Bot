@@ -1,19 +1,61 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk1.describe_heat.v1.scene",
+      "hsk1.describe_heat.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.describe_heat.v1",
+      "model": {
+        "pinyin": "Tài rè le.",
+        "ru": "Было очень жарко.",
+        "tj": "Хеле гарм буд.",
+        "uz": "Juda issiq edi.",
+        "zh": "太热了。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:48:section:1:card:1",
+        "lesson:hsk1:48:section:1:card:2",
+        "lesson:hsk1:48:section:1:card:3",
+        "lesson:hsk1:48:section:1:card:4",
+        "lesson:hsk1:48:section:1:card:5",
+        "lesson:hsk1:48:section:1:card:6",
+        "lesson:hsk1:48:section:1:card:7",
+        "lesson:hsk1:48:section:1:card:8",
+        "lesson:hsk1:48:section:1:card:9"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Вчера было очень жарко",
+        "tj": "Дирӯз хеле гарм буд",
+        "uz": "Kechagi kuchli issiq"
+      },
+      "statement": {
+        "ru": "Сказать, что было очень жарко",
+        "tj": "Гуфтан, ки хеле гарм буд",
+        "uz": "Juda issiq bo‘lganini aytish"
+      },
+      "task_ids": [
+        "hsk1.describe_heat.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 48,
     "level": "hsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как выразить по-китайски, что было очень жарко?",
+      "tj": "Ба чинӣ чӣ тавр мегӯед, ки хеле гарм буд?",
+      "uz": "Kuchli issiqni xitoycha qanday ifodalaysiz?"
+    },
+    "next_source_sha": "a7a938e621c99eefbd4e8dec1e018f83dfcdecef02a4d8e6382e3cd8ff6101a7",
+    "next_task_id": "hsk1.describe_heat.v1.mission",
     "source_sha": "6b58e8efca292cd9e5563e5d40f2a67151f995356e57e04042a3852ba3dc00a2",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "1470c9bd66c9391a60eab9e4a8803b2d0b33a931c6d6ab78e915f06e0b643dc4",
+  "digest": "195113d2a2b236dbc069a29ff261dd0cf904d7df8ef2aa8fd0527ee0ab90c7af",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

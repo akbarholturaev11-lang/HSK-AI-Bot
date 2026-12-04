@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "no_coherent_scene",
     "lesson_order": 34,
     "level": "nhsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как сказать, что вы хотите купить?",
+      "tj": "Чӣ харидан мехоҳед, чӣ тавр мегӯед?",
+      "uz": "Nima sotib olmoqchi ekaningizni qanday aytasiz?"
+    },
+    "next_source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
+    "next_task_id": "nhsk1.state_milk_purchase_intent.v1.mission",
     "source_sha": "a032714699c21a5417d3b8ffe8347a9fc8beb0dd034cbeaf34808bf4abfa5578",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "7275560749e99b48290029859ee92043e1e0caa6b1392161d0888bbef06269f8",
+  "digest": "79fc1eec91cd79224a249742d6dda1e54a7b6588a6b35570a364afe949d1727e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

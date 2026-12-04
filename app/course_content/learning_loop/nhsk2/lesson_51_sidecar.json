@@ -1,9 +1,44 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk2.react_to_imminent_school_start.v1.scene",
+      "nhsk2.react_to_imminent_school_start.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk2.react_to_imminent_school_start.v1",
+      "model": {
+        "pinyin": "Míngtiān jiù kāixué a? Bàba, wǒ de shūbāo nǐ kànjiàn le ma?",
+        "ru": "Учёба уже завтра начинается? Папа, ты видел мой рюкзак?",
+        "tj": "Фардо аллакай таҳсил сар мешавад? Дада, ҷузвдони маро дидед?",
+        "uz": "Ertagayoq o‘qish boshlanadimi? Dada, mening sumkamni ko‘rdingizmi?",
+        "zh": "明天就开学啊？爸爸，我的书包你看见了吗？"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk2:51:section:2:card:1",
+        "lesson:nhsk2:51:section:2:card:2",
+        "lesson:nhsk2:51:section:2:card:3",
+        "lesson:nhsk2:51:section:2:card:4",
+        "lesson:nhsk2:51:section:2:card:5",
+        "lesson:nhsk2:51:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Учёба уже завтра",
+        "tj": "Таҳсил аллакай фардо сар мешавад",
+        "uz": "O‘qish ertagayoq boshlanadi"
+      },
+      "statement": {
+        "ru": "Отреагировать на скорое начало учёбы",
+        "tj": "Ба оғози наздики таҳсил вокуниш кардан",
+        "uz": "Yaqinlashgan o‘qishga munosabat bildirish"
+      },
+      "task_ids": [
+        "nhsk2.react_to_imminent_school_start.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 51,
     "level": "nhsk2",
     "next_question": null,
@@ -13,7 +48,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "6518fd7441fa7e331097947fdb62809d22150e45eebd25963095b4c5393adc99",
+  "digest": "e2514b3631b22de980c8852ab869bdb0430ed31646f5ba9b138d9e4940d4086a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

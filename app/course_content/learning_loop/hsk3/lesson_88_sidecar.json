@@ -1,9 +1,44 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk3.explain_time_constraint.v1.scene",
+      "hsk3.explain_time_constraint.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk3.explain_time_constraint.v1",
+      "model": {
+        "pinyin": "Xiànzài qián bú shì wèntí le, zhǔyào shì méiyǒu shíjiān.",
+        "ru": "Сейчас деньги уже не проблема, главное - нет времени.",
+        "tj": "Ҳоло пул дигар мушкил нест, масъалаи асосӣ набудани вақт аст.",
+        "uz": "Hozir pul endi muammo emas, asosiy to‘siq — vaqt yo‘qligi.",
+        "zh": "现在钱不是问题了，主要是没有时间。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk3:88:section:2:card:1",
+        "lesson:hsk3:88:section:2:card:2",
+        "lesson:hsk3:88:section:2:card:3",
+        "lesson:hsk3:88:section:2:card:4",
+        "lesson:hsk3:88:section:2:card:5",
+        "lesson:hsk3:88:section:2:card:6"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Не деньги, а время",
+        "tj": "На пул, балки вақт",
+        "uz": "Pul emas, vaqt"
+      },
+      "statement": {
+        "ru": "Объяснить главное препятствие",
+        "tj": "Фаҳмондани монеаи асосӣ",
+        "uz": "Asosiy to‘siqni tushuntirish"
+      },
+      "task_ids": [
+        "hsk3.explain_time_constraint.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 88,
     "level": "hsk3",
     "next_question": null,
@@ -13,7 +48,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "2e4525b7854114bb41669161068d96a4e8b50808fba489e665655b1294aadf88",
+  "digest": "5c26e081830286e7f43b193f40d3b65ae216ed62ecbf54dbbdff8c2206381388",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

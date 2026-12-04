@@ -1,19 +1,65 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk3.request_dictionary_return.v1.scene",
+      "hsk3.request_dictionary_return.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk3.request_dictionary_return.v1",
+      "model": {
+        "pinyin": "Bāng wǒ bǎ zhè běn cídiǎn huán le ba.",
+        "ru": "Верни, пожалуйста, этот словарь за меня.",
+        "tj": "Лутфан, ин луғатро бароям баргардон.",
+        "uz": "Iltimos, shu lug‘atni men uchun qaytarib qo‘y.",
+        "zh": "帮我把这本词典还了吧。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk3:57:section:1:card:1",
+        "lesson:hsk3:57:section:1:card:2",
+        "lesson:hsk3:57:section:1:card:3",
+        "lesson:hsk3:57:section:1:card:4",
+        "lesson:hsk3:57:section:1:card:5",
+        "lesson:hsk3:57:section:1:card:6",
+        "lesson:hsk3:57:section:1:card:7",
+        "lesson:hsk3:57:section:1:card:8",
+        "lesson:hsk3:57:section:1:card:9",
+        "lesson:hsk3:57:section:1:card:10",
+        "lesson:hsk3:57:section:1:card:11",
+        "lesson:hsk3:57:section:2:card:1",
+        "lesson:hsk3:57:section:2:card:2"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Вернуть словарь в библиотеку",
+        "tj": "Луғатро ба китобхона баргардондан",
+        "uz": "Kutubxonaga lug‘at qaytarish"
+      },
+      "statement": {
+        "ru": "Попросить вернуть словарь",
+        "tj": "Хоҳиш кардани баргардондани луғат",
+        "uz": "Lug‘atni qaytarishni iltimos qilish"
+      },
+      "task_ids": [
+        "hsk3.request_dictionary_return.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 57,
     "level": "hsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как попросить вернуть книгу за вас?",
+      "tj": "Баргардондани китобро аз касе чӣ тавр хоҳиш мекунед?",
+      "uz": "Birovdan kitobni qaytarishni qanday iltimos qilasiz?"
+    },
+    "next_source_sha": "44fb2ca0e1fb5492fc386c740c2a16480ab9e24333273701d83756e9f3ac6437",
+    "next_task_id": "hsk3.request_dictionary_return.v1.mission",
     "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "6add084b3edb21c2790b19a658702ebdcfba052e5a294b6230d6a60904c8181b",
+  "digest": "f9141c03715836227e1c61fa95c0bce31461ca26c1f622d654a9d48a2dd45695",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

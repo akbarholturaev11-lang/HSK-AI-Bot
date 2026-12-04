@@ -1,19 +1,62 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "hsk2.prefer_eating_home.v1.scene",
+      "hsk2.prefer_eating_home.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk2.prefer_eating_home.v1",
+      "model": {
+        "pinyin": "Wǒ bù xiǎng qù wàimiàn chī, wǒ xiǎng zài jiā chī.",
+        "ru": "Я не хочу есть вне дома, хочу поесть дома.",
+        "tj": "Ман намехоҳам берун аз хона хӯрок хӯрам, мехоҳам дар хона хӯрам.",
+        "uz": "Men uydan tashqarida ovqatlanishni istamayman, uyda ovqatlanmoqchiman.",
+        "zh": "我不想去外面吃，我想在家吃。"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk2:24:section:1:card:1",
+        "lesson:hsk2:24:section:1:card:2",
+        "lesson:hsk2:24:section:1:card:3",
+        "lesson:hsk2:24:section:1:card:4",
+        "lesson:hsk2:24:section:1:card:5",
+        "lesson:hsk2:24:section:1:card:6",
+        "lesson:hsk2:24:section:1:card:7",
+        "lesson:hsk2:24:section:1:card:8",
+        "lesson:hsk2:24:section:1:card:9",
+        "lesson:hsk2:24:section:2:card:1"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Ресторан или дом",
+        "tj": "Тарабхона ё хона",
+        "uz": "Restoran yoki uy"
+      },
+      "statement": {
+        "ru": "Выразить желание поесть дома",
+        "tj": "Хоҳиши дар хона хӯрок хӯрданро гуфтан",
+        "uz": "Uyda ovqatlanish istagini bildirish"
+      },
+      "task_ids": [
+        "hsk2.prefer_eating_home.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 24,
     "level": "hsk2",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как выразить желание поесть дома?",
+      "tj": "Хоҳиши дар хона хӯрок хӯрданро чӣ тавр баён мекунед?",
+      "uz": "Uyda ovqatlanish istagini qanday bildirasiz?"
+    },
+    "next_source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+    "next_task_id": "hsk2.prefer_eating_home.v1.mission",
     "source_sha": "a799851cbf417042843b39020791ac558f648ae56972ddc272aa18e710285ab1",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "d9a91a0cabf96a1e94bf82572e06bf3589d4a7daa05de8b4547e33482e300077",
+  "digest": "dcacb1e267c3f55be04b332ef80ec62894273365d91d57d6f53b9a67f3d02cc2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

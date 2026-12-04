@@ -1,19 +1,63 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
+    "available_task_ids": [
+      "nhsk3.offer_library_return_help.v1.scene",
+      "nhsk3.offer_library_return_help.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.offer_library_return_help.v1",
+      "model": {
+        "pinyin": "Xiàwǔ wǒ zhǐ yǒu liǎng jié kè, kěyǐ bāng nǐ qù túshūguǎn huán shū.",
+        "ru": "После обеда у меня всего два занятия, могу помочь тебе: сходить в библиотеку и вернуть книгу.",
+        "tj": "Баъд аз нисфирӯзӣ танҳо ду дарс дорам, метавонам китобро ба китобхона баргардонам.",
+        "uz": "Tushdan keyin faqat ikki darsim bor, kutubxonaga borib kitobni qaytarishga yordam bera olaman.",
+        "zh": "下午我只有两节课，可以帮你去图书馆还书。"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:108:section:1:card:1",
+        "lesson:nhsk3:108:section:1:card:2",
+        "lesson:nhsk3:108:section:1:card:3",
+        "lesson:nhsk3:108:section:1:card:4",
+        "lesson:nhsk3:108:section:1:card:5",
+        "lesson:nhsk3:108:section:1:card:6",
+        "lesson:nhsk3:108:section:1:card:7",
+        "lesson:nhsk3:108:section:1:card:8",
+        "lesson:nhsk3:108:section:1:card:9",
+        "lesson:nhsk3:108:section:1:card:10",
+        "lesson:nhsk3:108:section:1:card:11"
+      ],
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "scene": {
+        "ru": "Вернуть книгу в библиотеку",
+        "tj": "Китобро ба китобхона баргардондан",
+        "uz": "Kutubxonaga qaytarib berish"
+      },
+      "statement": {
+        "ru": "Предложить помощь с возвратом книги",
+        "tj": "Барои баргардондани китоб ёрӣ пешниҳод кардан",
+        "uz": "Kitobni qaytarishga yordam taklif qilish"
+      },
+      "task_ids": [
+        "nhsk3.offer_library_return_help.v1.mission"
+      ]
+    },
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": null,
     "lesson_order": 108,
     "level": "nhsk3",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как предложить помощь с возвратом книги?",
+      "tj": "Барои баргардондани китоб чӣ тавр ёрӣ пешниҳод мекунед?",
+      "uz": "Kitobni qaytarishga yordamni qanday taklif qilasiz?"
+    },
+    "next_source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+    "next_task_id": "nhsk3.offer_library_return_help.v1.mission",
     "source_sha": "dce94e5a035f0c0a90e6c000c3630831f4cd59c094695fa10976104916f27388",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "5d46a771638541251b0fe85bc9fb06b2753f632a3aea10a1e86818045c95f643",
+  "digest": "8679b418631c8f0e148966cc3dae74e0723627b08c4f65e289a9885010c26266",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

@@ -1,0 +1,143 @@
+{
+  "digest": "283e02e08ab5de2c29a26817ff91639c2566e524444a7bbf5b6c04d5c230a528",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "da14b914c672be5fe7bb5f4d81259900e80c61d25b30da8f20921ecdc37e5a82",
+  "tasks": [
+    {
+      "exposure_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.scene",
+      "key_exposed": true,
+      "language": "uz",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Ikki soatni taqqoslash",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ xǐhuan zuǒbian zhège.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Menga chapdagisi yoqdi.",
+            "zh": "我喜欢左边这个。"
+          },
+          {
+            "pinyin": "Wǒ yě juéde zuǒbian de bǐ yòubian de hǎokàn.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Menimcha ham chapdagisi o‘ngdagidan chiroyliroq.",
+            "zh": "我也觉得左边的比右边的好看。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "也",
+          "觉得",
+          "左边",
+          "的",
+          "比",
+          "右边",
+          "的",
+          "好看"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Ikki soatni taqqoslash",
+        "tokens": [
+          "也",
+          "的",
+          "的",
+          "觉得",
+          "好看",
+          "右边",
+          "我",
+          "比",
+          "左边"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "da14b914c672be5fe7bb5f4d81259900e80c61d25b30da8f20921ecdc37e5a82",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Ikki soatni taqqoslash",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Wǒ xǐhuan zuǒbian zhège.",
+            "source_ref": "dialogues.0.dialogue.2",
+            "speaker": "A",
+            "translation": "Menga chapdagisi yoqdi.",
+            "zh": "我喜欢左边这个。"
+          },
+          {
+            "pinyin": "Wǒ yě juéde zuǒbian de bǐ yòubian de hǎokàn.",
+            "source_ref": "dialogues.0.dialogue.3",
+            "speaker": "B",
+            "translation": "Menimcha ham chapdagisi o‘ngdagidan chiroyliroq.",
+            "zh": "我也觉得左边的比右边的好看。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "我",
+          "也",
+          "觉得",
+          "左边",
+          "的",
+          "比",
+          "右边",
+          "的",
+          "好看"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Siz ham chapdagi soat o‘ngdagidan chiroyliroq deb o‘ylashingizni ayting. «Men ham»dan boshlang.",
+        "tokens": [
+          "也",
+          "的",
+          "的",
+          "觉得",
+          "好看",
+          "右边",
+          "我",
+          "比",
+          "左边"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.2",
+        "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "da14b914c672be5fe7bb5f4d81259900e80c61d25b30da8f20921ecdc37e5a82",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

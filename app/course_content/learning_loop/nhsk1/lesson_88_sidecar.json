@@ -3,17 +3,21 @@
     "available_task_ids": [],
     "can_do": null,
     "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unreviewed",
+    "fallback_reason": "no_coherent_scene",
     "lesson_order": 88,
     "level": "nhsk1",
-    "next_question": null,
-    "next_source_sha": null,
-    "next_task_id": null,
+    "next_question": {
+      "ru": "Как разрешить задать вопрос?",
+      "tj": "Ба савол додан чӣ тавр иҷозат медиҳед?",
+      "uz": "Savol berishga qanday ruxsat berasiz?"
+    },
+    "next_source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+    "next_task_id": "nhsk1.allow_another_question.v1.mission",
     "source_sha": "50b987954a09a3f8d36db06b45e68e8cef85f44c0b4771419a4d07689e6b6429",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "f487791f2dd3dd45a05f48615bd36b0c21ecc6bc0160ca3b548edc8630917825",
+  "digest": "0a05124b51aa6dcc82f18fb4d2721eaaac093253ebd954c6f2f3e1a72d5adb42",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "d025f0737fdd76273034f1d1d4b0d1424b1a1221c106b5df0e8efbcf6d5f4e84"
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

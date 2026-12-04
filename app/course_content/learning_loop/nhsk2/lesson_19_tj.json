@@ -1,0 +1,139 @@
+{
+  "digest": "2dcbdb8e3ea43f90fe3e08d52f4035a4da178c1703ba33ce2ce3699ecbb11b00",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "source_sha": "0ebcbaf3d0b091d9774b6518e83bdb77002d987db9665f2f616460adc6f4cb80",
+  "tasks": [
+    {
+      "exposure_id": "nhsk2.deny_previous_mall_visit.v1",
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.scene",
+      "key_exposed": true,
+      "language": "tj",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": {
+        "family": "scene",
+        "scene_label": "Маркази савдои навкушода",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Māma, wǒmen láiguo zhè jiā shāngchǎng ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Оча, мо пештар ба ин маркази савдо омада будем?",
+            "zh": "妈妈，我们来过这家商场吗？"
+          },
+          {
+            "pinyin": "Méi láiguo, zhè shì xīn kāi de.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Не, пештар наомадаем, ин нав кушода шудааст.",
+            "zh": "没来过，这是新开的。"
+          }
+        ]
+      },
+      "purpose": "formative",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "没",
+          "来",
+          "过",
+          "这",
+          "是",
+          "新",
+          "开",
+          "的"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Маркази савдои навкушода",
+        "tokens": [
+          "新",
+          "是",
+          "来",
+          "开",
+          "没",
+          "的",
+          "过",
+          "这"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "0ebcbaf3d0b091d9774b6518e83bdb77002d987db9665f2f616460adc6f4cb80",
+      "version": 1
+    },
+    {
+      "exposure_id": "nhsk2.deny_previous_mall_visit.v1",
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": {
+        "family": "mission",
+        "scene_label": "Маркази савдои навкушода",
+        "target_turn_index": 1,
+        "turns": [
+          {
+            "pinyin": "Māma, wǒmen láiguo zhè jiā shāngchǎng ma?",
+            "source_ref": "dialogues.0.dialogue.0",
+            "speaker": "A",
+            "translation": "Оча, мо пештар ба ин маркази савдо омада будем?",
+            "zh": "妈妈，我们来过这家商场吗？"
+          },
+          {
+            "pinyin": "Méi láiguo, zhè shì xīn kāi de.",
+            "source_ref": "dialogues.0.dialogue.1",
+            "speaker": "B",
+            "translation": "Не, пештар наомадаем, ин нав кушода шудааст.",
+            "zh": "没来过，这是新开的。"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": null,
+        "answer_tokens": [
+          "没",
+          "来",
+          "过",
+          "这",
+          "是",
+          "新",
+          "开",
+          "的"
+        ],
+        "explanation": "",
+        "options": null,
+        "pinyin": "",
+        "prompt": "Гӯед, ки пештар ба ин ҷо наомадаед ва марказ нав кушода шудааст. Аз таҷрибаи пешина оғоз кунед.",
+        "tokens": [
+          "新",
+          "是",
+          "来",
+          "开",
+          "没",
+          "的",
+          "过",
+          "这"
+        ],
+        "translation": ""
+      },
+      "response_mode": "tiles",
+      "rubric_version": "source_response_v1",
+      "source_refs": [
+        "dialogues.0.dialogue.0",
+        "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "0ebcbaf3d0b091d9774b6518e83bdb77002d987db9665f2f616460adc6f4cb80",
+      "version": 1
+    }
+  ],
+  "version": 2
+}
