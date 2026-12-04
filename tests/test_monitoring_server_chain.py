@@ -31,6 +31,36 @@ def reporter_for(sessions):
 @unittest.skipUnless(PG_URL.startswith("postgresql+asyncpg://"),
                      "set MONITORING_TEST_DATABASE_URL or ANALYTICS_TEST_DATABASE_URL")
 class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
+    async def test_tts_provider_failure_is_unscored_and_reaches_inbox_without_private_text(self):
+        import tempfile
+        from pathlib import Path
+        from app import main
+        from app.services import tts_service as tts
+
+        async with pg_sessions(PG_URL) as sessions:
+            reporter = reporter_for(sessions)
+            app = FastAPI()
+            app.get("/api/v3/tts")(main.v3_tts)
+            app.add_middleware(DiagnosticMiddleware, reporter_obj=reporter)
+
+            async def provider_failure():
+                with tempfile.TemporaryDirectory() as directory, \
+                     patch.object(tts, "_cache_dir", return_value=Path(directory)), \
+                     patch.object(tts, "_bundled_word_audio", return_value=None), \
+                     patch.object(tts, "_edge", side_effect=RuntimeError("private sentence")), \
+                     patch.object(tts, "_fallback", side_effect=tts.TTSUnavailable("quota")), \
+                     patch.object(tts, "_public_mp3_fallback", side_effect=tts.TTSUnavailable("network")), \
+                     patch.object(main, "async_session_maker") as route_db:
+                    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                        response = await client.get("/api/v3/tts", params={"text": "私密句子。"})
+                    self.assertEqual(502, response.status_code)
+                    self.assertEqual({"error": "tts_failed"}, response.json())
+                    route_db.assert_not_called()
+
+            await assert_monitoring_chain(self, platform="server", feature="lessons",
+                failure="server_5xx", site="v3_tts", sessions=sessions,
+                reporter=reporter, trigger=provider_failure, inbox_route="/api/admin/v1/inbox/list")
+
     async def test_learning_loop_retention_failure_reaches_inbox_without_private_content(self):
         from app.services.course_exercise_receipt_service import cleanup_receipt_retention
 
