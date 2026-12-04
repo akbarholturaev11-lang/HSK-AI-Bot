@@ -1,4 +1,4 @@
-name: One-off unified Admin OpenSpec CLI preparation (read only)
+name: One-off unified Admin OpenSpec strict validation (read only)
 on:
   push:
     branches:
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  openspec-prepare:
+  openspec-validate:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 50ceed8303a07a0128bff4b0d49e854d8a98d276
+          ref: 8b1ca97121ab526474482500214e6de58d3608c3
           persist-credentials: false
           fetch-depth: 1
           lfs: false
@@ -23,25 +23,35 @@ jobs:
           node-version: "22"
       - name: Install official pinned CLI
         run: npm install --global @fission-ai/openspec@2.0.0
-      - name: Inspect committed artifacts and obtain tasks instructions
+      - name: Validate exact PR head
         shell: bash
         run: |
           set -euo pipefail
           node --version
           openspec --version
-          test "$(git rev-parse HEAD)" = 50ceed8303a07a0128bff4b0d49e854d8a98d276
-          test -f openspec/config.yaml
+          test "$(git rev-parse HEAD)" = 8b1ca97121ab526474482500214e6de58d3608c3
           mkdir -p /tmp/openspec-evidence
           openspec context --json > /tmp/openspec-evidence/context.json
-          cat /tmp/openspec-evidence/context.json
           openspec status --change unified-admin-control-center --json > /tmp/openspec-evidence/status.json
           cat /tmp/openspec-evidence/status.json
-          openspec instructions tasks --change unified-admin-control-center --json > /tmp/openspec-evidence/tasks.json
-          cat /tmp/openspec-evidence/tasks.json
-          test ! -f openspec/changes/unified-admin-control-center/tasks.md
+          openspec validate unified-admin-control-center --strict 2>&1 | tee /tmp/openspec-evidence/validation.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,re
+          root=Path('openspec/changes/unified-admin-control-center')
+          s=json.loads(Path('/tmp/openspec-evidence/status.json').read_text())
+          assert all(a['status']=='done' for a in s['artifacts']),s['artifacts']
+          specs=list(root.glob('specs/**/spec.md'))
+          assert len(specs)==7
+          task=(root/'tasks.md').read_text()
+          assert len(re.findall(r'^- \[ \] ',task,re.M))==28
+          assert not re.search(r'^- \[[xX]\]',task,re.M)
+          print('OPEN_SPEC_ARTIFACTS_COMPLETE=4; SPECS=7; PENDING_TASKS=28; IMPLEMENTATION_TESTS_NOT_RUN')
+          PY
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: unified-admin-openspec-task-instructions
+          name: unified-admin-openspec-strict-evidence
           path: /tmp/openspec-evidence/
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: warn
