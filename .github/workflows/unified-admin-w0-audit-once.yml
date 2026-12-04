@@ -1,0 +1,139 @@
+name: One-off unified Admin W0 source inventory (read only)
+on:
+  push:
+    branches:
+      - audit/unified-admin-w0-20261204
+permissions:
+  contents: read
+jobs:
+  source-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 43027339dce09ee95fa25a75882332219f82538c
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+      - name: Inventory pinned source without executing application
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >/tmp/hsk_admin_w0_audit.py <<'PY_W0'
+          #!/usr/bin/env python3
+          """Read-only W0 inventory helper; run in the real HSK AI checkout. No network.
+          Produces local JSON only; not proof of coverage, correctness, or CLI validation.
+          """
+          import argparse, ast, collections, json, pathlib, re, subprocess, sys
+          
+          PIN = '43027339dce09ee95fa25a75882332219f82538c'
+          METHODS = {'get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'api_route', 'websocket'}
+          TRACK = re.compile(r'CourseAudioRepository|CourseAudio|AndroidReleaseService|AndroidReleaseManifestService|AndroidPlayReleaseHistoryService|ANDROID_RELEASE_MANIFEST_URL|ANDROID_UPDATE_ALLOWED_VERSIONS_KEY|_authorized_admin|is_admin_user|admin_id_list|AdPlacementService|CourseAdService|NotificationDeliveryService|DiscountService|UserClientPresence|DesktopDevice|PartnerService|AdminPwaActor|consume_step_up_in_mutation|enqueue_automatic_alert|BotSettingRepository|owner_clause')
+          API = re.compile(r'/api/(?:admin(?:-miniapp)?/|v3/(?:android|pwa|ad|miniapp|pwa-auth)|miniapp/)[A-Za-z0-9_/{.}:-]*')
+          UI_CALL = re.compile(r'\b(?:api|apiPost|apiUpload)\s*\(\s*([\x27\x22])([^\x27\x22\n]+)\1')
+          LEGACY = re.compile(r'\b(?:adm|adm_audio|ads|disc|rf):[A-Za-z0-9_:-]+')
+          
+          def git(root, *args):
+              return subprocess.check_output(['git', '-C', str(root), *args], text=True).strip()
+          
+          def call_name(node):
+              if isinstance(node, ast.Name): return node.id
+              if isinstance(node, ast.Attribute): return call_name(node.value) + '.' + node.attr
+              if isinstance(node, ast.Call): return call_name(node.func) + '()'
+              return '?'
+          
+          def literal(node):
+              return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
+          
+          def py_scan(src, path, out):
+              try: tree = ast.parse(src, filename=path)
+              except SyntaxError as exc:
+                  out['parse_errors'].append({'file':path,'line':exc.lineno}); return
+              for node in ast.walk(tree):
+                  if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                      if path.startswith('tests/') and node.name.startswith('test_'):
+                          out['test_functions'].append({'file':path,'line':node.lineno,'name':node.name})
+                      for dec in node.decorator_list:
+                          if not isinstance(dec,ast.Call): continue
+                          name = call_name(dec.func)
+                          method = name.rsplit('.',1)[-1]
+                          if method in METHODS and (name.startswith(('router.','app.')) or (dec.args and (literal(dec.args[0]) or '').startswith('/'))):
+                              val=literal(dec.args[0]) if dec.args else next((literal(k.value) for k in dec.keywords if k.arg=='path'),None)
+                              out['routes'].append({'file':path,'line':dec.lineno,'function':node.name,'method':method,'path':val,'dynamic':val is None})
+                          if path.startswith('app/bot/handlers/') and method in {'callback_query','message'}:
+                              out['legacy_handlers'].append({'file':path,'line':dec.lineno,'function':node.name,'decorator':name})
+                  if isinstance(node, ast.Call):
+                      name=call_name(node.func)
+                      if name.endswith(('.add_api_route','.include_router','.add_route','.mount')):
+                          out['dynamic_registrations'].append({'file':path,'line':node.lineno,'call':name,'literal_path':literal(node.args[0]) if node.args else None})
+                      if path.startswith('app/') and (TRACK.search(name) or re.search(r'(?:Service|Repository)\(\)\.',name)):
+                          out['service_calls'].append({'file':path,'line':node.lineno,'call':name})
+          
+          def scan(root):
+              head=git(root,'rev-parse','HEAD')
+              files=git(root,'ls-files','-z').split('\0')
+              out={k:[] for k in ('routes','legacy_handlers','dynamic_registrations','service_calls','symbol_refs','api_refs','ui_calls','legacy_callbacks','test_functions','parse_errors','skipped','workflow_files','model_files','migration_files','active_specs')}
+              out['head']=head;out['baseline_matches']=head==PIN;out['tracked_files']=len(files);out['dirty']=bool(git(root,'status','--porcelain'))
+              for path in files:
+                  p=pathlib.PurePosixPath(path)
+                  if path.startswith('.github/workflows/') and path.endswith(('.yml','.yaml')): out['workflow_files'].append(path)
+                  if path.startswith('app/db/models/') and p.suffix=='.py': out['model_files'].append(path)
+                  if path.startswith('alembic/versions/') and p.suffix=='.py': out['migration_files'].append(path)
+                  if re.fullmatch(r'openspec/changes/[^/]+/proposal\.md',path): out['active_specs'].append(path)
+                  if not path.startswith(('app/','android/app/src/','tests/','alembic/versions/','.github/workflows/','scripts/')): continue
+                  if p.suffix not in {'.py','.js','.html','.kt','.kts','.yml','.yaml','.mjs'}: continue
+                  f=root/path
+                  if f.is_symlink() or not f.is_file(): out['skipped'].append({'file':path,'reason':'missing/symlink'});continue
+                  if f.stat().st_size>8_000_000: out['skipped'].append({'file':path,'reason':'size limit'});continue
+                  try: src=f.read_text(encoding='utf-8')
+                  except (UnicodeError,OSError): out['skipped'].append({'file':path,'reason':'unreadable'});continue
+                  if p.suffix=='.py': py_scan(src,path,out)
+                  for i,line in enumerate(src.splitlines(),1):
+                      for symbol in sorted(set(TRACK.findall(line))): out['symbol_refs'].append({'file':path,'line':i,'symbol':symbol})
+                      for val in sorted(set(API.findall(line))): out['api_refs'].append({'file':path,'line':i,'path':val})
+                      if path in {'app/static/admin.html','app/static/admin-pwa/app.js'}:
+                          for _, val in UI_CALL.findall(line): out['ui_calls'].append({'file':path,'line':i,'path':val})
+                      if path.startswith(('app/bot/handlers/','app/static/admin')):
+                          for val in sorted(set(LEGACY.findall(line))): out['legacy_callbacks'].append({'file':path,'line':i,'callback':val})
+              out['counts']={k:len(v) for k,v in out.items() if isinstance(v,list)}
+              out['warning']='Candidate inventory only; aliases, dynamic calls, router prefixes, nonliteral UI routes, and data flows require manual inspection. No code/tests executed.'
+              return out
+          
+          def main():
+              ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--repo',default='.');ap.add_argument('--output',required=True);args=ap.parse_args()
+              root=pathlib.Path(git(pathlib.Path(args.repo).resolve(),'rev-parse','--show-toplevel')).resolve()
+              for rel in ('AGENTS.md','openspec/config.yaml','.agents/skills/hsk-ai-openspec-planning/SKILL.md','app/static/admin-pwa/app.js'):
+                  if not (root/rel).is_file(): sys.exit('Refusing: wrong or incomplete HSK AI project root; missing '+rel)
+              target=pathlib.Path(args.output).expanduser().resolve()
+              if target.is_relative_to(root): sys.exit('Output must be outside checkout (read-only contract)')
+              if target.exists(): sys.exit('Output already exists; choose a new file')
+              result=scan(root)
+              with target.open('x',encoding='utf-8') as f: json.dump(result,f,ensure_ascii=False,indent=2)
+              print(json.dumps({'head':result['head'],'baseline_matches':result['baseline_matches'],'dirty':result['dirty'],'counts':result['counts'],'output':str(target),'warning':result['warning']},indent=2))
+          
+          if __name__=='__main__': main()
+          PY_W0
+          python3 /tmp/hsk_admin_w0_audit.py --repo . --output /tmp/hsk-w0-audit.json
+          python3 - <<'PY_SUMMARY'
+          import json, pathlib, collections
+          p=pathlib.Path('/tmp/hsk-w0-audit.json')
+          d=json.loads(p.read_text())
+          assert d['head']=='43027339dce09ee95fa25a75882332219f82538c' and d['baseline_matches'] and not d['dirty']
+          print('W0_SUMMARY='+json.dumps(d['counts'],sort_keys=True))
+          print('W0_ADMIN_ROUTE_BEGIN')
+          for row in sorted(d['routes'],key=lambda x:(x['file'],x['line'])):
+              if row['file'].startswith('app/admin_api/') or (row['path'] or '').startswith('/api/admin'):
+                  print(f"{row['file']}:{row['line']} {row['method']} {row['path']} -> {row['function']}")
+          print('W0_ADMIN_ROUTE_END')
+          print('W0_SYMBOL_COUNTS='+json.dumps(collections.Counter(r['symbol'] for r in d['symbol_refs']),sort_keys=True))
+          print('W0_PARSE_ERRORS='+json.dumps(d['parse_errors']))
+          print('W0_SKIPPED='+json.dumps(d['skipped']))
+          print('W0_LIMITATION=Candidate source inventory, not semantic approval or application tests.')
+          PY_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unified-admin-w0-source-inventory
+          path: /tmp/hsk-w0-audit.json
+          retention-days: 7
+          if-no-files-found: error
