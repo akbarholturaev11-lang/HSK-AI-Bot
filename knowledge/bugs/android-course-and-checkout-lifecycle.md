@@ -25,6 +25,18 @@ Audit: 2026-10-08, based on `codex/local-ai` after the HSK 3.0 checkout repair.
 | Checkout instrumentation starts the real application | The app can fall through to auth or network setup beyond the fixture; a script-line export is lost because the emulator runner starts each line in a fresh shell | Set the invalid HTTPS QA origin in the runner step's `env`, inherited by every Gradle command, with the separate QA app identity. The native DataStore test fails closed unless the package is `.qa`. Stub both checkout transports and assert current fake request ownership. Keep the unchanged Direct/Play signature guard. |
 | Press Back while a native settings sheet owns focus on headless API 35 | Espresso's root picker waits for the obscured Activity and fails before delivering Back | Use `Instrumentation.sendKeyDownUpSync(KEYCODE_BACK)` to target the focused sheet. It normalizes source, system flags and uptime; raw `UiAutomation` events can be accepted without delivering the same system Back on the CI image. Keep sheet-dismissal, visible-lesson, zero-exit and both subsequent confirmation assertions with their original timeouts. PR #361 exposed all three lesson variants timing out after the raw events on Google API 35; the same old event fixture passed on local AOSP API 35 and API 36, so the precise CI-specific trigger is not proven by that local pass. The normalized path is checked on Direct and Play on API 35 and API 36, and must pass the original CI image before promotion. On 2026-11-30 (PR #365, and main `07d515a0`) all three variants timed out again in one Direct run and passed in the next. The sheet's semantics appear before Android moves window focus to it, so a Back sent in between reaches the Activity. The test now waits until the Activity has lost window focus, then sends Back. Do not mask failures by removing the Back case or increasing waits. |
 
+The normalized Back event and Activity-focus wait do not eliminate every
+headless Google API 35 input failure. With Android sources, instrumentation,
+catalogs and the flow workflow identical to green main `b62fa7a6`, one run
+failed five Back assertions; the next passed all five and timed out after
+the Profile account Close tap instead. That Profile case passed four times
+unchanged on the isolated API 36 QA emulator. The exact CI trigger remains
+unproven: a local pass does not certify the Google image, and a timeout alone
+does not identify a product regression. Inspect the JUnit assertion and native
+window/focus/IME settlement before changing code; retain real input, original
+timeouts, dismissal and ownership assertions. Require the exact candidate's
+full original-image run before promotion, and disclose failed attempts.
+
 ## Rules for future changes
 
 - A session-owned ViewModel must not keep an immutable screen parameter under an unrelated key.
