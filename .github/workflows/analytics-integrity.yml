@@ -4,6 +4,7 @@ on:
   push:
     branches: ["**"]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -49,13 +50,18 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           REF_NAME: ${{ github.ref_name }}
         run: |
+          CHECK_MODE="$GITHUB_EVENT_NAME"
+          if [[ "$CHECK_MODE" == "workflow_dispatch" ]]; then
+            # Manual validation keeps the strict full-candidate PR checks.
+            CHECK_MODE="pull_request"
+          fi
           if [[ "$GITHUB_EVENT_NAME" == "push" && "$REF_NAME" != "$DEFAULT_BRANCH" ]] ||
              [[ -z "$DIFF_BASE" || "$DIFF_BASE" =~ ^0+$ ]]; then
             # A required check on the head SHA must cover the entire candidate
             # change, including commits from earlier pushes to the same branch.
             DIFF_BASE="$(git merge-base "refs/remotes/origin/$DEFAULT_BRANCH" "$DIFF_HEAD")"
           fi
-          python scripts/check_analytics_coverage.py --base "$DIFF_BASE" --head "$DIFF_HEAD" --mode "$GITHUB_EVENT_NAME"
+          python scripts/check_analytics_coverage.py --base "$DIFF_BASE" --head "$DIFF_HEAD" --mode "$CHECK_MODE"
       - name: Install pinned app and test dependencies
         run: python -m pip install -r requirements.txt "pytest==8.4.2" "aiosqlite==0.21.0"
       - name: Check private Learning Loop compiled content
@@ -81,6 +87,7 @@ jobs:
           tests/test_course_exercise_receipts_postgres.py
           tests/test_course_exercise_receipts_adapters.py
           tests/test_learning_loop_content.py
+          tests/test_course_lesson_plan_service.py
           tests/test_learning_loop_content_chain.py
           tests/test_monitoring_android_chain.py
           tests/test_monitoring_pwa_chain.py

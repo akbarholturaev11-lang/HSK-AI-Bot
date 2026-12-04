@@ -13,6 +13,8 @@ quyidagilarni qotiradi:
 import copy
 import json
 import unittest
+from dataclasses import replace
+from uuid import UUID
 from collections import Counter
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -205,6 +207,157 @@ class LessonPlanTrimTests(unittest.TestCase):
         build_lesson_plan(lesson, level="hsk1", lesson_order=8, minutes=5, goal="travel",
                           picture_words=_words(6))
         self.assertEqual(before, lesson)
+
+
+class LearningLoopPlanTests(unittest.TestCase):
+    def context(self, seed=1, **changes):
+        from app.services.course_learning_loop_content import PartLearningLoopContent
+        local = {lang: "Synthetic fixture" for lang in ("uz", "ru", "tj")}
+        refs = [f"lesson:hsk1:8:section:{sn}:card:{cn}" for (sn, cn), (_, card) in _cards_by_ref(_lesson()).items()
+                if sn not in (3, 4) or plan_service._protected(card)]
+        content = PartLearningLoopContent.model_validate(dict(version=1, level="hsk1", track="hsk20",
+            lesson_order=8, source_sha="a"*64, content_version="learning_loop_content_v1",
+            available_task_ids=["loop.fixture.scene", "loop.fixture.mission"], can_do=dict(
+                id="loop.fixture", statement=local, scene=local, task_ids=["loop.fixture.mission"],
+                required_teaching_refs=refs, response_mode="tiles", rubric_version="source_response_v1",
+                model={"zh": "我在学校工作。", "pinyin": "Wǒ zài xuéxiào gōngzuò.", **local})))
+        context = plan_service.LearningLoopPlanContext(receipt_id=str(UUID(int=seed)), content=content,
+            source_sha="a"*64, admissible_task_ids=frozenset(content.available_task_ids), authorized=True)
+        return replace(context, **changes)
+
+    def plan(self, context, minutes=5, goal="travel", lesson=None, **changes):
+        return build_lesson_plan(lesson or _lesson(), level="hsk1", lesson_order=8, minutes=minutes,
+            goal=goal, picture_words=_words(10), learning_loop=context, **changes)
+
+    def test_absent_unauthorized_or_changed_context_keeps_the_exact_base_plan(self):
+        base = self.plan(None)
+        for context in (self.context(authorized=False), self.context(source_sha="b"*64),
+                        self.context(receipt_id="not-a-receipt"), self.context(reserved_units=float("nan")),
+                        self.context(admissible_task_ids=frozenset({"unknown.mission"})),
+                        self.context(retrieval_reserved=True, reserved_units=1, reserved_slots=1)):
+            self.assertEqual(self.plan(context), base)
+        changed = copy.deepcopy(_lesson()); changed["sections"][0]["cards"].pop()
+        self.assertEqual(self.plan(self.context(), lesson=changed), self.plan(None, lesson=changed))
+
+    def test_short_treatment_keeps_retrieval_and_source_refs_before_novelty(self):
+        source = _lesson(); before = copy.deepcopy(source)
+        plan = self.plan(self.context(), lesson=source)
+        loop = plan["learning_loop"]
+        self.assertEqual(len(loop["items"]), 1)
+        self.assertEqual(loop["used_insert_slots"], 1)
+        self.assertEqual(loop["anchor"]["after_ref"], loop["retrieval_ref"])
+        sn, cn = map(int, loop["retrieval_ref"].split(":section:")[1].split(":card:"))
+        self.assertEqual(sn, 4)
+        omitted = {(x["section_no"], x["card_no"]) for x in plan["omit"]}
+        self.assertNotIn((sn, cn), omitted)
+        self.assertNotIn("picture_review", plan)
+        self.assertEqual(source, before)
+        self.assertLessEqual(loop["used_units"], budget_units(5, "travel", ()) - 7)
+        for ref, (_, card) in _cards_by_ref(source).items():
+            if ref[0] not in (3, 4) or plan_service._protected(card):
+                self.assertNotIn(ref, omitted)
+
+    def test_common_probe_uses_the_only_slot_without_appending_mission_or_pictures(self):
+        context = self.context(reserved_slots=1, reserved_units=1, retrieval_reserved=True,
+                               retrieval_ref="probe:" + str(UUID(int=42)))
+        plan = self.plan(context)
+        self.assertEqual(plan["learning_loop"]["items"], [])
+        self.assertEqual(plan["learning_loop"]["non_delivery"], "reserved_slots")
+        self.assertNotIn("can_do", plan["learning_loop"])
+        self.assertNotIn("picture_review", plan)
+
+    def test_long_plan_counts_reservations_pictures_and_tasks_under_one_budget(self):
+        for slots in (0, 1, 2):
+            context = self.context(reserved_slots=slots, reserved_units=slots+0.5,
+                retrieval_reserved=bool(slots), retrieval_ref="probe:fixture" if slots else None)
+            plan = self.plan(context, minutes=20)
+            loop = plan["learning_loop"]
+            self.assertLessEqual(loop["used_insert_slots"], 2)
+            pictures = len(plan.get("picture_review", {}).get("words", []))
+            optional_kept = sum(1 for (sn, cn), (_, card) in _cards_by_ref(_lesson()).items()
+                if sn in (3, 4) and not plan_service._protected(card)
+                and {"section_no": sn, "card_no": cn} not in plan["omit"])
+            actual = 7 + optional_kept + pictures * plan_service.PICTURE_COST + len(loop["items"]) + loop["reserved_units"]
+            self.assertLessEqual(actual, budget_units(20, "travel", ()))
+
+    def test_no_retrieval_or_protected_capacity_has_no_task_or_ability_claim(self):
+        no_review = _lesson(); no_review["sections"][3]["cards"] = []
+        plan = self.plan(self.context(), lesson=no_review)
+        self.assertEqual(plan["learning_loop"]["non_delivery"], "no_retrieval")
+        self.assertFalse(plan["learning_loop"]["items"])
+        self.assertNotIn("can_do", plan["learning_loop"])
+        self.assertNotIn("picture_review", plan)
+        full = _lesson(); full["sections"][0]["cards"] += [_card("word_intro") for _ in range(20)]
+        plan = self.plan(self.context(), lesson=full)
+        self.assertFalse(plan["learning_loop"]["items"])
+        self.assertNotIn("can_do", plan["learning_loop"])
+
+    def test_receipt_seed_has_cold_start_mix_and_history_is_not_an_always_first_rule(self):
+        def families(**changes):
+            return Counter(self.plan(self.context(seed=n, **changes))["learning_loop"]["items"][0]["family"]
+                           for n in range(1, 81))
+        cold = families()
+        self.assertEqual(set(cold), {"scene", "mission"})
+        self.assertGreater(families(shown_families=("mission",)*24)["scene"], cold["scene"])
+        self.assertGreater(families(weak_modes=frozenset({"tiles"}))["mission"], cold["mission"])
+        self.assertEqual(families(weak_modes=frozenset({"listening_choice"})), cold)
+        context = self.context()
+        self.assertEqual(self.plan(context), self.plan(context))
+
+    def test_only_admitted_mission_fulfils_can_do_without_disclosing_the_model(self):
+        for family in ("scene", "mission"):
+            context = self.context(admissible_task_ids=frozenset({"loop.fixture."+family}))
+            loop = self.plan(context)["learning_loop"]
+            self.assertEqual(loop["items"][0]["family"], family)
+            self.assertEqual("can_do" in loop, family == "mission")
+            for private in ("model", "answer_index", "answer_tokens", "我在学校工作", "Wǒ zài"):
+                self.assertNotIn(private, json.dumps(loop, ensure_ascii=False))
+
+    def test_all_746_real_parts_keep_core_refs_and_budget_when_loop_is_requested(self):
+        import hashlib
+        from app.services.course_learning_loop_content import LEVELS, load_part_content
+        checked = offered = 0
+        for level in LEVELS:
+            for path in sorted((plan_service.COURSE_V3_DATA_ROOT / level).glob("lesson_*.json")):
+                raw = path.read_bytes(); lesson = json.loads(raw); order = lesson["lesson_id"]
+                content = load_part_content(level=level, lesson_order=order)
+                for minutes, goal in ((5, "travel"), (20, "hsk_exam")):
+                    context = plan_service.LearningLoopPlanContext(receipt_id=str(UUID(int=order)),
+                        content=content, source_sha=hashlib.sha256(raw).hexdigest(),
+                        admissible_task_ids=frozenset(content.available_task_ids), authorized=True)
+                    plan = build_lesson_plan(lesson, level=level, lesson_order=order, minutes=minutes,
+                        goal=goal, learning_loop=context,
+                        picture_words=learned_picture_words(level, order, lesson["source_lesson"]))
+                    loop = plan["learning_loop"]
+                    omitted = {(x["section_no"], x["card_no"]) for x in plan["omit"]}
+                    protected = len(lesson.get("exit_ticket", {}).get("cards", []))
+                    for si, section in enumerate(lesson["sections"], 1):
+                        for ci, card in enumerate(section["cards"], 1):
+                            ref = (section.get("section_no", si), ci)
+                            optional = (section.get("section_purpose") in TRIMMABLE_PURPOSES
+                                and card.get("type") in plan_service.CARD_SKILL and not plan_service._protected(card))
+                            if not optional:
+                                protected += 1
+                                self.assertNotIn(ref, omitted)
+                    self.assertLessEqual(loop["used_insert_slots"], 1 if minutes==5 else 2)
+                    if loop["items"]:
+                        offered += 1
+                        self.assertTrue(loop["retrieval_ref"])
+                        self.assertLessEqual(protected+loop["used_units"], budget_units(minutes, goal, ()))
+                    self.assertEqual(path.read_bytes(), raw)
+                checked += 1
+        self.assertEqual(checked, 746)
+        self.assertGreater(offered, 0)
+
+
+class LearningLoopHistoryOffTests(unittest.IsolatedAsyncioTestCase):
+    async def test_off_does_not_read_history(self):
+        session = AsyncMock()
+        result = await plan_service.learning_loop_plan_context(session, user_id=1,
+            receipt_id=str(UUID(int=1)), content=None, source_sha="a"*64,
+            admissible_task_ids=(), authorized=False)
+        self.assertIsNone(result)
+        session.execute.assert_not_awaited()
 
 
 class PictureDeckTests(unittest.TestCase):
