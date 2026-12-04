@@ -18,6 +18,8 @@ import os
 from pathlib import Path
 import re
 import time
+import tempfile
+from itertools import islice
 from urllib.parse import quote
 from uuid import uuid4
 import wave
@@ -35,6 +37,24 @@ _locks: dict[str, asyncio.Lock] = {}
 _edge_gate = asyncio.Semaphore(2)
 _paid_gate = asyncio.Semaphore(3)
 _paid_times: deque[float] = deque()
+_preparation_tasks: set[asyncio.Task] = set()
+# Presentation roles, never arbitrary provider voice names from a client.
+SPEAKER_PRESETS = {"A": (VOICE, GEMINI_VOICE), "B": ("zh-CN-YunxiNeural", "Puck")}
+MAX_UPCOMING_LINES = 3
+
+
+def _speaker_voices(speaker: str | None) -> tuple[str, str]:
+    if speaker is None:
+        return VOICE, GEMINI_VOICE
+    if not isinstance(speaker, str) or speaker not in SPEAKER_PRESETS:
+        raise ValueError("invalid_tts_speaker")
+    return SPEAKER_PRESETS[speaker]
+
+
+def _preset_cache_dir() -> Path:
+    # Scene speech must not become a public /assets/audio URL. Future receipt
+    # adapters serve these files only after their own source/access decisions.
+    return Path(tempfile.gettempdir()) / "hsk-ai-learning-loop-tts"
 
 
 class TTSUnavailable(Exception):
@@ -45,7 +65,10 @@ def _cache_dir() -> Path:
     return Path(os.getenv("HSK_TTS_CACHE_DIR") or "app/static/audio/tts_cache")
 
 
-def _cache_key(text: str, rate: str) -> str:
+def _cache_key(text: str, rate: str, speaker: str | None = None) -> str:
+    voices = _speaker_voices(speaker)
+    if speaker is not None:
+        return hashlib.sha256(f"loop-tts-v1|{speaker}|{voices[0]}|{voices[1]}|{rate}|{text}".encode()).hexdigest()
     # Keep existing Edge MP3 filenames valid across this migration.
     return hashlib.sha1(f"{VOICE}|{rate}|{text}".encode("utf-8")).hexdigest()
 
@@ -87,10 +110,21 @@ def _bundled_word_audio(text: str, rate: str) -> Path | None:
     return None
 
 
-def _cached_audio(folder: Path, key: str) -> Path | None:
+def _cached_audio(folder: Path, key: str, *, validate: bool = False) -> Path | None:
     for suffix in (".mp3", ".wav"):
         path = folder / (key + suffix)
         if path.is_file() and path.stat().st_size > 128:
+            if validate:
+                try:
+                    if path.stat().st_size > 1024 * 1024:
+                        continue
+                    data = path.read_bytes()
+                    if suffix == ".wav":
+                        _validate_preset_wav(data)
+                    elif not _valid_mp3(data):
+                        continue
+                except (OSError, TTSUnavailable):
+                    continue
             return path
     return None
 
@@ -109,7 +143,8 @@ def _wav_from_pcm(pcm: bytes, sample_rate: int = 24000) -> bytes:
     return output.getvalue()
 
 
-async def _edge(text: str, rate: str, destination: Path) -> None:
+async def _edge(text: str, rate: str, destination: Path, *, speaker: str | None = None) -> None:
+    voice, _ = _speaker_voices(speaker)
     global _edge_retry_at
     async with _edge_gate:
         if time.monotonic() < _edge_retry_at:
@@ -129,7 +164,7 @@ async def _edge(text: str, rate: str, destination: Path) -> None:
             )
 
             await asyncio.wait_for(
-                edge_tts.Communicate(text, VOICE, rate=rate).save(str(destination)),
+                edge_tts.Communicate(text, voice, rate=rate).save(str(destination)),
                 timeout=9,
             )
             if not destination.is_file() or destination.stat().st_size < 128:
@@ -139,10 +174,9 @@ async def _edge(text: str, rate: str, destination: Path) -> None:
             # A 403 storm would otherwise trigger a fresh websocket per card.
             _edge_retry_at = time.monotonic() + (600 if "403" in str(exc) else 45)
             log.warning(
-                "Mandarin Edge TTS unavailable: type=%s status=%s reason=%s",
+                "Mandarin Edge TTS unavailable: type=%s status=%s",
                 type(exc).__name__,
                 getattr(exc, "status_code", None) or getattr(exc, "status", None),
-                re.sub(r"(?i)(https?://|wss?://)[^\\s]+", "[redacted-url]", str(getattr(exc, "message", "") or ""))[:120],
             )
             raise
 
@@ -178,8 +212,9 @@ def _gemini_retry_delay(response: httpx.Response) -> float:
     return min(900.0, max(30.0, seconds))
 
 
-async def _fallback(text: str, rate: str) -> bytes:
+async def _fallback(text: str, rate: str, *, speaker: str | None = None) -> bytes:
     """Return playable RIFF/WAV bytes from Gemini's 24 kHz 16-bit PCM."""
+    _, voice = _speaker_voices(speaker)
     key = os.getenv("GEMINI_API_KEY", "").strip()
     if not key or os.getenv("HSK_TTS_GEMINI_ENABLED", "1").lower() in ("0", "false", "no"):
         raise TTSUnavailable("gemini_disabled_or_no_key")
@@ -204,7 +239,7 @@ async def _fallback(text: str, rate: str) -> bytes:
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
                 "speechConfig": {
-                    "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI_VOICE}}
+                    "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}
                 },
             },
         }
@@ -299,44 +334,67 @@ async def _public_mp3_fallback(text: str, rate: str) -> bytes:
 
 
 
-async def synthesize_chinese_mp3(text: str, rate: str = RATE) -> Path:
+async def synthesize_chinese_mp3(text: str, rate: str = RATE, *, speaker: str | None = None) -> Path:
     """Compatibility name: returns cached MP3 from Edge OR WAV from Gemini."""
+    return await _synthesize(text, rate, speaker=speaker)
+
+
+async def _synthesize(text: str, rate: str, *, speaker=None, background=False) -> Path:
+    _speaker_voices(speaker)
     text = str(text or "").strip()
     if not text or len(text) > 240 or not re.search(r"[一-鿿]", text):
         raise ValueError("invalid_mandarin_text")
     if not re.fullmatch(r"[+-]\d{1,3}%", rate):
         rate = RATE
 
-    bundled = _bundled_word_audio(text, rate)
+    bundled = _bundled_word_audio(text, rate) if speaker is None else None
     if bundled is not None:
         return bundled
 
-    folder = _cache_dir()
+    folder = _cache_dir() if speaker is None else _preset_cache_dir()
     folder.mkdir(parents=True, exist_ok=True)
-    key = _cache_key(text, rate)
-    cached = _cached_audio(folder, key)
+    key = _cache_key(text, rate, speaker)
+    cached = _cached_audio(folder, key, validate=True) if speaker is not None else _cached_audio(folder, key)
     if cached is not None:
         return cached
 
+    if not background:
+        # A cold foreground word/line never queues behind speculative media.
+        # Cancel only the preparation child, not its owning request/task.
+        for task in tuple(_preparation_tasks):
+            task.cancel()
+
     async with _locks.setdefault(key, asyncio.Lock()):
-        cached = _cached_audio(folder, key)
+        cached = _cached_audio(folder, key, validate=True) if speaker is not None else _cached_audio(folder, key)
         if cached is not None:
             return cached
 
         temporary = folder / (key + "." + uuid4().hex + ".tmp")
         try:
             try:
-                await _edge(text, rate, temporary)
+                if speaker is None:
+                    await _edge(text, rate, temporary)
+                else:
+                    await _edge(text, rate, temporary, speaker=speaker)
+                    if temporary.stat().st_size > 1024 * 1024 or not _valid_mp3(temporary.read_bytes()):
+                        raise TTSUnavailable("edge_invalid_mp3")
                 destination = folder / (key + ".mp3")
                 provider = "edge"
             except Exception:
                 temporary.unlink(missing_ok=True)
                 try:
-                    temporary.write_bytes(await _fallback(text, rate))
+                    audio = await (_fallback(text, rate) if speaker is None else _fallback(text, rate, speaker=speaker))
+                    if speaker is not None:
+                        _validate_preset_wav(audio)
+                    temporary.write_bytes(audio)
                 except Exception as exc:
                     log.warning("Mandarin Gemini backup unavailable: %s status=%s",
                                 type(exc).__name__,
                                 getattr(getattr(exc, "response", None), "status_code", None))
+                    # A human word recording has no allowlisted role voice.
+                    # Explicit scene roles fail to an unscored text path.
+                    if speaker is not None:
+                        raise TTSUnavailable("speaker_audio_unavailable") from exc
                     try:
                         temporary.write_bytes(await _public_mp3_fallback(text, rate))
                     except Exception as backup_exc:
@@ -354,3 +412,70 @@ async def synthesize_chinese_mp3(text: str, rate: str = RATE) -> Path:
             return destination
         finally:
             temporary.unlink(missing_ok=True)
+
+
+def _validate_preset_wav(data: bytes) -> None:
+    if len(data) > 1024 * 1024:
+        raise TTSUnavailable("tts_audio_too_large")
+    try:
+        with wave.open(BytesIO(data), "rb") as audio:
+            if (audio.getnchannels() != 1 or audio.getsampwidth() != 2 or
+                    audio.getframerate() not in (8000, 16000, 22050, 24000, 32000, 44100, 48000)):
+                raise TTSUnavailable("tts_invalid_wav")
+            pcm = audio.readframes(audio.getnframes())
+            if len(pcm) < 128 or len(pcm) != audio.getnframes() * 2 or not any(pcm):
+                raise TTSUnavailable("tts_silent_audio")
+    except (wave.Error, EOFError) as exc:
+        raise TTSUnavailable("tts_invalid_wav") from exc
+
+
+async def prepare_upcoming_lines(lines, *, first_card_ready: bool = False) -> dict[tuple[str, str], Path]:
+    """Optional internal work, after readiness, never an authorization grant.
+
+    Caller supplies only already-disclosed canonical scene/revealed lines,
+    never a withheld mission model. No session/DB argument or detached job.
+    At most one process-wide worker, eight inspected inputs, three unique
+    speaker/text pairs. Foreground IO preempts it; caller cancellation propagates.
+    Renderer/receipt binding remains in tasks 3.3/3.4.
+    """
+    if first_card_ready is not True or _preparation_tasks:
+        return {}
+    selected = []
+    try:
+        for row in islice(lines, 8):
+            if not isinstance(row, (tuple, list)) or len(row) != 2:
+                continue
+            speaker, text = row
+            _speaker_voices(speaker)
+            if speaker is None or not isinstance(text, str):
+                continue
+            text = text.strip()
+            if not text or len(text) > 240 or not re.search(r"[一-鿿]", text):
+                continue
+            item = (speaker, text)
+            if item not in selected:
+                selected.append(item)
+            if len(selected) == MAX_UPCOMING_LINES:
+                break
+    except (TypeError, ValueError):
+        return {}
+    ready = {}
+
+    async def work():
+        for speaker, text in selected:
+            try:
+                ready[(speaker, text)] = await _synthesize(text, RATE, speaker=speaker, background=True)
+            except Exception:
+                # Optional media failure is neither a wrong answer nor a grade.
+                continue
+
+    task = asyncio.create_task(work())
+    _preparation_tasks.add(task)
+    try:
+        await task
+    except asyncio.CancelledError:
+        if asyncio.current_task().cancelling():
+            raise
+    finally:
+        _preparation_tasks.discard(task)
+    return ready
