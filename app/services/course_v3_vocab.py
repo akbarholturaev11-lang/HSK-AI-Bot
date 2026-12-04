@@ -33,6 +33,7 @@ _NAME_HINT = re.compile(r"\(\s*(ism|имя|ном)|familiya|фамилия|на�
 # HSK 3.0 uchun nbeginner -> nhsk1, legacy beginner -> hsk1.
 
 _cache: dict[str, list[dict]] | None = None
+_part_words: dict[tuple[str, int], frozenset[str]] = {}
 
 
 def _is_proper_name(item: dict) -> bool:
@@ -58,6 +59,7 @@ def _load() -> dict[str, list[dict]]:
         return _cache
 
     data: dict[str, list[dict]] = {}
+    _part_words.clear()
     for level in _LEVELS:
         words: list[dict] = []
         seen: set[str] = set()
@@ -70,6 +72,7 @@ def _load() -> dict[str, list[dict]]:
                 lesson = json.loads(path.read_text(encoding="utf-8"))
             except Exception:  # noqa: BLE001 — buzuq fayl butun bazani yiqitmasin
                 continue
+            part_words = set()
             for item in lesson.get("active_words") or []:
                 zh = (item.get("zh") or "").strip()
                 pinyin = (item.get("pinyin") or "").strip()
@@ -80,10 +83,14 @@ def _load() -> dict[str, list[dict]]:
                     continue
                 if _is_proper_name(item):
                     continue
+                part_words.add(zh)
                 if zh in seen:
                     continue
                 seen.add(zh)
                 words.append({"zh": zh, "pinyin": pinyin, "meaning": meaning})
+            match = re.fullmatch(r"lesson_([0-9]+)", path.stem)
+            if match:
+                _part_words[(level, int(match[1]))] = frozenset(part_words)
         data[level] = words
 
     _cache = data
@@ -116,3 +123,14 @@ def words_for_level(level: str | None) -> list[dict]:
 def level_word_counts() -> dict[str, int]:
     """Diagnostika uchun: daraja bo'yicha so'zlar soni."""
     return {level: len(words) for level, words in _load().items()}
+
+
+def word_keys_for_part(level: str, lesson_order: int) -> frozenset[str]:
+    """Exact current part, without earlier-band inference or a fallback pool."""
+    _load()
+    return _part_words.get((level, lesson_order), frozenset())
+
+
+def words_for_exact_level(level: str) -> list[dict]:
+    """Evidence projections cannot relabel a fallback as the current band."""
+    return _load().get(level, [])

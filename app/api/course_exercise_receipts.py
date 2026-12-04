@@ -13,6 +13,7 @@ from app.services.course_exercise_receipt_service import (
     BASE, CourseExerciseReceiptService, LearningLoopModeCache, Purpose, ReceiptError,
 )
 from app.services.course_learning_loop_service import CAPABILITY_HEADER
+from app.services.course_knowledge_collection_service import BASE as COLLECTION_BASE, CourseKnowledgeCollectionService
 from app.services.desktop_auth_service import DesktopAuthError
 from app.services.monitoring.backend import report_server_failure
 from app.services.pwa_auth_service import PwaAuthError
@@ -51,10 +52,37 @@ class ShownRequest(OwnedRequest):
     session_id: UUID
 
 
-def create_course_exercise_receipts_router(*, session_factory, settings_obj, service_factory=None):
+class CollectionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    after: str | None = Field(default=None, min_length=1, max_length=16)
+    limit: int = Field(default=20, ge=1, le=50)
+
+
+def create_course_exercise_receipts_router(*, session_factory, settings_obj, service_factory=None, collection_factory=None):
     router = APIRouter(tags=["course-exercise-receipts"])
     cache = LearningLoopModeCache()
     make_service = service_factory or (lambda session: CourseExerciseReceiptService(session, mode_cache=cache))
+    make_collection = collection_factory or (lambda session: CourseKnowledgeCollectionService(session, mode_cache=cache))
+
+    def collection_endpoint(surface):
+        async def handle(request: Request):
+            try:
+                payload = await _payload(request, CollectionRequest)
+                async with session_factory() as session:
+                    user = await authenticated_course_user(session, request, surface, settings_obj)
+                    result = await make_collection(session).project(user, **payload.model_dump(),
+                        capability=request.headers.get(CAPABILITY_HEADER))
+                    # No assignment, activity, profile, mastery or reward write.
+                return JSONResponse(result, headers=HEADERS)
+            except (_RequestError, PwaAuthError, DesktopAuthError) as exc:
+                code = str(getattr(exc, "code", "learning_loop_auth_required")).replace("adaptive_", "learning_loop_")
+                return JSONResponse({"ok": False, "error": code},
+                    status_code=getattr(exc, "status_code", 401), headers=HEADERS)
+            except Exception:
+                report_server_failure("lessons", "server_exception", "v3_loop_collection")
+                return JSONResponse({**COLLECTION_BASE, "ok": False, "error": "learning_loop_unavailable"},
+                    status_code=503, headers=HEADERS)
+        return handle
 
     def endpoint(action, surface):
         async def handle(request: Request):
@@ -109,4 +137,7 @@ def create_course_exercise_receipts_router(*, session_factory, settings_obj, ser
     router.add_api_route("/api/v3/android/learning-loop/receipts/shown", endpoint("shown", "android"), methods=["POST"])
     router.add_api_route("/api/v3/android/learning-loop/receipts/reveal", endpoint("reveal", "android"), methods=["POST"])
     router.add_api_route("/api/v3/android/learning-loop/receipts/answer", endpoint("answer", "android"), methods=["POST"])
+    router.add_api_route("/api/v3/learning-loop/collection", collection_endpoint("telegram"), methods=["POST"])
+    router.add_api_route("/api/v3/pwa/learning-loop/collection", collection_endpoint("iphone_pwa"), methods=["POST"])
+    router.add_api_route("/api/v3/android/learning-loop/collection", collection_endpoint("android"), methods=["POST"])
     return router
