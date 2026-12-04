@@ -28,15 +28,23 @@ import hashlib
 import json
 import logging
 import random
+import re
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
+from math import isfinite
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, TYPE_CHECKING
+from uuid import UUID
 
 from sqlalchemy import select
 
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.services.course_v3_parts import total_parts
 from app.services.onboarding_goal_selection import read_onboarding_goals
+
+if TYPE_CHECKING:
+    from app.services.course_learning_loop_content import PartLearningLoopContent
 
 
 logger = logging.getLogger(__name__)
@@ -102,6 +110,143 @@ CARD_SKILL = {
     "gap_fill": "grammar",
     "dialog_cloze": "grammar",
 }
+
+
+@dataclass(frozen=True)
+class LearningLoopPlanContext:
+    """Internal input from the receipt owner, never a request-body contract.
+
+    Authorization/access, the source SHA and admissible IDs belong to the
+    caller. Planning neither issues a receipt nor grants permission to show it.
+    Reservations include actual common probes/adaptive work/audio, not estimates
+    inferred from a missing history. One picture deck consumes one insert slot.
+    """
+    receipt_id: str
+    content: PartLearningLoopContent | None
+    source_sha: str
+    admissible_task_ids: frozenset[str] = frozenset()
+    authorized: bool = False
+    language: str = "uz"
+    shown_families: tuple[str, ...] = ()
+    weak_modes: frozenset[str] = frozenset()
+    reserved_units: float = 0
+    reserved_slots: int = 0
+    retrieval_reserved: bool = False
+    retrieval_ref: str | None = None
+
+
+def _loop_context_valid(context, level, order, teaching_refs):
+    if not isinstance(context, LearningLoopPlanContext) or context.authorized is not True:
+        return False
+    try:
+        UUID(context.receipt_id)
+        if (context.language not in {"uz", "ru", "tj"} or not re.fullmatch(r"[0-9a-f]{64}", context.source_sha)
+                or type(context.reserved_slots) is not int or not 0 <= context.reserved_slots <= 2
+                or type(context.reserved_units) not in (int, float)
+                or not isfinite(context.reserved_units) or context.reserved_units < 0
+                or type(context.retrieval_reserved) is not bool
+                or context.reserved_slots and not context.retrieval_reserved
+                or context.retrieval_reserved and (not context.reserved_slots or context.reserved_units < 1
+                    or not isinstance(context.retrieval_ref, str)
+                    or not re.fullmatch(r"[a-zA-Z0-9_.:-]{1,120}", context.retrieval_ref))):
+            return False
+        content = context.content
+        if content is None:
+            return not context.admissible_task_ids
+        from app.services.course_learning_loop_content import PartLearningLoopContent
+        return (isinstance(content, PartLearningLoopContent)
+            and (content.level, content.lesson_order, content.source_sha) == (level, order, context.source_sha)
+            and context.admissible_task_ids <= set(content.available_task_ids)
+            and (content.can_do is None or set(content.can_do.required_teaching_refs) <= set(teaching_refs)))
+    except (ValueError, TypeError, AttributeError):
+        return False
+
+
+def _loop_item(context, weights):
+    content = context.content
+    if content is None or content.can_do is None:
+        return None
+    objective = content.can_do
+    history = context.shown_families[:24]
+    candidates = []
+    for family in ("scene", "mission"):
+        item_id = objective.id + "." + family
+        if item_id not in context.admissible_task_ids:
+            continue
+        skill = {"tiles": "grammar", "recognition_choice": "vocabulary", "listening_choice": "listening"}[objective.response_mode]
+        weight = (weights["listening"] + weights["speaking"]) / 2 if family == "scene" else weights[skill]
+        weight /= 1 + sum(0.9 ** index for index, seen in enumerate(history) if seen == family)
+        if objective.response_mode in context.weak_modes:
+            weight *= 1.5 if family == "mission" else 1.1
+        candidates.append((item_id, family, max(weight, 0.05)))
+    if not candidates:
+        return None
+    # A weighted, receipt-seeded tie among safe modes of the same objective.
+    # Missing history has a real cold-start mix, not an always-first family.
+    seed = f"loop_plan_v1|{context.receipt_id}|{context.source_sha}"
+    point = int(hashlib.sha256(seed.encode()).hexdigest()[:16], 16) / 2**64
+    point *= sum(weight for _, _, weight in candidates)
+    chosen = candidates[-1]
+    for candidate in candidates:
+        point -= candidate[2]
+        if point < 0:
+            chosen = candidate
+            break
+    return {"item_id": chosen[0], "family": chosen[1], "objective_id": objective.id,
+            "response_mode": objective.response_mode, "rubric_version": objective.rubric_version,
+            "source_sha": context.source_sha}
+
+
+async def learning_loop_plan_context(session, *, user_id, receipt_id, content, source_sha,
+                                     admissible_task_ids, authorized=False, language="uz", now=None,
+                                     reserved_units=0, reserved_slots=0, retrieval_reserved=False,
+                                     retrieval_ref=None):
+    """At most 24 owned passive facts, six shown sessions, 30 days; no writes.
+
+    Only explicit post-start display acknowledgements count as shown. Issued,
+    started, hidden and failed-to-load items never provide family history.
+    Weakness requires a server-graded, first unaided negative response with the
+    current objective/source/rubric/mode, not a local answer or legacy box.
+    """
+    if authorized is not True:
+        return None  # OFF/control callers never touch history SQL.
+    from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
+    from app.services.course_learning_loop_service import EXPERIMENT_ID
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        raise ValueError("aware planning time required")
+    rows = (await session.execute(select(Event.event_name, Event.session_id, Event.payload_json)
+        .where(Event.user_id == user_id, Event.source == EXPERIMENT_ID,
+            Event.event_name.in_(("learning_loop_receipt_shown", "learning_loop_receipt_answered")),
+            Event.created_at >= now - timedelta(days=30), Event.created_at <= now)
+        .order_by(Event.created_at.desc(), Event.id.desc()).limit(24))).all()
+    history, sessions, weak = [], set(), set()
+    objective = content.can_do if content else None
+    for name, session_id, raw in rows:
+        try:
+            if not isinstance(raw, str) or len(raw) > 2048:
+                continue
+            fact = json.loads(raw)
+            if not isinstance(fact, dict) or type(fact.get("version")) is not int or fact["version"] != 1:
+                continue
+            if name == "learning_loop_receipt_shown" and session_id and fact.get("family") in {"scene", "mission"}:
+                if session_id not in sessions and len(sessions) >= 6:
+                    continue
+                sessions.add(session_id)
+                history.append(fact["family"])
+            elif (name == "learning_loop_receipt_answered" and objective
+                    and fact.get("objective_id") == objective.id and fact.get("source_sha") == source_sha
+                    and fact.get("rubric_version") == objective.rubric_version
+                    and fact.get("response_mode") == objective.response_mode
+                    and fact.get("correct") is False and fact.get("unaided") is True
+                    and fact.get("key_exposed") is False):
+                weak.add(objective.response_mode)
+        except (ValueError, TypeError):
+            continue
+    return LearningLoopPlanContext(receipt_id=str(receipt_id), content=content, source_sha=source_sha,
+        admissible_task_ids=frozenset(admissible_task_ids), authorized=True, language=language,
+        shown_families=tuple(history), weak_modes=frozenset(weak), reserved_units=reserved_units,
+        reserved_slots=reserved_slots, retrieval_reserved=retrieval_reserved, retrieval_ref=retrieval_ref)
 
 
 # ------------------------------------------------------------------ data ---
@@ -240,6 +385,7 @@ def build_lesson_plan(
     focus: str | None = None,
     seed: str = "",
     picture_words: list[dict] | None = None,
+    learning_loop: LearningLoopPlanContext | None = None,
 ) -> dict | None:
     """Sof funksiya: dars + o'quvchi sozlamalari -> reja yoki None."""
     goals = tuple(goals or ())
@@ -248,6 +394,8 @@ def build_lesson_plan(
 
     section_list: list[tuple[int, str]] = []
     protected = 0
+    teaching_refs = []
+    loop_requested = isinstance(learning_loop, LearningLoopPlanContext) and learning_loop.authorized is True
     optional: list[dict] = []
     for index, section in enumerate(lesson.get("sections") or [], start=1):
         if not isinstance(section, dict):
@@ -267,6 +415,8 @@ def build_lesson_plan(
                 })
             else:
                 protected += 1
+                if loop_requested:
+                    teaching_refs.append(f"lesson:{level}:{lesson_order}:section:{number}:card:{card_no}")
     protected += len(((lesson.get("exit_ticket") or {}).get("cards")) or [])
 
     cap = PICTURE_CAP_BY_MINUTES.get(int(minutes or 0), PICTURE_CAP_BY_MINUTES[DEFAULT_MINUTES])
@@ -277,6 +427,53 @@ def build_lesson_plan(
     chosen: set[int] = set()
     used_skill: dict[str, int] = {}
     pictures = 0
+    loop = None
+    inserts = 0
+    effective_minutes = minutes if minutes in UNITS_BY_MINUTES else DEFAULT_MINUTES
+    slot_limit = 1 if effective_minutes <= 10 else 2
+    if _loop_context_valid(learning_loop, level, lesson_order, teaching_refs):
+        context = learning_loop
+        reservations_fit = context.reserved_units <= max(remaining, 0) and context.reserved_slots <= slot_limit
+        loop = {"version": 1, "items": [], "non_delivery": "no_budget", "slot_limit": slot_limit,
+                "reservations_admitted": reservations_fit, "reserved_units": 0, "reserved_slots": 0}
+        retrieval_ref = None
+        if reservations_fit:
+            remaining -= context.reserved_units
+            inserts = context.reserved_slots
+            loop.update(reserved_units=context.reserved_units, reserved_slots=inserts)
+            retrieval_ref = context.retrieval_ref if context.retrieval_reserved else None
+        # Preserve one actual retention opportunity before any novelty. This
+        # does not invent a review task where the original part has none.
+        reviews = [item for item in optional if item["review"]]
+        if retrieval_ref is None and remaining >= 1 and reviews:
+            def priority(item):
+                tie = f"{context.receipt_id}|review|{item['section_no']}|{item['card_no']}"
+                return (weights[item["skill"]], hashlib.sha256(tie.encode()).hexdigest())
+            review = max(reviews, key=priority)
+            chosen.add(review["position"])
+            used_skill[review["skill"]] = 1
+            remaining -= 1
+            retrieval_ref = f"lesson:{level}:{lesson_order}:section:{review['section_no']}:card:{review['card_no']}"
+            # Existing picture consumers already understand end-of-section.
+            anchor = {"section_no": review["section_no"], "position": "end"}
+        loop["retrieval_ref"] = retrieval_ref
+        item = _loop_item(context, weights)
+        if not reservations_fit:
+            loop["non_delivery"] = "reservation_budget"
+        elif retrieval_ref is None:
+            loop["non_delivery"] = "no_retrieval"
+        elif item is None:
+            loop["non_delivery"] = "unavailable"
+        elif inserts >= slot_limit:
+            loop["non_delivery"] = "reserved_slots"
+        elif remaining >= 1:
+            loop.update(items=[item], non_delivery=None, anchor={"after_ref": retrieval_ref})
+            remaining -= 1
+            inserts += 1
+            if item["family"] == "mission":
+                loop["can_do"] = context.content.for_admitted_plan(level=level, lesson_order=lesson_order,
+                    source_sha=context.source_sha, task_ids=[item["item_id"]],
+                    teaching_refs=teaching_refs, language=context.language)
     speak = weights.get("speaking", 0.0)
     while True:
         best = None  # (value per unit, -position, kind, item)
@@ -288,7 +485,8 @@ def build_lesson_plan(
             key = (value, -item["position"])
             if best is None or key > best[0]:
                 best = (key, "card", item)
-        if pictures < len(candidates) and remaining >= PICTURE_COST:
+        if (pictures < len(candidates) and remaining >= PICTURE_COST
+                and (loop is None or loop["retrieval_ref"] and (pictures > 0 or inserts < slot_limit))):
             value = PICTURE_VALUE * speak * (PICTURE_DECAY ** pictures) / PICTURE_COST
             key = (value, -10**6)  # teng bo'lsa dars kartasi ustun
             if best is None or key > best[0]:
@@ -296,6 +494,8 @@ def build_lesson_plan(
         if best is None:
             break
         if best[1] == "picture":
+            if pictures == 0:
+                inserts += 1
             pictures += 1
             remaining -= PICTURE_COST
         else:
@@ -311,7 +511,7 @@ def build_lesson_plan(
     deck = candidates[:pictures]
     if deck:
         random.Random(f"{seed}|{level}|{lesson_order}").shuffle(deck)
-    if not omit and not deck:
+    if not omit and not deck and loop is None:
         return None
     plan: dict[str, Any] = {
         "version": PLAN_VERSION,
@@ -320,6 +520,10 @@ def build_lesson_plan(
     }
     if deck:
         plan["picture_review"] = {"anchor": anchor, "words": deck}
+    if loop is not None:
+        loop["used_units"] = round(budget - protected - remaining, 4)
+        loop["used_insert_slots"] = inserts
+        plan["learning_loop"] = loop
     return plan
 
 
@@ -348,7 +552,8 @@ def enabled_for(settings_obj, user_id: int) -> bool:
 
 
 async def lesson_plan_for(session, settings_obj, *, user_id: int, level: str,
-                          lesson_order: int, lesson: dict) -> dict | None:
+                          lesson_order: int, lesson: dict,
+                          learning_loop: LearningLoopPlanContext | None = None) -> dict | None:
     """O'quvchi uchun reja. Har qanday xato -> None (asl dars)."""
     try:
         if not user_id or not enabled_for(settings_obj, int(user_id)):
@@ -365,6 +570,7 @@ async def lesson_plan_for(session, settings_obj, *, user_id: int, level: str,
             lesson, level=level, lesson_order=lesson_order, minutes=minutes,
             goal=goal, goals=goals, focus=focus, seed=str(int(user_id)),
             picture_words=words,
+            learning_loop=learning_loop,
         )
     except Exception:  # noqa: BLE001 — reja hech qachon darsni yiqitmaydi
         logger.exception("Lesson plan failed for user %s %s/%s", user_id, level, lesson_order)

@@ -81,6 +81,7 @@ jobs:
           tests/test_course_exercise_receipts_postgres.py
           tests/test_course_exercise_receipts_adapters.py
           tests/test_learning_loop_content.py
+          tests/test_course_lesson_plan_service.py
           tests/test_learning_loop_content_chain.py
           tests/test_monitoring_android_chain.py
           tests/test_monitoring_pwa_chain.py
