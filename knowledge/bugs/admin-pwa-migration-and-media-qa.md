@@ -33,6 +33,16 @@ the test's intended protected navigation. Await fresh authentication and
 network idle; keep the actual post-revoke UI read/401 assertion. Do not weaken
 server revocation or silently swallow a missing-button timeout.
 
+The separate historical CI smoke intentionally upgrades only 0110–0132, so its
+column equality cannot directly use later ORM columns: `diagnostic_kind` belongs
+to 0156 and native report `submitted_platform` to 0165. Keep those exact later
+columns outside the 0132 expectation, without skipping the remaining equality
+or rollback/re-upgrade. The current-head 0103-through-reviewed-head PostgreSQL
+rehearsal must still require complete ORM column parity, including both fields.
+The actual 0132 workflow assertion and 0120 rollback/0132 re-upgrade were replayed
+in an owned UUID schema alongside that current-head regression; no production
+schema or migration was changed.
+
 A legacy active discount with notifications enabled must hydrate its current
 On option before allowing the permitted Off change. Omitting the current
 option silently selected Off as the initial baseline, making dirty-state Save

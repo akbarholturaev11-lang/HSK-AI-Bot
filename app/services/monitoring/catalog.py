@@ -155,7 +155,7 @@ CLIENT_SITES = frozenset({
     # self-checks
     "queue", "backend_writer",
 })
-INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider", "learning_loop_retention", "v3_loop_mastery"})
+INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider", "learning_loop_retention", "v3_loop_mastery", "v3_loop_result", "v3_loop_result_evidence", "v3_loop_result_baseline"})
 
 # Exact learner route path -> (feature_code, site_code). Generated once from the
 # source inventory (task 1.1) and reviewed; each new learner route adds one line.

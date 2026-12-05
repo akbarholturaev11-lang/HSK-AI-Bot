@@ -385,9 +385,11 @@ class AndroidCourseService(DesktopCourseService):
         mistakes: list[dict[str, Any]] | None = None,
         access_ref: str = "",
         expected_level: str | None = None,
+        learning_loop_capability: str | None = None,
     ) -> dict[str, Any]:
         await self._require_foundation_complete(access_token)
         context = await self._context(access_token)
+        result_level = self._level(context.user)
         rank_before = await self._safe_rank(context.user)
         result = await super().complete(
             access_token,
@@ -404,6 +406,11 @@ class AndroidCourseService(DesktopCourseService):
             rank_after = await self._safe_rank(after_context.user)
         result["rank_before"] = rank_before
         result["rank_after"] = rank_after
+        if learning_loop_capability:
+            from app.services.course_learning_loop_result_service import attach_learning_loop_result
+            result = await attach_learning_loop_result(self.session, context.user, result,
+                level=result_level, lesson_order=lesson_order, session_id=event_id, client="android",
+                capability=learning_loop_capability)
         return result
 
     async def foundation(self, access_token: str) -> dict:

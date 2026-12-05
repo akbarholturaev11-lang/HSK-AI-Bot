@@ -357,10 +357,13 @@ class AdminPwaV10RegressionTests(unittest.IsolatedAsyncioTestCase):
                     # diagnostic separately and compare every legacy value below.
                     # Positive canonical counts are pinned by the authenticated
                     # PostgreSQL map -> Admin chain in test_course_learning_loop_adapters.
+                    # Result evidence is pinned by test_course_learning_loop_result_adapters.
                     self.assertEqual(response["metrics"]["learning_loop"], {
                         "assignment_facts": 0, "assigned_accounts": 0, "shadow_observations": 0,
                         "fallback_facts": 0, "outcomes": None, "treatment_delivery": None,
                         "receipts": {"issued": 0, "started": 0, "shown": 0, "revealed": 0, "answered": 0},
+                        "result_evidence": {"demonstration_facts": 0, "demonstrated_accounts": 0,
+                                            "baseline_facts": 0},
                     })
                 if isinstance(legacy.get("metrics"), dict) and case[0] in ADDED_METRICS:
                     # New series beside the legacy ones; their values are pinned elsewhere.

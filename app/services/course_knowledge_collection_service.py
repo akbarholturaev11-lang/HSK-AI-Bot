@@ -196,7 +196,7 @@ class CourseKnowledgeCollectionService:
         self.session, self.mode_cache = session, mode_cache
         self.now = now or (lambda: datetime.now(timezone.utc))
 
-    async def project(self, user, *, capability, after=None, limit=20):
+    async def project(self, user, *, capability, after=None, limit=20, _confirmed_level=None):
         if not has_capability(capability) or resolve_state(user) == EntitlementState.BLOCKED:
             return dict(BASE)
         loop = CourseLearningLoopService(self.session)
@@ -206,7 +206,10 @@ class CourseKnowledgeCollectionService:
         assignment, invalid = await loop._assignment(user.id)
         if invalid or assignment is None or assignment.arm != "treatment" or assignment.activated_at != sample[2].activated_at:
             return dict(BASE)
-        level = content_level(user.level, default="")
+        # Only the internal confirmed-result reader supplies the original band
+        # after an authoritative completion advanced the account. The public
+        # collection body forbids every level/identity override.
+        level = _confirmed_level if _confirmed_level is not None else content_level(user.level, default="")
         spec = level_spec(level)
         if spec is None or not total_parts(level):
             return dict(BASE)
@@ -225,8 +228,11 @@ class CourseKnowledgeCollectionService:
             (lv, part) in completed for lv in earlier for part in range(1, total_parts(lv) + 1))
         levels = band_levels if complete_earlier else [level]
         vocabulary = {}
+        level_vocabulary_total = 0
         for lv in [level, *[lv for lv in levels if lv != level]]:
             source_words = words_for_exact_level(lv)
+            if lv == level:
+                level_vocabulary_total = len(source_words)
             if not source_words:
                 raise ValueError("collection_content_unavailable")
             for word in source_words:
@@ -238,6 +244,10 @@ class CourseKnowledgeCollectionService:
                     vocabulary[word["zh"]] = {**word, "levels": [lv]}
         word_limit = len(vocabulary) > MAX_WORDS
         vocabulary = dict(list(vocabulary.items())[:MAX_WORDS])
+        vocabulary_version = hashlib.sha256(json.dumps(
+            sorted((zh, word_scope(word)) for zh, word in vocabulary.items()),
+            separators=(",", ":"),
+        ).encode()).hexdigest()
         words = list(vocabulary)
         offset = await self.session.scalar(select(CourseMiniAppProfile.timezone_offset_minutes)
             .where(CourseMiniAppProfile.user_id == user.id))
@@ -278,13 +288,22 @@ class CourseKnowledgeCollectionService:
         language = user.language if user.language in {"uz", "ru", "tj"} else "uz"
         items = []
         counts = {mode: {"assessed_words": 0, "delayed_recall_words": 0} for mode in MODES}
+        level_coverage = {"level": level, "vocabulary_words": 0, "exposed_words": 0,
+            "vocabulary_words_total": level_vocabulary_total,
+            "skill_counts": {mode: {"assessed_words": 0, "delayed_recall_words": 0} for mode in MODES}}
         for zh, word in sorted(vocabulary.items()):
+            in_level = level in word["levels"]
+            level_coverage["vocabulary_words"] += int(in_level)
+            level_coverage["exposed_words"] += int(in_level and zh in met)
             modes = {mode: _mode_projection(facts.get((zh, mode), []), schedules.get((zh,
                 "recognition" if mode == "recognition_choice" else "pronunciation" if mode == "pronunciation" else "")), today)
                 for mode in MODES}
             for mode, value in modes.items():
                 counts[mode]["assessed_words"] += int(value["last_assessment"] is not None)
                 counts[mode]["delayed_recall_words"] += int(value["delayed_recall"] is not None)
+                if in_level:
+                    level_coverage["skill_counts"][mode]["assessed_words"] += int(value["last_assessment"] is not None)
+                    level_coverage["skill_counts"][mode]["delayed_recall_words"] += int(value["delayed_recall"] is not None)
             if zh in met:
                 items.append({"zh": zh, "pinyin": word["pinyin"], "translation": word["meaning"][language],
                     "exposure": "recorded", "modes": modes,
@@ -292,11 +311,13 @@ class CourseKnowledgeCollectionService:
         limit = max(1, min(50, int(limit)))
         for value in counts.values():
             value["unassessed_exposed_words"] = len(items) - value["assessed_words"]
+        level_coverage["denominator_complete"] = level_coverage["vocabulary_words"] == level_vocabulary_total
         page = [item for item in items if after is None or item["zh"] > after][:limit + 1]
         if not self.mode_cache.fresh(sample):
             return dict(BASE)
         return {"ok": True, "enabled": True, "collection": {
             "scope": {"level": level, "levels": levels,
+                "vocabulary_version": vocabulary_version,
                 "kind": "current_and_confirmed_earlier_bands" if complete_earlier else "current_band",
                 "earlier_band_history": "complete" if complete_earlier else "unknown" if earlier else "not_applicable",
                 "vocabulary_limit_reached": word_limit, "receipt_history": "bounded" if len(events) > FACT_LIMIT else "retained",
@@ -304,4 +325,5 @@ class CourseKnowledgeCollectionService:
                 "invalid_provenance": invalid_facts, "counts_are": "observed_lower_bounds",
                 "knowledge_outcome": False},
             "vocabulary_words": len(vocabulary), "exposed_words": len(items), "skill_counts": counts,
+            "level_coverage": level_coverage,
             "items": page[:limit], "next_after": page[limit - 1]["zh"] if len(page) > limit else None}}
