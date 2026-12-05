@@ -261,9 +261,14 @@ class CollectionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(scope["earlier_band_history"], "unknown")
         await self.add(*[Event(user_id=2, event_name="lesson_completed", source="course_v3", level="hsk1",
             lesson_order=i, created_at=self.stamp, dedupe_key=f"actual.{i}") for i in range(2, total_parts("hsk1") + 1)])
-        scope = (await self.project())["collection"]["scope"]
+        scoped = (await self.project())["collection"]
+        scope = scoped["scope"]
         self.assertEqual(scope["kind"], "current_and_confirmed_earlier_bands")
         self.assertEqual(scope["levels"], ["hsk1", "hsk2"])
+        self.assertEqual(scoped["level_coverage"]["level"], "hsk2")
+        self.assertEqual(scoped["level_coverage"]["vocabulary_words_total"],
+                         len(collection.words_for_exact_level("hsk2")))
+        self.assertLess(scoped["level_coverage"]["vocabulary_words"], scoped["vocabulary_words"])
 
     async def test_query_budget_bounds_owner_isolation_and_reads_do_not_write(self):
         await self.answer_word()

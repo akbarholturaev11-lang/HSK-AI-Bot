@@ -293,6 +293,11 @@ jobs:
                           # This smoke intentionally ends at 0132; Analytics
                           # integrity tests the actual 0156 upgrade separately.
                           expected.remove("diagnostic_kind")
+                      if model is AdminPwaNativeReport:
+                          # submitted_platform belongs to 0165, after this 0132
+                          # snapshot. The PostgreSQL bootstrap regression below
+                          # upgrades through the reviewed head and checks all columns.
+                          expected.remove("submitted_platform")
                       assert columns == expected, (model.__tablename__, columns ^ expected)
               await engine.dispose()
               for name in (

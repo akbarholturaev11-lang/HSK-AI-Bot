@@ -31,6 +31,44 @@ def reporter_for(sessions):
 @unittest.skipUnless(PG_URL.startswith("postgresql+asyncpg://"),
                      "set MONITORING_TEST_DATABASE_URL or ANALYTICS_TEST_DATABASE_URL")
 class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
+    async def test_learning_loop_result_failure_sites_reach_inbox_without_private_content(self):
+        from app.services import course_learning_loop_result_service as results
+        from app.services.course_exercise_receipt_service import LearningLoopModeCache
+        from app.services.course_learning_loop_service import EXPERIMENT_ID
+        from datetime import datetime, timezone
+
+        for site in ("v3_loop_result", "v3_loop_result_evidence", "v3_loop_result_baseline"):
+            with self.subTest(site=site):
+                async with pg_sessions(PG_URL) as sessions:
+                    reporter = reporter_for(sessions)
+
+                    async def failure():
+                        async with sessions() as db:
+                            user = SimpleNamespace(id=1, level="hsk1")
+                            if site == "v3_loop_result":
+                                base = {"ok": True, "gamification": {"xp": 20}}
+                                with patch.object(results.CourseLearningLoopResultService, "project",
+                                        side_effect=RuntimeError("private answer/token")):
+                                    response = await results.attach_learning_loop_result(db, user, base,
+                                        level="hsk1", lesson_order=2, session_id="opaque", client="android", capability=EXPERIMENT_ID)
+                                self.assertIs(response, base)
+                            elif site == "v3_loop_result_evidence":
+                                with patch.object(results, "mission_target", side_effect=RuntimeError("private answer/token")):
+                                    await results.record_demonstration(db, SimpleNamespace(purpose="mission"),
+                                        SimpleNamespace(presentation=SimpleNamespace(family="mission")),
+                                        correct=True, unaided=True, stamp=datetime.now(timezone.utc))
+                            else:
+                                with patch.object(results.CourseKnowledgeCollectionService, "project",
+                                        side_effect=RuntimeError("private answer/token")):
+                                    await results.record_result_baseline(db, user,
+                                        SimpleNamespace(client="android", level="hsk1", lesson_order=2, purpose="mission", capability=EXPERIMENT_ID),
+                                        session_id="opaque", mode_cache=LearningLoopModeCache(), stamp=datetime.now(timezone.utc))
+
+                    with patch.object(backend, "reporter", reporter):
+                        await assert_monitoring_chain(self, platform="server", feature="lessons",
+                            failure="server_exception", site=site, sessions=sessions,
+                            reporter=reporter, trigger=failure, inbox_route="/api/admin/v1/inbox/list")
+
     async def test_learning_loop_collection_failure_reaches_inbox_without_private_content(self):
         from app.api.course_exercise_receipts import create_course_exercise_receipts_router
         from app.services.course_knowledge_collection_service import CourseKnowledgeCollectionService

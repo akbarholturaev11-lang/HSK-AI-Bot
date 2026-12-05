@@ -396,12 +396,19 @@ class CourseExerciseReceiptService:
     async def shown(self, user, *, receipt_id, purpose, client, session_id):
         # A separate acknowledgement after successful rendering. Issue/start
         # alone never supplies shown-family history or a delivery outcome.
-        _, row = await self._owned_receipt(user, receipt_id, purpose, client)
+        owner, row = await self._owned_receipt(user, receipt_id, purpose, client)
         if row.started_at is None:
             raise ReceiptError("learning_loop_not_started")
         snapshot = self._snapshot(row)
         if snapshot.presentation is None:
             return {"ok": True, "shown": False}
+        first = await self.session.scalar(select(Event.id).where(Event.user_id == row.user_id,
+            Event.event_name == "learning_loop_receipt_shown",
+            Event.dedupe_key == f"{EXPERIMENT_ID}:receipt:{row.id}:shown").limit(1))
+        if first is None:
+            from app.services.course_learning_loop_result_service import record_result_baseline
+            await record_result_baseline(self.session, owner, row, session_id=str(session_id),
+                mode_cache=self.mode_cache, stamp=_utc(self.now()))
         await self._fact(row, "shown", _utc(self.now()), session_id=str(session_id),
             family=snapshot.presentation.family, level=row.level, lesson_order=row.lesson_order)
         return {"ok": True, "shown": True}
@@ -455,6 +462,8 @@ class CourseExerciseReceiptService:
         # before private answer/snapshot retention cleanup can remove it.
         await self._fact(row, "answered", stamp, correct=graded[0], unaided=unaided,
                          verified=result["verified"], **({"collection": target} if target else {}))
+        from app.services.course_learning_loop_result_service import record_demonstration
+        await record_demonstration(self.session, row, snapshot, correct=graded[0], unaided=unaided, stamp=stamp)
         await self._fact(row, "key_exposed", stamp)
         await self._expose_word(row, snapshot, word_target, stamp)
         return result

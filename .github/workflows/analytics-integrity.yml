@@ -88,6 +88,8 @@ jobs:
           tests/test_course_exercise_receipts_adapters.py
           tests/test_course_knowledge_collection.py
           tests/test_course_knowledge_collection_adapters.py
+          tests/test_course_learning_loop_results.py
+          tests/test_course_learning_loop_result_adapters.py
           tests/test_course_word_mastery_service.py
           tests/test_learning_loop_content.py
           tests/test_course_lesson_plan_service.py
