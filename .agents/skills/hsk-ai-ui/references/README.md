@@ -1,6 +1,6 @@
 # HSK AI — UI/UX professional design references
 
-**Scope:** learner iPhone PWA and native Android. This directory is the documentation corpus used by the existing `hsk-ai-ui` skill. It is NOT application runtime, does not authorize a feature by itself, and does not override security, payment, localization or teaching rules in product `AGENTS.md`.
+**Scope:** shared learner PWA and Telegram Mini App, plus native Android; root AGENTS.md defines platform exceptions. This directory is the documentation corpus used by the existing `hsk-ai-ui` skill. It is NOT application runtime, does not authorize a feature by itself, and does not override security, payment, localization or teaching rules in product `AGENTS.md`.
 
 **Source:** `akbarholturaev11-lang/HSK-AI-Design-System`, branch `restore/hsk-ai-professional-unified-audit-20261115`, as accessed on 2026-11-20. The original 44 portable professional rules and one HSK AI-specific supplement are retained, rather than inventing a second independent design standard.
 

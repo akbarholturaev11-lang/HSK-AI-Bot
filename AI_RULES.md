@@ -28,17 +28,17 @@ Chromium/WebKit regressions in
 `.github/workflows/backend-pwa-performance-contract.yml` apply to future
 changes as well. Never claim a CI pass is equivalent to measured performance.
 
-## Active product scope: PWA + Android
+## Active product scope: shared Web (PWA + Telegram Mini App) + Android
 
-The owner’s permanent prioritization rule is in `AGENTS.md`
-(“Hozirgi mahsulot ustuvorligi: PWA + Android”). Apply it **before**
-desktop parity, desktop Coming Soon, or cross-platform completeness guidance:
-spend implementation and agent tokens on PWA/Android and their required shared
-systems only. Keep shared contracts reusable for a possible future desktop
-connection; **do not build speculative desktop code or run standalone desktop
-parity work.** Existing Telegram teaching stays operational today; the
-bot-to-PWA/Android-only handoff is a **future direction, not an instruction
-to remove current lessons or migrate now**.
+Follow the canonical 2026-12-05 product scope in `AGENTS.md`. PWA and Telegram
+Mini App share one learner web product; implement and verify shared features
+on both, using existing common components/services and distinct verified
+auth/transport/capability boundaries. Only the explicit platform exceptions
+in AGENTS.md may diverge. Preserve Android and existing Telegram bot behavior.
+For every shared change assess future macOS/Windows reuse without starting
+speculative Desktop implementation, standalone tests, packaging or parity work.
+Desktop remains frozen until separately authorized; its paired parity rules
+below then apply.
 
 ---
 
@@ -92,7 +92,7 @@ Git branch, recovery, test, and push/promotion rules are maintained in `AGENTS.m
 
 ## Desktop DMG/EXE Parity Rule — dormant unless explicitly authorized
 
-This rule does **not** activate desktop work during PWA/Android tasks. Apply
+This rule does **not** activate desktop work during active web/Android tasks. Apply
 only if the owner explicitly scopes a desktop implementation in the future;
 shared-code compatibility work must remain minimal under the active priority
 in `AGENTS.md`.
