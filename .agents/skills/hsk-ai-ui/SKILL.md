@@ -1,6 +1,6 @@
 ---
 name: hsk-ai-ui
-description: HSK AI single mandatory UI/UX reference entrypoint; 45 professional/adapted guideline pages, learner iPhone PWA and native Android first.
+description: HSK AI single mandatory UI/UX reference entrypoint; 45 professional/adapted guideline pages, shared learner PWA/Telegram Mini App and native Android first.
 ---
 
 # HSK AI UI/UX — professional design system
@@ -13,7 +13,7 @@ This is the **existing HSK AI UI skill**, now the single entrypoint for the adap
 2. Read [reference index](references/README.md), [professional-first contract](references/PROFESSIONAL_FIRST_CONTRACT.md), and [owner-approved decisions](references/APPROVED_DECISIONS.md).
 3. Read [HSK AI product-specific UI/UX contract](references/guidelines/hsk-ai-product-ux-contract.md) to distinguish evergreen UI requirements from approved but unimplemented features.
 4. Read **only the relevant detailed guideline files** under [foundations, components and patterns](references/README.md), including the complete visual anatomy, variants, states, spacing, typography, interactions, localization and accessibility conditions.
-5. Verify all claimed current functionality against the latest actual PWA and/or native Android source and any relevant current plan. Guidelines and screenshots are not proof of shipped UI.
+5. Verify all claimed current functionality against the latest actual PWA, Telegram Mini App and/or native Android source and any relevant current plan. Guidelines and screenshots are not proof of shipped UI.
 
 ## Authority and conflict resolution
 
@@ -38,10 +38,10 @@ These HSK-specific UI requirements formerly repeated in root guidance now live h
 
 ## Other surfaces
 
-The skill is the mandatory **starting point** for UI/UX work across HSK AI; its learner iPhone PWA/Android guidelines are the primary scope. For **Mini App**, **Admin PWA**, public site or an explicitly authorized desktop task, apply compatible general principles only after inspecting that surface's actual constraints. Admin PWA's independent `docs/admin-pwa/BROWSER_UI_CONTRACT.md` remains binding; platform-specific auth/Telegram/browser and server-state rules are not replaced by this skill.
+The skill is the mandatory **starting point** for UI/UX work across HSK AI. Learner PWA and Telegram Mini App are one shared web product; apply the same components and functional UI/UX by default, respecting only the platform exceptions in root AGENTS.md. Native Android remains active. Admin PWA, public site and separately authorized Desktop tasks follow compatible guidance and actual constraints; Admin PWA's independent `docs/admin-pwa/BROWSER_UI_CONTRACT.md` remains binding.
 
 ## Implementation boundary
 
-This skill and its reference Markdown files **do not change the application UI**. Only edit PWA/Android code when the user explicitly authorizes a separately scoped implementation, after inspecting actual code, integration risks and tests. Preserve existing scores, progress, purchases, account state, characters, AI Voice and analytics. Respect localization and accessibility at every step.
+This skill and its reference Markdown files **do not change the application UI**. Only edit learner web/Android code when the user explicitly authorizes a separately scoped implementation, after inspecting actual code, integration risks and tests. Preserve existing scores, progress, purchases, account state, characters, AI Voice and analytics. Respect localization and accessibility at every step.
 
 **Reference provenance:** These files were transferred from the HSK AI Design System's professional restoration branch as **review drafts**, not certified rights-cleared material. See [references/README.md](references/README.md). Some source-derived prose may require independent re-authoring/permission before public integration; linked example images are source references, not imported production art. Avoid adding vendor fonts, vendor screenshots, Storybook or Wonder Blocks to the app.
