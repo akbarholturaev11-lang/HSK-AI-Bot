@@ -1,6 +1,6 @@
 # Tasks
 
-Single execution checklist for this change. Read [design.md](design.md), the [V9.4 evidence and S01–S40](../../../docs/admin-pwa/UNIFIED_ADMIN_CONTROL_CENTER_PLANNING.md) and [source ledger](../../../docs/admin-pwa/UNIFIED_ADMIN_W0_SOURCE_LEDGER.md). W0 evidence already includes real pinned declaration inventory and typed dispatch review; do not repeat it blindly or mark runtime work complete. W1–W5 require the relevant W0 gates and owner implementation authorization.
+Single execution checklist for this change. Read [design.md](design.md), the [V9.4 evidence and S01–S44](../../../docs/admin-pwa/UNIFIED_ADMIN_CONTROL_CENTER_PLANNING.md) and [source ledger](../../../docs/admin-pwa/UNIFIED_ADMIN_W0_SOURCE_LEDGER.md). W0 evidence already includes real pinned declaration inventory and typed dispatch review; do not repeat it blindly or mark runtime work complete. W1–W5 require the relevant W0 gates and owner implementation authorization.
 
 ## 1. W0 — close remaining pre-implementation gates
 
@@ -8,6 +8,8 @@ Single execution checklist for this change. Read [design.md](design.md), the [V9
 - [ ] 1.2 Confirm the initial canonical Owner mapping and independently controlled second credential; document and dry-run existing deployment-controlled recovery, last-owner protection and immediate revocation. Verify signed role/action/surface matrix with no delegated role activation, no email/credential grant or synthetic Telegram ID (S01/S02/S12). Owner approves exact security/financial defaults before implementation.
 - [ ] 1.3 Record actual authorized staging baseline for request count/p95, query plans, cache/fetch bounds, storage/retention and flags. Confirm independent private storage trust boundary, expected bytes/capacity and applicable client/version capability. If unavailable, block affected implementation and leave unknown Android Play/Direct or Mini App capability disabled; preserve combined and legacy behavior (S13/S16/S40). No production mutation.
 - [ ] 1.4 Review D26 exact minimal artifact decisions for each affected group, including canonical authority, existing recipient/target records, media reference and scoped policy fields; record alternatives, necessity, migration, rollback, resource effects and focused tests before adding any artifact. Verify W0 owner review, actual OpenSpec strict validation and no competing handoff; reject unjustified additions (S39/S40).
+
+- [ ] 1.5 Reconcile current main and NXT-018 with D27; verify existing Marketing/Ads and analytic event contracts, product/lot/cost/reconciliation need, actual privacy/permission/resource bounds, trusted region, verified LakLak aggregate source or manual reconciliation, cost allocation and pilot thresholds. Approve smallest D26 artifact delta and merge order; no Shop activation or implementation until separately authorized. (S41–S44).
 
 ## 2. W1 — canonical authority and exact proof
 
@@ -41,6 +43,8 @@ Single execution checklist for this change. Read [design.md](design.md), the [V9
 - [ ] 5.5 Handle pre-submit network loss/cancel with bounded safe same-session draft and post-submit unknown with exact authorized readback. Verify no automatic resend, no persistent private text/proof, session clear, no false success, existing checkmark/auto-close and one-level back; test controlled disconnect and concurrent changes (S10/S21/S33/S34/S35/S38).
 - [ ] 5.6 Complete verified legacy-only control parity in existing typed editors; document actual unsupported/read-only/owner-approved exclusions. Verify every C group and D21 mapping against real UI, source, permission, tests; no placeholder or redundant control (S15/S17/S18/S39).
 
+- [ ] 5.7 On separate Shop implementation authorization, extend the shared V10 shell with HSK AI / HSK AI SHOP contexts, four lean Shop sections and one existing Marketing/Ads editor path; verify scoped reads, exact signed mutations, safe context switch and no duplicated UI/control. (S41).
+
 ## 6. W5 — integration and release acceptance
 
 - [ ] 6.1 Run applicable mandatory CI, focused PostgreSQL/migration/rollback, browser/WebKit/Chromium and changed Android Kotlin tests; record exact commands/results and failure fixes. Verify no loss of existing auth, payment, access, partner, ads, notification, monitoring or analytics contract across packages (S01–S40 as applicable).
@@ -48,7 +52,13 @@ Single execution checklist for this change. Read [design.md](design.md), the [V9
 - [ ] 6.3 Compare actual changed components/API/services/schema/indexes/jobs/dependencies and measured p95/queries/storage with approved D26 inventory and baseline. Verify no unapproved recurring spend, no unrelated infrastructure and no unexplained regression; record Analytics Impact, Monitoring Impact, localization and rollback evidence (S39/S40).
 - [ ] 6.4 Obtain owner acceptance and verify staged rollout/rollback guards, immutable audit/financial/asset retention, and supported client policy. No new claims after revocation/rollback; no replay. Record actual acceptance, not task count or CLI validity, before considering implementation complete.
 
+## 7. NXT-018 Shop pilot — conditional, after compatible foundation and separate owner authorization
+
+- [ ] 7.1 Reuse existing Marketing/Ads/media domain for canonical product controls and default-OFF post-lesson recommendation; implement only approved minimal product/lot facts, bounded manual seller aggregate if needed, validated link/region/price/availability, receipt quantity and attributable costs. Verify no duplicate CRUD or inventory/order ledger, revision/permissions and correct landed cost (S42).
+- [ ] 7.2 Reuse approved analytics events/aggregates for eligible learner demand, unique impressions/clicks and verified purchase attribution if available. Reconcile minimal actual net proceeds, COGS, charges and refunds with dated source and currency, prevent double deduction and separate Shop/Pro finance. Unknown attribution/cost remains unknown; no buyer linkage or automatic procurement (S43/S44).
+- [ ] 7.3 Test actual PWA/Android pilot against all NXT-018 requirements: known purchase region/level, default OFF/kill, optional post-success card, 48h/3d/7d, cross-device dedupe/shared cap, Free/Pro, UZ/RU/TJ, timeout nonblocking, stale/unknown price or stock, source grain and control thresholds. Review Analytics/Monitoring Impact, mandatory CI and staging/device results; no actual activation without owner approval. (S44).
+
 ## Workflow follow-up
 
-- Keep PR draft until required review gates are closed. Follow current AGENTS Git/CI promotion rules; planning is not merge/deployment or production activation permission.
+- Owner explicitly authorized merging the planning documents after current strict validation and mandatory CI. W0 and all runtime gates remain unchecked; no W1–W5 or Shop implementation, deployment or activation permission. Follow AGENTS Git/CI promotion rules.
 - Archive only after implementation and applicable acceptance are verified; preserve canonical scoped handoffs and historical facts.

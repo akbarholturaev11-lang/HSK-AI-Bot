@@ -210,3 +210,77 @@ def test_retry_after_server_confirmed_failure_polls_new_invoice():
         assert not errors, errors
         browser.close()
 
+
+@pytest.mark.parametrize("language", ["uz", "ru", "tj"])
+def test_lava_cancellation_dialog_is_localized_keyboard_safe_and_single_flight(language):
+    """The active subscription cancellation prompt stays safe on mobile PWA."""
+    captured = []
+
+    def serve(route):
+        path = urlsplit(route.request.url).path
+        if path == "/iphone-pwa/checkout":
+            route.fulfill(status=200, content_type="text/html; charset=utf-8",
+                          path=str(STATIC / "subscription.html"))
+        elif path == "/api/v3/pwa-auth/session":
+            route.fulfill(status=200, json={"ok": True, "csrf": "qa-csrf", "user_id": 1})
+        elif path == "/api/v3/pwa/subscription/overview":
+            route.fulfill(status=200, json={"ok": True, "language": language,
+                "pending_payment": None, "offer": None, "discount": None,
+                "payment_details": "", "prices": {}, "lava": {
+                    "mode": "lava_only", "email": "buyer@example.com",
+                    "plans": [{"plan_type": "1_month", "amount": "7.90", "currency": "USD"}],
+                    "subscription": {"auto_renew": True, "pro_until": "2027-01-01T00:00:00+00:00"},
+                }})
+        elif path == "/api/v3/pwa/subscription/lava/cancel":
+            assert route.request.headers["x-hsk-pwa-csrf"] == "qa-csrf"
+            captured.append(route.request.post_data_json)
+            route.fulfill(status=200, json={"ok": True})
+        elif path.startswith("/api/"):
+            route.fulfill(status=404, json={"error": "unknown"})
+        else:
+            file = STATIC / path.lstrip("/")
+            if file.is_file():
+                mime, _ = mimetypes.guess_type(file)
+                route.fulfill(path=str(file), content_type=mime or "application/octet-stream")
+            else:
+                route.fulfill(status=404, body="")
+
+    with playwright.sync_playwright() as pw:
+        browser = getattr(pw, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
+        context = browser.new_context(**pw.devices["iPhone 13"])
+        page = context.new_page()
+        context.route("**/*", serve)
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(ORIGIN + "/iphone-pwa/checkout?lang=" + language, wait_until="networkidle")
+        opener = page.locator("#lavaCancelBtn")
+        opener.wait_for(state="visible")
+        backdrop = page.locator("#lavaCancelBackdrop")
+        opener.click()
+        dialog = page.locator("#lavaCancelDialog")
+        assert dialog.get_attribute("aria-hidden") == "false"
+        assert backdrop.get_attribute("aria-label") == page.evaluate("tr().close")
+        assert page.evaluate("document.activeElement.id") == "lavaCancelBackBtn"
+        page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement.id") == "lavaCancelConfirmBtn"
+        page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement.id") == "lavaCancelBackBtn"
+        page.keyboard.press("Shift+Tab")
+        assert page.evaluate("document.activeElement.id") == "lavaCancelConfirmBtn"
+        page.keyboard.press("Shift+Tab")
+        assert page.evaluate("document.activeElement.id") == "lavaCancelBackBtn"
+        page.keyboard.press("Escape")
+        assert dialog.get_attribute("aria-hidden") == "true"
+        assert page.evaluate("document.activeElement.id") == "lavaCancelBtn"
+        assert captured == []
+
+        opener.evaluate("button => { button.click(); button.click(); }")
+        assert dialog.get_attribute("aria-hidden") == "false"
+        with page.expect_response("**/api/v3/pwa/subscription/lava/cancel") as response:
+            page.locator("#lavaCancelConfirmBtn").click()
+        assert response.value.ok
+        assert captured == [{}]
+        assert not errors, errors
+        context.close()
+        browser.close()
+

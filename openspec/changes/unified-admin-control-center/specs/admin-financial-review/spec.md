@@ -42,3 +42,10 @@ Discount display, notice and actual checkout redemption SHALL be independent con
 #### Scenario: S15 provider reconciliation
 - **WHEN** an unmatched invoice, cancellation or chargeback is reviewed
 - **THEN** the existing verified provider and idempotent ledger contract decides effects; unknown provider results are reported without fabricating a payment
+
+### Requirement: Minimal private Shop cost and realized margin
+Shop SHALL record only necessary product, batch and dated verified seller-aggregate or owner-reconciled facts, with currency and evidence. Landed cost SHALL use attributable cost and sellable units; realized profit SHALL subtract matched sold-unit cost and only charges not already deducted from net proceeds. Shop and HSK AI accounts MUST remain separate.
+
+#### Scenario: S42 and S43 verified cost and reconciliation
+- **WHEN** a batch has unsold goods, fees or refunds included in net settlement, missing source or currency conversion, or unmatched sold-unit cost
+- **THEN** unsold cost is not counted as sold COGS, charges are deducted once, unknown values stay unknown, estimates and realized values are labeled and no buyer/order/warehouse replica or public financial detail is created

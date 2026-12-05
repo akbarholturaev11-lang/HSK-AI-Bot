@@ -15,6 +15,7 @@ class BotFeedback(Base):
     # Optional Telegram transport; canonical feedback owner is users.id.
     telegram_id: Mapped[Optional[int]] = mapped_column(BigInteger, index=True, nullable=True)
     language: Mapped[str] = mapped_column(String(8), default="ru", nullable=False)
+    submitted_platform: Mapped[Optional[str]] = mapped_column(String(24), nullable=True)
 
     status: Mapped[str] = mapped_column(String(16), default="pending", index=True, nullable=False)
     liked_code: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)

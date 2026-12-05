@@ -30,6 +30,7 @@ from app.services.course_levels import content_level
 from app.services.course_learning_loop_content import ReceiptPresentation, content_digest, load_part_content, review_fingerprints
 from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID, RECEIPT_EVENT_NAMES, _utc, has_capability
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
+from app.services.course_knowledge_collection_service import assessment_target, schedule_assessment, word_form_key
 from app.services.course_v3_parts import total_parts
 from app.services.entitlements.lesson_access import LessonAccessService
 from app.services.entitlements.state import EntitlementState, resolve_state
@@ -281,6 +282,19 @@ class CourseExerciseReceiptService:
             Event.event_name == "learning_loop_receipt_key_exposed",
             Event.dedupe_key == snapshot.exposure_key(level, lesson_order)).limit(1)) is not None
 
+    async def _word_exposed(self, row, snapshot, target):
+        if target is None:
+            return False
+        return await self.session.scalar(select(Event.id).where(Event.user_id == row.user_id,
+            Event.event_name == "learning_loop_receipt_key_exposed",
+            Event.dedupe_key == word_form_key(target, snapshot.response_mode)).limit(1)) is not None
+
+    async def _expose_word(self, row, snapshot, target, stamp):
+        if target is not None:
+            await self.loop._fact(row.user_id, "learning_loop_receipt_key_exposed",
+                word_form_key(target, snapshot.response_mode),
+                {"version": 1, "purpose": row.purpose, "response_mode": snapshot.response_mode, "word_form": True}, stamp)
+
     async def issue(self, user, *, request_id, level, lesson_order, language, item_id, purpose, client, capability,
                     preallocated_id=None):
         # Internal planner boundary only; the public request model forbids it.
@@ -339,11 +353,17 @@ class CourseExerciseReceiptService:
             assignment_json=assignment.model_dump_json(), slot_open=True, key_exposed=snapshot.key_exposed,
             created_at=stamp, start_by=stamp + timedelta(seconds=START_SECONDS),
             expires_at=stamp + timedelta(days=RETENTION_DAYS), revealed_at=stamp if snapshot.key_exposed else None)
+        target = assessment_target(row, snapshot, include_probes=True)
+        if not snapshot.key_exposed and await self._word_exposed(row, snapshot, target):
+            return dict(BASE)
+        if not self.mode_cache.fresh(sample):
+            return dict(BASE)
         self.session.add(row)
         await self.session.flush()
         await self._fact(row, "issued", stamp)
         if row.key_exposed:
             await self._fact(row, "key_exposed", stamp)
+            await self._expose_word(row, snapshot, target, stamp)
         return self._public(row)
 
     async def _owned_receipt(self, user, receipt_id, purpose, client):
@@ -376,12 +396,19 @@ class CourseExerciseReceiptService:
     async def shown(self, user, *, receipt_id, purpose, client, session_id):
         # A separate acknowledgement after successful rendering. Issue/start
         # alone never supplies shown-family history or a delivery outcome.
-        _, row = await self._owned_receipt(user, receipt_id, purpose, client)
+        owner, row = await self._owned_receipt(user, receipt_id, purpose, client)
         if row.started_at is None:
             raise ReceiptError("learning_loop_not_started")
         snapshot = self._snapshot(row)
         if snapshot.presentation is None:
             return {"ok": True, "shown": False}
+        first = await self.session.scalar(select(Event.id).where(Event.user_id == row.user_id,
+            Event.event_name == "learning_loop_receipt_shown",
+            Event.dedupe_key == f"{EXPERIMENT_ID}:receipt:{row.id}:shown").limit(1))
+        if first is None:
+            from app.services.course_learning_loop_result_service import record_result_baseline
+            await record_result_baseline(self.session, owner, row, session_id=str(session_id),
+                mode_cache=self.mode_cache, stamp=_utc(self.now()))
         await self._fact(row, "shown", _utc(self.now()), session_id=str(session_id),
             family=snapshot.presentation.family, level=row.level, lesson_order=row.lesson_order)
         return {"ok": True, "shown": True}
@@ -394,6 +421,8 @@ class CourseExerciseReceiptService:
             row.revealed_at = _utc(self.now())
             await self._fact(row, "revealed", row.revealed_at)
             await self._fact(row, "key_exposed", row.revealed_at)
+            snapshot = self._snapshot(row)
+            await self._expose_word(row, snapshot, assessment_target(row, snapshot, include_probes=True), row.revealed_at)
         snapshot = self._snapshot(row)
         result = {"ok": True, "feedback": snapshot.question.model_dump(exclude_none=True)}
         if snapshot.presentation is not None:
@@ -401,7 +430,9 @@ class CourseExerciseReceiptService:
         return result
 
     async def answer(self, user, *, receipt_id, purpose, client, answer):
-        _, row = await self._owned_receipt(user, receipt_id, purpose, client)
+        # The existing User-first NO KEY UPDATE lock also serializes word
+        # writes across different receipts, before the receipt row lock.
+        owner, row = await self._owned_receipt(user, receipt_id, purpose, client)
         if row.started_at is None:
             raise ReceiptError("learning_loop_not_started")
         valid = type(answer) is int or (isinstance(answer, list) and 1 <= len(answer) <= 30
@@ -415,19 +446,26 @@ class CourseExerciseReceiptService:
                 raise ReceiptError("learning_loop_answer_conflict")
             return json.loads(row.verdict_json)
         stamp = _utc(self.now())
+        snapshot = self._snapshot(row)
+        target = assessment_target(row, snapshot)
+        word_target = assessment_target(row, snapshot, include_probes=True) if target is None else target
         unaided = row.revealed_at is None and not row.key_exposed and not await self._exposed(
-            self._snapshot(row), row.user_id, row.level, row.lesson_order)
+            snapshot, row.user_id, row.level, row.lesson_order) and not await self._word_exposed(row, snapshot, word_target)
         result = {"ok": True, "correct": graded[0], "unaided": unaided,
                   "verified": bool(unaided and graded[0]), "feedback": graded[1]}
-        snapshot = self._snapshot(row)
         if snapshot.presentation is not None:
             result["presentation"] = snapshot.presentation.after_answer()
         row.first_response_at, row.response_json, row.verdict_json = stamp, response, _json(result)
+        await schedule_assessment(self.session, owner, target, mode=snapshot.response_mode,
+            correct=graded[0], unaided=unaided)
         # Minimal durable provenance is committed in the same transaction,
         # before private answer/snapshot retention cleanup can remove it.
         await self._fact(row, "answered", stamp, correct=graded[0], unaided=unaided,
-                         verified=result["verified"])
+                         verified=result["verified"], **({"collection": target} if target else {}))
+        from app.services.course_learning_loop_result_service import record_demonstration
+        await record_demonstration(self.session, row, snapshot, correct=graded[0], unaided=unaided, stamp=stamp)
         await self._fact(row, "key_exposed", stamp)
+        await self._expose_word(row, snapshot, word_target, stamp)
         return result
 
 

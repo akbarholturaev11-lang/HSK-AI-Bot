@@ -221,7 +221,7 @@ class ActivityFeedbackService:
         } if feedback else None)
         return payload
 
-    async def submit(self, user_id, data):
+    async def submit(self, user_id, data, *, platform: str = "iphone_pwa"):
         db = self.db
         if not 1 <= data.feedback_id <= 2147483647:
             raise ActivityFeedbackError("pwa_request_invalid", status_code=422)
@@ -330,6 +330,6 @@ class ActivityFeedbackService:
                 DISLIKE_DETAIL_REQUIRED_CODES | {"other"}
                 else feedback_dislike_label(data.disliked_code, lang),
             )
-        await BotFeedbackService(db).finish_feedback(feedback, learner)
+        await BotFeedbackService(db).finish_feedback(feedback, learner, platform=platform)
         await db.commit()
         return learner, feedback

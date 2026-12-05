@@ -42,3 +42,10 @@ The existing editor SHALL preview affected and unaffected surfaces and show save
 #### Scenario: S38 interrupted operation
 - **WHEN** a provider, cache or DB failure prevents verified outcome
 - **THEN** the UI reports the specific unavailable or uncertain state and does not invent success
+
+### Requirement: Two business contexts in one admin
+The Admin PWA SHALL expose HSK AI and HSK AI SHOP as distinct business contexts once the Shop feature is authorized and available. HSK AI retains its routes; SHOP has Products, Batches, Finance and Demand & Recommendations. One authenticated shell, proof and Marketing/Ads editor SHALL be reused.
+
+#### Scenario: S41 safe context switch
+- **WHEN** an authorized operator switches contexts with an open or pending edit
+- **THEN** context-specific permitted state is restored without retargeting the signed intent, leaking data or creating duplicate controls; unimplemented features do not appear ready

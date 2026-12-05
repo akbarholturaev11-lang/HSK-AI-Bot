@@ -631,6 +631,9 @@ def create_android_course_router(
                     if bot is not None
                     else service_factory(session, settings_obj)
                 )
+                optional = {}
+                if request.headers.get("X-HSK-Course-Capabilities") == "learning_loop_v1":
+                    optional["learning_loop_capability"] = "learning_loop_v1"
                 result = await service.complete(
                     bearer_access_token(request),
                     lesson_order=payload.lesson_order,
@@ -641,6 +644,7 @@ def create_android_course_router(
                     ],
                     access_ref=payload.access_ref,
                     expected_level=payload.expected_level,
+                    **optional,
                 )
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except (DesktopAuthError, DesktopCourseError) as exc:

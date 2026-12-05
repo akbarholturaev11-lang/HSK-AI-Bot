@@ -3470,6 +3470,7 @@ async def _v3_complete_lesson_for_canonical_actor(
     lesson_session_id: str | None, lesson_mistakes: list[dict],
     telegram_id: int | None, analytics_client: str,
     include_learning_result: bool = False,
+    learning_loop_capability: str | None = None,
 ):
     """Single existing V3 completion, entitlement, proof and XP transaction.
 
@@ -3630,7 +3631,7 @@ async def _v3_complete_lesson_for_canonical_actor(
             waiting_for="none",
         )
 
-    await CourseMiniAppAnalyticsService(session).record_server_event(
+    completion_event = await CourseMiniAppAnalyticsService(session).record_server_event(
         event_name="lesson_completed",
         telegram_id=telegram_id,
         user_id=getattr(user, "id", None),
@@ -3688,7 +3689,13 @@ async def _v3_complete_lesson_for_canonical_actor(
         result["learning_result"] = CourseLessonMistakeMaterialService.learning_result(
             lesson_mistakes, recorded=recorded_mistakes,
         )
-    return JSONResponse(content=result)
+    if learning_loop_capability and isinstance(completion_event, dict) and completion_event.get("recorded"):
+        from app.services.course_learning_loop_result_service import attach_learning_loop_result
+        result = await attach_learning_loop_result(session, user, result, level=resolved_level,
+            lesson_order=lesson_order, session_id=lesson_session_id, client=analytics_client,
+            capability=learning_loop_capability)
+    return JSONResponse(content=result, headers={"Cache-Control": "private, no-store"}
+                        if "learning_loop_result" in result else None)
 
 
 @app.post("/api/v3/lesson/complete")
@@ -3721,6 +3728,7 @@ async def v3_course_lesson_complete(request: Request):
             session, user, payload, lesson_order=lesson_order,
             lesson_session_id=lesson_session_id,
             lesson_mistakes=lesson_mistakes, telegram_id=telegram_id, analytics_client="telegram",
+            learning_loop_capability=request.headers.get("X-HSK-Course-Capabilities"),
         )
 
 
@@ -3799,6 +3807,7 @@ async def pwa_v3_course_lesson_complete(request: Request):
                 telegram_id=int(user.telegram_id) if user.telegram_id else None,
                 analytics_client="iphone_pwa",
                 include_learning_result=True,
+                learning_loop_capability=request.headers.get("X-HSK-Course-Capabilities"),
             )
             response.headers["Cache-Control"] = "no-store"
             response.headers["Referrer-Policy"] = "no-referrer"

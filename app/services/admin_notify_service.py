@@ -300,7 +300,17 @@ class AdminNotifyService:
             "course": "Kurs",
         }.get(mode, mode)
 
-    def build_bot_feedback_text(self, feedback, user) -> str:
+    def _feedback_platform_meta(self, platform: str | None) -> tuple[str, str, str]:
+        normalized = str(platform or "").strip().lower()
+        if normalized == "android":
+            return "Android", "Android ilova", "HSK AI'da"
+        if normalized in {"iphone_pwa", "pwa"}:
+            return "PWA", "HSK AI PWA", "HSK AI'da"
+        if normalized == "telegram_miniapp":
+            return "Mini App", "Telegram Mini App", "HSK AI'da"
+        return "bot", "Telegram bot", "Botda"
+
+    def build_bot_feedback_text(self, feedback, user, *, platform: str | None = None) -> str:
         liked = escape(str(getattr(feedback, "liked_text", None) or "-"))
         disliked = escape(str(getattr(feedback, "disliked_text", None) or "-"))
         full_name = escape(str(getattr(user, "full_name", None) or "-"))
@@ -308,15 +318,26 @@ class AdminNotifyService:
         level = escape(self._feedback_level_label(user))
         mode = escape(self._feedback_mode_label(user))
         reward = "berildi" if getattr(feedback, "reward_granted_at", None) else "berilmadi"
+        resolved_platform = platform or getattr(feedback, "submitted_platform", None) or "telegram_bot"
+        short_title, badge_label, age_label = self._feedback_platform_meta(resolved_platform)
         # Obunachi oqimida kodlar `paid_` bilan boshlanadi — savollar ham,
         # javob variantlari ham boshqa.
         is_paid_flow = str(getattr(feedback, "liked_code", None) or "").startswith("paid_")
+        if is_paid_flow:
+            heading = (
+                "📝 <b>Yangi obunachi otzivi</b>"
+                if short_title == "bot"
+                else f"📝 <b>Yangi obunachi otzivi ({short_title})</b>"
+            )
+        else:
+            heading = f"📝 <b>Yangi {short_title} otzivi</b>"
 
         return "\n".join(
             [
-                "📝 <b>Yangi obunachi otzivi</b>" if is_paid_flow else "📝 <b>Yangi bot otzivi</b>",
+                heading,
                 "",
                 f"🧾 Otziv ID: <b>#{feedback.id}</b>",
+                f"📱 Platforma: <b>{badge_label}</b>",
                 f"👤 User: <b>{full_name}</b>",
                 f"🆔 Account ID: <code>{user.id}</code>",
                 f"🆔 Telegram ID: <code>{user.telegram_id}</code>"
@@ -324,7 +345,7 @@ class AdminNotifyService:
                 f"🌐 Til: <b>{language}</b>",
                 f"📚 Urven: <b>{level}</b>",
                 f"🎛 Rejim: <b>{mode}</b>",
-                f"⏱ Botda: <b>{self._feedback_user_age(user)}</b>",
+                f"⏱ {age_label}: <b>{self._feedback_user_age(user)}</b>",
                 "",
                 f"💳 <b>Obuna arzidimi:</b>\n{liked}" if is_paid_flow else f"👍 <b>Yoqdi:</b>\n{liked}",
                 "",
@@ -343,6 +364,7 @@ class AdminNotifyService:
         response,
         user,
         event: str = "rating",
+        platform: str | None = None,
     ) -> str:
         heading = (
             "💬 <b>Yangilik fikriga izoh qo'shildi</b>"
@@ -368,6 +390,8 @@ class AdminNotifyService:
         language = escape(str(getattr(user, "language", None) or "-"))
         level = escape(self._feedback_level_label(user))
         mode = escape(self._feedback_mode_label(user))
+        resolved_platform = platform or getattr(response, "submitted_platform", None) or "telegram_bot"
+        _, badge_label, _ = self._feedback_platform_meta(resolved_platform)
         discount_campaign_id = getattr(response, "discount_campaign_id", None)
         discount = f"#{discount_campaign_id}" if discount_campaign_id else "yo'q"
 
@@ -376,6 +400,7 @@ class AdminNotifyService:
                 heading,
                 "",
                 f"🧾 Campaign ID: <b>#{getattr(campaign, 'id', '-')}</b>",
+                f"📱 Platforma: <b>{badge_label}</b>",
                 f"📌 Yangilik: <b>{title}</b>",
                 f"🎯 Feature: <b>{feature}</b>",
                 "",
@@ -401,12 +426,14 @@ class AdminNotifyService:
         bot: Bot,
         feedback,
         user,
+        *,
+        platform: str | None = None,
     ) -> None:
         recipient_ids = self._feedback_recipient_ids()
         if not recipient_ids:
             return
 
-        text = self.build_bot_feedback_text(feedback, user)
+        text = self.build_bot_feedback_text(feedback, user, platform=platform)
         keyboard = admin_bot_feedback_keyboard(feedback.id)
         attachment_file_id = getattr(feedback, "disliked_attachment_file_id", None)
         attachment_type = getattr(feedback, "disliked_attachment_type", None)
@@ -462,6 +489,7 @@ class AdminNotifyService:
         response,
         user,
         event: str = "rating",
+        platform: str | None = None,
     ) -> None:
         recipient_ids = self._feedback_recipient_ids()
         if not recipient_ids:
@@ -472,6 +500,7 @@ class AdminNotifyService:
             response=response,
             user=user,
             event=event,
+            platform=platform,
         )
         attachment_file_id = getattr(response, "attachment_file_id", None)
         attachment_type = getattr(response, "attachment_type", None)

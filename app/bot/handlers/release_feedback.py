@@ -481,6 +481,7 @@ async def _complete_response(
                 comment_text=comment_text,
                 attachment_file_id=attachment_file_id,
                 attachment_type=attachment_type,
+                submitted_platform="telegram_bot",
             )
         response = existing
     else:
@@ -491,6 +492,7 @@ async def _complete_response(
             comment_text=comment_text,
             attachment_file_id=attachment_file_id,
             attachment_type=attachment_type,
+            submitted_platform="telegram_bot",
         )
     discount_campaign_id = await service.create_discount_for_response(
         campaign=campaign,
@@ -1139,6 +1141,7 @@ async def release_feedback_user_callback(callback: CallbackQuery, state: FSMCont
             response=response,
             user=user,
             event="rating",
+            platform="telegram_bot",
         )
         text = release_feedback_discount_text(lang) if discount_campaign_id else release_feedback_optional_comment_text(lang)
         await callback.answer()
@@ -1229,6 +1232,7 @@ async def release_feedback_required_comment(message: Message, state: FSMContext,
         response=response,
         user=user,
         event="rating",
+        platform="telegram_bot",
     )
     await state.clear()
     text = release_feedback_discount_text(lang) if discount_campaign_id else release_feedback_thanks_text(lang)
@@ -1278,6 +1282,7 @@ async def release_feedback_optional_comment(message: Message, state: FSMContext,
         comment_text=comment_text,
         attachment_file_id=attachment_file_id,
         attachment_type=attachment_type,
+        submitted_platform="telegram_bot",
     )
     await session.commit()
     await AdminNotifyService().notify_release_feedback_response(
@@ -1286,6 +1291,7 @@ async def release_feedback_optional_comment(message: Message, state: FSMContext,
         response=response,
         user=user,
         event="comment",
+        platform="telegram_bot",
     )
     await state.clear()
     keyboard = (

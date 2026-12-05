@@ -30,6 +30,7 @@ PASSIVE_SERVER_EVENT_NAMES = frozenset({
     "learning_loop_assigned", "learning_loop_shadow_seen", "learning_loop_fallback",
     "learning_loop_receipt_issued", "learning_loop_receipt_started", "learning_loop_receipt_shown",
     "learning_loop_receipt_revealed", "learning_loop_receipt_answered", "learning_loop_receipt_key_exposed",
+    "learning_loop_mission_demonstrated", "learning_loop_result_baseline",
     "subscription_approved",
     "motivation_lesson_unfinished_sent",
     "d1_recovery_assigned",

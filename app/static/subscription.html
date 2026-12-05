@@ -240,19 +240,22 @@ html.hsk-pwa-browser body.pwa-qr-preview #supportSheet{z-index:32}
 .sheet-close{color:var(--muted)}
 .renewal-modal{position:fixed;inset:0;z-index:32;display:none;align-items:center;justify-content:center;padding:20px}
 .renewal-modal.show{display:flex}
-.renewal-backdrop{position:absolute;inset:0;background:rgba(20,32,27,.42);backdrop-filter:blur(4px)}
-.renewal-card{position:relative;width:100%;max-width:430px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);padding:20px;box-shadow:0 18px 55px rgba(20,32,27,.2);animation:pop .2s ease}
-.renewal-card h3{font-size:18px;line-height:1.25;font-weight:900}
-.renewal-card p{margin-top:9px;color:var(--muted);font-size:13px;line-height:1.5}
-.renewal-actions{display:grid;gap:8px;margin-top:16px}
-.renewal-actions button{min-height:48px;border-radius:13px;font-size:14px;font-weight:900}
-.renewal-confirm{background:var(--accent);color:var(--accent-content)}
+.renewal-backdrop{position:absolute;inset:0;background:rgba(23,19,16,.48);backdrop-filter:blur(4px)}
+.renewal-card{position:relative;width:100%;max-width:388px;border:1px solid var(--line);border-radius:24px;background:var(--card,var(--bg));padding:20px;text-align:center;box-shadow:0 20px 56px rgba(23,19,16,.20),0 2px 8px rgba(23,19,16,.06);animation:pop .2s cubic-bezier(.2,.8,.2,1)}
+.renewal-badge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin:0 auto 12px;background:var(--hsk-gold-soft,#FAF0D3);border:1px solid rgba(114,80,0,.16);color:var(--hsk-gold-ink,#725000)}
+.renewal-modal.is-destructive .renewal-badge{background:var(--hsk-cinnabar-soft,#FDEBE7);border-color:rgba(224,74,64,.22);color:var(--hsk-cinnabar-ink,#B23530)}
+.renewal-card h3{font-size:20px;line-height:1.3;font-weight:800;color:var(--text)}
+.renewal-card p{margin-top:8px;color:var(--muted);font-size:14px;line-height:1.5}
+.renewal-actions{display:grid;gap:8px;margin-top:18px}
+.renewal-actions button{min-height:50px;border-radius:14px;font-size:15px;font-weight:800}
+.renewal-confirm{background:var(--accent);color:var(--accent-content);box-shadow:0 4px 12px rgba(224,74,64,.20)}
+.renewal-modal.is-destructive .renewal-confirm{background:var(--hsk-cinnabar-soft,#FDEBE7);border:1px solid rgba(224,74,64,.42);color:var(--hsk-cinnabar-ink,#B23530);box-shadow:none}
 .renewal-edit{border:1px solid var(--line2);background:var(--bg);color:var(--text)}
 .loading{position:fixed;inset:0;display:none;place-items:center;background:rgba(255,255,255,.7);backdrop-filter:blur(6px);z-index:30}
 .loading.show{display:grid}
 .spinner{width:38px;height:38px;border-radius:50%;border:3px solid var(--accent-soft);border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pop{0%{transform:translateY(10px) scale(.97);opacity:0}100%{transform:none;opacity:1}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes sheetUp{from{transform:translateY(18px);opacity:.7}to{transform:translateY(0);opacity:1}}
 @media (min-width:620px){
@@ -433,14 +436,31 @@ html.hsk-pwa-browser body.pwa-qr-preview #supportSheet{z-index:32}
     </div>
   </div>
 </div>
-<div class="renewal-modal" id="renewalDialog" aria-hidden="true" role="dialog" aria-modal="true">
+<div class="renewal-modal" id="renewalDialog" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="renewalTitle">
   <button class="renewal-backdrop" type="button" id="renewalBackdrop" aria-label="Close"></button>
   <div class="renewal-card">
+    <div class="renewal-badge" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
     <h3 id="renewalTitle"></h3>
     <p id="renewalText"></p>
     <div class="renewal-actions">
       <button class="renewal-confirm" type="button" id="renewalConfirmBtn"></button>
       <button class="renewal-edit" type="button" id="renewalEditBtn"></button>
+    </div>
+  </div>
+</div>
+<div class="renewal-modal is-destructive" id="lavaCancelDialog" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lavaCancelTitle">
+  <button class="renewal-backdrop" type="button" id="lavaCancelBackdrop"></button>
+  <div class="renewal-card">
+    <div class="renewal-badge" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+    <h3 id="lavaCancelTitle"></h3>
+    <p id="lavaCancelText"></p>
+    <div class="renewal-actions">
+      <button class="renewal-confirm" type="button" id="lavaCancelConfirmBtn"></button>
+      <button class="renewal-edit" type="button" id="lavaCancelBackBtn"></button>
     </div>
   </div>
 </div>
@@ -480,7 +500,7 @@ if(PWA_CHECKOUT_HOST){
     meta=document.createElement("meta");meta.name="apple-mobile-web-app-status-bar-style";meta.content="default";document.head.appendChild(meta);
     var touch=document.createElement("link");touch.rel="apple-touch-icon";touch.href="/assets/hsk-ai-logo-256.png";document.head.appendChild(touch);
     var manifest=document.createElement("link");manifest.rel="manifest";manifest.href="/iphone-pwa/manifest.webmanifest";document.head.appendChild(manifest);
-    var glass=document.createElement("link");glass.rel="stylesheet";glass.href="/course_v3_data/iphone-pwa-glass.css?v=20261123-0c6fb08e069f";document.head.appendChild(glass);
+    var glass=document.createElement("link");glass.rel="stylesheet";glass.href="/course_v3_data/iphone-pwa-glass.css?v=20261204-46b0a306fda2";document.head.appendChild(glass);
   })();
 }
 const API=PWA_CHECKOUT_HOST?{
@@ -1440,17 +1460,56 @@ function scheduleLavaPoll(reset){
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible"&&state.lavaStatus==="waiting"){checkLavaStatus();scheduleLavaPoll(true)}
 });
+let lavaCancelPromptOpen=false;
 function confirmLava(message){
   return new Promise(resolve=>{
     try{
       if(tg&&typeof tg.showConfirm==="function"){tg.showConfirm(message,ok=>resolve(Boolean(ok)));return}
     }catch(e){}
-    resolve(window.confirm(message));
+    const dialog=$("#lavaCancelDialog");
+    if(!dialog){resolve(window.confirm(message));return}
+    const confirmButton=$("#lavaCancelConfirmBtn"),backButton=$("#lavaCancelBackBtn");
+    // Safari touch clicks do not focus buttons; restore the actual trigger.
+    const previousFocus=$("#lavaCancelBtn")||document.activeElement;
+    $("#lavaCancelTitle").textContent=lavaText("cancel");
+    $("#lavaCancelText").textContent=message;
+    confirmButton.textContent=lavaText("cancel");
+    backButton.textContent=tr().back;
+    $("#lavaCancelBackdrop").setAttribute("aria-label",tr().close);
+    dialog.classList.add("show");
+    dialog.setAttribute("aria-hidden","false");
+    let settled=false;
+    const finish=ok=>{
+      if(settled)return;
+      settled=true;
+      dialog.classList.remove("show");
+      dialog.setAttribute("aria-hidden","true");
+      document.removeEventListener("keydown",onKey);
+      if(previousFocus&&previousFocus.isConnected&&typeof previousFocus.focus==="function")previousFocus.focus();
+      resolve(ok);
+    };
+    const onKey=ev=>{
+      if(ev.key==="Escape"){ev.preventDefault();finish(false);return}
+      if(ev.key!=="Tab")return;
+      // Both directions cycle these two actions, including iOS WebKit where
+      // default Tab navigation can skip buttons and leave the dialog.
+      ev.preventDefault();
+      (document.activeElement===backButton?confirmButton:backButton).focus();
+    };
+    document.addEventListener("keydown",onKey);
+    confirmButton.onclick=()=>finish(true);
+    backButton.onclick=()=>finish(false);
+    $("#lavaCancelBackdrop").onclick=()=>finish(false);
+    backButton.focus();
   });
 }
 async function cancelLavaRenewal(){
-  if(state.busy||state.preview)return;
-  if(!await confirmLava(lavaText("cancelConfirm")))return;
+  if(state.busy||state.preview||lavaCancelPromptOpen)return;
+  lavaCancelPromptOpen=true;
+  let confirmed=false;
+  try{confirmed=await confirmLava(lavaText("cancelConfirm"))}
+  finally{lavaCancelPromptOpen=false}
+  if(!confirmed)return;
   setBusy(true);
   try{
     await api(API.lavaCancel,{});

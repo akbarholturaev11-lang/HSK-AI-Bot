@@ -57,3 +57,14 @@ New management capability SHALL reuse existing authority, queues, domain storage
 #### Scenario: S40 conditional structure
 - **WHEN** a current record cannot safely express canonical authority or distinct destination claims
 - **THEN** only the smallest proven typed addition is allowed after migration, rollback, retention, uniqueness and resource review; no parallel subsystem
+
+### Requirement: Bounded Shop recommendation compatibility
+NXT-018 Shop SHALL reuse existing Marketing/Ads, media, authorization, analytics and policy gates. The pilot MUST remain default OFF until authorized; a voluntary post-successful-lesson card requires verified region, level, fresh available product and valid link. Existing caps and Pro/access behavior MUST remain unchanged.
+
+#### Scenario: S44 pilot eligibility and failure
+- **WHEN** a learner completes a lesson with unknown region, unavailable product, timeout, new account under 48 hours, an account recommendation within 3 days, or same product within 7 days
+- **THEN** no card is served; cross-device dedupe and shared ad cap hold, the lesson succeeds independently and no payment, video, timer or entitlement gate is added
+
+#### Scenario: S42 product authority
+- **WHEN** an authorized operator edits or stops a Shop product in either business view
+- **THEN** the same revision-bound canonical product and existing Marketing/Ads path apply; unknown or stale availability suppresses the recommendation and no parallel advertising subsystem is created

@@ -369,11 +369,19 @@ async def user_detail(db, request: UserDetailRequest):
     ).where(UserClientPresence.user_id == user.id, UserClientPresence.surface == "telegram_miniapp",
             UserClientPresence.platform.in_(("android", "ios", "macos", "windows", "web", "unknown")))
        .group_by(UserClientPresence.platform).order_by(UserClientPresence.platform))).all()
-    counts = {"bot": int(await db.scalar(select(func.count()).select_from(BotFeedback)
-              .where(BotFeedback.user_id == user.id)) or 0), "release": 0}
-    if user.telegram_id and user.telegram_id > 0:
-        counts["release"] = int(await db.scalar(select(func.count()).select_from(ReleaseFeedbackResponse)
-            .where(ReleaseFeedbackResponse.user_telegram_id == user.telegram_id)) or 0)
+    counts = {
+        "bot": int(await db.scalar(select(func.count()).select_from(BotFeedback)
+                   .where(BotFeedback.user_id == user.id)) or 0),
+        "release": int(await db.scalar(select(func.count()).select_from(ReleaseFeedbackResponse).where(
+            or_(
+                ReleaseFeedbackResponse.user_id == user.id,
+                and_(
+                    ReleaseFeedbackResponse.user_id.is_(None),
+                    ReleaseFeedbackResponse.user_telegram_id == user.telegram_id,
+                ) if user.telegram_id and user.telegram_id > 0 else False,
+            )
+        )) or 0),
+    }
     return {"generated_at": _iso(now), "user": {
         "user_id": user.id, "name": user.full_name, "username": user.username,
         "language": user.language, "level": user.level, "status": user.status,
@@ -405,7 +413,10 @@ async def feedback(db, request: FeedbackRequest):
     # BotFeedback already owns a canonical ID. Release feedback only has a
     # genuine legacy Telegram transport; never interpret it as users.id.
     join = (User.id == model.user_id if request.source == "bot"
-            else and_(User.telegram_id > 0, User.telegram_id == model.user_telegram_id))
+            else or_(
+                User.id == model.user_id,
+                and_(model.user_id.is_(None), User.telegram_id > 0, User.telegram_id == model.user_telegram_id),
+            ))
     query = select(model, User.id).outerjoin(User, join)
     if request.user_id is not None:
         query = query.where(User.id == request.user_id)
@@ -416,6 +427,7 @@ async def feedback(db, request: FeedbackRequest):
     for row, user_id in rows[:request.limit]:
         if request.source == "bot":
             item = {"status": row.status, "language": row.language,
+                    "platform": row.submitted_platform or "telegram_bot",
                     "liked_code": row.liked_code, "liked_text": row.liked_text[:2000] if row.liked_text else None,
                     "disliked_code": row.disliked_code, "disliked_text": row.disliked_text[:2000] if row.disliked_text else None,
                     "text_truncated": any(len(value or "") > 2000 for value in (row.liked_text, row.disliked_text)),
@@ -423,6 +435,7 @@ async def feedback(db, request: FeedbackRequest):
                     "created_at": _iso(row.created_at), "completed_at": _iso(row.completed_at)}
         else:
             item = {"campaign_id": row.campaign_id, "rating": row.rating,
+                    "platform": row.submitted_platform or "telegram_bot",
                     "comment": row.comment_text[:2000] if row.comment_text else None,
                     "text_truncated": len(row.comment_text or "") > 2000,
                     "has_attachment": bool(row.attachment_file_id), "completed_at": _iso(row.completed_at)}

@@ -12,6 +12,8 @@ The existing standalone Admin PWA already has protected V10 workflows but still 
 - Complete verified legacy admin parity using existing V10 navigation/editors, source-bound data, canonical UZ/RU/TJ, minimal interactions, reliable conflict/readback and failure handling. Keep existing learning, reminder, payment, ad, monitoring and release contracts.
 - Enforce D26 minimality: reuse before extending; add only justified typed persistence/commands if existing mechanisms cannot meet a requirement safely. No new framework, cache, worker system, paid service, generic configuration engine, standalone chat, Desktop development or speculative native iOS scaffolding.
 
+- Incorporate owner-approved NXT-018 compatibility (D27): one Admin PWA with HSK AI / HSK AI SHOP contexts and four lean Shop sections, shared Marketing/Ads controls, minimal batch/cost facts and evidence-backed demand. LakLak remains the order/sales-statistics authority. Shop implementation remains separately authorized and default OFF.
+
 ## Capabilities
 
 ### New Capabilities
@@ -29,6 +31,8 @@ The existing standalone Admin PWA already has protected V10 workflows but still 
 
 Affected source: `app/admin_api/pwa_*`, existing domain services/repositories/models and minimal migrations, `app/main.py`, `app/static/admin-pwa/`, relevant legacy Bot/Mini App writers, PWA/Android authoritative fetch, delivery and Inbox readers, existing analytics/cache/monitoring and canonical localization. Telegram legacy flows remain compatible; Desktop compatibility only; public acquisition only where actually recorded. No payment/provider bypass or unverified Android Play/Direct targeting.
 
-Authorities: repository AGENTS/AI_RULES/PROJECT_MEMORY, Admin PWA `MCP_NEXT_CHAT_HANDOFF.md`, `BROWSER_UI_CONTRACT.md`, `MANAGEMENT_COMMANDS_CONTRACT.md`, `hsk-ai-ui`, active OpenSpec deltas and real code/tests. Detailed owner-reviewed input: [V9.4 decisions D01–D26, acceptance S01–S40 and W0–W5](../../../docs/admin-pwa/UNIFIED_ADMIN_CONTROL_CENTER_PLANNING.md), [pinned source dependency evidence](../../../docs/admin-pwa/UNIFIED_ADMIN_W0_SOURCE_LEDGER.md). These are evidence/reference, not competing execution trackers. Current baseline `43027339dce09ee95fa25a75882332219f82538c`. Do not infer completion from an inventory or CLI validation.
+Authorities: repository AGENTS/AI_RULES/PROJECT_MEMORY, Admin PWA `MCP_NEXT_CHAT_HANDOFF.md`, `BROWSER_UI_CONTRACT.md`, `MANAGEMENT_COMMANDS_CONTRACT.md`, `hsk-ai-ui`, active OpenSpec deltas and real code/tests. Detailed owner-reviewed input: [V9.4 decisions D01–D27, acceptance S01–S44 and W0–W5](../../../docs/admin-pwa/UNIFIED_ADMIN_CONTROL_CENTER_PLANNING.md), [pinned source dependency evidence](../../../docs/admin-pwa/UNIFIED_ADMIN_W0_SOURCE_LEDGER.md). These are evidence/reference, not competing execution trackers. Current baseline `43027339dce09ee95fa25a75882332219f82538c`. Do not infer completion from an inventory or CLI validation.
 
 Rollback is additive, compatible and owner-approved: stop new scoped claims/writes, retain financial/audit/asset evidence and old readers; no destructive downgrade or replay. W0 semantic, policy, resource and provenance gates must be satisfied before the affected implementation. No activation, deployment or merge implied.
+
+Current main reconciliation: fb31766c; source ledger retains its original pinned evidence. NXT-018 is authoritative for pilot scope; Shop compatibility is planning only, no new checkout, ERP, seller analytics replica or unverified integration.

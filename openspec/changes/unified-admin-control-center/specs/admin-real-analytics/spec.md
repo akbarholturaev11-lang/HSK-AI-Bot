@@ -27,3 +27,10 @@ Existing Overall and source-specific definitions, exact currency, attribution bo
 #### Scenario: S17 compatibility
 - **WHEN** existing analytics, activation, return retention, checkout and subscription-source deltas are applied together
 - **THEN** prior metric definitions remain readable and unsupported values are not substituted
+
+### Requirement: Shop demand evidence without seller-statistics duplication
+Shop SHALL reuse canonical eligible region/HSK aggregates and verified product impression/click sources to inform later batch decisions. Attribution MUST distinguish verified purchases from click signals and separately reconciled seller totals. No individual learner-to-buyer matching or copied LakLak dashboard is permitted.
+
+#### Scenario: S44 demand without purchase evidence
+- **WHEN** product recommendations have unique impressions and clicks but no verified purchase linkage
+- **THEN** comparable cohort/window counts and CTR may inform demand, attributed sales and revenue remain unknown, total seller sales are separately labeled and no automatic purchasing follows

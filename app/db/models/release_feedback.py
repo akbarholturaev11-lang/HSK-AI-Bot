@@ -116,6 +116,7 @@ class ReleaseFeedbackResponse(Base):
     comment_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     attachment_file_id: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
     attachment_type: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
+    submitted_platform: Mapped[Optional[str]] = mapped_column(String(24), nullable=True)
     discount_campaign_id: Mapped[Optional[int]] = mapped_column(Integer, index=True, nullable=True)
     completed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

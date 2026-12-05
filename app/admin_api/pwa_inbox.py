@@ -267,6 +267,7 @@ async def unified_inbox(db, request: InboxRequest):
                  BotFeedback.disliked_attachment_type.in_(("photo", "document")),
                  User.id.is_not(None)).label("image_preview_available"),
             BotFeedback.status.label("feedback_status"),
+            BotFeedback.submitted_platform.label("submitted_platform"),
             AdminPwaInboxTriage.status.label("triage_status"),
             AdminPwaInboxTriage.priority.label("triage_priority"),
             AdminPwaInboxTriage.assigned_to_user_id.label("triage_assignee"),
@@ -289,6 +290,7 @@ async def unified_inbox(db, request: InboxRequest):
         for row in rows:
             gathered.append({
                 "source": "bot", "source_id": row.source_id, "created_at": _utc(row.created_at),
+                "platform": row.submitted_platform or "telegram_bot",
                 "user_id": row.user_id, "message": row.message, "has_attachment": row.has_attachment,
                 "image_preview_available": bool(row.image_preview_available),
                 "feedback_status": row.feedback_status,
@@ -317,6 +319,7 @@ async def unified_inbox(db, request: InboxRequest):
                  ReleaseFeedbackResponse.attachment_type.in_(("photo", "document")),
                  User.id.is_not(None)).label("image_preview_available"),
             ReleaseFeedbackResponse.rating.label("rating"),
+            ReleaseFeedbackResponse.submitted_platform.label("submitted_platform"),
             AdminPwaInboxTriage.status.label("triage_status"),
             AdminPwaInboxTriage.priority.label("triage_priority"),
             AdminPwaInboxTriage.assigned_to_user_id.label("triage_assignee"),
@@ -325,8 +328,17 @@ async def unified_inbox(db, request: InboxRequest):
             AdminPwaInboxTriage.revision.label("triage_revision"),
         ).outerjoin(AdminPwaInboxTriage, and_(
             AdminPwaInboxTriage.source == "release",
-            AdminPwaInboxTriage.source_id == ReleaseFeedbackResponse.id)).outerjoin(User, and_(User.telegram_id > 0,
-                                User.telegram_id == ReleaseFeedbackResponse.user_telegram_id))
+            AdminPwaInboxTriage.source_id == ReleaseFeedbackResponse.id)).outerjoin(
+            User,
+            or_(
+                User.id == ReleaseFeedbackResponse.user_id,
+                and_(
+                    ReleaseFeedbackResponse.user_id.is_(None),
+                    User.telegram_id > 0,
+                    User.telegram_id == ReleaseFeedbackResponse.user_telegram_id,
+                ),
+            ),
+        )
         if request.user_id is not None:
             query = query.where(User.id == request.user_id)
         if request.search is not None:
@@ -338,6 +350,7 @@ async def unified_inbox(db, request: InboxRequest):
         for row in rows:
             gathered.append({
                 "source": "release", "source_id": row.source_id, "created_at": _utc(row.created_at),
+                "platform": row.submitted_platform or "telegram_bot",
                 "user_id": row.user_id, "message": row.message, "has_attachment": row.has_attachment,
                 "image_preview_available": bool(row.image_preview_available),
                 "feedback_status": None, "rating": row.rating, "notification_delivery": None,
@@ -356,6 +369,7 @@ async def unified_inbox(db, request: InboxRequest):
             AdminPwaNativeReport.notification_state.label("notification_delivery"),
             AdminPwaNativeReport.app_version.label("app_version"),
             AdminPwaNativeReport.screen.label("screen"),
+            AdminPwaNativeReport.submitted_platform.label("submitted_platform"),
             AdminPwaInboxTriage.status.label("triage_status"),
             AdminPwaInboxTriage.priority.label("triage_priority"),
             AdminPwaInboxTriage.assigned_to_user_id.label("triage_assignee"),
@@ -376,6 +390,7 @@ async def unified_inbox(db, request: InboxRequest):
         for row in rows:
             gathered.append({
                 "source": "android", "source_id": row.source_id, "created_at": _utc(row.created_at),
+                "platform": row.submitted_platform or "android",
                 "user_id": row.user_id, "message": row.message, "has_attachment": row.has_attachment,
                 "feedback_status": None, "rating": None, "notification_delivery": row.notification_delivery,
                 **_triage(row),
@@ -634,8 +649,16 @@ async def inbox_feedback_detail(db, request: InboxFeedbackDetailRequest):
     else:
         record = (await db.execute(
             select(ReleaseFeedbackResponse, User).outerjoin(
-                User, and_(User.telegram_id > 0,
-                           User.telegram_id == ReleaseFeedbackResponse.user_telegram_id))
+                User,
+                or_(
+                    User.id == ReleaseFeedbackResponse.user_id,
+                    and_(
+                        ReleaseFeedbackResponse.user_id.is_(None),
+                        User.telegram_id > 0,
+                        User.telegram_id == ReleaseFeedbackResponse.user_telegram_id,
+                    ),
+                ),
+            )
             .where(ReleaseFeedbackResponse.id == request.source_id,
                    source_eligible("release", now))
             .limit(1)
@@ -651,6 +674,7 @@ async def inbox_feedback_detail(db, request: InboxFeedbackDetailRequest):
     detail = {
         "source": request.source,
         "source_id": feedback.id,
+        "platform": feedback.submitted_platform or "telegram_bot",
         "user_id": user.id if user else None,
         "name": (user.full_name or user.username) if user else None,
         "telegram_id": telegram_id if telegram_id and telegram_id > 0 else None,
