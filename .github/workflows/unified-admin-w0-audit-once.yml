@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8b1ca97121ab526474482500214e6de58d3608c3
+          ref: 5bc2cea8d87ca9c1a16bbd87e5b141ef9672f20e
           persist-credentials: false
           fetch-depth: 1
           lfs: false
@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           node --version
           openspec --version
-          test "$(git rev-parse HEAD)" = 8b1ca97121ab526474482500214e6de58d3608c3
+          test "$(git rev-parse HEAD)" = 5bc2cea8d87ca9c1a16bbd87e5b141ef9672f20e
           mkdir -p /tmp/openspec-evidence
           openspec context --json > /tmp/openspec-evidence/context.json
           openspec status --change unified-admin-control-center --json > /tmp/openspec-evidence/status.json
@@ -44,9 +44,9 @@ jobs:
           specs=list(root.glob('specs/**/spec.md'))
           assert len(specs)==7
           task=(root/'tasks.md').read_text()
-          assert len(re.findall(r'^- \[ \] ',task,re.M))==28
+          assert len(re.findall(r'^- \[ \] ',task,re.M))==33
           assert not re.search(r'^- \[[xX]\]',task,re.M)
-          print('OPEN_SPEC_ARTIFACTS_COMPLETE=4; SPECS=7; PENDING_TASKS=28; IMPLEMENTATION_TESTS_NOT_RUN')
+          print('OPEN_SPEC_ARTIFACTS_COMPLETE=4; SPECS=7; PENDING_TASKS=33; IMPLEMENTATION_TESTS_NOT_RUN')
           PY
       - uses: actions/upload-artifact@v4
         if: always()
