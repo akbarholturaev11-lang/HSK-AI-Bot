@@ -95,7 +95,7 @@ class CollectionAdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_collection_transport_guards_and_spoofing_are_retained(self):
         for prefix, auth in zip(self.paths, self.auth):
             self.assertGreaterEqual((await self.call(prefix, {}, "collection", {})).status_code, 400)
-            for body in ({"user_id": 6}, {"level": "hsk4"}, {"arm": "treatment"}, {"limit": 51},
+            for body in ({"user_id": 6}, {"level": "hsk4"}, {"_confirmed_level": "hsk4"}, {"arm": "treatment"}, {"limit": 51},
                          {"limit": True}, {"after": "x" * 17}):
                 self.assertEqual((await self.call(prefix, auth, "collection", body)).status_code, 422)
             absent = await self.client.post(prefix + "/learning-loop/collection", headers=auth, json={})

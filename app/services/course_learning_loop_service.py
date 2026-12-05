@@ -30,6 +30,7 @@ SHADOW_EVENT = "learning_loop_shadow_seen"
 FALLBACK_EVENT = "learning_loop_fallback"
 EVENT_NAMES = (ASSIGNED_EVENT, SHADOW_EVENT, FALLBACK_EVENT)
 RECEIPT_EVENT_NAMES = tuple("learning_loop_receipt_" + stage for stage in ("issued", "started", "shown", "revealed", "answered", "key_exposed"))
+RESULT_EVENT_NAMES = ("learning_loop_mission_demonstrated", "learning_loop_result_baseline")
 ASSIGNMENT_KEY = EXPERIMENT_ID + ":assigned:v1"
 ALLOCATION_SEED = "learning_loop_v1:allocation:1"
 BASELINE_REVISION = "434c7af3b557dd147ff1977abf7c13d7d4e985cd"
@@ -255,14 +256,14 @@ class CourseLearningLoopService:
 
 
 async def allocation_counts(db, *, since: datetime, now: datetime) -> dict:
-    """At most eight aggregate rows, full selected window; no 5,000-row detail cutoff.
+    """At most eleven aggregate rows, full window; no 5,000-row detail cutoff.
 
     These are storage/coverage diagnostics, not validated ITT or efficacy.
     The outcome report remains unavailable until task 4.3.
     """
     rows = (await db.execute(select(Event.event_name, func.count(), func.count(func.distinct(Event.user_id)))
         .join(User, User.id == Event.user_id).where(Event.source == EXPERIMENT_ID,
-            Event.event_name.in_(EVENT_NAMES + RECEIPT_EVENT_NAMES), Event.created_at >= since, Event.created_at <= now)
+            Event.event_name.in_(EVENT_NAMES + RECEIPT_EVENT_NAMES + RESULT_EVENT_NAMES), Event.created_at >= since, Event.created_at <= now)
         .group_by(Event.event_name))).all()
     counts = {name: (facts, accounts) for name, facts, accounts in rows}
     return {"assignment_facts": counts.get(ASSIGNED_EVENT, (0, 0))[0],
@@ -271,4 +272,7 @@ async def allocation_counts(db, *, since: datetime, now: datetime) -> dict:
             "fallback_facts": counts.get(FALLBACK_EVENT, (0, 0))[0],
             "receipts": {stage: counts.get("learning_loop_receipt_" + stage, (0, 0))[0]
                          for stage in ("issued", "started", "shown", "revealed", "answered")},
+            "result_evidence": {"demonstration_facts": counts.get(RESULT_EVENT_NAMES[0], (0, 0))[0],
+                "demonstrated_accounts": counts.get(RESULT_EVENT_NAMES[0], (0, 0))[1],
+                "baseline_facts": counts.get(RESULT_EVENT_NAMES[1], (0, 0))[0]},
             "outcomes": None, "treatment_delivery": None}

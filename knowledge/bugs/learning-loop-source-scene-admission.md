@@ -64,3 +64,25 @@ A separate source-bound legacy migration must reconcile display and graded
 consumer fields together before this price task is admitted. Do not mark the
 legacy issue fixed by changing only a private display map. The compiler regression
 prevents the reviewed fruit window from silently expanding over that line.
+
+## Confirmed mission evidence and first-shown comparisons
+
+- Cause: completion or a replayed shown acknowledgement cannot establish which
+  mission was practised. A successful optional insert can also be indistinguishable
+  from a swallowed integrity failure unless the durable fact is checked.
+- Fix: bind the result to the canonical completion UUID and the receipt's first
+  owned shown session; freeze one baseline there. Require current reviewed
+  source/model/mode/rubric and a persisted demonstration fact for positive status.
+  Include statement/scene in material identity. Keep evidence writes in savepoints
+  and result projection after the official commit, with a two-second deadline
+  that includes the optional owner-lock wait.
+- Risk: a first-shown delta is an observed comparison, not whole-lesson learning
+  or causal gain. Private receipt expiry removes current mission detail; dated
+  minimal demonstrations remain until account purge. Without an admitted next
+  plan the next-part promise remains the title fallback.
+- Prevention: receipt/result tests cover session replay, assisted/wrong answers,
+  immutable verdicts, source/scope drift, current-band transition, bounded SQL,
+  privacy and purge. Real PostgreSQL transport tests reject evidence with a
+  temporary CHECK constraint and still preserve the accepted verdict/progress/XP;
+  a real competing owner lock also times out without changing the committed
+  result. Sanitized failure sites reach the existing Admin Inbox.

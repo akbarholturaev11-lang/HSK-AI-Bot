@@ -19,6 +19,7 @@ COURSE_MINIAPP_EVENT_NAMES = (
     "learning_loop_fallback",
     "learning_loop_receipt_issued", "learning_loop_receipt_started", "learning_loop_receipt_shown",
     "learning_loop_receipt_revealed", "learning_loop_receipt_answered", "learning_loop_receipt_key_exposed",
+    "learning_loop_mission_demonstrated", "learning_loop_result_baseline",
     SMART_PRACTICE_STARTED,
     SMART_PRACTICE_SCORED,
     "section_attempt_scored",
