@@ -21,6 +21,16 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 
 ## Kelgusi vazifalar
 
+### NXT-017 — Shoshilinch: PostgreSQL ulanish va Smart Reminder timeout'larining ildiz sababini bartaraf etish
+- Status: PLANNED
+- Added: 2026-12-05
+- Priority: urgent (backend ishonchliligi; avval dalilli audit, keyin tor doiradagi tuzatish)
+- Goal: Nima uchun backend baza ulanishini ololmaganini va Smart Reminder statistikasi nega vaqtida yozilmaganini alohida isbotlash, har biri uchun dalil ko‘rsatgan sababni tuzatish.
+- Production dalili: 4 dekabr 21:45 (UTC+8) atrofidagi bitta to‘planishda SQLAlchemy 5 asosiy + 3 qo‘shimcha ulanish band bo‘lganini va 10 soniya kutib timeout bo‘lganini qayd etdi. Gemini model sozlamasi o‘qishi shu yerda kutgan va standart modelga qaytgan; u barcha ulanishlarni band qilgani isbotlanmagan. PostgreSQL logida alohida statement timeout bor. So‘nggi deploydan keyin Smart Reminder reconciliation’da 4 timeout qayd etildi: ulanish taxminan 3 ms da olingan, xato commit bosqichida 2 soniyalik umumiy limitga urilgan. Bu eslatma yetkazilmagani yoki ikkala muammoning ildizi bitta ekanini isbotlamaydi.
+- Scope: Avval production’da faqat read-only dalil: vaqt va deploy bo‘yicha pool checkout/hold, endpoint va worker parallelizmi, uzoq tranzaksiya, lock, so‘rov rejasi va commit vaqtini solishtiring. Gemini kesh yangilanishi bir paytda takrorlanishi, mavjud sessiya ichida yana ulanish olish, tashqi API kutayotgan paytda tranzaksiya ochiq qolishi, shuningdek Smart Reminder’ning ko‘p bosqichli capture/rollback yo‘lini alohida tekshiring. Yetarli dalil bo‘lmasa sababni `unknown` deb belgilang; zarur bo‘lsa shaxsiy ma'lumotsiz o‘lchov uchun PR taklif qiling. NXT-001 va NXT-016 dagi mavjud mexanizmlarni qayta ishlating; NXT-016 yetkazish siyosatini bu ishda o‘zgartirmang. Pool/timeout’ni ko‘r-ko‘rona oshirmang, yangi servis yoki to‘liq qayta yozish faqat zarurat isbotlansa baholansin.
+- Acceptance: Har bir timeout uchun sabab va tasdiqlovchi dalil; tuzatishdan oldin/keyin bir xil staging yukida pool kutishi, uzoq tranzaksiya, commit va timeout’lar taqqoslansin. Majburiy CI, PostgreSQL integratsiya va dars, kirish, Pro/to‘lov hamda eslatma regressiyalari o‘tsin. Tasdiqlangan deploydan keyin bir xil 72 soatlik oynada takrorlanish va Smart Reminder qamrovi solishtirilsin; o‘lchanmaganini muvaffaqiyat deb yozmang.
+- Implementation: Faqat kelgusi ish sifatida qayd. Kod, deploy, production sozlamalari yoki alohida xarajat uchun ruxsat emas.
+
 ### NXT-001 — HSK AI optimizatsiyasi (PWA + Android + Backend)
 - Status: IN_PROGRESS
 - Added: 2026-11-18
