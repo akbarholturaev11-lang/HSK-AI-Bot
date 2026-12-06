@@ -137,7 +137,7 @@ QA release build va `android/lab/` UiAutomator testlari — `android/README.md`,
   (`CourseFirstOpenSkeletonTest`, `ReadyPhrasesSkeletonTest`).
 - 3.4: back/scroll auditi (`PracticeBackStateTest`, `RatingBackStateTest`,
   `ProfileLoadingLayoutTest`).
-- 3.5 (qisman), dublikat so'rovlar: cold start + bitta Course ochilishi
+- 3.5, dublikat so'rovlar: cold start + bitta Course ochilishi
   13 → 8 so'rov direct'da, 11 → 8 play'da (lab server logi; ilovada OkHttp
   event log yo'q, shuning uchun server sanaydi). Ilova oldinga qaytganda va
   Kurs tabi ko'rsatilganda xarita ViewModel'ning o'z yuklashi ustidan yana
@@ -145,7 +145,7 @@ QA release build va `android/lab/` UiAutomator testlari — `android/README.md`,
   qo'shiladi va 3 s ichida kelgan yangi xaritani qayta so'ramaydi;
   `foregroundReturnObserver` birinchi `ON_RESUME`ni qaytish deb sanamaydi.
   Testlar: `CourseRefreshQueueTest` (3 ta yangi), `ForegroundReturnsTest`.
-  gfxinfo quyida. ANR/crash o'qilmadi (quyida).
+  gfxinfo quyida. ANR/crash production'dan o'qildi (quyida).
 - 3.6: uch test, `android/lab/` (ikki marta ketma-ket o'tdi, Pixel_8, direct
   QA release): `ProcessDeathTest` (Course va dars ichida Home → `am kill` →
   launcher; dars o'sha qadamda davom etadi), `AccountSwitchTest` (qurilmani
@@ -302,11 +302,32 @@ trial bor).
 
 Egasining telefoni: berilmagan.
 
-ANR/crash (3.5): Play vitals berilmagan. Exit reason'lar production
-`diagnostic_incidents` / `diagnostic_receipts` jadvallarida
-(`/api/v3/android/diagnostics`). 2026-12-06 da faqat-o'qish so'rovi
-(`railway connect Postgres`) sessiyaning ruxsat tekshiruvida rad etildi va
-aylanib o'tilmadi; egasi o'qishi yoki ruxsat berishi kerak.
+ANR/crash (3.5), production, 2026-12-07 (egasi ruxsat berdi; faqat-o'qish
+tranzaksiyasi, `railway connect Postgres`, faqat sonlar, user id chiqmadi).
+Play vitals berilmagan. Intake rejimi `MONITORING_MODE=all`.
+- `diagnostic_incidents`da Android `crash_uncaught` / `crash_native` / `anr`:
+  0 ta. Android bo'yicha butun jadvalda bitta incident: `voice_practice`
+  `live_session_failed` / `live_connection_lost`, 1 marta, 1.7.35, 2026-12-03.
+  Taqqoslash uchun iphone_pwa 7 incident (19), server 5 (16).
+- Qamrov kichik, shuning uchun "crash yo'q" degan xulosa chiqarib bo'lmaydi.
+  Hisobotchi (`AndroidDiagnostics.reportExitReasons()`) main'ga 2026-11-13 da
+  kirdi (e7e6641a). R2 direct APK oxirgi marta 2026-11-05 da nashr qilingan:
+  1.7.29 (60), 503730e5, hisobotchisiz. 2026-11-27/28 dagi release run'lari
+  ham 1.7.29 (60) edi va APK nashr qilmadi. `desktop_devices` (revoke
+  qilinmagan, Android): oxirgi 7 kunda 24 qurilma — 18 tasi 1.7.29, 1 tasi
+  1.7.21 (ikkalasi hisobotchisiz), 3 tasi 1.7.35, 2 tasi 1.7.32 (ikkalasi
+  hisobotchili; `qa/play-direct-apk-1.7.32-63` va `-1.7.35-66` QA
+  branchlaridan, main'da emas); 30 kunda 1.7.29 da 47 ta. Hisobot yuborishi
+  mumkin bo'lganlar ~5 qurilma, 4–5 kun.
+- Exit reason'larning birinchi ishga tushishi faqat belgini qo'yadi
+  (`ExitReasons.report`), shuning uchun yangilanishdan oldingi ANR/crash'lar
+  kelmaydi.
+- Xulosa: tuzatiladigan "top offender" topilmadi; 3.5 bo'yicha kod
+  o'zgarmadi. Haqiqiy signal hisobotchi bor build ko'pchilikka yetgach
+  (keyingi direct/Play release) yoki Play vitals bilan keladi — o'shanda shu
+  so'rovni qayta o'qish kerak (so'rov: incidentlar `platform='android'` va
+  `failure_code IN ('crash_uncaught','crash_native','anr')`, receipt'lar
+  versiya/kanal bo'yicha, qurilmalar `desktop_devices` versiya bo'yicha).
 
 **Ko'rilgan, tuzatilmagan:**
 - Cold start'da splash'dan keyingi to'siq — auth zanjiri.
