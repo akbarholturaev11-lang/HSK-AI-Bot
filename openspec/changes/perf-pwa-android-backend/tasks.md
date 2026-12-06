@@ -679,7 +679,7 @@ identity.
   (`DictionaryScreen.kt`). Verified by `DictionaryScrollRestoreTest` (Pixel_8,
   direct flavour; it fails on the old code) and by `testPlayDebugUnitTest`.
   Merged in PR #346.
-- [ ] 3.2 Startup baseline and first-drawn report.
+- [x] 3.2 Startup baseline and first-drawn report.
   - Call `reportFullyDrawn()` once when the first useful Course frame (cached
     map or skeleton) is shown.
   - Measure cold and warm start for the play and direct release builds with
@@ -706,13 +706,34 @@ identity.
   owner's phone rows are filled in if one was provided; otherwise they are
   marked "not provided".
 
-  Status (2026-11-30): partial; the measurements are paused by the owner.
-  `ReportDrawnWhen` reports once at the first Course frame (cached map or
-  skeleton), verified by `CourseReportFullyDrawnTest`. The lab, before/after
-  QA builds and the run script are ready (`android/README.md`, "Lab"). No
-  startup numbers are recorded: on 2026-11-30 the shared host ran at load
-  20–40 and the Pixel_8 emulator swapped, so cold starts read 6–17 s instead
-  of ~2 s. Owner's phone: not provided. Remaining work: `ANDROID_CONTEXT.md` §4.
+  Status (2026-12-06): done. `ReportDrawnWhen` reports once at the first
+  Course frame (cached map or skeleton), verified by
+  `CourseReportFullyDrawnTest`. Before (5442cfa0 plus the measurement hook)
+  and after (62917566) were measured on Pixel_8 and on the low-end profile:
+  10 cold and 10 hot starts per build and flavour in ABBA order, plus the
+  slow 4G profile (150 ms, 1.6 Mbps) on direct. The numbers, method and
+  limits are in `ANDROID_CONTEXT.md` §4.
+  - Cold start differences between before and after are within noise on
+    both profiles and on slow 4G. A cold start plus one Course open sends 8
+    requests instead of 13 or 12 (direct) and 11 (play), and downloads
+    8.9 KB instead of about 15 KB.
+  - Warm start cannot be produced from the shell on the API 36 emulator, so
+    hot start is recorded instead.
+  - Requests and bytes were counted at the lab server; the app has no OkHttp
+    event log.
+  - The emulator's `network delay/speed` did not change TCP timing on this
+    image, so slow 4G was applied by a host-side TCP proxy in front of the
+    lab server.
+  - Baseline profile: not added. Cold is about 2.4 times hot, but compiling
+    the whole app ahead of time (`speed`, the most a profile can give)
+    shortens the first frame by 16% (1294 → 1086 ms) and fully drawn by 21%,
+    at +28 MB PSS. JIT and class loading do not dominate.
+  - The launch splash is now one second (owner, 2026-12-06): fully drawn
+    with animations on falls by 1.4 s on Pixel_8 and 1.5 s on the low-end
+    profile. `HskLaunchTimelineTest`, `HskLaunchSplashTimingTest`.
+  - The next startup cost is the serial auth chain (refresh, bootstrap,
+    assistant status, then map and onboarding); recorded, not changed.
+  - Owner's phone: not provided.
   Analytics Impact: none (no event or property changes).
   Monitoring Impact: none (no diagnostic code changes).
 - [x] 3.3 Replace the two full-screen loaders with `HskSkeleton` compositions
@@ -768,17 +789,22 @@ identity.
 
   Verify: before/after frame stats are recorded in `ANDROID_CONTEXT.md`.
 
-  Status (2026-11-30): partial; paused by the owner.
-  - Duplicate requests: a cold start plus one Course open sent 11 requests
-    and now sends 8 (counted at the lab server). Course is no longer
-    reloaded on top of its own load when the app returns to the foreground
-    or the Course tab is shown: `CourseViewModel.refreshOnShow()` and
-    `foregroundReturnObserver`, tested by `CourseRefreshQueueTest` and
-    `ForegroundReturnsTest`.
-  - Not done: gfxinfo for Course and Dictionary scrolling, and the ANR and
-    crash read. No Play vitals were provided; the exit reasons are in the
-    production `diagnostic_incidents` table, not in the logs, and were not
-    read (the Railway CLI session had expired).
+  Status (2026-12-06): partial.
+  - Duplicate requests: a cold start plus one Course open sent 13 (direct)
+    or 11 (play) requests and now sends 8 (counted at the lab server).
+    Course is no longer reloaded on top of its own load when the app returns
+    to the foreground or the Course tab is shown:
+    `CourseViewModel.refreshOnShow()` and `foregroundReturnObserver`, tested
+    by `CourseRefreshQueueTest` and `ForegroundReturnsTest`.
+  - Frame stats for Course and Dictionary scrolling, before and after, are
+    in `ANDROID_CONTEXT.md` §4. Before and after are the same: group 3 did
+    not change scrolling code. Course on Pixel_8: 52.6% → 51.7% janky
+    frames, p90 101 → 99 ms; low-end: 41.6% → 43.1%, p90 89 ms both. The
+    absolute values are emulator values on a loaded host.
+  - Not done: the ANR and crash read. No Play vitals were provided. The exit
+    reasons are in the production `diagnostic_incidents` table; a read-only
+    query on 2026-12-06 was refused by this session's permission check and
+    was not worked around. The owner reads it or allows the read.
   Analytics Impact: none (no event or property changes).
   Monitoring Impact: none (no diagnostic code changes).
 - [x] 3.6 Reliability flows (design decision 11).
@@ -813,7 +839,7 @@ identity.
   mapping is in `ANDROID_CONTEXT.md` §4.
   Analytics Impact: none (no event or property changes).
   Monitoring Impact: none (no diagnostic code changes).
-- [ ] 3.7 Android: the same rules as 2.11 and 2.12 (design decisions 15
+- [x] 3.7 Android: the same rules as 2.11 and 2.12 (design decisions 15
   and 16).
   - `LessonAdaptiveReview` and the Mistakes review screens grade with the
     key and record in the background, using the existing in-memory outbox.
@@ -826,11 +852,17 @@ identity.
   waiting), and the 1.3-style before/after on Pixel_8 and the low-end
   profile.
 
-  Status (2026-11-30): partial; paused by the owner. Local grading in both
-  review screens with background recording, the Pro, trial and limit
-  structure, the parity and held-answer tests are done. The 1.3-style
-  before/after timings are not recorded; the lab can hold the answer
-  request (`serve --hold-file`) and seed mistakes (`seed-mistakes`).
+  Status (2026-12-06): done. Local grading in both review screens
+  with background recording, the Pro, trial and limit structure, and the
+  parity and held-answer tests were done earlier. The 1.3-style before and
+  after, median time from the Tekshirish tap to the verdict in Mistakes
+  review (12 questions):
+  - Pixel_8: 225 → 170 ms; with the answer request held 3 s, 3245 → 168 ms.
+  - Low-end profile: 228 → 142 ms; held, 3237 → 158 ms.
+  The limit sheet draws its title without waiting for the held subscription
+  requests and shows no loading text (Pixel_8; it needs a free account
+  whose allowance is spent). Lab tests: `ReviewFeedbackTimingTest`
+  and `LimitSheetTimingTest` (`android/lab/`, run with `-e timing 1`).
   Analytics Impact: none (no event or property changes).
   Monitoring Impact: none (no diagnostic code changes).
 
