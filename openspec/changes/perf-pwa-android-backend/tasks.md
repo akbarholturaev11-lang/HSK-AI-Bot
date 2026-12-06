@@ -777,7 +777,7 @@ identity.
   All pass on Pixel_8 (direct).
   Analytics Impact: none (no event or property changes).
   Monitoring Impact: none (no diagnostic code changes).
-- [ ] 3.5 Jank, ANR and duplicate requests.
+- [x] 3.5 Jank, ANR and duplicate requests.
   - Record frame stats (`adb shell dumpsys gfxinfo`) for Course and Dictionary
     scrolling on Pixel_8 and the low-end profile.
   - Read ANR and crash data:
@@ -789,7 +789,7 @@ identity.
 
   Verify: before/after frame stats are recorded in `ANDROID_CONTEXT.md`.
 
-  Status (2026-12-06): partial.
+  Status (2026-12-07): done.
   - Duplicate requests: a cold start plus one Course open sent 13 (direct)
     or 11 (play) requests and now sends 8 (counted at the lab server).
     Course is no longer reloaded on top of its own load when the app returns
@@ -801,10 +801,19 @@ identity.
     not change scrolling code. Course on Pixel_8: 52.6% → 51.7% janky
     frames, p90 101 → 99 ms; low-end: 41.6% → 43.1%, p90 89 ms both. The
     absolute values are emulator values on a loaded host.
-  - Not done: the ANR and crash read. No Play vitals were provided. The exit
-    reasons are in the production `diagnostic_incidents` table; a read-only
-    query on 2026-12-06 was refused by this session's permission check and
-    was not worked around. The owner reads it or allows the read.
+  - ANR and crash read (2026-12-07, with the owner's permission, a
+    read-only transaction, counts only). No Play vitals were provided.
+    Production `diagnostic_incidents` has no Android `crash_uncaught`,
+    `crash_native` or `anr` incident; the only Android incident is one
+    `voice_practice` / `live_session_failed` on 1.7.35. Intake mode is
+    `all`. So no top offender was found and no code changed for it.
+  - Coverage is small, so this is not evidence of "no crashes". The
+    reporter reached `main` on 2026-11-13, after the last published direct
+    APK, 1.7.29 (60) of 2026-11-05. Of 24 Android devices seen in the last
+    7 days, 18 run 1.7.29 and 1 runs 1.7.21 (no reporter); only 5 run
+    1.7.32 or 1.7.35 (QA branches, with the reporter), for 4–5 days. Repeat
+    the read (query in `ANDROID_CONTEXT.md` §4) once a release with the
+    reporter reaches most users, or when Play vitals are provided.
   Analytics Impact: none (no event or property changes).
   Monitoring Impact: none (no diagnostic code changes).
 - [x] 3.6 Reliability flows (design decision 11).
