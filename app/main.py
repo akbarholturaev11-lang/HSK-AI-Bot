@@ -2593,6 +2593,8 @@ async def course_v3_data_file(filename: str):
         "li-onboarding-install.css": "text/css",
         "hsk-li-onboarding-i18n.js": "application/javascript",
         "p3-grammar-reservation.js": "application/javascript",
+        # Learning Loop 3.3: the in-memory receipt lease used by course-v3.html.
+        "learning-loop-receipt-lease.js": "application/javascript",
         "ready-phrases-v1.json": "application/json",
     }
     if filename in public_assets:
@@ -3690,10 +3692,17 @@ async def _v3_complete_lesson_for_canonical_actor(
             lesson_mistakes, recorded=recorded_mistakes,
         )
     if learning_loop_capability and isinstance(completion_event, dict) and completion_event.get("recorded"):
+        from app.services.course_exercise_receipt_service import next_part_admission
         from app.services.course_learning_loop_result_service import attach_learning_loop_result
+        # Optional and bounded: only an actually admitted next-part mission
+        # supplies the continue question; otherwise the existing title stays.
+        next_content, next_task_ids, next_teaching_refs = (await next_part_admission(
+            session, user, settings, level=resolved_level, lesson_order=lesson_order,
+            capability=learning_loop_capability) if has_next else (None, (), ()))
         result = await attach_learning_loop_result(session, user, result, level=resolved_level,
             lesson_order=lesson_order, session_id=lesson_session_id, client=analytics_client,
-            capability=learning_loop_capability)
+            capability=learning_loop_capability, next_content=next_content,
+            next_task_ids=next_task_ids, next_teaching_refs=next_teaching_refs)
     return JSONResponse(content=result, headers={"Cache-Control": "private, no-store"}
                         if "learning_loop_result" in result else None)
 

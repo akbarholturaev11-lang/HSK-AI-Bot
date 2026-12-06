@@ -16,7 +16,7 @@ from pathlib import Path
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import delete, select
@@ -467,6 +467,118 @@ class CourseExerciseReceiptService:
         await self._fact(row, "key_exposed", stamp)
         await self._expose_word(row, snapshot, word_target, stamp)
         return result
+
+
+PLAN_MODE_CACHE = LearningLoopModeCache()
+PLAN_SEED_NAMESPACE = UUID("6f1d2a4e-58b1-4c1e-9a43-0d6b0a5c7e21")
+FAMILY_PURPOSE = {"scene": "formative", "mission": "mission"}
+
+
+def plan_seed(user_id, assignment, level, lesson_order):
+    """Server-only planning seed, stable per enrolled account and part.
+
+    Reload/resume and the completion-time next-part promise see the same
+    receipt-seeded choice. Issued receipts keep their own random identities;
+    family provenance comes from the frozen receipt snapshot, not this seed.
+    """
+    return uuid5(PLAN_SEED_NAMESPACE, _json([EXPERIMENT_ID, user_id,
+        _utc(assignment.ab_enrolled_at).isoformat(), level, lesson_order]))
+
+
+async def learning_loop_lesson_context(session, user, *, level, lesson_order, capability,
+                                       mode_cache=None, now=None):
+    """Authorized planner input for an already access-checked lesson read.
+
+    Only a capable treatment member under a fresh `ab` sample receives one.
+    Admission requires current private material for the learner's locale and
+    an unexposed mission key. Every failure is the unchanged base lesson.
+    """
+    if (not has_capability(capability) or not getattr(user, "id", None)
+            or content_level(getattr(user, "level", None)) != level):
+        return None
+    try:
+        cache = mode_cache or PLAN_MODE_CACHE
+        sample = await cache.get(session)
+        if not cache.fresh(sample) or sample[2] is None or sample[2].mode != "ab" or sample[2].veto:
+            return None
+        assignment, invalid = await CourseLearningLoopService(session)._assignment(user.id)
+        if (invalid or assignment is None or assignment.arm != "treatment"
+                or assignment.activated_at != sample[2].activated_at):
+            return None
+        content = load_part_content(level=level, lesson_order=lesson_order)
+        if content is None or content.can_do is None:
+            return None
+        language = user.language if user.language in {"uz", "ru", "tj"} else "uz"
+        receipts = CourseExerciseReceiptService(session, mode_cache=cache)
+        admissible = []
+        for item_id in content.available_task_ids:
+            purpose = FAMILY_PURPOSE.get(item_id.rsplit(".", 1)[-1])
+            snapshot = purpose and load_receipt_snapshot(level=level, lesson_order=lesson_order,
+                language=language, item_id=item_id, purpose=purpose)
+            if not snapshot or snapshot.source_sha != content.source_sha:
+                continue
+            if not snapshot.key_exposed and await receipts._exposed(snapshot, user.id, level, lesson_order):
+                continue  # A known mission key can no longer be offered as unseen.
+            admissible.append(item_id)
+        if not admissible or not cache.fresh(sample):
+            return None
+        from app.services.course_lesson_plan_service import learning_loop_plan_context
+        return await learning_loop_plan_context(session, user_id=user.id,
+            receipt_id=plan_seed(user.id, assignment, level, lesson_order), content=content,
+            source_sha=content.source_sha, admissible_task_ids=admissible, authorized=True,
+            language=language, now=_utc(now or datetime.now(timezone.utc)))
+    except Exception:
+        logger.warning("Learning Loop plan admission unavailable; base lesson retained")
+        report_server_failure("lessons", "server_exception", "v3_loop_plan")
+        return None
+
+
+def admitted_mission(plan, context):
+    """Task/teaching evidence for a plan that actually admitted the mission."""
+    loop = (plan or {}).get("learning_loop") or {}
+    items = [item.get("item_id") for item in loop.get("items") or [] if item.get("family") == "mission"]
+    objective = context.content.can_do if context and context.content else None
+    if not items or not loop.get("can_do") or objective is None:
+        return (), ()
+    # build_lesson_plan projects can_do only after verifying these refs.
+    return tuple(items), tuple(objective.required_teaching_refs)
+
+
+NEXT_ADMISSION_SECONDS = 1.0
+
+
+async def next_part_admission(session, user, settings_obj, *, level, lesson_order, capability):
+    """The next part's actual admitted mission for the confirmed-result question.
+
+    It runs the same planner and server seed the next lesson read will use, so a
+    question is only projected when that plan really admits the mission and its
+    teaching. Any miss, timeout or error keeps the existing next-part title.
+    """
+    empty = (None, (), ())
+    if not has_capability(capability):
+        return empty
+    try:
+        async with asyncio.timeout(NEXT_ADMISSION_SECONDS):
+            following = lesson_order + 1
+            if following > total_parts(level):
+                return empty
+            context = await learning_loop_lesson_context(session, user, level=level,
+                lesson_order=following, capability=capability)
+            if context is None:
+                return empty
+            path = COURSE_CONTENT / level / f"lesson_{following:02d}.json"
+            lesson = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+            if not isinstance(lesson, dict) or lesson.get("lesson_id") != following:
+                return empty
+            from app.services.course_lesson_plan_service import lesson_plan_for
+            plan = await lesson_plan_for(session, settings_obj, user_id=int(user.id), level=level,
+                lesson_order=following, lesson=lesson, learning_loop=context)
+            task_ids, teaching_refs = admitted_mission(plan, context)
+            return (context.content, task_ids, teaching_refs) if task_ids else empty
+    except Exception:
+        logger.warning("Learning Loop next-part admission unavailable; title fallback retained")
+        report_server_failure("lessons", "server_exception", "v3_loop_next")
+        return empty
 
 
 async def purge_expired_receipts(session, *, now, limit=1000):

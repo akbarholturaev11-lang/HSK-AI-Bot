@@ -28,6 +28,8 @@ from app.repositories.course_progress_repo import CourseProgressRepository
 from app.services.entitlements.lesson_access import LessonAccessService
 from app.services.course_lesson_completion_proof import issue_lesson_completion_proof
 from app.services.course_lesson_plan_service import lesson_plan_for, with_lesson_plan
+from app.services.course_exercise_receipt_service import learning_loop_lesson_context
+from app.services.course_learning_loop_service import CAPABILITY_HEADER
 from app.services.course_lesson_start_grant import remember_authorized_lesson_start
 from app.services.course_p3_grammar_localization import miniapp_reserved_grammar_patch
 from app.services.course_v3_parts import is_skip_test_part, total_parts
@@ -353,7 +355,8 @@ def create_miniapp_entitlements_router(
         except PwaAuthError as exc:
             return _private_content_response({"ok": False, "error": exc.code}, status_code=exc.status_code)
 
-    async def _lesson_content_for_user(session, user, normalized_level: str, lesson_order: int):
+    async def _lesson_content_for_user(session, user, normalized_level: str, lesson_order: int,
+                                       capability: str | None = None):
         # One shared server-authoritative access policy for signed Telegram and
         # verified PWA actors; never trust caller-provided user or grade data.
         if normalized_level not in COURSE_LEVELS or lesson_order < 1:
@@ -404,10 +407,15 @@ def create_miniapp_entitlements_router(
                 {"ok": False, "error": "course_lesson_not_found"}, status_code=404,
             )
         # UIUX-008: optional plan after every access decision; any failure
-        # returns the unchanged lesson.
+        # returns the unchanged lesson. Learning Loop admission is read-only
+        # and only for a capable treatment member under a fresh `ab` sample.
+        loop_context = await learning_loop_lesson_context(
+            session, user, level=normalized_level, lesson_order=lesson_order,
+            capability=capability,
+        ) if capability is not None else None
         plan = await lesson_plan_for(
             session, settings_obj, user_id=int(user.id), level=normalized_level,
-            lesson_order=lesson_order, lesson=lesson,
+            lesson_order=lesson_order, lesson=lesson, learning_loop=loop_context,
         )
         return _private_content_response(with_lesson_plan(lesson, plan))
 
@@ -431,6 +439,7 @@ def create_miniapp_entitlements_router(
                 )
             return await _lesson_content_for_user(
                 session, user, normalized_level, lesson_order,
+                capability=request.headers.get(CAPABILITY_HEADER),
             )
 
     @router.get("/api/v3/pwa/lesson/content/{level}/{lesson_order}")
@@ -446,6 +455,7 @@ def create_miniapp_entitlements_router(
                 )
             return await _lesson_content_for_user(
                 session, user, str(level or "").strip().lower(), lesson_order,
+                capability=request.headers.get(CAPABILITY_HEADER),
             )
 
     async def _skip_test_for_user(session, user, payload):
