@@ -43,12 +43,12 @@
       "intent": "preview_on_sheet_open"
     },
     {
-      "line": 7021,
+      "line": 7022,
       "name": "prefetchNearbyLessons",
       "intent": "track_switch_background"
     },
     {
-      "line": 10571,
+      "line": 10572,
       "name": "prefetchNearbyLessons",
       "intent": "initial_course_boot_background"
     }

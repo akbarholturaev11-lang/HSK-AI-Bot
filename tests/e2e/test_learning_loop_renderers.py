@@ -1,0 +1,704 @@
+"""Learning Loop 3.3: the real course page renders scene, mission, result and words.
+
+The same course-v3.html runs as the Telegram Mini App and the iPhone PWA. The
+server owns admission, receipts and grading (tests/test_course_learning_loop_*);
+here synthetic server replies go through each host's real transport and the
+learner-visible behaviour is checked on mobile Chromium and WebKit.
+
+Production pages are HTTPS, where crypto.randomUUID exists; these fixtures are
+served from an http test origin, so the capable cases add only that function.
+"""
+import json
+import os
+import re
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import pytest
+from playwright.sync_api import expect, sync_playwright
+
+from test_miniapp_smoke import (
+    STATIC_ROOT, app_url, json_response, mock_course_map, mock_learning_audio,
+    mock_price_preview, mock_telegram_ready, route_static_files,
+)
+from tests.e2e.test_pwa_learning_parity import LearningPage
+from tests.e2e.test_pwa_progressive_sections import ORIGIN
+
+ROOT = STATIC_ROOT.parent.parent
+# CI installs one engine per matrix job and names it in PWA_E2E_ENGINE.
+ENGINES = [os.environ["PWA_E2E_ENGINE"]] if os.getenv("PWA_E2E_ENGINE") else ["chromium", "webkit"]
+HOSTS = ["telegram", "pwa"]
+UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+ANCHOR = "lesson:hsk1:1:section:2:card:2"
+SHOTS = os.getenv("LEARNING_LOOP_E2E_SHOTS")
+UUID_POLYFILL = """
+if (window.crypto && typeof crypto.randomUUID !== 'function') {
+  Object.defineProperty(crypto, 'randomUUID', {configurable: true, value: function () {
+    var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }});
+}
+"""
+TR = {
+    "friend": {"uz": "U mening do‘stim.", "ru": "Она моя подруга.", "tj": "Ӯ дӯсти ман аст."},
+    "who": {"uz": "U kim?", "ru": "Кто она?", "tj": "Ӯ кист?"},
+    "hello": {"uz": "Salom!", "ru": "Привет!", "tj": "Салом!"},
+    "fine": {"uz": "Hechqisi yo‘q!", "ru": "Ничего страшного!", "tj": "Ҳеҷ гап не!"},
+    "scene": {"uz": "Kafeda", "ru": "В кафе", "tj": "Дар қаҳвахона"},
+    "prompt": {"uz": "Do‘stingiz kechirim so‘radi. Nima deysiz?",
+               "ru": "Друг извинился. Что вы скажете?", "tj": "Дӯстатон узр пурсид. Чӣ мегӯед?"},
+    "statement": {"uz": "Kechirimga javob bera olaman", "ru": "Могу ответить на извинение",
+                  "tj": "Ба узрхоҳӣ ҷавоб дода метавонам"},
+    "question": {"uz": "Do‘stingizni qanday tanishtirasiz?", "ru": "Как представить друга?",
+                 "tj": "Дӯстатонро чӣ тавр муаррифӣ мекунед?"},
+}
+SCENE_TOKENS = ["我", "她", "朋友", "是"]
+SCENE_ANSWER = ["她", "是", "我", "朋友"]
+MISSION_OPTIONS = ["谢谢！", "你好！", "没关系！"]
+
+
+def copy(lang):
+    return json.loads((ROOT / f"localization/ui/{lang}/course.json").read_text("utf-8"))["messages"]
+
+
+def plan(family):
+    item = {"item_id": f"hsk1.e2e_friend.v1.{family}", "family": family, "objective_id": "hsk1.e2e_friend",
+            "response_mode": "tiles" if family == "scene" else "choice"}
+    return {"version": 1, "learning_loop": {"items": [item], "anchor": {"after_ref": ANCHOR}, "retrieval_ref": ANCHOR}}
+
+
+def turn(speaker, zh, pinyin, key, lang):
+    return {"speaker": speaker, "zh": zh, "pinyin": pinyin, "translation": TR[key][lang]}
+
+
+class LoopServer:
+    """Synthetic server replies with the 3.2 receipt contract."""
+
+    def __init__(self, lang, family="scene", *, owner=None):
+        self.lang, self.family, self.owner = lang, family, owner
+        self.calls = []
+        self.issue_mode = "ok"
+        self.answer_mode = "ok"
+        self.held = []
+        self.collection_enabled = True
+        self.completion = None
+        self.completions = []
+
+    def headers(self):
+        return {"Cache-Control": "no-store", **({"X-HSK-PWA-User-ID": str(self.owner)} if self.owner else {})}
+
+    def reply(self, route, payload, status=200):
+        route.fulfill(status=status, content_type="application/json", body=json.dumps(payload), headers=self.headers())
+
+    def receipt(self, request_id):
+        lang, scene = self.lang, self.family == "scene"
+        question = ({"prompt": TR["friend"][lang], "pinyin": "Tā shì wǒ péngyou.", "translation": TR["friend"][lang],
+                     "tokens": SCENE_TOKENS, "answer_tokens": SCENE_ANSWER, "explanation": ""}
+                    if scene else {"prompt": TR["prompt"][lang], "options": MISSION_OPTIONS})
+        turns = [turn("A", "她是谁？", "Tā shì shéi?", "who", lang)] if scene else []
+        return {"ok": True, "enabled": True, "receipt": {
+            "id": f"rcpt-{self.family}-1", "request_id": request_id, "purpose": "formative" if scene else "mission",
+            "start_by": "2026-12-06T10:00:45Z", "expires_at": "2027-03-06T10:00:00Z",
+            "started": False, "key_exposed": scene, "question": question,
+            "presentation": {"family": self.family, "scene_label": TR["scene"][lang], "learner_speaker": "B",
+                             "turns": turns}}}
+
+    def answer(self, body):
+        lang = self.lang
+        if self.family == "scene":
+            correct = body.get("selected_tokens") == SCENE_ANSWER
+            return {"ok": True, "correct": correct, "unaided": False, "verified": False,
+                    "feedback": {"selected_tokens": body.get("selected_tokens"), "correct_answer": "".join(SCENE_ANSWER)},
+                    "presentation": {"model": turn("B", "她是我朋友。", "Tā shì wǒ péngyou.", "friend", lang),
+                                     "continuation": [turn("A", "你好！", "Nǐ hǎo!", "hello", lang)]}}
+        correct = body.get("selected_index") == 2
+        return {"ok": True, "correct": correct, "unaided": True, "verified": correct,
+                "feedback": {"correct_index": 2, "correct_answer": MISSION_OPTIONS[2], "explanation": ""},
+                "presentation": {"model": turn("B", "没关系！", "Méi guānxi!", "fine", lang), "continuation": []}}
+
+    def collection(self):
+        if not self.collection_enabled:
+            return {"ok": True, "enabled": False}
+        return {"ok": True, "enabled": True, "collection": {
+            "scope": {"level": "hsk1", "levels": ["hsk1"], "kind": "current_level", "receipt_history": "complete",
+                      "completion_history": "complete", "vocabulary_limit_reached": False},
+            "vocabulary_words": 150, "exposed_words": 42,
+            "skill_counts": {"recognition_choice": {"assessed_words": 7}}, "level_coverage": {},
+            "items": [
+                {"zh": "朋友", "pinyin": "péngyou", "translation": TR["friend"][self.lang],
+                 "modes": {"recognition_choice": {"due_for_review": True}}},
+                {"zh": "你好", "pinyin": "nǐ hǎo", "translation": TR["hello"][self.lang],
+                 "modes": {"recognition_choice": {"due_for_review": False}}},
+            ], "next_after": None}}
+
+    def handle(self, route, action):
+        request = route.request
+        body = request.post_data_json or {}
+        self.calls.append({"action": action, "body": body, "headers": request.headers})
+        if action == "collection":
+            return self.reply(route, self.collection())
+        if action == "receipts/issue":
+            if self.issue_mode == "hold":
+                return self.held.append(route)
+            if self.issue_mode == "error":
+                return self.reply(route, {"ok": False, "error": "learning_loop_unavailable"}, 503)
+            if self.issue_mode == "disabled":
+                return self.reply(route, {"ok": True, "enabled": False})
+            return self.reply(route, self.receipt(body["request_id"]))
+        if action == "receipts/start":
+            return self.reply(route, {"ok": True, "started": True})
+        if action == "receipts/shown":
+            return self.reply(route, {"ok": True, "shown": True})
+        if action == "receipts/answer":
+            if self.answer_mode == "hold":
+                return self.held.append(route)
+            if self.answer_mode == "error":
+                return self.reply(route, {"ok": False, "error": "temporary"}, 503)
+            return self.reply(route, self.answer(body))
+        return self.reply(route, {"ok": False}, 404)
+
+    def complete(self, route):
+        self.completions.append(route.request.post_data_json)
+        payload = {"ok": True, "completed_lessons_count": 1, "gamification": {"awarded_xp": 20}}
+        if self.owner:
+            payload["learning_result"] = {"review": None}
+        if self.completion:
+            payload["learning_loop_result"] = self.completion
+        self.reply(route, payload)
+
+    def actions(self):
+        return [call["action"] for call in self.calls]
+
+
+def lesson_payload(lesson_plan):
+    payload = json.loads((STATIC_ROOT / "course_v3_data/hsk1/lesson_01.json").read_text("utf-8"))
+    if lesson_plan:
+        payload["lesson_plan"] = lesson_plan
+    return payload
+
+
+class TelegramHost:
+    name = "telegram"
+
+    def __init__(self, server, lesson_plan):
+        self.server, self.plan, self.content_headers = server, lesson_plan, []
+
+    def open(self, context, lang, capable=True):
+        page = context.new_page()
+        page.set_default_timeout(15000)
+        route_static_files(page)
+        mock_price_preview(page)
+        mock_telegram_ready(page)
+        mock_course_map(page, language=lang)
+        mock_learning_audio(page)
+        self.events = []
+        page.route("**/api/miniapp/event",
+                   lambda r: (self.events.append(r.request.post_data_json), json_response(r, {"ok": True})))
+
+        def content(route):
+            self.content_headers.append(route.request.headers)
+            json_response(route, lesson_payload(self.plan), headers={"Cache-Control": "no-store"})
+
+        page.route(re.compile(r".*/api/v3/lesson/content/hsk1/1(?:\?.*)?$"), content)
+        page.route(re.compile(r".*/api/v3/learning-loop/(receipts/\w+|collection)$"),
+                   lambda route: self.server.handle(route, re.search(r"learning-loop/(.+)$", urlsplit(route.request.url).path)[1]))
+        page.route("**/api/v3/lesson/complete", self.server.complete)
+        page.add_init_script("localStorage.setItem('hsk_v3_tour','1');localStorage.setItem('hsk_v3_onb','1');"
+                             + (UUID_POLYFILL if capable else ""))
+        page.goto(app_url(f"/course-v3.html?lang={lang}&level=hsk1&lesson=1&autostart=1&onboarded=1"),
+                  wait_until="networkidle")
+        expect(page.locator("#flow")).to_have_class(re.compile(r"\bon\b"))
+        page.evaluate("App.closeSheet()")
+        return page
+
+
+class PwaHost(LearningPage):
+    name = "pwa"
+
+    def __init__(self, server, lesson_plan, lang):
+        super().__init__(lang=lang)
+        self.server, self.plan, self.content_headers = server, lesson_plan, []
+        server.owner = self.owner_id
+
+    def serve(self, route):
+        path = urlsplit(route.request.url).path
+        loop = re.match(r"^/api/v3/pwa/learning-loop/(receipts/\w+|collection)$", path)
+        if loop:
+            assert route.request.headers.get("x-hsk-pwa-csrf") == "test-csrf"
+            return self.server.handle(route, loop[1])
+        if path == "/api/v3/pwa/lesson/content/hsk1/1":
+            self.content_headers.append(route.request.headers)
+            return route.fulfill(json=lesson_payload(self.plan),
+                                 headers={"X-HSK-PWA-User-ID": str(self.owner_id), "Cache-Control": "no-store"})
+        if path == "/api/v3/pwa/lesson/start":
+            return route.fulfill(json={"ok": True, "allowed": True, "completion_proof": "proof"},
+                                 headers={"X-HSK-PWA-User-ID": str(self.owner_id)})
+        if path == "/api/v3/pwa/lesson/complete":
+            assert route.request.headers.get("x-hsk-pwa-csrf") == "test-csrf"
+            return self.server.complete(route)
+        return super().serve(route)
+
+    def open(self, context, lang, capable=True):
+        page = context.new_page()
+        page.set_default_timeout(15000)
+        if capable:
+            page.add_init_script(UUID_POLYFILL)
+        page.route("**/*", self.serve)
+        page.goto(ORIGIN + "/iphone-pwa/course?lang=" + lang + "&onboarded=1", wait_until="networkidle")
+        page.wait_for_function("window.MAP && MAP.authenticated && window.PWA_COURSE_USER_ID")
+        page.locator("#hsk-launch-splash:not(.is-done)").wait_for(state="hidden")
+        page.evaluate("Foundation.stopAudio(); Foundation.scheduleAudio=function(){}; narrate=function(){}; foundationSpeak=function(){}")
+        page.evaluate("startLesson(0)")
+        page.wait_for_function("document.querySelector('#flow').classList.contains('on') && Flow.queue.length > 0")
+        return page
+
+
+def make_host(host, server, lesson_plan, lang):
+    return TelegramHost(server, lesson_plan) if host == "telegram" else PwaHost(server, lesson_plan, lang)
+
+
+def launch(pw, engine, width, *, reduced=True):
+    try:
+        browser = getattr(pw, engine).launch()
+    except Exception as exc:  # playwright.Error; the engine is not installed here
+        if "Executable doesn't exist" in str(exc):
+            pytest.skip(f"Playwright {engine} is not installed")
+        raise
+    context = browser.new_context(viewport={"width": width, "height": 844}, is_mobile=engine == "chromium",
+                                  has_touch=True, reduced_motion="reduce" if reduced else "no-preference")
+    return browser, context
+
+
+def watch_errors(page):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: errors.append(message.text) if message.type == "error"
+            and "favicon" not in message.text and "Failed to load resource" not in message.text else None)
+    return errors
+
+
+def go_to_anchor(page, server):
+    """Render the planned anchor card (the issue happens here), then wait for the receipt."""
+    at = page.evaluate("""(ref) => {
+      var i = Flow.queue.findIndex(c => c && c._materialRef === ref);
+      if (i < 0) throw Error('no anchor card');
+      Flow.i = i; renderFlowCard(); return i;
+    }""", ANCHOR)
+    return at
+
+
+def wait_for(page, predicate, message):
+    for _ in range(200):
+        if predicate():
+            return
+        page.wait_for_timeout(50)
+    raise AssertionError(message)
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("host", HOSTS)
+@pytest.mark.parametrize("lang,width", [("uz", 320), ("ru", 390), ("tj", 430)])
+def test_scene_builds_the_missing_line_without_touching_lesson_state(engine, host, lang, width):
+    server = LoopServer(lang, "scene")
+    fixture = make_host(host, server, plan("scene"), lang)
+    text = copy(lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, engine, width)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            capability = fixture.content_headers[-1].get("x-hsk-course-capabilities")
+            assert capability == "learning_loop_v1"
+            at = go_to_anchor(page, server)
+            wait_for(page, lambda: page.evaluate("!!Loop.receipt"), "receipt was not bound")
+            issue = server.calls[0]
+            assert issue["action"] == "receipts/issue"
+            assert UUID.match(issue["body"]["request_id"])
+            assert {k: issue["body"][k] for k in ("level", "lesson_order", "language", "item_id", "purpose")} == {
+                "level": "hsk1", "lesson_order": 1, "language": lang,
+                "item_id": "hsk1.e2e_friend.v1.scene", "purpose": "formative"}
+            assert issue["headers"].get("x-hsk-course-capabilities") == "learning_loop_v1"
+            if host == "telegram":
+                assert issue["headers"].get("x-telegram-init-data")
+            before = page.evaluate("({hp: $('#f-hp').textContent, graded: Flow.graded, correct: Flow.correct,"
+                                   " queue: Flow.queue.length, events: 0})")
+            events_before = len(fixture.events)
+            page.evaluate("Flow.next()")
+            card = page.locator("#f-body .loop-card")
+            expect(card).to_be_visible()
+            assert page.locator("#f-stage .foundation-step").inner_text().strip() == text["learningLoop.scene"]
+            expect(card.locator(".scene")).to_have_text(re.compile(re.escape(TR["scene"][lang])))
+            first = card.locator(".line.A").first
+            assert first.locator(".z3").inner_text() == "她是谁？"
+            assert first.locator(".p3").inner_text() == "Tā shì shéi?"
+            assert first.locator(".t3").inner_text() == TR["who"][lang]
+            expect(card.locator("#lp-gap small")).to_have_text(text["learningLoop.yourTurn"])
+            expect(card.locator(".qq")).to_have_text(text["learningLoop.sceneTiles"])
+            # One action at a time: no lesson CTA and no verdict bar before an answer.
+            assert not page.locator("#f-cta").is_visible()
+            assert not page.locator("#f-bar.show").count()
+            wait_for(page, lambda: "receipts/shown" in server.actions(), "shown was not acknowledged")
+            start = next(c for c in server.calls if c["action"] == "receipts/start")
+            shown = next(c for c in server.calls if c["action"] == "receipts/shown")
+            assert start["body"] == {"receipt_id": "rcpt-scene-1", "purpose": "formative"}
+            assert UUID.match(shown["body"]["session_id"])
+            for token in SCENE_ANSWER:
+                card.locator("#lp-bank button.tok").filter(has_text=re.compile("^" + token + "$")).click()
+            expect(page.locator("#f-bar.show.ok")).to_be_visible()
+            assert page.locator("#f-msg").inner_text().strip() == text["correct"]
+            # The server model replaces the gap; the continuation follows.
+            expect(card.locator(".loop-model .z3").first).to_have_text("她是我朋友。")
+            expect(card.locator("#lp-after .loop-model .z3")).to_have_text("你好！")
+            assert card.locator("#lp-gap").count() == 0
+            answer = next(c for c in server.calls if c["action"] == "receipts/answer")
+            assert answer["body"] == {"receipt_id": "rcpt-scene-1", "purpose": "formative",
+                                      "selected_tokens": SCENE_ANSWER}
+            box = page.locator("#f-barbtn").bounding_box()
+            assert box["height"] >= 44 and box["x"] >= 0 and box["x"] + box["width"] <= width + 1
+            assert page.evaluate("document.documentElement.scrollWidth") <= width
+            assert page.locator(".loop-model").first.evaluate("e => getComputedStyle(e).animationName") == "none"
+            if SHOTS:
+                page.screenshot(path=str(Path(SHOTS) / f"scene-{host}-{engine}-{lang}-{width}.png"))
+            # Flow.next itself closes the anchor's section (the existing lesson event);
+            # the interstitial adds no event of its own.
+            page.wait_for_timeout(200)
+            names = [(e or {}).get("event") or (e or {}).get("event_name") for e in fixture.events[events_before:]]
+            assert set(names) <= {"section_completed"} and len(names) <= 1, names
+            page.locator("#f-barbtn").click()
+            expect(card).to_have_count(0)
+            after = page.evaluate("({hp: $('#f-hp').textContent, graded: Flow.graded, correct: Flow.correct,"
+                                  " queue: Flow.queue.length, events: 0, i: Flow.i})")
+            assert after.pop("i") == at + 1
+            assert after == before
+            assert server.actions().count("receipts/issue") == 1
+            assert server.actions().count("receipts/answer") == 1
+            assert errors == []
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("host", HOSTS)
+def test_mission_waits_for_the_server_verdict_and_shows_the_model(engine, host):
+    lang = "ru"
+    server = LoopServer(lang, "mission")
+    server.answer_mode = "hold"
+    fixture = make_host(host, server, plan("mission"), lang)
+    text = copy(lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, engine, 390)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            go_to_anchor(page, server)
+            wait_for(page, lambda: page.evaluate("!!Loop.receipt"), "receipt was not bound")
+            page.evaluate("Flow.next()")
+            card = page.locator("#f-body .loop-card")
+            expect(card).to_be_visible()
+            assert page.locator("#f-stage .foundation-step").inner_text().strip() == text["learningLoop.mission"]
+            expect(card.locator(".qq")).to_have_text(TR["prompt"][lang])
+            assert card.locator("#lp-gap").count() == 0 and card.locator(".line").count() == 0
+            assert card.locator(".opt").all_inner_texts() == [f"{k}{o}" for k, o in zip("ABC", MISSION_OPTIONS)] or \
+                [t.replace("\n", "") for t in card.locator(".opt").all_inner_texts()] == [f"{k}{o}" for k, o in zip("ABC", MISSION_OPTIONS)]
+            card.locator('.opt[data-k="0"]').click()
+            # No key on the device: a neutral status until the server decides.
+            expect(card.locator("#lp-status")).to_have_text(text["learningLoop.checking"])
+            assert not page.locator("#f-bar.show").count()
+            card.locator('.opt[data-k="1"]').click(force=True)
+            wait_for(page, lambda: len(server.held) == 1, "answer was not sent")
+            assert server.held[0].request.post_data_json == {"receipt_id": "rcpt-mission-1", "purpose": "mission",
+                                                             "selected_index": 0}
+            server.answer_mode = "ok"
+            server.reply(server.held[0], server.answer(server.held[0].request.post_data_json))
+            expect(page.locator("#f-bar.show.no")).to_be_visible()
+            assert page.locator("#f-msg").inner_text().strip() == text["wrong"]
+            expect(card.locator('.opt[data-k="2"]')).to_have_class(re.compile(r"\bsel\b"))
+            expect(card.locator('.opt[data-k="0"]')).to_have_class(re.compile(r"\bbad\b"))
+            expect(card.locator("#lp-after .adaptive-note")).to_have_text(text["learningLoop.model"])
+            expect(card.locator("#lp-after .loop-model .z3")).to_have_text("没关系！")
+            assert server.actions().count("receipts/answer") == 1
+            if SHOTS:
+                page.screenshot(path=str(Path(SHOTS) / f"mission-{host}-{engine}.png"))
+            page.locator("#f-barbtn").click()
+            expect(card).to_have_count(0)
+            assert errors == []
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("failure", ["issue_error", "issue_disabled", "offline", "exit_before_reply", "answer_error"])
+@pytest.mark.parametrize("host", HOSTS)
+def test_failures_skip_or_close_the_item_without_blocking_the_lesson(host, failure):
+    lang = "tj"
+    family = "mission" if failure == "answer_error" else "scene"
+    server = LoopServer(lang, family)
+    server.issue_mode = {"issue_error": "error", "issue_disabled": "disabled", "exit_before_reply": "hold"}.get(failure, "ok")
+    server.answer_mode = "error" if failure == "answer_error" else "ok"
+    fixture = make_host(host, server, plan(family), lang)
+    text = copy(lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, ENGINES[0], 390)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            at = go_to_anchor(page, server)
+            if failure == "exit_before_reply":
+                wait_for(page, lambda: len(server.held) == 1, "issue was not sent")
+                page.evaluate("App.exitFlow()")
+                server.reply(server.held[0], server.receipt(server.held[0].request.post_data_json["request_id"]))
+                page.wait_for_timeout(300)
+                assert page.evaluate("Loop.item === null && Loop.receipt === null")
+                assert server.actions() == ["receipts/issue"]
+                assert errors == []
+                return
+            wait_for(page, lambda: page.evaluate("Loop.done || !!Loop.receipt"), "issue did not settle")
+            if failure == "offline":
+                page.evaluate("window.dispatchEvent(new Event('offline'))")
+            page.evaluate("Flow.next()")
+            if failure == "answer_error":
+                card = page.locator("#f-body .loop-card")
+                card.locator('.opt[data-k="2"]').click()
+                expect(page.locator("#f-bar.show")).to_be_visible()
+                assert page.locator("#f-msg").inner_text().strip() == text["learningLoop.unchecked"]
+                assert not page.locator("#f-bar.show.ok, #f-bar.show.no").count()
+                page.locator("#f-barbtn").click()
+                expect(card).to_have_count(0)
+            else:
+                assert page.locator("#f-body .loop-card").count() == 0
+                assert "receipts/start" not in server.actions()
+            assert page.evaluate("Flow.i") == at + 1
+            assert page.locator("#flow.on").count() == 1
+            assert errors == []
+        finally:
+            browser.close()
+
+
+def result_frame(lang, statement=None):
+    return {"version": 1,
+            "mission": {"statement": statement or TR["statement"][lang], "scene": TR["scene"][lang],
+                        "response_mode": "choice", "status": "demonstrated_in_task_mode",
+                        "example": {"zh": "没关系！", "pinyin": "Méi guānxi!", "translation": TR["fine"][lang]}},
+            "goal": {"kind": "exam", "emphasis": "recognition_coverage",
+                     "recognition_coverage": {"level": "hsk1", "exposed_words": 42, "vocabulary_words_total": 150,
+                                              "skill_counts": {"recognition_choice": {"assessed_words": 7}}},
+                     "demonstrated_by_mode": {"choice": 1}},
+            "collection": {"current": {"exposed_words": 42}, "change": {"exposed_words": 6}},
+            "continue": {"question": TR["question"][lang], "fallback": "title"}}
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("host", HOSTS)
+@pytest.mark.parametrize("lang,width", [("uz", 320), ("tj", 430)])
+def test_result_composes_mission_goal_words_and_next_question(engine, host, lang, width):
+    server = LoopServer(lang, "mission")
+    # Quoted markup must stay text.
+    server.completion = result_frame(lang, TR["statement"][lang] + ' <b id="x">&</b>')
+    fixture = make_host(host, server, plan("mission"), lang)
+    text = copy(lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, engine, width)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            page.evaluate("""() => {
+                Object.assign(Flow, {lessonIdx: 0, exitRequired: [], graded: 2, correct: 2, startedAt: Date.now() - 21000});
+                flowDone();
+            }""")
+            result = page.locator("#levelup.on")
+            mission = result.locator(".lu-loop-mission")
+            expect(mission).to_be_visible(timeout=7000)
+            assert server.completions[0]["session_id"] and UUID.match(server.completions[0]["session_id"])
+            status = mission.locator(".lu-loop-status")
+            expect(status).to_have_class(re.compile(r"\bok\b"))
+            assert status.inner_text().strip() == (text["learningLoop.statusDemonstrated"] + " · "
+                                                   + text["learningLoop.modeChoice"])
+            assert mission.locator("strong").inner_text() == server.completion["mission"]["statement"]
+            assert mission.locator("b#x").count() == 0
+            assert mission.locator(".han").inner_text() == "没关系！"
+            assert mission.locator(".lu-loop-py").inner_text() == "Méi guānxi!"
+            goal = page.evaluate("(t) => t.replace('{level}', courseLevelLabel('hsk1')).replace('{seen}', 42)"
+                                 ".replace('{total}', 150).replace('{checked}', 7)", text["learningLoop.goalExam"])
+            assert mission.locator(".lu-result-note").inner_text() == goal
+            rewards = result.locator(".lu-rewards").inner_text()
+            assert "+6" in rewards and text["learningLoop.tileWords"].lower() in rewards.lower()
+            cta = result.locator("#lu-cta")
+            if cta.locator("small").count():
+                assert cta.locator("small").inner_text() == TR["question"][lang]
+            assert result.get_by_role("button").count() == 1
+            assert page.evaluate("document.documentElement.scrollWidth") <= width
+            if SHOTS:
+                page.screenshot(path=str(Path(SHOTS) / f"result-{host}-{engine}-{lang}-{width}.png"))
+            has_question = cta.locator("small").count() == 1
+            cta.click()
+            result.wait_for(state="hidden")
+            if has_question:
+                sheet = page.locator("#sheet.on .loop-next-q")
+                expect(sheet).to_have_text(TR["question"][lang])
+            assert errors == []
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("host", HOSTS)
+@pytest.mark.parametrize("enabled", [True, False])
+def test_profile_words_block_reads_once_on_profile_and_hides_when_off(engine, host, enabled):
+    lang = "uz"
+    server = LoopServer(lang)
+    server.collection_enabled = enabled
+    fixture = make_host(host, server, None, lang)
+    text = copy(lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, engine, 390)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            page.evaluate("App.exitFlow()")
+            assert "collection" not in server.actions(), "no read before Profile is on screen"
+            page.evaluate("App.show('profile')")
+            wait_for(page, lambda: "collection" in server.actions(), "collection was not read")
+            assert server.calls[-1]["body"] == {"limit": 50}
+            root = page.locator("#loop-words-root")
+            if not enabled:
+                page.wait_for_function("LOOP_WORDS.state === 'off'")
+                assert root.inner_html() == ""
+                assert page.locator(".loop-words").count() == 0
+            else:
+                block = root.locator(".loop-words")
+                expect(block).to_be_visible()
+                assert root.locator(".loop-words-head span").inner_text() == text["learningLoop.wordsTitle"]
+                stats = block.locator(".loop-words-stats b").all_inner_texts()
+                assert stats == ["42", "7"]
+                scope = page.evaluate("(t) => t.replace('{scope}', courseLevelLabel('hsk1'))", text["learningLoop.scope"])
+                assert block.locator(".loop-words-scope").inner_text() == scope
+                words = block.locator(".loop-word")
+                assert words.count() == 1
+                assert words.locator(".han").inner_text() == "朋友"
+                assert words.locator(".py").inner_text() == "péngyou"
+                assert words.locator(".tr").inner_text() == TR["friend"][lang]
+                if SHOTS:
+                    block.scroll_into_view_if_needed()
+                    page.screenshot(path=str(Path(SHOTS) / f"words-{host}-{engine}.png"))
+                page.evaluate("() => { App.openRecog = function(){ window.__recog = (window.__recog || 0) + 1; }; }")
+                block.locator(".loop-words-review").click()
+                assert page.evaluate("window.__recog") == 1
+            page.evaluate("App.show('course'); App.show('profile')")
+            page.wait_for_timeout(200)
+            assert server.actions().count("collection") == 1, "one read per account/level until a lesson result"
+            if enabled:
+                page.locator("#loop-words-root .loop-words-refresh").click()
+                wait_for(page, lambda: server.actions().count("collection") == 2, "refresh did not read again")
+                expect(page.locator("#loop-words-root .loop-words")).to_be_visible()
+            assert errors == []
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("host", HOSTS)
+def test_without_the_lease_capability_the_page_is_the_base_course(host):
+    lang = "uz"
+    server = LoopServer(lang)
+    fixture = make_host(host, server, plan("scene"), lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, ENGINES[0], 390)
+        try:
+            page = fixture.open(context, lang, capable=False)
+            errors = watch_errors(page)
+            assert "x-hsk-course-capabilities" not in fixture.content_headers[-1]
+            go_to_anchor(page, server)
+            page.evaluate("Flow.next()")
+            page.evaluate("App.exitFlow(); App.show('profile')")
+            page.wait_for_timeout(300)
+            assert server.calls == []
+            assert page.locator("#loop-words-root, .loop-card").count() == 0
+            assert errors == []
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("host", HOSTS)
+def test_audio_waits_for_a_tap_and_leaving_resumes_after_the_item_without_repeat(host):
+    lang = "uz"
+    server = LoopServer(lang, "scene")
+    fixture = make_host(host, server, plan("scene"), lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, ENGINES[0], 390)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            page.evaluate("() => { window.__spoken = []; speak = function (zh) { window.__spoken.push(zh); }; }")
+            # The first card's own delayed word audio finishes before we move on.
+            page.wait_for_timeout(600)
+            at = go_to_anchor(page, server)
+            wait_for(page, lambda: page.evaluate("!!Loop.receipt"), "receipt was not bound")
+            page.evaluate("() => { window.__spoken = []; }")
+            page.evaluate("Flow.next()")
+            card = page.locator("#f-body .loop-card")
+            expect(card).to_be_visible()
+            page.wait_for_timeout(300)
+            assert page.evaluate("window.__spoken") == [], "no autoplay: a muted phone stays silent"
+            card.locator(".line.A .au").first.click()
+            assert page.evaluate("window.__spoken") == ["她是谁？"]
+            # Back (button, Telegram BackButton or edge swipe) asks the lesson's own exit question.
+            assert page.evaluate("NavBack.goBack()") is True
+            expect(page.locator("#sheet.on .lex-leave")).to_be_visible()
+            page.locator("#sheet.on .lex-leave").click()
+            expect(page.locator("#flow.on")).to_have_count(0)
+            assert page.evaluate("Loop.card === null && Loop.item === null")
+            page.evaluate("startLesson(0)")
+            page.wait_for_function("document.querySelector('#flow').classList.contains('on') && Flow.queue.length > 0")
+            assert page.evaluate("Flow.i") == at + 1
+            assert page.evaluate("Loop.item") is None, "a passed anchor adds no work on resume"
+            assert page.locator("#f-body .loop-card").count() == 0
+            assert server.actions().count("receipts/issue") == 1
+            assert "receipts/answer" not in server.actions()
+            assert errors == []
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("host", HOSTS)
+def test_large_text_scene_stays_inside_320px_and_keeps_the_action_reachable(host):
+    lang = "tj"
+    server = LoopServer(lang, "scene")
+    fixture = make_host(host, server, plan("scene"), lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, ENGINES[0], 320)
+        try:
+            page = fixture.open(context, lang)
+            page.set_viewport_size({"width": 320, "height": 568})
+            errors = watch_errors(page)
+            go_to_anchor(page, server)
+            wait_for(page, lambda: page.evaluate("!!Loop.receipt"), "receipt was not bound")
+            page.evaluate("Flow.next()")
+            card = page.locator("#f-body .loop-card")
+            expect(card).to_be_visible()
+            # Double every text size inside the item, the way the existing large-text checks do.
+            page.evaluate("""() => {
+                const rules = [];
+                for (const el of document.querySelectorAll('#f-body .loop-card *, #f-stage *')) {
+                    if (el.tagName === 'I') continue;
+                    el.dataset.big = rules.length;
+                    rules.push('[data-big="' + rules.length + '"]{font-size:' + parseFloat(getComputedStyle(el).fontSize) * 2 + 'px!important}');
+                }
+                const style = document.createElement('style'); style.textContent = rules.join(''); document.head.appendChild(style);
+            }""")
+            overflow = page.evaluate("""() => [...document.querySelectorAll('#f-body .loop-card .bub, #f-body .loop-card .qq, #f-body .loop-card .tok')]
+                .filter(el => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > innerWidth + 1)
+                .map(el => el.className)""")
+            assert overflow == []
+            assert page.evaluate("document.documentElement.scrollWidth") <= 320
+            for token in SCENE_ANSWER:
+                button = card.locator("#lp-bank button.tok").filter(has_text=re.compile("^" + token + "$"))
+                button.scroll_into_view_if_needed()
+                button.click()
+            action = page.locator("#f-barbtn")
+            expect(action).to_be_visible()
+            box = action.bounding_box()
+            assert box["y"] + box["height"] <= 568 and box["height"] >= 44
+            action.click()
+            expect(card).to_have_count(0)
+            assert errors == []
+        finally:
+            browser.close()

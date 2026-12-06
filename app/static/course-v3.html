@@ -531,7 +531,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .foundation-step{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--cinbg);color:var(--cin2);padding:6px 10px;font-size:11px;font-weight:700;margin-bottom:14px}
 .adaptive-note{font-size:12px;color:var(--ink2);opacity:.75;margin:2px 2px 0}
 /* Learning Loop 3.3: scene/mission between lesson cards (existing dialogue look). */
-.loop-card .dia{margin-bottom:6px}.loop-card .qq{margin-top:4px}.loop-card .bub,.loop-card .qq{overflow-wrap:anywhere}
+.loop-card .dia{margin-bottom:6px}.loop-card .qq{margin-top:4px}.loop-card .bub,.loop-card .qq{overflow-wrap:anywhere}.loop-card .line:not(.loop-gap) .bub{position:relative;padding-right:38px}.loop-card .bub .au{position:absolute;top:5px;right:5px;float:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
 .loop-gap .bub{border-style:dashed;min-width:88px;text-align:center}.loop-gap .bub .z3{color:var(--ink3)}.loop-gap .bub small{display:block;font-size:11px;color:var(--ink2);margin-top:2px}
 .loop-model{animation:loopIn .28s ease-out both}@keyframes loopIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.loop-model{animation:none}}
@@ -6773,7 +6773,8 @@ function loopWordsMount(force){
   var root=$("#loop-words-root");if(!root)return;
   var owner=localUserScope(),level=(MAP&&MAP.level)||"";
   if(LOOP_WORDS.owner!==owner||LOOP_WORDS.level!==level)LOOP_WORDS={owner:owner,level:level,data:null,state:"idle",token:LOOP_WORDS.token+1};
-  if(force||LOOP_WORDS.state==="idle")loopWordsLoad();
+  /* Telegram renders Profile at boot too: read only once Profile is on screen. */
+  if(force||(LOOP_WORDS.state==="idle"&&SCREEN==="profile"))loopWordsLoad();
   root.innerHTML=loopWordsBody();
 }
 function loopWordsLoad(){
