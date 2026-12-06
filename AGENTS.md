@@ -421,7 +421,6 @@ Agar git ishlatilsa:
   - `codex/cloud-ai` — cloud/oblaka AI agentlari uchun asosiy ish branchi; test qilinmaguncha o'zgarish shu branchda turadi.
 - Cloud AI ishni tugatsa, avval testlarni o'tkazsin. Agar cloud muhitida test o'tkazish imkoni bo'lmasa, context/yuriqnoma faylida nima o'zgargani, qanday test qilish va `main`ga qanday chiqarish kerakligini aniq qoldirsin; keyin lokal Codex `codex/local-ai`da test qilib push qiladi.
 - Lokal AI/Codex odatda `codex/local-ai`da ishlaydi. Vazifa mavjud yoki ataylab ajratilgan vaqtinchalik branch/worktree’da boshlangan bo‘lsa, o‘sha joyda davom etadi va tegishli testlarni o‘tkazadi. Task scope’idagi o‘zgarishlar testlardan o‘tgach, alohida to‘xtab push ruxsatini so‘ramasdan `origin/main`ga chiqariladi; unrelated user o‘zgarishlari qo‘shilmaydi.
-- `main`ga push qilingandan keyin `codex/local-ai` va `codex/cloud-ai` `main` bilan tenglashtiriladi, shunda keyingi AI eski kod ustidan ishlamaydi.
 - Eski branchlarni o'chirishdan oldin backup bundle yoki aniq recover yo'li bo'lishi shart; kod yo'qolishi mumkin bo'lgan force/reset/delete ishlarini tasdiqsiz qilma.
 - Testdan o‘tgan task o‘zgarishlari uchun odatiy yakuniy target `origin/main`; user alohida branch yoki PR so‘rasa, o‘sha target ishlatiladi. Pushni userdan qayta tasdiqlatish shart emas.
 - Feature branchga push qilish ish tugadi degani emas. Kerakli commit `origin/main` ga yetib borganini remote ref orqali tekshirmaguncha push muvaffaqiyatli deb xabar berma.
