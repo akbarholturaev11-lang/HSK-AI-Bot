@@ -69,8 +69,9 @@ requirements. The audit was run on main `50231bee` on 2026-11-22.
   - Gemini (primary AI) uses `AI_PRIMARY_TIMEOUT_SECONDS`. The OpenAI fallback
     client is built with no timeout, so the SDK default applies (600 s, 2
     retries) (`app/services/ai_provider.py`).
-  - TTS has bounded timeouts (9 s, 35 s with 5 s connect, 5 s). Push, currency
-    and OIDC calls use 5–6 s.
+  - TTS has bounded timeouts (9 s, 35 s with 5 s connect, 5 s). Push uses 6 s
+    (Android) and 8 s (web), currency 5 s, Google and Apple sign-in 8 s, and
+    Lava 10 s (values checked in 4.5).
   - No learner endpoint streams AI output today.
 - **Backend.**
   - `_v3_complete_lesson_for_canonical_actor` (`app/main.py`) calls
