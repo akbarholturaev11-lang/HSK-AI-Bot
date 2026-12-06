@@ -249,20 +249,20 @@ class CourseNotificationService:
         from app.services.notification_template_service import NotificationTemplateService
 
         templates = NotificationTemplateService(self.session)
-        cache: dict[str, str] = {}
+        # One template read per key for the whole page (NXT-001 4.6).
+        cache: dict[str, dict | None] = {}
         rendered: dict[int, str] = {}
         for row in pending:
             key = str(row.params.get("template_service") or "")
             try:
+                if key not in cache:
+                    cache[key] = await templates.resolve(key, lang)
+                resolved = cache[key]
                 if key == KEY_SMART_STUDY:
                     # Same Smart variant in the reader's language (D33).
-                    from app.services.smart_reminder_messages import resolve_for_feed
-                    text = str((await resolve_for_feed(self.session, row.params, lang) or {}).get("text") or "")
-                else:
-                    if key not in cache:
-                        resolved = await templates.resolve(key, lang)
-                        cache[key] = str((resolved or {}).get("text") or "")
-                    text = cache[key]
+                    from app.services.smart_reminder_messages import feed_variant
+                    resolved = feed_variant(resolved, row.params, lang)
+                text = str((resolved or {}).get("text") or "")
                 if not text:
                     continue
                 fields = {

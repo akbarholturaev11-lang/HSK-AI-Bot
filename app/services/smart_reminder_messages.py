@@ -151,6 +151,12 @@ async def smart_study_content(session, user_id: int, job, lang: str, *, now: dat
 async def resolve_for_feed(session, params: dict, lang: str) -> dict | None:
     """Same variant in another UZ/RU/TJ language for the inbox and PWA feed."""
     resolved = await NotificationTemplateService(session).resolve(KEY_SMART_STUDY, lang)
+    return feed_variant(resolved, params, lang)
+
+
+def feed_variant(resolved: dict | None, params: dict, lang: str) -> dict | None:
+    """The row's variant from an already resolved template, so a feed page
+    reads the template once, not once per Smart row (NXT-001 4.6)."""
     key = params.get("content_key")
     if resolved is None or resolved.get("custom") or not is_key(key):
         return resolved
