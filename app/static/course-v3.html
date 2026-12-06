@@ -535,7 +535,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .loop-gap .bub{border-style:dashed;min-width:88px;text-align:center}.loop-gap .bub .z3{color:var(--ink3)}.loop-gap .bub small{display:block;font-size:11px;color:var(--ink2);margin-top:2px}
 .loop-model{animation:loopIn .28s ease-out both}@keyframes loopIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.loop-model{animation:none}}
-.loop-status{font-size:12px;color:var(--ink2);text-align:center;min-height:18px;margin-top:10px}
+.loop-status{font-size:12px;color:var(--ink2);text-align:center;min-height:18px;margin-top:10px}#flow.loop-on #f-cta{display:none!important}
 .tokens .tok.ok{border-color:var(--jade);background:var(--jadebg)}.tokens .tok.no{border-color:var(--cin);background:var(--cinbg)}
 .foundation-hero{text-align:center;padding:8px 0 4px}.foundation-hero .zh{font-size:72px;line-height:1.05;color:var(--ink)}.foundation-hero .py{font-size:21px;color:var(--cin2);font-weight:600;margin-top:6px}.foundation-hero h2{font-size:22px;line-height:1.25;margin:16px 0 7px}.foundation-hero p{font-size:14px;line-height:1.55;color:var(--ink2);margin:0 auto;max-width:330px}
 .foundation-audio{width:64px;height:64px;border:0;border-radius:50%;background:var(--cin);color:var(--cin-ink);font-size:27px;margin:18px auto 2px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(194,64,58,.28)}
@@ -6576,7 +6576,7 @@ function loopReset(){
   if(Loop.card)stopSpeak();
   if(LOOP_LEASE)LOOP_LEASE.invalidate();
   Loop.item=null;Loop.anchorRef="";Loop.anchor=-1;Loop.slot=-1;Loop.ticket=null;Loop.receipt=null;Loop.done=false;Loop.card=null;
-  var btn=$("#f-barbtn");if(btn&&btn.onclick===loopContinue)btn.onclick=Flow.next;
+  var btn=$("#f-barbtn");if(btn&&btn.onclick===loopContinue)btn.onclick=Flow.next;$("#flow").classList.remove("loop-on");
 }
 function loopLoad(d,level,lessonOrder){
   loopReset();
@@ -6643,7 +6643,7 @@ function loopRender(card){
   cancelLessonPron();body.classList.remove("has-lesson-pron");hideBar();setWriteBtn("");
   var dock=$("#f-coach-dock");if(dock)dock.classList.remove("on");
   saveLessonResume();
-  $("#f-cta").style.display="none";
+  $("#f-cta").style.display="none";$("#flow").classList.add("loop-on"); /* a previous card's delayed CTA timer must not surface here */
   setFlowStage("",'<span class="foundation-step"><i class="ti ti-'+(scene?"messages":"target")+'" aria-hidden="true"></i> '+esc(loopText(scene?"scene":"mission"))+'</span>');
   var me=p.learner_speaker==="A"?"A":"B";
   var html='<div class="loop-card"><div class="dia"><div class="scene"><i class="ti ti-map-pin" aria-hidden="true"></i> '+esc(p.scene_label||"")+'</div>'
@@ -6722,7 +6722,7 @@ function loopBar(ok,msg){
   setTimeout(function(){try{bar.scrollIntoView({block:"end"})}catch(e){}},20);
 }
 function loopContinue(){
-  var btn=$("#f-barbtn");if(btn)btn.onclick=Flow.next;
+  var btn=$("#f-barbtn");if(btn)btn.onclick=Flow.next;$("#flow").classList.remove("loop-on");
   var card=Loop.card;Loop.card=null;hideBar();stopSpeak();
   if(card&&card.token===Loop.token&&adaptiveEligible()){if(!adaptiveShow())renderFlowCard()}else Flow.next();
 }

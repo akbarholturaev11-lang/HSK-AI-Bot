@@ -405,6 +405,9 @@ def test_mission_waits_for_the_server_verdict_and_shows_the_model(engine, host):
             # No key on the device: a neutral status until the server decides.
             expect(card.locator("#lp-status")).to_have_text(text["learningLoop.checking"])
             assert not page.locator("#f-bar.show").count()
+            # A previous card's delayed CTA timer (e.g. the new-word card's 900 ms reveal) cannot add a second action.
+            page.evaluate("document.querySelector('#f-cta').style.display = 'flex'")
+            assert not page.locator("#f-cta").is_visible()
             card.locator('.opt[data-k="1"]').click(force=True)
             wait_for(page, lambda: len(server.held) == 1, "answer was not sent")
             assert server.held[0].request.post_data_json == {"receipt_id": "rcpt-mission-1", "purpose": "mission",
@@ -422,6 +425,7 @@ def test_mission_waits_for_the_server_verdict_and_shows_the_model(engine, host):
                 page.screenshot(path=str(Path(SHOTS) / f"mission-{host}-{engine}.png"))
             page.locator("#f-barbtn").click()
             expect(card).to_have_count(0)
+            assert page.evaluate("document.querySelector('#flow').classList.contains('loop-on')") is False
             assert errors == []
         finally:
             browser.close()
