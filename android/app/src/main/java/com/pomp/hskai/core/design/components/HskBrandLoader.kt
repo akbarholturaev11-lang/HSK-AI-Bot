@@ -49,7 +49,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
+import kotlin.math.roundToLong
 import kotlinx.coroutines.delay
+
+/**
+ * The Golden Logo timeline, in the Mini App's milliseconds: knot, title and
+ * gold shimmer are placed on this 2,920 ms scale.
+ */
+internal const val LAUNCH_TIMELINE_MS = 2920f
+
+/**
+ * Android plays that whole timeline in one second. A cold start is held
+ * until the launch animation ends, and the learner came for the course.
+ */
+internal const val LAUNCH_PLAY_MS = 1000
+
+/** Real time after the launch starts at which [timelineMs] of the timeline is shown. */
+internal fun launchRealMillis(timelineMs: Float): Long =
+    (timelineMs * LAUNCH_PLAY_MS / LAUNCH_TIMELINE_MS).roundToLong()
 
 /**
  * Branded loading state for HSK AI.
@@ -65,12 +82,13 @@ fun HskBrandLoader(
     holdLaunchFrame: Boolean = false,
     onLaunchAnimationFinished: () -> Unit = {},
 ) {
-    // Mini App uses one deterministic 2,920ms CSS timeline. Do the same in
-    // Compose: chained springs previously delayed the knot, title and shimmer.
+    // Mini App uses one deterministic 2,920ms CSS timeline. Compose keeps its
+    // shape (chained springs previously delayed the knot, title and shimmer)
+    // and plays it in LAUNCH_PLAY_MS.
     val elapsedMs = remember(launch, holdLaunchFrame) {
         // Initialize the holding composition on the finished frame itself:
         // no one-frame flash of a partially assembled knot during navigation.
-        Animatable(if (launch && holdLaunchFrame) 2920f else 0f)
+        Animatable(if (launch && holdLaunchFrame) LAUNCH_TIMELINE_MS else 0f)
     }
     val currentOnLaunchAnimationFinished by rememberUpdatedState(onLaunchAnimationFinished)
     LaunchedEffect(launch, holdLaunchFrame) {
@@ -78,32 +96,29 @@ fun HskBrandLoader(
             if (holdLaunchFrame) {
                 // Loading outlived the first Golden Logo animation. Keep its
                 // finished artwork visible instead of replaying a second loader.
-                elapsedMs.snapTo(2920f)
+                elapsedMs.snapTo(LAUNCH_TIMELINE_MS)
             } else {
                 elapsedMs.snapTo(0f)
-                elapsedMs.animateTo(2920f, animationSpec = tween(2920, easing = LinearEasing))
+                elapsedMs.animateTo(LAUNCH_TIMELINE_MS, animationSpec = tween(LAUNCH_PLAY_MS, easing = LinearEasing))
                 currentOnLaunchAnimationFinished()
             }
         }
     }
     val context = LocalContext.current
-    /* Cold-start only: synchronize the same Golden Logo chime and two haptics
-       with the shared reveal (crossings at 570ms, gold shimmer at 1910ms). */
+    /* Cold-start only: the Golden Logo chime, and two haptics on the shared
+       reveal (crossings at 570ms, gold shimmer at 1910ms of the timeline). */
     LaunchedEffect(launch) {
         if (!launch) return@LaunchedEffect
         // Holding the final frame is visual only; no second chime or vibration.
         if (holdLaunchFrame) return@LaunchedEffect
         val feedback = HskLaunchFeedback(context.applicationContext)
-        try {
-            feedback.play()
-            delay(570)
-            feedback.pulse(strong = false)
-            delay(1340)
-            feedback.pulse(strong = true)
-            delay(1100)
-        } finally {
-            feedback.release()
-        }
+        // The chime outlasts the one-second launch: it plays to its end and
+        // releases itself rather than being cut when Course appears.
+        feedback.play()
+        delay(launchRealMillis(570f))
+        feedback.pulse(strong = false)
+        delay(launchRealMillis(1910f) - launchRealMillis(570f))
+        feedback.pulse(strong = true)
     }
     val titleReveal = launchPhase(elapsedMs.value, 1330f, 620f, HskEaseOut)
     val bookReveal = launchPhase(elapsedMs.value, 1410f, 560f, HskEaseOut)
