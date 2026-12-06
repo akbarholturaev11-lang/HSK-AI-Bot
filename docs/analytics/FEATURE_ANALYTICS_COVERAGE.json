@@ -2184,6 +2184,10 @@
     {
       "path": "app/services/course_exercise_receipt_service.py",
       "reason": "Learning Loop 3.3 (2026-12-06) adds read-only helpers: learning_loop_lesson_context (a seeded plan choice for a capable treatment lesson read; no fact or event write, failure reported as v3_loop_plan and the base plan kept), admitted_mission and next_part_admission (asks the next part's plan whether its mission is admitted; failure reported as v3_loop_next and the title fallback kept). Receipt issue/start/shown/answer, their facts, events and the 3.2 result evidence are unchanged; tests/test_course_learning_loop_renderer_admission.py and the real-PostgreSQL receipt and result adapter tests cover it."
+    },
+    {
+      "path": "app/services/course_learning_loop_content.py",
+      "reason": "Learning Loop scene staging (2026-12-07, owner decision) adds two optional presentation fields, setting (the reviewed source place) and partner (a stable cast character hashed from the objective), to the private before-answer scene/mission snapshot. Stored snapshots without them still validate. Receipt issue/start/shown/answer, facts, events, grading and the 3.2 result evidence are unchanged; no event writer, KPI, entitlement or reward path is touched. tests/test_learning_loop_content.py covers the fields, legacy snapshots and the review gate."
     }
   ],
   "monitoring": {
