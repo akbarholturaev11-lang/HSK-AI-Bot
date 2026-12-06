@@ -875,7 +875,12 @@ identity.
   Android `CourseRepositoryTest` is left to the Android owner; the JSON is
   unchanged. Contract doc, "Lesson completion: the rank window, not the
   whole league (task 4.1)".
-- [ ] 4.2 `POST /api/v3/lesson/start` p90 ≈400 ms against p50 ≈62 ms. Find the
+
+  Status (2026-12-06): the production reading is recorded. After the
+  2026-12-01 deploy the daily p50 is 179–260 ms and p95 273–873 ms, the same
+  as before within noise; the production league is small. Only the Android
+  `CourseRepositoryTest` is left, for the Android owner.
+- [x] 4.2 `POST /api/v3/lesson/start` p90 ≈400 ms against p50 ≈62 ms. Find the
   slow mode (content load, cache miss or lock) from `railway logs --http` and a
   cold/warm timing test. Fix only if the cause is in the app. Verify:
   production p90 after deploy, or a recorded external cause.
@@ -890,6 +895,12 @@ identity.
   is `tests/test_limit_hit_deferred_analytics.py`, in the CI PostgreSQL step.
   Contract doc, "Lesson start: a denied start no longer waits 350 ms
   (task 4.2)".
+
+  Status (2026-12-06): verified in production. Denied starts went from a
+  daily p50 of 398–399 ms to 57–119 ms. The route p90 went from 247–409 ms
+  to 77–151 ms, except 692 ms on 12-05. That day's p90 is one of four rare
+  slow allowed starts (692–865 ms in three days). The same tail was there
+  before the fix, and it is not the lock. Its cause is not identified.
 - [ ] 4.3 `GET /api/v3/pwa/profile` p99 spike of 3.4 s. Find the slow call in
   the HTTP logs. Fix it, or record that the cause is external. Verify: the
   existing profile tests pass, and production p99 after deploy.
@@ -907,6 +918,10 @@ identity.
   tests pass, 194 of 195; the one failure is a live-voice timing test that
   passes alone. Contract doc, "Profile: the 3.3 s spike and slow first opens
   (task 4.3)".
+
+  Status (2026-12-06): no spike since. The daily p50 is 67–141 ms and the
+  highest p95 365 ms, at 2–7 opens a day. The box stays open for the
+  owner's decision on stored totals.
 - [x] 4.4 Network gap and payload sizes.
   - With 7 days of 1.4 beacons, compare client TTFB p75 to server p95 per
     platform.
@@ -930,7 +945,7 @@ identity.
   gzip sizes: session 0.1 KB, course map 4.9–12.4 KB, profile 0.8 KB. No
   answer is near 20% of the 720 KB cold launch, so there is no follow-up.
   Contract doc, "Network gap and launch payload sizes (task 4.4)".
-- [ ] 4.5 External calls and AI responsiveness (design decision 10).
+- [x] 4.5 External calls and AI responsiveness (design decision 10).
   - From `railway logs --http`, record p50/p95 for the learner AI endpoints
     named in design decision 10 (voice message, pronounce, Android
     assistant messages, live-socket connect), and the fallback-path share.
@@ -964,6 +979,24 @@ identity.
   - Not done: the production p50/p95 and fallback share, the check of the
     other external bounds, and the time to first useful response. Nothing
     is recorded in the contract doc yet.
+
+  Status (2026-12-06): done, recorded in the contract doc, "External calls
+  and AI responsiveness (task 4.5)".
+  - Pronunciation is the only learner AI wait with traffic. Its p50 was
+    1.3–2.1 s until 12-02. From 12-03 to 12-05 it was 1.6–5.7 s, and p95
+    up to 14.4 s on Android. Gemini `503` "high demand" errors clustered in
+    the same days, which points to the provider. The speech-to-text time is
+    not logged, so this is not proven.
+  - Voice message turns had one call in 7 days. The Android assistant POST
+    takes 39–54 ms because the answer runs in the background; the answer
+    time is not logged. Live connect time is not in the HTTP metrics.
+  - Fallback share: 8 of about 490 calls, under 2%. One was the Gemini
+    free-tier limit of 15 requests a minute; the fallback answered.
+  - Every other external call on a learner path is bounded: TTS 9 s, 35 s
+    and 5 s; push 6 s and 8 s; currency 5 s; Google and Apple sign-in 8 s;
+    Lava 10 s.
+  - For pronunciation the score is the first useful response, so streaming
+    would show nothing earlier. Nothing is built.
 - [ ] 4.6 Inbox feed after Smart reminders (#349). Each Smart row now
   resolves its template with its own `notification_templates` query, up to
   20 per page.
@@ -975,6 +1008,21 @@ identity.
 
   Verify: a real-Postgres test counts statements for a 20-row Smart page
   and shows the same texts in UZ, RU and TJ.
+
+  Status (2026-12-06): the code and test are done; the production reading
+  after deploy is pending. The cost appears only when a row's stored
+  language differs from the reader's, after a language switch. Every route
+  asks for the default 8-row page; 20 is the cap. Read in another language,
+  the 8-row page issued 9 statements and the 20-row page 21. On local
+  PostgreSQL it took 15.6–19.2 ms against 3.0–3.6 ms for a page with no
+  Smart rows, far over 10%. The feed now reads each template once per page:
+  2 statements and 3.1 ms at either size, with the same texts in UZ, RU and
+  TJ for library, custom and disabled templates. The D33 library is unchanged.
+  `tests/test_inbox_smart_feed.py` runs on SQLite and real PostgreSQL and
+  fails on the old code. Production before the change:
+  `/api/v3/pwa/notifications` p50 21–39 ms at 1–3 calls a day;
+  `/api/v3/android/notifications` p50 43 ms. Contract doc, "Inbox feed: one
+  template read per page (task 4.6)".
 
 ## 5. Owner acceptance
 
