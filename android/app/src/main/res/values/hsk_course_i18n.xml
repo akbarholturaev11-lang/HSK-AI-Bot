@@ -276,6 +276,29 @@
     <string name="hsk_course_later" formatted="false">Keyinroq</string>
     <string name="hsk_course_league" formatted="false">朱雀 ligasi</string>
     <string name="hsk_course_learner" formatted="false">o\'quvchi</string>
+    <string name="hsk_course_learning_loop_checking" formatted="false">Tekshirilmoqda…</string>
+    <string name="hsk_course_learning_loop_goal_exam" formatted="false">{level}: {seen} / {total} so‘z uchratildi, {checked} tasi tekshirildi</string>
+    <string name="hsk_course_learning_loop_goal_tasks" formatted="false">Bajarilgan vazifalar: {count}</string>
+    <string name="hsk_course_learning_loop_mission" formatted="false">Hayotiy vazifa</string>
+    <string name="hsk_course_learning_loop_mode_choice" formatted="false">tanlash orqali</string>
+    <string name="hsk_course_learning_loop_mode_tiles" formatted="false">so‘zlardan tuzib</string>
+    <string name="hsk_course_learning_loop_model" formatted="false">Namuna</string>
+    <string name="hsk_course_learning_loop_refresh" formatted="false">Yangilash</string>
+    <string name="hsk_course_learning_loop_review_due" formatted="false">So‘zlarni takrorlash</string>
+    <string name="hsk_course_learning_loop_scene" formatted="false">Sahna</string>
+    <string name="hsk_course_learning_loop_scene_choice" formatted="false">Suhbatni davom ettiring: javobni tanlang</string>
+    <string name="hsk_course_learning_loop_scene_tiles" formatted="false">Suhbatni davom ettiring: javobni tuzing</string>
+    <string name="hsk_course_learning_loop_scope" formatted="false">{scope} bo‘yicha</string>
+    <string name="hsk_course_learning_loop_status_demonstrated" formatted="false">Vazifada mustaqil bajarildi</string>
+    <string name="hsk_course_learning_loop_status_practised" formatted="false">Mashq qilindi</string>
+    <string name="hsk_course_learning_loop_tile_words" formatted="false">YANGI SO‘Z</string>
+    <string name="hsk_course_learning_loop_unchecked" formatted="false">Bu safar tekshirilmadi. Darsni davom ettiring.</string>
+    <string name="hsk_course_learning_loop_words_checked" formatted="false">tanib olish tekshirilgan</string>
+    <string name="hsk_course_learning_loop_words_due" formatted="false">Takrorlash vaqti kelgan</string>
+    <string name="hsk_course_learning_loop_words_empty" formatted="false">Darslarda uchragan so‘zlar shu yerda chiqadi.</string>
+    <string name="hsk_course_learning_loop_words_seen" formatted="false">uchratilgan so‘z</string>
+    <string name="hsk_course_learning_loop_words_title" formatted="false">So‘zlarim</string>
+    <string name="hsk_course_learning_loop_your_turn" formatted="false">Sizning navbatingiz</string>
     <string name="hsk_course_learning_pro_lesson" formatted="false">Pro bilan HSK darslarini davom ettiring.</string>
     <string name="hsk_course_learning_pro_mistakes" formatted="false">Pro bilan xatolaringiz ustida yana mashq qiling.</string>
     <string name="hsk_course_learning_result_continue" formatted="false">O‘qishni davom ettirish</string>

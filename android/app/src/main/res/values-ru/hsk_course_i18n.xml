@@ -276,6 +276,29 @@
     <string name="hsk_course_later" formatted="false">Позже</string>
     <string name="hsk_course_league" formatted="false">Лига 朱雀</string>
     <string name="hsk_course_learner" formatted="false">ученик</string>
+    <string name="hsk_course_learning_loop_checking" formatted="false">Проверяем…</string>
+    <string name="hsk_course_learning_loop_goal_exam" formatted="false">{level}: встречено {seen} из {total} слов, проверено {checked}</string>
+    <string name="hsk_course_learning_loop_goal_tasks" formatted="false">Выполнено задач: {count}</string>
+    <string name="hsk_course_learning_loop_mission" formatted="false">Жизненная задача</string>
+    <string name="hsk_course_learning_loop_mode_choice" formatted="false">выбором ответа</string>
+    <string name="hsk_course_learning_loop_mode_tiles" formatted="false">сборкой из слов</string>
+    <string name="hsk_course_learning_loop_model" formatted="false">Образец</string>
+    <string name="hsk_course_learning_loop_refresh" formatted="false">Обновить</string>
+    <string name="hsk_course_learning_loop_review_due" formatted="false">Повторить слова</string>
+    <string name="hsk_course_learning_loop_scene" formatted="false">Сцена</string>
+    <string name="hsk_course_learning_loop_scene_choice" formatted="false">Продолжите диалог: выберите ответ</string>
+    <string name="hsk_course_learning_loop_scene_tiles" formatted="false">Продолжите диалог: соберите ответ</string>
+    <string name="hsk_course_learning_loop_scope" formatted="false">По {scope}</string>
+    <string name="hsk_course_learning_loop_status_demonstrated" formatted="false">Выполнено самостоятельно в задании</string>
+    <string name="hsk_course_learning_loop_status_practised" formatted="false">Отработано</string>
+    <string name="hsk_course_learning_loop_tile_words" formatted="false">НОВЫЕ СЛОВА</string>
+    <string name="hsk_course_learning_loop_unchecked" formatted="false">В этот раз проверить не удалось. Продолжайте урок.</string>
+    <string name="hsk_course_learning_loop_words_checked" formatted="false">узнавание проверено</string>
+    <string name="hsk_course_learning_loop_words_due" formatted="false">Пора повторить</string>
+    <string name="hsk_course_learning_loop_words_empty" formatted="false">Здесь появятся слова из ваших уроков.</string>
+    <string name="hsk_course_learning_loop_words_seen" formatted="false">встречено слов</string>
+    <string name="hsk_course_learning_loop_words_title" formatted="false">Мои слова</string>
+    <string name="hsk_course_learning_loop_your_turn" formatted="false">Ваша очередь</string>
     <string name="hsk_course_learning_pro_lesson" formatted="false">Продолжайте уроки HSK с Pro.</string>
     <string name="hsk_course_learning_pro_mistakes" formatted="false">Продолжайте работу над ошибками с Pro.</string>
     <string name="hsk_course_learning_result_continue" formatted="false">Продолжить учиться</string>
