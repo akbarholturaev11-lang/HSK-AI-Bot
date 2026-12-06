@@ -877,7 +877,7 @@ identity.
 
 ## 4. Backend (after group 3)
 
-- [ ] 4.1 `POST /api/v3/lesson/complete`.
+- [x] 4.1 `POST /api/v3/lesson/complete`.
   - In a real-Postgres test, record the statement count and the time of each
     step: rank before, award, rank after, analytics, mistakes.
   - If the leaderboard dominates, replace both calls with one bounded query
@@ -921,6 +921,12 @@ identity.
   2026-12-01 deploy the daily p50 is 179–260 ms and p95 273–873 ms, the same
   as before within noise; the production league is small. Only the Android
   `CourseRepositoryTest` is left, for the Android owner.
+
+  Status (2026-12-07): done. The Android `CourseRepositoryTest` passes on
+  main `cf738a34`, which holds the 4.1 code (#367): 40 tests, 0 failures
+  (`testPlayDebugUnitTest`). It also passed in the full Android unit run and
+  the Android CI of #399. The completion JSON is unchanged, so the Android
+  client needed no change.
 - [x] 4.2 `POST /api/v3/lesson/start` p90 ≈400 ms against p50 ≈62 ms. Find the
   slow mode (content load, cache miss or lock) from `railway logs --http` and a
   cold/warm timing test. Fix only if the cause is in the app. Verify:
@@ -1064,6 +1070,12 @@ identity.
   `/api/v3/pwa/notifications` p50 21–39 ms at 1–3 calls a day;
   `/api/v3/android/notifications` p50 43 ms. Contract doc, "Inbox feed: one
   template read per page (task 4.6)".
+
+  Status (2026-12-07): still pending. #398 went live on 2026-12-06 at
+  07:29 UTC. By 16:43 UTC neither feed route had a call after the deploy
+  (Railway HTTP metrics: the last `/api/v3/pwa/notifications` call was on
+  2026-12-04, the last `/api/v3/android/notifications` call on 2026-12-03).
+  Read the routes again after about a week of traffic.
 
 ## 5. Owner acceptance
 
