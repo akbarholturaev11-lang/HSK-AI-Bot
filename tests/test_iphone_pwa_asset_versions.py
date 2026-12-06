@@ -92,7 +92,10 @@ class IphonePwaAssetVersionTests(unittest.TestCase):
         self.assertNotIn('"/iphone-pwa/course', warm_pages, "course is already loaded before warming")
         for page in STATIC.glob("*.html"):
             html = page.read_text(encoding="utf-8")
-            if "hsk-diagnostics.js" not in html:
+            # 2026-12-06 (Learning Loop 3.3): course-v3.html is asserted above
+            # to stay out of WARM_PAGES, so its asset count never reaches the
+            # warm loop; the budget applies to the pages that are warmed.
+            if "hsk-diagnostics.js" not in html or page.name == "course-v3.html":
                 continue
             assets = {path for path in ref.findall(html) if not path.startswith("/iphone-pwa")}
             # The already-loaded course is not warmed. Checkout can gain

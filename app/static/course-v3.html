@@ -530,6 +530,13 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .foundation-entry button{border:0;border-radius:12px;background:var(--cin);color:var(--cin-ink);padding:10px 12px;font-family:inherit;font-size:12px;font-weight:700;white-space:nowrap}
 .foundation-step{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--cinbg);color:var(--cin2);padding:6px 10px;font-size:11px;font-weight:700;margin-bottom:14px}
 .adaptive-note{font-size:12px;color:var(--ink2);opacity:.75;margin:2px 2px 0}
+/* Learning Loop 3.3: scene/mission between lesson cards (existing dialogue look). */
+.loop-card .dia{margin-bottom:6px}.loop-card .qq{margin-top:4px}.loop-card .bub,.loop-card .qq{overflow-wrap:anywhere}
+.loop-gap .bub{border-style:dashed;min-width:88px;text-align:center}.loop-gap .bub .z3{color:var(--ink3)}.loop-gap .bub small{display:block;font-size:11px;color:var(--ink2);margin-top:2px}
+.loop-model{animation:loopIn .28s ease-out both}@keyframes loopIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.loop-model{animation:none}}
+.loop-status{font-size:12px;color:var(--ink2);text-align:center;min-height:18px;margin-top:10px}
+.tokens .tok.ok{border-color:var(--jade);background:var(--jadebg)}.tokens .tok.no{border-color:var(--cin);background:var(--cinbg)}
 .foundation-hero{text-align:center;padding:8px 0 4px}.foundation-hero .zh{font-size:72px;line-height:1.05;color:var(--ink)}.foundation-hero .py{font-size:21px;color:var(--cin2);font-weight:600;margin-top:6px}.foundation-hero h2{font-size:22px;line-height:1.25;margin:16px 0 7px}.foundation-hero p{font-size:14px;line-height:1.55;color:var(--ink2);margin:0 auto;max-width:330px}
 .foundation-audio{width:64px;height:64px;border:0;border-radius:50%;background:var(--cin);color:var(--cin-ink);font-size:27px;margin:18px auto 2px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(194,64,58,.28)}
 .foundation-note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;font-size:14px;line-height:1.55;color:var(--ink2)}.foundation-note b{color:var(--ink)}
@@ -833,6 +840,16 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .lu-learning-review strong{color:var(--gold)}
 .lu-review-prompt{color:rgba(255,255,255,.84)}.lu-review-correction{font-weight:600}
 .lu-learning-review .lu-result-note{margin-top:4px}
+.lu-loop-mission strong{color:#fff;font-size:16px;font-weight:600}.lu-loop-py{color:var(--gold);font-size:13px}.lu-loop-mission .lu-result-note{margin-top:6px}
+.lu-loop-status{justify-self:center;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:3px 10px}.lu-loop-status.ok{color:#48D99A;border-color:rgba(72,217,154,.45)}
+.lu-cta-txt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-width:0}.lu-cta-txt small{font-size:12px;font-weight:400;opacity:.86;line-height:1.3;overflow-wrap:anywhere}
+.loop-next-q{margin:2px 6px 12px;padding:10px 12px;border-radius:12px;background:var(--cinbg);color:var(--cin2);font-size:13px;line-height:1.4;display:flex;gap:7px;align-items:flex-start;text-align:left}
+.loop-words-head{display:flex;justify-content:space-between;align-items:center}.loop-words-refresh{background:none;border:none;color:var(--ink2);font-size:16px;min-width:36px;min-height:36px;display:flex;align-items:center;justify-content:center}
+.loop-words-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.loop-words-stats b{display:block;font-size:22px;font-weight:600;color:var(--ink)}.loop-words-stats small{font-size:12px;color:var(--ink2)}
+.loop-words-scope{font-size:12px;color:var(--ink3);margin-top:8px}.loop-words-empty{font-size:13px;color:var(--ink2);margin:10px 0 0}
+.loop-words-due{margin-top:12px;display:grid;gap:6px}.loop-words-due>span{font-size:12px;color:var(--ink2);font-weight:500}
+.loop-word{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}.loop-word .han{font-size:18px}.loop-word .py{font-size:12px;color:var(--cin2)}.loop-word .tr{font-size:12px;color:var(--ink2)}
+.loop-words-review{margin-top:12px;width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px}
 .lu-rw.a-blue{border-color:rgba(126,221,246,.45)}.lu-rw.a-blue b{color:#7EDDF6}
 .lu-cta{margin:0 16px calc(16px + var(--safe-b));padding:16px;background:var(--cin);color:var(--cin-ink);border:none;border-radius:15px;font-family:inherit;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;z-index:2}
 .lu-conf{position:absolute;top:-14px;width:9px;height:13px;border-radius:2px;opacity:0;z-index:3}
@@ -1785,7 +1802,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 </script>
 <!-- Reklama moduli: dars yakuni bloki uchun (mashq bo'limlari ham shu moduldan foydalanadi) -->
 <script src="/voice-live.js?v=20261114-43a09dcc7b1d"></script>
-<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-1c672dcfb10d"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-bffb131a155e"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script>
+<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-1c672dcfb10d"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-e958ce88d332"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
 <script>
 /* ---------- i18n (default RU) ---------- */
 var I18N={
@@ -2456,6 +2473,11 @@ var PWA_COURSE_POST_PATHS={
   "/api/v3/lesson/complete":"/api/v3/pwa/lesson/complete",
   "/api/v3/adaptive/plan":"/api/v3/pwa/adaptive/plan",
   "/api/v3/adaptive/answer":"/api/v3/pwa/adaptive/answer",
+  "/api/v3/learning-loop/receipts/issue":"/api/v3/pwa/learning-loop/receipts/issue",
+  "/api/v3/learning-loop/receipts/start":"/api/v3/pwa/learning-loop/receipts/start",
+  "/api/v3/learning-loop/receipts/shown":"/api/v3/pwa/learning-loop/receipts/shown",
+  "/api/v3/learning-loop/receipts/answer":"/api/v3/pwa/learning-loop/receipts/answer",
+  "/api/v3/learning-loop/collection":"/api/v3/pwa/learning-loop/collection",
   "/api/v3/language":"/api/v3/pwa/language",
   "/api/v3/preferences":"/api/v3/pwa/preferences",
   "/api/v3/hints/dismiss":"/api/v3/pwa/hints/dismiss",
@@ -2471,7 +2493,8 @@ var PWA_COURSE_POST_PATHS={
   "/api/voice-practice/session/end":"/api/v3/pwa/voice/session/end"
 };
 function _apiGet(url,opts){
-  if(!PWA_COURSE_HOST)return fetch(url,{headers:{"X-Telegram-Init-Data":INIT_DATA},signal:opts&&opts.signal});
+  var extra=(opts&&opts.headers)||{};
+  if(!PWA_COURSE_HOST)return fetch(url,{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA},extra),signal:opts&&opts.signal});
   var parsed=new URL(url,location.href);
   if(parsed.origin!==location.origin)return Promise.reject(new Error("pwa_route_unavailable"));
   var mapped=PWA_COURSE_GET_PATHS[parsed.pathname];
@@ -2479,7 +2502,7 @@ function _apiGet(url,opts){
     mapped=parsed.pathname.replace("/api/v3/lesson/content/","/api/v3/pwa/lesson/content/");
   if(!mapped)return Promise.reject(new Error("pwa_route_unavailable"));
   return pwaCourseActor().then(function(actor){
-    return fetch(mapped+parsed.search,{credentials:"same-origin",cache:"no-store",redirect:"error",signal:opts&&opts.signal})
+    return fetch(mapped+parsed.search,{headers:extra,credentials:"same-origin",cache:"no-store",redirect:"error",signal:opts&&opts.signal})
       .then(function(response){
         // Read-only profile/referrals accept a cookie (not CSRF), so a login in
         // another tab could switch the HTTP actor while this PWA tab still
@@ -2500,7 +2523,7 @@ function _apiGet(url,opts){
 }
 function _apiPost(url,body,opts){
   if(!PWA_COURSE_HOST){
-    var init={method:"POST",headers:_apiHeaders(),body:JSON.stringify(body)};
+    var init={method:"POST",headers:Object.assign(_apiHeaders(),(opts&&opts.headers)||{}),body:JSON.stringify(body)};
     if(opts&&opts.keepalive)init.keepalive=true;
     if(opts&&opts.signal)init.signal=opts.signal;
     return fetch(url,init);
@@ -2514,7 +2537,7 @@ function _apiPost(url,body,opts){
   if(url==="/api/v3/lesson/start")delete payload.lang;
   return pwaCourseActor().then(function(actor){
     return fetch(mapped,{
-      method:"POST",headers:{"Content-Type":"application/json","X-HSK-PWA-CSRF":actor.csrf},
+      method:"POST",headers:Object.assign({"Content-Type":"application/json","X-HSK-PWA-CSRF":actor.csrf},(opts&&opts.headers)||{}),
       body:JSON.stringify(payload),credentials:"same-origin",cache:"no-store",redirect:"error",
       keepalive:!!(opts&&opts.keepalive),signal:opts&&opts.signal
     });
@@ -2591,7 +2614,10 @@ CHECKOUT_NAVIGATING=false; if((!INIT_DATA&&!PWA_COURSE_HOST)||!MAP)return;
 }catch(e){}
 /* Har bir Course sahifa ochilishi alohida analytics session. sessionStorage'da
    saqlash qayta ochilgan Mini Appni eski sessionga qo'shib yuborardi. */
-var COURSE_SESSION_ID="v3-"+Date.now()+"-"+Math.random().toString(36).slice(2,9);var LESSON_COMPLETION_PROOF="";
+var COURSE_SESSION_ID=(function(){try{if(window.crypto&&typeof crypto.randomUUID==="function")return crypto.randomUUID()}catch(e){}return "v3-"+Date.now()+"-"+Math.random().toString(36).slice(2,9)})();var LESSON_COMPLETION_PROOF="";
+/* Learning Loop 3.3: this renderer declares the capability; arm, mode and admission stay server-owned. */
+var LOOP_CAPABLE=!!((INIT_DATA||PWA_COURSE_HOST)&&typeof window.createLearningLoopReceiptLease==="function"&&COURSE_SESSION_ID.indexOf("v3-")!==0);
+function loopHeaders(){return LOOP_CAPABLE?{"X-HSK-Course-Capabilities":"learning_loop_v1"}:{}}
 function trackCourseEvent(event,payload,opts){
   if(!INIT_DATA&&!PWA_COURSE_HOST)return Promise.resolve({ok:false,skipped:true});
   if(PWA_COURSE_HOST&&["foundation_started","card_seen","interaction_completed","section_started","section_completed","lesson_started","test_started","training_started","mistake_review_started"].indexOf(event)<0)return Promise.resolve({ok:false,skipped:true});
@@ -3055,6 +3081,7 @@ var App={
     stopTourAudio();
     $("#flow").classList.remove("on");edgeGlow(0);flushPendingCenterAd();
     if(typeof adaptiveReset==="function")adaptiveReset();
+    if(typeof loopReset==="function")loopReset();
   },
   openWriter:function(ch){
     if(!ch)return;
@@ -3101,12 +3128,13 @@ var App={
     var statLbl=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.statLbl.copy1",{uz:{xp:"TAJRIBA",acc:"ANIQLIK",time:"VAQT"},ru:{xp:"ОПЫТ",acc:"ТОЧНОСТЬ",time:"ВРЕМЯ"},tj:{xp:"ТАҶРИБА",acc:"ДАҚИҚӢ",time:"ВАҚТ"}})[LANG]||{xp:"XP",acc:"%",time:"⏱"};statLbl={xp:courseMessage("levelStats.xp",statLbl.xp),acc:courseMessage("levelStats.acc",statLbl.acc),time:courseMessage("levelStats.time",statLbl.time)};
     var spent=Flow&&Flow.startedAt?Math.min(3600,Math.max(0,Math.round((Date.now()-Flow.startedAt)/1000))):0;
     var spentTxt=Math.floor(spent/60)+":"+String(spent%60).padStart(2,"0");
+    var loopFrame=(type==="lesson"||type==="checkpoint")&&!firstCp&&extra&&extra.loopResult||null,loopTile=loopFrame?loopCollectionTile(loopFrame):null;
     var lessonRows=[[String(awardedXp),statLbl.xp]];
     if(Flow&&Flow.graded)lessonRows.push([acc+"%",statLbl.acc,"a-jade"]);
-    if(Flow&&Flow.startedAt)lessonRows.push([spentTxt,statLbl.time,"a-blue"]);
+    if(loopTile)lessonRows.push(loopTile);else if(Flow&&Flow.startedAt)lessonRows.push([spentTxt,statLbl.time,"a-blue"]);
     var V={lesson:{emb:'<span class="h2 han">毕</span>',h:lessonHeadline(acc,(Flow&&Flow.correct||0)*31+(Flow&&Flow.graded||0)*7+awardedXp)||courseMessage("lessonDone",lu.lessonH),p:lessonMotivation(acc,doneCount)||lu.lessonP,rw:lessonRows},
       /* checkpoint: HSK darsining yakuniy mustahkamlash qismi tugadi — kattaroq bayram */
-      checkpoint:{emb:'<span class="h2 han">胜</span>',h:lu.cpH.replace("{n}",cpSrc),p:lu.cpP,rw:xpRows},
+      checkpoint:{emb:'<span class="h2 han">胜</span>',h:lu.cpH.replace("{n}",cpSrc),p:lu.cpP,rw:loopTile?xpRows.concat([loopTile]):xpRows},
       level:{emb:'<span class="h2 han">二</span>',h:levelCopy.h||lu.levelH,p:levelCopy.p||lu.levelP,rw:levelRows},
       xp:{emb:'<small>'+lu.lvl+'</small><b>5</b>',h:lu.xpH,p:lu.xpP,rw:xpRows}}[type||"lesson"];
     if(!$("#lu-rays").innerHTML){var r="";for(var a=0;a<24;a++)r+='<rect x="99" y="0" width="2" height="100" fill="#FFC800" transform="rotate('+(a*15)+' 100 100)"/>';$("#lu-rays").innerHTML=r;}
@@ -3114,6 +3142,7 @@ var App={
     var t0=type||"lesson";
     var learningLesson=t0==="lesson"&&extra&&extra.learningLesson;
     var topic=learningLesson?learningResultTopicHtml(learningLesson):"";
+    var loopMission=loopFrame?loopMissionHtml(loopFrame):"";if(loopMission)topic=loopMission;
     var review=learningLesson?learningResultReviewHtml(data.learning_result.review):"";
     var finishChar=(t0==="checkpoint"||t0==="level")?"dragon":"panda";
     /* Normal darsda Panda asosiy maskot bo'lib qoladi; checkpoint/level
@@ -3124,13 +3153,14 @@ var App={
       var showStreak=!!(streak&&streak.extended&&Number(streak.now)>0);
       var heading=learningLesson?esc(lu.lessonH):V.h;
       $("#lu-stage").innerHTML='<div class="lu-emb">'+V.emb+'</div><h2>'+heading+'</h2>'
-        +(learningLesson?topic:'<p>'+V.p+'</p>')+rewards+review;
+        +(learningLesson||loopMission?topic:'<p>'+V.p+'</p>')+rewards+review;
       /* A completed part whose next part is ready ends on that part's sheet. */
       var toNextPart=!firstCp&&t0!=="level"&&typeof window._pendingCheckpointNextIdx==="number";
       $("#lu-cta").setAttribute("onclick",(showStreak?"event.stopPropagation();":"")+(firstCp?(showStreak?"App.showStreakScreen('checkpoint')":"App.openCheckpointNext()"):toNextPart?(showStreak?"App.showStreakScreen('next')":"App.openCheckpointNext()"):(showStreak?"App.showStreakScreen()":"App.closeLevelUp()")));
       var nextLabel=courseMessage("nextLessonOpen",LANG==="ru"?"Открыть следующий урок":LANG==="tj"?"Кушодани дарси оянда":"Keyingi darsni ochish");
       var continueLabel=learningLesson?esc(courseMessage("learningResult.continue",lu.cont)):lu.cont;
-      $("#lu-cta").innerHTML='<i class="ti ti-arrow-right"></i> '+(firstCp&&!showStreak?nextLabel:continueLabel);
+      var loopQ=loopFrame&&toNextPart?loopNextQuestion(loopFrame):"";
+      $("#lu-cta").innerHTML='<i class="ti ti-arrow-right"></i> '+(loopQ?'<span class="lu-cta-txt"><span>'+continueLabel+'</span><small>'+esc(loopQ)+'</small></span>':(firstCp&&!showStreak?nextLabel:continueLabel));
       $("#levelup").classList.add("on");
       setTimeout(function(){var e=document.querySelector("#lu-stage .lu-emb");if(e)e.classList.add("in")},60);
       if(!fxOff())luRain();beep([523,659,784,1046]);haptic("ok");
@@ -3717,8 +3747,8 @@ function loadLessonData(lv,n){
   var key=lessonDataKey(lv,n),scope=localUserScope();
   if(LESSON_DATA_CACHE[key])return Promise.resolve(cloneJson(LESSON_DATA_CACHE[key]));
   if(LESSON_DATA_PROMISES[key])return LESSON_DATA_PROMISES[key].then(cloneJson);
-  var lessonRequest=PWA_COURSE_HOST?_apiGet(lessonDataUrl(lv,n)):
-    fetch(lessonDataUrl(lv,n),{headers:{"X-Telegram-Init-Data":INIT_DATA},cache:"no-store"});
+  var lessonRequest=PWA_COURSE_HOST?_apiGet(lessonDataUrl(lv,n),{headers:loopHeaders()}):
+    fetch(lessonDataUrl(lv,n),{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA},loopHeaders()),cache:"no-store"});
   LESSON_DATA_PROMISES[key]=lessonRequest.then(function(r){
     if(!r.ok){var error=new Error("not_found");error.status=r.status;throw error}
     return r.json();
@@ -4444,7 +4474,7 @@ function openLessonSheet(idx){
      "davom etish" yoki "takrorlash" qoladi. */
   var cta=l.status==="current"?'<button class="scta" onclick="startLesson('+idx+')"><i class="ti ti-player-play"></i> '+courseMessage("cont",T().cont)+'</button>'
     :'<button class="scta ghost" onclick="startLesson('+idx+')"><i class="ti ti-refresh"></i> '+courseMessage("repeat",T().repeat)+'</button>';
-  App.openSheet(lessonSheetHead(l,chip)+stars+'</div>'
+  App.openSheet(lessonSheetHead(l,chip)+stars+'</div>'+loopNextSheetHtml(l)
     +'<div class="pmeta"><span>'+n+' '+courseMessage("stage",T().stage)+'</span><span>'+prog+' / '+n+' '+courseMessage("completeOf",T().completeOf)+'</span></div><div class="secs">'+secs+'</div>'+cta);
   fitSheetHeader();
   /* Start fetching the initial pronunciation before "Continue" is tapped. */
@@ -4970,6 +5000,7 @@ function startLesson(idx,opts){
   opts=opts||{};
   if(!opts.foundationCleared&&requireFoundationBefore(function(){var nextOpts={};for(var ok in opts)nextOpts[ok]=opts[ok];nextOpts.foundationCleared=true;startLesson(idx,nextOpts)}))return;
   window._afterLessonSheetClose=null; // starting a part is not a return to the map
+  LOOP_NEXT_QUESTION=null; // entry revalidates the promise against the actual plan
   var l=allLessons()[idx];App.closeSheet();
   if(!l)return;
   if(isPremiumLocked(l)){openLockedLessonSheet(idx);return}
@@ -4989,7 +5020,7 @@ function startLesson(idx,opts){
     Flow.previewHalf=!!l.preview_half;if(Flow.previewHalf&&PWA_COURSE_HOST&&window.HSKPwaInlinePro&&HSKPwaInlinePro.prefetch)HSKPwaInlinePro.prefetch({source:"v3_locked_lesson"}); /* NXT-001 2.12: this lesson opens the Pro sheet at its half */
     Flow.previewHalfAt=Flow.previewHalf?Math.max(1,Math.floor(Flow.queue.length/2)):0;
     if(Flow.previewHalf)Flow.i=Math.min(Flow.i,Math.max(0,Flow.previewHalfAt-1));
-    adaptiveLoad(lv,l.n);
+    adaptiveLoad(lv,l.n);loopLoad(d,lv,l.n);
     trackCourseEvent("lesson_started",{
       source:"course_v3",
       lesson_order:l.n,
@@ -5664,6 +5695,7 @@ function renderFlowCard(){
   var t=c.type;
   renderLessonCoach(c,"idle");
   trackFlowCard(c);
+  loopPrepare(c);
   var w=(c&&c.word)||null,writeTarget="",writeInfo={};
   if(t==="active_word"||t==="_word_flash"||t==="_word_listen"||t==="_word_pick_meaning"||t==="_word_pick_hanzi"){
     writeTarget=w&&w.zh;
@@ -6162,7 +6194,7 @@ function lessonPronRecord(st,target,pinyin,ui){
         .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
         .then(function(o){
           if(st.cancelled)return;st.busy=false;
-          clog("mic_result",(o&&o.j&&o.j.ok===true)?"ok":"fail",{mime:blob.type||_mt,ext:_ext,size:blob.size,heard:((o&&o.j&&o.j.heard)||"").slice(0,24),code:(o&&o.j&&o.j.code)||""});
+          clog("mic_result",(o&&o.j&&o.j.ok===true)?"ok":"fail",{mime:blob.type||_mt,ext:_ext,size:blob.size,code:(o&&o.j&&o.j.code)||""});
           ui.result(o);
         })
         .catch(function(){if(st.cancelled)return;st.busy=false;clog("mic_neterr","",{mime:blob.type||_mt,ext:_ext,size:blob.size});ui.setBtn(courseMessage("say",T().say));ui.hint(_prL().netErr)});
@@ -6520,6 +6552,255 @@ function adaptiveFlushOutbox(){
       .then(function(){step(i+1)});
   })(0);
 }
+/* ---------- Learning Loop: sahna va vazifa (3.3) ----------
+   Server rejasi (lesson_plan.learning_loop) bitta elementni anchor kartasidan
+   KEYIN beradi. Kvitansiya shu anchor ko'rsatilganda so'raladi va birinchi
+   ko'rsatishdan oldin lease bilan tekshiriladi (so'rov YUBORILGANidan <45 s).
+   Asosiy navbat (Flow.queue), resume indeksi, ball, yurak, XP va streak bunga
+   bog'liq EMAS. Reja, kvitansiya, start yoki tarmoq xatosida element jim
+   o'tkazib yuboriladi; dars odatdagidek davom etadi. Vazifa javobi (model)
+   faqat server javobidan keyin chiziladi. */
+var Loop={token:0,item:null,family:"",purpose:"",level:"",lesson:0,anchorRef:"",anchor:-1,slot:-1,ticket:null,receipt:null,done:false,card:null};
+var LOOP_LEASE=null,LOOP_NEXT_QUESTION=null,LOOP_WORDS={owner:"",level:"",data:null,state:"idle",token:0};
+function loopText(key){return courseMessage("learningLoop."+key,"")}
+function loopFill(s,v){return String(s||"").replace(/\{(\w+)\}/g,function(m,k){return Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m})}
+function loopLease(){if(!LOOP_LEASE&&LOOP_CAPABLE){try{LOOP_LEASE=window.createLearningLoopReceiptLease()}catch(e){LOOP_LEASE=null}}return LOOP_LEASE}
+function loopPost(action,body,ms){
+  var ctrl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctrl)ctrl.abort()},ms||8000);
+  return _apiPost("/api/v3/learning-loop/"+action,body,{headers:loopHeaders(),signal:ctrl&&ctrl.signal})
+    .then(function(r){clearTimeout(timer);return r.json().catch(function(){return null}).then(function(d){return r.ok?d:null})},
+      function(e){clearTimeout(timer);throw e});
+}
+function loopReset(){
+  Loop.token++;
+  if(Loop.card)stopSpeak();
+  if(LOOP_LEASE)LOOP_LEASE.invalidate();
+  Loop.item=null;Loop.anchorRef="";Loop.anchor=-1;Loop.slot=-1;Loop.ticket=null;Loop.receipt=null;Loop.done=false;Loop.card=null;
+  var btn=$("#f-barbtn");if(btn&&btn.onclick===loopContinue)btn.onclick=Flow.next;
+}
+function loopLoad(d,level,lessonOrder){
+  loopReset();
+  if(!LOOP_CAPABLE||!adaptiveEligible()||Flow.previewHalf||["uz","ru","tj"].indexOf(LANG)<0)return;
+  var plan=lessonPlanOf(d),loop=plan&&plan.learning_loop,item=loop&&Array.isArray(loop.items)?loop.items[0]:null;
+  var purpose=item&&({scene:"formative",mission:"mission"})[item.family];
+  var ref=loop&&loop.anchor&&typeof loop.anchor.after_ref==="string"?loop.anchor.after_ref:"";
+  if(!purpose||!ref||typeof item.item_id!=="string")return;
+  var q=Flow.queue||[],at=-1;
+  for(var k=0;k<q.length;k++){if(q[k]&&q[k]._materialRef===ref){at=k;break}}
+  /* Resume anchor'dan o'tib ketgan: qo'shimcha ish qo'shilmaydi. */
+  if(at<0||at<Flow.i)return;
+  var lease=loopLease();if(!lease)return;
+  lease.setContext(localUserScope(),COURSE_SESSION_ID+"|"+level+"|"+lessonOrder);
+  Loop.item=item;Loop.family=item.family;Loop.purpose=purpose;Loop.level=level;Loop.lesson=Number(lessonOrder);
+  Loop.anchorRef=ref;Loop.anchor=at;Loop.slot=at+1;
+}
+/* Faqat bitta element oldinda: kvitansiya anchor kartasi chizilganda so'raladi. */
+function loopPrepare(c){
+  if(!Loop.item||Loop.ticket||Loop.done||!c||c._materialRef!==Loop.anchorRef||Flow.i!==Loop.anchor||!adaptiveEligible())return;
+  var lease=loopLease(),ticket=lease&&lease.begin();if(!ticket)return;
+  var token=Loop.token,item=Loop.item;Loop.ticket=ticket;
+  loopPost("receipts/issue",{request_id:ticket.requestId,level:Loop.level,lesson_order:Loop.lesson,language:LANG,item_id:item.item_id,purpose:Loop.purpose},10000)
+    .then(function(d){
+      if(token!==Loop.token||Loop.ticket!==ticket)return;
+      var receipt=lease.bind(ticket,d);
+      if(receipt&&loopValid(receipt))Loop.receipt=receipt;else{lease.invalidate();Loop.done=true}
+    })
+    .catch(function(){if(token===Loop.token&&Loop.ticket===ticket){lease.invalidate();Loop.done=true}});
+}
+function loopValid(r){
+  var q=r&&r.question,p=r&&r.presentation;
+  if(!q||typeof q.prompt!=="string"||!p||p.family!==Loop.family||r.purpose!==Loop.purpose||!Array.isArray(p.turns))return false;
+  if(Loop.family==="scene"?(!r.key_exposed||!p.turns.length||!(Array.isArray(q.answer_tokens)||Number.isInteger(q.answer_index))):r.key_exposed)return false;
+  if(Array.isArray(q.tokens))return q.tokens.length>=2&&q.tokens.length<=30;
+  return Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8;
+}
+function loopShow(){
+  if(!Loop.item||Loop.done||Loop.slot<0||Flow.i<Loop.slot||!adaptiveEligible())return false;
+  Loop.done=true;
+  var receipt=Loop.receipt,lease=LOOP_LEASE;
+  /* Lease birinchi ko'rsatishdan OLDIN tekshiriladi; kechikkan javob ko'rsatilmaydi. */
+  if(!receipt||!lease||!lease.start(Loop.ticket,receipt.id)){if(lease)lease.invalidate();return false}
+  var card={token:Loop.token,receipt:receipt,purpose:Loop.purpose,family:Loop.family,line:[],locked:false,answered:false};
+  Loop.card=card;
+  var owned={receipt_id:receipt.id,purpose:card.purpose};
+  card.started=loopPost("receipts/start",owned).then(function(d){
+    if(!d||d.ok!==true||d.started!==true)throw new Error("loop_start");
+    if(Loop.card===card)loopPost("receipts/shown",{receipt_id:receipt.id,purpose:card.purpose,session_id:COURSE_SESSION_ID}).catch(function(){});
+    return true;
+  });
+  card.started.catch(function(){});
+  loopRender(card);
+  return true;
+}
+function loopTurnHtml(t,fresh){
+  var sp=t&&t.speaker==="A"?"A":"B",zh=String((t&&t.zh)||"");
+  return '<div class="line '+sp+(fresh?' loop-model':'')+'"><div class="ava">'+sp+'</div><div class="bub"><button class="au" type="button" data-say="'+esc(zh)+'" aria-label="'+esc(courseMessage("listen",T().listen||""))+'"><i class="ti ti-volume" aria-hidden="true"></i></button><div class="z3 han" lang="zh">'+esc(zh)+'</div><div class="p3">'+esc((t&&t.pinyin)||"")+'</div><div class="t3">'+esc((t&&t.translation)||"")+'</div></div></div>';
+}
+/* Ovoz faqat bosilganda (avtomatik ijro yo'q); chiqishda stopSpeak tozalaydi. */
+function loopBindAudio(root){if(root)root.querySelectorAll("button[data-say]").forEach(function(b){b.onclick=function(){speak(b.getAttribute("data-say"))}})}
+function loopRender(card){
+  var r=card.receipt,q=r.question,p=r.presentation,body=$("#f-body"),scene=card.family==="scene",tiles=Array.isArray(q.tokens);
+  cancelLessonPron();body.classList.remove("has-lesson-pron");hideBar();setWriteBtn("");
+  var dock=$("#f-coach-dock");if(dock)dock.classList.remove("on");
+  saveLessonResume();
+  $("#f-cta").style.display="none";
+  setFlowStage("",'<span class="foundation-step"><i class="ti ti-'+(scene?"messages":"target")+'" aria-hidden="true"></i> '+esc(loopText(scene?"scene":"mission"))+'</span>');
+  var me=p.learner_speaker==="A"?"A":"B";
+  var html='<div class="loop-card"><div class="dia"><div class="scene"><i class="ti ti-map-pin" aria-hidden="true"></i> '+esc(p.scene_label||"")+'</div>'
+    +p.turns.slice(0,5).map(function(t){return loopTurnHtml(t,false)}).join("")
+    +(scene?'<div class="line '+me+' loop-gap" id="lp-gap"><div class="ava">'+me+'</div><div class="bub"><div class="z3">…</div><small>'+esc(loopText("yourTurn"))+'</small></div></div>':'')
+    +'<div id="lp-after"></div></div>'
+    +'<div class="qq">'+esc(scene?loopText(tiles?"sceneTiles":"sceneChoice"):q.prompt)+'</div>';
+  if(tiles)html+='<div class="tokens" id="lp-line"></div><div class="bank" id="lp-bank"></div>';
+  else html+=q.options.map(function(o,k){return '<button class="opt" type="button" data-k="'+k+'"><span class="k">'+"ABCDEFGH"[k]+'</span>'+esc(String(o))+'</button>'}).join("");
+  body.innerHTML=html+'<div class="loop-status" id="lp-status" role="status" aria-live="polite"></div></div>';
+  loopBindAudio(body);
+  if(tiles)loopDrawBuilder(card);
+  else body.querySelectorAll(".loop-card .opt").forEach(function(el){el.onclick=function(){loopPick(card,Number(el.dataset.k))}});
+}
+function loopDrawBuilder(card){
+  if(Loop.card!==card)return;
+  var tokens=card.receipt.question.tokens,line=card.line,lineEl=$("#lp-line"),bankEl=$("#lp-bank");if(!lineEl||!bankEl)return;
+  lineEl.innerHTML=line.map(function(bi,pos){return '<button class="tok han" type="button" data-pos="'+pos+'">'+esc(tokens[bi])+'</button>'}).join("");
+  bankEl.innerHTML=tokens.map(function(x,i){return line.indexOf(i)>=0?'<span class="tok han ghost" aria-hidden="true">'+esc(x)+'</span>':'<button class="tok han" type="button" data-i="'+i+'">'+esc(x)+'</button>'}).join("");
+  lineEl.querySelectorAll("button").forEach(function(el){el.onclick=function(){if(card.locked)return;line.splice(Number(el.dataset.pos),1);loopDrawBuilder(card)}});
+  bankEl.querySelectorAll("button").forEach(function(el){el.onclick=function(){
+    var i=Number(el.dataset.i);if(card.locked||line.indexOf(i)>=0)return;line.push(i);loopDrawBuilder(card);
+    if(line.length===tokens.length){card.locked=true;loopSubmit(card,{selected_tokens:line.map(function(bi){return tokens[bi]})})}
+  }});
+}
+function loopPick(card,k){
+  if(Loop.card!==card||card.locked)return;card.locked=true;
+  document.querySelectorAll("#f-body .loop-card .opt").forEach(function(o){o.style.pointerEvents="none"});
+  loopSubmit(card,{selected_index:k});
+}
+function loopSubmit(card,answer){
+  var r=card.receipt,q=r.question,tiles="selected_tokens" in answer,local=null;
+  /* Sahna (formative): kalit ochiq — mavjud 2.11 qoidasi bilan darhol javob, server qayta baholaydi.
+     Vazifa: kalit yo'q, server hukmigacha neytral holat. */
+  if(card.family==="scene")local=localGrade({options:q.options,tokens:q.tokens,key:{answer_index:q.answer_index,answer_tokens:q.answer_tokens,
+    correct_answer:Array.isArray(q.answer_tokens)?q.answer_tokens.join(""):(Array.isArray(q.options)&&Number.isInteger(q.answer_index)?String(q.options[q.answer_index]):""),explanation:q.explanation||""}},
+    tiles?answer.selected_tokens:answer.selected_index);
+  if(local)loopVerdict(card,local.correct,answer.selected_index,local.correct_index);
+  else{var st=$("#lp-status");if(st)st.textContent=loopText("checking")}
+  var body={receipt_id:r.id,purpose:card.purpose};for(var key in answer)body[key]=answer[key];
+  card.started.then(function(){return loopPost("receipts/answer",body)}).then(function(d){
+    if(Loop.card!==card)return;
+    if(!d||d.ok!==true){loopUnchecked(card,local);return}
+    if(!local)loopVerdict(card,!!d.correct,answer.selected_index,d.feedback&&d.feedback.correct_index);
+    loopReveal(card,d.presentation,local);
+  }).catch(function(){if(Loop.card===card)loopUnchecked(card,local)});
+}
+/* `showBar` EMAS: u streak, yurak, objective va resume'ga yozadi. */
+function loopVerdict(card,ok,selected,correctIndex){
+  if(card.answered)return;card.answered=true;
+  var st=$("#lp-status");if(st)st.textContent="";
+  document.querySelectorAll("#f-body .loop-card .opt").forEach(function(o){var k=Number(o.dataset.k);if(k===correctIndex)o.classList.add("sel");else if(!ok&&k===selected)o.classList.add("bad")});
+  document.querySelectorAll("#lp-line .tok").forEach(function(t){t.classList.add(ok?"ok":"no")});
+  beep(ok?[660,880]:[200,150]);haptic(ok?"ok":"no");
+  loopBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong));
+}
+function loopReveal(card,pres,local){
+  var model=pres&&pres.model,after=$("#lp-after"),gap=$("#lp-gap");
+  if(model&&typeof model.zh==="string"&&model.zh){
+    var line=loopTurnHtml(model,true);
+    if(gap)gap.outerHTML=line;else if(after)after.insertAdjacentHTML("beforeend",'<div class="adaptive-note">'+esc(loopText("model"))+'</div>'+line);
+  }else if(gap&&local&&local.correct_answer){var z=gap.querySelector(".z3");if(z){z.textContent=local.correct_answer;z.className="z3 han"}var s=gap.querySelector("small");if(s)s.remove()}
+  var more=pres&&Array.isArray(pres.continuation)?pres.continuation.slice(0,4):[];
+  if(after&&more.length)after.insertAdjacentHTML("beforeend",more.map(function(t){return loopTurnHtml(t,true)}).join(""));
+  loopBindAudio($("#f-body .loop-card"));
+}
+function loopUnchecked(card,local){
+  var st=$("#lp-status");if(st)st.textContent="";
+  if(local){loopReveal(card,null,local);return}
+  if(!card.answered){card.answered=true;loopBar(null,loopText("unchecked"))}
+}
+function loopBar(ok,msg){
+  var bar=$("#f-bar");bar.className="fbar show"+(ok===true?" ok":ok===false?" no":"");
+  $("#f-msg").innerHTML='<span>'+esc(msg)+'</span>';
+  var btn=$("#f-barbtn");btn.textContent=courseMessage("next",T().next);btn.onclick=loopContinue;
+  setTimeout(function(){try{bar.scrollIntoView({block:"end"})}catch(e){}},20);
+}
+function loopContinue(){
+  var btn=$("#f-barbtn");if(btn)btn.onclick=Flow.next;
+  var card=Loop.card;Loop.card=null;hideBar();stopSpeak();
+  if(card&&card.token===Loop.token&&adaptiveEligible()){if(!adaptiveShow())renderFlowCard()}else Flow.next();
+}
+/* ---------- Learning Loop natijasi (D8): mavjud natija ekrani slotlari ---------- */
+function loopResultFrame(d,owner,level){
+  var f=d&&d.learning_loop_result;
+  if(!LOOP_CAPABLE||!f||typeof f!=="object"||f.version!==1||d.ok!==true||d.duplicate||(d.gamification&&d.gamification.duplicate))return null;
+  if(!(d._status>=200&&d._status<300)||!MAP||MAP.level!==level)return null;
+  if(PWA_COURSE_HOST&&(!owner||owner!==PWA_COURSE_USER_ID||PWA_LOGOUT_PENDING))return null;
+  return f;
+}
+function loopGoalHtml(g){
+  if(!g||typeof g!=="object")return "";
+  if(g.emphasis==="recognition_coverage"){
+    var c=g.recognition_coverage,rec=c&&c.skill_counts&&c.skill_counts.recognition_choice;
+    if(!c||!(Number(c.vocabulary_words_total)>0))return "";
+    return '<span class="lu-result-note">'+esc(loopFill(loopText("goalExam"),{level:courseLevelLabel(c.level),seen:Number(c.exposed_words)||0,total:Number(c.vocabulary_words_total),checked:rec?Number(rec.assessed_words)||0:0}))+'</span>';
+  }
+  var counts=g.demonstrated_by_mode||{},n=0;
+  Object.keys(counts).forEach(function(k){n+=Math.max(0,Number(counts[k])||0)});
+  return n>0?'<span class="lu-result-note">'+esc(loopFill(loopText("goalTasks"),{count:n}))+'</span>':"";
+}
+/* Vazifa kartasi: qiymat-birinchi mavzu slotida. "Bajarildi" faqat server tasdiqlagan
+   birinchi mustaqil javobda va shu vazifa/usul doirasida. */
+function loopMissionHtml(f){
+  var m=f&&f.mission,ex=m&&m.example;
+  if(!m||typeof m.statement!=="string"||!ex||typeof ex.zh!=="string")return "";
+  var shown=m.status==="demonstrated_in_task_mode";
+  return '<div class="lu-learning-topic lu-loop-mission"><span class="lu-loop-status'+(shown?' ok':'')+'"><i class="ti ti-'+(shown?'circle-check':'target')+'" aria-hidden="true"></i> '
+    +esc(loopText(shown?"statusDemonstrated":"statusPractised"))+(shown?' · '+esc(loopText(m.response_mode==="tiles"?"modeTiles":"modeChoice")):'')+'</span>'
+    +'<strong>'+esc(m.statement)+'</strong><span class="han" lang="zh">'+esc(ex.zh)+'</span>'
+    +(ex.pinyin?'<span class="lu-loop-py">'+esc(ex.pinyin)+'</span>':'')+(ex.translation?'<span>'+esc(ex.translation)+'</span>':'')
+    +loopGoalHtml(f.goal)+'</div>';
+}
+/* Vaqt plitkasi o'rniga: shu qismdagi yangi uchratilgan so'zlar (taqqoslanadigan oyna bo'lsagina). */
+function loopCollectionTile(f){var c=f&&f.collection&&f.collection.change,n=c&&Number(c.exposed_words);return Number.isInteger(n)&&n>=0?["+"+n,loopText("tileWords"),"a-blue"]:null}
+function loopNextQuestion(f){var q=f&&f["continue"]&&f["continue"].question;return typeof q==="string"&&q.trim()?q.trim().slice(0,200):""}
+function loopNextSheetHtml(l){
+  var q=LOOP_NEXT_QUESTION;
+  return q&&l&&l.status==="current"&&q.level===((MAP&&MAP.level)||"")&&Number(q.n)===Number(l.n)
+    ?'<div class="loop-next-q"><i class="ti ti-help-circle" aria-hidden="true"></i><span>'+esc(q.text)+'</span></div>':"";
+}
+/* ---------- Profil: «So'zlarim» (D5, faqat o'qish) ----------
+   Nazorat guruhi yoki o'chirilgan rejimda server enabled:false beradi — blok
+   umuman chiqmaydi. Sonlar kuzatilgan pastki chegara; "o'rganildi" deyilmaydi. */
+function loopWordsHtml(){return LOOP_CAPABLE?'<div id="loop-words-root"></div>':""}
+function loopWordsMount(force){
+  var root=$("#loop-words-root");if(!root)return;
+  var owner=localUserScope(),level=(MAP&&MAP.level)||"";
+  if(LOOP_WORDS.owner!==owner||LOOP_WORDS.level!==level)LOOP_WORDS={owner:owner,level:level,data:null,state:"idle",token:LOOP_WORDS.token+1};
+  if(force||LOOP_WORDS.state==="idle")loopWordsLoad();
+  root.innerHTML=loopWordsBody();
+}
+function loopWordsLoad(){
+  var token=++LOOP_WORDS.token,owner=LOOP_WORDS.owner;LOOP_WORDS.state="loading";
+  loopPost("collection",{limit:50}).then(function(d){
+    if(token!==LOOP_WORDS.token||owner!==localUserScope())return;
+    LOOP_WORDS.data=d&&d.ok===true&&d.enabled===true&&d.collection&&typeof d.collection==="object"?d.collection:null;
+    LOOP_WORDS.state=LOOP_WORDS.data?"ready":"off";loopWordsRender();
+  }).catch(function(){if(token===LOOP_WORDS.token){LOOP_WORDS.state=LOOP_WORDS.data?"ready":"idle";loopWordsRender()}});
+}
+function loopWordsRender(){var root=$("#loop-words-root");if(root)root.innerHTML=loopWordsBody()}
+function loopScopeLabel(s){
+  var levels=s&&Array.isArray(s.levels)&&s.kind!=="current_band"?s.levels:[s&&s.level];
+  return levels.filter(Boolean).map(function(lv){return courseLevelLabel(lv)}).join(", ");
+}
+function loopWordsBody(){
+  var c=LOOP_WORDS.data,busy=LOOP_WORDS.state==="loading";if(!c)return "";
+  var s=c.scope||{},bounded=s.receipt_history==="bounded"||s.completion_history==="bounded"||!!s.vocabulary_limit_reached;
+  var rec=c.skill_counts&&c.skill_counts.recognition_choice,seen=Number(c.exposed_words)||0;
+  var due=(Array.isArray(c.items)?c.items:[]).filter(function(w){var m=w&&w.modes;return m&&typeof w.zh==="string"&&Object.keys(m).some(function(k){return m[k]&&m[k].due_for_review===true})}).slice(0,4);
+  return '<div class="sech loop-words-head"><span>'+esc(loopText("wordsTitle"))+'</span><button type="button" class="loop-words-refresh" aria-label="'+esc(loopText("refresh"))+'" onclick="loopWordsMount(true)"'+(busy?' aria-busy="true" disabled':'')+'><i class="ti ti-refresh" aria-hidden="true"></i></button></div>'
+    +'<div class="card2 loop-words"><div class="loop-words-stats"><div><b>'+(bounded?"≥":"")+seen+'</b><small>'+esc(loopText("wordsSeen"))+'</small></div><div><b>'+(rec?Number(rec.assessed_words)||0:0)+'</b><small>'+esc(loopText("wordsChecked"))+'</small></div></div>'
+    +'<div class="loop-words-scope">'+esc(loopFill(loopText("scope"),{scope:loopScopeLabel(s)}))+'</div>'
+    +(due.length?'<div class="loop-words-due"><span>'+esc(loopText("wordsDue"))+'</span>'+due.map(function(w){return '<div class="loop-word"><span class="han" lang="zh">'+esc(w.zh)+'</span><span class="py">'+esc(w.pinyin||"")+'</span><span class="tr">'+esc(w.translation||"")+'</span></div>'}).join("")+'</div>'
+      :(seen?'':'<p class="loop-words-empty">'+esc(loopText("wordsEmpty"))+'</p>'))
+    +'<button type="button" class="loop-words-review" onclick="App.openRecog()"><i class="ti ti-repeat" aria-hidden="true"></i> '+esc(loopText("reviewDue"))+'</button></div>';
+}
 Flow.next=function(){
   hideBar();
   /* Duolingo uslubi: darsdagi BIRINCHI xatodan keyin panda dalda ekrani —
@@ -6539,6 +6820,7 @@ Flow.next=function(){
   /* Repair queue indekslari dinamik. Har bir spacer/base o'tilganda semantic
      cursorni ham yangilaymiz — reload bir kartani takrorlamaydi yoki tashlamaydi. */
   Flow.answered=false;saveLessonMastery();
+  if(loopShow())return;
   if(Flow.i>=Flow.queue.length){flowDone()}else if(!adaptiveShow()){renderFlowCard()}
 };
 function luRain(){var cols=['#FF5A4E','#FFC800','#58CC02','#49C0F8','#fff'],el=$("#levelup");for(var n=0;n<24;n++){(function(){var c=document.createElement('span');c.className='lu-conf';c.style.left=(4+Math.random()*92)+'%';c.style.background=cols[n%5];el.appendChild(c);var dx=Math.random()*70-35,rot=Math.random()*720-360;requestAnimationFrame(function(){c.classList.add('fall');c.style.transform='translate('+dx+'px,760px) rotate('+rot+'deg)';c.style.opacity='0'});setTimeout(function(){c.remove()},1750)})()}}
@@ -6649,10 +6931,10 @@ function _fetchCourseMap(lv,signal){
     +"&sid="+encodeURIComponent(COURSE_SESSION_ID)+"&source="+encodeURIComponent(entrySource);
   var request=PWA_COURSE_HOST?pwaCourseActor().then(function(actor){
     return fetch(url.replace("/api/v3/map?","/api/v3/pwa/map?"),{
-      method:"POST",headers:{"X-HSK-PWA-CSRF":actor.csrf},
+      method:"POST",headers:Object.assign({"X-HSK-PWA-CSRF":actor.csrf},loopHeaders()),
       credentials:"same-origin",cache:"no-store",signal:signal,redirect:"error"
     });
-  }):fetch(url,{headers:{"X-Telegram-Init-Data":INIT_DATA},cache:"no-store",signal:signal});
+  }):fetch(url,{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA},loopHeaders()),cache:"no-store",signal:signal});
   return request.then(function(r){
     if(PWA_COURSE_HOST){
       if(r.status===401){
@@ -6759,7 +7041,7 @@ function learningResultReviewHtml(review){
   return plan&&!plan.complete&&todayPlanNextIdx(plan)>=0
     ?'<div class="lu-result-note">'+esc(courseMessage("learningResult.nextHint",""))+'</div>':"";
 }
-function applyLessonDone(cur,d,showLearningResult){
+function applyLessonDone(cur,d,showLearningResult,loopResult){
   var rankBefore=Number(d&&d.rank_before)||0;
   if(PWA_COURSE_HOST&&d&&d.ok===true&&!d.duplicate){
     window._pendingPwaLessonFeedback={kind:"lesson",confirmed:true,lessonId:Number(cur&&cur.n)||0,
@@ -6812,6 +7094,9 @@ function applyLessonDone(cur,d,showLearningResult){
   var nextPartSheet=!!(d&&d.ok&&next&&next.status==="current"&&!isPremiumLocked(next));
   window._pendingCheckpointNextIdx=(firstCheckpointNext||nextPartSheet)?al.indexOf(next):null;
   window._pendingCheckpointSalesBridge=firstCheckpointNext;
+  var loopQuestion=loopResult&&nextPartSheet&&!firstCheckpointNext?loopNextQuestion(loopResult):"";
+  LOOP_NEXT_QUESTION=loopQuestion?{level:(MAP&&MAP.level)||"",n:Number(next.n)||0,text:loopQuestion}:null;
+  if(loopResult)LOOP_WORDS.state="idle";
   renderAll();
   if(d&&d.ok)refreshCourseProgress(true);
   if(al.every(function(l){return l.status==="done"})){
@@ -6823,7 +7108,7 @@ function applyLessonDone(cur,d,showLearningResult){
   }
   /* Checkpoint (HSK darsining yakuniy qismi) — kattaroq bayram varianti. */
   App.showLevelUp(cur&&cur.checkpoint?"checkpoint":"lesson",d,{
-    src:cur&&cur.src,learningLesson:showLearningResult?cur:null
+    src:cur&&cur.src,learningLesson:showLearningResult?cur:null,loopResult:loopResult||null
   });
 }
 function flowDone(){
@@ -6836,7 +7121,7 @@ function flowDone(){
   if(!INIT_DATA&&!PWA_COURSE_HOST){applyLessonDone(cur,null);return}
   var doneIdx=Flow.lessonIdx;
   var resultOwner=PWA_COURSE_USER_ID,resultLevel=MAP.level;
-  _apiPost("/api/v3/lesson/complete",{lesson_id:cur.n,level:MAP.level||"hsk1",lang:LANG,session_id:COURSE_SESSION_ID,completion_proof:LESSON_COMPLETION_PROOF,mistakes:(Flow.mistakes||[]).slice(0,50)})
+  _apiPost("/api/v3/lesson/complete",{lesson_id:cur.n,level:MAP.level||"hsk1",lang:LANG,session_id:COURSE_SESSION_ID,completion_proof:LESSON_COMPLETION_PROOF,mistakes:(Flow.mistakes||[]).slice(0,50)},{headers:loopHeaders()})
     .then(function(r){
       if(window.HskDiag)HskDiag.report("lessons","save_unconfirmed","lesson_complete",r.status);
       return r.json().catch(function(error){
@@ -6861,7 +7146,7 @@ function flowDone(){
         !PWA_LOGOUT_PENDING&&MAP&&MAP.level===resultLevel&&d._status>=200&&d._status<300&&
         d.ok===true&&!d.duplicate&&!(d.gamification&&d.gamification.duplicate)&&
         result&&Object.prototype.hasOwnProperty.call(result,"review");
-      applyLessonDone(cur,d,showLearningResult);
+      applyLessonDone(cur,d,showLearningResult,loopResultFrame(d,resultOwner,resultLevel));
     })
     .catch(function(){showLessonCompleteRetry(serverSaveErrorText())}).then(function(){if(PWA_COURSE_HOST)adaptiveFlushOutbox()}); /* 2.11: answers kept on the device are sent once lesson/complete has settled. */
 }
@@ -8250,6 +8535,7 @@ function renderProfile(){
     +(goalLabel()?'<div class="profile-goal-row"><span class="lvb goal"><i class="ti ti-target"></i> '+esc(goalLabel())+'</span></div>':'')+'</div></div>'
     +(PWA_COURSE_HOST?"":friendsLink)
     +profileAccuracyHtml()
+    +loopWordsHtml()
     +'<div id="pomp-desktop-profile-root"></div>'
     +(PWA_COURSE_HOST?'<div class="sech p45-profile-streak-heading"><span>'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'</span><button type="button" class="p45-profile-streak-link" data-progress="streak" onclick="window.HskPwaProgress&&HskPwaProgress.open(\'streak\')" aria-label="'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'"><i class="ti ti-flame" aria-hidden="true"></i> '+streak+' <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="card2"><div class="cal">'+streakCalHtml()+'</div></div>':'<div class="sech" style="display:flex;justify-content:space-between"><span>'+p.calTitle+'</span><span style="color:var(--cin)"><i class="ti ti-flame" style="font-size:12px"></i> '+streak+' '+courseMessage("streak",t.streak)+'</span></div><div class="card2"><div class="cal">'+streakCalHtml()+'</div></div>')
     +(!PWA_COURSE_HOST&&showProLink?'<button type="button" class="profile-pro-link" onclick="App.goPay(\'profile_after_streak\')"><i class="ti ti-crown" aria-hidden="true"></i><span>'+esc(c.pro)+'</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>':'')
@@ -8261,6 +8547,7 @@ function renderProfile(){
     +'<div style="height:14px"></div>';
   if(window.HskProfileCarousel)window.HskProfileCarousel.mount();
   if(window.PompDesktopDownload&&window.PompDesktopDownload.renderProfile)window.PompDesktopDownload.renderProfile();
+  loopWordsMount();
 }
 
 /* ---------- sales_value_v1 outcome bridge + paywall ---------- */
@@ -8949,7 +9236,7 @@ var PRON=(function(){
       .then(function(o){
         busy=false;if(!live())return;
         var heard=(o&&o.j&&o.j.heard)||"";
-        clog("mic_result",(o&&o.j&&o.j.ok===true)?"ok":"fail",{mime:blob.type||mt,ext:_ext,size:blob.size,heard:heard.slice(0,24),code:(o&&o.j&&o.j.code)||""});
+        clog("mic_result",(o&&o.j&&o.j.ok===true)?"ok":"fail",{mime:blob.type||mt,ext:_ext,size:blob.size,code:(o&&o.j&&o.j.code)||""});
         if(!o.ok||!o.j||o.j.ok!==true){onErr(o);return}
         applyScore(Number(o.j.score)||0,heard);
       })

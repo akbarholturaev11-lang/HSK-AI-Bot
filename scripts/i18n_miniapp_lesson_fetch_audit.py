@@ -67,7 +67,7 @@ def audit_source(source: str, registry: dict) -> dict:
     if not re.search(r'var url="/api/v3/lesson/content/"\+level\+"/"', source):
         failures.append({"issue": "lesson_content_no_longer_uses_authenticated_api"})
     if not re.search(
-        r'fetch\(lessonDataUrl\(lv,n\),\{headers:\{"X-Telegram-Init-Data":INIT_DATA\},cache:"no-store"\}\)',
+        r'fetch\(lessonDataUrl\(lv,n\),\{headers:Object\.assign\(\{"X-Telegram-Init-Data":INIT_DATA\},loopHeaders\(\)\),cache:"no-store"\}\)',
         source,
     ):
         failures.append({"issue": "lesson_content_missing_signed_no_store_request"})

@@ -75,7 +75,7 @@ class CourseV3StaticMapTests(unittest.TestCase):
         self.assertIn('url.replace("/api/v3/map?","/api/v3/pwa/map?")', html)
         self.assertIn("function lessonDataUrl(lv,n)", html)
         self.assertIn('"/api/v3/lesson/content/"+level+"/"+String(Number(n)||0)', html)
-        self.assertIn('fetch(lessonDataUrl(lv,n),{headers:{"X-Telegram-Init-Data":INIT_DATA},cache:"no-store"})', html)
+        self.assertIn('fetch(lessonDataUrl(lv,n),{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA},loopHeaders()),cache:"no-store"})', html)
         self.assertNotIn('"/course_v3_data/"+normalizeLevel(lv)+"/lesson_"', html)
         self.assertIn("levelPicker:function", html)
         self.assertIn("/api/v3/invite?lang=", html)

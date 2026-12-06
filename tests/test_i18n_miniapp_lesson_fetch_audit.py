@@ -29,7 +29,7 @@ class MiniAppLessonFetchIntentTests(unittest.TestCase):
         self.assertTrue(all(row["cost_sensitive"] for row in report["calls"]))
         self.assertEqual(
             [row["line"] for row in report["calls"]],
-            [2788, 3825, 4983],
+            [2814, 3855, 5014],
         )
         self.assertIn('fetch("/api/v3/lesson/sales-preview"', self.source)
         self.assertIn('fetch("/api/v3/lesson/foundation"', self.source)
@@ -95,10 +95,12 @@ const env={
   cloneJson:x=>JSON.parse(JSON.stringify(x)),
   INIT_DATA:"signed-test-initdata",
   PWA_COURSE_HOST:false,  // This fixture verifies the original signed Mini App transport.
+  loopHeaders:()=>({"X-HSK-Course-Capabilities":"learning_loop_v1"}),
   lessonDataUrl:(level,n)=>"/api/v3/lesson/content/"+level+"/"+n,
   fetch:(url,options)=>{
     if(url!=="/api/v3/lesson/content/nhsk2/16")throw new Error("unexpected lesson URL: "+url);
     if(!options||options.cache!=="no-store"||options.headers["X-Telegram-Init-Data"]!=="signed-test-initdata")throw new Error("missing private request contract");
+    if(options.headers["X-HSK-Course-Capabilities"]!=="learning_loop_v1")throw new Error("missing Learning Loop capability");
     fetchCount++;
     if(fetchCount===1)return new Promise(resolve=>{finishFirst=resolve});
     return Promise.resolve({ok:true,json:()=>Promise.resolve({owner:scope})});
