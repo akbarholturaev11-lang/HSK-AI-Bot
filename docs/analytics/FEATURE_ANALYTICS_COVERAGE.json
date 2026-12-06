@@ -2183,7 +2183,11 @@
     },
     {
       "path": "app/services/course_exercise_receipt_service.py",
-      "reason": "Learning Loop 3.3 (2026-12-06) adds read-only helpers: learning_loop_lesson_context (a seeded plan choice for a capable treatment lesson read; no fact or event write, failure reported as v3_loop_plan and the base plan kept), admitted_mission and next_part_admission (asks the next part's plan whether its mission is admitted; failure reported as v3_loop_next and the title fallback kept). Receipt issue/start/shown/answer, their facts, events and the 3.2 result evidence are unchanged; tests/test_course_learning_loop_renderer_admission.py and the real-PostgreSQL receipt and result adapter tests cover it."
+      "reason": "Learning Loop 3.3 (2026-12-06) adds read-only helpers: learning_loop_lesson_context (a seeded plan choice for a capable treatment lesson read; no fact or event write, failure reported as v3_loop_plan and the base plan kept), admitted_mission and next_part_admission (asks the next part's plan whether its mission is admitted; failure reported as v3_loop_next and the title fallback kept). Receipt issue/start/shown/answer, their facts, events and the 3.2 result evidence are unchanged; tests/test_course_learning_loop_renderer_admission.py and the real-PostgreSQL receipt and result adapter tests cover it. Task 2.3 (2026-12-07) adds read-only audio_line: the speaker role and Hanzi of one disclosed line of the owner's frozen snapshot (mission model/continuation only after the first answer or a recorded reveal); it writes no fact or event. tests/test_course_exercise_receipts.py and the real-PostgreSQL adapter test cover it."
+    },
+    {
+      "path": "app/api/course_exercise_receipts.py",
+      "reason": "Learning Loop task 2.3 (2026-12-07) adds owner-bound receipts/audio routes on the Telegram, PWA and Android transports: a line position in, a no-store MP3/WAV of that disclosed line in its frozen role voice out. The routes write no event, fact, funnel stage or KPI input; issue/start/shown/reveal/answer and collection are unchanged. Unexpected failures report as the monitoring site v3_loop_audio; provider unavailability is optional media. tests/test_course_learning_loop_audio_route.py and tests/test_course_exercise_receipts_adapters.py cover it."
     },
     {
       "path": "app/services/course_learning_loop_content.py",
