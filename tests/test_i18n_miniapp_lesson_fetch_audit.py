@@ -29,7 +29,7 @@ class MiniAppLessonFetchIntentTests(unittest.TestCase):
         self.assertTrue(all(row["cost_sensitive"] for row in report["calls"]))
         self.assertEqual(
             [row["line"] for row in report["calls"]],
-            [2814, 3855, 5014],
+            [2815, 3856, 5015],
         )
         self.assertIn('fetch("/api/v3/lesson/sales-preview"', self.source)
         self.assertIn('fetch("/api/v3/lesson/foundation"', self.source)

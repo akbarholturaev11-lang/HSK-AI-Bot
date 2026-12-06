@@ -75,6 +75,23 @@ class ReceiptAdapterTests(unittest.IsolatedAsyncioTestCase):
         for private in ("greeting", "Salom", "receipt_private_explanation", "source_refs", "selected_index", "1001"):
             self.assertNotIn(private, json.dumps(report))
 
+    async def test_role_audio_is_owner_bound_on_every_transport_and_absent_without_a_scene(self):
+        # This probe has no presentation, so there is no line to voice; a foreign
+        # owner or a missing proof never reaches the line lookup at all.
+        for index, (prefix, auth) in enumerate(zip(self.paths, self.auth)):
+            body = self.body()
+            rid = (await self.call(prefix, "issue", auth, body)).json()["receipt"]["id"]
+            owned = dict(receipt_id=rid, purpose="probe_immediate", part="turn", index=0)
+            with patch("app.api.course_exercise_receipts.synthesize_chinese_mp3") as synthesize:
+                response = await self.call(prefix, "audio", auth, owned)
+                self.assertEqual(response.status_code, 404, response.text)
+                self.assertEqual(response.json()["error"], "learning_loop_audio_unavailable")
+                self.assertEqual(response.headers["cache-control"], "no-store")
+                foreign = await self.call(prefix, "audio", self.auth[(index + 1) % 3], owned)
+                self.assertGreaterEqual(foreign.status_code, 400)
+                self.assertGreaterEqual((await self.call(prefix, "audio", {}, owned)).status_code, 400)
+                synthesize.assert_not_called()
+
     async def test_identity_overrides_bad_csrf_bad_bearer_and_wrong_owner_never_get_a_key(self):
         for prefix in self.paths:
             self.assertGreaterEqual((await self.call(prefix, "issue", {}, self.body())).status_code, 400)

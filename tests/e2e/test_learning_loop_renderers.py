@@ -11,6 +11,7 @@ served from an http test origin, so the capable cases add only that function.
 import json
 import os
 import re
+import struct
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -56,6 +57,10 @@ TR = {
 SCENE_TOKENS = ["我", "她", "朋友", "是"]
 SCENE_ANSWER = ["她", "是", "我", "朋友"]
 MISSION_OPTIONS = ["谢谢！", "你好！", "没关系！"]
+# 0.1 s of silence: a real WAV body like the role-voice route returns for the Gemini preset.
+_PCM = b"\x00\x00" * 800
+ROLE_CLIP = (b"RIFF" + struct.pack("<I", 36 + len(_PCM)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, 8000, 16000, 2, 16)
+             + b"data" + struct.pack("<I", len(_PCM)) + _PCM)
 
 
 def copy(lang):
@@ -84,6 +89,8 @@ class LoopServer:
         self.collection_enabled = True
         self.completion = None
         self.completions = []
+        # Role voice (2.3): "missing" is a server without the route; the page keeps its plain voice.
+        self.audio_mode = "missing"
         # Reviewed place + cast partner (2026-12-07); a legacy snapshot has neither.
         self.stage = {"setting": "cafe", "partner": "rabbit"} if family == "scene" else {"setting": "street", "partner": "panda"}
 
@@ -158,6 +165,10 @@ class LoopServer:
             if self.answer_mode == "error":
                 return self.reply(route, {"ok": False, "error": "temporary"}, 503)
             return self.reply(route, self.answer(body))
+        if action == "receipts/audio" and self.audio_mode == "ok":
+            return route.fulfill(status=200, content_type="audio/wav", body=ROLE_CLIP, headers=self.headers())
+        if action == "receipts/audio" and self.audio_mode == "error":
+            return self.reply(route, {"ok": False, "error": "learning_loop_audio_unavailable"}, 503)
         return self.reply(route, {"ok": False}, 404)
 
     def complete(self, route):
@@ -171,6 +182,9 @@ class LoopServer:
 
     def actions(self):
         return [call["action"] for call in self.calls]
+
+    def voiced(self):
+        return [call["body"] for call in self.calls if call["action"] == "receipts/audio"]
 
 
 def lesson_payload(lesson_plan):
@@ -745,6 +759,108 @@ def test_leaving_before_the_partner_speaks_keeps_the_phone_silent():
             assert page.evaluate("Loop.card === null")
             page.wait_for_timeout(1000)
             assert page.evaluate("window.__spoken") == [], "a line scheduled for a closed item is never spoken"
+            assert errors == []
+        finally:
+            browser.close()
+
+
+# Role clips go through the page's one voice channel; a fake Audio keeps headless playback out of the verdict.
+LISTEN = """() => {
+  window.__spoken = []; window.__played = [];
+  speak = function (zh) { window.__spoken.push(zh); };
+  window.Audio = function (src) { window.__played.push(String(src)); this.play = function () { return Promise.resolve(); };
+    this.pause = function () {}; };
+}"""
+
+
+@pytest.mark.parametrize("host", HOSTS)
+def test_scene_lines_speak_in_their_role_voice_loaded_once_by_position(host):
+    lang = "ru"
+    server = LoopServer(lang, "scene")
+    server.audio_mode = "ok"
+    fixture = make_host(host, server, plan("scene"), lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, ENGINES[0], 390)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            page.evaluate(LISTEN)
+            page.wait_for_timeout(600)
+            fetched = []
+            page.on("request", lambda request: fetched.append(unquote(request.url)))
+            go_to_anchor(page, server)
+            wait_for(page, lambda: page.evaluate("!!Loop.receipt"), "receipt was not bound")
+            # Preloaded while the learner is still on the anchor card. The page names a line position only;
+            # text and voice come from the frozen receipt on the server.
+            wait_for(page, lambda: server.voiced(), "the partner's role voice was not preloaded")
+            first = next(c for c in server.calls if c["action"] == "receipts/audio")
+            assert first["body"] == {"receipt_id": "rcpt-scene-1", "purpose": "formative", "part": "turn", "index": 0}
+            assert first["headers"].get("x-hsk-course-capabilities") == "learning_loop_v1"
+            wait_for(page, lambda: page.evaluate("Object.keys(LOOP_VOICE_URL).length") == 1, "the clip was not kept")
+            page.evaluate("() => { window.__spoken = []; window.__played = []; }")
+            page.evaluate("Flow.next()")
+            card = page.locator("#f-body .loop-card")
+            expect(card).to_be_visible()
+            wait_for(page, lambda: page.evaluate("window.__played.length") > 0, "the partner's line did not play")
+            page.wait_for_timeout(300)
+            assert [src[:5] for src in page.evaluate("window.__played")] == ["blob:"]
+            assert page.evaluate("window.__spoken") == [], "a ready role clip never falls back to the plain voice"
+            card.locator("#lp-talk .ls-say .au").first.click()
+            assert len(page.evaluate("window.__played")) == 2 and page.evaluate("window.__spoken") == []
+            assert server.voiced() == [first["body"]], "one download per line; replay uses the kept clip"
+            # One voice per line: the plain voice is not downloaded as well.
+            clip = "_".join(str(ord(c)) for c in "她是谁？") + ".mp3"
+            assert not any("她是谁？" in url or clip in url for url in fetched)
+            for token in SCENE_ANSWER:
+                card.locator("#lp-bank button.tok").filter(has_text=re.compile("^" + token + "$")).click()
+            expect(card.locator("#lp-after .ls-say .z3")).to_have_text("你好！")
+            wait_for(page, lambda: len(page.evaluate("window.__played")) == 3, "the continuation did not play")
+            bodies = server.voiced()[1:]
+            assert {"receipt_id": "rcpt-scene-1", "purpose": "formative", "part": "continuation", "index": 0} in bodies
+            assert {"receipt_id": "rcpt-scene-1", "purpose": "formative", "part": "model", "index": 0} in bodies
+            card.locator("#lp-talk .ls-me.ok .au").click()
+            assert len(page.evaluate("window.__played")) == 4 and page.evaluate("window.__spoken") == []
+            assert len(server.voiced()) == 3
+            page.evaluate("App.exitFlow()")
+            assert page.evaluate("Object.keys(LOOP_VOICE_URL).length + Object.keys(LOOP_VOICE).length") == 0
+            assert errors == []
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("host", HOSTS)
+def test_mission_model_voice_is_never_requested_before_the_answer_and_a_failed_voice_falls_back(host):
+    lang = "uz"
+    server = LoopServer(lang, "mission")
+    server.audio_mode = "error"
+    server.answer_mode = "hold"
+    fixture = make_host(host, server, plan("mission"), lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, ENGINES[0], 390)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            page.evaluate(LISTEN)
+            go_to_anchor(page, server)
+            wait_for(page, lambda: page.evaluate("!!Loop.receipt"), "receipt was not bound")
+            page.evaluate("Flow.next()")
+            card = page.locator("#f-body .loop-card")
+            expect(card).to_be_visible()
+            card.locator('.opt[data-k="2"]').click()
+            wait_for(page, lambda: len(server.held) == 1, "answer was not sent")
+            page.wait_for_timeout(300)
+            assert server.voiced() == [], "nothing may voice the mission model before the server verdict"
+            server.answer_mode = "ok"
+            server.reply(server.held[0], server.answer(server.held[0].request.post_data_json))
+            expect(page.locator("#f-bar.show.ok")).to_be_visible()
+            wait_for(page, lambda: server.voiced(), "the model voice was not preloaded after the verdict")
+            assert server.voiced() == [{"receipt_id": "rcpt-mission-1", "purpose": "mission", "part": "model", "index": 0}]
+            # The provider failed: the line keeps its text and its plain voice.
+            page.evaluate("() => { window.__spoken = []; window.__played = []; }")
+            page.wait_for_timeout(200)
+            card.locator("#lp-talk .ls-me .au").click()
+            assert page.evaluate("window.__spoken") == ["没关系！"] and page.evaluate("window.__played") == []
+            assert len(server.voiced()) == 1
             assert errors == []
         finally:
             browser.close()

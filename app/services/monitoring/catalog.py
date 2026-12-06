@@ -179,6 +179,9 @@ ROUTE_MAP = {
     "/api/v3/android/learning-loop/receipts/shown": ("lessons", "v3_loop_shown"),
     "/api/v3/android/learning-loop/receipts/reveal": ("lessons", "v3_loop_reveal"),
     "/api/v3/android/learning-loop/receipts/answer": ("lessons", "v3_loop_answer"),
+    "/api/v3/learning-loop/receipts/audio": ("lessons", "v3_loop_audio"),
+    "/api/v3/pwa/learning-loop/receipts/audio": ("lessons", "v3_loop_audio"),
+    "/api/v3/android/learning-loop/receipts/audio": ("lessons", "v3_loop_audio"),
 
     "/api/account-deletion/confirm": ("auth_session", "account_deletion_confirm"),
     "/api/account-deletion/prepare": ("auth_session", "account_deletion_prepare"),

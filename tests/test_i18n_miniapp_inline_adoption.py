@@ -109,7 +109,7 @@ result.absent=vm.runInNewContext('(window.HSKAILocaleMap||function(_,fallback){r
         # 2026-12-06: Learning Loop 3.3 scene/mission, result and Profile words
         # (catalog copy only; no locale predicates added).
         # 2026-12-07: Learning Loop scene staging and audio preload (no locale predicates added).
-        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 10984)
+        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 11031)
 
     def test_graded_placement_blocks_remain_byte_identical(self):
         proof = json.loads((ROOT / "localization/review/miniapp_inline_map_migration.json").read_text())

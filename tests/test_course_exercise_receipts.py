@@ -203,6 +203,59 @@ class ReceiptTests(unittest.IsolatedAsyncioTestCase):
         result = await self.act("answer", rid, uid=uid, purpose="formative", answer=0)
         self.assertFalse(result["verified"])
 
+    async def test_audio_names_only_lines_the_owner_can_already_see_with_their_frozen_roles(self):
+        turns = [dict(source_ref="dialogue.1", speaker="A", zh="对不起！", pinyin="Duìbuqǐ!", translation="Kechirasiz!"),
+                 dict(source_ref="dialogue.2", speaker="B", zh="没关系！", pinyin="Méi guānxi!", translation="Hechqisi yo‘q!"),
+                 dict(source_ref="dialogue.3", speaker="A", zh="谢谢你。", pinyin="Xièxie nǐ.", translation="Rahmat.")]
+        staged = dict(scene_label="Ko‘chada", turns=turns, target_turn_index=1, setting="street", partner="panda")
+        mission = snapshot(purpose="mission", question=dict(prompt="Do‘stingiz kechirim so‘radi", options=["谢谢！", "没关系！"],
+            answer_index=1), presentation=dict(family="mission", **staged))
+        scene = snapshot(purpose="formative", key_exposed=True, response_mode="tiles", question=dict(prompt="Javob bering",
+            tokens=["关系", "没"], answer_tokens=["没", "关系"]), presentation=dict(family="scene", **staged))
+        from app.services.course_learning_loop_service import assignment_bucket
+        uid = next(uid for uid in (1, 2) if assignment_bucket(uid) < 50)
+        other = 3 - uid
+        rids = {}
+        for item in (mission, scene):
+            async with self.sessions() as db:
+                body = await self.service(db, lambda **_: item).issue(await db.get(User, uid), request_id=str(uuid4()),
+                    level="hsk1", lesson_order=1, language="uz", item_id="greeting.1", purpose=item.purpose,
+                    client="android", capability=EXPERIMENT_ID)
+                await db.commit()
+            rids[item.purpose] = body["receipt"]["id"]
+            if item is mission:  # at most one unstarted item ahead
+                await self.act("start", rids["mission"], uid=uid, purpose="mission")
+
+        async def line(purpose, part, index=0, owner=uid):
+            async with self.sessions() as db:
+                return await self.service(db, lambda **_: mission).audio_line(await db.get(User, owner),
+                    receipt_id=rids[purpose], purpose=purpose, client="android", part=part, index=index)
+
+        # Scene prefix lines are already on screen after issue, before start; nothing later is.
+        self.assertEqual(await line("formative", "turn"), ("A", "对不起！"))
+        with self.assertRaisesRegex(receipts.ReceiptError, "audio_unavailable"):
+            await line("formative", "turn", 1)
+        # A mission shows no line before its answer, and its model never leaves early.
+        for part in ("model", "continuation"):
+            with self.subTest(part=part), self.assertRaisesRegex(receipts.ReceiptError, "not_revealed"):
+                await line("mission", part)
+        # A scene's key is on the device from issue (recorded as revealed then), so its
+        # model is not withheld; the page itself asks for it only after the answer.
+        self.assertEqual(await line("formative", "model"), ("B", "没关系！"))
+        with self.assertRaisesRegex(receipts.ReceiptError, "audio_unavailable"):
+            await line("mission", "turn")
+        with self.assertRaisesRegex(receipts.ReceiptError, "not_found"):
+            await line("mission", "turn", owner=other)
+        await self.act("answer", rids["mission"], uid=uid, purpose="mission", answer=0)
+        self.assertEqual(await line("mission", "model"), ("B", "没关系！"))
+        self.assertEqual(await line("mission", "continuation"), ("A", "谢谢你。"))
+        with self.assertRaisesRegex(receipts.ReceiptError, "audio_unavailable"):
+            await line("mission", "continuation", 1)
+        # Read-only: the lookup adds no fact or event of its own.
+        async with self.sessions() as db:
+            names = (await db.scalars(select(Event.event_name).where(Event.user_id == uid))).all()
+        self.assertNotIn("audio", " ".join(names))
+
     async def test_off_stops_new_authorizations_within_bound_but_preserves_started_answers(self):
         rid = (await self.issue())["receipt"]["id"]
         await self.act("start", rid)

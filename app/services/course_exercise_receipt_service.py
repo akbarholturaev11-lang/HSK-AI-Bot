@@ -429,6 +429,29 @@ class CourseExerciseReceiptService:
             result["presentation"] = snapshot.presentation.after_answer()
         return result
 
+    async def audio_line(self, user, *, receipt_id, purpose, client, part, index=0):
+        """Speaker role and Chinese text of one line this owner can already see.
+
+        Read-only: no fact, event or grade. Scene prefix turns are disclosed
+        by issue; the model and continuation only after the first answer or a
+        recorded reveal, so an unseen mission model never leaves the server.
+        The client names a line by position only, never by text or voice.
+        """
+        _, row = await self._owned_receipt(user, receipt_id, purpose, client)
+        presentation = self._snapshot(row).presentation
+        if presentation is None:
+            raise ReceiptError("learning_loop_audio_unavailable", 404)
+        if part == "turn":
+            lines = presentation.before_answer()["turns"]
+        else:
+            if row.first_response_at is None and row.revealed_at is None:
+                raise ReceiptError("learning_loop_not_revealed")
+            after = presentation.after_answer()
+            lines = [after["model"]] if part == "model" else after["continuation"]
+        if not 0 <= index < len(lines):
+            raise ReceiptError("learning_loop_audio_unavailable", 404)
+        return lines[index]["speaker"], lines[index]["zh"]
+
     async def answer(self, user, *, receipt_id, purpose, client, answer):
         # The existing User-first NO KEY UPDATE lock also serializes word
         # writes across different receipts, before the receipt row lock.

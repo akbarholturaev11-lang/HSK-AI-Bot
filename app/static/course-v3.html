@@ -2477,6 +2477,7 @@ var PWA_COURSE_POST_PATHS={
   "/api/v3/learning-loop/receipts/start":"/api/v3/pwa/learning-loop/receipts/start",
   "/api/v3/learning-loop/receipts/shown":"/api/v3/pwa/learning-loop/receipts/shown",
   "/api/v3/learning-loop/receipts/answer":"/api/v3/pwa/learning-loop/receipts/answer",
+  "/api/v3/learning-loop/receipts/audio":"/api/v3/pwa/learning-loop/receipts/audio",
   "/api/v3/learning-loop/collection":"/api/v3/pwa/learning-loop/collection",
   "/api/v3/language":"/api/v3/pwa/language",
   "/api/v3/preferences":"/api/v3/pwa/preferences",
@@ -6574,6 +6575,7 @@ function loopPost(action,body,ms){
 function loopReset(){
   Loop.token++;
   if(Loop.card)stopSpeak();
+  loopVoiceReset();
   if(LOOP_LEASE)LOOP_LEASE.invalidate();
   Loop.item=null;Loop.anchorRef="";Loop.anchor=-1;Loop.slot=-1;Loop.ticket=null;Loop.receipt=null;Loop.done=false;Loop.card=null;
   var btn=$("#f-barbtn");if(btn&&btn.onclick===loopContinue)btn.onclick=Flow.next;$("#flow").classList.remove("loop-on");
@@ -6609,7 +6611,7 @@ function loopPrepare(c){
     .then(function(d){
       if(token!==Loop.token||Loop.ticket!==ticket)return;
       var receipt=lease.bind(ticket,d);
-      if(receipt&&loopValid(receipt)){Loop.receipt=receipt;loopWarmAudio(receipt.presentation,receipt.presentation.turns)}else{lease.invalidate();Loop.done=true}
+      if(receipt&&loopValid(receipt)){Loop.receipt=receipt;loopWarmAudio(receipt,receipt.presentation.turns.slice(0,5).map(function(t,k){return {t:t,ref:{part:"turn",index:k}}}).reverse())}else{lease.invalidate();Loop.done=true}
     })
     .catch(function(){if(token===Loop.token&&Loop.ticket===ticket){lease.invalidate();Loop.done=true}});
 }
@@ -6652,47 +6654,91 @@ function loopStageHtml(p){
   return '<div class="ls-stage'+(set?'':' plain')+'" role="img" aria-label="'+esc(p.scene_label||"")+'">'+(set?set.back:'')+'<div class="ls-actor" id="lp-actor"></div>'+(set?set.front:'')
     +'<span class="ls-chip" aria-hidden="true">'+(set?set.icon:'<i class="ti ti-map-pin"></i>')+esc(p.scene_label||"")+'</span></div>';
 }
-function loopLineHtml(t){
+function loopLineHtml(t,ref){
   var zh=String((t&&t.zh)||"");
-  return '<button class="au" type="button" data-say="'+esc(zh)+'" aria-label="'+esc(courseMessage("listen",T().listen||""))+'"><i class="ti ti-volume" aria-hidden="true"></i></button><div class="z3 han" lang="zh">'+esc(zh)+'</div>'
+  return '<button class="au" type="button" data-say="'+esc(zh)+'"'+(ref?' data-part="'+ref.part+'" data-index="'+(ref.index||0)+'"':'')+' aria-label="'+esc(courseMessage("listen",T().listen||""))+'"><i class="ti ti-volume" aria-hidden="true"></i></button><div class="z3 han" lang="zh">'+esc(zh)+'</div>'
     +(t&&t.pinyin?'<div class="p3">'+esc(t.pinyin)+'</div>':'')+(t&&t.translation?'<div class="t3">'+esc(t.translation)+'</div>':'');
 }
-function loopSayHtml(card,t,first,typing){
+function loopSayHtml(card,t,first,typing,ref){
   var info=window.HSKCharacters?HSKCharacters.info(card.partner):{zh:""};
   return '<div class="ls-bub ls-say ls-pop'+(first?' first':'')+'"><div class="ls-who"><b>'+esc(String(lessonCharacterLabel(card.partner)).split(" · ")[0])+'</b><span class="han" lang="zh">'+esc(info.zh||"")+'</span></div>'
-    +(typing?'<span class="ls-dots" aria-hidden="true"><i></i><i></i><i></i></span>':loopLineHtml(t))+'</div>';
+    +(typing?'<span class="ls-dots" aria-hidden="true"><i></i><i></i><i></i></span>':loopLineHtml(t,ref))+'</div>';
 }
-function loopMeHtml(t,state,tag){
+function loopMeHtml(t,state,tag,ref){
   if(state==="wait")return '<div class="ls-bub ls-me wait ls-pop" id="lp-gap"><span class="ls-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="ls-who">'+esc(loopText("yourTurn"))+'</div></div>';
-  return '<div class="ls-bub ls-me ls-pop'+(state?' '+state:'')+'"><div class="ls-who"><b>'+esc(courseMessage("you",T().you||""))+'</b></div>'+(tag?'<span class="ls-tag">'+esc(tag)+'</span>':'')+loopLineHtml(t)+'</div>';
+  return '<div class="ls-bub ls-me ls-pop'+(state?' '+state:'')+'"><div class="ls-who"><b>'+esc(courseMessage("you",T().you||""))+'</b></div>'+(tag?'<span class="ls-tag">'+esc(tag)+'</span>':'')+loopLineHtml(t,ref)+'</div>';
 }
 /* Ovoz kutdirmaydi: kvitansiya kelishi bilan (o'quvchi hali oldingi kartada) gaplar fonda yuklanadi,
-   javob kelganda namuna va davomi darhol. Personaj gaplari birinchi; bir martada ko'pi bilan 3 ta. */
-function loopWarmAudio(p,lines){
+   javob kelganda namuna va davomi darhol. Personaj gaplari birinchi (o'zi o'ynaydigani boshida); bir martada ko'pi bilan 3 ta. */
+function loopWarmAudio(r,items){
   try{
-    var me=p&&p.learner_speaker==="A"?"A":"B",seen={},n=0;lines=(lines||[]).filter(Boolean);
-    lines.filter(function(t){return t.speaker!==me}).concat(lines.filter(function(t){return t.speaker===me})).forEach(function(t){
-      var zh=String(t.zh||"").trim();if(zh&&!seen[zh]&&n<3){seen[zh]=true;n++;prefetchTTS(zh)}
+    var me=r.presentation&&r.presentation.learner_speaker==="A"?"A":"B",n=0;
+    items=(items||[]).filter(function(x){return x&&x.t&&x.t.zh});
+    items.filter(function(x){return x.t.speaker!==me}).concat(items.filter(function(x){return x.t.speaker===me})).forEach(function(x){
+      if(n<3){n++;loopRoleAudio(r,x.ref,String(x.t.zh))}
     });
   }catch(e){}
 }
-/* Tayyor ovoz darhol o'ynaydi; yuklanayotgani tugashini kutadi (ikkinchi so'rov yo'q). Kech qolsa jim: 🔊 bor. */
-function loopVoice(card,zh){
-  var at=Date.now();
-  prefetchTTS(zh).then(function(){if(Loop.card===card&&Date.now()-at<2500)speak(zh)});
+/* Rol ovozi (2.3): server matn va A/B ovozini muzlatilgan kvitansiyadan o'zi oladi, mijoz faqat qator o'rnini aytadi.
+   Bir marta yuklanadi; ishlamasa o'sha gap oddiy ovoz bilan (u ham oldindan yuklanadi). */
+var LOOP_VOICE={},LOOP_VOICE_URL={},LOOP_VOICE_GEN=0;
+function loopVoiceKey(r,ref){return r.id+"|"+ref.part+"|"+(ref.index||0)}
+function loopRoleAudio(r,ref,zh){
+  var key=loopVoiceKey(r,ref),gen=LOOP_VOICE_GEN;
+  if(LOOP_VOICE[key])return LOOP_VOICE[key];
+  var ctrl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctrl)ctrl.abort()},8000);
+  LOOP_VOICE[key]=Promise.resolve().then(function(){return _apiPost("/api/v3/learning-loop/receipts/audio",{receipt_id:r.id,purpose:r.purpose,part:ref.part,index:ref.index||0},{headers:loopHeaders(),signal:ctrl&&ctrl.signal})})
+    .then(function(res){clearTimeout(timer);if(!res.ok)throw new Error("loop_audio");return res.blob()})
+    .then(function(b){
+      if(!b||!b.size||!/^audio\//.test(b.type||""))throw new Error("loop_audio");
+      if(gen!==LOOP_VOICE_GEN)return null; /* dars almashgan: eski klip yangi xaritaga tushmaydi */
+      return LOOP_VOICE_URL[key]=URL.createObjectURL(b);
+    })
+    .catch(function(){clearTimeout(timer);return prefetchTTS(zh).then(function(){return null})});
+  return LOOP_VOICE[key];
+}
+function loopVoiceReset(){
+  for(var k in LOOP_VOICE_URL){try{URL.revokeObjectURL(LOOP_VOICE_URL[k])}catch(e){}}
+  LOOP_VOICE={};LOOP_VOICE_URL={};LOOP_VOICE_GEN++;
+}
+/* Rol klipi umumiy ovoz kanalida (speak kabi): stopSpeak uni ham to'xtatadi; ijro bo'lmasa oddiy ovoz. */
+function loopPlayRole(url,zh){
+  try{
+    stopSpeak();var tok=window._ttsTok,a=new Audio(url),st=0;_ttsAudio=a;
+    try{a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;a.playbackRate=slowOn()?.75:1}catch(e){}
+    function fail(){if(st===0&&tok===window._ttsTok&&_ttsAudio===a){st=2;speak(zh)}}
+    a.onplaying=function(){if(tok!==window._ttsTok){try{a.pause()}catch(e){}return}st=1;vspeak(true)};
+    a.onended=function(){if(tok===window._ttsTok)vspeak(false)};
+    a.onerror=fail;
+    var p=a.play();if(p&&p.catch)p.catch(fail);
+  }catch(e){speak(zh)}
+}
+/* Tayyor ovoz darhol o'ynaydi; yuklanayotgani tugashini kutadi (ikkinchi so'rov yo'q). Kech qolsa yoki
+   o'quvchi shu orada 🔊 bosgan bo'lsa jim. */
+function loopVoice(card,zh,ref){
+  var at=Date.now(),tok=window._ttsTok;
+  (ref?loopRoleAudio(card.receipt,ref,zh):prefetchTTS(zh).then(function(){return null})).then(function(url){
+    if(Loop.card!==card||Date.now()-at>=2500||tok!==window._ttsTok)return;
+    if(url)loopPlayRole(url,zh);else speak(zh);
+  });
 }
 /* Personaj gapi: qisqa "yozmoqda" nuqtalari, keyin matn va ovoz o'zi (darsdagi boshqa kartalar kabi); 🔊 qayta eshittiradi. */
-function loopSay(card,el,t,ms){
+function loopSay(card,el,t,ms,ref){
   setTimeout(function(){
     if(Loop.card!==card||!el)return;
-    var dots=el.querySelector(".ls-dots");if(dots){dots.outerHTML=loopLineHtml(t);loopBindAudio(el)}
+    var dots=el.querySelector(".ls-dots");if(dots){dots.outerHTML=loopLineHtml(t,ref);loopBindAudio(el)}
     if(!card.answered)loopActor(card,"talk");
-    loopVoice(card,t.zh);
+    loopVoice(card,t.zh,ref);
     setTimeout(function(){if(Loop.card===card&&!card.answered)loopActor(card,"idle")},1600);
   },ms);
 }
 /* Ovoz: personaj gapi avtomatik; chiqishda stopSpeak tozalaydi. */
-function loopBindAudio(root){if(root)root.querySelectorAll("button[data-say]").forEach(function(b){b.onclick=function(){speak(b.getAttribute("data-say"))}})}
+function loopBindAudio(root){if(root)root.querySelectorAll("button[data-say]").forEach(function(b){b.onclick=function(){
+  var zh=b.getAttribute("data-say"),card=Loop.card,part=b.getAttribute("data-part"),ref=part?{part:part,index:Number(b.getAttribute("data-index"))||0}:null;
+  var url=ref&&card&&LOOP_VOICE_URL[loopVoiceKey(card.receipt,ref)];
+  if(url){loopPlayRole(url,zh);return}
+  speak(zh);if(ref&&card)loopRoleAudio(card.receipt,ref,zh);
+}})}
 function loopRender(card){
   var r=card.receipt,q=r.question,p=r.presentation,body=$("#f-body"),scene=card.family==="scene",tiles=Array.isArray(q.tokens);
   cancelLessonPron();body.classList.remove("has-lesson-pron");hideBar();setWriteBtn("");
@@ -6703,7 +6749,7 @@ function loopRender(card){
   var me=p.learner_speaker==="A"?"A":"B",turns=p.turns.slice(0,5),last=-1;card.partner=loopPartner(p);
   turns.forEach(function(t,k){if(t&&t.speaker!==me)last=k});
   var html='<div class="loop-card">'+loopStageHtml(p)+'<div id="lp-talk">'
-    +turns.map(function(t,k){return t&&t.speaker===me?loopMeHtml(t,""):loopSayHtml(card,t,k===0,k===last)}).join("")
+    +turns.map(function(t,k){var ref={part:"turn",index:k};return t&&t.speaker===me?loopMeHtml(t,"",null,ref):loopSayHtml(card,t,k===0,k===last,ref)}).join("")
     +(scene?'':'<div class="ls-task"><i class="ti ti-target" aria-hidden="true"></i><span>'+esc(q.prompt)+'</span></div>')
     +loopMeHtml(null,"wait")+'</div><div id="lp-after"></div>'
     +(scene?'<div class="qq">'+esc(loopText(tiles?"sceneTiles":"sceneChoice"))+'</div>':'');
@@ -6711,7 +6757,7 @@ function loopRender(card){
   else html+=q.options.map(function(o,k){return '<button class="opt" type="button" data-k="'+k+'"><span class="k">'+"ABCDEFGH"[k]+'</span>'+esc(String(o))+'</button>'}).join("");
   body.innerHTML=html+'<div class="loop-status" id="lp-status" role="status" aria-live="polite"></div></div>';
   loopBindAudio(body);loopActor(card,"idle");
-  if(last>=0){var says=body.querySelectorAll("#lp-talk .ls-say");loopSay(card,says[says.length-1],turns[last],loopReduced()?120:650)}
+  if(last>=0){var says=body.querySelectorAll("#lp-talk .ls-say");loopSay(card,says[says.length-1],turns[last],loopReduced()?120:650,{part:"turn",index:last})}
   if(tiles)loopDrawBuilder(card);
   else body.querySelectorAll(".loop-card .opt").forEach(function(el){el.onclick=function(){loopPick(card,Number(el.dataset.k))}});
 }
@@ -6759,15 +6805,16 @@ function loopVerdict(card,ok,selected,correctIndex){
 }
 function loopReveal(card,pres,local){
   var model=pres&&pres.model,gap=$("#lp-gap"),after=$("#lp-after");
-  if(pres)loopWarmAudio(card.receipt.presentation,(Array.isArray(pres.continuation)?pres.continuation.slice(0,4):[]).concat(model?[model]:[]));
+  if(pres)loopWarmAudio(card.receipt,(Array.isArray(pres.continuation)?pres.continuation.slice(0,4):[]).map(function(t,k){return {t:t,ref:{part:"continuation",index:k}}})
+    .concat(model?[{t:model,ref:{part:"model"}}]:[]));
   var cls=card.ok===true?"ok":card.ok===false?"no":"",tag=card.family==="mission"||card.ok===false?loopText("model"):"";
-  if(model&&typeof model.zh==="string"&&model.zh){if(gap)gap.outerHTML=loopMeHtml(model,cls,tag)}
+  if(model&&typeof model.zh==="string"&&model.zh){if(gap)gap.outerHTML=loopMeHtml(model,cls,tag,{part:"model"})}
   else if(gap&&local&&local.correct_answer)gap.outerHTML=loopMeHtml({zh:local.correct_answer},cls,tag);
   var more=pres&&Array.isArray(pres.continuation)?pres.continuation.slice(0,4):[];
   if(after&&more.length){
     var me=card.receipt.presentation.learner_speaker==="A"?"A":"B",next=-1;
-    after.innerHTML=more.map(function(t,k){var mine=t&&t.speaker===me;if(!mine&&next<0)next=k;return mine?loopMeHtml(t,""):loopSayHtml(card,t,false,!mine&&next===k)}).join("");
-    if(next>=0)loopSay(card,after.querySelectorAll(".ls-say")[0],more[next],loopReduced()?120:1300);
+    after.innerHTML=more.map(function(t,k){var mine=t&&t.speaker===me,ref={part:"continuation",index:k};if(!mine&&next<0)next=k;return mine?loopMeHtml(t,"",null,ref):loopSayHtml(card,t,false,!mine&&next===k,ref)}).join("");
+    if(next>=0)loopSay(card,after.querySelectorAll(".ls-say")[0],more[next],loopReduced()?120:1300,{part:"continuation",index:next});
   }
   loopBindAudio($("#f-body .loop-card"));
 }
