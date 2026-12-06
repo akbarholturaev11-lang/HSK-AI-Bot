@@ -1,7 +1,7 @@
 {
-  "digest": "9164fbc9f7e0c6323fd5f181ad2437bf2b8ce123ad98b69b98a146805312f07e",
+  "digest": "efb5875de0bd06c469d4e67f7530188e45dddde197e0914718de4cd3d6b6ab74",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "9c9ba9d38fa99ea0457870e1b7f3df5049dcf361bc52d04e577d99e64af54289",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Нигоҳубин беш аз як сол",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Нигоҳубин беш аз як сол",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

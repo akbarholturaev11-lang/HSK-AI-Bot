@@ -1,7 +1,7 @@
 {
-  "digest": "4dd19b8982d949d37c51b7be09e772d52113043aaaead50f0b608603292cc735",
+  "digest": "529824b7d63ccfb34b33fd0319693258cb7cb9dabccd4e1f4035aea370b55e54",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "5f031070e5fd4dfe821c7ad596cc7265a18ccc301e0e349bfadc2214d93bf9ec",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.state_september_date.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Sakkizinchi sentabr",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk1.state_september_date.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Sakkizinchi sentabr",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

@@ -1,7 +1,7 @@
 {
-  "digest": "0142e962daee7b9c9328ac3a6964da7bc0daa8c1381854296f7486cb709de064",
+  "digest": "31a383c8067c69cf61a6ee867e9b4408be702e422c718faa613c6dcd61b5d760",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.suggest_evening_cinema.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Кинотеатр перед школой",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {
@@ -79,7 +81,9 @@
       "objective_id": "nhsk1.suggest_evening_cinema.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Кинотеатр перед школой",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {

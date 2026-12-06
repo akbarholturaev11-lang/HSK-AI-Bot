@@ -531,10 +531,10 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .foundation-step{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--cinbg);color:var(--cin2);padding:6px 10px;font-size:11px;font-weight:700;margin-bottom:14px}
 .adaptive-note{font-size:12px;color:var(--ink2);opacity:.75;margin:2px 2px 0}
 /* Learning Loop 3.3: scene/mission between lesson cards (existing dialogue look). */
-.loop-card .dia{margin-bottom:6px}.loop-card .qq{margin-top:4px}.loop-card .bub,.loop-card .qq{overflow-wrap:anywhere}.loop-card .line:not(.loop-gap) .bub{position:relative;padding-right:38px}.loop-card .bub .au{position:absolute;top:5px;right:5px;float:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
-.loop-gap .bub{border-style:dashed;min-width:88px;text-align:center}.loop-gap .bub .z3{color:var(--ink3)}.loop-gap .bub small{display:block;font-size:11px;color:var(--ink2);margin-top:2px}
-.loop-model{animation:loopIn .28s ease-out both}@keyframes loopIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.loop-model{animation:none}}
+.loop-card .qq{margin-top:12px}.loop-card .ls-bub,.loop-card .qq{overflow-wrap:anywhere}.ls-stage{position:relative;height:236px;border-radius:24px;overflow:hidden;isolation:isolate;background:var(--card);box-shadow:0 1px 0 var(--line),0 10px 22px -18px rgba(33,29,23,.5);animation:lsIn .4s ease-out both}.ls-stage.plain{background:linear-gradient(180deg,var(--cinbg),var(--paper))}.ls-actor{position:absolute;z-index:1;left:22px;bottom:40px;width:140px;height:154px;animation:lsActor .55s .1s cubic-bezier(.2,1.3,.4,1) both}.ls-actor .hsk-character{width:100%;height:100%}.ls-chip{position:absolute;z-index:3;top:10px;left:10px;max-width:calc(100% - 20px);display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;background:rgba(253,249,240,.92);color:#211D17;font-size:12.5px;font-weight:700;line-height:1.25;box-shadow:0 2px 8px rgba(33,29,23,.12)}
+.ls-bub{position:relative;margin-top:12px;border:1.5px solid var(--line);border-radius:6px 20px 20px 20px;padding:10px 46px 12px 14px;background:var(--card);box-shadow:0 2px 0 var(--line)}.ls-say{margin-right:28px}.ls-say.first::before{content:"";position:absolute;left:70px;top:-8px;width:14px;height:14px;background:var(--card);border-left:1.5px solid var(--line);border-top:1.5px solid var(--line);transform:rotate(45deg)}.ls-me{margin-left:40px;border-radius:20px 6px 20px 20px;background:var(--jadebg);border-color:var(--jadebg);box-shadow:none}.ls-me.wait{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:transparent;border:2px dashed var(--jadebg)}.ls-me.ok{border-color:var(--jade)}.ls-me.no{background:var(--card);border-color:var(--line)}.ls-who{display:flex;align-items:baseline;gap:6px;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3px}.ls-who b{color:var(--ink)}.ls-me .ls-who{justify-content:flex-end}.ls-me.wait .ls-who{margin:0}.ls-bub .z3{font-size:22px;line-height:1.3}.ls-bub .p3{color:var(--cin2);font-size:14px;margin-top:2px}.ls-bub .t3{color:var(--ink2);font-size:14px;line-height:1.35;margin-top:2px}.ls-bub .au{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--cin);display:flex;align-items:center;justify-content:center}.ls-tag{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--jade-ink);margin-bottom:2px}.ls-task{display:flex;gap:9px;align-items:flex-start;margin-top:12px;padding:11px 14px;border-radius:16px;background:var(--goldbg);border:1.5px solid var(--goldbg);color:var(--gold-on);font-size:15px;font-weight:600;line-height:1.4}.ls-task .ti{color:var(--gold-ink);font-size:18px}.loop-card #lp-after+.opt{margin-top:16px}
+.ls-dots{display:inline-flex;gap:5px;padding:6px 2px}.ls-dots i{width:7px;height:7px;border-radius:50%;background:var(--ink3);animation:lsDot 1s ease-in-out infinite}.ls-dots i:nth-child(2){animation-delay:.15s}.ls-dots i:nth-child(3){animation-delay:.3s}.ls-pop{animation:lsPop .34s cubic-bezier(.2,1.2,.4,1) both}@keyframes lsPop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}@keyframes lsDot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-4px);opacity:1}}@keyframes lsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes lsActor{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}@media (max-height:640px){.ls-stage{height:184px}.ls-actor{width:116px;height:128px;bottom:34px}}:root[data-hsk-theme="dark"] .ls-stage .ss-layer{filter:brightness(.8) saturate(.9)}@media (max-width:359px){.ls-actor{left:6px;width:112px;height:124px}}
+@media (prefers-reduced-motion:reduce){.ls-pop,.ls-stage,.ls-actor,.ls-dots i{animation:none!important}}
 .loop-status{font-size:12px;color:var(--ink2);text-align:center;min-height:18px;margin-top:10px}#flow.loop-on #f-cta{display:none!important}
 .tokens .tok.ok{border-color:var(--jade);background:var(--jadebg)}.tokens .tok.no{border-color:var(--cin);background:var(--cinbg)}
 .foundation-hero{text-align:center;padding:8px 0 4px}.foundation-hero .zh{font-size:72px;line-height:1.05;color:var(--ink)}.foundation-hero .py{font-size:21px;color:var(--cin2);font-weight:600;margin-top:6px}.foundation-hero h2{font-size:22px;line-height:1.25;margin:16px 0 7px}.foundation-hero p{font-size:14px;line-height:1.55;color:var(--ink2);margin:0 auto;max-width:330px}
@@ -6592,7 +6592,13 @@ function loopLoad(d,level,lessonOrder){
   var lease=loopLease();if(!lease)return;
   lease.setContext(localUserScope(),COURSE_SESSION_ID+"|"+level+"|"+lessonOrder);
   Loop.item=item;Loop.family=item.family;Loop.purpose=purpose;Loop.level=level;Loop.lesson=Number(lessonOrder);
-  Loop.anchorRef=ref;Loop.anchor=at;Loop.slot=at+1;
+  Loop.anchorRef=ref;Loop.anchor=at;Loop.slot=at+1;loopStageAsset();
+}
+/* Sahna fonlari faqat element qabul qilinganda bir marta yuklanadi; yuklanmasa oddiy fon + personaj. */
+var LOOP_STAGE_SRC="/assets/characters/hsk-scene-settings.js?v=20261207-05b78e475e23";
+function loopStageAsset(){
+  if(window.HSKSceneSettings||document.getElementById("ls-asset"))return;
+  var el=document.createElement("script");el.id="ls-asset";el.async=true;el.src=LOOP_STAGE_SRC;(document.head||document.documentElement).appendChild(el);
 }
 /* Faqat bitta element oldinda: kvitansiya anchor kartasi chizilganda so'raladi. */
 function loopPrepare(c){
@@ -6603,7 +6609,7 @@ function loopPrepare(c){
     .then(function(d){
       if(token!==Loop.token||Loop.ticket!==ticket)return;
       var receipt=lease.bind(ticket,d);
-      if(receipt&&loopValid(receipt))Loop.receipt=receipt;else{lease.invalidate();Loop.done=true}
+      if(receipt&&loopValid(receipt)){Loop.receipt=receipt;loopWarmAudio(receipt.presentation,receipt.presentation.turns)}else{lease.invalidate();Loop.done=true}
     })
     .catch(function(){if(token===Loop.token&&Loop.ticket===ticket){lease.invalidate();Loop.done=true}});
 }
@@ -6632,11 +6638,60 @@ function loopShow(){
   loopRender(card);
   return true;
 }
-function loopTurnHtml(t,fresh){
-  var sp=t&&t.speaker==="A"?"A":"B",zh=String((t&&t.zh)||"");
-  return '<div class="line '+sp+(fresh?' loop-model':'')+'"><div class="ava">'+sp+'</div><div class="bub"><button class="au" type="button" data-say="'+esc(zh)+'" aria-label="'+esc(courseMessage("listen",T().listen||""))+'"><i class="ti ti-volume" aria-hidden="true"></i></button><div class="z3 han" lang="zh">'+esc(zh)+'</div><div class="p3">'+esc((t&&t.pinyin)||"")+'</div><div class="t3">'+esc((t&&t.translation)||"")+'</div></div></div>';
+/* Sahna: ko'rib chiqilgan joy foni + kanonik personaj (2026-12-07 egasi qarori). Fon faqat joyni ko'rsatadi. */
+function loopReduced(){try{return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(e){return false}}
+function loopPartner(p){var id=p&&p.partner;return window.HSKCharacters&&HSKCharacters.cast&&HSKCharacters.cast[id]?id:"monkey"}
+function loopActor(card,mood){var el=$("#lp-actor");if(el&&Loop.card===card&&window.HSKCharacters)HSKCharacters.mount(el,card.partner,mood)}
+function loopReact(card,kind){
+  var el=$("#lp-actor");if(!el||Loop.card!==card)return;
+  if(window.HSKCharacterMotion){HSKCharacterMotion.react(el,card.partner,kind);if(kind==="celebrate")HSKCharacterMotion.burst(el,16)}else loopActor(card,kind==="wrong"?"wrong":"celebrate");
 }
-/* Ovoz faqat bosilganda (avtomatik ijro yo'q); chiqishda stopSpeak tozalaydi. */
+function loopStageHtml(p){
+  /* Noma'lum joy yoki ishlamagan skript: oddiy fon, boshqa joy EMAS; karta hech qachon yiqilmaydi. */
+  var set=null,S=window.HSKSceneSettings;try{if(S&&S.ids&&S.ids.indexOf(p.setting)>=0)set=S.render(p.setting)}catch(e){set=null}
+  return '<div class="ls-stage'+(set?'':' plain')+'" role="img" aria-label="'+esc(p.scene_label||"")+'">'+(set?set.back:'')+'<div class="ls-actor" id="lp-actor"></div>'+(set?set.front:'')
+    +'<span class="ls-chip" aria-hidden="true">'+(set?set.icon:'<i class="ti ti-map-pin"></i>')+esc(p.scene_label||"")+'</span></div>';
+}
+function loopLineHtml(t){
+  var zh=String((t&&t.zh)||"");
+  return '<button class="au" type="button" data-say="'+esc(zh)+'" aria-label="'+esc(courseMessage("listen",T().listen||""))+'"><i class="ti ti-volume" aria-hidden="true"></i></button><div class="z3 han" lang="zh">'+esc(zh)+'</div>'
+    +(t&&t.pinyin?'<div class="p3">'+esc(t.pinyin)+'</div>':'')+(t&&t.translation?'<div class="t3">'+esc(t.translation)+'</div>':'');
+}
+function loopSayHtml(card,t,first,typing){
+  var info=window.HSKCharacters?HSKCharacters.info(card.partner):{zh:""};
+  return '<div class="ls-bub ls-say ls-pop'+(first?' first':'')+'"><div class="ls-who"><b>'+esc(String(lessonCharacterLabel(card.partner)).split(" · ")[0])+'</b><span class="han" lang="zh">'+esc(info.zh||"")+'</span></div>'
+    +(typing?'<span class="ls-dots" aria-hidden="true"><i></i><i></i><i></i></span>':loopLineHtml(t))+'</div>';
+}
+function loopMeHtml(t,state,tag){
+  if(state==="wait")return '<div class="ls-bub ls-me wait ls-pop" id="lp-gap"><span class="ls-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="ls-who">'+esc(loopText("yourTurn"))+'</div></div>';
+  return '<div class="ls-bub ls-me ls-pop'+(state?' '+state:'')+'"><div class="ls-who"><b>'+esc(courseMessage("you",T().you||""))+'</b></div>'+(tag?'<span class="ls-tag">'+esc(tag)+'</span>':'')+loopLineHtml(t)+'</div>';
+}
+/* Ovoz kutdirmaydi: kvitansiya kelishi bilan (o'quvchi hali oldingi kartada) gaplar fonda yuklanadi,
+   javob kelganda namuna va davomi darhol. Personaj gaplari birinchi; bir martada ko'pi bilan 3 ta. */
+function loopWarmAudio(p,lines){
+  try{
+    var me=p&&p.learner_speaker==="A"?"A":"B",seen={},n=0;lines=(lines||[]).filter(Boolean);
+    lines.filter(function(t){return t.speaker!==me}).concat(lines.filter(function(t){return t.speaker===me})).forEach(function(t){
+      var zh=String(t.zh||"").trim();if(zh&&!seen[zh]&&n<3){seen[zh]=true;n++;prefetchTTS(zh)}
+    });
+  }catch(e){}
+}
+/* Tayyor ovoz darhol o'ynaydi; yuklanayotgani tugashini kutadi (ikkinchi so'rov yo'q). Kech qolsa jim: 🔊 bor. */
+function loopVoice(card,zh){
+  var at=Date.now();
+  prefetchTTS(zh).then(function(){if(Loop.card===card&&Date.now()-at<2500)speak(zh)});
+}
+/* Personaj gapi: qisqa "yozmoqda" nuqtalari, keyin matn va ovoz o'zi (darsdagi boshqa kartalar kabi); 🔊 qayta eshittiradi. */
+function loopSay(card,el,t,ms){
+  setTimeout(function(){
+    if(Loop.card!==card||!el)return;
+    var dots=el.querySelector(".ls-dots");if(dots){dots.outerHTML=loopLineHtml(t);loopBindAudio(el)}
+    if(!card.answered)loopActor(card,"talk");
+    loopVoice(card,t.zh);
+    setTimeout(function(){if(Loop.card===card&&!card.answered)loopActor(card,"idle")},1600);
+  },ms);
+}
+/* Ovoz: personaj gapi avtomatik; chiqishda stopSpeak tozalaydi. */
 function loopBindAudio(root){if(root)root.querySelectorAll("button[data-say]").forEach(function(b){b.onclick=function(){speak(b.getAttribute("data-say"))}})}
 function loopRender(card){
   var r=card.receipt,q=r.question,p=r.presentation,body=$("#f-body"),scene=card.family==="scene",tiles=Array.isArray(q.tokens);
@@ -6645,16 +6700,18 @@ function loopRender(card){
   saveLessonResume();
   $("#f-cta").style.display="none";$("#flow").classList.add("loop-on"); /* a previous card's delayed CTA timer must not surface here */
   setFlowStage("",'<span class="foundation-step"><i class="ti ti-'+(scene?"messages":"target")+'" aria-hidden="true"></i> '+esc(loopText(scene?"scene":"mission"))+'</span>');
-  var me=p.learner_speaker==="A"?"A":"B";
-  var html='<div class="loop-card"><div class="dia"><div class="scene"><i class="ti ti-map-pin" aria-hidden="true"></i> '+esc(p.scene_label||"")+'</div>'
-    +p.turns.slice(0,5).map(function(t){return loopTurnHtml(t,false)}).join("")
-    +(scene?'<div class="line '+me+' loop-gap" id="lp-gap"><div class="ava">'+me+'</div><div class="bub"><div class="z3">…</div><small>'+esc(loopText("yourTurn"))+'</small></div></div>':'')
-    +'<div id="lp-after"></div></div>'
-    +'<div class="qq">'+esc(scene?loopText(tiles?"sceneTiles":"sceneChoice"):q.prompt)+'</div>';
+  var me=p.learner_speaker==="A"?"A":"B",turns=p.turns.slice(0,5),last=-1;card.partner=loopPartner(p);
+  turns.forEach(function(t,k){if(t&&t.speaker!==me)last=k});
+  var html='<div class="loop-card">'+loopStageHtml(p)+'<div id="lp-talk">'
+    +turns.map(function(t,k){return t&&t.speaker===me?loopMeHtml(t,""):loopSayHtml(card,t,k===0,k===last)}).join("")
+    +(scene?'':'<div class="ls-task"><i class="ti ti-target" aria-hidden="true"></i><span>'+esc(q.prompt)+'</span></div>')
+    +loopMeHtml(null,"wait")+'</div><div id="lp-after"></div>'
+    +(scene?'<div class="qq">'+esc(loopText(tiles?"sceneTiles":"sceneChoice"))+'</div>':'');
   if(tiles)html+='<div class="tokens" id="lp-line"></div><div class="bank" id="lp-bank"></div>';
   else html+=q.options.map(function(o,k){return '<button class="opt" type="button" data-k="'+k+'"><span class="k">'+"ABCDEFGH"[k]+'</span>'+esc(String(o))+'</button>'}).join("");
   body.innerHTML=html+'<div class="loop-status" id="lp-status" role="status" aria-live="polite"></div></div>';
-  loopBindAudio(body);
+  loopBindAudio(body);loopActor(card,"idle");
+  if(last>=0){var says=body.querySelectorAll("#lp-talk .ls-say");loopSay(card,says[says.length-1],turns[last],loopReduced()?120:650)}
   if(tiles)loopDrawBuilder(card);
   else body.querySelectorAll(".loop-card .opt").forEach(function(el){el.onclick=function(){loopPick(card,Number(el.dataset.k))}});
 }
@@ -6682,7 +6739,7 @@ function loopSubmit(card,answer){
     correct_answer:Array.isArray(q.answer_tokens)?q.answer_tokens.join(""):(Array.isArray(q.options)&&Number.isInteger(q.answer_index)?String(q.options[q.answer_index]):""),explanation:q.explanation||""}},
     tiles?answer.selected_tokens:answer.selected_index);
   if(local)loopVerdict(card,local.correct,answer.selected_index,local.correct_index);
-  else{var st=$("#lp-status");if(st)st.textContent=loopText("checking")}
+  else{var st=$("#lp-status");if(st)st.textContent=loopText("checking");loopActor(card,"loading")}
   var body={receipt_id:r.id,purpose:card.purpose};for(var key in answer)body[key]=answer[key];
   card.started.then(function(){return loopPost("receipts/answer",body)}).then(function(d){
     if(Loop.card!==card)return;
@@ -6693,27 +6750,31 @@ function loopSubmit(card,answer){
 }
 /* `showBar` EMAS: u streak, yurak, objective va resume'ga yozadi. */
 function loopVerdict(card,ok,selected,correctIndex){
-  if(card.answered)return;card.answered=true;
-  var st=$("#lp-status");if(st)st.textContent="";
+  if(card.answered)return;card.answered=true;card.ok=!!ok;
+  var st=$("#lp-status");if(st)st.textContent="";loopReact(card,ok?"celebrate":"wrong");
   document.querySelectorAll("#f-body .loop-card .opt").forEach(function(o){var k=Number(o.dataset.k);if(k===correctIndex)o.classList.add("sel");else if(!ok&&k===selected)o.classList.add("bad")});
   document.querySelectorAll("#lp-line .tok").forEach(function(t){t.classList.add(ok?"ok":"no")});
   beep(ok?[660,880]:[200,150]);haptic(ok?"ok":"no");
   loopBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong));
 }
 function loopReveal(card,pres,local){
-  var model=pres&&pres.model,after=$("#lp-after"),gap=$("#lp-gap");
-  if(model&&typeof model.zh==="string"&&model.zh){
-    var line=loopTurnHtml(model,true);
-    if(gap)gap.outerHTML=line;else if(after)after.insertAdjacentHTML("beforeend",'<div class="adaptive-note">'+esc(loopText("model"))+'</div>'+line);
-  }else if(gap&&local&&local.correct_answer){var z=gap.querySelector(".z3");if(z){z.textContent=local.correct_answer;z.className="z3 han"}var s=gap.querySelector("small");if(s)s.remove()}
+  var model=pres&&pres.model,gap=$("#lp-gap"),after=$("#lp-after");
+  if(pres)loopWarmAudio(card.receipt.presentation,(Array.isArray(pres.continuation)?pres.continuation.slice(0,4):[]).concat(model?[model]:[]));
+  var cls=card.ok===true?"ok":card.ok===false?"no":"",tag=card.family==="mission"||card.ok===false?loopText("model"):"";
+  if(model&&typeof model.zh==="string"&&model.zh){if(gap)gap.outerHTML=loopMeHtml(model,cls,tag)}
+  else if(gap&&local&&local.correct_answer)gap.outerHTML=loopMeHtml({zh:local.correct_answer},cls,tag);
   var more=pres&&Array.isArray(pres.continuation)?pres.continuation.slice(0,4):[];
-  if(after&&more.length)after.insertAdjacentHTML("beforeend",more.map(function(t){return loopTurnHtml(t,true)}).join(""));
+  if(after&&more.length){
+    var me=card.receipt.presentation.learner_speaker==="A"?"A":"B",next=-1;
+    after.innerHTML=more.map(function(t,k){var mine=t&&t.speaker===me;if(!mine&&next<0)next=k;return mine?loopMeHtml(t,""):loopSayHtml(card,t,false,!mine&&next===k)}).join("");
+    if(next>=0)loopSay(card,after.querySelectorAll(".ls-say")[0],more[next],loopReduced()?120:1300);
+  }
   loopBindAudio($("#f-body .loop-card"));
 }
 function loopUnchecked(card,local){
   var st=$("#lp-status");if(st)st.textContent="";
   if(local){loopReveal(card,null,local);return}
-  if(!card.answered){card.answered=true;loopBar(null,loopText("unchecked"))}
+  if(!card.answered){card.answered=true;loopActor(card,"idle");loopBar(null,loopText("unchecked"))}
 }
 function loopBar(ok,msg){
   var bar=$("#f-bar");bar.className="fbar show"+(ok===true?" ok":ok===false?" no":"");

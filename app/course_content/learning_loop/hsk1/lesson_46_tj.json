@@ -1,7 +1,7 @@
 {
-  "digest": "ad8b87f0de52f026e33edcb1348aced0fb4029eed4593b76152cef6affe15b95",
+  "digest": "aac746046e2460abf801a56575ad9d2c5a096661ddb0ed626f77dfea40273f08",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.describe_heat.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Дирӯз хеле гарм буд",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {
@@ -67,7 +69,9 @@
       "objective_id": "hsk1.describe_heat.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Дирӯз хеле гарм буд",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {

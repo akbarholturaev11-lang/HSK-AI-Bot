@@ -1,7 +1,7 @@
 {
-  "digest": "0dbd963262da6312ff256fb27517a98d6d7359a22f948b597ad680bc65936193",
+  "digest": "c8048a6392a9d4003590d671281c22c33e835afc743933bd3c354e62e45757a4",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "5b7165120dd8a6e9a3672f917b73d889283d385e7fbe92d32e4620bcc6334fb7",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.state_ability.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Xitoycha gapira olishingizni aytish",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "hsk1.state_ability.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Xitoycha gapira olishingizni aytish",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

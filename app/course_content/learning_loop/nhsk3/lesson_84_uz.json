@@ -1,7 +1,7 @@
 {
-  "digest": "10d8ed77c4f142ed9636ceb218321ae278bac6255379be1a1a0ab1e83b56d17c",
+  "digest": "35e0bfd528d2fe021c0757a6a2b7c2ee13350b845ae266b9232fd534e6f13442",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "97d386baad2dfc0ac6cdba5a9c742d0b0e3fbe008256ac7b69daee6b237c56e5",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Bugungi yig‘ilish bo‘lmaydi",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Bugungi yig‘ilish bo‘lmaydi",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {

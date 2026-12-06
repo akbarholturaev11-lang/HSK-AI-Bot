@@ -20,7 +20,9 @@ class IphonePwaAssetVersionTests(unittest.TestCase):
         assets = sorted(p for p in (STATIC / "course_v3_data").glob("iphone-pwa-*")
                         if p.suffix in {".js", ".css"})
         assets += [STATIC / name for name in (
-            "course_v3_data/hsk-diagnostics.js", "course_v3_data/li-onboarding-runtime.js", "voice-live.js")]
+            "course_v3_data/hsk-diagnostics.js", "course_v3_data/li-onboarding-runtime.js", "voice-live.js",
+            # Lazy Learning Loop scene art: the worker caches it by ?v= too.
+            "assets/characters/hsk-scene-settings.js")]
         self.assertTrue(assets)
         pages = {page: page.read_text(encoding="utf-8") for page in STATIC.rglob("*.html")}
         for asset in assets:

@@ -1,7 +1,7 @@
 {
-  "digest": "e4c99f280854b10f3df311759970dbca42d5fd5141f99af2bb2b71156b1019b3",
+  "digest": "7850760efcc92ab302e51d87e380bae76cd1c8a8ee7a0a2f066e10df34b19169",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "46e44b80bde726612fc6226cc7856d92f595c22b43742bc9714d3d8bf4399ac6",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.respond_apology.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Ответ на извинение",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk1.respond_apology.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Ответ на извинение",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {

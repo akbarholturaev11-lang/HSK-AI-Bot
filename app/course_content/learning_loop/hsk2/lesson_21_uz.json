@@ -1,7 +1,7 @@
 {
-  "digest": "771213a4436c1f2cab1be1e20c1562201bf675cdd0c6c51859c08afc78206e10",
+  "digest": "4598e131d5fcb57c018ce728e126d6c3228bfda4d5932fd1700cd4311adab25d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.prefer_eating_home.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Restoran yoki uy",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -83,7 +85,9 @@
       "objective_id": "hsk2.prefer_eating_home.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Restoran yoki uy",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

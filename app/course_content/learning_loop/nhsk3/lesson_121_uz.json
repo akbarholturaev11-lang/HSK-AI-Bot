@@ -1,7 +1,7 @@
 {
-  "digest": "850d27058f66915ecdc6f8ab21b73ba5ca890bc8bef8011b559b61669a779f2e",
+  "digest": "8a5839cddc80fd6507a5854272f2aa20cc0a6931180aaf2dc4a73ce65453c96c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Bir yildan oshgan parvarish",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Bir yildan oshgan parvarish",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

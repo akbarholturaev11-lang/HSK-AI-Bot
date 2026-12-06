@@ -1,7 +1,7 @@
 {
-  "digest": "7d5322d961d4839a5e31987c0185f72f4371c08cd150dcb30262efc78315dc0a",
+  "digest": "7f95bb6addbbc4297e101a5dda163c5b27e79fdb950f7c473f60cc67332d836b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Ба боло назди ман биё",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -75,7 +77,9 @@
       "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Ба боло назди ман биё",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {

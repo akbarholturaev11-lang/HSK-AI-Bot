@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from typing import get_args
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -20,7 +21,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from app.services.course_exercise_receipt_service import ReceiptSnapshot
 from app.services.course_learning_loop_content import (
-    LEVELS, LOCALES, LocalizedText, PartLearningLoopContent, canonical_json, content_digest,
+    CAST, LEVELS, LOCALES, LocalizedText, PartLearningLoopContent, Setting, canonical_json, content_digest,
 )
 from app.services.course_lesson_plan_service import CARD_SKILL, TRIMMABLE_PURPOSES, _protected
 from app.services.course_p3_grammar_localization import apply_native_grammar_locales
@@ -105,14 +106,15 @@ def read_reviews(root, seed_loader):
     from scripts.gen_course_v3_from_seed import loadjson
     for row in catalog["entries"]:
         required = {"id", "level", "source_lesson", "source_block", "start_line", "turn_count",
-            "target_turn_index", "statement", "scene", "mission", "next_question", "mode",
+            "target_turn_index", "statement", "scene", "setting", "mission", "next_question", "mode",
             "status", "reviewed_locales", "qa_note", "context_sha"}
         optional = {"display_overrides"} if "display_overrides" in row else set()
         if set(row) != required | optional | ({"tokens"} if row.get("mode") == "tiles" else {"distractors"}):
             raise ValueError("invalid review fields")
         if (not re.fullmatch(r"[a-zA-Z0-9_.:-]{1,100}", row["id"])
                 or row["id"] in seen or row["level"] not in LEVELS or row["status"] != "agent_reviewed"
-                or sorted(row["reviewed_locales"]) != sorted(LOCALES) or not row["qa_note"]):
+                or sorted(row["reviewed_locales"]) != sorted(LOCALES) or not row["qa_note"]
+                or row["setting"] not in get_args(Setting)):
             raise ValueError("missing/duplicate semantic review")
         if (any(type(row[key]) is not int or row[key] < 0 for key in ("source_lesson", "source_block", "start_line"))
                 or not 2 <= row["turn_count"] <= 6 or not 1 <= row["target_turn_index"] < row["turn_count"]):
@@ -195,6 +197,12 @@ def shuffled(values, seed):
         key=lambda pair: content_digest([seed, pair[0], pair[1]]))]
 
 
+def scene_partner(objective_id):
+    # Stable per objective (same partner in scene, mission, every locale),
+    # spread across the whole canonical cast; no random state.
+    return CAST[int(content_digest(["learning_loop_partner_v1", objective_id])[:8], 16) % len(CAST)]
+
+
 def build_task(row, lines, refs, source_sha, language, family):
     target = lines[row["target_turn_index"]]
     presented = display_lines(row, lines)
@@ -212,6 +220,7 @@ def build_task(row, lines, refs, source_sha, language, family):
         "key_exposed": family == "scene",  # local formative feedback, never unaided proof
         "source_sha": source_sha, "source_refs": refs, "language": language,
         "question": question, "presentation": {"family": family, "scene_label": row["scene"][language],
+            "setting": row["setting"], "partner": scene_partner(row["id"]),
             "target_turn_index": row["target_turn_index"], "turns": [
                 {"source_ref": ref, "speaker": roles[line["speaker"]], "zh": line["zh"],
                  "pinyin": line["pinyin"], "translation": line[language]}

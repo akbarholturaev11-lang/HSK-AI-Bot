@@ -1,7 +1,7 @@
 {
-  "digest": "bccc59bd1d9e9b34956e6f9531d625847e4da371d33b1b8e073a1385ef2b525d",
+  "digest": "aa5a617fe9f3315e6bddc90e2ecf6a06f24710c7c5bd27b597a2f0f873779ca6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "7dcc70e5677b9f09619837337f4fa76441e7e15be26a3438b2cf5050f2dcca1b",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.state_milk_purchase_intent.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Supermarket uchun reja",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "nhsk1.state_milk_purchase_intent.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Supermarket uchun reja",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

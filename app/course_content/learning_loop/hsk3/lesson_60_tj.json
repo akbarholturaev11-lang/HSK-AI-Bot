@@ -1,7 +1,7 @@
 {
-  "digest": "64c74314562743331f4bc4aa1edb2a7cf5a498aec9665815d083f4b8a5f2be4c",
+  "digest": "5b235805152a1cc406d873a6e75b08cd87109f1a216f78d299351d182532edb5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.request_dictionary_return.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Луғатро ба китобхона баргардондан",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -79,7 +81,9 @@
       "objective_id": "hsk3.request_dictionary_return.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Луғатро ба китобхона баргардондан",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

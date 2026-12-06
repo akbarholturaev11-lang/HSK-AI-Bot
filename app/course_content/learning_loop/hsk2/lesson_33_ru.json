@@ -1,7 +1,7 @@
 {
-  "digest": "6b39e61dd57b90f60fb24159faba13e219e61e5fcd83fb9256794091ef3f179a",
+  "digest": "8fd51acd657543ce85d6eafebaa32a1eaea4107f2faba7ba0bb41fe7965c42c6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "43cc3df06e764fb18b75001a5a4d86e56f88c1d14c4d3c683a28588e20e9ae5d",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.report_still_studying.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Он ещё в классе",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -75,7 +77,9 @@
       "objective_id": "hsk2.report_still_studying.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Он ещё в классе",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

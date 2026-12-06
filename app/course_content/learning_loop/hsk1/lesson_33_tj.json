@@ -1,7 +1,7 @@
 {
-  "digest": "a1701911a2bbb3d1e1e95d7d97b4d2903c0443428fd732a681e7a40c07ba9563",
+  "digest": "ad53c07cf2a11f5cb9454c4d20699a16be220d6f3c38eaeaf4bf5327d9098a6b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "c21ef0691c6c21f9ab013165360a262b9f8a403ebf2475aa0cb211ee6e7108dd",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.state_workplace.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Кор дар мактаб",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "hsk1.state_workplace.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Кор дар мактаб",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {

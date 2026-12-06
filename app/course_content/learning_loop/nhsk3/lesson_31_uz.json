@@ -1,7 +1,7 @@
 {
-  "digest": "a9f3385e17c01db6e55b7a53f38878fc68d28fddf5997aa039b2e5840f6e1983",
+  "digest": "1538aa6ee895943d1c83ac8fc46f93641d9e58c7c7995558f483157a81ab3372",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "5aa8f6791a8d966612bdfcd6927ee8288ae0c9f86d50f3489f06adca4f76b989",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.accept_listener_destination_choice.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Qayerni xohlasangiz",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "nhsk3.accept_listener_destination_choice.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Qayerni xohlasangiz",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

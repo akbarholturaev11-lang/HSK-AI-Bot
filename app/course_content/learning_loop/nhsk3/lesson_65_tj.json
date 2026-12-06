@@ -1,7 +1,7 @@
 {
-  "digest": "76e63f6a1065fd4da8d21df84faab673d24cfd82398a0d733ab5972c35e642d7",
+  "digest": "7b953315042452d30e84266b5718a4944bc2ac88d5850ea7b9740caa7c9d5a3f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.explain_running_over_after_call.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Дарҳол баъд аз занг",
+        "setting": "library",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.explain_running_over_after_call.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Дарҳол баъд аз занг",
+        "setting": "library",
         "target_turn_index": 1,
         "turns": [
           {

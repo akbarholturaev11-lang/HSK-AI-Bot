@@ -1,7 +1,7 @@
 {
-  "digest": "3be77866f307f6ee7fc4856af424d7ed1be4fb648bcd1b30bb131c854538587c",
+  "digest": "9510868a90b35e5fd1c7bfafa6e41138ad802e5937ca11eef084b0d91a6c3d37",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f8d06d62240e60cd3b0e0a54afe5708d247120018c07683c2831ea4a9da1bc4f",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Ҷаласаи имрӯза намешавад",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Ҷаласаи имрӯза намешавад",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {

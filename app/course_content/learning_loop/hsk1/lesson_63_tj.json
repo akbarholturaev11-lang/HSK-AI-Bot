@@ -1,7 +1,7 @@
 {
-  "digest": "0d7aaaa9931f566fd2c98b46867c3c8ab34b72b3ea3ae3d2ad1a65cd27af870a",
+  "digest": "86c6191761d46277e105220cb805d27612ea8a501e44846e4dec6740f5d734b3",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "a0aee8ef037e6388b89b1ba8cb1422694ed55e189f976885fbbbfe1897f452ff",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.state_arrival_transport.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Бо таксӣ ба меҳмонхона омадан",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -73,7 +75,9 @@
       "objective_id": "hsk1.state_arrival_transport.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Бо таксӣ ба меҳмонхона омадан",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {

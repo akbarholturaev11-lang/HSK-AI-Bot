@@ -1,7 +1,7 @@
 {
-  "digest": "8386adebed9ba1ac207aa89fd553b6716551a697116c8545df31163f539f02e3",
+  "digest": "d51f6cd74b54b307850974407b19f7aa4462e6c96157fcb1bccd60019d3013e4",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.describe_person_qualities.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Aqlli, ochiqko‘ngil va tirishqoq",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "hsk3.describe_person_qualities.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Aqlli, ochiqko‘ngil va tirishqoq",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

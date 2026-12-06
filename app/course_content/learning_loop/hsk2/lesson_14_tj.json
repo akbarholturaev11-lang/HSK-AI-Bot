@@ -1,7 +1,7 @@
 {
-  "digest": "4788f17504b679a5530a300e8e7a19ef5d6d83d9e37470cd4484be0e88b27238",
+  "digest": "2de496e6f4b3a2812c21bae0cf2635cba2682546c09c39d67c072dd00a42ff3e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "8b44e19ce883c905a7d832837fee18c8247959b7d6b087e00200e26804625fbe",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.identify_watch_owner.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Соати дастӣ аз они падар аст",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "hsk2.identify_watch_owner.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Соати дастӣ аз они падар аст",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

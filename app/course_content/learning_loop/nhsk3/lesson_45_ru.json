@@ -1,7 +1,7 @@
 {
-  "digest": "34012967b2d074b8df866480cee67ea126f91bcdde125b8fef7a653e05e4037d",
+  "digest": "b74cc17d2cf8c1220c3efe8839917d9d8fe2c8d94f0195246ab6c85e11e08c28",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Первая поездка на скоростном поезде",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -83,7 +85,9 @@
       "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Первая поездка на скоростном поезде",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {

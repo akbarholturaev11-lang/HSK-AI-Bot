@@ -1,7 +1,7 @@
 {
-  "digest": "b3ccb05f9e9c03544753fc44cc3890b05dbc7e76ad34303ed6e55c7f619d6edb",
+  "digest": "4e2583c7587fe00177351f5c5487711694a7377e7ce171e131b675d74e0ad745",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.follow_seat_choice.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Где сядешь ты, там и я",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -75,7 +77,9 @@
       "objective_id": "hsk3.follow_seat_choice.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Где сядешь ты, там и я",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {

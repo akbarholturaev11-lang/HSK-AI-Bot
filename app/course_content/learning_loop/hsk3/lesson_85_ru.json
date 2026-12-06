@@ -1,7 +1,7 @@
 {
-  "digest": "80bda6db4accd824b3f4fde28104fa8d88d22acf04ba26925f5612f73a62ade1",
+  "digest": "9f7b3b2ca1b3757a3801f6cf2538c21a49d2a7edd32c7e6e195fd6a3938f3b14",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "b0bf265880316daca7c17a975680169607536a56128bc86235e2756a70c9a84a",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.explain_time_constraint.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Не деньги, а время",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "hsk3.explain_time_constraint.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Не деньги, а время",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {

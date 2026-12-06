@@ -1,7 +1,7 @@
 {
-  "digest": "0bd89fa6a69fbe3373626d4e897cf85194a6b6b48958a1ee2f6d8c3f79067ab6",
+  "digest": "e23489598b50726892ce844464747193f0b9df3074588491967f814fd840a5f5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.offer_library_return_help.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Kutubxonaga qaytarib berish",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -89,7 +91,9 @@
       "objective_id": "nhsk3.offer_library_return_help.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Kutubxonaga qaytarib berish",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {

@@ -1,7 +1,7 @@
 {
-  "digest": "479a6d243fd2baf75a6410d453de26a2ab6d84026d9019c63abff885985278a3",
+  "digest": "27541bce707331a02fa0c0c94246f8c6f8e3d98c12c5901b22aa3bf3046bf1bc",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "14d2ddfa80ae3aa2961c001d2cf83060545876eedb6d32a4045cc3523548675c",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Tezyurar poyezdda birinchi safar",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -83,7 +85,9 @@
       "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Tezyurar poyezdda birinchi safar",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {

@@ -1,7 +1,7 @@
 {
-  "digest": "dfc719778d5f8a959ed124de5aa27d06a501ced19bbab148846d394086186994",
+  "digest": "f97e3778c28f4744b3a14cf40909506a4d25a72a90d05f845b87cb65f75b6db0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "d85ba205bce70c23fc3f88c89534107c0dbf13343ef1a82a7d24e4cc0050a63e",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.deny_previous_mall_visit.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Маркази савдои навкушода",
+        "setting": "shop",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "nhsk2.deny_previous_mall_visit.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Маркази савдои навкушода",
+        "setting": "shop",
         "target_turn_index": 1,
         "turns": [
           {

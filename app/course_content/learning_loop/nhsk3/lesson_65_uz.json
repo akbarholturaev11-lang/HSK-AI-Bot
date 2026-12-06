@@ -1,7 +1,7 @@
 {
-  "digest": "1d8ac58d1cc8c5024afb7c76d9c843e07d886e563e544288a2651ecae16cde7d",
+  "digest": "1506a9be3bd1e53b847a1897658393e890b72afe1a566d555189094cb625caab",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.explain_running_over_after_call.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Qo‘ng‘iroqdan keyin darhol",
+        "setting": "library",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.explain_running_over_after_call.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Qo‘ng‘iroqdan keyin darhol",
+        "setting": "library",
         "target_turn_index": 1,
         "turns": [
           {

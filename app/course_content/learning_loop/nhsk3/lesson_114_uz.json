@@ -1,7 +1,7 @@
 {
-  "digest": "a40410df6f9b3875a9b35b756d77ae7fa08b7cfb459cc6bc1a5d8502be8f5cfb",
+  "digest": "997796dd600ddf49108440ca3d73691a65ed2b3d66a75dd2159381b9aa8ce443",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Yo‘lning narigi tomonidagi supermarket",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -93,7 +95,9 @@
       "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Yo‘lning narigi tomonidagi supermarket",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {

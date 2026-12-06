@@ -1,7 +1,7 @@
 {
-  "digest": "ed4851ede297d4068a9eb0ba6eeae9dee435235ea5a0442960cf867af3f62e58",
+  "digest": "3673297b9952823004fd2cbc238bc73afaf6fb05d88a5da736bdc1c1fa2448f9",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.identify_watch_owner.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Часы принадлежат папе",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "hsk2.identify_watch_owner.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Часы принадлежат папе",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

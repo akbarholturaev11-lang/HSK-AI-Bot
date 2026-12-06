@@ -1,7 +1,7 @@
 {
-  "digest": "a26c094cde9249a1d569d376c8341fc2f41c9a5301702412591b2f319eb3b910",
+  "digest": "e0aedfd38f76d07b00f4c626f6eebd729fad368aa2642ff5cb4aade8ae063131",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "ee9cfab358821d5dc96ba6f39a492065edf2f96abf20c175cef383a0b1a70ea4",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.respond_thanks.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Ҷавоб ба ташаккур",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk1.respond_thanks.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Ҷавоб ба ташаккур",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {

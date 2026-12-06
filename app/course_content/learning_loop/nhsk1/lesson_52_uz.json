@@ -1,7 +1,7 @@
 {
-  "digest": "2ef81fdb6a4b9f8ef65f6c36480f24574b64dce1cf10180960b008512157e0a4",
+  "digest": "1284158188314bbccafa454322ad9dd546cd29bee7c167d645ceabf538f8ff88",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.locate_cat_below_table.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Stol ostidagi mushuk",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "nhsk1.locate_cat_below_table.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Stol ostidagi mushuk",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

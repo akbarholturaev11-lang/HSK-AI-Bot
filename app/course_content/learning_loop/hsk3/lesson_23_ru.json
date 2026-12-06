@@ -1,7 +1,7 @@
 {
-  "digest": "9d5f31c2ece1488a48837093bd427074262f5b62ff43a0d79660cdcfb0368df2",
+  "digest": "a9242edd59271f479f690ec8f09776466955a8696642a7b085729869fd4411bc",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "0bda5479a7041d252c14fec33f1d84978ec752add7509a3bcf19bd12b65dbc78",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.describe_person_qualities.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Умная, приветливая и старательная",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "hsk3.describe_person_qualities.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Умная, приветливая и старательная",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

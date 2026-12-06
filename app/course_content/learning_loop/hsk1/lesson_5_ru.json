@@ -1,7 +1,7 @@
 {
-  "digest": "7802432c04b0f5f1aaa5ac0785f790d295038fa43830b573744c5db5a078993e",
+  "digest": "3e8bf1c079779ceea78c69346f1be35350937df8d3e679018fa31f909bdbbcb1",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.respond_thanks.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Ответ на благодарность",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk1.respond_thanks.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Ответ на благодарность",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {

@@ -1,7 +1,7 @@
 {
-  "digest": "6d9659726cf5ec72e5b3223b7c54bdf3e2125da6a0047b72c2ca0910343fa7dc",
+  "digest": "09831f3b1bd300eed66bdb6d570bbb0d7f0388971bfbf90f0d6da38d0c7e2c5e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.accept_listener_destination_choice.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Ба куҷо хоҳӣ",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "nhsk3.accept_listener_destination_choice.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Ба куҷо хоҳӣ",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

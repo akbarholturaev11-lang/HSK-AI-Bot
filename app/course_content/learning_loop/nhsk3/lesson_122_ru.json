@@ -1,7 +1,7 @@
 {
-  "digest": "defa50ea3a2cb3a91de01b2cff9009b983c1aa923f76b1ea4784f64e1a4b4860",
+  "digest": "be52140371065c466d6ccc904bd4b58703da216577eb5fcba3ea67b44d92791a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "a8809faa35a8979e03ffb69b1df2a5442df0ca07fe343b0da31504ab56e8b768",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Уход больше года",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Уход больше года",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

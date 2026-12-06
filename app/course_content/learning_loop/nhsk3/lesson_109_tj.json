@@ -1,7 +1,7 @@
 {
-  "digest": "47c999e2a6bec68ce60e2a62b364bfdc820ed453e99e6b879469634d90f6ca0d",
+  "digest": "5e55ddd939948321451b06acc8e47201fb42bebc840c841d7f47e264f709ae97",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.offer_library_return_help.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Китобро ба китобхона баргардондан",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -89,7 +91,9 @@
       "objective_id": "nhsk3.offer_library_return_help.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Китобро ба китобхона баргардондан",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {

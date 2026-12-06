@@ -17,6 +17,12 @@ LOCALES = ("uz", "ru", "tj")
 LEVELS = ("hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3")
 Text = Annotated[str, Field(min_length=1, max_length=700)]
 Reference = Annotated[str, Field(min_length=1, max_length=120, pattern=r"^[a-zA-Z0-9_.:-]+$")]
+# Reviewed source location of a scene (place only, never an answer-bearing
+# state such as weather) and the canonical cast member who plays the partner.
+Setting = Literal["classroom", "cafe", "restaurant", "library", "home", "street",
+                  "shop", "office", "park", "sport", "travel"]
+CAST = ("panda", "monkey", "crane", "rabbit", "dragon")
+Partner = Literal["panda", "monkey", "crane", "rabbit", "dragon"]
 
 
 def canonical_json(value) -> str:
@@ -62,6 +68,9 @@ class ReceiptPresentation(StrictContent):
     scene_label: Text
     turns: list[PresentedTurn] = Field(min_length=2, max_length=6)
     target_turn_index: int = Field(ge=1, le=5)
+    # Optional: receipts stored before staging keep validating unchanged.
+    setting: Setting | None = None
+    partner: Partner | None = None
 
     @model_validator(mode="after")
     def valid_pause(self):
@@ -74,7 +83,8 @@ class ReceiptPresentation(StrictContent):
         # Scene prefix includes the pedagogy-required Hanzi/pinyin/meaning,
         # with neither the target nor any later answer-bearing turn.
         visible = self.turns[:self.target_turn_index] if self.family == "scene" else []
-        return {"family": self.family, "scene_label": self.scene_label,
+        staged = {key: value for key, value in (("setting", self.setting), ("partner", self.partner)) if value}
+        return {"family": self.family, "scene_label": self.scene_label, **staged,
                 "learner_speaker": self.turns[self.target_turn_index].speaker,
                 "turns": [turn.model_dump(exclude={"source_ref"}) for turn in visible]}
 

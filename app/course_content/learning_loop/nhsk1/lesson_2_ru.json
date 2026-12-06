@@ -1,7 +1,7 @@
 {
-  "digest": "d244cbdeee4e2503339d711a17faabfce6df3a239e374cb6d687e3478af4282c",
+  "digest": "c70fe7d7805aebcff9c053e1b2bc06955a05a9e13cbe35b518a6096d4c8aada4",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.greet_teacher_politely.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Приветствие в начале урока",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -67,7 +69,9 @@
       "objective_id": "nhsk1.greet_teacher_politely.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Приветствие в начале урока",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

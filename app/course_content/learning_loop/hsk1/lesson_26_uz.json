@@ -1,7 +1,7 @@
 {
-  "digest": "62a9bbe340fd37d19d02cb6f84140920b6639482cd48851bfaeff1557f9806a6",
+  "digest": "127daa4beca2c914e830b8163eee5f6b046168a53c45131633bb59fceaabfee8",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "792b8bef90d6c8296e9cb60dc4aad600c86c362038b2b17e4f73ffa7688656c5",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.request_tea.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Choy ichish istagi",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "hsk1.request_tea.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Choy ichish istagi",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {

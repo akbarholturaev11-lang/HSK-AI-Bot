@@ -1,7 +1,7 @@
 {
-  "digest": "c6639ca3224ce9ed3b09ab71a23130c98c5c48f0f88428752a2588dd49a5e859",
+  "digest": "3b78edf3176293d5613b25cadd13cc45c76c3469ae27cebd4fa80ff9c86357e2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Позднее возвращение из-за работы",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Позднее возвращение из-за работы",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

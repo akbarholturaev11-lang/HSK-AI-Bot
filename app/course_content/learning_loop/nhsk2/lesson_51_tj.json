@@ -1,7 +1,7 @@
 {
-  "digest": "5de873f816bba713906fc1fe5b3f9390feeb0ef31bd7e911f4f1b466e043781d",
+  "digest": "5faf27c2768762485a5593b9975b299b1bdcc44a6d7f7c3482ecf92090e4cd81",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "009147643b093564abf6a896c946451482e148842d6344eeeef548c6712c0fec",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.react_to_imminent_school_start.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Таҳсил аллакай фардо сар мешавад",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -85,7 +87,9 @@
       "objective_id": "nhsk2.react_to_imminent_school_start.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Таҳсил аллакай фардо сар мешавад",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

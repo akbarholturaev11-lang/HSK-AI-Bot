@@ -1,7 +1,7 @@
 {
-  "digest": "7ed2a901ed52366466e0febea6bdcac7ed442bc71f23efe077acb065a4115230",
+  "digest": "44167c47020756a680503cc0ec008f42caf5b384993d35341bddf527b291162c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "7b22ed2d67bb449d04bdf3b1e2c4a160f1bb618a0afb75aac0d53c7b17cadbad",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.postpone_cinema.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "В кино завтра после полудня",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "hsk2.postpone_cinema.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "В кино завтра после полудня",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

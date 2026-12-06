@@ -1,7 +1,7 @@
 {
-  "digest": "97fe13b4ec6952a4a9a26019a2053fc2acbe6994b04006e7866399a0cfa2b28a",
+  "digest": "cced8be9b59d74eda7a56704de0c7e55d6eed09ef129cc587831ef8116c0c0d1",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "59f48c37f9d7019508c7a24505a3219e7b9886d375b65d613b399a370c28d524",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk4.acknowledge_language_limits.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Точный ответ на похвалу",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk4.acknowledge_language_limits.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Точный ответ на похвалу",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {

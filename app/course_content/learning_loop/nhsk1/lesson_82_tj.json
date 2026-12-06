@@ -1,7 +1,7 @@
 {
-  "digest": "9ac9ca6956897f5f55cc41edeb3be807f6b1201d3ae5f0a4c4fcd43f3ca23516",
+  "digest": "a3507c9627e0b59c2fa44ea29c06097810596bd37d5db46e456b7acd91b105fb",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "81b72b0ad01982663c8b3935597ed28f26c9bb4af1dd3643b4bab2138fdbf3ae",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.describe_rainy_weather_change.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Борон сар шуд",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "nhsk1.describe_rainy_weather_change.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Борон сар шуд",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

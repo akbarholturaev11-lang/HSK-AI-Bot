@@ -1,7 +1,7 @@
 {
-  "digest": "ef690a01b047dfbb5f087f7f6029dffdc9b21a3b1577e084168fe01447bb13f0",
+  "digest": "d2141b908704d4a16d6d16214eb43a94c4fdae3bb206351d864b1bad06986676",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "150135e0bcdb314fa5403b08f5cbb6b8a52f723eb11da324a8bf93571fbb4a8e",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Сегодняшнего совещания не будет",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Сегодняшнего совещания не будет",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {

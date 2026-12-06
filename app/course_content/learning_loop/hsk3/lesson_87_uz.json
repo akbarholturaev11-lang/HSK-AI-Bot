@@ -1,7 +1,7 @@
 {
-  "digest": "91abbce33ab1a62ae125c2cbcb2ce6df4cf292384886f4d14c90b319af6241dc",
+  "digest": "4678c9e47bfd4e0c3fd7dca0fb79dd8f37414221515ce3b68db4c9b3857cfa1c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "5bf55a1fb35628742d2e7486490af70452c78e7b16805e720fd9468d42db3c60",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.explain_time_constraint.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Pul emas, vaqt",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "hsk3.explain_time_constraint.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Pul emas, vaqt",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {

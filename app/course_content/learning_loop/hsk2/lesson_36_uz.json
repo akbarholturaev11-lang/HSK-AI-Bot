@@ -1,7 +1,7 @@
 {
-  "digest": "31a86d4465fde3e9a06859638f010a1b5da439d8a127dc7bb0ad51e00370830a",
+  "digest": "125f4d0e0973bcd7c0df5bf6f00eff105d3272bcee2254265c4453d14d7898f7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.postpone_cinema.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Kinoga ertaga tushdan keyin",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "hsk2.postpone_cinema.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Kinoga ertaga tushdan keyin",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

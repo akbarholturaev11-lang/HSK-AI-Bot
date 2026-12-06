@@ -1,7 +1,7 @@
 {
-  "digest": "570d07f6531fba26119f8aafdcd423aabe3354c5732ead01d10eba7a2714bbd0",
+  "digest": "52e74cc7f83ef8670519f247b320ef54f4aca1f6a14c355a026e7f7e1925ac05",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "70cb55306da4aee986bd3c61236835b27adbfceac9ae82ce6f20637b0bd6c3f8",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.offer_either_drink.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Ҳам чой ва ҳам қаҳва мешавад",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk3.offer_either_drink.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Ҳам чой ва ҳам қаҳва мешавад",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {

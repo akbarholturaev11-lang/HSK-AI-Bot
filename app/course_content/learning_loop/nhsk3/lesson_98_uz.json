@@ -1,7 +1,7 @@
 {
-  "digest": "5d7317bfb8a404777959d30c7b3551e117ee3181114e3218472b364e5a6ed2f4",
+  "digest": "764d7d4cd767028548df3a090a44dc1fbc0cadba212abd863e08ec6ba6c8d7e9",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "e68f0c3168ef6f9950adefd58e890ec48099ab35fa4136cf1cc59c7276291185",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Restoranda baliq haqida savol",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -91,7 +93,9 @@
       "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Restoranda baliq haqida savol",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {

@@ -1,7 +1,7 @@
 {
-  "digest": "9485c98709ded0a834d7945546a800382c294d97dac0659d28d5ad9ae2799c69",
+  "digest": "b89e0736cd11f077346b94dc737b06f64c95de28ecb3e62e12140c726709dbc8",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "b86392013ee3459274d45d7ceef65adfd151cc3b00e37bb0ad45b6a2f901cdf9",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Супермаркет он сӯйи роҳ",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -93,7 +95,9 @@
       "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Супермаркет он сӯйи роҳ",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {

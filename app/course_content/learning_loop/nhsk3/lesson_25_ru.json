@@ -1,7 +1,7 @@
 {
-  "digest": "2d1fb016573b41f2319bc5dbc17a4ab5f774bcb1e2e93a840fa9b78a0dd8e8f9",
+  "digest": "067a5648f26da6528cb384f26b73353a92ea838b91bcdc9dc37b51d1f10b51d2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "53a7febcdcb66f3afbaf3ff1eaedc696fd1b6ee6bdf46f5a4d75f8206bcd705f",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.accept_listener_destination_choice.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Куда захочешь",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "nhsk3.accept_listener_destination_choice.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Куда захочешь",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

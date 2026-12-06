@@ -1,7 +1,7 @@
 {
-  "digest": "f50592d5045ed6e718e953c54a77299b3c02b30cb0e8817d14f353872a8be0dd",
+  "digest": "565e214f0ea9d4a6f06763ca5a6693079afa389740b0f7e5b17251af33272fb2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "59f48c37f9d7019508c7a24505a3219e7b9886d375b65d613b399a370c28d524",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk4.acknowledge_language_limits.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Maqtovga aniq javob",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk4.acknowledge_language_limits.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Maqtovga aniq javob",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {

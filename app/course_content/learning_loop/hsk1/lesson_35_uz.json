@@ -1,7 +1,7 @@
 {
-  "digest": "882666276d2546df45632da01fb6b24f7267d0802e4876a76ba690c54bb49a6b",
+  "digest": "6332c994db335bf5c26748e0f1816214245058b1e69df3092f826e1536cc4908",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "2225c046a35545986accd064c79b0a59f99a83a713a986cab143a89f1c4cce33",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.state_workplace.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Maktabda ishlash",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "hsk1.state_workplace.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Maktabda ishlash",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {

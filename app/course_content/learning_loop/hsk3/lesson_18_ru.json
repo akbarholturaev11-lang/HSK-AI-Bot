@@ -1,7 +1,7 @@
 {
-  "digest": "a7f948043230e96a1b3f2973a2ab6e99a813d66e9fe18e5fd5c4e1c594b234d4",
+  "digest": "9de3b99591d37d6a55ff02ca045be2e98ac4b1ddbfefbbb55870c8580132d202",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "ffee868cb03a82e1e1f809ed090f705db5bb043cbf8512ac0b244c81ac6b7e57",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.offer_either_drink.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Подойдёт и чай, и кофе",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk3.offer_either_drink.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Подойдёт и чай, и кофе",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {

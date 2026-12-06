@@ -1,7 +1,7 @@
 {
-  "digest": "92ed22ffa33687c05c78732c5ad9298084bd3c111c78226075eb9155cb28c495",
+  "digest": "30b5fbac7edc5044929b7364b81ea3a9f04e8041c0409f0a60d1f3a6a498994f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.describe_heat.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Kechagi kuchli issiq",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {
@@ -67,7 +69,9 @@
       "objective_id": "hsk1.describe_heat.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Kechagi kuchli issiq",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {

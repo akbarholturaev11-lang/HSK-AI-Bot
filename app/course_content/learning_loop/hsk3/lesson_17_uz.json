@@ -1,7 +1,7 @@
 {
-  "digest": "115bcaa1ac48e1b38d2a8c6c9fc77bac6936ab208baa95ff426725e310c532dd",
+  "digest": "65b1ebef11b640c37440a0b4d1d88d52e8dd9efd64078de56c3b4666b374b38d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "70cb55306da4aee986bd3c61236835b27adbfceac9ae82ce6f20637b0bd6c3f8",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.offer_either_drink.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Choy ham, qahva ham bo‘ladi",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk3.offer_either_drink.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Choy ham, qahva ham bo‘ladi",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {

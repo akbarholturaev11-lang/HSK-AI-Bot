@@ -1,7 +1,7 @@
 {
-  "digest": "f85bee671b65c7d4366d2dc95eeccc1a2ab7370952948482261255b4e63be70e",
+  "digest": "670996f1fbab70219884af4909441d7c0f042aa0f15f1be99d806d5070a2e1e5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "7811131eecfae81ece53da72741074ac8459f328434bc79b4cf88fbfcb2b0721",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.follow_seat_choice.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Qayerga o‘tirsang, men ham",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -75,7 +77,9 @@
       "objective_id": "hsk3.follow_seat_choice.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Qayerga o‘tirsang, men ham",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {

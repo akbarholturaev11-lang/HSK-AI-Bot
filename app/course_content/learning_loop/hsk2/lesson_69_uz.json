@@ -1,7 +1,7 @@
 {
-  "digest": "426c7328fef13d1ca4caa310d6abeb66c973d071049c4da47269c996460016e8",
+  "digest": "c98bcc65ae3eb92b7f299722c80453d4f624abf9a46e6c4d51e54d01e13588dd",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.ask_new_year_plans.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Yangi yil oldidan suhbat",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "hsk2.ask_new_year_plans.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Yangi yil oldidan suhbat",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

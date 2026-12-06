@@ -1,7 +1,7 @@
 {
-  "digest": "55d4aaa736167c5096c723e511d39271a167d09bd1ab870775c1cc438362833f",
+  "digest": "4456a436be8dc7f7c0c70e8accd850c4468f6189b906e9c7641a7465eda7eb88",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "2b8932b8180615cb9fc7ba520eb24f7dcf595498915ec6f0ed513f0a972bb188",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Сравнение двух часов",
+        "setting": "shop",
         "target_turn_index": 1,
         "turns": [
           {
@@ -79,7 +81,9 @@
       "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Сравнение двух часов",
+        "setting": "shop",
         "target_turn_index": 1,
         "turns": [
           {

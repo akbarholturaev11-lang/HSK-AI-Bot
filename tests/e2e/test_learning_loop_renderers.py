@@ -12,7 +12,7 @@ import json
 import os
 import re
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 import pytest
 from playwright.sync_api import expect, sync_playwright
@@ -84,6 +84,8 @@ class LoopServer:
         self.collection_enabled = True
         self.completion = None
         self.completions = []
+        # Reviewed place + cast partner (2026-12-07); a legacy snapshot has neither.
+        self.stage = {"setting": "cafe", "partner": "rabbit"} if family == "scene" else {"setting": "street", "partner": "panda"}
 
     def headers(self):
         return {"Cache-Control": "no-store", **({"X-HSK-PWA-User-ID": str(self.owner)} if self.owner else {})}
@@ -101,8 +103,8 @@ class LoopServer:
             "id": f"rcpt-{self.family}-1", "request_id": request_id, "purpose": "formative" if scene else "mission",
             "start_by": "2026-12-06T10:00:45Z", "expires_at": "2027-03-06T10:00:00Z",
             "started": False, "key_exposed": scene, "question": question,
-            "presentation": {"family": self.family, "scene_label": TR["scene"][lang], "learner_speaker": "B",
-                             "turns": turns}}}
+            "presentation": {"family": self.family, "scene_label": TR["scene"][lang], **self.stage,
+                             "learner_speaker": "B", "turns": turns}}}
 
     def answer(self, body):
         lang = self.lang
@@ -310,8 +312,15 @@ def test_scene_builds_the_missing_line_without_touching_lesson_state(engine, hos
             errors = watch_errors(page)
             capability = fixture.content_headers[-1].get("x-hsk-course-capabilities")
             assert capability == "learning_loop_v1"
+            voiced = []
+            page.on("request", lambda request: voiced.append(unquote(request.url)))
             at = go_to_anchor(page, server)
             wait_for(page, lambda: page.evaluate("!!Loop.receipt"), "receipt was not bound")
+            # The partner's line loads in the background while the learner is still on the anchor
+            # card, so the item never waits for its voice.
+            line, clip = "她是谁？", "_".join(str(ord(c)) for c in "她是谁？") + ".mp3"
+            wait_for(page, lambda: any(line in url or clip in url for url in voiced), "the line was not preloaded")
+            assert page.locator("#f-body .loop-card").count() == 0
             issue = server.calls[0]
             assert issue["action"] == "receipts/issue"
             assert UUID.match(issue["body"]["request_id"])
@@ -328,12 +337,20 @@ def test_scene_builds_the_missing_line_without_touching_lesson_state(engine, hos
             card = page.locator("#f-body .loop-card")
             expect(card).to_be_visible()
             assert page.locator("#f-stage .foundation-step").inner_text().strip() == text["learningLoop.scene"]
-            expect(card.locator(".scene")).to_have_text(re.compile(re.escape(TR["scene"][lang])))
-            first = card.locator(".line.A").first
-            assert first.locator(".z3").inner_text() == "她是谁？"
+            # The reviewed place and the cast partner stage the talk; the backdrop only decorates.
+            stage = card.locator(".ls-stage")
+            expect(stage).to_have_attribute("aria-label", TR["scene"][lang])
+            expect(stage).not_to_have_class(re.compile(r"\bplain\b"))
+            assert stage.locator(".ss-back").count() == 1
+            expect(stage.locator(".ls-chip")).to_have_text(TR["scene"][lang])
+            expect(stage.locator("#lp-actor .hsk-character--rabbit")).to_have_count(1)
+            first = card.locator("#lp-talk .ls-say").first
+            expect(first.locator(".z3")).to_have_text("她是谁？")
             assert first.locator(".p3").inner_text() == "Tā shì shéi?"
             assert first.locator(".t3").inner_text() == TR["who"][lang]
-            expect(card.locator("#lp-gap small")).to_have_text(text["learningLoop.yourTurn"])
+            name = page.evaluate("String(lessonCharacterLabel('rabbit')).split(' · ')[0]")
+            assert name and first.locator(".ls-who b").inner_text() == name
+            expect(card.locator("#lp-gap .ls-who")).to_have_text(text["learningLoop.yourTurn"])
             expect(card.locator(".qq")).to_have_text(text["learningLoop.sceneTiles"])
             # One action at a time: no lesson CTA and no verdict bar before an answer.
             assert not page.locator("#f-cta").is_visible()
@@ -348,8 +365,9 @@ def test_scene_builds_the_missing_line_without_touching_lesson_state(engine, hos
             expect(page.locator("#f-bar.show.ok")).to_be_visible()
             assert page.locator("#f-msg").inner_text().strip() == text["correct"]
             # The server model replaces the gap; the continuation follows.
-            expect(card.locator(".loop-model .z3").first).to_have_text("她是我朋友。")
-            expect(card.locator("#lp-after .loop-model .z3")).to_have_text("你好！")
+            expect(card.locator("#lp-talk .ls-me.ok .z3")).to_have_text("她是我朋友。")
+            assert card.locator("#lp-talk .ls-tag").count() == 0, "a correct own line is not labelled a model"
+            expect(card.locator("#lp-after .ls-say .z3")).to_have_text("你好！")
             assert card.locator("#lp-gap").count() == 0
             answer = next(c for c in server.calls if c["action"] == "receipts/answer")
             assert answer["body"] == {"receipt_id": "rcpt-scene-1", "purpose": "formative",
@@ -357,7 +375,8 @@ def test_scene_builds_the_missing_line_without_touching_lesson_state(engine, hos
             box = page.locator("#f-barbtn").bounding_box()
             assert box["height"] >= 44 and box["x"] >= 0 and box["x"] + box["width"] <= width + 1
             assert page.evaluate("document.documentElement.scrollWidth") <= width
-            assert page.locator(".loop-model").first.evaluate("e => getComputedStyle(e).animationName") == "none"
+            for moving in (".ls-stage", ".ls-actor", "#lp-talk .ls-me"):
+                assert card.locator(moving).first.evaluate("e => getComputedStyle(e).animationName") == "none", moving
             if SHOTS:
                 page.screenshot(path=str(Path(SHOTS) / f"scene-{host}-{engine}-{lang}-{width}.png"))
             # Flow.next itself closes the anchor's section (the existing lesson event);
@@ -397,8 +416,11 @@ def test_mission_waits_for_the_server_verdict_and_shows_the_model(engine, host):
             card = page.locator("#f-body .loop-card")
             expect(card).to_be_visible()
             assert page.locator("#f-stage .foundation-step").inner_text().strip() == text["learningLoop.mission"]
-            expect(card.locator(".qq")).to_have_text(TR["prompt"][lang])
-            assert card.locator("#lp-gap").count() == 0 and card.locator(".line").count() == 0
+            # The task is the gold goal card; nobody speaks before the answer, so no line can hint the key.
+            expect(card.locator(".ls-task")).to_have_text(TR["prompt"][lang])
+            assert card.locator(".qq").count() == 0 and card.locator("#lp-talk .ls-say").count() == 0
+            expect(card.locator(".ls-stage #lp-actor .hsk-character--panda")).to_have_count(1)
+            expect(card.locator("#lp-gap .ls-who")).to_have_text(text["learningLoop.yourTurn"])
             assert card.locator(".opt").all_inner_texts() == [f"{k}{o}" for k, o in zip("ABC", MISSION_OPTIONS)] or \
                 [t.replace("\n", "") for t in card.locator(".opt").all_inner_texts()] == [f"{k}{o}" for k, o in zip("ABC", MISSION_OPTIONS)]
             card.locator('.opt[data-k="0"]').click()
@@ -418,8 +440,12 @@ def test_mission_waits_for_the_server_verdict_and_shows_the_model(engine, host):
             assert page.locator("#f-msg").inner_text().strip() == text["wrong"]
             expect(card.locator('.opt[data-k="2"]')).to_have_class(re.compile(r"\bsel\b"))
             expect(card.locator('.opt[data-k="0"]')).to_have_class(re.compile(r"\bbad\b"))
-            expect(card.locator("#lp-after .adaptive-note")).to_have_text(text["learningLoop.model"])
-            expect(card.locator("#lp-after .loop-model .z3")).to_have_text("没关系！")
+            model = card.locator("#lp-talk .ls-me.no")
+            expect(model.locator(".ls-tag")).to_have_text(text["learningLoop.model"])
+            expect(model.locator(".z3")).to_have_text("没关系！")
+            assert card.locator("#lp-gap").count() == 0
+            low, top = model.bounding_box(), card.locator('.opt[data-k="0"]').bounding_box()
+            assert top["y"] - (low["y"] + low["height"]) >= 12, "the model line and the choices never touch"
             assert server.actions().count("receipts/answer") == 1
             if SHOTS:
                 page.screenshot(path=str(Path(SHOTS) / f"mission-{host}-{engine}.png"))
@@ -622,7 +648,7 @@ def test_without_the_lease_capability_the_page_is_the_base_course(host):
 
 
 @pytest.mark.parametrize("host", HOSTS)
-def test_audio_waits_for_a_tap_and_leaving_resumes_after_the_item_without_repeat(host):
+def test_partner_line_plays_once_by_itself_and_leaving_resumes_after_the_item_without_repeat(host):
     lang = "uz"
     server = LoopServer(lang, "scene")
     fixture = make_host(host, server, plan("scene"), lang)
@@ -640,10 +666,13 @@ def test_audio_waits_for_a_tap_and_leaving_resumes_after_the_item_without_repeat
             page.evaluate("Flow.next()")
             card = page.locator("#f-body .loop-card")
             expect(card).to_be_visible()
+            # Like the lesson's own cards, the partner's line plays once by itself (owner, 2026-12-07);
+            # 🔊 replays it.
+            wait_for(page, lambda: page.evaluate("window.__spoken.length") > 0, "the partner's line did not play")
             page.wait_for_timeout(300)
-            assert page.evaluate("window.__spoken") == [], "no autoplay: a muted phone stays silent"
-            card.locator(".line.A .au").first.click()
             assert page.evaluate("window.__spoken") == ["她是谁？"]
+            card.locator("#lp-talk .ls-say .au").first.click()
+            assert page.evaluate("window.__spoken") == ["她是谁？", "她是谁？"]
             # Back (button, Telegram BackButton or edge swipe) asks the lesson's own exit question.
             assert page.evaluate("NavBack.goBack()") is True
             expect(page.locator("#sheet.on .lex-leave")).to_be_visible()
@@ -657,6 +686,65 @@ def test_audio_waits_for_a_tap_and_leaving_resumes_after_the_item_without_repeat
             assert page.locator("#f-body .loop-card").count() == 0
             assert server.actions().count("receipts/issue") == 1
             assert "receipts/answer" not in server.actions()
+            assert errors == []
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("case", ["legacy_receipt", "unknown_place", "backdrops_unavailable"])
+@pytest.mark.parametrize("host", HOSTS)
+def test_a_place_the_page_cannot_draw_gets_a_plain_stage_never_another_place(host, case):
+    lang = "ru"
+    server = LoopServer(lang, "scene")
+    # A stored pre-2026-12-07 snapshot has no place or partner; a newer place may reach an older page.
+    server.stage = {"legacy_receipt": {}, "unknown_place": {"setting": "airport", "partner": "owl"}}.get(case, server.stage)
+    fixture = make_host(host, server, plan("scene"), lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, ENGINES[0], 390)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            go_to_anchor(page, server)
+            wait_for(page, lambda: page.evaluate("!!Loop.receipt"), "receipt was not bound")
+            if case == "backdrops_unavailable":
+                page.evaluate("delete window.HSKSceneSettings")
+            page.evaluate("Flow.next()")
+            card = page.locator("#f-body .loop-card")
+            stage = card.locator(".ls-stage")
+            expect(stage).to_have_class(re.compile(r"\bplain\b"))
+            assert stage.locator(".ss-layer").count() == 0
+            expect(stage).to_have_attribute("aria-label", TR["scene"][lang])
+            expect(stage.locator(".ls-chip")).to_have_text(TR["scene"][lang])
+            partner = "rabbit" if case == "backdrops_unavailable" else "monkey"
+            expect(stage.locator("#lp-actor .hsk-character--" + partner)).to_have_count(1)
+            expect(card.locator("#lp-talk .ls-say .z3").first).to_have_text("她是谁？")
+            for token in SCENE_ANSWER:
+                card.locator("#lp-bank button.tok").filter(has_text=re.compile("^" + token + "$")).click()
+            expect(page.locator("#f-bar.show.ok")).to_be_visible()
+            assert errors == []
+        finally:
+            browser.close()
+
+
+def test_leaving_before_the_partner_speaks_keeps_the_phone_silent():
+    lang = "uz"
+    server = LoopServer(lang, "scene")
+    fixture = make_host("telegram", server, plan("scene"), lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, ENGINES[0], 390, reduced=False)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            page.evaluate("() => { window.__spoken = []; speak = function (zh) { window.__spoken.push(zh); }; }")
+            page.wait_for_timeout(600)
+            go_to_anchor(page, server)
+            wait_for(page, lambda: page.evaluate("!!Loop.receipt"), "receipt was not bound")
+            # The item opens and is left in the same task, well inside the line's typing delay.
+            page.evaluate("() => { window.__spoken = []; Flow.next(); App.exitFlow(); }")
+            expect(page.locator("#flow.on")).to_have_count(0)
+            assert page.evaluate("Loop.card === null")
+            page.wait_for_timeout(1000)
+            assert page.evaluate("window.__spoken") == [], "a line scheduled for a closed item is never spoken"
             assert errors == []
         finally:
             browser.close()
@@ -688,7 +776,7 @@ def test_large_text_scene_stays_inside_320px_and_keeps_the_action_reachable(host
                 }
                 const style = document.createElement('style'); style.textContent = rules.join(''); document.head.appendChild(style);
             }""")
-            overflow = page.evaluate("""() => [...document.querySelectorAll('#f-body .loop-card .bub, #f-body .loop-card .qq, #f-body .loop-card .tok')]
+            overflow = page.evaluate("""() => [...document.querySelectorAll('#f-body .loop-card .ls-bub, #f-body .loop-card .ls-chip, #f-body .loop-card .qq, #f-body .loop-card .tok')]
                 .filter(el => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > innerWidth + 1)
                 .map(el => el.className)""")
             assert overflow == []

@@ -1,7 +1,7 @@
 {
-  "digest": "ef878092b10fe9be06c311de5e9201d1bbf83f3dc0b219ba9dd3cb53c95b438e",
+  "digest": "9ff3104c9a364c4a6066a1de2a4ca0247d9bdb0a06aaf9f3a078131e7bec7039",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.request_dictionary_return.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Kutubxonaga lug‘at qaytarish",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -79,7 +81,9 @@
       "objective_id": "hsk3.request_dictionary_return.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Kutubxonaga lug‘at qaytarish",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

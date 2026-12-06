@@ -1,7 +1,7 @@
 {
-  "digest": "78fa7b3d9695ada20b191aa4937a0499b65ee51f3e64053cbc2de5f517aa1cd4",
+  "digest": "2c004090de1a0dc48007e6fd35f584391e2450b7a22d3bee81670865746e68f5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "cdd59ee4222ab6ae1a52b00f023fd5c1231d8545dcc2f08dc812fe2218e5561a",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.suggest_evening_cinema.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Кинотеатр пеши мактаб",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {
@@ -79,7 +81,9 @@
       "objective_id": "nhsk1.suggest_evening_cinema.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Кинотеатр пеши мактаб",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {

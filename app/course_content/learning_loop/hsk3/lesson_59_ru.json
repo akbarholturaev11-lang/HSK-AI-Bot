@@ -1,7 +1,7 @@
 {
-  "digest": "282b382f2ef53df885562ced6ab8934f8e38bf381e20711aa6f96f255e562e1f",
+  "digest": "e87de79a703f2867811fc64d922ceb51d0b04e89f2d87f6cfe072fccb8e2c627",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "8c13ac76b6ca8b98d37770826b731c521c3ffdf02e3e366603095e02f9279b6b",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.request_dictionary_return.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Вернуть словарь в библиотеку",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -79,7 +81,9 @@
       "objective_id": "hsk3.request_dictionary_return.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Вернуть словарь в библиотеку",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

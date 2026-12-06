@@ -1,7 +1,7 @@
 {
-  "digest": "25b690e55a55019e573ff7a17e0c25463db5a50ab1a570ee6da18a9346133fe1",
+  "digest": "262529de6b78ae02bc55f57dc185ae2d36ed0530642b17eda7dc6750f977aa9b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "955c68a93f05dacd81a837ac25629a9d7b6a9bb9b4cf64052a69fedfb990729b",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.offer_library_return_help.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Вернуть книгу в библиотеку",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -89,7 +91,9 @@
       "objective_id": "nhsk3.offer_library_return_help.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Вернуть книгу в библиотеку",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {

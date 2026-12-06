@@ -1449,7 +1449,8 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('"/api/miniapp/gamification"', get_paths)
         self.assertIn('mapped=parsed.pathname.replace("/api/v3/lesson/content/","/api/v3/pwa/lesson/content/")', course)
         self.assertIn("parsed.origin!==location.origin", course)
-        self.assertIn("var lessonRequest=PWA_COURSE_HOST?_apiGet(lessonDataUrl(lv,n))", course)
+        # Learning Loop 3.3 adds only the course capability header to the lesson read.
+        self.assertIn("var lessonRequest=PWA_COURSE_HOST?_apiGet(lessonDataUrl(lv,n),{headers:loopHeaders()})", course)
         self.assertIn('var foundationRequest=PWA_COURSE_HOST?_apiGet("/api/v3/lesson/foundation")', course)
         self.assertIn("return fetch(mapped+parsed.search,", course)
         self.assertIn('"/api/v3/course-tracks/switch":"/api/v3/pwa/course-tracks/switch"', course)
@@ -1482,7 +1483,7 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('url.replace("/api/v3/map?","/api/v3/pwa/map?")', course)
         self.assertIn('credentials:"same-origin",cache:"no-store"', course)
         self.assertIn('location.replace("/iphone-pwa")', course)
-        self.assertIn('fetch(url,{headers:{"X-Telegram-Init-Data":INIT_DATA}', course)
+        self.assertIn('fetch(url,{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA}', course)
         self.assertIn('if(!INIT_DATA&&!PWA_COURSE_HOST)', course)
         self.assertNotIn('PWA_COURSE_HOST=!!location.search', course)
         self.assertNotIn('user-scalable=no', course)

@@ -1,7 +1,7 @@
 {
-  "digest": "984b59224d7a2d92976a1a47d0b1b75997c84f1bab483138cdd73738daa314c9",
+  "digest": "7f92916ef37f72f9e5497b64321e1c7a88c13020c00d84f76914e63af610c754",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "3d8f1ee7d55a2c5bb8f29394c32d58a513869976e4df862ce872325c6c42558c",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.state_arrival_transport.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Mehmonxonaga taksida kelish",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -73,7 +75,9 @@
       "objective_id": "hsk1.state_arrival_transport.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Mehmonxonaga taksida kelish",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {

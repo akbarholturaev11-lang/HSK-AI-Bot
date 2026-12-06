@@ -1,7 +1,7 @@
 {
-  "digest": "5d1003a606fd76549146937d86fb827e44d5fd9ac8998442d171d3017c567e35",
+  "digest": "8a1401de889f72aa8993bfdb99d9955c18ee3924af0e2a6cb17167b28a3f76d6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f39b416fd32d44e80b1d865c5bf8d8e5fd23b49ead475afb5f8e557de041327e",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.ask_new_year_plans.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Разговор перед Новым годом",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "hsk2.ask_new_year_plans.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Разговор перед Новым годом",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

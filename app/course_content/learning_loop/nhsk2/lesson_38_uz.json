@@ -1,7 +1,7 @@
 {
-  "digest": "b9b9fd31858135f657e8a398ecec5f1f89b6651a7aa4598c2cf34094d64efb4e",
+  "digest": "ac416bf676514cd5bd634cd772544eec2de7240f47660908ebf413f4573a7b56",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Ikki soatni taqqoslash",
+        "setting": "shop",
         "target_turn_index": 1,
         "turns": [
           {
@@ -79,7 +81,9 @@
       "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Ikki soatni taqqoslash",
+        "setting": "shop",
         "target_turn_index": 1,
         "turns": [
           {

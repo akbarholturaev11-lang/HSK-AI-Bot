@@ -1,7 +1,7 @@
 {
-  "digest": "05066e03aa79f928db034842a0d9d1237063f08c2d9a09e361b29b8fbcd30e61",
+  "digest": "9aee70686580d6d3d9404d88b9dc35a0a4bfb3b7d549ba01f99474743d8ee6a1",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk4.acknowledge_language_limits.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Ҷавоби дақиқ ба таъриф",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk4.acknowledge_language_limits.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Ҷавоби дақиқ ба таъриф",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {

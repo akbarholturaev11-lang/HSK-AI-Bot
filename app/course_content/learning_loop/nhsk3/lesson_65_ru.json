@@ -1,7 +1,7 @@
 {
-  "digest": "53751f02e2f2c6e0d529497cc28505ed0b5cf2093e838ed093f8e7730c0d6e60",
+  "digest": "e3c4bbffd10c0794c1a45ce767c6df160f078af5543d4a32aac34bb5bf48c106",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.explain_running_over_after_call.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Сразу после звонка",
+        "setting": "library",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.explain_running_over_after_call.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Сразу после звонка",
+        "setting": "library",
         "target_turn_index": 1,
         "turns": [
           {

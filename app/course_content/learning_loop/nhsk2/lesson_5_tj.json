@@ -1,7 +1,7 @@
 {
-  "digest": "e8c1bb1c0baa9a70b38b5dd2dbc0cefd55d8f01270991445e0b6f3b9ec32629c",
+  "digest": "c02826b635a262b4e881b71195c5916cf6309ed8a6f6fcc275b188d54a5f5cec",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "d1f2744014af2604317fe052dc26b3ddb54c24af37df42acd4c3a9e395c0c4d8",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.confirm_and_check_student_identity.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Шиносоӣ дар фурудгоҳ",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -79,7 +81,9 @@
       "objective_id": "nhsk2.confirm_and_check_student_identity.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Шиносоӣ дар фурудгоҳ",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {

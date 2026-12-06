@@ -1,7 +1,7 @@
 {
-  "digest": "c3fd518efba0d9a7eb01d41bbab08214948137e759aad0ae9a8ce5fe751e5d3c",
+  "digest": "65cde288a2fe0a6e6ea45c1c1877b16fb998ea628bcc28707db8190070e0818b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "d85ba205bce70c23fc3f88c89534107c0dbf13343ef1a82a7d24e4cc0050a63e",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.deny_previous_mall_visit.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Yangi ochilgan savdo markazi",
+        "setting": "shop",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "nhsk2.deny_previous_mall_visit.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Yangi ochilgan savdo markazi",
+        "setting": "shop",
         "target_turn_index": 1,
         "turns": [
           {

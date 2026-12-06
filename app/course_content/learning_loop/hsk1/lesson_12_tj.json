@@ -1,7 +1,7 @@
 {
-  "digest": "fca5d38bac055c8cd7b50238d36bf8c89319833259558dbd40c147860f2bae52",
+  "digest": "d5f9379f6ae23f86b9d08b9ab1569507a9d49a2b26c8488c2064bd39864c5b99",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.introduce_classmate.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Муаррифии ҳамсинф",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "hsk1.introduce_classmate.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Муаррифии ҳамсинф",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

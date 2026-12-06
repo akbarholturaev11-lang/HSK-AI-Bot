@@ -1,7 +1,7 @@
 {
-  "digest": "f3138b613e7595a31b3e97bf4c3efa558baa7054845632614954a667e3aac5a0",
+  "digest": "1c30b2732d7e5b2bc71d68c65dcac49c5dc8141364fa5d713c6a5b523c9c5baa",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Аз серкорӣ дер баргаштан",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Аз серкорӣ дер баргаштан",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

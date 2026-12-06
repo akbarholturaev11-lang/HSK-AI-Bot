@@ -1,7 +1,7 @@
 {
-  "digest": "bee4ea0af69b794c29a5d534c3160645822587d764aa07910d8723670a161000",
+  "digest": "7bee15712a5a9fa6b510899ab8fad433cf3d3664d574a8f3d76d505e6f0efd73",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.qualify_bus_availability.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Истгоҳ каме дур аст",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "nhsk2.qualify_bus_availability.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Истгоҳ каме дур аст",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {

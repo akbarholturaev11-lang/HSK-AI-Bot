@@ -110,7 +110,8 @@ class Nhsk1LearningContractTests(unittest.TestCase):
         self.assertIn('var N1_LESSON_CONTENT_REV="n1-learning-check-20261012-v2"', html)
         # b887fe08 made every signed lesson-content read no-store (a superset
         # of the earlier N1-only rule) and keeps the N1 content revision.
-        self.assertIn('fetch(lessonDataUrl(lv,n),{headers:{"X-Telegram-Init-Data":INIT_DATA},cache:"no-store"})', html)
+        # Learning Loop 3.3 only adds the course capability header beside the Telegram proof.
+        self.assertIn('fetch(lessonDataUrl(lv,n),{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA},loopHeaders()),cache:"no-store"})', html)
         self.assertIn('return level==="nhsk1"?url+"?content_rev="+N1_LESSON_CONTENT_REV:url;', html)
 
     def test_n1_exit_check_is_append_only_and_android_compatible(self):

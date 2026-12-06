@@ -1,7 +1,7 @@
 {
-  "digest": "be31671e05c650e05bee9e96c7ac61764279a33214e77706decb2ca8dc18e1d5",
+  "digest": "25bc11e22bfabe42a2f54973acda14d4c717f45303fa19a6f6709dee5a849c91",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "befd0eeb36f0743d4729c161f75390fc83176be4706485ff0b143a3d023b2b21",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.report_still_studying.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "U hali darsxonada",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -75,7 +77,9 @@
       "objective_id": "hsk2.report_still_studying.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "U hali darsxonada",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

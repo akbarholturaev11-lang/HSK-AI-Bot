@@ -1,7 +1,7 @@
 {
-  "digest": "f2383a5df41fd0a07b1a54ee4b925f47776075c61b47d08e0c1299d6d91c5243",
+  "digest": "3ec797d6683a9f3e1ae7cb0e5ebe796e5acdd15d666dc8a21cb16cc0d2026e47",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "7f10c8b5e6c6f79458bb5e796bb984fa4bc87b3cfeba8626441ccfb128ecf550",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.describe_rainy_weather_change.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Yomg‘ir boshlandi",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "nhsk1.describe_rainy_weather_change.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Yomg‘ir boshlandi",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

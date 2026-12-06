@@ -1,7 +1,7 @@
 {
-  "digest": "69f9fa3f453d25888fc8f94d30bf225a2d55f07cae8d1c79238c742354d61c4c",
+  "digest": "d7fa1a74e3e788a083f76e985d406ab03821112ef8a61cd7eb811bff6dac5215",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "1ac6b75211a9119535bbdd49f8e1cc1c324091ee3bdef9d9b05c40d80dc3e113",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.state_september_date.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Ҳаштуми сентябр",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk1.state_september_date.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Ҳаштуми сентябр",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

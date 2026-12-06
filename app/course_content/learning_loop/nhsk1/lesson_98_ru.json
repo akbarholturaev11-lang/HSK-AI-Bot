@@ -1,7 +1,7 @@
 {
-  "digest": "73d14df39299b2c1988a2898a63f540cf8c2b955a13c4766feb4a0ac7731a012",
+  "digest": "bdc9930009e39363766b5519952f17f1c5a6361f7f6afb9f1178e7e728eed4b7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.like_both_dishes.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "И это блюдо, и то",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -73,7 +75,9 @@
       "objective_id": "nhsk1.like_both_dishes.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "И это блюдо, и то",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

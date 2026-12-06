@@ -1,7 +1,7 @@
 {
-  "digest": "b2d895e52c36952c91e0140e13cb031cca3392c6cf4b5c77514e1c62a21fd12f",
+  "digest": "fcc337652bc58e0790bfe8b42b05b2bb8c87886a92951d2647e165d8e6a6218f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.locate_cat_below_table.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Котёнок под столом",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "nhsk1.locate_cat_below_table.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Котёнок под столом",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

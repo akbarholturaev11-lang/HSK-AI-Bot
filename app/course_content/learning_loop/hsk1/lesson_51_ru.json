@@ -1,7 +1,7 @@
 {
-  "digest": "8df562b11b763536b012477d911c52471aafa2aa4f1f6b50f4ee83a7716d9787",
+  "digest": "46503a1a023257794029266cfd51f9d75f111819a3b9702293088ed6e8c8c4a0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "ed27c87c7b1372a261a3c2abec60baeed9536aedad29d1288191a705f0f8bd35",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.state_reading_now.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Сейчас читаю книгу",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "hsk1.state_reading_now.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Сейчас читаю книгу",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

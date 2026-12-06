@@ -1,7 +1,7 @@
 {
-  "digest": "c226c3178cd567ef0d47d359cf8031a2e53e9f2aaefaff89d4cabe3dbaf4cec5",
+  "digest": "f8b28371bb4e460b3e705f304bacbb6c8ec819ed5ff11dc4b41f85885e069d92",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Сафари аввал бо қатораи баландсуръат",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -83,7 +85,9 @@
       "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Сафари аввал бо қатораи баландсуръат",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {

@@ -1,7 +1,7 @@
 {
-  "digest": "16dae7d98c167316b8f6163b639e1cbcc1ef003a725af66e53ad0eaa2166239d",
+  "digest": "9e368decd8ea5f74ba40c18b6fa76b7b7bb8a926c867af9e96f01d32e3b590cb",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.like_both_dishes.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Ҳам ин таом, ҳам он",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -73,7 +75,9 @@
       "objective_id": "nhsk1.like_both_dishes.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Ҳам ин таом, ҳам он",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

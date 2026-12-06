@@ -1,7 +1,7 @@
 {
-  "digest": "0c0b3051945930a19a5a3b679ed38a3a22c820bae9a28635253a27a7685c855c",
+  "digest": "e9cbf29f7632bb90fd22403b2d03b9f4c9f73251728bdf3f5a805559d7d3f1c4",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.introduce_name.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Ли Юэ представляется",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -67,7 +69,9 @@
       "objective_id": "hsk1.introduce_name.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Ли Юэ представляется",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

@@ -1,7 +1,7 @@
 {
-  "digest": "65317dea40ca81404d22a755a062ca5e5b4295dbfa55e4d7bcb9815cb0937854",
+  "digest": "b5de99a34f092829ea89a7536f83fc4fa7afb5c7fd7817f5972416bca2c1bdd2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.postpone_cinema.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Фардо баъд аз нисфирӯзӣ ба кино",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "hsk2.postpone_cinema.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Фардо баъд аз нисфирӯзӣ ба кино",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {

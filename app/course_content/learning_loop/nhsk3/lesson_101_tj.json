@@ -1,7 +1,7 @@
 {
-  "digest": "64287b2b9957e74085857917c58ab16ff320b523a5b0c3a97bb66f975c539574",
+  "digest": "e708d6a662a438b0931881952bd7e265b0c9146c4d21724de005c3402ba4cc7d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Савол дар бораи моҳии тарабхона",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -91,7 +93,9 @@
       "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Савол дар бораи моҳии тарабхона",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {

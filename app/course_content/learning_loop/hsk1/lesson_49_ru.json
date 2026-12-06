@@ -1,7 +1,7 @@
 {
-  "digest": "b61b21274e26b4af802f68ad591ca6f89cac08e851dda8e418ab73b1268ac4ab",
+  "digest": "7b5b0b146d7475d929136e732f329823dc3cce9c27a82e6c4a846250442cb602",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "a7a938e621c99eefbd4e8dec1e018f83dfcdecef02a4d8e6382e3cd8ff6101a7",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.describe_heat.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Вчера было очень жарко",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {
@@ -67,7 +69,9 @@
       "objective_id": "hsk1.describe_heat.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Вчера было очень жарко",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {

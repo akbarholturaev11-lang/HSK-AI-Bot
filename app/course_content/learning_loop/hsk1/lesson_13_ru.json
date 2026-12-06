@@ -1,7 +1,7 @@
 {
-  "digest": "697da1f06a85f71bc3a65bc906776c7ffd9515651348025530d2fc725fee7b02",
+  "digest": "ec0f8a61eb408a86775854eb5222090df7a75dd74731d1e173260f63e81da669",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.introduce_classmate.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Знакомство с одноклассником",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "hsk1.introduce_classmate.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Знакомство с одноклассником",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {

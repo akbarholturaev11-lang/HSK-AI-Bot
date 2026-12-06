@@ -16,6 +16,7 @@
         "ru": "Ответ на извинение",
         "tj": "Ҷавоб ба узрхоҳӣ"
       },
+      "setting": "street",
       "mission": {
         "uz": "Tanishingiz uzr so‘radi. Hech gap emasligini xitoycha ayting.",
         "ru": "Знакомый извинился. Скажите по-китайски, что ничего страшного.",
@@ -58,6 +59,7 @@
         "ru": "Ответ на благодарность",
         "tj": "Ҷавоб ба ташаккур"
       },
+      "setting": "office",
       "mission": {
         "uz": "Sizga rahmat aytishdi. Xitoycha «arzimaydi» deb javob bering.",
         "ru": "Вас поблагодарили. Ответьте по-китайски «не за что».",
@@ -100,6 +102,7 @@
         "ru": "Ли Юэ представляется",
         "tj": "Ли Юэ худро муаррифӣ мекунад"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Siz Li Yuesiz. Ismingizni xitoycha ayting; javobni «men»dan boshlang.",
         "ru": "Вы — Ли Юэ. Назовите своё имя по-китайски; начните с «я».",
@@ -143,6 +146,7 @@
         "ru": "Знакомство с одноклассником",
         "tj": "Муаррифии ҳамсинф"
       },
+      "setting": "home",
       "mission": {
         "uz": "U yigit — sinfdoshingiz. Xitoycha ayting; javobni «u»dan boshlang.",
         "ru": "Этот юноша — ваш одноклассник. Скажите это по-китайски; начните с «он».",
@@ -187,6 +191,7 @@
         "ru": "В семье трое",
         "tj": "Дар оила се нафар"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Bu vaziyatda oilangizda uch kishi bor. Javobni «mening oilam»dan boshlang.",
         "ru": "В этой ситуации в вашей семье трое. Начните ответ с «моя семья».",
@@ -233,6 +238,7 @@
         "ru": "Сказать, что умеешь говорить по-китайски",
         "tj": "Гуфтан, ки ба чинӣ гап зада метавонед"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Xitoycha gapira olishingizni ayting. Javobni «men»dan boshlang.",
         "ru": "Скажите, что умеете говорить по-китайски. Начните с «я».",
@@ -281,6 +287,7 @@
         "ru": "Сегодня среда",
         "tj": "Имрӯз чоршанбе аст"
       },
+      "setting": "office",
       "mission": {
         "uz": "Bu vaziyatda bugun chorshanba. Hafta kunini xitoycha ayting.",
         "ru": "В этой ситуации сегодня среда. Назовите день недели по-китайски.",
@@ -323,6 +330,7 @@
         "ru": "Хочется чая",
         "tj": "Хоҳиши нӯшидани чой"
       },
+      "setting": "restaurant",
       "mission": {
         "uz": "Choy ichmoqchi ekaningizni ayting. Javobni «men»dan boshlang.",
         "ru": "Скажите, что хотите выпить чай. Начните с «я».",
@@ -367,6 +375,7 @@
         "ru": "Работа в школе",
         "tj": "Кор дар мактаб"
       },
+      "setting": "travel",
       "mission": {
         "uz": "Bu vaziyatda maktabda ishlaysiz. Buni xitoycha ayting; «men»dan boshlang.",
         "ru": "В этой ситуации вы работаете в школе. Скажите это по-китайски, начиная с «я».",
@@ -423,6 +432,7 @@
         "ru": "Компьютер и книга",
         "tj": "Компютер ва китоб"
       },
+      "setting": "office",
       "mission": {
         "uz": "Stol ustida bitta kompyuter va bitta kitob borligini ayting. «Stol ustida»dan boshlang; avval kompyuterni ayting.",
         "ru": "Скажите, что на столе один компьютер и одна книга. Начните с «на столе» и назовите компьютер первым.",
@@ -495,6 +505,7 @@
         "ru": "На часах 10:10",
         "tj": "Соат 10:10 аст"
       },
+      "setting": "library",
       "mission": {
         "uz": "Bu vaziyatda soat 10:10. Vaqtni xitoycha ayting; «hozir»dan boshlang.",
         "ru": "В этой ситуации на часах 10:10. Скажите время по-китайски, начиная с «сейчас».",
@@ -552,6 +563,7 @@
         "ru": "Вчера было очень жарко",
         "tj": "Дирӯз хеле гарм буд"
       },
+      "setting": "street",
       "mission": {
         "uz": "«Kecha ob-havo qanday edi?» degan savolga juda issiq bo‘lganini ayting.",
         "ru": "На вопрос «Какая вчера была погода?» ответьте, что было очень жарко.",
@@ -595,6 +607,7 @@
         "ru": "Сейчас читаю книгу",
         "tj": "Ҳоло китоб мехонам"
       },
+      "setting": "home",
       "mission": {
         "uz": "Hozir kitob o‘qiyotganingizni ayting. Javobni «men»dan boshlang.",
         "ru": "Скажите, что сейчас читаете книгу. Начните с «я».",
@@ -640,6 +653,7 @@
         "ru": "Через сорок минут",
         "tj": "Баъд аз чил дақиқа"
       },
+      "setting": "office",
       "mission": {
         "uz": "U qachon qaytishini so‘rashdi. Qirq daqiqadan keyin qaytishini aytadigan javobni tanlang.",
         "ru": "Вас спросили, когда он вернётся. Выберите ответ: через сорок минут.",
@@ -694,6 +708,7 @@
         "ru": "Приезд в гостиницу на такси",
         "tj": "Бо таксӣ ба меҳмонхона омадан"
       },
+      "setting": "travel",
       "mission": {
         "uz": "Bu vaziyatda mehmonxonaga taksida kelgansizlar. Qanday kelganingizni «biz»dan boshlab ayting.",
         "ru": "В этой ситуации вы приехали в гостиницу на такси. Скажите, на чём приехали, начиная с «мы».",
@@ -752,6 +767,7 @@
         "ru": "Поездка в сентябре",
         "tj": "Сафар дар сентябр"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Suhbatda Pekinga sentabrda borish eng yaxshi degan fikrni ayting. «Sentabrda»dan boshlang.",
         "ru": "Выразите мнение из разговора: в Пекин лучше всего ехать в сентябре. Начните с «в сентябре».",
@@ -811,6 +827,7 @@
         "ru": "Каждый день в шесть",
         "tj": "Ҳар рӯз соати шаш"
       },
+      "setting": "sport",
       "mission": {
         "uz": "Bu vaziyatda har kuni soat oltida turasiz. Buni «men»dan boshlab ayting.",
         "ru": "В этой ситуации вы каждый день встаёте в шесть. Скажите это, начиная с «я».",
@@ -856,6 +873,7 @@
         "ru": "Часы принадлежат папе",
         "tj": "Соати дастӣ аз они падар аст"
       },
+      "setting": "home",
       "mission": {
         "uz": "Bu qo‘l soati sizniki emas, otangizniki. Shunday javob bering; «meniki emas»dan boshlang.",
         "ru": "Эти часы принадлежат вашему папе. Ответьте, начиная с «не мои».",
@@ -926,6 +944,7 @@
         "ru": "Кто звонил?",
         "tj": "Кӣ занг зад?"
       },
+      "setting": "home",
       "mission": {
         "uz": "Ertalab sizga qo‘ng‘iroq bo‘lgan. Kim qo‘ng‘iroq qilganini xitoycha so‘rang.",
         "ru": "Утром вам звонили. Спросите по-китайски, кто звонил.",
@@ -983,6 +1002,7 @@
         "ru": "Ресторан или дом",
         "tj": "Тарабхона ё хона"
       },
+      "setting": "home",
       "mission": {
         "uz": "Avval uydan tashqarida ovqatlanishni istamasligingizni, keyin uyda ovqatlanish istagingizni ayting.",
         "ru": "Сначала скажите, что не хотите есть вне дома, затем — что хотите поесть дома.",
@@ -1046,6 +1066,7 @@
         "ru": "Одно блюдо каждый день",
         "tj": "Ҳар рӯз як хӯрок"
       },
+      "setting": "restaurant",
       "mission": {
         "uz": "Bu hafta har kuni qo‘y go‘shti yeganingiz uchun endi uni yegingiz kelmayapti. Avval sababni, keyin istamasligingizni ayting.",
         "ru": "На этой неделе вы каждый день едите баранину и больше её не хотите. Назовите сначала причину, затем отказ.",
@@ -1109,6 +1130,7 @@
         "ru": "Он ещё в классе",
         "tj": "Ӯ ҳанӯз дар синфхона аст"
       },
+      "setting": "home",
       "mission": {
         "uz": "U qaytmagan, hali darsxonada o‘qiyapti. Shu javobni «yo‘q»dan boshlab ayting.",
         "ru": "Он ещё не вернулся и занимается в классе. Ответьте, начиная с «нет».",
@@ -1156,6 +1178,7 @@
         "ru": "В кино завтра после полудня",
         "tj": "Фардо баъд аз нисфирӯзӣ ба кино"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Bugun tushdan keyin vaqtingiz yo‘qligini ayting, so‘ng ertaga tushdan keyin borishni taklif qiling.",
         "ru": "Скажите, что сегодня после полудня нет времени, затем предложите пойти завтра после полудня.",
@@ -1218,6 +1241,7 @@
         "ru": "Задания выполнены не все",
         "tj": "Ҳамаи супоришҳо тамом нашудаанд"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Avval topshiriqlar juda ko‘pligini, keyin hammasini tugatmaganingizni ayting.",
         "ru": "Сначала скажите, что заданий слишком много, затем — что не всё закончено.",
@@ -1287,6 +1311,7 @@
         "ru": "Аргумент в разговоре",
         "tj": "Далел дар суҳбат"
       },
+      "setting": "home",
       "mission": {
         "uz": "Suhbatdagi fikrni ayting: televizor ko‘rish xitoy tili o‘rganishga yordam beradi. «Televizor ko‘rish»dan boshlang.",
         "ru": "Выразите мысль собеседника: просмотр телевизора помогает изучать китайский. Начните с «просмотр телевизора».",
@@ -1346,6 +1371,7 @@
         "ru": "Сравнение цен на фрукты",
         "tj": "Муқоисаи нархи мева"
       },
+      "setting": "shop",
       "mission": {
         "uz": "«Ha»dan boshlang: olma ham kechagidan biroz arzonroq ekanini ayting, keyin xaridorga biroz olishni taklif qiling.",
         "ru": "Начните с «да»: скажите, что яблоки тоже немного дешевле, чем вчера, затем предложите покупателю немного взять.",
@@ -1397,6 +1423,7 @@
         "ru": "Шесть с небольшим",
         "tj": "Каме аз соати шаш гузаштааст"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Bu vaziyatda soat oltidan biroz o‘tganda turasiz. Vaqtni xitoycha qisqa ayting.",
         "ru": "В этой ситуации вы встаёте в шесть с небольшим. Кратко назовите время по-китайски.",
@@ -1452,6 +1479,7 @@
         "ru": "В офисе спрашивают господина Чжана",
         "tj": "Дар идора ҷаноби Чжанро пурсидан"
       },
+      "setting": "office",
       "mission": {
         "uz": "Janob Chjan shu yerda ekanini muloyim so‘rang. «Kechirasiz»dan boshlang.",
         "ru": "Вежливо спросите, здесь ли господин Чжан. Начните с «скажите, пожалуйста».",
@@ -1509,6 +1537,7 @@
         "ru": "О фильме, который ещё не смотрели",
         "tj": "Дар бораи филми нодида"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Filmni ko‘rmagansiz, lekin qiziqarli ekanini eshitgansiz. Avval ko‘rmaganingizni, keyin eshitgan fikringizni ayting.",
         "ru": "Вы не смотрели фильм, но слышали, что он интересный. Сначала ответьте отрицательно, затем передайте услышанное.",
@@ -1577,6 +1606,7 @@
         "ru": "Разговор перед Новым годом",
         "tj": "Суҳбат пеш аз соли нав"
       },
+      "setting": "home",
       "mission": {
         "uz": "Suhbatdoshingizdan Yangi yilda nima qilishni rejalashtirayotganini so‘rang. «Yangi yil»dan boshlang.",
         "ru": "Спросите собеседника о планах на Новый год. Начните с «на Новый год».",
@@ -1634,6 +1664,7 @@
         "ru": "План на выходные",
         "tj": "Нақшаи охири ҳафта"
       },
+      "setting": "cafe",
       "mission": {
         "uz": "Reja oldindan tayyor: ovqat, kino va qahva. Shu takliflarni bildirgan javobni tanlang.",
         "ru": "План уже готов: еда, кино и кофе. Выберите ответ с этими приглашениями.",
@@ -1688,6 +1719,7 @@
         "ru": "Пойти туда, где деревья",
         "tj": "Ба тарафи дарахтон рафтан"
       },
+      "setting": "park",
       "mission": {
         "uz": "Avval ma’qullang, keyin u tomonda daraxt ko‘pligini aytib, borib biroz o‘tirishni taklif qiling.",
         "ru": "Сначала согласитесь, затем скажите, что там много деревьев, и предложите пойти туда посидеть.",
@@ -1737,6 +1769,7 @@
         "ru": "Подойдёт и чай, и кофе",
         "tj": "Ҳам чой ва ҳам қаҳва мешавад"
       },
+      "setting": "cafe",
       "mission": {
         "uz": "Choy ham, qahva ham sizga mos. Buni aytib, suhbatdoshingiz nima ichishini so‘ragan javobni tanlang.",
         "ru": "Вам подойдёт и чай, и кофе. Выберите ответ, который сообщает это и спрашивает собеседника о напитке.",
@@ -1779,6 +1812,7 @@
         "ru": "Умная, приветливая и старательная",
         "tj": "Доно, гармуҷӯш ва кӯшишкор"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "«U»dan boshlang: avval aqlli, keyin ochiqko‘ngil, so‘ng juda tirishqoq ekanini ayting.",
         "ru": "Начните с «она»: назовите сначала ум, затем приветливость и потом большое старание.",
@@ -1839,6 +1873,7 @@
         "ru": "Сейчас намного лучше",
         "tj": "Ҳоло хеле беҳтар аст"
       },
+      "setting": "home",
       "mission": {
         "uz": "Suhbatdagi holatni ayting: avval bir necha kun oldin biroz isitma bo‘lgan, hozir esa ancha yaxshi.",
         "ru": "Передайте состояние героя: несколько дней назад была небольшая температура, сейчас намного лучше.",
@@ -1898,6 +1933,7 @@
         "ru": "В поисках очков",
         "tj": "Ҷустуҷӯи айнак"
       },
+      "setting": "home",
       "mission": {
         "uz": "Ayol qahramon nomidan ko‘zoynakni ko‘rmaganingizni ayting. «Men»dan boshlang.",
         "ru": "В роли госпожи Чжоу ответьте, что очков не видели. Начните с «я».",
@@ -1942,6 +1978,7 @@
         "ru": "Работает уже три года",
         "tj": "Се сол боз кор мекунад"
       },
+      "setting": "office",
       "mission": {
         "uz": "«Yo‘q»dan boshlang: u Pekinga hozirgina kelmagan, u yerda uch yildan beri ishlaydi.",
         "ru": "Начните с «нет»: она не только что приехала, а уже три года работает в Пекине.",
@@ -2002,6 +2039,7 @@
         "ru": "Где сядешь ты, там и я",
         "tj": "Ту куҷо нишинӣ, ман ҳам ҳамон ҷо"
       },
+      "setting": "cafe",
       "mission": {
         "uz": "Suhbatdoshingiz qayerga o‘tirsa, siz ham o‘sha yerga o‘tirishingizni ayting. «Sen»dan boshlang.",
         "ru": "Скажите, что сядете там же, где собеседник. Начните с «ты».",
@@ -2061,6 +2099,7 @@
         "ru": "Так же хорошо",
         "tj": "Ҳамон қадар хуб"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "«Uning xitoychasi»dan boshlang: u xitoychani xitoyliklar kabi yaxshi gapirishini ayting.",
         "ru": "Начните с «её китайский»: скажите, что она говорит так же хорошо, как китайцы.",
@@ -2110,6 +2149,7 @@
         "ru": "Внутри и вне школьной территории",
         "tj": "Дохилу беруни ҳудуди мактаб"
       },
+      "setting": "home",
       "mission": {
         "uz": "«Bir xil emas»dan boshlang. Maktab tashqarisidagi uy ichkarisidagidan biroz kattaroq ekaniga muloyim e’tibor qarating.",
         "ru": "Начните с «не одинаковые». Вежливо обратите внимание: жильё вне школы немного больше, чем внутри.",
@@ -2164,6 +2204,7 @@
         "ru": "Вернуть словарь в библиотеку",
         "tj": "Луғатро ба китобхона баргардондан"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Shu lug‘atni siz uchun qaytarib berishni iltimos qiling. «Menga yordam ber»dan boshlang.",
         "ru": "Попросите вернуть этот словарь за вас. Начните с «помоги мне».",
@@ -2235,6 +2276,7 @@
         "ru": "Уже к восьми завтра",
         "tj": "Фардо аллакай то соати ҳашт"
       },
+      "setting": "home",
       "mission": {
         "uz": "Bu vaziyatda ertaga soat sakkizdayoq kompaniyaga yetib borishingiz kerak. Shuni bildirgan javobni tanlang.",
         "ru": "В этой ситуации завтра уже к восьми нужно быть в компании. Выберите соответствующий ответ.",
@@ -2289,6 +2331,7 @@
         "ru": "Купить и принести из магазина",
         "tj": "Аз мағоза харидану овардан"
       },
+      "setting": "home",
       "mission": {
         "uz": "Hamma narsani u tomondagi do‘kondan sotib olib kelganingizni ayting. «Hammasi»dan boshlang.",
         "ru": "Скажите, что все вещи куплены в магазине вон там и принесены сюда. Начните со «всё».",
@@ -2361,6 +2404,7 @@
         "ru": "Подготовка к приходу гостей",
         "tj": "Омодагӣ ба омадани меҳмонон"
       },
+      "setting": "home",
       "mission": {
         "uz": "Avval choy va piyolalarni joylashtirishni, keyin muzlatkichdan tarvuzni chiqarishni ayting.",
         "ru": "Скажите сначала расставить чай и чашки, затем достать арбуз из холодильника.",
@@ -2428,6 +2472,7 @@
         "ru": "Кроме новостей",
         "tj": "Ба ғайр аз хабарҳо"
       },
+      "setting": "cafe",
       "mission": {
         "uz": "Internetda yangiliklardan tashqari qo‘shiq, film va xarid ham mumkinligini bildirgan javobni tanlang.",
         "ru": "Выберите ответ: кроме новостей, в интернете можно слушать песни, смотреть фильмы и делать покупки.",
@@ -2482,6 +2527,7 @@
         "ru": "Не деньги, а время",
         "tj": "На пул, балки вақт"
       },
+      "setting": "office",
       "mission": {
         "uz": "«Hozir»dan boshlang: pul endi muammo emas, asosiy to‘siq vaqt yo‘qligi ekanini ayting.",
         "ru": "Начните с «сейчас»: деньги больше не проблема, главная трудность — отсутствие времени.",
@@ -2544,6 +2590,7 @@
         "ru": "Сколько всего дней?",
         "tj": "Ҳамагӣ чанд рӯз?"
       },
+      "setting": "office",
       "mission": {
         "uz": "Rahbar nomidan jami necha kun ta’til olmoqchi ekanini so‘rang. «Siz jami»dan boshlang.",
         "ru": "От лица руководителя спросите, сколько всего дней отпуска хотят взять. Начните с «ты всего».",
@@ -2591,6 +2638,7 @@
         "ru": "Две причины на собеседовании",
         "tj": "Ду сабаб дар мусоҳибаи корӣ"
       },
+      "setting": "office",
       "mission": {
         "uz": "Suhbatdagi kompaniya taniqli va ish muhiti yaxshi. «Sizning kompaniyangiz»dan boshlab, «nafaqat… balki…» bilan ayting.",
         "ru": "Компания известна, и условия работы хорошие. Начните с «ваша компания» и соедините причины через «не только… но и…».",
@@ -2639,6 +2687,7 @@
         "ru": "Возможный эффект в разговоре",
         "tj": "Таъсири эҳтимолӣ дар суҳбат"
       },
+      "setting": "home",
       "mission": {
         "uz": "Suhbatdagi fikrni ayting: bu usul uning yuzini biroz chiroyliroq ko‘rsatishi mumkin. «Shunday»dan boshlang.",
         "ru": "Передайте мнение из разговора: так лицо может выглядеть немного красивее. Начните с «так».",
@@ -2700,6 +2749,7 @@
         "ru": "Похожие друг на друга братья",
         "tj": "Бародарони ба ҳам монанд"
       },
+      "setting": "restaurant",
       "mission": {
         "uz": "Bu vaziyatda siz bilan akangizni ko‘pincha adashtirishadi. Buni «biz»dan boshlab ayting.",
         "ru": "В этой ситуации вас часто путают со старшим братом. Начните с «мы».",
@@ -2767,6 +2817,7 @@
         "ru": "Футбол и характер",
         "tj": "Футбол ва хислат"
       },
+      "setting": "cafe",
       "mission": {
         "uz": "U nafaqat futbolni yaxshi o‘ynashini, xarakteri ham yaxshi ekanini ayting. «U»dan boshlang.",
         "ru": "Скажите, что он не только хорошо играет в футбол, но и характер у него хороший. Начните с «он».",
@@ -2816,6 +2867,7 @@
         "ru": "Привыкание к новой жизни",
         "tj": "Одат кардан ба зиндагии нав"
       },
+      "setting": "cafe",
       "mission": {
         "uz": "Avval ko‘nikmagan, keyin moslashgan va yaqinda xitoylik do‘st orttirgan qahramonning javobini tanlang.",
         "ru": "Выберите ответ персонажа: сначала было непривычно, потом удалось освоиться, а недавно появился китайский друг.",
@@ -2870,6 +2922,7 @@
         "ru": "После собеседования",
         "tj": "Баъд аз мусоҳиба"
       },
+      "setting": "cafe",
       "mission": {
         "uz": "Savollar ancha oson bo‘lgan, lekin biroz hayajon bo‘lgan suhbat haqidagi javobni tanlang.",
         "ru": "Выберите ответ: собеседование прошло неплохо, вопросы были довольно лёгкими, но было немного волнения.",
@@ -2924,6 +2977,7 @@
         "ru": "Новая работа не оправдала ожиданий",
         "tj": "Кори нав мувофиқи интизор набуд"
       },
+      "setting": "cafe",
       "mission": {
         "uz": "Yangi ish yaxshiroq bo‘ladi deb o‘ylagan, ammo u oldingisidan ham yomonroq chiqqan qahramonning javobini tanlang.",
         "ru": "Выберите ответ персонажа: ожидалось, что новая работа лучше прежней, но она оказалась даже хуже.",
@@ -2988,6 +3042,7 @@
         "ru": "Гарантия качества дивана",
         "tj": "Кафолати сифати диван"
       },
+      "setting": "shop",
       "mission": {
         "uz": "Narx maqbul, ammo sifatiga kafolat borligini bilmasligingizni ayting. Narxdan boshlang.",
         "ru": "Скажите: цена приемлемая, но неизвестно, гарантировано ли качество. Начните с цены.",
@@ -3049,6 +3104,7 @@
         "ru": "Телефон остался дома",
         "tj": "Телефон дар хона мондааст"
       },
+      "setting": "office",
       "mission": {
         "uz": "Xotini sharbat olishga birga borishni so‘ragani va telefoni uyda qolganini aytgan qahramonning javobini tanlang.",
         "ru": "Выберите ответ героя: жена попросила пойти с ней за соком, а телефон остался дома.",
@@ -3103,6 +3159,7 @@
         "ru": "Прогулка после обеда",
         "tj": "Сайругашт баъд аз хӯроки нисфирӯзӣ"
       },
+      "setting": "office",
       "mission": {
         "uz": "Rozi bo‘lib, tushlikdan keyin yaqin bog‘da birga sayr qilishni taklif qiling.",
         "ru": "Согласитесь и предложите вместе погулять в ближайшем парке после обеда.",
@@ -3166,6 +3223,7 @@
         "ru": "Шоколад из-за границы",
         "tj": "Шоколад аз хориҷ"
       },
+      "setting": "office",
       "mission": {
         "uz": "Shokoladni o‘zingiz sotib olmaganingizni, qizingiz chet eldan sovg‘a qilib olib kelganini ayting.",
         "ru": "Скажите, что шоколад не ваша покупка, а подарок, который дочь привезла вам из-за границы.",
@@ -3232,6 +3290,7 @@
         "ru": "Теннисные тренировки круглый год",
         "tj": "Машқи теннис дар ҳама фаслҳо"
       },
+      "setting": "sport",
       "mission": {
         "uz": "Tennis qahramonining biror kun dam olmaganini, faslga qaramay mashq qilganini aytadigan javobni tanlang.",
         "ru": "Выберите ответ теннисиста: независимо от времени года в тренировках не было ни дня перерыва.",
@@ -3274,6 +3333,7 @@
         "ru": "Много дел мешает пойти",
         "tj": "Аз серкорӣ рафта натавонистан"
       },
+      "setting": "cafe",
       "mission": {
         "uz": "So‘nggi payt ish ko‘pligi sababli bora olmasligingiz mumkinligini ayting. «Men»dan boshlang.",
         "ru": "Скажите, что, возможно, не сможете пойти: в последнее время много дел. Начните с «я».",
@@ -3333,6 +3393,7 @@
         "ru": "Точный ответ на похвалу",
         "tj": "Ҷавоби дақиқ ба таъриф"
       },
+      "setting": "cafe",
       "mission": {
         "uz": "Maqtov uchun rahmat aytib, grammatika yaxshi emasligi va ko‘p gaplar uncha to‘g‘ri chiqmasligini tan olgan javobni tanlang.",
         "ru": "Выберите ответ с благодарностью и уточнением: грамматика не очень хорошая, а многие предложения получаются не совсем правильно.",
@@ -3387,6 +3448,7 @@
         "ru": "Ожидаемая сделка затягивается",
         "tj": "Созиши интизоршуда тӯл мекашад"
       },
+      "setting": "office",
       "mission": {
         "uz": "Oldingi tajribaga ko‘ra kelishuv allaqachon bo‘lishi kerak edi, ammo muammo qayerdaligi noma’lumligini aytgan javobni tanlang.",
         "ru": "Выберите ответ: по прежнему опыту договориться следовало давно, но непонятно, где возникла проблема.",
@@ -3441,6 +3503,7 @@
         "ru": "Актёр пекинской оперы",
         "tj": "Ҳунарпешаи операи Пекин"
       },
+      "setting": "home",
       "mission": {
         "uz": "Bobo haqiqatan Pekin operasi aktyori ekanini, yoshligida mahalliy mashhur va tomoshabinlarga sevimli bo‘lganini aytgan javobni tanlang.",
         "ru": "Выберите ответ: дедушка действительно актёр пекинской оперы, в молодости был очень известен в их краях и любим публикой.",
@@ -3495,6 +3558,7 @@
         "ru": "Вещи в чемодане",
         "tj": "Ашёи ҷомадон"
       },
+      "setting": "home",
       "mission": {
         "uz": "Qahramonning buyumlarni olmaslik haqidagi javobini tanlang: mehmonxonalar bepul beradi, chamadon ham og‘ir.",
         "ru": "Выберите возражение героя: эти вещи брать не нужно, гостиницы предоставляют их бесплатно, а чемодан уже тяжёлый.",
@@ -3559,6 +3623,7 @@
         "ru": "Внук на сцене",
         "tj": "Набера дар саҳна"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Bu nabirangiz ekanini va o‘tgan yil qishki ta’tildan oldingi Yangi yil kechasida ham bir marta chiqish qilganini aytgan javobni tanlang.",
         "ru": "Выберите ответ: это ваш внук, он уже однажды выступал на новогоднем вечере перед прошлогодними зимними каникулами.",
@@ -3613,6 +3678,7 @@
         "ru": "Подготовка к учёбе за границей",
         "tj": "Омодагӣ ба таҳсил дар хориҷ"
       },
+      "setting": "library",
       "mission": {
         "uz": "Chet elda doktoranturada o‘qish istagi va viza hujjatlarini tayyorlayotganingizni ayting. Istakdan boshlang.",
         "ru": "Скажите, что хотите учиться в докторантуре за границей и всё это время готовите документы для визы. Начните с желания.",
@@ -3666,6 +3732,7 @@
         "ru": "Другое время для прогулки",
         "tj": "Вақти дигар барои сайругашт"
       },
+      "setting": "park",
       "mission": {
         "uz": "Muammo yo‘qligini aytib, boshqa vaqtga kelishishni taklif qiling.",
         "ru": "Скажите, что ничего страшного, и предложите договориться о другом времени.",
@@ -3712,6 +3779,7 @@
         "ru": "Детские «почему»",
         "tj": "«Чаро»-ҳои кӯдакон"
       },
+      "setting": "library",
       "mission": {
         "uz": "Qahramonning bolalar dunyoqarashi va «Yangi yuz mingta nega» kitobi yaxshi sotilayotgani haqidagi javobini tanlang.",
         "ru": "Выберите ответ персонажа о мире глазами ребёнка и книге «Новые сто тысяч почему», которая хорошо продаётся.",
@@ -3776,6 +3844,7 @@
         "ru": "Заявление о продолжении учёбы",
         "tj": "Ариза барои идомаи таҳсил"
       },
+      "setting": "office",
       "mission": {
         "uz": "Qayta ariza va tug‘ilgan yil-oy, jins, pasport raqami, aloqa manzili hamda telefonini so‘ragan o‘qituvchi javobini tanlang.",
         "ru": "Выберите ответ учителя о новой анкете: год и месяц рождения, пол, номер паспорта, контактный адрес и телефон.",
@@ -3830,6 +3899,7 @@
         "ru": "Заправка по пути",
         "tj": "Нуқтаи сӯзишворӣ дар роҳ"
       },
+      "setting": "travel",
       "mission": {
         "uz": "Bu xayoliy yo‘lda ko‘prikdan o‘tib o‘ngga burilganda, taxminan to‘rt-besh kilometrda shoxobcha borligini aytgan javobni tanlang.",
         "ru": "Выберите ответ о вымышленном маршруте: после моста повернуть направо, заправка примерно в четырёх-пяти километрах.",
@@ -3884,6 +3954,7 @@
         "ru": "Приветствие в начале урока",
         "tj": "Салом дар оғози дарс"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Ustozga murojaat qilib, hurmat shaklida salom bering.",
         "ru": "Поздоровайтесь с учителем, используя уважительную форму обращения.",
@@ -3927,6 +3998,7 @@
         "ru": "Знакомство с Чэнь Тяньчжуном",
         "tj": "Шиносоӣ бо Чэн Тянҷун"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Bu sahnada ismingiz Chen Tianzhong. Shu ism bilan o‘zingizni tanishtiring.",
         "ru": "В этой сцене вас зовут Чэнь Тяньчжун. Представьтесь этим именем.",
@@ -3970,6 +4042,7 @@
         "ru": "Подруга из Таиланда",
         "tj": "Дӯстдухтар аз Таиланд"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Sahnadagi qiz do‘st ham tailandlik ekanini ayting. «U»dan boshlang.",
         "ru": "Скажите, что девушка в сцене тоже тайка. Начните с «она».",
@@ -4014,6 +4087,7 @@
         "ru": "Двадцать студентов",
         "tj": "Бист донишҷӯ"
       },
+      "setting": "home",
       "mission": {
         "uz": "Sahnadagi o‘qituvchining yigirmata talabasi borligini ayting. «U»dan boshlang.",
         "ru": "Скажите, что у преподавательницы в сцене двадцать студентов. Начните с «она».",
@@ -4059,6 +4133,7 @@
         "ru": "Восьмое сентября",
         "tj": "Ҳаштуми сентябр"
       },
+      "setting": "home",
       "mission": {
         "uz": "Bu sahnada bugun 8-sentabr. Shu sanani aytgan javobni tanlang.",
         "ru": "В этой сцене сегодня 8 сентября. Выберите ответ с этой датой.",
@@ -4101,6 +4176,7 @@
         "ru": "Планы на супермаркет",
         "tj": "Нақша барои супермаркет"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Biroz sut sotib olmoqchi ekaningizni ayting. «Men»dan boshlang.",
         "ru": "Скажите, что хотите купить немного молока. Начните с «я».",
@@ -4146,6 +4222,7 @@
         "ru": "Восемь сорок утра",
         "tj": "Ҳашту чили субҳ"
       },
+      "setting": "home",
       "mission": {
         "uz": "Sahnada ertalab soat 8:40. Shu vaqtni xitoycha ayting.",
         "ru": "В сцене 8:40 утра. Назовите это время по-китайски.",
@@ -4191,6 +4268,7 @@
         "ru": "Котёнок под столом",
         "tj": "Гурбача зери миз"
       },
+      "setting": "home",
       "mission": {
         "uz": "Sahnada mushuk stol ostida. «U»dan boshlab uning joyini ayting.",
         "ru": "В сцене котёнок под столом. Укажите его место, начав с «он».",
@@ -4236,6 +4314,7 @@
         "ru": "Кинотеатр перед школой",
         "tj": "Кинотеатр пеши мактаб"
       },
+      "setting": "street",
       "mission": {
         "uz": "Rozi bo‘lib, kechqurun o‘sha kinoteatrga film ko‘rishga borishni taklif qiling. «To‘g‘ri»dan boshlang.",
         "ru": "Согласитесь и предложите вечером пойти в тот кинотеатр посмотреть фильм. Начните с «верно».",
@@ -4285,6 +4364,7 @@
         "ru": "Чашки по пять и десять юаней",
         "tj": "Пиёлаҳои панҷу даҳюанӣ"
       },
+      "setting": "shop",
       "mission": {
         "uz": "Avval bu piyolalar donasi besh yuan, keyin anavilari donasi o‘n yuan ekanini ayting.",
         "ru": "Скажите сначала, что эти чашки по пять юаней за штуку, затем что те по десять.",
@@ -4335,6 +4415,7 @@
         "ru": "Поиск ресторана",
         "tj": "Ҷустуҷӯи тарабхона"
       },
+      "setting": "street",
       "mission": {
         "uz": "Hali bilmasligingizni va qidirayotganingizni aytib, restoran supermarket orqasidami deb so‘rang. Shu tartibni saqlang.",
         "ru": "Скажите, что пока не знаете и ещё ищете, затем спросите, за супермаркетом ли ресторан. Сохраните этот порядок.",
@@ -4386,6 +4467,7 @@
         "ru": "Начался дождь",
         "tj": "Борон сар шуд"
       },
+      "setting": "home",
       "mission": {
         "uz": "Sahnada ob-havo uncha yaxshi emas, yomg‘ir boshlandi. Avval bu yerdagi ob-havoni, keyin yomg‘irni ayting.",
         "ru": "В сцене погода не очень хорошая, начался дождь. Сначала скажите о здешней погоде, затем о дожде.",
@@ -4446,6 +4528,7 @@
         "ru": "Ещё один вопрос учителю",
         "tj": "Як саволи дигар ба устод"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Ustoz rolida ruxsat bering va qanday savoli borligini so‘rang.",
         "ru": "В роли учителя разрешите задать вопрос и спросите, какой вопрос возник.",
@@ -4491,6 +4574,7 @@
         "ru": "Фильм в поезде",
         "tj": "Филм дар қатор"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Bir film ko‘rganingizni ayting. «Men»dan boshlang.",
         "ru": "Скажите о просмотре одного фильма. Начните с «я».",
@@ -4548,6 +4632,7 @@
         "ru": "И это блюдо, и то",
         "tj": "Ҳам ин таом, ҳам он"
       },
+      "setting": "home",
       "mission": {
         "uz": "Avval bu taomni, keyin anavi taomni ham yoqtirishingizni ayting. «Men»dan boshlang.",
         "ru": "Скажите сначала, что вам нравится это блюдо, затем что то тоже нравится. Начните с «я».",
@@ -4594,6 +4679,7 @@
         "ru": "Знакомство в аэропорту",
         "tj": "Шиносоӣ дар фурудгоҳ"
       },
+      "setting": "travel",
       "mission": {
         "uz": "Ha deb javob bering va ular uning talabalari ekanini taxmin bilan aniqlashtiring.",
         "ru": "Ответьте «да» и уточните предположение, что собеседники — её студенты.",
@@ -4643,6 +4729,7 @@
         "ru": "Остановка немного далеко",
         "tj": "Истгоҳ каме дур аст"
       },
+      "setting": "travel",
       "mission": {
         "uz": "Avtobus borligini, ammo bekat biroz uzoqligini ayting.",
         "ru": "Скажите, что автобус есть, но остановка немного далеко.",
@@ -4688,6 +4775,7 @@
         "ru": "Позднее возвращение из-за работы",
         "tj": "Аз серкорӣ дер баргаштан"
       },
+      "setting": "home",
       "mission": {
         "uz": "Ish juda ko‘pligi va ish vaqti tugaganda hali bitmaganini ayting. Ish ko‘pligidan boshlang.",
         "ru": "Скажите, что работы было слишком много и к концу рабочего дня она ещё не была закончена. Начните с количества работы.",
@@ -4750,6 +4838,7 @@
         "ru": "Недавно открытый торговый центр",
         "tj": "Маркази савдои навкушода"
       },
+      "setting": "shop",
       "mission": {
         "uz": "Oldin bu yerga kelmaganingizni va markaz yangi ochilganini ayting. Oldingi tajribadan boshlang.",
         "ru": "Скажите, что прежде здесь не бывали и торговый центр недавно открылся. Начните с опыта посещения.",
@@ -4810,6 +4899,7 @@
         "ru": "Поднимись ко мне",
         "tj": "Ба боло назди ман биё"
       },
+      "setting": "travel",
       "mission": {
         "uz": "Siz yuqoridasiz. Hali vaqt borligini aytib, suhbatdoshni oldingizga yuqoriga chaqiring.",
         "ru": "Вы наверху. Скажите, что время ещё есть, и предложите собеседнику подняться к вам.",
@@ -4869,6 +4959,7 @@
         "ru": "Большой торт для дочери",
         "tj": "Торти калон барои духтар"
       },
+      "setting": "home",
       "mission": {
         "uz": "Rozi bo‘lib, unga yana juda katta tug‘ilgan kun torti sotib olishingizni ayting.",
         "ru": "Согласитесь и скажите, что ещё купите ей большой-пребольшой торт на день рождения.",
@@ -4933,6 +5024,7 @@
         "ru": "Возвращение вчера после обеда",
         "tj": "Дирӯз баъд аз нисфирӯзӣ баргаштан"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Kecha tushdan keyin qaytganini aytib, Tianzhong nega dars tugashi bilan tashqariga yugurishini so‘ragan javobni tanlang.",
         "ru": "Выберите ответ: вчера после обеда; затем вопрос Тяньчжуну, почему он выбегает сразу после урока.",
@@ -4987,6 +5079,7 @@
         "ru": "Сравнение двух часов",
         "tj": "Муқоисаи ду соат"
       },
+      "setting": "shop",
       "mission": {
         "uz": "Siz ham chapdagi soat o‘ngdagidan chiroyliroq deb o‘ylashingizni ayting. «Men ham»dan boshlang.",
         "ru": "Скажите, что тоже считаете левые часы красивее правых. Начните с «я тоже».",
@@ -5058,6 +5151,7 @@
         "ru": "Прежние брюки красивее",
         "tj": "Шими пешина зеботар аст"
       },
+      "setting": "shop",
       "mission": {
         "uz": "Bu shim suhbatdosh oldin sotib olgan shimchalik chiroyli emasligini ayting.",
         "ru": "Скажите, что эти брюки не такие красивые, как те, которые собеседник купил в прошлый раз.",
@@ -5106,6 +5200,7 @@
         "ru": "Учёба уже завтра",
         "tj": "Таҳсил аллакай фардо сар мешавад"
       },
+      "setting": "home",
       "mission": {
         "uz": "O‘qish ertagayoq boshlanishiga hayron bo‘lib, dadangizdan sumkangizni ko‘rganini so‘rang.",
         "ru": "Удивитесь, что учёба начинается уже завтра, и спросите папу, видел ли он ваш рюкзак.",
@@ -5158,6 +5253,7 @@
         "ru": "Пассажир отвечает на звонок",
         "tj": "Мусофир ба занг ҷавоб медиҳад"
       },
+      "setting": "travel",
       "mission": {
         "uz": "Siz yo‘lovchisiz. Li Wenga salom berib, ustoz Wang mashina haydayotganini ayting va unda ishi bormi deb so‘rang.",
         "ru": "Вы пассажир. Поздоровайтесь с Ли Вэнем, скажите, что преподаватель Ван за рулём, и спросите, есть ли у него к ней дело.",
@@ -5210,6 +5306,7 @@
         "ru": "Намного холоднее Пекина",
         "tj": "Аз Пекин хеле сардтар"
       },
+      "setting": "home",
       "mission": {
         "uz": "Bu joy Pekindan ancha sovuqroq ekanini, tashqarida qor yog‘ayotganini ayting. Taqqoslashdan boshlang.",
         "ru": "Скажите, что у вас намного холоднее Пекина и на улице сейчас идёт снег. Начните со сравнения.",
@@ -5264,6 +5361,7 @@
         "ru": "Цветы для учителя",
         "tj": "Гул барои устод"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Ustoz Wang gullarni yoqtirishini aytib, unga gul sovg‘a qilishni taklif qiling.",
         "ru": "Скажите, что преподаватель Ван любит цветы, и предложите подарить ей цветы.",
@@ -5313,6 +5411,7 @@
         "ru": "Чёрные брюки и чёрная сумка",
         "tj": "Шими сиёҳ ва сумкаи сиёҳ"
       },
+      "setting": "street",
       "mission": {
         "uz": "Avval u odam qora shim kiyganini, keyin qo‘lida qora sumka ushlab turganini ayting.",
         "ru": "Скажите сначала, что на том человеке чёрные брюки, затем что он держит в руке чёрную сумку.",
@@ -5369,6 +5468,7 @@
         "ru": "В Китай ещё раз",
         "tj": "Ба Чин боз як бор"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Bir marta Xitoyda bo‘lganiga qaramay, yana bir marta borishni juda istagan qahramonning javobini tanlang.",
         "ru": "Выберите ответ персонажа: несмотря на одну прежнюю поездку в Китай, очень хочется поехать ещё раз.",
@@ -5423,6 +5523,7 @@
         "ru": "Это Ли Вэнь",
         "tj": "Ин Ли Вэн аст"
       },
+      "setting": "home",
       "mission": {
         "uz": "U Yang Tongle emas, Li Wen — Bai Jiayuening yaxshi do‘sti ekanini shu tartibda ayting.",
         "ru": "Скажите по порядку: это не Ян Тунлэ, его зовут Ли Вэнь, он хороший друг Бай Цзяюэ.",
@@ -5474,6 +5575,7 @@
         "ru": "Мне всё подходит",
         "tj": "Барои ман ҳамааш мувофиқ аст"
       },
+      "setting": "restaurant",
       "mission": {
         "uz": "Yixue opaga rahmat aytib, har qanday taom sizga ma’qulligi va ular buyurtma qilishini ayting.",
         "ru": "Поблагодарите Исюэ, скажите, что вам всё подходит, и предложите остальным сделать заказ.",
@@ -5535,6 +5637,7 @@
         "ru": "Хорошее окружение, метро недалеко",
         "tj": "Муҳити хуб, метро наздик"
       },
+      "setting": "home",
       "mission": {
         "uz": "Muhit ancha yaxshi ekanini, metro bekati ham uzoq emasligini ayting. Muhitdan boshlang.",
         "ru": "Скажите, что окружение довольно хорошее и до метро недалеко. Начните с окружения.",
@@ -5584,6 +5687,7 @@
         "ru": "Куда захочешь",
         "tj": "Ба куҷо хоҳӣ"
       },
+      "setting": "home",
       "mission": {
         "uz": "Rozi bo‘ling va suhbatdosh qayerga borishni xohlasa, birga o‘sha yerga borishingizni ayting.",
         "ru": "Согласитесь и скажите, что вместе поедете туда, куда захочет собеседник.",
@@ -5634,6 +5738,7 @@
         "ru": "Подготовка к прогулке",
         "tj": "Омодагӣ ба сайругашт"
       },
+      "setting": "street",
       "mission": {
         "uz": "Uyga qaytib sport oyoq kiyimini kiyish, ustki kiyimni olish va Yixue opani chaqirish haqidagi savol bor javobni tanlang.",
         "ru": "Выберите ответ о возвращении за кроссовками и пальто с вопросом, не позвать ли Исюэ с собой.",
@@ -5688,6 +5793,7 @@
         "ru": "Первая поездка на скоростном поезде",
         "tj": "Сафари аввал бо қатораи баландсуръат"
       },
+      "setting": "cafe",
       "mission": {
         "uz": "Hali tezyurar poyezdda yurmaganingizni aytib, birga shunday poyezdda borishni taklif qiling.",
         "ru": "Скажите, что ещё не было опыта поездки на скоростном поезде, и предложите поехать вместе на нём.",
@@ -5751,6 +5857,7 @@
         "ru": "Подросшая девочка и велосипед",
         "tj": "Духтари қадкашида ва дучарха"
       },
+      "setting": "home",
       "mission": {
         "uz": "Rozi bo‘lib, qizning bo‘yi o‘sgani va velosiped endi unga juda past ekanini ayting.",
         "ru": "Согласитесь: девочка подросла, и велосипед теперь слишком низкий для неё.",
@@ -5817,6 +5924,7 @@
         "ru": "Каждый день час бега",
         "tj": "Ҳар рӯз як соат давидан"
       },
+      "setting": "sport",
       "mission": {
         "uz": "Bu qahramon har kuni tushdan keyin bir soat yugurishga keladi. Uning javobini «men»dan boshlab ayting.",
         "ru": "Герой каждый день после обеда приходит бегать на час. Ответьте от его лица, начав с «я».",
@@ -5878,6 +5986,7 @@
         "ru": "Сразу после звонка",
         "tj": "Дарҳол баъд аз занг"
       },
+      "setting": "library",
       "mission": {
         "uz": "Maydonda to‘p o‘ynayotgan paytda qo‘ng‘iroqni olib, darhol yugurib kelgan qahramonning javobini tanlang.",
         "ru": "Выберите ответ героя: он играл на площадке и, получив звонок, сразу прибежал сюда.",
@@ -5920,6 +6029,7 @@
         "ru": "Слушать и делать записи",
         "tj": "Гӯш кардан ва қайд бардоштан"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Maxsus usul yo‘qligini, darsni diqqat bilan tinglab, puxta qayd yozishingizni shu tartibda ayting.",
         "ru": "Скажите по порядку: особого метода нет, вы внимательно слушаете урок и тщательно делаете записи.",
@@ -5982,6 +6092,7 @@
         "ru": "Сегодняшнего совещания не будет",
         "tj": "Ҷаласаи имрӯза намешавад"
       },
+      "setting": "office",
       "mission": {
         "uz": "Bugun tushdan keyin menejer bo‘lmasligi va yig‘ilish o‘tkazilmasligini ayting.",
         "ru": "Скажите, что сегодня после обеда менеджера не будет и совещание не состоится.",
@@ -6052,6 +6163,7 @@
         "ru": "Лодка и цветы в парке",
         "tj": "Қаиқ ва гулҳои боғ"
       },
+      "setting": "street",
       "mission": {
         "uz": "O‘tgan hafta bog‘da qayiqda yurganingizni, bog‘dagi gullar ham ochilganini shu tartibda ayting.",
         "ru": "Скажите по порядку, что на прошлой неделе катались на лодке в парке и там тоже распустились цветы.",
@@ -6118,6 +6230,7 @@
         "ru": "Вопрос о рыбе в ресторане",
         "tj": "Савол дар бораи моҳии тарабхона"
       },
+      "setting": "restaurant",
       "mission": {
         "uz": "Taklifga tortinmay javob berib, restoranda baliqni o‘zgacha tayyorlashlari haqidagi eshitgan gapni savol qilib ayting.",
         "ru": "Примите угощение и спросите, правда ли, как говорят, здесь рыбу готовят по-особому.",
@@ -6173,6 +6286,7 @@
         "ru": "Вернуть книгу в библиотеку",
         "tj": "Китобро ба китобхона баргардондан"
       },
+      "setting": "restaurant",
       "mission": {
         "uz": "Tushdan keyin faqat ikki darsingiz borligi va kutubxonaga borib kitobni qaytarishga yordam bera olishingizni ayting.",
         "ru": "Скажите, что после обеда у вас всего два занятия и вы можете помочь, сходив в библиотеку вернуть книгу.",
@@ -6239,6 +6353,7 @@
         "ru": "Супермаркет через дорогу",
         "tj": "Супермаркет он сӯйи роҳ"
       },
+      "setting": "office",
       "mission": {
         "uz": "Avval majmua muhiti yaxshi, keyin yaqin atrofda xarid qulay, oxirida yo‘l narigi tomonida supermarket borligini ayting.",
         "ru": "Скажите по порядку: окружение комплекса хорошее, покупки рядом делать удобно, а через дорогу супермаркет.",
@@ -6295,6 +6410,7 @@
         "ru": "Уход больше года",
         "tj": "Нигоҳубин беш аз як сол"
       },
+      "setting": "home",
       "mission": {
         "uz": "Bir yildan oshganini va mushukni birinchi ko‘rganlarida iflos ham kichkina bo‘lganini aytgan javobni tanlang.",
         "ru": "Выберите ответ: уже больше года; при первой встрече котёнок был грязным и маленьким.",
@@ -6349,6 +6465,7 @@
         "ru": "Ожидание у лестницы",
         "tj": "Интизорӣ назди зинапоя"
       },
+      "setting": "classroom",
       "mission": {
         "uz": "Suhbatdoshga kiraverishini, o‘zingiz zina yonida kutishingizni va ustoz Lini ko‘rishdan qo‘rqayotganingizni shu tartibda ayting.",
         "ru": "Скажите по порядку: собеседник может зайти, вы подождёте у лестницы, потому что боитесь встречи с учителем Ли.",
@@ -6402,6 +6519,7 @@
         "ru": "Примерно семь-восемь дней",
         "tj": "Тақрибан ҳафт-ҳашт рӯз"
       },
+      "setting": "travel",
       "mission": {
         "uz": "Bu xayoliy suhbatda ta’til taxminan yetti-sakkiz kun. Shu muddatni ayting.",
         "ru": "В этом вымышленном разговоре каникулы примерно семь-восемь дней. Назовите этот срок.",

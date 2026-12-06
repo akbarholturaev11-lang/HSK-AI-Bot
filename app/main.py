@@ -2459,6 +2459,8 @@ COURSE_CHARACTER_ASSETS = {
     "hsk-lesson-presentation.js": "application/javascript",
     "hsk-practice-coach.js": "application/javascript",
     "hsk-study-preparing.js": "application/javascript",
+    # Learning Loop scene backdrops (place only; loaded once, after the lesson).
+    "hsk-scene-settings.js": "application/javascript",
 }
 
 

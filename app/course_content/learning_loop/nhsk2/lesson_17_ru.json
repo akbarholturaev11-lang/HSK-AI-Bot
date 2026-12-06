@@ -1,7 +1,7 @@
 {
-  "digest": "28f82d90f866e37ba2d605aaf22edcee886dd8dfb211d8b53ae830dfd2ab4f26",
+  "digest": "d79a971e2f191806f39ffb2251ad8b6e2fc95884183943920c581a897044d2ce",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.deny_previous_mall_visit.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Недавно открытый торговый центр",
+        "setting": "shop",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "nhsk2.deny_previous_mall_visit.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Недавно открытый торговый центр",
+        "setting": "shop",
         "target_turn_index": 1,
         "turns": [
           {

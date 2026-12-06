@@ -1,7 +1,7 @@
 {
-  "digest": "9da433fd0e75737015015768a68b71358f2b71a40d732df70c00c82076258848",
+  "digest": "8722a96b4221343dd8dcd9ac75d9c0a26ebd7a687a3af93d4debcd1180a722e8",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.report_still_studying.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Ӯ ҳанӯз дар синфхона аст",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -75,7 +77,9 @@
       "objective_id": "hsk2.report_still_studying.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Ӯ ҳанӯз дар синфхона аст",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
