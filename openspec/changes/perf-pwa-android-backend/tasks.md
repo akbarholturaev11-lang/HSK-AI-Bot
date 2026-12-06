@@ -948,7 +948,7 @@ identity.
   to 77–151 ms, except 692 ms on 12-05. That day's p90 is one of four rare
   slow allowed starts (692–865 ms in three days). The same tail was there
   before the fix, and it is not the lock. Its cause is not identified.
-- [ ] 4.3 `GET /api/v3/pwa/profile` p99 spike of 3.4 s. Find the slow call in
+- [x] 4.3 `GET /api/v3/pwa/profile` p99 spike of 3.4 s. Find the slow call in
   the HTTP logs. Fix it, or record that the cause is external. Verify: the
   existing profile tests pass, and production p99 after deploy.
 
@@ -969,6 +969,10 @@ identity.
   Status (2026-12-06): no spike since. The daily p50 is 67–141 ms and the
   highest p95 365 ms, at 2–7 opens a day. The box stays open for the
   owner's decision on stored totals.
+
+  Status (2026-12-07): closed by the owner's decision. The cause stays as
+  recorded and there is no code change: no stored answer totals. Look at it
+  again if the daily p95 of `GET /api/v3/pwa/profile` goes over 1 s.
 - [x] 4.4 Network gap and payload sizes.
   - With 7 days of 1.4 beacons, compare client TTFB p75 to server p95 per
     platform.
