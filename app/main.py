@@ -2336,17 +2336,18 @@ async def _rendered_downloads_page() -> Response:
         return FileResponse(path, headers=DESKTOP_DOWNLOAD_HTML_HEADERS)
 
 
-@app.get("/download")
-@app.get("/apps")
-@app.get("/desktop-download.html")
-@app.get("/desktop-download")
+@app.api_route("/download", methods=["GET", "HEAD"])
+@app.api_route("/apps", methods=["GET", "HEAD"])
+@app.api_route("/desktop-download.html", methods=["GET", "HEAD"])
+@app.api_route("/desktop-download", methods=["GET", "HEAD"])
 async def desktop_download_page(request: Request):
     redirect = legacy_public_site_redirect(request, public_origin(settings))
     if redirect is not None:
         return redirect
-    tags = attribution(request.query_params)
-    record_event("landing_view", request.url.path, tags)
-    await record_attributed_source_visit(request, async_session_maker)
+    if request.method == "GET":
+        tags = attribution(request.query_params)
+        record_event("landing_view", request.url.path, tags)
+        await record_attributed_source_visit(request, async_session_maker)
     return await _rendered_downloads_page()
 
 
