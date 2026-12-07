@@ -1,5 +1,6 @@
 """Allocation is canonical, immutable, passive and never an item permission."""
 import json
+import re
 import unittest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
@@ -26,6 +27,20 @@ from app.services.course_miniapp_analytics_service import (
 )
 
 STAMP = datetime(2026, 12, 2, 8, tzinfo=timezone.utc)
+# 4.2: the empty observation aggregate (no plan, exit, audio or fallback facts).
+EMPTY_DELIVERY = {
+    "plans": {
+        "treatment": {"facts": 0, "accounts": 0, "probe": {"placed": 0, "not_placed": 0, "none": 0},
+                      "delivery": {"placed": 0, "no_budget": 0, "reservation_budget": 0, "no_retrieval": 0,
+                                   "unavailable": 0, "reserved_slots": 0, "no_plan": 0}},
+        "control": {"facts": 0, "accounts": 0, "probe": {"placed": 0, "not_placed": 0, "none": 0}}},
+    "observations": {
+        "exit": {"facts": 0, "accounts": 0, "reasons": {"lesson_closed": 0, "app_closed": 0}},
+        "audio": {"facts": 0, "accounts": 0, "reasons": {"role": 0, "plain": 0}},
+        "fallback": {"facts": 0, "accounts": 0, "reasons": {"start_expired": 0, "start_failed": 0,
+                                                             "render_failed": 0, "answer_unavailable": 0}}},
+    "late_observations": 0, "unrecognized_facts": 0, "time_basis": "server_accepted"}
+
 
 
 class LearningLoopSettingsTests(unittest.TestCase):
@@ -234,7 +249,7 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
         async with self.sessions() as db:
             result = await allocation_counts(db, since=STAMP - timedelta(days=60), now=STAMP + timedelta(days=1))
             self.assertEqual(result, {"assignment_facts": 1, "assigned_accounts": 1,
-                "shadow_observations": 1, "fallback_facts": 0, "outcomes": None, "treatment_delivery": None,
+                "shadow_observations": 1, "fallback_facts": 0, "outcomes": None, "treatment_delivery": EMPTY_DELIVERY,
                 "receipts": dict(issued=0, started=0, shown=0, revealed=0, answered=0),
                 "result_evidence": dict(demonstration_facts=0, demonstrated_accounts=0, baseline_facts=0)})
         self.assertNotIn("ab_enrolled_at", json.dumps(result))
@@ -254,9 +269,15 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
             finally:
                 event.remove(self.engine.sync_engine, "before_cursor_execute", capture)
             self.assertEqual(result["shadow_observations"], 6001)
-            self.assertEqual(len(statements), 1)
-            self.assertIn("group by", statements[0])
+            # The allocation counts plus the four 4.2 delivery aggregates: all
+            # grouped in SQL. Only the delivery ones look inside a payload, and
+            # only to extract one closed word in SQL; no payload row is loaded.
+            self.assertEqual(len(statements), 5)
+            self.assertTrue(all("group by" in statement for statement in statements))
             self.assertNotIn("payload_json", statements[0])
+            for statement in statements[1:]:
+                inside = re.sub(r"json_(valid|type|extract)\(course_miniapp_events\.payload_json", "", statement)
+                self.assertNotIn("payload_json", inside)
 
     async def test_purge_removes_canonical_assignment_and_leaves_other_owner(self):
         await self.mode("ab")

@@ -54,6 +54,14 @@ interface AndroidLearningLoopApi {
         @Body body: LoopAudioRequestDto,
     ): Response<ResponseBody>
 
+    /** A passive exit/audio/fallback fact (4.2); the body is not read. */
+    @Headers(LEARNING_LOOP_CAPABILITY_HEADER)
+    @POST("api/v3/android/learning-loop/receipts/observe")
+    suspend fun observe(
+        @Header("Authorization") authorization: String,
+        @Body body: LoopObserveRequestDto,
+    ): Response<ResponseBody>
+
     @Headers(LEARNING_LOOP_CAPABILITY_HEADER)
     @POST("api/v3/android/learning-loop/collection")
     suspend fun collection(
@@ -70,6 +78,19 @@ data class LoopIssueRequestDto(
     @SerialName("language") val language: String,
     @SerialName("item_id") val itemId: String,
     @SerialName("purpose") val purpose: String,
+)
+
+/**
+ * Closed vocabulary only (kind/reason); [pendingMs] is how long it waited on
+ * the phone. The server stamps the fact when it accepts it.
+ */
+@Serializable
+data class LoopObserveRequestDto(
+    @SerialName("receipt_id") val receiptId: String,
+    @SerialName("purpose") val purpose: String,
+    @SerialName("kind") val kind: String,
+    @SerialName("reason") val reason: String,
+    @SerialName("pending_ms") val pendingMs: Long,
 )
 
 @Serializable

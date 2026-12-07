@@ -29,7 +29,10 @@ from app.repositories.course_progress_repo import CourseProgressRepository
 from app.services.course_adaptive_lesson_service import _grade
 from app.services.course_levels import content_level
 from app.services.course_learning_loop_content import ReceiptPresentation, content_digest, load_part_content, review_fingerprints
-from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID, RECEIPT_EVENT_NAMES, _utc, has_capability
+from app.services.course_learning_loop_service import (
+    LATE_SECONDS, OBSERVATION_EVENTS, OBSERVATION_PENDING_MAX_MS, OBSERVATION_REASONS, PLAN_EVENT,
+    CourseLearningLoopService, EXPERIMENT_ID, RECEIPT_EVENT_NAMES, _utc, has_capability,
+)
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_knowledge_collection_service import assessment_target, schedule_assessment, word_form_key
 from app.services.course_v3_parts import total_parts
@@ -500,6 +503,38 @@ class CourseExerciseReceiptService:
         return result
 
 
+    async def observe(self, user, *, receipt_id, purpose, client, kind, reason, pending_ms=0):
+        """A passive client observation of an owned receipt (design D14).
+
+        Exit, audio and fallback facts never change the receipt, grading,
+        progress or rewards, so a failure here cannot roll back any study.
+        The fact is stamped at server acceptance; the device's outbox age is
+        kept only as a bounded `pending_s`, so a late or replayed fact cannot
+        move itself into an earlier window. One fact per receipt and reason.
+        """
+        if reason not in OBSERVATION_REASONS.get(kind, ()):
+            raise ReceiptError("learning_loop_observation_invalid", 422)
+        if type(pending_ms) is not int or not 0 <= pending_ms <= OBSERVATION_PENDING_MAX_MS:
+            raise ReceiptError("learning_loop_observation_invalid", 422)
+        _, row = await self._owned_receipt(user, receipt_id, purpose, client)
+        snapshot = self._snapshot(row)
+        if kind != "fallback" and row.started_at is None:
+            raise ReceiptError("learning_loop_not_started")
+        if kind == "audio" and snapshot.presentation is None:
+            raise ReceiptError("learning_loop_audio_unavailable", 404)
+        stage = ("answered" if row.first_response_at is not None else "revealed" if row.revealed_at is not None
+                 else "started" if row.started_at is not None else "issued")
+        pending_s = pending_ms // 1000
+        await self.loop._fact(row.user_id, OBSERVATION_EVENTS[kind],
+            f"{EXPERIMENT_ID}:receipt:{row.id}:{kind}:{reason}", {
+                "version": 1, "purpose": row.purpose, "client": row.client, "reason": reason, "stage": stage,
+                "family": snapshot.presentation.family if snapshot.presentation is not None else "probe",
+                "objective_id": snapshot.objective_id, "response_mode": snapshot.response_mode,
+                "pending_s": pending_s, "pending": "late" if pending_s >= LATE_SECONDS else "prompt"},
+            _utc(self.now()))
+        return {"ok": True, "recorded": True}
+
+
 PLAN_MODE_CACHE = LearningLoopModeCache()
 PLAN_SEED_NAMESPACE = UUID("6f1d2a4e-58b1-4c1e-9a43-0d6b0a5c7e21")
 FAMILY_PURPOSE = {"scene": "formative", "mission": "mission"}
@@ -680,6 +715,62 @@ async def learning_loop_lesson_context(session, user, *, level, lesson_order, ca
         logger.warning("Learning Loop plan admission unavailable; base lesson retained")
         report_server_failure("lessons", "server_exception", "v3_loop_plan")
         return None
+
+
+def plan_observation(context, plan) -> dict | None:
+    """The offered/non-delivery summary of one authorized loop read, or None.
+
+    Both arms compute the probe reservation identically; control keeps its
+    exact base plan when the probe does not fit, so its unplaced probe is
+    `not_placed` and only treatment reports a delivery reason. Item ids,
+    keys, prompts and history never enter the fact.
+    """
+    if context is None:
+        return None
+    loop = (plan or {}).get("learning_loop") if isinstance(plan, dict) else None
+    loop = loop if isinstance(loop, dict) else {}
+    probe = "none" if context.probe is None else "placed" if isinstance(loop.get("probe"), dict) else "not_placed"
+    if not context.treatment:
+        treatment, family = "none", None
+    elif not loop:
+        treatment, family = "no_plan", None
+    elif loop.get("items"):
+        treatment, family = "placed", loop["items"][0].get("family")
+    else:
+        treatment, family = str(loop.get("non_delivery") or "unavailable"), None
+    return {"version": 1, "arm": "treatment" if context.treatment else "control", "probe": probe,
+            "probe_purpose": context.probe.purpose if context.probe is not None else None,
+            "probe_reason": loop.get("probe_non_delivery") if probe == "not_placed" else None,
+            "treatment": treatment, "family": family, "slot_limit": loop.get("slot_limit")}
+
+
+async def record_plan_observation(session, user_id, context, plan, *, client, level, lesson_order, now=None):
+    """Commit one passive plan fact after the lesson response is already built.
+
+    Called only where the read has nothing of its own left uncommitted (the
+    Mini App/PWA content read and Android start after its own commit). Any
+    failure is logged without details and rolled back; the lesson is
+    returned unchanged either way. Deduped per account, part and probe item.
+    """
+    try:
+        payload = plan_observation(context, plan)
+        if payload is None or not user_id:
+            return False
+        payload["client"] = client
+        probe = context.probe.item_id if context.probe is not None else "-"
+        key = EXPERIMENT_ID + ":plan:" + _digest(_json([level, int(lesson_order), probe]))[:32]
+        stamp = _utc(now or datetime.now(timezone.utc))
+        await CourseLearningLoopService(session)._fact(int(user_id), PLAN_EVENT, key, payload, stamp,
+            level=level, lesson_order=int(lesson_order))
+        await session.commit()
+        return True
+    except Exception:
+        logger.warning("Learning Loop plan observation unavailable; lesson unchanged")
+        try:
+            await session.rollback()
+        except Exception:
+            logger.warning("Learning Loop plan observation rollback unavailable")
+        return False
 
 
 def admitted_mission(plan, context):

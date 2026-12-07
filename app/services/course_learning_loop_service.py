@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError, model_validator
-from sqlalchemy import func, select
+from sqlalchemy import case, func, literal, select
 from sqlalchemy.exc import IntegrityError
 
 from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
@@ -31,6 +31,24 @@ FALLBACK_EVENT = "learning_loop_fallback"
 EVENT_NAMES = (ASSIGNED_EVENT, SHADOW_EVENT, FALLBACK_EVENT)
 RECEIPT_EVENT_NAMES = tuple("learning_loop_receipt_" + stage for stage in ("issued", "started", "shown", "revealed", "answered", "key_exposed"))
 RESULT_EVENT_NAMES = ("learning_loop_mission_demonstrated", "learning_loop_result_baseline")
+# 4.2 observations (design D14). The plan fact is one passive offered or
+# non-delivery record per account, part and planned probe; the receipt
+# observations come from the client and carry only a closed reason.
+PLAN_EVENT = "learning_loop_plan_observed"
+OBSERVATION_REASONS = {
+    "exit": ("lesson_closed", "app_closed"),
+    "audio": ("role", "plain"),
+    "fallback": ("start_expired", "start_failed", "render_failed", "answer_unavailable"),
+}
+OBSERVATION_EVENTS = {kind: "learning_loop_receipt_" + kind for kind in OBSERVATION_REASONS}
+OBSERVATION_EVENT_NAMES = (PLAN_EVENT,) + tuple(OBSERVATION_EVENTS.values())
+PLAN_PROBE = ("placed", "not_placed", "none")
+PLAN_TREATMENT = ("placed", "no_budget", "reservation_budget", "no_retrieval", "unavailable",
+                  "reserved_slots", "no_plan", "none")
+# A client may hold an observation in its outbox this long (process death,
+# offline). Reports count it at the server-accepted time, never the device's.
+OBSERVATION_PENDING_MAX_MS = 36 * 60 * 60 * 1000
+LATE_SECONDS = 60
 ASSIGNMENT_KEY = EXPERIMENT_ID + ":assigned:v1"
 ALLOCATION_SEED = "learning_loop_v1:allocation:1"
 BASELINE_REVISION = "434c7af3b557dd147ff1977abf7c13d7d4e985cd"
@@ -163,7 +181,8 @@ class CourseLearningLoopService:
         except (ValidationError, ValueError, TypeError):
             return None, True
 
-    async def _fact(self, user_id: int, name: str, key: str, payload: dict, stamp: datetime, *, session_id=None):
+    async def _fact(self, user_id: int, name: str, key: str, payload: dict, stamp: datetime, *, session_id=None,
+                    level=None, lesson_order=None):
         if await self.session.scalar(select(Event.id).where(
             Event.user_id == user_id, Event.event_name == name, Event.dedupe_key == key,
         ).limit(1)):
@@ -172,6 +191,7 @@ class CourseLearningLoopService:
             async with self.session.begin_nested():
                 self.session.add(Event(user_id=user_id, telegram_id=None, event_name=name,
                     source=EXPERIMENT_ID, dedupe_key=key, created_at=stamp, session_id=session_id,
+                    level=level, lesson_order=lesson_order,
                     payload_json=json.dumps(payload, sort_keys=True, separators=(",", ":"))))
                 await self.session.flush()
         except IntegrityError:
@@ -255,6 +275,80 @@ class CourseLearningLoopService:
                 "treatment_available": False}
 
 
+def _payload_word(dialect: str, name: str):
+    """A top-level server-written `"name":"word"` value, or NULL.
+
+    Every learning-loop writer stores compact sorted JSON built on the server,
+    so the field is matched exactly; anything else stays NULL and is counted
+    as unrecognized rather than guessed.
+    """
+    if dialect == "postgresql":
+        return func.substring(Event.payload_json, literal(f'"{name}":"([a-z_]{{1,40}})"'))
+    value = func.json_extract(Event.payload_json, f"$.{name}")
+    return case((func.json_valid(Event.payload_json) == 1,
+                 case((func.json_type(Event.payload_json, f"$.{name}") == "text", value))))
+
+
+async def delivery_counts(db, *, since: datetime, now: datetime) -> dict:
+    """Complete grouped aggregates of the 4.2 observations; no detail rows.
+
+    Plans are offered/non-delivery facts per arm; receipt observations are
+    counted by kind and closed reason at their server-accepted time. These are
+    coverage facts, not delivery success, exposure or learning outcomes.
+    """
+    dialect = db.get_bind().dialect.name
+    window = (Event.source == EXPERIMENT_ID, Event.created_at >= since, Event.created_at <= now)
+    arm, probe, treatment = (_payload_word(dialect, key) for key in ("arm", "probe", "treatment"))
+    by_arm = (await db.execute(select(arm, func.count(), func.count(func.distinct(Event.user_id)))
+        .join(User, User.id == Event.user_id).where(Event.event_name == PLAN_EVENT, *window)
+        .group_by(arm))).all()
+    combos = (await db.execute(select(arm, probe, treatment, func.count())
+        .join(User, User.id == Event.user_id).where(Event.event_name == PLAN_EVENT, *window)
+        .group_by(arm, probe, treatment))).all()
+    plans, unrecognized = {}, 0
+    for name in ("treatment", "control"):
+        plans[name] = {"facts": 0, "accounts": 0, "probe": {key: 0 for key in PLAN_PROBE}}
+        if name == "treatment":
+            plans[name]["delivery"] = {key: 0 for key in PLAN_TREATMENT if key != "none"}
+    for name, facts, accounts in by_arm:
+        if name in plans:
+            plans[name].update(facts=facts, accounts=accounts)
+    for name, probe_state, delivery, facts in combos:
+        if name not in plans or probe_state not in PLAN_PROBE:
+            unrecognized += facts
+            continue
+        plans[name]["probe"][probe_state] += facts
+        if name == "treatment":
+            if delivery in plans[name]["delivery"]:
+                plans[name]["delivery"][delivery] += facts
+            else:
+                unrecognized += facts
+    reason, pending = _payload_word(dialect, "reason"), _payload_word(dialect, "pending")
+    rows = (await db.execute(select(Event.event_name, reason, pending, func.count())
+        .join(User, User.id == Event.user_id)
+        .where(Event.event_name.in_(tuple(OBSERVATION_EVENTS.values())), *window)
+        .group_by(Event.event_name, reason, pending))).all()
+    accounts = dict((await db.execute(select(Event.event_name, func.count(func.distinct(Event.user_id)))
+        .join(User, User.id == Event.user_id)
+        .where(Event.event_name.in_(tuple(OBSERVATION_EVENTS.values())), *window)
+        .group_by(Event.event_name))).all())
+    observations = {kind: {"facts": 0, "accounts": accounts.get(name, 0),
+                           "reasons": {key: 0 for key in OBSERVATION_REASONS[kind]}}
+                    for kind, name in OBSERVATION_EVENTS.items()}
+    late = 0
+    kinds = {name: kind for kind, name in OBSERVATION_EVENTS.items()}
+    for name, why, delay, facts in rows:
+        bucket = observations[kinds[name]]
+        if why not in bucket["reasons"] or delay not in ("prompt", "late"):
+            unrecognized += facts
+            continue
+        bucket["facts"] += facts
+        bucket["reasons"][why] += facts
+        late += facts if delay == "late" else 0
+    return {"plans": plans, "observations": observations, "late_observations": late,
+            "unrecognized_facts": unrecognized, "time_basis": "server_accepted"}
+
+
 async def allocation_counts(db, *, since: datetime, now: datetime) -> dict:
     """At most eleven aggregate rows, full window; no 5,000-row detail cutoff.
 
@@ -275,4 +369,4 @@ async def allocation_counts(db, *, since: datetime, now: datetime) -> dict:
             "result_evidence": {"demonstration_facts": counts.get(RESULT_EVENT_NAMES[0], (0, 0))[0],
                 "demonstrated_accounts": counts.get(RESULT_EVENT_NAMES[0], (0, 0))[1],
                 "baseline_facts": counts.get(RESULT_EVENT_NAMES[1], (0, 0))[0]},
-            "outcomes": None, "treatment_delivery": None}
+            "outcomes": None, "treatment_delivery": await delivery_counts(db, since=since, now=now)}

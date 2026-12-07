@@ -182,6 +182,9 @@ ROUTE_MAP = {
     "/api/v3/learning-loop/receipts/audio": ("lessons", "v3_loop_audio"),
     "/api/v3/pwa/learning-loop/receipts/audio": ("lessons", "v3_loop_audio"),
     "/api/v3/android/learning-loop/receipts/audio": ("lessons", "v3_loop_audio"),
+    "/api/v3/learning-loop/receipts/observe": ("lessons", "v3_loop_observe"),
+    "/api/v3/pwa/learning-loop/receipts/observe": ("lessons", "v3_loop_observe"),
+    "/api/v3/android/learning-loop/receipts/observe": ("lessons", "v3_loop_observe"),
 
     "/api/account-deletion/confirm": ("auth_session", "account_deletion_confirm"),
     "/api/account-deletion/prepare": ("auth_session", "account_deletion_prepare"),

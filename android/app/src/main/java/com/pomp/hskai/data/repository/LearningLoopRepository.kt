@@ -8,11 +8,13 @@ import com.pomp.hskai.data.api.LoopAudioRequestDto
 import com.pomp.hskai.data.api.LoopCollectionDto
 import com.pomp.hskai.data.api.LoopCollectionRequestDto
 import com.pomp.hskai.data.api.LoopIssueRequestDto
+import com.pomp.hskai.data.api.LoopObserveRequestDto
 import com.pomp.hskai.data.api.LoopOwnedRequestDto
 import com.pomp.hskai.data.api.LoopReceiptDto
 import com.pomp.hskai.data.api.LoopShownRequestDto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** What the Profile words block can show. */
 sealed interface LoopCollectionOutcome {
@@ -37,7 +39,11 @@ class LearningLoopRepository(
     private val api: AndroidLearningLoopApi,
     private val accessToken: suspend () -> ApiResult<String>,
     private val timeoutMillis: Long = REQUEST_TIMEOUT_MILLIS,
+    private val observations: LoopObservationStore = MemoryLoopObservationStore(),
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    private val flushing = AtomicBoolean(false)
+
     private suspend fun <T> call(block: suspend (String) -> T?): T? {
         val token = (accessToken() as? ApiResult.Success)?.value ?: return null
         return try {
@@ -100,6 +106,47 @@ class LearningLoopRepository(
         }
     }
 
+    /**
+     * Keeps one exit/audio/fallback observation on the phone (task 4.2).
+     * Written before any network so a dead process loses nothing; the same
+     * receipt, kind and reason is kept once. Never blocks the lesson.
+     */
+    fun record(receiptId: String, purpose: String, kind: String, reason: String) {
+        val item = PendingLoopObservation(receiptId, purpose, kind, reason, clock())
+        synchronized(observations) {
+            observations.write((observations.read().filterNot { it.sameAs(item) } + item).takeLast(OBSERVATION_MAX))
+        }
+    }
+
+    /**
+     * Sends what [record] kept. An accepted fact, or one the server will
+     * never accept (gone, not this owner, not started), leaves the outbox;
+     * a network or server failure keeps it for the next lesson.
+     */
+    suspend fun flushObservations() {
+        if (!flushing.compareAndSet(false, true)) return
+        try {
+            val now = clock()
+            val pending = synchronized(observations) { observations.read() }.filter { now - it.at in 0 until OBSERVATION_TTL_MILLIS }
+            val done = pending.filter { item ->
+                call { auth ->
+                    val response = api.observe(auth, LoopObserveRequestDto(item.receiptId, item.purpose, item.kind,
+                        item.reason, (now - item.at).coerceIn(0, OBSERVATION_TTL_MILLIS)))
+                    response.body()?.close()
+                    response.errorBody()?.close()
+                    response.isSuccessful || response.code() in FINAL_CODES
+                } == true
+            }
+            synchronized(observations) {
+                observations.write(observations.read().filter { kept ->
+                    done.none { it.sameAs(kept) } && now - kept.at in 0 until OBSERVATION_TTL_MILLIS
+                })
+            }
+        } finally {
+            flushing.set(false)
+        }
+    }
+
     suspend fun collection(): LoopCollectionOutcome {
         var off = false
         val collection = call { auth ->
@@ -122,5 +169,8 @@ class LearningLoopRepository(
         const val REQUEST_TIMEOUT_MILLIS = 10_000L
         const val COLLECTION_LIMIT = 50
         const val MAX_AUDIO_BYTES = 2 * 1024 * 1024
+        const val OBSERVATION_MAX = 20
+        const val OBSERVATION_TTL_MILLIS = 36L * 60 * 60 * 1000
+        private val FINAL_CODES = setOf(404, 409, 410, 422)
     }
 }

@@ -14,7 +14,9 @@ from app.api.course_adaptive import HEADERS, _RequestError, _payload, authentica
 from app.services.course_exercise_receipt_service import (
     BASE, CourseExerciseReceiptService, LearningLoopModeCache, Purpose, ReceiptError,
 )
-from app.services.course_learning_loop_service import CAPABILITY_HEADER
+from app.services.course_learning_loop_service import (
+    CAPABILITY_HEADER, OBSERVATION_PENDING_MAX_MS, OBSERVATION_REASONS,
+)
 from app.services.course_knowledge_collection_service import BASE as COLLECTION_BASE, CourseKnowledgeCollectionService
 from app.services.desktop_auth_service import DesktopAuthError
 from app.services.monitoring.backend import report_server_failure
@@ -61,6 +63,22 @@ class AudioRequest(OwnedRequest):
     # A disclosed line by position; text and voice come from the frozen receipt.
     part: Literal["turn", "model", "continuation"]
     index: int = Field(default=0, ge=0, le=5)
+
+
+class ObserveRequest(OwnedRequest):
+    # A closed vocabulary only: no text, URL, answer, transcript or timing
+    # beyond the device outbox age, which the server bounds and never trusts
+    # as the fact's time.
+    kind: Literal["exit", "audio", "fallback"]
+    reason: Literal["lesson_closed", "app_closed", "role", "plain", "start_expired", "start_failed",
+                    "render_failed", "answer_unavailable"]
+    pending_ms: int = Field(default=0, ge=0, le=OBSERVATION_PENDING_MAX_MS)
+
+    @model_validator(mode="after")
+    def known_reason(self):
+        if self.reason not in OBSERVATION_REASONS[self.kind]:
+            raise ValueError("reason does not belong to kind")
+        return self
 
 
 class CollectionRequest(BaseModel):
@@ -128,7 +146,8 @@ def create_course_exercise_receipts_router(*, session_factory, settings_obj, ser
         async def handle(request: Request):
             try:
                 model = (IssueRequest if action == "issue" else AnswerRequest if action == "answer"
-                         else ShownRequest if action == "shown" else OwnedRequest)
+                         else ShownRequest if action == "shown" else ObserveRequest if action == "observe"
+                         else OwnedRequest)
                 payload = await _payload(request, model)
                 async with session_factory() as session:
                     user = await authenticated_course_user(session, request, surface, settings_obj)
@@ -177,6 +196,9 @@ def create_course_exercise_receipts_router(*, session_factory, settings_obj, ser
     router.add_api_route("/api/v3/android/learning-loop/receipts/shown", endpoint("shown", "android"), methods=["POST"])
     router.add_api_route("/api/v3/android/learning-loop/receipts/reveal", endpoint("reveal", "android"), methods=["POST"])
     router.add_api_route("/api/v3/android/learning-loop/receipts/answer", endpoint("answer", "android"), methods=["POST"])
+    router.add_api_route("/api/v3/learning-loop/receipts/observe", endpoint("observe", "telegram"), methods=["POST"])
+    router.add_api_route("/api/v3/pwa/learning-loop/receipts/observe", endpoint("observe", "iphone_pwa"), methods=["POST"])
+    router.add_api_route("/api/v3/android/learning-loop/receipts/observe", endpoint("observe", "android"), methods=["POST"])
     router.add_api_route("/api/v3/learning-loop/receipts/audio", audio_endpoint("telegram"), methods=["POST"])
     router.add_api_route("/api/v3/pwa/learning-loop/receipts/audio", audio_endpoint("iphone_pwa"), methods=["POST"])
     router.add_api_route("/api/v3/android/learning-loop/receipts/audio", audio_endpoint("android"), methods=["POST"])

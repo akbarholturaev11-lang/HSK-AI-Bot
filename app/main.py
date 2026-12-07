@@ -2708,6 +2708,12 @@ async def v3_tts(text: str, rate: str = "-10%"):
 # --- Yengil client-side diagnostika logi -----------------------------------
 # Qurilma/OS/Telegram versiyasi va audio/mikrofon xatolarini serverга yozib
 # boramiz, keyinchalik "kimда nima buzilyapti" ni taxmin emas, aniq ko'rish uchun.
+# D14: recognised speech, answers, tokens and URLs never reach the log, also
+# from cached clients that still send them.
+CLIENTLOG_PRIVATE_KEYS = frozenset({"heard", "text", "transcript", "answer", "phrase", "url", "href",
+                                    "token", "initdata", "init_data", "authorization"})
+
+
 @app.post("/api/v3/clientlog")
 async def v3_clientlog(request: Request):
     try:
@@ -2722,6 +2728,8 @@ async def v3_clientlog(request: Request):
     safe_ctx = {}
     if isinstance(ctx, dict):
         for k, v in list(ctx.items())[:14]:
+            if str(k).strip().lower() in CLIENTLOG_PRIVATE_KEYS:
+                continue
             safe_ctx[str(k)[:32]] = str(v)[:220]
     logging.warning("CLIENTLOG event=%s msg=%s ctx=%s", event, msg, safe_ctx)
     return JSONResponse(content={"ok": True})

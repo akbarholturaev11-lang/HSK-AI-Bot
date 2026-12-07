@@ -270,6 +270,12 @@ class AndroidCourseService(DesktopCourseService):
                 level=level, lesson_order=order, lesson=lesson, learning_loop=loop_context,
             )
             result["lesson"] = with_lesson_plan(lesson, plan)
+            if loop_context is not None:
+                # 4.2: passive offered/non-delivery fact; the parent already
+                # committed the lesson, and a failure here changes nothing.
+                from app.services.course_exercise_receipt_service import record_plan_observation
+                await record_plan_observation(self.session, int(user_id), loop_context, plan,
+                    client="android", level=level, lesson_order=order)
         return result
 
     async def _record_lesson_start(self, *, user_id: int, telegram_id: int | None, result: dict) -> None:

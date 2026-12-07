@@ -441,7 +441,12 @@ class LessonViewModel(
     private var probeDone = false
     private var loopAfterProbe = false
     private val loopVoice = mutableMapOf<String, Deferred<ByteArray?>>()
+    /** Role clips the server voiced; a requested role line missing here was the plain voice. */
+    private val loopVoiceRole = mutableSetOf<String>()
     private var loopAudioJob: Job? = null
+    /** The receipt the server has started; exit/audio facts are only about such a card. */
+    private var loopStartedReceipt: String? = null
+    private val loopObserved = mutableSetOf<String>()
 
     /** The stroke fetch for the character the writing sheet is on. */
     private var writerJob: Job? = null
@@ -476,6 +481,7 @@ class LessonViewModel(
         activeAttemptKey = null
         loadGeneration++
         resetAdaptive()
+        observeLoopExit(send = true)
         resetLearningLoop()
         resumeSnapshot = null
         stopAudio()
@@ -1089,7 +1095,9 @@ class LessonViewModel(
      */
     private fun loadLearningLoop() {
         resetLearningLoop()
-        if (learningLoopRepository == null) return
+        val observer = learningLoopRepository ?: return
+        // Facts a closed screen or a dead process left on the phone.
+        viewModelScope.launch { observer.flushObservations() }
         val current = _state.value
         val lesson = current.lesson ?: return
         if (!current.completionAllowed || current.isStale) return
@@ -1149,6 +1157,7 @@ class LessonViewModel(
             if (bound != null && bound.isDrawableFor(probe.family, probe.purpose)) {
                 probeReceipt = bound
             } else {
+                if (bound != null) observeLoop(bound.id, probe.purpose, OBSERVE_FALLBACK, "render_failed")
                 // Not delivered: the treatment after it keeps its own place.
                 loopLease.invalidate()
                 probeDone = true
@@ -1181,6 +1190,7 @@ class LessonViewModel(
                 warmLoopVoice(bound, bound.presentation?.turns.orEmpty().take(LearningLoopCardState.MAX_TURNS)
                     .mapIndexed { k, turn -> LoopLine(turn, LOOP_PART_TURN, k) }.reversed())
             } else {
+                if (bound != null) observeLoop(bound.id, item.purpose, OBSERVE_FALLBACK, "render_failed")
                 loopLease.invalidate()
                 loopDone = true
             }
@@ -1203,12 +1213,15 @@ class LessonViewModel(
         val receipt = probeReceipt
         val ticket = probeTicket
         if (receipt == null || ticket == null || !loopLease.start(ticket, receipt.id)) {
+            if (receipt != null) observeLoop(receipt.id, probe.purpose, OBSERVE_FALLBACK, "start_expired")
             loopLease.invalidate()
             return null
         }
         val token = loopToken
         loopStarted = viewModelScope.async {
             val started = repo.start(receipt.id, probe.purpose)
+            if (started) loopStartedReceipt = receipt.id
+            else observeLoop(receipt.id, probe.purpose, OBSERVE_FALLBACK, "start_failed")
             if (started && token == loopToken && loopAfterProbe) issueLearningLoop(atAnchor = false)
             started
         }
@@ -1223,6 +1236,7 @@ class LessonViewModel(
         val receipt = loopReceipt
         val ticket = loopTicket
         if (receipt == null || ticket == null || !loopLease.start(ticket, receipt.id)) {
+            if (receipt != null) observeLoop(receipt.id, item.purpose, OBSERVE_FALLBACK, "start_expired")
             loopLease.invalidate()
             return null
         }
@@ -1230,6 +1244,8 @@ class LessonViewModel(
         val sessionId = eventId
         loopStarted = viewModelScope.async {
             val started = repo.start(receipt.id, item.purpose)
+            if (started) loopStartedReceipt = receipt.id
+            else observeLoop(receipt.id, item.purpose, OBSERVE_FALLBACK, "start_failed")
             if (started && token == loopToken) {
                 viewModelScope.launch { repo.shown(receipt.id, item.purpose, sessionId) }
             }
@@ -1269,6 +1285,7 @@ class LessonViewModel(
             } else {
                 null
             }
+            if (response == null) observeLoop(receiptId, loop.purpose, OBSERVE_FALLBACK, "answer_unavailable")
             if (token != loopToken) return@launch
             _state.update { current ->
                 val shown = current.learningLoop?.takeIf { it.receipt.id == receiptId } ?: return@update current
@@ -1357,7 +1374,8 @@ class LessonViewModel(
             else -> null
         } ?: return
         val role = part != LOOP_PART_MODEL || loop.modelVoiced
-        val clip = loopClip(loop.receipt, LoopLine(turn, part, if (part == LOOP_PART_MODEL) 0 else index), role)
+        val line = LoopLine(turn, part, if (part == LOOP_PART_MODEL) 0 else index)
+        val clip = loopClip(loop.receipt, line, role)
         val token = loopToken
         val receiptId = loop.receipt.id
         loopAudioJob?.cancel()
@@ -1365,6 +1383,11 @@ class LessonViewModel(
             val bytes = if (automatic) withTimeoutOrNull(LOOP_VOICE_LATE_MILLIS) { clip.await() } else clip.await()
             if (bytes == null || token != loopToken || _state.value.learningLoop?.receipt?.id != receiptId) return@launch
             runCatching { audioPlayer.play(bytes) }
+            // Only a line asked for in its role voice says whether that voice came.
+            if (role && loopStartedReceipt == receiptId) {
+                val voiced = loopRoleKey(loop.receipt, line) in loopVoiceRole
+                observeLoop(receiptId, loop.purpose, OBSERVE_AUDIO, if (voiced) "role" else "plain")
+            }
         }
     }
 
@@ -1379,11 +1402,14 @@ class LessonViewModel(
             .forEach { loopClip(receipt, it, role = true) }
     }
 
+    private fun loopRoleKey(receipt: LoopReceiptDto, line: LoopLine) = "${receipt.id}|${line.part}|${line.index}"
+
     private fun loopClip(receipt: LoopReceiptDto, line: LoopLine, role: Boolean): Deferred<ByteArray?> {
-        val key = if (role) "${receipt.id}|${line.part}|${line.index}" else "plain|${line.turn.zh}"
+        val key = if (role) loopRoleKey(receipt, line) else "plain|${line.turn.zh}"
         return loopVoice.getOrPut(key) {
             viewModelScope.async {
                 val voiced = if (role) learningLoopRepository?.audio(receipt.id, receipt.purpose, line.part, line.index) else null
+                if (voiced != null) loopVoiceRole += key
                 voiced ?: (runCatching { repository.ttsAudio(line.turn.zh) }.getOrNull() as? ApiResult.Success)?.value
             }
         }
@@ -1412,7 +1438,30 @@ class LessonViewModel(
         loopAfterProbe = false
         loopVoice.values.forEach { it.cancel() }
         loopVoice.clear()
+        loopVoiceRole.clear()
+        loopStartedReceipt = null
         stopLoopAudio()
+    }
+
+    /**
+     * Keeps one passive observation on the phone and sends it in the
+     * background (task 4.2). The lesson never waits for it, and a failure
+     * changes nothing it shows or saves. [send] false only stores it: the
+     * screen is going away and the next lesson sends it.
+     */
+    /** Leaving the lesson with a started item still on screen. */
+    private fun observeLoopExit(send: Boolean) {
+        val card = _state.value.learningLoop ?: return
+        if (card.receipt.id == loopStartedReceipt) {
+            observeLoop(card.receipt.id, card.purpose, OBSERVE_EXIT, "lesson_closed", send)
+        }
+    }
+
+    private fun observeLoop(receiptId: String, purpose: String, kind: String, reason: String, send: Boolean = true) {
+        val repo = learningLoopRepository ?: return
+        if (!loopObserved.add("$receiptId|$kind|$reason")) return
+        runCatching { repo.record(receiptId, purpose, kind, reason) }
+        if (send) viewModelScope.launch { repo.flushObservations() }
     }
 
     private fun finish() {
@@ -1556,6 +1605,8 @@ class LessonViewModel(
     override fun onCleared() {
         activeAttemptKey = null
         loadGeneration++
+        // The scope is already closed here: kept and sent with the next lesson.
+        observeLoopExit(send = false)
         resetLearningLoop()
         stopAudio()
         stopPronunciation()
@@ -1627,6 +1678,9 @@ class LessonViewModel(
         val LOOP_LANGUAGES = setOf("uz", "ru", "tj")
         const val LOOP_PART_TURN = "turn"
         const val LOOP_PART_MODEL = "model"
+        const val OBSERVE_EXIT = "exit"
+        const val OBSERVE_AUDIO = "audio"
+        const val OBSERVE_FALLBACK = "fallback"
         const val LOOP_PART_CONTINUATION = "continuation"
         /** A line that speaks by itself and is not ready by then stays silent. */
         const val LOOP_VOICE_LATE_MILLIS = 2_500L

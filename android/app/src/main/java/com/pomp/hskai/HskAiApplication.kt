@@ -32,6 +32,7 @@ import com.pomp.hskai.data.api.AndroidAdaptiveApi
 import com.pomp.hskai.data.api.AndroidLearningLoopApi
 import com.pomp.hskai.data.repository.AdaptiveLessonRepository
 import com.pomp.hskai.data.repository.LearningLoopRepository
+import com.pomp.hskai.data.repository.PrefsLoopObservationStore
 import com.pomp.hskai.data.local.BundledDictionaryInsights
 import com.pomp.hskai.data.local.BundledStrokes
 import com.pomp.hskai.data.local.CdnWordAudio
@@ -337,6 +338,9 @@ class HskAiApplication : Application() {
         LearningLoopRepository(
             api = retrofit.create(AndroidLearningLoopApi::class.java),
             accessToken = authRepository::accessToken,
+            observations = PrefsLoopObservationStore(
+                getSharedPreferences(PrefsLoopObservationStore.PREFERENCES, MODE_PRIVATE),
+            ),
         )
     }
 

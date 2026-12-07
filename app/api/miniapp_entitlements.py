@@ -28,7 +28,7 @@ from app.repositories.course_progress_repo import CourseProgressRepository
 from app.services.entitlements.lesson_access import LessonAccessService
 from app.services.course_lesson_completion_proof import issue_lesson_completion_proof
 from app.services.course_lesson_plan_service import lesson_plan_for, with_lesson_plan
-from app.services.course_exercise_receipt_service import learning_loop_lesson_context
+from app.services.course_exercise_receipt_service import learning_loop_lesson_context, record_plan_observation
 from app.services.course_learning_loop_service import CAPABILITY_HEADER
 from app.services.course_lesson_start_grant import remember_authorized_lesson_start
 from app.services.course_p3_grammar_localization import miniapp_reserved_grammar_patch
@@ -356,7 +356,7 @@ def create_miniapp_entitlements_router(
             return _private_content_response({"ok": False, "error": exc.code}, status_code=exc.status_code)
 
     async def _lesson_content_for_user(session, user, normalized_level: str, lesson_order: int,
-                                       capability: str | None = None):
+                                       capability: str | None = None, client: str = "telegram"):
         # One shared server-authoritative access policy for signed Telegram and
         # verified PWA actors; never trust caller-provided user or grade data.
         if normalized_level not in COURSE_LEVELS or lesson_order < 1:
@@ -413,11 +413,18 @@ def create_miniapp_entitlements_router(
             session, user, level=normalized_level, lesson_order=lesson_order,
             capability=capability,
         ) if capability is not None else None
+        user_id = int(user.id)
         plan = await lesson_plan_for(
-            session, settings_obj, user_id=int(user.id), level=normalized_level,
+            session, settings_obj, user_id=user_id, level=normalized_level,
             lesson_order=lesson_order, lesson=lesson, learning_loop=loop_context,
         )
-        return _private_content_response(with_lesson_plan(lesson, plan))
+        response = with_lesson_plan(lesson, plan)
+        if loop_context is not None:
+            # 4.2: passive offered/non-delivery fact after the response is
+            # built; this read wrote nothing else, and failure changes nothing.
+            await record_plan_observation(session, user_id, loop_context, plan, client=client,
+                                          level=normalized_level, lesson_order=lesson_order)
+        return _private_content_response(response)
 
     @router.get("/api/v3/lesson/content/{level}/{lesson_order}")
     async def v3_course_lesson_content(request: Request, level: str, lesson_order: int):
@@ -455,7 +462,7 @@ def create_miniapp_entitlements_router(
                 )
             return await _lesson_content_for_user(
                 session, user, str(level or "").strip().lower(), lesson_order,
-                capability=request.headers.get(CAPABILITY_HEADER),
+                capability=request.headers.get(CAPABILITY_HEADER), client="iphone_pwa",
             )
 
     async def _skip_test_for_user(session, user, payload):

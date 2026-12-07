@@ -119,3 +119,56 @@ class ReceiptAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("private token", response.text)
         async with self.sessions() as db:
             self.assertEqual(await db.scalar(select(func.count()).select_from(Receipt)), 0)
+
+    async def test_observations_on_every_transport_are_deduped_private_and_reach_admin(self):
+        """4.2: signed transport -> committed passive fact -> PostgreSQL aggregate -> Admin."""
+        from types import SimpleNamespace
+        from app.services.course_lesson_plan_service import PlannedProbe
+        rids, captured = [], []
+        for index, (prefix, auth) in enumerate(zip(self.paths, self.auth)):
+            rid = (await self.call(prefix, "issue", auth, self.body())).json()["receipt"]["id"]
+            rids.append(rid)
+            owned = dict(receipt_id=rid, purpose="probe_immediate")
+            early = await self.call(prefix, "observe", auth, {**owned, "kind": "exit", "reason": "lesson_closed"})
+            self.assertEqual(early.status_code, 409, early.text)
+            self.assertEqual((await self.call(prefix, "start", auth, owned)).status_code, 200)
+            for pending in (90_000, 0):  # A late outbox replay is the same fact.
+                body = {**owned, "kind": "exit", "reason": "lesson_closed", "pending_ms": pending}
+                captured.append(body)
+                response = await self.call(prefix, "observe", auth, body)
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(response.headers["cache-control"], "no-store")
+                self.assertEqual(response.json(), {"ok": True, "recorded": True})
+            fallback = await self.call(prefix, "observe", auth, {**owned, "kind": "fallback", "reason": "answer_unavailable"})
+            self.assertEqual(fallback.status_code, 200)
+            foreign = await self.call(prefix, "observe", self.auth[(index + 1) % 3],
+                                      {**owned, "kind": "fallback", "reason": "render_failed"})
+            self.assertGreaterEqual(foreign.status_code, 400)  # never another owner's fact
+            for bad in ({"kind": "exit", "reason": "role"}, {"kind": "audio", "reason": "role", "heard": "你好"},
+                        {"kind": "exit", "reason": "lesson_closed", "pending_ms": 129_600_001}):
+                self.assertEqual((await self.call(prefix, "observe", auth, {**owned, **bad})).status_code, 422)
+        async with self.sessions() as db:
+            rows = (await db.scalars(select(Event).where(Event.event_name == "learning_loop_receipt_exit"))).all()
+            self.assertEqual(len(rows), 3)
+            self.assertEqual({json.loads(row.payload_json)["pending"] for row in rows}, {"late"})
+            self.assertEqual({json.loads(row.payload_json)["client"] for row in rows}, {"telegram", "iphone_pwa", "android"})
+            probe = PlannedProbe("hsk1.greeting.probe.1", "probe_immediate", "hsk1", 1)
+            for uid, treatment in ((1, True), (2, False)):
+                self.assertTrue(await receipts.record_plan_observation(db, uid,
+                    SimpleNamespace(probe=probe, treatment=treatment),
+                    {"learning_loop": {"probe": {"item_id": probe.item_id}, "items": [], "non_delivery": "reserved_slots"}},
+                    client="android", level="hsk1", lesson_order=1))
+        report = await self.admin_read("overall", section="experiments")
+        delivery = report["metrics"]["learning_loop"]["treatment_delivery"]
+        self.assertEqual(delivery["observations"]["exit"], {"facts": 3, "accounts": 3,
+                                                            "reasons": {"lesson_closed": 3, "app_closed": 0}})
+        self.assertEqual(delivery["observations"]["fallback"]["reasons"]["answer_unavailable"], 3)
+        self.assertEqual((delivery["late_observations"], delivery["unrecognized_facts"]), (3, 0))
+        self.assertEqual(delivery["plans"]["treatment"]["delivery"]["reserved_slots"], 1)
+        self.assertEqual(delivery["plans"]["control"]["probe"]["placed"], 1)
+        raw = json.dumps(report, ensure_ascii=False)
+        for private in rids + ["greeting", "Salom", "你好", "receipt_private_explanation", "1001"]:
+            self.assertNotIn(private, raw)
+        # The captured requests carried no answer, text, URL or identity.
+        for body in captured:
+            self.assertEqual(set(body), {"receipt_id", "purpose", "kind", "reason", "pending_ms"})

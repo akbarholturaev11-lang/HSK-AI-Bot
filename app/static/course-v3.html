@@ -2493,6 +2493,7 @@ var PWA_COURSE_POST_PATHS={
   "/api/v3/learning-loop/receipts/shown":"/api/v3/pwa/learning-loop/receipts/shown",
   "/api/v3/learning-loop/receipts/answer":"/api/v3/pwa/learning-loop/receipts/answer",
   "/api/v3/learning-loop/receipts/audio":"/api/v3/pwa/learning-loop/receipts/audio",
+  "/api/v3/learning-loop/receipts/observe":"/api/v3/pwa/learning-loop/receipts/observe",
   "/api/v3/learning-loop/collection":"/api/v3/pwa/learning-loop/collection",
   "/api/v3/language":"/api/v3/pwa/language",
   "/api/v3/preferences":"/api/v3/pwa/preferences",
@@ -6607,7 +6608,44 @@ function loopPost(action,body,ms){
     .then(function(r){clearTimeout(timer);return r.json().catch(function(){return null}).then(function(d){return r.ok?d:null})},
       function(e){clearTimeout(timer);throw e});
 }
+/* 4.2 (D14): exit/ovoz/fallback kuzatuvlari. Avval qurilmada saqlanadi (sahifa yopilsa ham), keyin yuboriladi;
+   vaqtni server qabul qilgan payt belgilaydi. Dars hech qachon buni kutmaydi; matn, javob yoki URL yo'q. */
+var LOOP_OBS_MAX=20,LOOP_OBS_TTL_MS=36*60*60*1000,LOOP_OBS_SENT={};
+function loopObsKey(){return "hsk_v3_loop_obs:v1:"+localUserScope()}
+function loopObsRead(){try{var l=JSON.parse(localStorage.getItem(loopObsKey())||"[]");return Array.isArray(l)?l:[]}catch(e){return[]}}
+function loopObsWrite(l){try{if(l.length)localStorage.setItem(loopObsKey(),JSON.stringify(l.slice(-LOOP_OBS_MAX)));else localStorage.removeItem(loopObsKey())}catch(e){}}
+function loopObsSame(a,b){return !!(a&&b&&a.receipt_id===b.receipt_id&&a.kind===b.kind&&a.reason===b.reason)}
+function loopObserve(receipt,purpose,kind,reason,beacon){
+  if(!LOOP_CAPABLE||!receipt||typeof receipt.id!=="string")return;
+  var body={receipt_id:receipt.id,purpose:purpose||receipt.purpose,kind:kind,reason:reason},k=body.receipt_id+"|"+kind+"|"+reason;
+  if(LOOP_OBS_SENT[k])return;LOOP_OBS_SENT[k]=1;
+  loopObsWrite(loopObsRead().filter(function(e){return e&&e.body&&!loopObsSame(e.body,body)}).concat([{body:body,at:Date.now()}]));
+  loopObsFlush(beacon);
+}
+/* Kartaga oid kuzatuv faqat server start'ni qabul qilgandan keyin. */
+function loopCardObserve(card,kind,reason,beacon){
+  if(!card)return;
+  if(card.isStarted)loopObserve(card.receipt,card.purpose,kind,reason,beacon);
+  else if(!beacon&&card.started)card.started.then(function(){loopObserve(card.receipt,card.purpose,kind,reason)},function(){});
+}
+function loopObsFlush(beacon){
+  if(loopObsFlush.busy||!LOOP_CAPABLE)return;
+  var now=Date.now(),pending=loopObsRead().filter(function(e){var age=now-Number(e&&e.at||0);return e&&e.body&&age>=0&&age<LOOP_OBS_TTL_MS});
+  if(!pending.length){loopObsWrite([]);return}
+  loopObsFlush.busy=true;
+  Promise.all(pending.map(function(e){
+    var body={};for(var k in e.body)body[k]=e.body[k];body.pending_ms=Math.max(0,Math.min(LOOP_OBS_TTL_MS,now-Number(e.at)));
+    /* Qabul qilindi yoki server hech qachon qabul qilmaydi (eskirgan, boshqa egasi): qayta yuborilmaydi. */
+    return _apiPost("/api/v3/learning-loop/receipts/observe",body,{headers:loopHeaders(),keepalive:!!beacon})
+      .then(function(r){var d=r.ok||[404,409,410,422].indexOf(r.status)>=0?e:null;return r.text().then(function(){return d},function(){return d})},function(){return null});
+  })).then(function(done){
+    loopObsWrite(loopObsRead().filter(function(e){return !done.some(function(d){return d&&loopObsSame(d.body,e&&e.body)})}));
+    loopObsFlush.busy=false;
+  },function(){loopObsFlush.busy=false});
+}
+window.addEventListener("pagehide",function(){try{if(Loop.card)loopCardObserve(Loop.card,"exit","app_closed",true)}catch(e){}});
 function loopReset(){
+  if(Loop.card)loopCardObserve(Loop.card,"exit","lesson_closed");
   Loop.token++;
   if(Loop.card)stopSpeak();
   loopVoiceReset();
@@ -6618,6 +6656,7 @@ function loopReset(){
 }
 function loopLoad(d,level,lessonOrder){
   loopReset();
+  if(LOOP_CAPABLE)loopObsFlush(); /* oldingi sessiyada (yopilgan sahifa) qolgan kuzatuvlar */
   if(!LOOP_CAPABLE||!adaptiveEligible()||Flow.previewHalf||["uz","ru","tj"].indexOf(LANG)<0)return;
   var plan=lessonPlanOf(d),loop=plan&&plan.learning_loop;if(!loop||typeof loop!=="object")return;
   var item=Array.isArray(loop.items)?loop.items[0]:null,purpose=item&&({scene:"formative",mission:"mission"})[item.family];
@@ -6664,7 +6703,8 @@ function loopIssue(){
     .then(function(d){
       if(token!==Loop.token||Loop.ticket!==ticket)return;
       var receipt=lease.bind(ticket,d);
-      if(receipt&&loopValid(receipt)){Loop.receipt=receipt;loopWarmAudio(receipt,receipt.presentation.turns.slice(0,5).map(function(t,k){return {t:t,ref:{part:"turn",index:k}}}).reverse())}else{lease.invalidate();Loop.done=true}
+      if(receipt&&loopValid(receipt)){Loop.receipt=receipt;loopWarmAudio(receipt,receipt.presentation.turns.slice(0,5).map(function(t,k){return {t:t,ref:{part:"turn",index:k}}}).reverse())}
+      else{if(receipt)loopObserve(receipt,Loop.purpose,"fallback","render_failed");lease.invalidate();Loop.done=true}
     })
     .catch(function(){if(token===Loop.token&&Loop.ticket===ticket){lease.invalidate();Loop.done=true}});
 }
@@ -6684,7 +6724,7 @@ function probeIssue(){
     .then(function(d){
       if(token!==Loop.token||Probe.ticket!==ticket)return;
       var receipt=lease.bind(ticket,d);
-      if(receipt&&probeValid(receipt))Probe.receipt=receipt;else drop();
+      if(receipt&&probeValid(receipt))Probe.receipt=receipt;else{if(receipt)loopObserve(receipt,item.purpose,"fallback","render_failed");drop()}
     })
     .catch(function(){if(token===Loop.token&&Probe.ticket===ticket)drop()});
 }
@@ -6698,15 +6738,15 @@ function probeShow(){
   if(!Probe.item||Probe.done||Probe.slot<0||Flow.i<Probe.slot||!adaptiveEligible())return false;
   Probe.done=true;
   var receipt=Probe.receipt,lease=LOOP_LEASE;
-  if(!receipt||!lease||!lease.start(Probe.ticket,receipt.id)){if(lease)lease.invalidate();return false}
+  if(!receipt||!lease||!lease.start(Probe.ticket,receipt.id)){if(receipt)loopObserve(receipt,receipt.purpose,"fallback","start_expired");if(lease)lease.invalidate();return false}
   var card={token:Loop.token,receipt:receipt,purpose:receipt.purpose,family:"probe",line:[],locked:false,answered:false};
   Loop.card=card;
   card.started=loopPost("receipts/start",{receipt_id:receipt.id,purpose:card.purpose}).then(function(d){
     if(!d||d.ok!==true||d.started!==true)throw new Error("loop_start");
-    return true;
+    card.isStarted=true;return true;
   });
   /* Server bir vaqtda bitta boshlanmagan elementga ruxsat beradi: keyingisi start'dan keyin. */
-  card.started.then(function(){if(card.token===Loop.token&&Loop.afterProbe)loopIssue()},function(){});
+  card.started.then(function(){if(card.token===Loop.token&&Loop.afterProbe)loopIssue()},function(){loopObserve(receipt,card.purpose,"fallback","start_failed")});
   probeRender(card);
   return true;
 }
@@ -6729,16 +6769,17 @@ function loopShow(){
   Loop.done=true;
   var receipt=Loop.receipt,lease=LOOP_LEASE;
   /* Lease birinchi ko'rsatishdan OLDIN tekshiriladi; kechikkan javob ko'rsatilmaydi. */
-  if(!receipt||!lease||!lease.start(Loop.ticket,receipt.id)){if(lease)lease.invalidate();return false}
+  if(!receipt||!lease||!lease.start(Loop.ticket,receipt.id)){if(receipt)loopObserve(receipt,Loop.purpose,"fallback","start_expired");if(lease)lease.invalidate();return false}
   var card={token:Loop.token,receipt:receipt,purpose:Loop.purpose,family:Loop.family,line:[],locked:false,answered:false};
   Loop.card=card;
   var owned={receipt_id:receipt.id,purpose:card.purpose};
   card.started=loopPost("receipts/start",owned).then(function(d){
     if(!d||d.ok!==true||d.started!==true)throw new Error("loop_start");
+    card.isStarted=true;
     if(Loop.card===card)loopPost("receipts/shown",{receipt_id:receipt.id,purpose:card.purpose,session_id:COURSE_SESSION_ID}).catch(function(){});
     return true;
   });
-  card.started.catch(function(){});
+  card.started.catch(function(){loopObserve(receipt,card.purpose,"fallback","start_failed")});
   loopRender(card);
   return true;
 }
@@ -6808,7 +6849,7 @@ function loopPlayRole(url,zh){
   try{
     stopSpeak();var tok=window._ttsTok,a=new Audio(url),st=0;_ttsAudio=a;
     try{a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;a.playbackRate=slowOn()?.75:1}catch(e){}
-    function fail(){if(st===0&&tok===window._ttsTok&&_ttsAudio===a){st=2;speak(zh)}}
+    function fail(){if(st===0&&tok===window._ttsTok&&_ttsAudio===a){st=2;speak(zh);loopCardObserve(Loop.card,"audio","plain")}}
     a.onplaying=function(){if(tok!==window._ttsTok){try{a.pause()}catch(e){}return}st=1;vspeak(true)};
     a.onended=function(){if(tok===window._ttsTok)vspeak(false)};
     a.onerror=fail;
@@ -6822,6 +6863,7 @@ function loopVoice(card,zh,ref){
   (ref?loopRoleAudio(card.receipt,ref,zh):prefetchTTS(zh).then(function(){return null})).then(function(url){
     if(Loop.card!==card||Date.now()-at>=2500||tok!==window._ttsTok)return;
     if(url)loopPlayRole(url,zh);else speak(zh);
+    if(ref)loopCardObserve(card,"audio",url?"role":"plain");
   });
 }
 /* Personaj gapi: qisqa "yozmoqda" nuqtalari, keyin matn va ovoz o'zi (darsdagi boshqa kartalar kabi); 🔊 qayta eshittiradi. */
@@ -6838,8 +6880,8 @@ function loopSay(card,el,t,ms,ref){
 function loopBindAudio(root){if(root)root.querySelectorAll("button[data-say]").forEach(function(b){b.onclick=function(){
   var zh=b.getAttribute("data-say"),card=Loop.card,part=b.getAttribute("data-part"),ref=part?{part:part,index:Number(b.getAttribute("data-index"))||0}:null;
   var url=ref&&card&&LOOP_VOICE_URL[loopVoiceKey(card.receipt,ref)];
-  if(url){loopPlayRole(url,zh);return}
-  speak(zh);if(ref&&card)loopRoleAudio(card.receipt,ref,zh);
+  if(url){loopPlayRole(url,zh);loopCardObserve(card,"audio","role");return}
+  speak(zh);if(ref&&card){loopRoleAudio(card.receipt,ref,zh);loopCardObserve(card,"audio","plain")}
 }})}
 function loopRender(card){
   var r=card.receipt,q=r.question,p=r.presentation,body=$("#f-body"),scene=card.family==="scene",tiles=Array.isArray(q.tokens);
@@ -6890,11 +6932,12 @@ function loopSubmit(card,answer){
   else{var st=$("#lp-status");if(st)st.textContent=loopText("checking");loopActor(card,"loading")}
   var body={receipt_id:r.id,purpose:card.purpose};for(var key in answer)body[key]=answer[key];
   card.started.then(function(){return loopPost("receipts/answer",body)}).then(function(d){
+    if(!d||d.ok!==true)loopObserve(r,card.purpose,"fallback","answer_unavailable");
     if(Loop.card!==card)return;
     if(!d||d.ok!==true){loopUnchecked(card,local);return}
     if(!local)loopVerdict(card,!!d.correct,answer.selected_index,d.feedback&&d.feedback.correct_index);
     loopReveal(card,d.presentation,local);
-  }).catch(function(){if(Loop.card===card)loopUnchecked(card,local)});
+  }).catch(function(){loopObserve(r,card.purpose,"fallback","answer_unavailable");if(Loop.card===card)loopUnchecked(card,local)});
 }
 /* `showBar` EMAS: u streak, yurak, objective va resume'ga yozadi. */
 function loopVerdict(card,ok,selected,correctIndex){

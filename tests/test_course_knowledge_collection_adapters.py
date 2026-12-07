@@ -88,7 +88,7 @@ class CollectionAdapterTests(unittest.IsolatedAsyncioTestCase):
         report = await self.admin_read("overall", section="experiments")
         self.assertEqual(report["metrics"]["learning_loop"]["receipts"]["answered"], 3)
         self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"])
-        self.assertIsNone(report["metrics"]["learning_loop"]["treatment_delivery"])
+        self.assertEqual(report["metrics"]["learning_loop"]["treatment_delivery"]["observations"]["exit"]["facts"], 0)
         for private in ("word_scope", "source_sha", "answer_index", "你", "1001"):
             self.assertNotIn(private, json.dumps(report))
 

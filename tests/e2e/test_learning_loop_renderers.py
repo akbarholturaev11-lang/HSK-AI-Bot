@@ -108,6 +108,8 @@ class LoopServer:
         self.completions = []
         # Role voice (2.3): "missing" is a server without the route; the page keeps its plain voice.
         self.audio_mode = "missing"
+        # Passive observations (4.2): "error" keeps them in the page's outbox.
+        self.observe_mode = "ok"
         # Reviewed place + cast partner (2026-12-07); a legacy snapshot has neither.
         self.stage = {"setting": "cafe", "partner": "rabbit"} if family == "scene" else {"setting": "street", "partner": "panda"}
 
@@ -198,6 +200,10 @@ class LoopServer:
             if self.answer_mode == "error":
                 return self.reply(route, {"ok": False, "error": "temporary"}, 503)
             return self.reply(route, self.answer(body))
+        if action == "receipts/observe":
+            if self.observe_mode == "ok":
+                return self.reply(route, {"ok": True, "recorded": True})
+            return self.reply(route, {"ok": False, "error": "temporary"}, 503)
         if action == "receipts/audio" and self.audio_mode == "ok":
             return route.fulfill(status=200, content_type="audio/wav", body=ROLE_CLIP, headers=self.headers())
         if action == "receipts/audio" and self.audio_mode == "error":
@@ -215,6 +221,9 @@ class LoopServer:
 
     def actions(self):
         return [call["action"] for call in self.calls]
+
+    def observed(self, since=0):
+        return [call["body"] for call in self.calls[since:] if call["action"] == "receipts/observe"]
 
     def voiced(self):
         return [call["body"] for call in self.calls if call["action"] == "receipts/audio"]
@@ -680,6 +689,74 @@ def result_frame(lang, statement=None):
                      "demonstrated_by_mode": {"choice": 1}},
             "collection": {"current": {"exposed_words": 42}, "change": {"exposed_words": 6}},
             "continue": {"question": TR["question"][lang], "fallback": "title"}}
+
+
+STORED_OBSERVATIONS = """() => Object.keys(localStorage).filter(k => k.indexOf('hsk_v3_loop_obs:v1:') === 0)
+  .map(k => JSON.parse(localStorage.getItem(k))).flat()"""
+OBSERVED = [("audio", "plain"), ("exit", "lesson_closed"), ("fallback", "answer_unavailable")]
+
+
+@pytest.mark.parametrize("host", HOSTS)
+def test_exit_voice_and_fallback_wait_in_the_outbox_and_survive_a_closed_page(host):
+    """4.2: passive facts about a started item; a refused send waits, the next lesson sends it once."""
+    lang = "ru"
+    server = LoopServer(lang, "scene")
+    server.answer_mode = "error"
+    server.observe_mode = "error"
+    fixture = make_host(host, server, plan("scene"), lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, ENGINES[0], 390)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            page.evaluate("() => { speak = function () {}; }")
+            page.wait_for_timeout(600)
+            go_to_anchor(page, server)
+            wait_for(page, lambda: page.evaluate("!!Loop.receipt"), "receipt was not bound")
+            assert server.observed() == [], "nothing is observed before the item starts"
+            page.evaluate("Flow.next()")
+            card = page.locator("#f-body .loop-card")
+            expect(card).to_be_visible()
+            wait_for(page, lambda: page.evaluate("!!(Loop.card && Loop.card.isStarted)"), "start was not accepted")
+            # No role route here: the partner's line falls back to the plain voice, and that is a fact.
+            wait_for(page, lambda: any(b["kind"] == "audio" for b in server.observed()), "voice was not observed")
+            for token in SCENE_ANSWER:
+                card.locator("#lp-bank button.tok").filter(has_text=re.compile("^" + token + "$")).click()
+            # A scene shows its own verdict at once; the server's check failing is a fact, not a new verdict.
+            expect(page.locator("#f-bar.show")).to_be_visible()
+            wait_for(page, lambda: page.evaluate("(" + STORED_OBSERVATIONS + ")().some(e => e.body.reason === 'answer_unavailable')"),
+                     "the unavailable check was not observed")
+            assert page.evaluate("NavBack.goBack()") is True
+            page.locator("#sheet.on .lex-leave").click()
+            expect(page.locator("#flow.on")).to_have_count(0)
+            # Every send was refused: the outbox keeps closed words only, no text, answer or URL.
+            wait_for(page, lambda: len(page.evaluate(STORED_OBSERVATIONS)) == 3, "observations were not kept")
+            stored = page.evaluate(STORED_OBSERVATIONS)
+            assert sorted((e["body"]["kind"], e["body"]["reason"]) for e in stored) == OBSERVED
+            for entry in stored:
+                assert set(entry) == {"body", "at"}
+                assert entry["body"]["receipt_id"] == "rcpt-scene-1" and entry["body"]["purpose"] == "formative"
+                assert set(entry["body"]) == {"receipt_id", "purpose", "kind", "reason"}
+            assert server.actions().count("receipts/answer") == 1, "an observation never repeats the answer"
+            assert errors == []
+            # The page dies; the next lesson in the same browser sends what waited, once each.
+            page.close()
+            server.observe_mode = "ok"
+            since = len(server.calls)
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            wait_for(page, lambda: len(server.observed(since)) >= 3, "the outbox was not sent")
+            wait_for(page, lambda: page.evaluate(STORED_OBSERVATIONS) == [], "the outbox was not cleared")
+            page.wait_for_timeout(300)
+            sent = server.observed(since)
+            assert sorted((b["kind"], b["reason"]) for b in sent) == OBSERVED
+            for body in sent:
+                assert set(body) == {"receipt_id", "purpose", "kind", "reason", "pending_ms"}
+                assert body["receipt_id"] == "rcpt-scene-1"
+                assert 0 < body["pending_ms"] < 120000, "the client sends only how long it waited"
+            assert errors == []
+        finally:
+            browser.close()
 
 
 @pytest.mark.parametrize("engine", ENGINES)

@@ -52,7 +52,7 @@ class LearningLoopAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(metrics["assigned_accounts"], 3)
         self.assertEqual(metrics["assignment_facts"], 3)
         self.assertIsNone(metrics["outcomes"])
-        self.assertIsNone(metrics["treatment_delivery"])
+        self.assertEqual(metrics["treatment_delivery"]["plans"]["treatment"]["facts"], 0)  # a map read plans nothing
         for private in ("Synthetic", "ab_enrolled_at", "payload_json", "7001"):
             self.assertNotIn(private, json.dumps(report))
 

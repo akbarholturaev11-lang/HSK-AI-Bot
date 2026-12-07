@@ -3,11 +3,11 @@
   "status": "PURPOSE_SPECIFIC_APIS_SOURCE_REVIEWED",
   "source": "app/static/course-v3.html",
   "source_revision": "bef0d41a02ce5f2ba893c5f6216ddac3ea6814f2",
-  "scope": "Three direct loadLessonData(...) expressions remain: audio warmup, nearby prefetch, and the post-reservation interactive lesson. Sales preview, Starter 0, and skip-test use separate purpose-specific endpoints. No client caller reads the legacy public lesson JSON route. 2026-11-16: next-part sheet handoff and one-line sheet header re-reviewed; the three direct and three indirect lesson read sites are unchanged and were re-anchored by exact source identity. 2026-11-17: UIUX-007 adaptive review overlay re-reviewed; the three direct and three indirect lesson read sites are unchanged and were re-anchored by exact source identity. 2026-11-17: UIUX-008 lesson plan trimming and picture review deck re-reviewed; buildQueue only filters the already loaded lesson, so the three direct and three indirect lesson read sites are unchanged and were re-anchored by exact source identity. 2026-11-20: the result reads the already loaded topic and the existing authenticated completion response. All six lesson read sites retain exact source identity and were re-anchored. 2026-11-23: the PWA launch-timing beacon (perf task 1.4) adds 54 lines before the first read; all six lesson read sites keep exact source identity and were re-anchored. 2026-12-06: Learning Loop 3.3 adds the capability header to the signed lesson content GET (Object.assign of the same signed init data with loopHeaders()) and the in-lesson scene/mission module; all six lesson read sites keep exact source identity and were re-anchored. 2026-12-07: Learning Loop role voices (task 2.3) add one PWA route-map line before the first read and owner-bound line audio outside lesson reads; all six lesson read sites keep exact source identity and were re-anchored.",
+  "scope": "Three direct loadLessonData(...) expressions remain: audio warmup, nearby prefetch, and the post-reservation interactive lesson. Sales preview, Starter 0, and skip-test use separate purpose-specific endpoints. No client caller reads the legacy public lesson JSON route. 2026-11-16: next-part sheet handoff and one-line sheet header re-reviewed; the three direct and three indirect lesson read sites are unchanged and were re-anchored by exact source identity. 2026-11-17: UIUX-007 adaptive review overlay re-reviewed; the three direct and three indirect lesson read sites are unchanged and were re-anchored by exact source identity. 2026-11-17: UIUX-008 lesson plan trimming and picture review deck re-reviewed; buildQueue only filters the already loaded lesson, so the three direct and three indirect lesson read sites are unchanged and were re-anchored by exact source identity. 2026-11-20: the result reads the already loaded topic and the existing authenticated completion response. All six lesson read sites retain exact source identity and were re-anchored. 2026-11-23: the PWA launch-timing beacon (perf task 1.4) adds 54 lines before the first read; all six lesson read sites keep exact source identity and were re-anchored. 2026-12-06: Learning Loop 3.3 adds the capability header to the signed lesson content GET (Object.assign of the same signed init data with loopHeaders()) and the in-lesson scene/mission module; all six lesson read sites keep exact source identity and were re-anchored. 2026-12-07: Learning Loop role voices (task 2.3) add one PWA route-map line before the first read and owner-bound line audio outside lesson reads; all six lesson read sites keep exact source identity and were re-anchored. 2026-12-07: Learning Loop 4.2 adds one PWA observe route-map line before the first read and passive observation helpers outside lesson reads; all six lesson read sites keep exact source identity and were re-anchored (the three indirect line hints were refreshed to their current call lines).",
   "read_calls": [
     {
       "ordinal": 1,
-      "line": 2830,
+      "line": 2831,
       "anchor": "loadLessonData(lv,n)",
       "owner": "warmLessonPreviewAudio",
       "intent": "audio_preload_before_continue",
@@ -17,7 +17,7 @@
     },
     {
       "ordinal": 2,
-      "line": 3884,
+      "line": 3885,
       "anchor": "loadLessonData(lv,l.n)",
       "owner": "prefetchNearbyLessons",
       "intent": "background_nearby_prefetch",
@@ -27,7 +27,7 @@
     },
     {
       "ordinal": 3,
-      "line": 5046,
+      "line": 5047,
       "anchor": "loadLessonData(lv,l.n)",
       "owner": "startLesson",
       "intent": "interactive_lesson_after_reservation",
@@ -38,17 +38,17 @@
   ],
   "additional_indirect_entrypoints": [
     {
-      "line": 4513,
+      "line": 4514,
       "name": "warmLessonPreviewAudio",
       "intent": "preview_on_sheet_open"
     },
     {
-      "line": 7109,
+      "line": 7284,
       "name": "prefetchNearbyLessons",
       "intent": "track_switch_background"
     },
     {
-      "line": 10643,
+      "line": 10818,
       "name": "prefetchNearbyLessons",
       "intent": "initial_course_boot_background"
     }

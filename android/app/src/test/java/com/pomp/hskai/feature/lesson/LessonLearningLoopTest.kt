@@ -16,6 +16,7 @@ import com.pomp.hskai.data.api.LoopCollectionRequestDto
 import com.pomp.hskai.data.api.LoopCollectionResponseDto
 import com.pomp.hskai.data.api.LoopFeedbackDto
 import com.pomp.hskai.data.api.LoopIssueRequestDto
+import com.pomp.hskai.data.api.LoopObserveRequestDto
 import com.pomp.hskai.data.api.LoopIssueResponseDto
 import com.pomp.hskai.data.api.LoopOwnedRequestDto
 import com.pomp.hskai.data.api.LoopPresentationDto
@@ -200,6 +201,13 @@ private class FakeLoopApi(
 
     override suspend fun collection(authorization: String, body: LoopCollectionRequestDto): Response<LoopCollectionResponseDto> =
         Response.success(LoopCollectionResponseDto(ok = true, enabled = false))
+
+    val observed = mutableListOf<LoopObserveRequestDto>()
+
+    override suspend fun observe(authorization: String, body: LoopObserveRequestDto): Response<ResponseBody> {
+        observed += body
+        return Response.success("{}".toResponseBody("application/json".toMediaType()))
+    }
 }
 
 private data class LoopOfficial(val correct: Int, val graded: Int, val hearts: Int, val streak: Int, val index: Int)
@@ -512,6 +520,47 @@ class LessonLearningLoopTest {
         other.speakLearningLoopLine(LessonViewModel.LOOP_PART_TURN, 0)
         advanceUntilIdle()
         assertEquals("audio:你好吗？", String(fallback.clips.last()))
+    }
+
+    @Test
+    fun `exit, voice and fallback are passive facts about a started item only`() = runTest(dispatcher) {
+        val loopApi = FakeLoopApi()
+        val model = viewModel(LoopLessonApi(), loopApi)
+        advanceUntilIdle()
+        model.advance()
+        val before = model.state.value.loopOfficial()
+        model.speakLearningLoopLine(LessonViewModel.LOOP_PART_TURN, 0)
+        advanceUntilIdle()
+        model.endAttempt("attempt-1")
+        advanceUntilIdle()
+        assertEquals(
+            listOf("audio" to "role", "exit" to "lesson_closed"),
+            loopApi.observed.map { it.kind to it.reason },
+        )
+        assertTrue(loopApi.observed.all { it.receiptId == "receipt-1" && it.purpose == "formative" && it.pendingMs >= 0 })
+        assertEquals("observing moves nothing official", before, model.state.value.loopOfficial().copy(index = before.index))
+
+        val silent = FakeLoopApi(audioOk = false)
+        val plain = viewModel(LoopLessonApi(), silent)
+        advanceUntilIdle()
+        plain.advance()
+        plain.speakLearningLoopLine(LessonViewModel.LOOP_PART_TURN, 0)
+        advanceUntilIdle()
+        assertEquals(listOf("audio" to "plain"), silent.observed.map { it.kind to it.reason })
+
+        // A refused start: no exit or voice fact for it, only what went wrong.
+        val refused = FakeLoopApi(onIssue = { missionReceipt(it) }, onAnswer = { null }, startOk = false)
+        val b = viewModel(LoopLessonApi(plan = loopPlan("mission")), refused)
+        advanceUntilIdle()
+        b.advance()
+        b.answerLearningLoop(selectedIndex = 0)
+        advanceUntilIdle()
+        b.endAttempt("attempt-1")
+        advanceUntilIdle()
+        assertEquals(
+            listOf("fallback" to "start_failed", "fallback" to "answer_unavailable"),
+            refused.observed.map { it.kind to it.reason },
+        )
     }
 
     @Test
