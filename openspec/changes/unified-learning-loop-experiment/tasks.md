@@ -76,7 +76,7 @@ Package 1.4 evidence (2026-12-03): migration 0164/ORM/purge and the reviewed emp
     - plan parsing 3.
 
     Installed Direct debug on the Pixel_8 emulator (API 36), via `am instrument`: Learning Loop UI 6/6, including the new probe test and 36 frames (probe checking and answered at 320/430 in UZ/RU/TJ, checked by eye).
-  - *Guards.* 719 static/i18n/profile guards passed; the only failure is the known `rank_up` checkpoint baseline, which also fails on main 27c379f7. Hotspot anchors were re-anchored (61 lines and 128 predicates unchanged). The two Android Profile contract tests that had failed since 00b210b9 now assert the 3.4 owner layout (no rings, carousel first for non-Pro).
+  - *Guards.* 719 static/i18n/profile guards passed; the only failure is the known `rank_up` checkpoint baseline, which also fails on main 27c379f7. Hotspot anchors were re-anchored (61 lines and 128 predicates unchanged). The two Android Profile contract tests that had failed since 00b210b9 now assert the 3.4 owner layout (no rings, carousel first for non-Pro). The analytics/monitoring coverage diff against 27c379f7 is valid after reviewed registry notes for the 3.4 Android lesson read and Profile package and the 4.1 planner/receipt paths.
 
   **Open.**
   - Control's plan carries no loop block when its probe does not fit, by design. Durable offered/delivered/non-delivery facts for both arms, and the reader, are 4.2.
