@@ -22,11 +22,11 @@ SUPPORT_URL = "https://t.me/hskai_support_bot"
 NEWS_URL = "https://t.me/hskaiapp"
 OFFICIAL_SOCIAL_LINKS = (
     ("Instagram RU", "https://www.instagram.com/hskai.app"),
-    ("Instagram TJ", "https://www.instagram.com/hskai.apptj/"),
+    ("Instagram TJ", "https://instagram.com/hskai.tj"),
     ("TikTok RU", "https://www.tiktok.com/@hskai.app"),
-    ("TikTok TJ", "https://www.tiktok.com/@hskai.ru"),
+    ("TikTok TJ", "https://tiktok.com/@hskai.tj"),
     ("YouTube RU", "https://youtube.com/@hskai_app"),
-    ("YouTube TJ", "https://www.youtube.com/@hskaiapp-tj"),
+    ("YouTube TJ", "https://youtube.com/@hskai-tj"),
     ("Facebook", "https://facebook.com/1159152280609531"),
     ("Telegram News", NEWS_URL),
 )

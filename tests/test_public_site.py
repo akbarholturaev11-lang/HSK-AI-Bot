@@ -436,6 +436,18 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(SUPPORT_URL, download_source)
         self.assertIn(NEWS_URL, download_source)
         self.assertIn("https://facebook.com/1159152280609531", download_source)
+        # Keep the static download footer and shared canonical brand identity in sync.
+        download_links = {a.get("href") for a in Tags(download_source).find("a")}
+        self.assertTrue({url for _, url in OFFICIAL_SOCIAL_LINKS}.issubset(download_links))
+        for old_url, verified_url in (
+            ("https://www.instagram.com/hskai.apptj/", "https://instagram.com/hskai.tj"),
+            ("https://www.tiktok.com/@hskai.ru", "https://tiktok.com/@hskai.tj"),
+            ("https://www.youtube.com/@hskaiapp-tj", "https://youtube.com/@hskai-tj"),
+        ):
+            self.assertIn(verified_url, dict(OFFICIAL_SOCIAL_LINKS).values())
+            self.assertIn(verified_url, download_links)
+            self.assertNotIn(old_url, dict(OFFICIAL_SOCIAL_LINKS).values())
+            self.assertNotIn(old_url, download_links)
         privacy = await self.client.get("/privacy")
         self.assertIn(SUPPORT_URL, privacy.text)
         self.assertNotIn('href="' + BOT_URL + '"', privacy.text)
