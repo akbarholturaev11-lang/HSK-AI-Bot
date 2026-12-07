@@ -650,8 +650,8 @@ function showLiveBooks(){
     '<span class="li-skel li-book-placeholder" aria-hidden="true"></span>'+
     '<img src="/assets/'+source+'?v=20261003c" alt="'+alt+
     '" width="340" height="255" loading="eager" decoding="async" fetchpriority="high"'+
-    ' onload="this.parentElement.dataset.imageReady=\'true\'"'+
-    ' onerror="this.hidden=true;this.parentElement.dataset.imageError=\'true\'">'+
+    ' onload="if(this.parentElement)this.parentElement.dataset.imageReady=\'true\'"'+
+    ' onerror="this.hidden=true;if(this.parentElement)this.parentElement.dataset.imageError=\'true\'">'+
     '<div class="li-book-fallback">'+originalBooks()+'</div></div>';
 }
 global.books=showLiveBooks;
