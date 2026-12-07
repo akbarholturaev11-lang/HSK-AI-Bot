@@ -1,36 +1,29 @@
-name: Public sitemap category audit (one-time)
+name: Public live course availability evidence (one-time)
 on:
   push:
     branches: [audit/website-browser-baseline-20261207]
 permissions:
   contents: read
 jobs:
-  sitemap-evidence:
+  availability:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 3
     steps:
-      - name: Inspect bounded sitemap inventories and categories
+      - name: Read documented public onboarding metadata only
         run: |
           python3 - <<'PY'
-          import json, urllib.request as u, urllib.parse as p
-          import xml.etree.ElementTree as ET
-          from collections import Counter
-          from concurrent.futures import ThreadPoolExecutor
-          targets=['https://jiao.uz/sitemap.xml','https://zitou.uz/sitemap.xml','https://zitou.uz/sitemap-words.xml','https://zitou.uz/news/sitemap.xml','https://laoshi.ru/sitemap.xml','https://hskai.app/sitemap.xml']
-          def audit(url):
-              try:
-                  req=u.Request(url,headers={'User-Agent':'HSKAI-Public-SEO-Audit/1.0','Accept':'application/xml,text/xml,*/*'})
-                  with u.urlopen(req, timeout=20) as resp:
-                      raw=resp.read(8000001)
-                      if len(raw)>8000000: raise ValueError('8 MB size limit')
-                      if p.urlsplit(resp.geturl()).hostname!=p.urlsplit(url).hostname: raise ValueError('redirect changed host')
-                      root=ET.fromstring(raw)
-                      kind=root.tag.split('}')[-1]
-                      locs=[x.text.strip() for x in root.iter() if x.tag.split('}')[-1]=='loc' and x.text]
-                      paths=[p.urlsplit(x).path for x in locs]
-                      counts=Counter('/'+path.strip('/').split('/')[0] if path.strip('/') else '/' for path in paths)
-                      return {'url':url,'http':resp.status,'bytes':len(raw),'kind':kind,'entries':len(locs),'distinct':len(set(locs)),'hosts':dict(Counter(p.urlsplit(x).hostname for x in locs)),'path_families':counts.most_common(20),'remaining_families':max(0,len(counts)-20),'sample':paths[:8]}
-              except Exception as err: return {'url':url,'error':type(err).__name__,'detail':str(err)[:160]}
-          with ThreadPoolExecutor(max_workers=3) as pool:
-              for item in pool.map(audit,targets): print('SITEMAP_EVIDENCE',json.dumps(item,ensure_ascii=False),flush=True)
+          import json, urllib.request as u
+          url='https://hskai.app/api/v3/android/course/onboarding/preview'
+          req=u.Request(url,headers={'User-Agent':'HSKAI-Public-SEO-Audit/1.0','Accept':'application/json'})
+          try:
+              with u.urlopen(req,timeout=15) as resp:
+                  raw=resp.read(16001)
+                  if len(raw)>16000 or resp.geturl()!=url: raise ValueError('unexpected response')
+                  data=json.loads(raw)
+                  info=data.get('hsk30') or {}
+                  result={'status':resp.status,'ok':data.get('ok'),'li_enabled':data.get('li_enabled'),'hsk30_enabled':info.get('enabled'),'live_levels':info.get('live_levels'),'allowed':info.get('allowed'),'cache_control':resp.headers.get('Cache-Control')}
+                  print('AVAILABILITY_EVIDENCE',json.dumps(result),flush=True)
+          except Exception as e:
+              print('AVAILABILITY_ERROR',type(e).__name__,str(e)[:160],flush=True)
+              raise
           PY
