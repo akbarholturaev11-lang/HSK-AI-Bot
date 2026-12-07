@@ -877,7 +877,7 @@ identity.
 
 ## 4. Backend (after group 3)
 
-- [ ] 4.1 `POST /api/v3/lesson/complete`.
+- [x] 4.1 `POST /api/v3/lesson/complete`.
   - In a real-Postgres test, record the statement count and the time of each
     step: rank before, award, rank after, analytics, mistakes.
   - If the leaderboard dominates, replace both calls with one bounded query
@@ -921,6 +921,12 @@ identity.
   2026-12-01 deploy the daily p50 is 179–260 ms and p95 273–873 ms, the same
   as before within noise; the production league is small. Only the Android
   `CourseRepositoryTest` is left, for the Android owner.
+
+  Status (2026-12-07): done. The Android `CourseRepositoryTest` passes on
+  main `cf738a34`, which holds the 4.1 code (#367): 40 tests, 0 failures
+  (`testPlayDebugUnitTest`). It also passed in the full Android unit run and
+  the Android CI of #399. The completion JSON is unchanged, so the Android
+  client needed no change.
 - [x] 4.2 `POST /api/v3/lesson/start` p90 ≈400 ms against p50 ≈62 ms. Find the
   slow mode (content load, cache miss or lock) from `railway logs --http` and a
   cold/warm timing test. Fix only if the cause is in the app. Verify:
@@ -942,7 +948,7 @@ identity.
   to 77–151 ms, except 692 ms on 12-05. That day's p90 is one of four rare
   slow allowed starts (692–865 ms in three days). The same tail was there
   before the fix, and it is not the lock. Its cause is not identified.
-- [ ] 4.3 `GET /api/v3/pwa/profile` p99 spike of 3.4 s. Find the slow call in
+- [x] 4.3 `GET /api/v3/pwa/profile` p99 spike of 3.4 s. Find the slow call in
   the HTTP logs. Fix it, or record that the cause is external. Verify: the
   existing profile tests pass, and production p99 after deploy.
 
@@ -963,6 +969,10 @@ identity.
   Status (2026-12-06): no spike since. The daily p50 is 67–141 ms and the
   highest p95 365 ms, at 2–7 opens a day. The box stays open for the
   owner's decision on stored totals.
+
+  Status (2026-12-07): closed by the owner's decision. The cause stays as
+  recorded and there is no code change: no stored answer totals. Look at it
+  again if the daily p95 of `GET /api/v3/pwa/profile` goes over 1 s.
 - [x] 4.4 Network gap and payload sizes.
   - With 7 days of 1.4 beacons, compare client TTFB p75 to server p95 per
     platform.
@@ -1064,6 +1074,12 @@ identity.
   `/api/v3/pwa/notifications` p50 21–39 ms at 1–3 calls a day;
   `/api/v3/android/notifications` p50 43 ms. Contract doc, "Inbox feed: one
   template read per page (task 4.6)".
+
+  Status (2026-12-07): still pending. #398 went live on 2026-12-06 at
+  07:29 UTC. By 16:43 UTC neither feed route had a call after the deploy
+  (Railway HTTP metrics: the last `/api/v3/pwa/notifications` call was on
+  2026-12-04, the last `/api/v3/android/notifications` call on 2026-12-03).
+  Read the routes again after about a week of traffic.
 
 ## 5. Owner acceptance
 
