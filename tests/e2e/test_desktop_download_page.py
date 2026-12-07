@@ -493,3 +493,36 @@ def test_iphone_pwa_link_keeps_selected_locale_and_allowlisted_attribution(deskt
     playwright.expect(page.locator(".site-header .mobile-nav summary")).to_have_attribute("aria-label", "Menyu")
     assert errors == []
     context.close()
+
+
+@pytest.mark.parametrize("width", (390, 1280))
+@pytest.mark.parametrize("javascript_enabled", (True, False))
+def test_official_tajik_social_links_remain_correct_and_visible(
+    desktop_download_url, browser, width, javascript_enabled
+):
+    # Real rendered download footer, including the crawler/no-JS case.
+    # Do not follow links or contact social networks during CI.
+    context, page, errors = _page(
+        browser,
+        viewport={"width": width, "height": 844},
+        java_script_enabled=javascript_enabled,
+    )
+    try:
+        response = page.goto(
+            f"{desktop_download_url}?platform=android&lang=tj",
+            wait_until="load",
+        )
+        assert response is not None and response.status == 200
+        footer = page.locator(".official-footer-links")
+        for label, expected in (
+            ("Instagram TJ", "https://instagram.com/hskai.tj"),
+            ("TikTok TJ", "https://tiktok.com/@hskai.tj"),
+            ("YouTube TJ", "https://youtube.com/@hskai-tj"),
+        ):
+            link = footer.get_by_role("link", name=label, exact=True)
+            playwright.expect(link).to_have_count(1)
+            playwright.expect(link).to_be_visible()
+            playwright.expect(link).to_have_attribute("href", expected)
+        assert not errors, errors
+    finally:
+        context.close()
