@@ -20,6 +20,9 @@ COURSE_MINIAPP_EVENT_NAMES = (
     "learning_loop_receipt_issued", "learning_loop_receipt_started", "learning_loop_receipt_shown",
     "learning_loop_receipt_revealed", "learning_loop_receipt_answered", "learning_loop_receipt_key_exposed",
     "learning_loop_mission_demonstrated", "learning_loop_result_baseline",
+    # 4.2 (D14): delivery observations, passive like the receipt facts.
+    "learning_loop_plan_observed", "learning_loop_receipt_exit", "learning_loop_receipt_audio",
+    "learning_loop_receipt_fallback",
     SMART_PRACTICE_STARTED,
     SMART_PRACTICE_SCORED,
     "section_attempt_scored",
