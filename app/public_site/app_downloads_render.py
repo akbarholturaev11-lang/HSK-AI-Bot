@@ -15,6 +15,8 @@ from html import escape
 from typing import Any
 import json
 
+from app.public_site.render import ATTRIBUTION_KEYS, attribution, with_attribution
+
 
 PLATFORM_LABELS = {
     "macos": "macOS",
@@ -59,14 +61,35 @@ def format_size(size: Any) -> str:
     return f"{value // 1024} KB"
 
 
-def downloads_section(status: dict[str, Any], *, origin: str, language: str = "ru") -> str:
+def download_pwa_href(params) -> str:
+    """Carry only public campaign labels, never account or referral proof.
+
+    The script-free link must not lose the same entry context used by the
+    existing download JavaScript. These labels do not prove an account origin.
+    Ignore ambiguous repeated query parameters rather than selecting a winner.
+    """
+    fields = {}
+    if params is not None:
+        for key in ("lang", *ATTRIBUTION_KEYS):
+            values = params.getlist(key)
+            if len(values) == 1 and values[0]:
+                fields[key] = values[0]
+    tags = attribution(fields)
+    tags = {key: value for key, value in tags.items() if value.strip()}
+    if fields.get("lang") in ("uz", "ru", "tj"):
+        tags = {"lang": fields["lang"], **tags}
+    return with_attribution("/iphone-pwa", tags)
+
+
+def downloads_section(status: dict[str, Any], *, origin: str, language: str = "ru",
+                      query_params=None) -> str:
     """The visible, script-free list of what can be downloaded."""
 
     heading, lead = HEADINGS.get(language, HEADINGS["ru"])
     unavailable = UNAVAILABLE.get(language, UNAVAILABLE["ru"])
     # iOS is a working browser PWA, not an unpublished native installer.
     rows = [
-        '<li class="is-webapp"><a href="/iphone-pwa">'
+        f'<li class="is-webapp"><a href="{escape(download_pwa_href(query_params), quote=True)}">'
         '<b>iOS (PWA)</b>'
         f'<span>{escape(PWA_ACTION.get(language, PWA_ACTION["ru"]))}</span>'
         '</a></li>'

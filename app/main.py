@@ -121,6 +121,7 @@ from app.services.smart_reminder_analysis import SmartReminderAnalysisObserver
 from app.api.app_downloads import create_app_downloads_router
 from app.public_site.app_downloads_render import (
     downloads_section,
+    download_pwa_href,
     structured_data as app_downloads_structured_data,
 )
 from app.public_site.render import attribution, public_origin
@@ -2300,7 +2301,7 @@ def _absolute_download_seo_urls(html: str, origin: str) -> str:
     )
 
 
-async def _rendered_downloads_page() -> Response:
+async def _rendered_downloads_page(query_params=None) -> Response:
     """The download page with the release facts already in the HTML.
 
     The page decides what to offer by fetching its status and rewriting the
@@ -2323,7 +2324,12 @@ async def _rendered_downloads_page() -> Response:
         )
         origin = public_origin(settings)
         html = _absolute_download_seo_urls(html, origin)
-        section = downloads_section(status, origin=origin, language="ru")
+        # Existing static footer and no-JS platform list share one safe PWA
+        # handoff. Canonical and structured-data URLs remain query-free.
+        pwa_href = html_escape(download_pwa_href(query_params), quote=True)
+        html = html.replace('href="/iphone-pwa"', f'href="{pwa_href}"')
+        section = downloads_section(status, origin=origin, language="ru",
+                                    query_params=query_params)
         schema = app_downloads_structured_data(
             status, origin=origin, page_url="/download"
         )
@@ -2348,7 +2354,7 @@ async def desktop_download_page(request: Request):
         tags = attribution(request.query_params)
         record_event("landing_view", request.url.path, tags)
         await record_attributed_source_visit(request, async_session_maker)
-    return await _rendered_downloads_page()
+    return await _rendered_downloads_page(request.query_params)
 
 
 @app.get("/desktop-download-page.css")
