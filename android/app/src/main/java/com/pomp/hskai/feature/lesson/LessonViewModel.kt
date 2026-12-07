@@ -19,11 +19,19 @@ import com.pomp.hskai.data.api.CourseCompleteResponse
 import com.pomp.hskai.data.api.CourseLearningReviewDto
 import com.pomp.hskai.data.api.CourseGamificationDto
 import com.pomp.hskai.data.api.CourseMistakeDto
+import com.pomp.hskai.data.api.LearningLoopResult
+import com.pomp.hskai.data.api.LoopAnswerResponseDto
+import com.pomp.hskai.data.api.LoopReceiptDto
+import com.pomp.hskai.data.api.LoopRevealDto
+import com.pomp.hskai.data.api.LoopTurnDto
+import com.pomp.hskai.data.learningloop.LearningLoopLease
 import com.pomp.hskai.data.api.RatingResponse
 import com.pomp.hskai.data.api.VoicePronounceResponse
 import com.pomp.hskai.data.repository.AdaptiveAnswerOutcome
 import com.pomp.hskai.data.repository.AdaptiveLessonRepository
+import com.pomp.hskai.data.repository.LearningLoopRepository
 import com.pomp.hskai.data.repository.LocalGrading
+import com.pomp.hskai.data.repository.LocalVerdict
 import com.pomp.hskai.data.repository.CourseRepository
 import com.pomp.hskai.data.repository.LessonSnapshot
 import com.pomp.hskai.data.repository.MISTAKE_REVIEW_FORMATS
@@ -34,6 +42,7 @@ import com.pomp.hskai.domain.model.PronunciationCard
 import com.pomp.hskai.domain.model.NewWordCard
 import com.pomp.hskai.domain.model.ChoiceKind
 import com.pomp.hskai.domain.model.Lesson
+import com.pomp.hskai.domain.model.LearningLoopPlanItem
 import com.pomp.hskai.domain.model.LessonCard
 import com.pomp.hskai.domain.model.MatchPairsCard
 import com.pomp.hskai.domain.model.ReverseBuilderCard
@@ -42,9 +51,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /* Shared N1 checkpoint transfer checks use a per-lesson retry bank in the
  * server-provided lesson. Skip only the retry whose original objective passed.
@@ -162,6 +174,8 @@ sealed interface LessonOutcome {
         /** Wall-clock seconds spent in the deck, measured on device only. */
         val elapsedSeconds: Int = 0,
         val learningResult: LessonLearningResult? = null,
+        /** Learning Loop result lines (mission, goal, new words), only for this completion. */
+        val learningLoop: LearningLoopResult? = null,
     ) : LessonOutcome
 
     /** The free half-preview ran out. Completion is not possible. */
@@ -249,6 +263,11 @@ data class LessonUiState(
      * verdict; nothing above (index, score, hearts, streak) changes for it.
      */
     val adaptive: AdaptiveReviewState? = null,
+    /**
+     * A Learning Loop scene or mission shown before [currentCard] (task 3.4).
+     * Like [adaptive] it has its own answer and Continue and moves nothing above.
+     */
+    val learningLoop: LearningLoopCardState? = null,
 ) {
     val cards: List<LessonCard> get() = lesson?.cards.orEmpty()
     val currentCard: LessonCard? get() = cards.getOrNull(cardIndex)
@@ -356,6 +375,10 @@ class LessonViewModel(
     private val resumeStore: LessonResumeStore? = null,
     /** In-lesson personal review; absent where it is not wired (tests, previews). */
     private val adaptiveRepository: AdaptiveLessonRepository? = null,
+    /** Learning Loop receipts (3.4); absent where it is not wired, which keeps the base lesson. */
+    private val learningLoopRepository: LearningLoopRepository? = null,
+    /** The 45 s start bound; injected only by tests that move the clock. */
+    learningLoopLease: LearningLoopLease? = null,
     /**
      * A new id is created only when [beginAttempt] receives a new launch key.
      * Completion retries inside that attempt keep the same id. Trailing, so a
@@ -392,6 +415,22 @@ class LessonViewModel(
     private var adaptivePlanId: Long = 0
     private var resumeSnapshot: LessonSnapshot? = null
 
+    /* Learning Loop (3.4): at most one item, after its anchor card. */
+    private val loopLease = learningLoopLease ?: LearningLoopLease()
+    private var loopItem: LearningLoopPlanItem? = null
+    private var loopAnchor = -1
+    private var loopTicket: LearningLoopLease.Ticket? = null
+    private var loopReceipt: LoopReceiptDto? = null
+    /** Shown, refused or lost: never offered again in this attempt. */
+    private var loopDone = false
+    /** Bumped on every reset, so a late answer never lands on a newer item. */
+    private var loopToken = 0L
+    private var loopStarted: Deferred<Boolean>? = null
+    /** The anchor was the last card: Continue finishes the lesson. */
+    private var loopFinishAfter = false
+    private val loopVoice = mutableMapOf<String, Deferred<ByteArray?>>()
+    private var loopAudioJob: Job? = null
+
     /** The stroke fetch for the character the writing sheet is on. */
     private var writerJob: Job? = null
 
@@ -413,6 +452,7 @@ class LessonViewModel(
         n1FailedCheckIndices.clear()
         n1CheckHistoryKnown = true
         resetAdaptive()
+        resetLearningLoop()
         resumeSnapshot = null
         _state.value = LessonUiState()
         load()
@@ -424,6 +464,7 @@ class LessonViewModel(
         activeAttemptKey = null
         loadGeneration++
         resetAdaptive()
+        resetLearningLoop()
         resumeSnapshot = null
         stopAudio()
         stopPronunciation()
@@ -469,6 +510,7 @@ class LessonViewModel(
                         isStale = snapshot.isStale,
                     )
                     loadAdaptive(generation)
+                    loadLearningLoop()
                 }
 
                 is ApiResult.Failure -> if (generation == loadGeneration) {
@@ -867,7 +909,7 @@ class LessonViewModel(
     /** Moves past the feedback bar to the next card, or finishes the lesson. */
     fun advance() {
         // The review's own Continue clears it; nothing advances behind it.
-        if (_state.value.adaptive != null) return
+        if (_state.value.adaptive != null || _state.value.learningLoop != null) return
         stopPronunciation()
         stopPicture()
         val current = _state.value
@@ -888,13 +930,21 @@ class LessonViewModel(
             return
         }
 
+        // Learning Loop: the item after its anchor comes first; a personal
+        // review planned for the same place waits for its Continue.
+        val loop = showLearningLoop(next)
         if (next >= current.totalCards) {
+            if (loop != null) {
+                loopFinishAfter = true
+                _state.update { it.copy(answer = AnswerState.Unanswered, learningLoop = loop) }
+                return
+            }
             finish()
             return
         }
 
         rememberPosition(next)
-        val review = takeAdaptive(next)
+        val review = if (loop == null) takeAdaptive(next) else null
         _state.update {
             it.copy(
                 cardIndex = next,
@@ -905,8 +955,10 @@ class LessonViewModel(
                 pronunciationUnclear = false,
                 pictureDeck = deckFor(current.cards.getOrNull(next)),
                 adaptive = review,
+                learningLoop = loop,
             )
         }
+        prepareLearningLoop()
     }
 
     /**
@@ -1014,6 +1066,252 @@ class LessonViewModel(
         _state.update { it.copy(adaptive = null) }
     }
 
+
+    /* ---------- Learning Loop (task 3.4) ---------- */
+
+    /**
+     * Takes this lesson's one scene or mission from the server plan. The
+     * receipt is asked for only once its anchor card is on screen. A free
+     * preview, a deck from the phone's own copy, an unsupported language or a
+     * resume past the anchor keeps the lesson exactly as planned.
+     */
+    private fun loadLearningLoop() {
+        resetLearningLoop()
+        if (learningLoopRepository == null) return
+        val current = _state.value
+        val lesson = current.lesson ?: return
+        val item = lesson.learningLoop ?: return
+        if (!current.completionAllowed || current.isStale) return
+        if (language.backendCode !in LOOP_LANGUAGES || eventId.isBlank()) return
+        val anchor = lesson.cards.indexOfFirst { it.materialRef == item.anchorRef }
+        if (anchor < 0 || anchor < current.cardIndex) return
+        loopLease.setContext("$eventId|${lesson.level.ifBlank { level }}|$lessonOrder")
+        loopItem = item
+        loopAnchor = anchor
+        prepareLearningLoop()
+    }
+
+    /** One receipt, requested while the anchor card is on screen. */
+    private fun prepareLearningLoop() {
+        val repo = learningLoopRepository ?: return
+        val item = loopItem ?: return
+        val state = _state.value
+        if (loopTicket != null || loopDone || state.cardIndex != loopAnchor) return
+        // The lease clock starts here, before the request is sent.
+        val ticket = loopLease.begin() ?: return
+        val token = loopToken
+        loopTicket = ticket
+        val lessonLevel = state.lesson?.level?.ifBlank { level } ?: level
+        viewModelScope.launch {
+            val receipt = repo.issue(ticket.requestId, lessonLevel, lessonOrder, language.backendCode, item.itemId, item.purpose)
+            if (token != loopToken || loopTicket !== ticket) return@launch
+            val bound = loopLease.bind(ticket, receipt)
+            if (bound != null && bound.isDrawableFor(item.family, item.purpose)) {
+                loopReceipt = bound
+                warmLoopVoice(bound, bound.presentation?.turns.orEmpty().take(LearningLoopCardState.MAX_TURNS)
+                    .mapIndexed { k, turn -> LoopLine(turn, LOOP_PART_TURN, k) }.reversed())
+            } else {
+                loopLease.invalidate()
+                loopDone = true
+            }
+        }
+    }
+
+    /**
+     * The item, if leaving the anchor card may show it now. The lease is
+     * checked immediately before the first display: a late or foreign receipt
+     * is never shown, and the item is not offered again.
+     */
+    private fun showLearningLoop(next: Int): LearningLoopCardState? {
+        val item = loopItem ?: return null
+        val repo = learningLoopRepository ?: return null
+        if (loopDone || loopAnchor < 0 || next <= loopAnchor) return null
+        loopDone = true
+        val receipt = loopReceipt
+        val ticket = loopTicket
+        if (receipt == null || ticket == null || !loopLease.start(ticket, receipt.id)) {
+            loopLease.invalidate()
+            return null
+        }
+        val token = loopToken
+        val sessionId = eventId
+        loopStarted = viewModelScope.async {
+            val started = repo.start(receipt.id, item.purpose)
+            if (started && token == loopToken) {
+                viewModelScope.launch { repo.shown(receipt.id, item.purpose, sessionId) }
+            }
+            started
+        }
+        return LearningLoopCardState(receipt = receipt, family = item.family, purpose = item.purpose)
+    }
+
+    /**
+     * A scene is graded on the phone at once from its exposed key and the
+     * server re-grades it; a mission shows a neutral "checking" until the
+     * server's verdict. An answer that cannot be checked now is not queued.
+     */
+    fun answerLearningLoop(selectedIndex: Int? = null, selectedTokens: List<String>? = null) {
+        val loop = _state.value.learningLoop ?: return
+        if (loop.locked) return
+        if ((selectedIndex == null) == (selectedTokens == null)) return
+        val repo = learningLoopRepository ?: return
+        val token = loopToken
+        val receiptId = loop.receipt.id
+        val local = loop.localVerdict(selectedIndex, selectedTokens)
+        _state.update {
+            it.copy(
+                learningLoop = loop.copy(
+                    selectedIndex = selectedIndex,
+                    selectedTokens = selectedTokens,
+                    checking = local == null,
+                    correct = local?.correct,
+                    correctIndex = local?.correctIndex?.takeIf { index -> index >= 0 },
+                ),
+            )
+        }
+        val started = loopStarted
+        viewModelScope.launch {
+            val response = if (started?.await() == true) {
+                repo.answer(receiptId, loop.purpose, selectedIndex, selectedTokens)
+            } else {
+                null
+            }
+            if (token != loopToken) return@launch
+            _state.update { current ->
+                val shown = current.learningLoop?.takeIf { it.receipt.id == receiptId } ?: return@update current
+                current.copy(learningLoop = settleLearningLoop(shown, response, local))
+            }
+            val revealed = _state.value.learningLoop?.takeIf { it.receipt.id == receiptId } ?: return@launch
+            warmLoopVoice(revealed.receipt, revealed.continuation.mapIndexed { k, turn ->
+                LoopLine(turn, LOOP_PART_CONTINUATION, k)
+            } + listOfNotNull(revealed.model?.takeIf { revealed.modelVoiced }?.let { LoopLine(it, LOOP_PART_MODEL, 0) }))
+        }
+    }
+
+    private fun settleLearningLoop(
+        shown: LearningLoopCardState,
+        response: LoopAnswerResponseDto?,
+        local: LocalVerdict?,
+    ): LearningLoopCardState {
+        if (response == null) {
+            // Not checked this time. A scene keeps the verdict it already
+            // showed and fills the gap from its own key.
+            return if (local != null) reveal(shown, null, local) else shown.copy(checking = false, unchecked = true)
+        }
+        val judged = if (local == null) {
+            shown.copy(checking = false, correct = response.correct, correctIndex = response.feedback.correctIndex)
+        } else {
+            shown
+        }
+        return reveal(judged, response.presentation, local)
+    }
+
+    private fun reveal(card: LearningLoopCardState, presentation: LoopRevealDto?, local: LocalVerdict?): LearningLoopCardState {
+        val served = presentation?.model?.takeIf { it.zh.isNotBlank() }
+        val model = served ?: local?.correctAnswer?.takeIf { it.isNotBlank() }?.let {
+            LoopTurnDto(speaker = card.learnerSpeaker, zh = it)
+        }
+        return card.copy(
+            checking = false,
+            model = model,
+            modelVoiced = served != null,
+            continuation = presentation?.continuation.orEmpty()
+                .filter { it.zh.isNotBlank() }
+                .take(LearningLoopCardState.MAX_CONTINUATION),
+        )
+    }
+
+    /** Leaves the item; the base card (or a personal review planned there) comes up. */
+    fun continueLearningLoop() {
+        val loop = _state.value.learningLoop ?: return
+        if (!loop.answered || loop.checking) return
+        stopLoopAudio()
+        _state.update { it.copy(learningLoop = null) }
+        if (loopFinishAfter) {
+            loopFinishAfter = false
+            finish()
+            return
+        }
+        val review = takeAdaptive(_state.value.cardIndex) ?: return
+        _state.update { it.copy(adaptive = review) }
+    }
+
+    /**
+     * Going to the background or losing the network: an item that has not
+     * started yet needs a fresh authenticated request, so it is dropped. One
+     * already on screen stays.
+     */
+    fun interruptLearningLoop() {
+        if (_state.value.learningLoop == null) loopLease.invalidate()
+    }
+
+    /**
+     * Says one line of the item. The partner's voice comes from the receipt
+     * (the server picks text and voice); if it is missing the plain voice
+     * says it. [automatic] lines wait at most [LOOP_VOICE_LATE_MILLIS] and then
+     * stay silent rather than talk over what the learner is doing.
+     */
+    fun speakLearningLoopLine(part: String, index: Int, automatic: Boolean = false) {
+        val loop = _state.value.learningLoop ?: return
+        val turn = when (part) {
+            LOOP_PART_TURN -> loop.turns.getOrNull(index)
+            LOOP_PART_CONTINUATION -> loop.continuation.getOrNull(index)
+            LOOP_PART_MODEL -> loop.model
+            else -> null
+        } ?: return
+        val role = part != LOOP_PART_MODEL || loop.modelVoiced
+        val clip = loopClip(loop.receipt, LoopLine(turn, part, if (part == LOOP_PART_MODEL) 0 else index), role)
+        val token = loopToken
+        val receiptId = loop.receipt.id
+        loopAudioJob?.cancel()
+        loopAudioJob = viewModelScope.launch {
+            val bytes = if (automatic) withTimeoutOrNull(LOOP_VOICE_LATE_MILLIS) { clip.await() } else clip.await()
+            if (bytes == null || token != loopToken || _state.value.learningLoop?.receipt?.id != receiptId) return@launch
+            runCatching { audioPlayer.play(bytes) }
+        }
+    }
+
+    private class LoopLine(val turn: LoopTurnDto, val part: String, val index: Int)
+
+    /** At most three clips ahead, the partner's lines first. */
+    private fun warmLoopVoice(receipt: LoopReceiptDto, lines: List<LoopLine>) {
+        val me = if (receipt.presentation?.learnerSpeaker == "A") "A" else "B"
+        val spoken = lines.filter { it.turn.zh.isNotBlank() }
+        (spoken.filter { it.turn.speaker != me } + spoken.filter { it.turn.speaker == me })
+            .take(LOOP_VOICE_WARM)
+            .forEach { loopClip(receipt, it, role = true) }
+    }
+
+    private fun loopClip(receipt: LoopReceiptDto, line: LoopLine, role: Boolean): Deferred<ByteArray?> {
+        val key = if (role) "${receipt.id}|${line.part}|${line.index}" else "plain|${line.turn.zh}"
+        return loopVoice.getOrPut(key) {
+            viewModelScope.async {
+                val voiced = if (role) learningLoopRepository?.audio(receipt.id, receipt.purpose, line.part, line.index) else null
+                voiced ?: (runCatching { repository.ttsAudio(line.turn.zh) }.getOrNull() as? ApiResult.Success)?.value
+            }
+        }
+    }
+
+    private fun stopLoopAudio() {
+        loopAudioJob?.cancel()
+        loopAudioJob = null
+    }
+
+    private fun resetLearningLoop() {
+        loopToken++
+        loopLease.invalidate()
+        loopItem = null
+        loopAnchor = -1
+        loopTicket = null
+        loopReceipt = null
+        loopDone = false
+        loopStarted = null
+        loopFinishAfter = false
+        loopVoice.values.forEach { it.cancel() }
+        loopVoice.clear()
+        stopLoopAudio()
+    }
+
     private fun finish() {
         if (_state.value.isSubmitting) return
         if (!_state.value.completionAllowed) {
@@ -1056,6 +1354,10 @@ class LessonViewModel(
                             }?.learningResult?.let {
                                 LessonLearningResult(lesson.title, lesson.subtitle, it.review)
                             },
+                            learningLoop = result.value.takeIf {
+                                it.ok && !it.duplicate && !it.gamification.duplicate &&
+                                    it.completedLesson == lesson.order
+                            }?.learningLoopResult,
                         ),
                     )
 
@@ -1151,6 +1453,7 @@ class LessonViewModel(
     override fun onCleared() {
         activeAttemptKey = null
         loadGeneration++
+        resetLearningLoop()
         stopAudio()
         stopPronunciation()
         stopPicture()
@@ -1168,6 +1471,7 @@ class LessonViewModel(
         private val featureRepository: FeatureRepository? = null,
         private val voiceRecorder: VoiceRecorder,
         private val adaptiveRepository: AdaptiveLessonRepository? = null,
+        private val learningLoopRepository: LearningLoopRepository? = null,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T = LessonViewModel(
@@ -1181,6 +1485,7 @@ class LessonViewModel(
             accessRef = accessRef,
             resumeStore = resumeStore,
             adaptiveRepository = adaptiveRepository,
+            learningLoopRepository = learningLoopRepository,
         ) as T
     }
 
@@ -1214,5 +1519,14 @@ class LessonViewModel(
         const val PICTURE_WRONG_HOLD_MILLIS = 2_600L
         /** The leave animation; the queue moves when it ends. */
         const val PICTURE_LEAVE_MILLIS = 340L
+
+        /** Learning Loop copy exists in these three languages only. */
+        val LOOP_LANGUAGES = setOf("uz", "ru", "tj")
+        const val LOOP_PART_TURN = "turn"
+        const val LOOP_PART_MODEL = "model"
+        const val LOOP_PART_CONTINUATION = "continuation"
+        /** A line that speaks by itself and is not ready by then stays silent. */
+        const val LOOP_VOICE_LATE_MILLIS = 2_500L
+        const val LOOP_VOICE_WARM = 3
     }
 }

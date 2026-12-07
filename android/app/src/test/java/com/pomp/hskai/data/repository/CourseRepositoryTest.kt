@@ -980,12 +980,18 @@ class CourseRepositoryTest {
     }
 
     @Test
-    fun `completion event ids use the android namespace and are unique`() {
+    fun `completion event ids are canonical UUIDv4 values and unique`() {
         val first = CourseRepository.newEventId()
         val second = CourseRepository.newEventId()
 
-        assertTrue(first.startsWith("android:"))
+        // The Learning Loop result joins the completion to the receipt's
+        // `shown` session id, which the server accepts only as a canonical UUID.
+        val parsed = java.util.UUID.fromString(first)
+        assertEquals(first, parsed.toString())
+        assertEquals(4, parsed.version())
+        // Still inside the completion request's event_id rule.
         assertTrue(first.length in 16..80)
+        assertTrue(Regex("^[A-Za-z0-9][A-Za-z0-9._:-]+$").matches(first))
         assertTrue(first != second)
         assertFalse(first.contains("desktop"))
     }

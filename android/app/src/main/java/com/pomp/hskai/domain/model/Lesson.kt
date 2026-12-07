@@ -16,6 +16,8 @@ data class Lesson(
     val title: String,
     val subtitle: String,
     val sections: List<LessonSection>,
+    /** Learning Loop (3.4): at most one server-planned scene/mission after its anchor card. */
+    val learningLoop: LearningLoopPlanItem? = null,
 ) {
     val cards: List<LessonCard> get() = sections.flatMap { it.cards }
 
@@ -204,3 +206,18 @@ data class UnsupportedCard(
     override val materialRef: String,
     val rawType: String,
 ) : LessonCard
+
+
+/**
+ * One planned Learning Loop item. It is not a lesson card: it never enters the
+ * card list, score, hearts, XP or resume index, and its question comes from a
+ * private receipt issued only when [anchorRef]'s card is on screen.
+ */
+data class LearningLoopPlanItem(
+    val itemId: String,
+    /** `scene` (formative, key exposed) or `mission` (key private until the verdict). */
+    val family: String,
+    val anchorRef: String,
+) {
+    val purpose: String get() = if (family == "scene") "formative" else "mission"
+}

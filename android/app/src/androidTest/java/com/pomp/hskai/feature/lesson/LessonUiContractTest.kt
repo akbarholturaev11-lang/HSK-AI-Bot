@@ -233,9 +233,24 @@ class LessonUiContractTest {
         File(evidence, "screens.txt").writeText(records.joinToString("\n"))
         assertTrue(records.size >= 3 * 2 * 4 * scenarios("uz").size)
     }
+    /**
+     * A still frame of the lesson screen. The frame clock is held while it is
+     * drawn, so looping motion (characters, rain) cannot keep a slow emulator
+     * from finishing the capture draw.
+     */
+    private fun still(): Bitmap {
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.waitForIdle()
+            return compose.onNodeWithTag("lesson-screen").captureToImage().asAndroidBitmap()
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
+    }
+
     private fun capture(name: String, records: MutableList<String>) {
         val file = "$name.png"
-        compose.onNodeWithTag("lesson-screen").captureToImage().asAndroidBitmap().let { bitmap ->
+        still().let { bitmap ->
             File(evidence, file).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         val actions = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes()
@@ -273,7 +288,7 @@ class LessonUiContractTest {
             scrolls[index].performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 10_000f) }
         }
         val bottom = file.removeSuffix(".png") + "-bottom.png"
-        compose.onNodeWithTag("lesson-screen").captureToImage().asAndroidBitmap().let { bitmap ->
+        still().let { bitmap ->
             File(evidence, bottom).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         records += bottom
@@ -309,11 +324,26 @@ class LessonUiContractTest {
                 context.getString(R.string.lesson_done_title), "你好 · nǐ hǎo",
                 com.pomp.hskai.data.api.CourseLearningReviewDto("我每天____中文。", "我每天学习中文。"),
             )
-            for (name in listOf("completed", "completed-checkpoint", "completed-learning-review", "completed-streak", "completed-rank", "completed-rank-fallback")) {
+            val (statement, translation, next) = when (language) {
+                "ru" -> Triple("Вы можете заказать чай в кафе", "Мне, пожалуйста, чашку чая.", "Как спросить цену?")
+                "tg" -> Triple("Шумо дар қаҳвахона чой фармуда метавонед", "Як пиёла чой диҳед.", "Нархро чӣ тавр мепурсед?")
+                else -> Triple("Kafeda choy so‘ray olasiz", "Bir piyola choy bering.", "Narxni qanday so‘raysiz?")
+            }
+            val loop = com.pomp.hskai.data.api.LearningLoopResult(
+                mission = com.pomp.hskai.data.api.LearningLoopMission(
+                    statement = statement, demonstrated = true, tiles = true,
+                    zh = "我要一杯茶。", pinyin = "wǒ yào yì bēi chá.", translation = translation,
+                ),
+                goal = com.pomp.hskai.data.api.LearningLoopGoal.Exam(level = "hsk1", seen = 40, total = 150),
+                newWords = 3,
+                nextQuestion = next,
+            )
+            for (name in listOf("completed", "completed-checkpoint", "completed-learning-review", "completed-loop-mission", "completed-streak", "completed-rank", "completed-rank-fallback")) {
                 val outcome = when (name) {
                     "completed-streak" -> result.copy(gamification = result.gamification.copy(streak = 7, previousStreak = 6, longestStreak = 7, streakUpdated = true))
                     "completed-rank", "completed-rank-fallback" -> result.copy(rankBefore = 12, rankAfter = 10)
                     "completed-learning-review" -> result.copy(learningResult = review)
+                    "completed-loop-mission" -> result.copy(learningResult = review, learningLoop = loop)
                     else -> result
                 }
                 compose.runOnIdle {
@@ -336,8 +366,19 @@ class LessonUiContractTest {
                     compose.waitUntil(5_000) { compose.onAllNodesWithText(backText).fetchSemanticsNodes().isNotEmpty() }
                 }
                 compose.waitForIdle()
-                if (name == "completed-learning-review") {
+                if (name == "completed-learning-review" || name == "completed-loop-mission") {
+                    // Step one is the result alone; what was learned is its own second step.
+                    compose.waitUntil(5_000) { compose.onAllNodesWithText(continueText).fetchSemanticsNodes().isNotEmpty() }
                     compose.onAllNodesWithText(context.getString(R.string.lesson_done_title)).assertCountEquals(1)
+                    compose.onNodeWithText(continueText).performClick()
+                    val leave = context.getString(R.string.hsk_course_learning_result_continue)
+                    compose.waitUntil(5_000) { compose.onAllNodesWithText(leave).fetchSemanticsNodes().isNotEmpty() }
+                    // The second step never repeats the "done" headline.
+                    compose.onAllNodesWithText(context.getString(R.string.lesson_done_title)).assertCountEquals(0)
+                }
+                if (name == "completed-loop-mission") {
+                    compose.onAllNodesWithText("我要一杯茶。").assertCountEquals(1)
+                    compose.onAllNodesWithText(next, substring = true).assertCountEquals(1)
                 }
                 if (name == "completed-streak") {
                     // Bring the week into view before reading clipped semantics bounds.

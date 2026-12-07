@@ -199,6 +199,9 @@ fun ProfileScreen(
     onSelectLanguage: ((AppLanguage) -> Unit)? = null,
     onSelectGoal: ((Int) -> Unit)? = null,
     onOpenNotifications: () -> Unit = {},
+    /** Learning Loop «So'zlarim»: read once Profile is on screen; [force] from its refresh. */
+    onLoadWords: (force: Boolean) -> Unit = {},
+    onOpenWordReview: () -> Unit = {},
 ) {
     AssistantScreen(profileAssistantContext(state), bottomBar = true, showButton = false)
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
@@ -240,6 +243,31 @@ fun ProfileScreen(
     val profileListState = rememberLazyListState()
 
     if (!settingsOpen) {
+        LaunchedEffect(Unit) { onLoadWords(false) }
+        // Paid Pro keeps the carousel at the bottom; everyone else meets it
+        // first, under the name, opening on the Pro card (owner, 2026-12-07).
+        val paidPro = account.isPaid || state.profile?.subscription?.isPaid == true
+        val promo: @Composable () -> Unit = {
+            ProfilePromoCarousel(
+                accountIsPaid = account.isPaid,
+                state = state,
+                checkoutAvailable = subscriptionCheckoutAvailable,
+                onOpenHsk30 = {
+                    when {
+                        courseTrack == "hsk30" -> onOpenCourse()
+                        hsk30 != null -> profileHsk30BookOpen = true
+                    }
+                },
+                onOpenSubscription = onOpenSubscription,
+                onStartTrial = onStartTrial,
+                identities = identities,
+                onConnectIdentity = { provider ->
+                    identitiesOpen = true
+                    onConnectIdentity(provider, context.authActivity())
+                },
+                startOnPro = !paidPro,
+            )
+        }
         HskSceneSurface(modifier = modifier.fillMaxSize()) {
         PullToRefreshBox(
             isRefreshing = state.isLoading,
@@ -278,17 +306,20 @@ fun ProfileScreen(
                         },
                     )
                 }
+                if (!paidPro) item(key = "profile-promo") { promo() }
                 item { ProfileFriendsLink(onOpenFriends = onOpenFriends) }
-                item { ProfileAccuracyRings(state.profile?.stats?.answerAccuracy) }
-                item { StreakCalendar(progress = courseProgress, dailyXp = dailyXp) }
-                if (subscriptionCheckoutAvailable &&
-                    !account.isPaid &&
-                    state.profile?.subscription?.isPaid != true &&
-                    state.trial?.active != true &&
-                    state.profile?.subscription?.status != "temporary_trial"
-                ) {
-                    item { ProfileProCta(onClick = { onOpenSubscription(false) }) }
+                // The unexplained accuracy rings gave way to the words block.
+                state.words?.let { words ->
+                    item(key = "profile-words") {
+                        ProfileLearningWords(
+                            words = words,
+                            loading = state.wordsLoading,
+                            onRefresh = { onLoadWords(true) },
+                            onReview = onOpenWordReview,
+                        )
+                    }
                 }
+                item { StreakCalendar(progress = courseProgress, dailyXp = dailyXp) }
                 item {
                     Achievements(
                         completedLessons = courseProgress?.completedLessons
@@ -297,26 +328,7 @@ fun ProfileScreen(
                     )
                 }
 
-                item {
-                    ProfilePromoCarousel(
-                        accountIsPaid = account.isPaid,
-                        state = state,
-                        checkoutAvailable = subscriptionCheckoutAvailable,
-                        onOpenHsk30 = {
-                            when {
-                                courseTrack == "hsk30" -> onOpenCourse()
-                                hsk30 != null -> profileHsk30BookOpen = true
-                            }
-                        },
-                        onOpenSubscription = onOpenSubscription,
-                        onStartTrial = onStartTrial,
-                        identities = identities,
-                        onConnectIdentity = { provider ->
-                            identitiesOpen = true
-                            onConnectIdentity(provider, context.authActivity())
-                        },
-                    )
-                }
+                if (paidPro) item(key = "profile-promo") { promo() }
 
                 // Compiled only into the `direct` build; the Play flavour has a
                 // no-op here, because Play updates the app itself.

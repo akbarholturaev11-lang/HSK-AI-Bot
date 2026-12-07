@@ -153,4 +153,43 @@ class LessonPlanTest {
         assertEquals(refs(parsed), refs(lesson))
         assertNull(lesson.cards.firstOrNull { it is PictureReviewCard })
     }
+
+    /* ---------- Learning Loop (task 3.4) ---------- */
+
+    private fun loopPlan(
+        itemId: String = "hsk1.l3.scene.1",
+        family: String = "scene",
+        afterRef: String = "lesson:hsk1:3:section:2:card:2",
+        omit: String = "[]",
+    ) = """{"version":1,"omit":$omit,"learning_loop":{"version":1,"items":[{"item_id":"$itemId","family":"$family"}],"anchor":{"after_ref":"$afterRef"}}}"""
+
+    @Test
+    fun `a learning loop item is kept with its family purpose and anchor card`() {
+        val (_, scene) = applied(loopPlan())
+        assertEquals("hsk1.l3.scene.1", scene.learningLoop?.itemId)
+        assertEquals("formative", scene.learningLoop?.purpose)
+        assertEquals("lesson:hsk1:3:section:2:card:2", scene.learningLoop?.anchorRef)
+
+        val (_, mission) = applied(loopPlan(family = "mission"))
+        assertEquals("mission", mission.learningLoop?.purpose)
+    }
+
+    @Test
+    fun `a learning loop item that this client cannot place keeps the base lesson`() {
+        // An older payload, an unknown family, a bad id and a missing anchor.
+        assertNull(applied(null).second.learningLoop)
+        assertNull(applied(loopPlan(family = "probe")).second.learningLoop)
+        assertNull(applied(loopPlan(itemId = "bad id with spaces")).second.learningLoop)
+        assertNull(applied(loopPlan(afterRef = "lesson:hsk1:3:section:9:card:1")).second.learningLoop)
+        // The anchor card the plan itself leaves out is no anchor either.
+        val omitted = applied(loopPlan(omit = """[{"section_no":2,"card_no":2}]""")).second
+        assertNull(omitted.learningLoop)
+    }
+
+    @Test
+    fun `the learning loop never changes the cards themselves`() {
+        val (_, withLoop) = applied(loopPlan())
+        val (_, without) = applied("""{"version":1,"omit":[]}""")
+        assertEquals(refs(without), refs(withLoop))
+    }
 }

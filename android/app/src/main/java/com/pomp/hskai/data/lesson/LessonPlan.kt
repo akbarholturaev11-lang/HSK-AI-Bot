@@ -1,6 +1,7 @@
 package com.pomp.hskai.data.lesson
 
 import com.pomp.hskai.core.i18n.AppLanguage
+import com.pomp.hskai.domain.model.LearningLoopPlanItem
 import com.pomp.hskai.domain.model.Lesson
 import com.pomp.hskai.domain.model.PictureReviewCard
 import com.pomp.hskai.domain.model.PictureWord
@@ -74,7 +75,26 @@ object LessonPlan {
             }
             if (cards === section.cards) section else section.copy(cards = cards)
         }
-        return lesson.copy(sections = sections)
+        val planned = lesson.copy(sections = sections)
+        return planned.copy(learningLoop = learningLoop(plan["learning_loop"], planned))
+    }
+
+    private val ITEM_ID = Regex("^[a-zA-Z0-9_.:-]{1,120}$")
+
+    /**
+     * The server's single planned scene/mission (task 3.4). Only an item whose
+     * anchor card is still in the planned lesson is kept; anything else is the
+     * lesson as served, never a guess about where the item should go.
+     */
+    internal fun learningLoop(element: JsonElement?, lesson: Lesson): LearningLoopPlanItem? {
+        val loop = element as? JsonObject ?: return null
+        val item = (loop["items"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
+        val itemId = (item["item_id"] as? JsonPrimitive)?.contentOrNull().orEmpty()
+        val family = (item["family"] as? JsonPrimitive)?.contentOrNull()
+        val anchor = ((loop["anchor"] as? JsonObject)?.get("after_ref") as? JsonPrimitive)?.contentOrNull()
+        if (!ITEM_ID.matches(itemId) || family !in setOf("scene", "mission") || anchor.isNullOrBlank()) return null
+        if (lesson.cards.none { it.materialRef == anchor }) return null
+        return LearningLoopPlanItem(itemId = itemId, family = family!!, anchorRef = anchor)
     }
 
     private fun words(
