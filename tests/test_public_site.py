@@ -171,6 +171,16 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(redirect.status_code, 301)
                 self.assertEqual(redirect.headers["location"], "https://hskai.app" + path)
 
+    async def test_legal_canonicals_use_configured_origin(self):
+        for path in ("/privacy", "/terms", "/account-deletion"):
+            with self.subTest(path=path):
+                response = await self.client.get(
+                    path + "?utm_source=test", headers={"host": "untrusted.example"}
+                )
+                self.assertEqual(response.status_code, 200)
+                links = Tags(response.text).find("link", rel="canonical")
+                self.assertEqual(links, [{"rel": "canonical", "href": ORIGIN + path}])
+
     async def test_account_deletion_request_is_accessible_outside_app(self):
         page = await self.client.get("/account-deletion")
         self.assertEqual(page.status_code, 200)
