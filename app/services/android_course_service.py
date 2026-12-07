@@ -238,6 +238,7 @@ class AndroidCourseService(DesktopCourseService):
         *,
         lesson_order: int,
         access_ref: str = "",
+        learning_loop_capability: str | None = None,
     ) -> dict[str, Any]:
         context = await self._require_foundation_complete(access_token)
         # The parent commits before returning, which expires ORM objects.
@@ -252,10 +253,21 @@ class AndroidCourseService(DesktopCourseService):
         # helper never raises and returns the unchanged lesson on any failure.
         lesson = result.get("lesson")
         if result.get("completion_allowed") and isinstance(lesson, dict):
+            level = str(result.get("level") or "")
+            order = int(result.get("lesson_order") or 0)
+            # Learning Loop admission is read-only and fails to the base plan;
+            # the parent's commit expired the user, so read it again first.
+            loop_context = None
+            if learning_loop_capability is not None:
+                from app.services.course_exercise_receipt_service import learning_loop_lesson_context
+                current = await self._context(access_token)
+                loop_context = await learning_loop_lesson_context(
+                    self.session, current.user, level=level, lesson_order=order,
+                    capability=learning_loop_capability,
+                )
             plan = await lesson_plan_for(
                 self.session, self.settings, user_id=int(user_id),
-                level=str(result.get("level") or ""),
-                lesson_order=int(result.get("lesson_order") or 0), lesson=lesson,
+                level=level, lesson_order=order, lesson=lesson, learning_loop=loop_context,
             )
             result["lesson"] = with_lesson_plan(lesson, plan)
         return result

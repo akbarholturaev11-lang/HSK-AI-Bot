@@ -793,6 +793,38 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("picture_review", plan)
 
 
+    async def test_learning_loop_admission_runs_only_for_a_declared_capability(self):
+        # 3.4: the Android lesson read hands the same read-only admission to
+        # the planner as Telegram/PWA; an undeclared client never asks for it.
+        settings = _settings()
+        settings.COURSE_LESSON_PLAN_ENABLED = True
+        settings.COURSE_LESSON_PLAN_ROLLOUT_PERCENT = 100
+        settings.COURSE_LESSON_PLAN_ALLOWLIST = ""
+        marker = object()
+        seen = []
+
+        async def admission(session, user, **values):
+            seen.append((user.id, values))
+            return marker
+
+        async def plan(session, settings_obj, **values):
+            seen.append(("plan", values["learning_loop"]))
+            return {"version": 1, "omit": []}
+
+        with patch("app.services.course_exercise_receipt_service.learning_loop_lesson_context", admission), \
+                patch("app.services.android_course_service.lesson_plan_for", plan):
+            async with self.sessions() as session:
+                token = await self._token(session)
+                service = AndroidCourseService(session, settings)
+                await service.lesson(token, lesson_order=1)
+                self.assertEqual([("plan", None)], seen)
+                seen.clear()
+                result = await service.lesson(token, lesson_order=1, learning_loop_capability="learning_loop_v1")
+        self.assertEqual((1, {"level": "hsk1", "lesson_order": 1, "capability": "learning_loop_v1"}), seen[0])
+        self.assertEqual(("plan", marker), seen[1])
+        self.assertEqual({"version": 1, "omit": []}, result["lesson"]["lesson_plan"])
+
+
 class AndroidLessonAdGateTests(unittest.IsolatedAsyncioTestCase):
     """A watched ad opens a premium lesson — but only a real, recorded one.
 
@@ -994,6 +1026,22 @@ class AndroidCourseApiTests(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(401, response.status_code)
                 self.assertEqual("no-store", response.headers.get("Cache-Control"))
+
+    async def test_the_lesson_route_forwards_only_a_declared_learning_loop_capability(self):
+        seen = []
+        original = AndroidCourseService.lesson
+
+        async def lesson(service, token, **values):
+            seen.append(values.get("learning_loop_capability"))
+            return await original(service, token, **values)
+
+        headers = await self._bearer()
+        with patch.object(AndroidCourseService, "lesson", lesson):
+            plain = await self.client.get("/api/v3/android/course/lesson/1", headers=headers)
+            capable = await self.client.get("/api/v3/android/course/lesson/1",
+                headers={**headers, "X-HSK-Course-Capabilities": "learning_loop_v1"})
+        self.assertEqual((200, 200), (plain.status_code, capable.status_code))
+        self.assertEqual([None, "learning_loop_v1"], seen)
 
     async def test_the_skip_test_route_opens_a_locked_lesson(self):
         """The route the Android skip test posts to, end to end.
