@@ -14,6 +14,7 @@ from app.public_site.account_deletion_render import render_account_deletion
 from app.public_site.content import AUTOMATIC_DIAGNOSTICS_DISCLOSURE, DOWNLOAD_PATH, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGES
 from app.public_site.render import (
     BOT_URL,
+    GOOGLE_SIGNIN_RU_ALIAS,
     attribution,
     public_origin,
     render_google_signin_privacy,
@@ -28,7 +29,9 @@ logger = logging.getLogger("uvicorn.error.public_analytics")
 STATIC = Path(__file__).resolve().parents[1] / "static"
 GOOGLE_VERIFICATION_FILENAME = "google4575dc78c69e5824.html"
 GOOGLE_VERIFICATION_CONTENT = b"google-site-verification: google4575dc78c69e5824.html"
-SITEMAP_PATHS = tuple(PAGES) + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-deletion") + tuple(GOOGLE_SIGNIN_PRIVACY_PAGES)
+SITEMAP_PATHS = tuple(PAGES) + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-deletion") + tuple(
+    path for path in GOOGLE_SIGNIN_PRIVACY_PAGES if path != GOOGLE_SIGNIN_RU_ALIAS
+)
 
 # Keep the Railway-generated hostname for bot/webhook/API/OAuth traffic.
 # Only existing public marketing and legal GET URLs move to the official host.
@@ -182,7 +185,7 @@ def create_public_site_router(*, settings_obj, session_factory=None):
     for path in PAGES:
         router.add_api_route(path, landing, methods=["GET", "HEAD"], name="public_" + path.replace("/", "_"))
 
-    @router.get("/privacy")
+    @router.api_route("/privacy", methods=["GET", "HEAD"])
     async def privacy_policy(request: Request):
         redirect = legacy_public_site_redirect(request, origin)
         if redirect is not None:
@@ -237,7 +240,7 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
             "X-Content-Type-Options": "nosniff",
         })
 
-    @router.get("/account-deletion")
+    @router.api_route("/account-deletion", methods=["GET", "HEAD"])
     async def account_deletion(request: Request):
         redirect = legacy_public_site_redirect(request, origin)
         if redirect is not None:
@@ -249,7 +252,7 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
             "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         })
 
-    @router.get("/terms")
+    @router.api_route("/terms", methods=["GET", "HEAD"])
     async def terms_of_use(request: Request):
         redirect = legacy_public_site_redirect(request, origin)
         if redirect is not None:

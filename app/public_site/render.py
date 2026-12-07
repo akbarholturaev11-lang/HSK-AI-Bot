@@ -32,6 +32,9 @@ OFFICIAL_SOCIAL_LINKS = (
 )
 ATTRIBUTION_KEYS = ("source", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content")
 LANGUAGE_NAMES = {"tg": "Тоҷикӣ", "ru": "Русский", "uz": "O‘zbekcha"}
+# The default legal notice and legacy explicit Russian URL have identical copy.
+GOOGLE_SIGNIN_RU_CANONICAL = "/privacy/google-sign-in/"
+GOOGLE_SIGNIN_RU_ALIAS = "/privacy/google-sign-in/ru/"
 # Search-friendly real variants of the same brand, in preference order.
 # The site's primary name remains HSK AI, with a single canonical root.
 BRAND_ALTERNATE_NAMES = ("HSKAI", "HSK-AI", "HSK Ai", "HSK AI App", "hskai.app")
@@ -88,7 +91,7 @@ def official_footer_links(lang):
     }[lang]
     google_privacy = {
         "tg": "/privacy/google-sign-in/tj/",
-        "ru": "/privacy/google-sign-in/ru/",
+        "ru": GOOGLE_SIGNIN_RU_CANONICAL,
         "uz": "/privacy/google-sign-in/uz/",
     }[lang]
     help_links = (
@@ -285,11 +288,11 @@ def render_google_signin_privacy(path, settings_obj):
 
     page = GOOGLE_SIGNIN_PRIVACY_PAGES[path]
     origin = public_origin(settings_obj)
-    canonical = origin + path
+    canonical = origin + (GOOGLE_SIGNIN_RU_CANONICAL if path == GOOGLE_SIGNIN_RU_ALIAS else path)
     esc = escape
     language_labels = (
         ("/privacy/google-sign-in/tj/", "Тоҷикӣ"),
-        ("/privacy/google-sign-in/ru/", "Русский"),
+        (GOOGLE_SIGNIN_RU_CANONICAL, "Русский"),
         ("/privacy/google-sign-in/uz/", "O‘zbekcha"),
     )
     language_links = "".join(
@@ -298,8 +301,8 @@ def render_google_signin_privacy(path, settings_obj):
     alternates = "".join(
         f'<link rel="alternate" hreflang="{esc(item["lang"])}" href="{esc(origin + dest)}">'
         for dest, item in GOOGLE_SIGNIN_PRIVACY_PAGES.items()
-        if dest != "/privacy/google-sign-in/"
-    ) + f'<link rel="alternate" hreflang="x-default" href="{esc(origin)}/privacy/google-sign-in/">'
+        if dest != GOOGLE_SIGNIN_RU_ALIAS
+    ) + f'<link rel="alternate" hreflang="x-default" href="{esc(origin + GOOGLE_SIGNIN_RU_CANONICAL)}">'
     sections = "".join(
         f'<section><h2>{esc(title)}</h2><p>{esc(body)}</p></section>'
         for title, body in page["sections"]

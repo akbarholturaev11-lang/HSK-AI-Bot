@@ -16,7 +16,9 @@ from app.api.public_site import (
     indexnow_payload,
 )
 from app.public_site.content import DOWNLOAD_PATH, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGE_TRANSLATIONS, PAGES
-from app.public_site.render import attribution, public_origin
+from app.public_site.render import (
+    GOOGLE_SIGNIN_RU_ALIAS, GOOGLE_SIGNIN_RU_CANONICAL, attribution, public_origin,
+)
 
 ORIGIN = "https://learn.example.com"
 
@@ -92,6 +94,12 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(moved.headers["cache-control"], "public, max-age=300")
                 original = await client.get(official + path)
                 self.assertEqual(original.status_code, 200, path)
+                moved_head = await client.head(old + path)
+                self.assertEqual(moved_head.status_code, 301, path)
+                self.assertEqual(moved_head.headers["location"], official + path)
+                original_head = await client.head(official + path)
+                self.assertEqual(original_head.status_code, 200, path)
+                self.assertEqual(original_head.content, b"")
 
             # Critical service endpoints, ownership checks and crawler discovery
             # must stay on the old host; never redirect the whole Railway domain.
@@ -361,6 +369,8 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         urls = ElementTree.fromstring(response.content).findall("{*}url/{*}loc")
         self.assertEqual([u.text for u in urls], [ORIGIN + path for path in SITEMAP_PATHS])
         self.assertNotIn("lastmod", response.text)
+        self.assertIn(GOOGLE_SIGNIN_RU_CANONICAL, SITEMAP_PATHS)
+        self.assertNotIn(GOOGLE_SIGNIN_RU_ALIAS, SITEMAP_PATHS)
         robots = await self.client.get("/robots.txt")
         self.assertEqual(robots.status_code, 200)
         self.assertIn(f"Sitemap: {ORIGIN}/sitemap.xml", robots.text)
@@ -429,9 +439,9 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
     async def test_every_legal_and_account_page_is_linked(self):
         legal_paths = ("/privacy", "/privacy#security", "/terms", "/account-deletion")
         google_by_lang = {
-            "/": "/privacy/google-sign-in/ru/",
+            "/": GOOGLE_SIGNIN_RU_CANONICAL,
             "/tj/": "/privacy/google-sign-in/tj/",
-            "/ru/": "/privacy/google-sign-in/ru/",
+            "/ru/": GOOGLE_SIGNIN_RU_CANONICAL,
             "/uz/": "/privacy/google-sign-in/uz/",
         }
         for path, google in google_by_lang.items():
@@ -672,7 +682,14 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(response.status_code, 200, path)
             parsed = Tags(response.text)
             self.assertEqual(parsed.find("html")[0]["lang"], page["lang"])
-            self.assertEqual(parsed.find("link", rel="canonical")[0]["href"], ORIGIN + path)
+            canonical_path = GOOGLE_SIGNIN_RU_CANONICAL if path == GOOGLE_SIGNIN_RU_ALIAS else path
+            self.assertEqual(parsed.find("link", rel="canonical")[0]["href"], ORIGIN + canonical_path)
+            self.assertEqual({tag["hreflang"]: tag["href"] for tag in parsed.find("link", rel="alternate") if "hreflang" in tag}, {
+                "ru": ORIGIN + GOOGLE_SIGNIN_RU_CANONICAL,
+                "tg": ORIGIN + "/privacy/google-sign-in/tj/",
+                "uz": ORIGIN + "/privacy/google-sign-in/uz/",
+                "x-default": ORIGIN + GOOGLE_SIGNIN_RU_CANONICAL,
+            })
             self.assertIn(page["h1"], response.text)
             self.assertIn("Google", response.text)
             self.assertNotIn("telegram-web-app.js", response.text)
