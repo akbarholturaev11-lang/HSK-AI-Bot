@@ -284,6 +284,57 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(titles), len(PAGES))
         self.assertEqual(len(descriptions), len(PAGES))
 
+    async def test_localized_course_sample_uses_only_existing_public_projection(self):
+        from app.services.course_sales_preview import public_sales_preview
+        preview = public_sales_preview()
+        self.assertIsNotNone(preview)
+        for lang, locale in (("ru", "ru"), ("uz", "uz"), ("tj", "tj")):
+            response = await self.client.get(f"/{lang}/hsk/")
+            self.assertEqual(response.status_code, 200)
+            html = response.text
+            self.assertIn("HSK 2.0", html)
+            self.assertIn("HSK 3.0", html)
+            self.assertIn("N1–N3", html)
+            first = html.split('<section class="content-card" id="hsk1">', 1)[1].split("</section>", 1)[0]
+            self.assertEqual(len(Tags(first).find("span", lang="zh-Hans")), 3)
+            for item in preview["outcome"]["can_do"]:
+                from html import escape
+                self.assertIn(escape(item["zh"]), first)
+                self.assertIn(escape(item["pinyin"]), first)
+                self.assertIn(escape(item["translation"][locale]), first)
+            self.assertNotIn("next_outcome_preview", html)
+            self.assertNotIn("active_words", html)
+        self.assertNotIn('lang="zh-Hans"', (await self.client.get("/ru/")).text)
+
+    async def test_course_sample_failure_does_not_break_public_html(self):
+        from unittest.mock import patch
+        with patch("app.public_site.render.public_sales_preview", return_value=None):
+            response = await self.client.get("/uz/hsk/")
+            self.assertEqual(response.status_code, 200)
+            self.assertNotIn('lang="zh-Hans"', response.text)
+            self.assertIn("HSK 1", response.text)
+
+    async def test_beginner_and_ai_pages_have_worked_examples(self):
+        for lang in ("ru", "uz", "tj"):
+            beginner = (await self.client.get(f"/{lang}/learn-chinese/")).text
+            for value in ("妈", "mā", "马", "mǎ", "你学中文吗？", "Nǐ xué Zhōngwén ma?"):
+                self.assertIn(value, beginner)
+            ai = (await self.client.get(f"/{lang}/ai-chinese-teacher/")).text
+            for value in ("我学中文。", "Wǒ xué Zhōngwén."):
+                self.assertIn(value, ai)
+
+    def test_shared_course_projection_does_not_expose_extra_fields(self):
+        from app.services.course_sales_preview import sales_value_projection
+        raw = json.loads(Path("app/static/course_v3_data/hsk1/lesson_03.json").read_text(encoding="utf-8"))
+        raw["private_marker"] = "never publish"
+        raw["outcome"]["can_do"][0]["private_marker"] = "never publish"
+        result = sales_value_projection(raw)
+        self.assertIsNotNone(result)
+        self.assertNotIn("private_marker", json.dumps(result))
+        self.assertEqual(set(result), {"outcome", "next_outcome_preview"})
+        del raw["outcome"]["can_do"][0]["translation"]["tj"]
+        self.assertIsNone(sales_value_projection(raw))
+
     async def test_branded_homepage_is_distinct_and_canonical(self):
         home = await self.client.get("/")
         self.assertEqual(home.status_code, 200)

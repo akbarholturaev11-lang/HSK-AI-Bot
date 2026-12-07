@@ -10,12 +10,15 @@ from app.public_site.content import (
     DOWNLOAD_PATH,
     GOOGLE_SIGNIN_PRIVACY_PAGES,
     HOME_PATHS,
+    HSK_SAMPLE_TITLES,
     NAV_LABELS,
     PAGE_PATHS,
     PAGE_TRANSLATIONS,
     PAGES,
     RELATED_LINKS,
 )
+
+from app.services.course_sales_preview import public_sales_preview
 
 BOT_URL = "https://t.me/darsi_chini_bot"
 SUPPORT_URL = "https://t.me/hskai_support_bot"
@@ -156,6 +159,20 @@ def structured_data(path, origin):
     return {"@context": "https://schema.org", "@graph": graph}
 
 
+def render_hsk_public_sample(lang):
+    """Render only the fixed public marketing projection, not full course data."""
+    preview = public_sales_preview()
+    if preview is None:
+        return ""
+    locale = "tj" if lang == "tg" else lang
+    rows = "".join(
+        f'<li><span lang="zh-Hans">{escape(item["zh"])}</span> — '
+        f'{escape(item["pinyin"])} — {escape(item["translation"][locale])}</li>'
+        for item in preview["outcome"]["can_do"]
+    )
+    return f'<h3>{escape(HSK_SAMPLE_TITLES[lang])}</h3><ul>{rows}</ul>'
+
+
 def render_page(path, settings_obj, tags=None):
     tags = tags or {}
     page = PAGES[path]
@@ -200,9 +217,10 @@ def render_page(path, settings_obj, tags=None):
     )
     nav_aria = {"tg": "Паймоиши асосӣ", "ru": "Основная навигация", "uz": "Asosiy navigatsiya"}[lang]
     mobile_nav = f'<details class="mobile-nav"><summary aria-label="{esc(labels["more"])}" title="{esc(labels["more"])}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav class="mobile-nav-links" aria-label="{nav_aria}">{nav_items}</nav></details>'
+    hsk_sample = render_hsk_public_sample(lang) if group == "hsk" else ""
     sections = "".join(
         f'<section class="content-card" id="{"hsk" + str(i + 1) if group == "hsk" and i < 4 else "section" + str(i + 1)}">'
-        f'<h2>{esc(title)}</h2><p>{esc(body)}</p></section>'
+        f'<h2>{esc(title)}</h2><p>{esc(body)}</p>{hsk_sample if i == 0 else ""}</section>'
         for i, (title, body) in enumerate(page["sections"]))
     related = RELATED_LINKS.get(page.get("content_group"), {}).get(lang, ())
     cards = "".join(

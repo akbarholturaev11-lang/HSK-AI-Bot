@@ -121,9 +121,9 @@ PAGES = {
         "lang": "tg", "title": "HSK ба тоҷикӣ: курсҳои HSK 1–4 — HSK AI",
         "description": "Барои омӯзиши HSK ба тоҷикӣ аз куҷо оғоз кунем? Роҳнамои интихоби маводи HSK 1–4, машқи калимаҳо ва такрори дарсҳо дар HSK AI.",
         "h1": "HSK ба тоҷикӣ: роҳи омӯзиш аз дарс то машқ",
-        "intro": "HSK AI барои омӯзиши забони чинӣ маводи HSK 1–4 дорад. Ин саҳифа ба интихоби роҳи омӯзиш кумак мекунад; он тавсифи расмии имтиҳон ё ваъдаи гирифтани сертификат нест.",
+        "intro": "Дар HSK AI дарсҳои HSK 2.0 (сатҳҳои 1–4) ва маводи HSK 3.0 (N1–N3) мавҷуданд. Ин сатҳҳои барномаанд, на тавсифи расмии имтиҳон. Шартҳои дастрасиро дар барнома санҷед.",
         "sections": [
-            ("HSK 1: асосҳоро мустаҳкам кунед", "Агар нав оғоз карда бошед, ба пинйин, оҳангҳо ва ҷумлаҳои кӯтоҳ диққат диҳед. Калимаи навро танҳо нахонед: онро гӯш кунед, такрор кунед ва бо маънояш пайваст намоед. Салом додан ва худро шинос кардан барои машқи аввал муносибанд."),
+            ("HSK 1: асосҳоро мустаҳкам кунед", "Агар нав оғоз карда бошед, ба пинйин, оҳангҳо ва ҷумлаҳои кӯтоҳ диққат диҳед. Калимаи навро танҳо нахонед: онро гӯш кунед, такрор кунед ва бо маънояш пайваст намоед. Машқ: дӯстатон узр мепурсад. Шумо чӣ мегӯед, то ӯро ором кунед? Ҷавоб: 没关系 — méi guānxi — ҳеҷ гап не. Ин ибораро баъд аз узрхоҳӣ истифода мебаранд."),
             ("HSK 2: аз калима ба ҷумла", "Пеш аз маводи нав санҷед, ки оё бе нигоҳ кардан ба тарҷума ҷумлаи сода сохта метавонед. Барои машқ як хабарро ба савол табдил диҳед, шахс ё вақтро иваз кунед ва фарқи маъноро шарҳ диҳед."),
             ("HSK 3: матнро бо маъно хонед", "Ҳангоми хондани гуфтугӯ аввал мавзӯъро фаҳмед, баъд калимаҳои ношиносро ҷудо кунед. Ҳар ҷумларо калима ба калима тарҷума накунед. Дар охир мазмунро бо чанд ҷумлаи кӯтоҳи худ бозгӯ кунед."),
             ("HSK 4: истифодаи дақиқтар", "Дар маводи HSK 4 ба интихоби калима ва робитаи ҷумлаҳо диққат диҳед. Ду ҷумлаи монандро муқоиса кунед: чаро дар яке ин калима муносиб аст? Барои ҷавоб аз мисолҳои дарс ва шарҳи AI истифода баред, сипас худатон мисол нависед."),
@@ -140,7 +140,7 @@ PAGES = {
             ("Пинйинро ҳамчун роҳнамои садо истифода баред", "Пинйин навишти талаффуз бо ҳарфҳои лотинӣ аст. Он тарҷума нест ва талаффузаш ҳамеша ба хондани ҳарфи лотинӣ дар тоҷикӣ монанд нест. Намунаи овозиро гӯш кунед ва баъд аз рӯйи пинйин такрор намоед."),
             ("Оҳанг ҷузъи калима аст", "Дар чинии мандарин чор оҳанги асосӣ ва оҳанги бетараф ҳаст. Масалан, 妈 — mā — модар; 马 — mǎ — асп. Аломати болои садонокро нодида нагиред. Аввал ҳар калимаро ҷудо, баъд дар ҷумла гӯш кунед."),
             ("Иероглиф, пинйин ва маъно", "Барои ҳар калима се сутун созед: иероглиф, пинйин, маънои тоҷикӣ. Як сутунро пӯшонда, аз хотир ҷавоб диҳед. Агар танҳо пинйинро хонед, шинохтани худи иероглифро алоҳида машқ кунед."),
-            ("Ҷумлаи аввалро тағйир диҳед", "Намуна: 我学中文。 — Wǒ xué Zhōngwén. — Ман забони чинӣ меомӯзам. Барои савол зарраи 吗 — ma-ро дар охир илова кунед: 你学中文吗？ — Nǐ xué Zhōngwén ma? — Оё ту забони чинӣ меомӯзӣ? Ба ҷойи танҳо аз ёд кардан, фарқи ду ҷумларо фаҳмонед."),
+            ("Ҷумлаи аввалро тағйир диҳед", "Намуна: 我学中文。 — Wǒ xué Zhōngwén. — Ман забони чинӣ меомӯзам. Барои савол зарраи 吗 — ma-ро дар охир илова кунед: 你学中文吗？ — Nǐ xué Zhōngwén ma? — Оё ту забони чинӣ меомӯзӣ? Санҷиш: барои «Ман забони чинӣ меомӯзам» кадом ҷонишин лозим аст — 我 (wǒ) ё 你 (nǐ)? Ҷавоб: 我 (wǒ) — ман; 你 (nǐ) — ту."),
             ("Машқи кӯтоҳи ҳаррӯза", "Пешниҳод: чанд дақиқа шунидан, як қисми дарс, баъд як ҷумлаи мустақилона. Рӯзи дигар аз хотир такрор кунед. Дар HSK AI луғат, тестҳо, машқи талаффуз ва пешрафт ҳастанд; AI барои саволҳо кумак мекунад. Русӣ ва ӯзбекӣ низ дастгирӣ мешаванд."),
         ],
     },
@@ -150,7 +150,7 @@ PAGES = {
         "h1": "Ёрдамчии AI барои фаҳмидан ва машқ кардани чинӣ",
         "intro": "HSK AI омӯзиши пайдарпайро бо саволу ҷавоби AI мепайвандад. Барои омӯзандагони тоҷикзабон, бо дастгирии русӣ ва ӯзбекӣ. AI ба дарс кумак мекунад; ҷои омӯзгор ё санҷиши мустақили донишро пурра намегирад.",
         "sections": [
-            ("Саволи мушаххас диҳед", "Ба ҷойи «грамматикаро фаҳмон», ҷумла ва мушкили худро нависед. Масалан: «Дар ҷумлаи 我学中文。 — Wǒ xué Zhōngwén. — Ман забони чинӣ меомӯзам, тартиби калимаҳоро ба тоҷикӣ шарҳ деҳ». Баъд як мисоли ҳамсатҳ пурсед."),
+            ("Саволи мушаххас диҳед", "Намунаи савол: «我学中文。 — Wǒ xué Zhōngwén. — Ман забони чинӣ меомӯзам. Чаро калимаҳо бо ин тартибанд?» Намунаи шарҳи таҳриршуда: 我 (wǒ) — мубтадо, 学 (xué) — феъл, 中文 (Zhōngwén) — пуркунанда. Ин ҷавоби зиндаи AI нест."),
             ("Аввал кӯшиши худро нишон диҳед", "Худатон ҷумла созед ва баъд пурсед: «Хатои ҷумлаам дар куҷост? Сабабро фаҳмон ва ба ман як машқи монанд деҳ». Бо ин роҳ шарҳ ба мушкили шумо дахл дорад. Ҷавоби тайёрро нусхабардорӣ накунед; ҷумлаи ислоҳшударо аз хотир нависед."),
             ("Овозро ба маъно пайваст кунед", "Дар машқи талаффуз аввал намунаро гӯш кунед, баъд такрор кунед. Барои гуфтугӯи AI мавзӯи шинос интихоб кунед: шиносоӣ, хӯрок ё нақшаи рӯз. Бо ҷумлаҳои кӯтоҳи сатҳи худ оғоз кунед ва калимаҳои курси охиринро истифода баред."),
             ("Ҷавобро санҷед", "AI метавонад тарҷума, оҳанг ё қоидаи грамматикаро нодуруст шарҳ диҳад. Агар ҷавоб ба маводи дарс мувофиқ набошад, аз омӯзгор ё манбаи боэътимод санҷед. Хатои шинохти овозро ҳамеша хатои дониши худ ҳисоб накунед."),
@@ -179,9 +179,9 @@ PAGES.update({
         "HSK imtihoniga tayyorgarlik: HSK 1–4 — HSK AI",
         "HSK 1–4 ni o‘zbek tilida o‘rganish: darslar, lug‘at, grammatika va mashqlar. HSK AI kurslari Android, desktop va Telegram Mini App’da mavjud.",
         "HSK 1–4 ni bosqichma-bosqich o‘rganing",
-        "HSK AI’da xitoy tilini darajalar bo‘yicha o‘rganish uchun HSK 1–4 kurs materiallari bor. Dars, mashq va takrorni bir tartibda olib boring; imtihon natijasi kafolatlanmaydi.",
+        "HSK AI’da HSK 2.0 (1–4-darajalar) va HSK 3.0 (N1–N3) materiallari mavjud. Bu ilovadagi kurslar, imtihonning rasmiy tavsifi emas. Kirish shartlarini ilovada tekshiring.",
         [
-            ("HSK 1: asoslardan boshlang", "Pinyin, ohanglar va kundalik iboralarni o‘rganing. Yangi so‘zni tinglang, ieroglifini ko‘ring va tarjimasini eslab, oddiy gapda ishlating."),
+            ("HSK 1: asoslardan boshlang", "Pinyin, ohanglar va kundalik iboralarni o‘rganing. Mashq: do‘stingiz uzr so‘radi. Uni tinchlantirish uchun nima deysiz? Javob: 没关系 — méi guānxi — hech gap emas. Bu ibora uzrga javoban ishlatiladi."),
             ("HSK 2: gap tuzishni mashq qiling", "Tanish so‘zlarni yangi vaziyatda ishlating. Gapdagi shaxs yoki vaqtni almashtirib, ma’no qanday o‘zgarishini tekshiring."),
             ("HSK 3: matnni mazmuni bilan o‘qing", "Avval dialogning umumiy mazmunini tushuning, so‘ng notanish so‘zlarni ajrating. Oxirida fikrni o‘z so‘zlaringiz bilan qayta ayting."),
             ("HSK 4: aniqroq ifoda qiling", "O‘xshash so‘z va gaplarni dars misollari bilan taqqoslang. AI izohidan yordam sifatida foydalaning va o‘zingiz yangi misol tuzing."),
@@ -193,9 +193,9 @@ PAGES.update({
         "Подготовка к HSK: уровни 1–4 — HSK AI",
         "Изучайте HSK 1–4 с уроками, лексикой, грамматикой и практикой. Курсы HSK AI доступны в Android, desktop и Telegram Mini App.",
         "Изучайте HSK 1–4 последовательно",
-        "В HSK AI есть материалы курсов HSK 1–4. Связывайте уроки, практику и повторение; платформа не гарантирует результат экзамена.",
+        "В HSK AI есть материалы HSK 2.0 (уровни 1–4) и HSK 3.0 (N1–N3). Это уровни курсов приложения, а не официальное описание экзамена. Условия доступа проверяйте в приложении.",
         [
-            ("HSK 1: начните с основ", "Изучайте пиньинь, тоны и повседневные фразы. Слушайте новое слово, смотрите иероглиф, вспоминайте перевод и используйте слово в коротком предложении."),
+            ("HSK 1: начните с основ", "Изучайте пиньинь, тоны и повседневные фразы. Проверьте себя: друг извинился. Как ответить, что ничего страшного? Ответ: 没关系 — méi guānxi — ничего страшного. Так можно ответить на извинение."),
             ("HSK 2: практикуйте построение фраз", "Используйте знакомую лексику в новой ситуации. Меняйте в предложении человека или время и проверяйте, как меняется смысл."),
             ("HSK 3: читайте, понимая содержание", "Сначала уловите общий смысл диалога, затем разберите незнакомые слова. В конце перескажите содержание своими словами."),
             ("HSK 4: выражайте мысли точнее", "Сравнивайте похожие слова и предложения на примерах из урока. Используйте объяснение AI как подсказку и составьте собственный пример."),
@@ -210,9 +210,9 @@ PAGES.update({
         "Boshida tovush, ieroglif va ma’noni birga o‘rganing. HSK AI darslari xitoy tilini HSK 1–4 bosqichlari bo‘yicha o‘rganish va mashq qilishga yordam beradi.",
         [
             ("Pinyin talaffuzga yo‘l ko‘rsatadi", "Pinyin xitoycha tovushlarni lotin harflarida ko‘rsatadi; u tarjima emas. Harfni o‘qish bilan cheklanmay, audio namunani tinglang va takrorlang."),
-            ("Ohangni ham eshiting", "Mandarin tilida ohang so‘z ma’nosini o‘zgartirishi mumkin. Avval bo‘g‘inlarni alohida tinglang, keyin ularni gap ichida qayta mashq qiling."),
+            ("Ohangni ham eshiting", "Mandarin tilida to‘rtta asosiy ohang va neytral ohang bor. Masalan, 妈 — mā — ona; 马 — mǎ — ot. Birinchi ohang tekis, uchinchi ohang pastga tushib ko‘tariladi (alohida aytilganda)."),
             ("Iyeroglif, pinyin va tarjima", "Har bir yangi so‘zni uch tomondan eslab qoling: ieroglifini taning, pinyinini ayting va ma’nosini tushuntiring. Bir ustunni yopib, javobni xotiradan toping."),
-            ("Birinchi gapni o‘zgartirib ko‘ring", "我学中文。 — Wǒ xué Zhōngwén. — Men xitoy tilini o‘rganyapman. Shu gapni savolga aylantiring yoki undagi so‘zlardan birini almashtiring."),
+            ("Birinchi gapni o‘zgartirib ko‘ring", "我学中文。 — Wǒ xué Zhōngwén. — Men xitoy tilini o‘rganyapman. Mashq: «Sen xitoy tilini o‘rganyapsanmi?» deb so‘rang. Javob: 你学中文吗？ — Nǐ xué Zhōngwén ma? 吗 (ma) darak gap oxirida ha/yo‘q savolini hosil qiladi."),
             ("Qisqa mashqni odat qiling", "Bir darsni o‘ting, bir necha so‘zni takrorlang va mustaqil gap tuzing. HSK AI’da kurs, lug‘at, testlar va talaffuz mashqlari mavjud; kirish shartlari ilovada ko‘rsatiladi."),
         ],
     ),
@@ -224,9 +224,9 @@ PAGES.update({
         "С самого начала связывайте звучание, иероглиф и значение. Уроки HSK AI помогают изучать китайский по уровням HSK 1–4 и сразу переходить к практике.",
         [
             ("Пиньинь помогает услышать произношение", "Пиньинь записывает китайские звуки латинскими буквами, но не является переводом. Слушайте аудиообразец и повторяйте, а не полагайтесь только на чтение."),
-            ("Слушайте тоны", "В китайском языке тон может менять значение слова. Сначала слушайте слоги отдельно, затем повторяйте их в коротких фразах."),
+            ("Слушайте тоны", "В мандаринском китайском четыре основных тона и нейтральный тон. Например, 妈 — mā — мама; 马 — mǎ — лошадь. Первый тон ровный, третий в изолированном произношении понижается и поднимается."),
             ("Иероглиф, пиньинь и перевод", "Запоминайте новое слово с трёх сторон: узнавайте иероглиф, произносите пиньинь и вспоминайте значение. Закройте один столбец и проверьте себя."),
-            ("Измените первую фразу", "我学中文。 — Wǒ xué Zhōngwén. — Я учу китайский. Попробуйте превратить фразу в вопрос или заменить в ней одно слово."),
+            ("Измените первую фразу", "我学中文。 — Wǒ xué Zhōngwén. — Я учу китайский. Задание: спросите «Ты учишь китайский?». Ответ: 你学中文吗？ — Nǐ xué Zhōngwén ma? Частица 吗 (ma) в конце утвердительного предложения образует вопрос с ответом «да» или «нет»."),
             ("Занимайтесь небольшими подходами", "Пройдите урок, повторите несколько слов и составьте собственную фразу. В HSK AI есть курсы, словарь, тесты и упражнения на произношение; условия доступа показаны в приложении."),
         ],
     ),
@@ -237,7 +237,7 @@ PAGES.update({
         "AI yordamchi bilan xitoy tilini tushuning va mashq qiling",
         "HSK AI kurs darslarini AI savol-javobi bilan birlashtiradi. Yordamchidan aniq so‘z, gap yoki xato haqida so‘rang; AI javobini dars bilan tekshirib boring.",
         [
-            ("Savolni aniq bering", "Faqat «grammatikani tushuntir» demang. Xitoycha gapni yuboring va qaysi qismi tushunarsizligini yozing: «我学中文 jumlasidagi so‘z tartibini tushuntir» kabi."),
+            ("Savolni aniq bering", "Namuna savol: «我学中文。 — Wǒ xué Zhōngwén. — Men xitoy tilini o‘rganyapman. Nega so‘zlar shu tartibda?» Tahrirlangan izoh namunasi: 我 (wǒ) — ega, 学 (xué) — fe’l, 中文 (Zhōngwén) — to‘ldiruvchi. Bu AI’ning jonli javobi emas."),
             ("Avval o‘zingiz urinib ko‘ring", "O‘z gapingizni yozib, xatoni va sababini so‘rang. Keyin o‘xshash mashq so‘rab, tuzatilgan gapni xotiradan qayta yozing."),
             ("Ovoz bilan mashq qiling", "Talaffuz bo‘limidagi namunani tinglang va takrorlang. Ovozli suhbatda qisqa va tanish mavzudan boshlang; kerakli funksiya ilovadagi tegishli bo‘limda ochiladi."),
             ("Javobni tekshiring", "AI ba’zan tarjima, ohang yoki grammatikani noto‘g‘ri izohlashi mumkin. Shubhali javobni dars materiali yoki o‘qituvchi bilan solishtiring."),
@@ -251,7 +251,7 @@ PAGES.update({
         "Разбирайте китайский и практикуйтесь с AI-помощником",
         "HSK AI объединяет последовательные уроки с вопросами к AI. Спрашивайте о конкретном слове, предложении или ошибке и сверяйте ответ с материалом урока.",
         [
-            ("Задавайте конкретный вопрос", "Вместо общего «объясни грамматику» отправьте китайское предложение и укажите, что именно непонятно: например, попросите разобрать порядок слов в 我学中文。"),
+            ("Задавайте конкретный вопрос", "Пример вопроса: «我学中文。 — Wǒ xué Zhōngwén. — Я учу китайский. Почему слова стоят именно так?» Пример проверенного редакционного объяснения: 我 (wǒ) — подлежащее, 学 (xué) — глагол, 中文 (Zhōngwén) — дополнение. Это не ответ AI в реальном времени."),
             ("Сначала попробуйте сами", "Напишите собственную фразу, затем спросите, где ошибка и почему. Попросите похожее упражнение и попробуйте восстановить исправленное предложение по памяти."),
             ("Практикуйте произношение", "Слушайте аудиообразец в разделе произношения и повторяйте. В голосовом разговоре начните с короткой знакомой темы; функция открывается в соответствующем разделе приложения."),
             ("Проверяйте ответы", "AI иногда ошибается в переводе, тонах или грамматике. Сомнительное объяснение сравните с уроком или уточните у преподавателя."),
@@ -569,3 +569,7 @@ CTA = {"tg": "Ботро дар Telegram кушоед", "ru": "Открыть б
 DOWNLOAD_CTA = {"tg": "Барномаҳои HSK AI-ро боргирӣ кунед",
                 "ru": "Скачать приложения HSK AI",
                 "uz": "HSK AI ilovalarini yuklab olish"}
+
+
+# Public HSK sample headings; the actual examples use the existing safe course projection.
+HSK_SAMPLE_TITLES = {"ru": "Пример из курса HSK 1", "uz": "HSK 1 kursidan namuna", "tg": "Намуна аз курси HSK 1"}
