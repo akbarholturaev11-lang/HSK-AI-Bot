@@ -31,7 +31,7 @@ STATIC = Path(__file__).resolve().parents[1] / "static"
 GOOGLE_VERIFICATION_FILENAME = "google4575dc78c69e5824.html"
 GOOGLE_VERIFICATION_CONTENT = b"google-site-verification: google4575dc78c69e5824.html"
 PUBLIC_CONTENT_PATHS = tuple(PAGES) + tuple(REFERENCE_PAGES)
-SITEMAP_PATHS = PUBLIC_CONTENT_PATHS + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-deletion") + tuple(
+SITEMAP_PATHS = tuple(PAGES) + tuple(path for path, page in REFERENCE_PAGES.items() if not page.get("noindex")) + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-deletion") + tuple(
     path for path in GOOGLE_SIGNIN_PRIVACY_PAGES if path != GOOGLE_SIGNIN_RU_ALIAS
 )
 
@@ -309,6 +309,7 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
 
     @router.get("/llms.txt")
     async def llms_information():
+        release_links = "\\n".join(f"- {page[\"title\"]}: {origin}{path}" for path, page in REFERENCE_PAGES.items() if path != "/knowledge/" and not page.get("noindex"))
         # A public, concise, text-only directory; no private user data or invented claims.
         body = f"""# HSK AI — официальный сайт приложения для изучения китайского языка
 
@@ -354,6 +355,7 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
 - Конфиденциальность входа через Google: {origin}/privacy/google-sign-in/
 - Условия использования: {origin}/terms
 - English product and learning reference: {origin}/knowledge/
+{release_links}
 - Sitemap: {origin}/sitemap.xml
 
 ## Проверенные официальные каналы

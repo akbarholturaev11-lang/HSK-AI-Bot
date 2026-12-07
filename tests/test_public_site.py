@@ -84,7 +84,8 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
                                base_url=official, follow_redirects=False) as client:
             # Every existing language/guide page, public privacy and legal page
             # gets an exact-path 301; no unexpected home-page catch-all.
-            paths = tuple(PAGES) + ("/knowledge/",) + tuple(GOOGLE_SIGNIN_PRIVACY_PAGES) + (
+            from app.public_site.content import REFERENCE_PAGES
+            paths = tuple(PAGES) + tuple(REFERENCE_PAGES) + tuple(GOOGLE_SIGNIN_PRIVACY_PAGES) + (
                 "/privacy", "/terms", "/account-deletion",
             )
             for path in paths:
@@ -368,6 +369,58 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(allowed(robots, agent, path))
             self.assertFalse(allowed(robots, agent, path + "private"))
         self.assertIn(path, (await self.client.get("/llms.txt")).text)
+
+    async def test_empty_news_and_release_notes_are_public_but_not_indexed(self):
+        from app.public_site.content import NEWS_PATHS
+        robots = (await self.client.get("/robots.txt")).text
+        sitemap = (await self.client.get("/sitemap.xml")).text
+        for lang, path in NEWS_PATHS.items():
+            response = await self.client.get(path)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["content-language"], lang)
+            self.assertEqual(Tags(response.text).find("meta", name="robots")[0]["content"], "noindex,follow")
+            self.assertEqual(Tags(response.text).find("link", rel="canonical")[0]["href"], ORIGIN + path)
+            self.assertNotIn(path, SITEMAP_PATHS)
+            self.assertNotIn(ORIGIN + path, sitemap)
+            self.assertTrue(allowed(robots, "Googlebot", path))
+            self.assertFalse(allowed(robots, "Googlebot", path + "private"))
+            self.assertEqual((await self.client.get(path + "private")).status_code, 404)
+            self.assertEqual((await self.client.head(path)).content, b"")
+        for locale, lang in (("ru", "ru"), ("uz", "uz"), ("tj", "tg")):
+            home = (await self.client.get(f"/{locale}/")).text
+            self.assertTrue(Tags(home).find("a", href=NEWS_PATHS[lang]))
+
+    def test_release_catalog_localization_dedupe_and_public_corrections(self):
+        from copy import deepcopy
+        from app.public_site.content import build_release_pages, NEWS_PATHS
+        # Synthetic fixture only: never part of PUBLIC_RELEASES or published routes.
+        record = {
+            "id": "test-update", "date": "2026-01-01", "kind": "major",
+            "version": "test", "platform": "test", "source_url": "https://example.com/release",
+            "copy": {lang: {"title": "test " + lang, "summary": "summary", "body": "body"}
+                     for lang in ("ru", "uz", "tg")},
+            "corrections": [{"date": "2026-01-02", "copy": {lang: "correction" for lang in ("ru", "uz", "tg")}}],
+        }
+        pages = build_release_pages([record])
+        for lang in ("ru", "uz", "tg"):
+            path = NEWS_PATHS[lang] + "2026-01-01-test-update/"
+            self.assertEqual(pages[path]["alternates"][lang], path)
+            self.assertEqual(set(pages[path]["alternates"]), {"ru", "uz", "tg"})
+            self.assertEqual(pages[path]["corrections"], [("2026-01-02", "correction")])
+            self.assertFalse(pages[NEWS_PATHS[lang]]["noindex"])
+        self.assertTrue(pages["/release-notes/"]["noindex"])
+        with self.assertRaises(ValueError):
+            build_release_pages([record, record])
+        missing = deepcopy(record)
+        del missing["copy"]["tg"]
+        with self.assertRaises(ValueError):
+            build_release_pages([missing])
+        minor = dict(record, id="minor-update", kind="minor", corrections=[],
+                     copy={"en": {"title": "minor", "summary": "summary", "body": "body"}})
+        pages = build_release_pages([minor])
+        self.assertFalse(pages["/release-notes/"]["noindex"])
+        self.assertEqual(len(pages["/release-notes/"]["entries"]), 1)
+        self.assertEqual(len(pages), 4)
 
     async def test_branded_homepage_is_distinct_and_canonical(self):
         home = await self.client.get("/")

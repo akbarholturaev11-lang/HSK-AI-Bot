@@ -1,5 +1,9 @@
 """Reviewed public copy. Never derive marketing claims from user statistics."""
 
+from datetime import date
+import re
+from urllib.parse import urlsplit
+
 DOWNLOAD_PATH = "/download"
 
 # Legal notices are kept outside PAGES so they are not treated as marketing pages.
@@ -609,3 +613,97 @@ REFERENCE_LINK_LABELS = {
     "uz": "Bilimlar bazasi (English)",
     "tg": "Пойгоҳи дониш (English)",
 }
+
+
+# Release records are authored only after actual platform deployment/readback.
+# One ID, date, version and public evidence URL; one translation per required
+# locale. No auto-generated entries from commits, feature flags or drafts.
+# Empty intentionally until a verified user-facing release is approved here.
+PUBLIC_RELEASES = ()
+NEWS_LABELS = {
+    "ru": ("Новости HSK AI", "Проверенные крупные обновления HSK AI.", "Пока нет опубликованных новостей.", "Дата публикации", "Версия", "Платформа", "Источник", "Исправления"),
+    "uz": ("HSK AI yangiliklari", "HSK AI’ning tasdiqlangan yirik yangilanishlari.", "Hozircha e’lon qilingan yangilik yo‘q.", "E’lon qilingan sana", "Versiya", "Platforma", "Manba", "Tuzatishlar"),
+    "tg": ("Ахбори HSK AI", "Навсозиҳои бузурги тасдиқшудаи HSK AI.", "Ҳоло ахбори нашршуда нест.", "Санаи нашр", "Версия", "Платформа", "Манбаъ", "Ислоҳот"),
+    "en": ("HSK AI release notes", "Verified smaller user-facing updates to HSK AI.", "No release notes published yet.", "Published", "Version", "Platform", "Source", "Corrections"),
+}
+NEWS_PATHS = {"ru": "/ru/news/", "uz": "/uz/news/", "tg": "/tj/news/"}
+NEWS_PATHS["en"] = "/release-notes/"
+
+
+def build_release_pages(records):
+    """Build exact public routes from the reviewed release catalog; reject bad records."""
+    pages, seen = {}, set()
+    grouped = {lang: [] for lang in NEWS_PATHS}
+    for release in records:
+        slug = release["id"]
+        published = date.fromisoformat(release["date"])
+        if (not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug)
+                or slug in seen or published.isoformat() != release["date"]
+                or published > date.today()):
+            raise ValueError("Invalid or duplicate public release identity/date")
+        seen.add(slug)
+        if release["kind"] not in ("major", "minor"):
+            raise ValueError("Invalid public release kind")
+        locales = ("ru", "uz", "tg") if release["kind"] == "major" else ("en",)
+        if set(release["copy"]) != set(locales):
+            raise ValueError("Missing or unexpected public release locale")
+        if not all(isinstance(release[k], str) and release[k].strip()
+                   for k in ("version", "platform", "source_url")):
+            raise ValueError("Missing public release evidence")
+        source = urlsplit(release["source_url"])
+        if (source.scheme != "https" or not source.hostname
+                or source.username or source.password or source.query):
+            raise ValueError("Release evidence must be a public HTTPS URL")
+        for lang in locales:
+            copy = release["copy"][lang]
+            if not all(isinstance(copy[k], str) and copy[k].strip()
+                       for k in ("title", "summary", "body")):
+                raise ValueError("Missing localized release copy")
+        for correction in release.get("corrections", ()):
+            correction_date = date.fromisoformat(correction["date"])
+            if (not published <= correction_date <= date.today()
+                    or set(correction["copy"]) != set(locales)
+                    or not all(isinstance(v, str) and v.strip() for v in correction["copy"].values())):
+                raise ValueError("Invalid public correction history")
+        paths = {lang: NEWS_PATHS[lang] + release["date"] + "-" + slug + "/" for lang in locales}
+        for lang in locales:
+            grouped[lang].append(release)
+            if release["kind"] == "minor":
+                continue
+            copy = release["copy"][lang]
+            labels = NEWS_LABELS[lang]
+            pages[paths[lang]] = {
+                "lang": lang, "title": copy["title"] + " — HSK AI",
+                "description": copy["summary"], "h1": copy["title"],
+                "intro": copy["summary"], "published": release["date"],
+                "date_label": labels[3], "alternates": paths,
+                "release_id": slug, "version": release["version"],
+                "platform": release["platform"], "source_url": release["source_url"],
+                "sections": [("update", copy["title"], copy["body"])],
+                "links": [(NEWS_PATHS[lang], labels[0]), ("/download", "HSK AI")],
+                "corrections": [(item["date"], item["copy"][lang]) for item in release.get("corrections", ())],
+            }
+    for lang, path in NEWS_PATHS.items():
+        labels = NEWS_LABELS[lang]
+        entries = []
+        for release in sorted(grouped[lang], key=lambda item: (item["date"], item["id"]), reverse=True):
+            copy = release["copy"][lang]
+            entries.append({
+                "id": release["id"], "date": release["date"], "title": copy["title"],
+                "summary": copy["summary"], "body": copy["body"] if lang == "en" else "",
+                "version": release["version"], "platform": release["platform"],
+                "source_url": release["source_url"],
+                "url": path + release["date"] + "-" + release["id"] + "/" if lang != "en" else "",
+                "corrections": [(item["date"], item["copy"][lang]) for item in release.get("corrections", ())],
+            })
+        pages[path] = {
+            "lang": lang, "title": labels[0], "description": labels[1],
+            "h1": labels[0], "intro": labels[1] if entries else labels[2],
+            "sections": [], "entries": entries, "noindex": not entries,
+            "alternates": {key: NEWS_PATHS[key] for key in ("ru", "uz", "tg")} if lang != "en" else {},
+            "links": [("/knowledge/", "HSK AI knowledge base")] if lang == "en" else [(HOME_PATHS[lang], "HSK AI")],
+        }
+    return pages
+
+
+REFERENCE_PAGES.update(build_release_pages(PUBLIC_RELEASES))

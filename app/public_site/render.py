@@ -18,6 +18,8 @@ from app.public_site.content import (
     RELATED_LINKS,
     REFERENCE_PAGES,
     REFERENCE_LINK_LABELS,
+    NEWS_LABELS,
+    NEWS_PATHS,
 )
 
 from app.services.course_sales_preview import public_sales_preview
@@ -107,7 +109,7 @@ def official_footer_links(lang):
         (legal_labels[2], google_privacy),
         ("Terms of Use", "/terms"),
     )
-    help_links += ((REFERENCE_LINK_LABELS[lang], "/knowledge/"),)
+    help_links += ((REFERENCE_LINK_LABELS[lang], "/knowledge/"), (NEWS_LABELS[lang][0], NEWS_PATHS[lang]))
     help_html = "".join(
         f'<a href="{escape(url, quote=True)}" rel="noopener noreferrer">{escape(label)}</a>'
         for label, url in help_links
@@ -305,15 +307,23 @@ def render_page(path, settings_obj, tags=None):
 
 
 def render_reference_page(path, settings_obj, tags=None):
-    """Simple English reference using the same public identity and metadata."""
+    """Shared article layout for English reference and reviewed release news."""
     page = REFERENCE_PAGES[path]
+    lang = page["lang"]
     origin = public_origin(settings_obj)
     canonical = escape(origin + path)
     esc = escape
+    labels = NEWS_LABELS[lang]
+    robots = "noindex,follow" if page.get("noindex") else "index,follow"
+    hreflang = "".join(
+        f'<link rel="alternate" hreflang="{esc(code)}" href="{esc(origin + dest)}">'
+        for code, dest in page.get("alternates", {}).items()
+    )
     toc = "".join(
         f'<li><a href="#{esc(section_id)}">{esc(title)}</a></li>'
         for section_id, title, _ in page["sections"]
     )
+    toc_html = f'<nav aria-label="Contents"><ul>{toc}</ul></nav>' if toc else ""
     sections = "".join(
         f'<section id="{esc(section_id)}"><h2>{esc(title)}</h2><p>{esc(body)}</p></section>'
         for section_id, title, body in page["sections"]
@@ -322,20 +332,50 @@ def render_reference_page(path, settings_obj, tags=None):
         f'<li><a href="{esc(with_attribution(dest, tags or {}) if dest.startswith("/") else dest)}">{esc(title)}</a></li>'
         for dest, title in page["links"]
     )
+    def date_html(value):
+        return f'<time datetime="{esc(value)}">{esc(value)}</time>'
+
+    def correction_html(items):
+        if not items:
+            return ""
+        return f'<h3>{esc(labels[7])}</h3><ul>' + "".join(
+            f'<li>{date_html(when)} — {esc(copy)}</li>' for when, copy in items
+        ) + "</ul>"
+
+    def release_details(item):
+        return (
+            f'<p>{esc(labels[3])}: {date_html(item["date"])} · '
+            f'{esc(labels[4])}: {esc(item["version"])} · {esc(labels[5])}: {esc(item["platform"])}</p>'
+            f'<p><a href="{esc(item["source_url"])}">{esc(labels[6])}</a></p>'
+        )
+
+    reviewed = ""
+    if page.get("reviewed"):
+        reviewed = f'<p>Reviewed: {date_html(page["reviewed"])}</p>'
+    if page.get("published"):
+        reviewed = release_details(dict(page, date=page["published"]))
+    for item in page.get("entries", ()):
+        title = esc(item["title"])
+        if item["url"]:
+            title = f'<a href="{esc(with_attribution(item["url"], tags or {}))}">{title}</a>'
+        body = f'<p>{esc(item["body"])}</p>' if item["body"] else ""
+        corrections = correction_html(item["corrections"]) if not item["url"] else ""
+        sections += f'<section id="{esc(item["id"])}"><h2>{title}</h2><p>{esc(item["summary"])}</p>{release_details(item)}{body}{corrections}</section>'
+    sections += correction_html(page.get("corrections", ()))
+    source_heading = "Official sources and further reading" if path == "/knowledge/" else labels[6]
     schema = json.dumps(structured_data(path, origin), ensure_ascii=False).replace("<", "\\u003c")
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="{esc(lang)}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(page["title"])}</title><meta name="description" content="{esc(page["description"])}">
-<meta name="robots" content="index,follow"><link rel="canonical" href="{canonical}">
+<meta name="robots" content="{robots}"><link rel="canonical" href="{canonical}">{hreflang}
 <meta property="og:title" content="{esc(page["title"])}"><meta property="og:description" content="{esc(page["description"])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="HSK AI">
 <link rel="alternate" type="text/plain" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=5">
 <script type="application/ld+json">{schema}</script></head>
 <body class="public-page legal-page"><header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="42" height="42" alt="">HSK AI</a></header>
-<main><article><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p><p>Reviewed: <time datetime="{esc(page["reviewed"])}">{esc(page["reviewed"])}</time></p>
-<nav aria-label="Contents"><ul>{toc}</ul></nav>{sections}<section><h2>Official sources and further reading</h2><ul>{links}</ul></section></article></main>
-<footer class="site-footer"><a class="footer-brand" href="/">HSK AI</a><a href="/ru/">Русский</a><a href="/uz/">O‘zbekcha</a><a href="/tj/">Тоҷикӣ</a><a href="/terms">Terms of Use</a><a href="/privacy">Privacy Policy</a><a href="mailto:hskaiapp@gmail.com">Corrections and support</a></footer></body></html>'''
+<main><article><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p>{reviewed}{toc_html}{sections}<section><h2>{esc(source_heading)}</h2><ul>{links}</ul></section></article></main>
+<footer class="site-footer"><a class="footer-brand" href="/">HSK AI</a><a href="/ru/">Русский</a><a href="/uz/">O‘zbekcha</a><a href="/tj/">Тоҷикӣ</a><a href="/knowledge/">Knowledge base (English)</a><a href="/release-notes/">Release notes (English)</a><a href="/terms">Terms of Use</a><a href="/privacy">Privacy Policy</a><a href="mailto:hskaiapp@gmail.com">Support</a></footer></body></html>'''
 
 
 def render_google_signin_privacy(path, settings_obj):
