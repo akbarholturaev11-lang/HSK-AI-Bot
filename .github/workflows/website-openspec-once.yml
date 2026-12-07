@@ -2,14 +2,10 @@ name: Website OpenSpec planning (one-time)
 on:
   push:
     branches: [planning/website-seo-geo-growth-20261207]
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/website-openspec-once.yml'
 permissions:
   contents: read
 jobs:
-  scaffold:
+  validate-and-probe:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -19,29 +15,52 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install pinned project CLI
-        run: npm install --global @fission-ai/openspec@2.0.0
-      - name: Generate actual scaffold and inspect artifact instructions
+      - run: npm install --global @fission-ai/openspec@2.0.0
+      - name: Validate actual change
         run: |
-          set -eu
-          node --version
           openspec --version
-          test -f openspec/config.yaml
           openspec context --json
-          openspec new change website-seo-geo-growth
           openspec status --change website-seo-geo-growth --json
-          for artifact in proposal design specs tasks; do
-            openspec instructions "$artifact" --change website-seo-geo-growth --json > "/tmp/$artifact.json"
-            cat "/tmp/$artifact.json"
-          done
-          cat openspec/changes/website-seo-geo-growth/.openspec.yaml
-      - uses: actions/upload-artifact@v4
-        with:
-          name: website-openspec-scaffold
-          path: |
-            openspec/changes/website-seo-geo-growth/
-            /tmp/proposal.json
-            /tmp/design.json
-            /tmp/specs.json
-            /tmp/tasks.json
-          include-hidden-files: true
+          openspec validate website-seo-geo-growth --strict
+      - name: Read-only live public SEO probe
+        run: |
+          python3 - <<'PY'
+          import urllib.request as u, urllib.error as e, xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          official='https://hskai.app'
+          legacy='https://telegram-chinese-bot-production.up.railway.app'
+          class NoRedirect(u.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          op=u.build_opener(NoRedirect())
+          def get(url,method='GET'):
+              try: res=op.open(u.Request(url,method=method,headers={'User-Agent':'HSKAI-Public-SEO-Audit/1.0'}),timeout=12)
+              except e.HTTPError as err: res=err
+              with res: return res.status,res.headers,res.read(2000000)
+          class Meta(HTMLParser):
+              def __init__(self): super().__init__(); self.c=[]; self.alt=[]; self.robots=[]
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t=='link' and a.get('rel')=='canonical': self.c.append(a.get('href'))
+                  if t=='link' and a.get('rel')=='alternate' and a.get('hreflang'): self.alt.append((a['hreflang'],a.get('href')))
+                  if t=='meta' and a.get('name')=='robots': self.robots.append(a.get('content'))
+          st,hd,body=get(official+'/sitemap.xml')
+          print('SITEMAP',st)
+          urls=[x.text for x in ET.fromstring(body).findall('.//{*}loc')] if st==200 else []
+          print('URL_COUNT',len(urls))
+          for url in urls:
+              if urlsplit(url).netloc!='hskai.app': print('NONCANONICAL_SITEMAP',url); continue
+              try:
+                  st,hd,body=get(url); m=Meta(); m.feed(body.decode('utf-8','replace'))
+                  print('PUBLIC',url,st,'canonical',m.c,'alternates',m.alt,'robots',m.robots,'x-robots',hd.get('X-Robots-Tag'))
+              except Exception as err: print('PROBE_ERROR',url,type(err).__name__,str(err))
+          for path in ['/ru/guide/','/uz/guide/','/tj/guide/','/','/download']:
+              for method in ['GET','HEAD']:
+                  try:
+                      st,hd,_=get(legacy+path,method); print('LEGACY',method,path,st,hd.get('Location'))
+                  except Exception as err: print('PROBE_ERROR',path,type(err).__name__,str(err))
+          for path in ['/robots.txt','/llms.txt']:
+              try:
+                  st,hd,body=get(official+path); print('PUBLIC',path,st,body.decode('utf-8','replace')[:16000])
+              except Exception as err: print('PROBE_ERROR',path,type(err).__name__,str(err))
+          PY

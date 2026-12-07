@@ -1,8 +1,6 @@
-# Website Redesign & SEO/GEO Growth — planning draft (2026-12-07)
+# Design
 
-Status: owner-approved direction; planning draft, not a CLI-generated or validated OpenSpec change, not an implementation authorization. Base main: `1c5e3edcc610c1fbf292dd5c6e3d781e8fe889e8`. Branch: `planning/website-seo-geo-growth-20261207`. This temporary handoff must be reconciled into one OpenSpec change and removed or superseded by its link, not maintained as a second tracker.
-
-## Purpose and evidence
+## Context
 
 Make hskai.app the canonical public acquisition site, simpler for people, discoverable through search and AI search, and measurable through actual registrations/paid conversions. Preserve existing product, not rewrite backend/learner apps. Use the YummySEO approach (competitor gaps, technical fixes, useful original articles, earned links, measurement), not an obligation to install its plugin.
 
@@ -16,7 +14,7 @@ Google Search Console property sc-domain:hskai.app, finalized Web data Nov 7–D
 - Follow `AGENTS.md`, `AI_RULES.md`, `PROJECT_MEMORY.md`, `openspec/config.yaml`, `.agents/skills/hsk-ai-openspec-planning/SKILL.md`, `.agents/skills/hsk-ai-ui/SKILL.md` and its required references before visual decisions. Preserve `docs/iphone-pwa/SITE_DOWNLOAD_HANDOFF_2026-11-09.md`. Reconcile NEXTATION and existing active changes; no competing tracker.
 - Public website scope only; shared backend changes only if needed. Preserve PWA + Telegram Mini App parity, Android Direct/Play policy, current Desktop download compatibility (development freeze), login/OAuth/webhooks/API, referral, entitlement, payment, course/progress, admin and health checks. Do not redirect whole Railway host.
 
-## Permanent rules to integrate after validation
+## Decisions — permanent rules
 
 1. One official public origin and URL inventory; canonical, reciprocal hreflang, sitemap, robots, navigation, structured metadata and approved redirects generated/checked consistently. Maintain safe, narrowly scoped legacy redirects; never block a redirect from being crawled before migration is understood.
 2. Human-first, mobile-first, accessible, server-rendered useful public content. Main landing contains concise product proposition, real evidence/demo, pricing/limits when verified, primary CTA and essential trust/FAQ/download links. Keep existing mobile/desktop navigation contract unless an explicit scoped design decision changes it. Remove redundant copy, not useful information or legally required content.
@@ -28,27 +26,11 @@ Google Search Console property sc-domain:hskai.app, finalized Web data Nov 7–D
 
 8. Simplicity is mandatory (owner decision): group overlapping tasks by one outcome, one shared implementation and one acceptance check. Audit before adding, reuse existing routes/components/content/analytics/CI, no parallel SEO/GEO systems, no speculative abstractions, no new workflow when existing CI suffices. Keep one plan/tracker, one change, and only necessary supporting artifacts. Split only when independently testable risk or dependency requires it.
 
-## Three implementation packages (all open)
 
-Planning prerequisite (not a separate implementation package): refresh main, reconcile existing handoffs, read project and UI/planning skills; use actual OpenSpec CLI in GitHub Actions, follow artifact instructions, validate the single change, and retain a single progress tracker. No fake completion or implementation authorization.
+## Goals / Non-Goals
 
-### 1. Technical foundation and site structure (P0)
-- [ ] In one audit, inventory existing URLs/aliases, both public hosts and deployed commit; check actual GET/HEAD, redirects, canonical, hreflang, robots, sitemap, metadata, internal links, existing llms.txt and GSC index status. For the three guide duplicates compare Google's crawl dates against live redirects; fix only demonstrated defects, not existing working code. Reuse existing public-site tests and CI; preserve API, OAuth, bot/webhook, PWA, assets, health, verification, legal and downloads. Record live evidence and request recrawl via GSC if needed; stale index alone does not block next package after technical gate.
-- [ ] Combine competitor/keyword research and content audit into one RU/TJ/UZ URL-to-intent map (keep/update/merge/redirect/retire), prioritized by real demand, business relevance and useful original content. No invented volumes, speculative English, duplicate intents or mass pages. Capture GSC and standardized AI mention/citation baseline, current attribution gaps and page performance before redesign.
+**Goals:** reliable public origin, simple mobile-first acquisition, unique useful RU/TJ/UZ content, verified measurement. **Non-goals:** full backend rewrite, AI-only mirrors, new CMS or analytics platform, learner redesign, speculative language/Shop/desktop development.
 
-### 2. Website redesign + useful SEO/GEO content
-- [ ] Use hsk-ai-ui and existing render/catalog/assets to simplify main landing, real demo, CTA/download, verified prices/limits, trust and FAQ. Move useful long copy into existing topic/guide pages, remove only redundancy. Preserve mobile/desktop header contract, all three languages, legal/store paths, iPhone video and language handoff, Android Direct/Play and future Shop extension without building Shop.
-- [ ] Implement the evidence-selected pilot of useful human/AI-readable public pages by extending existing learn-chinese/hsk/ai-chinese-teacher/guide/FAQ content. Same canonical source and HTML for all visitors; Hanzi/pinyin/local translation, genuine examples, clear product facts, internal links; no duplicate AI-only pages, no unsupported claims or exposed private lesson answers. Update sitemap/hreflang/metadata/schema/llms.txt using the shared inventory only as necessary. Earn legitimate relevant mentions; no paid/fake links.
-- [ ] One combined acceptance gate: actual mobile/desktop three-locale and JS-disabled render, accessibility, correct CTA/handoff, no console errors, performance baseline comparison (lab vs field labeled), valid canonical/index/crawler signals, no broken links or regressions; existing relevant download/public-site/i18n/Playwright CI and reversible deploy. Reuse analytics instrumentation or add only justified gaps before new CTA release.
+## Risks / Trade-offs
 
-### 3. Measurement and growth loop
-- [ ] Reuse existing public-site analytics and Admin; measure organic/AI acquisition through visit, CTA, activation, registration and server-verified first paid conversion only with legitimate attribution and dedupe. Anonymous aggregates cannot prove account conversion; unknown remains unknown. Define denominators/windows, privacy and performance guards; no new platform or dashboard unless proven necessary.
-- [ ] One weekly SEO/GEO report using GSC finalized periods, index/canonical health, branded/nonbranded visible queries, AI mention/citation samples, verified acquisition/conversion and next actions. Use existing scheduler/automation if needed, no auto-publishing or unapproved spend. Expand content only based on evidence. Previous 90-day 3,000 impressions/150 clicks are aspirational, not forecast or gate. Verify actual event chain or explicitly unavailable metrics; focused regression and readback.
-
-## Execution
-
-Planning prerequisite -> 1 -> 2 -> 3. Read-only research and baseline analysis can overlap technical checks; technical gate and intent map precede redesign. Measurement baseline starts in 1 and required tracking before launch in 2, not a second analytics project. Technical fix can ship separately if proven necessary. Each package has one scoped diff, relevant tests, Analytics/Monitoring Impact, rollback and mandatory CI; production deployment and Google reindexing verified separately. Do not mark a checkbox without evidence.
-
-## Current status
-
-GitHub Actions run 47799057168 completed successfully on e2d0bc022a981a76491f9c2663ac7ca74cb977f3 (CLI scaffold/instructions only). This draft remains the only planning handoff until content is placed in the actual generated change and strict validation passes. Do not treat scaffold success as final plan validation. No application code, production or main changes. Remove the temporary scaffold workflow/draft after formal plan handoff; reuse existing OpenSpec CI rather than maintaining a parallel workflow.
+Existing redirects might already be deployed; verify before patching. Preserve indexing and app-store/legal/download links. Anonymous visits cannot prove individual paid conversion. Roll back scoped changes; CI, deployment and search reindexing are separate gates.
