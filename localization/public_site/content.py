@@ -573,3 +573,39 @@ DOWNLOAD_CTA = {"tg": "Барномаҳои HSK AI-ро боргирӣ куне�
 
 # Public HSK sample headings; the actual examples use the existing safe course projection.
 HSK_SAMPLE_TITLES = {"ru": "Пример из курса HSK 1", "uz": "HSK 1 kursidan namuna", "tg": "Намуна аз курси HSK 1"}
+
+
+# English reference, not a fourth learner locale. Authored here alongside
+# the existing public catalog; only verified, public-safe facts belong here.
+REFERENCE_PAGES = {
+    "/knowledge/": {
+        "lang": "en",
+        "title": "HSK AI knowledge base — learning approach and product facts",
+        "description": "A concise reference about HSK AI, Chinese course coverage, learning methods, supported languages and platforms, and access conditions.",
+        "h1": "HSK AI knowledge base",
+        "intro": "HSK AI is a Chinese-learning application designed for learners who use Uzbek, Tajik or Russian explanations. This English reference describes the product; it is not an English-language learner course.",
+        "reviewed": "2026-12-07",
+        "sections": [
+            ("product", "Product and course coverage", "HSK AI combines structured Chinese lessons, vocabulary, grammar, dialogues, exercises and tests. The released HSK 2.0 course covers levels 1–4. As verified on 7 December 2026, the HSK 3.0 course has N1–N3 available. Course availability is not the same as exam registration, certification or a guarantee of passing. Check your account for access conditions."),
+            ("learning", "Learning approach", "Lessons connect Chinese characters, pinyin and explanations in the learner’s language. Practice includes recalling vocabulary, using words in sentences, checking answers and returning to mistakes. Try to answer before checking the explanation, then use the same expression in a new sentence. The AI assistant can explain specific words and sentences, but may make errors; verify doubtful answers against the lesson or a teacher."),
+            ("platforms", "Platforms and languages", "The learner languages are Uzbek, Tajik and Russian. Android and browser-based PWA access are supported; Telegram Mini App is another web entry. The official download page provides available installation channels, including desktop options. Platform features and availability can differ. The iPhone entry is a browser PWA, not a claim of a native App Store release."),
+            ("facts", "Access, privacy and verified facts", "Free access to released course content is subject to applicable usage and access conditions. Some actions have daily or lifetime limits. Pro and trial access depend on account eligibility and current server settings. Check the subscription guide and actual account checkout before paying. No public page promises an exam result or an error-free AI answer. Privacy, security, and account deletion information is available on the official legal pages."),
+        ],
+        "links": [
+            ("/ru/hsk/", "Course coverage in Russian"),
+            ("/uz/hsk/", "Course coverage in Uzbek"),
+            ("/tj/hsk/", "Course coverage in Tajik"),
+            ("/ru/guide/features/", "Feature guide"),
+            ("/ru/guide/subscription/", "Subscription and access guide"),
+            ("/download", "Official downloads"),
+            ("/privacy", "Privacy policy"),
+            ("/account-deletion", "Account deletion"),
+            ("https://www.chinesetest.cn/HSK", "Official HSK exam information"),
+        ],
+    },
+}
+REFERENCE_LINK_LABELS = {
+    "ru": "База знаний (English)",
+    "uz": "Bilimlar bazasi (English)",
+    "tg": "Пойгоҳи дониш (English)",
+}

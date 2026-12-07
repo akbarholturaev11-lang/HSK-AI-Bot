@@ -84,7 +84,7 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
                                base_url=official, follow_redirects=False) as client:
             # Every existing language/guide page, public privacy and legal page
             # gets an exact-path 301; no unexpected home-page catch-all.
-            paths = tuple(PAGES) + tuple(GOOGLE_SIGNIN_PRIVACY_PAGES) + (
+            paths = tuple(PAGES) + ("/knowledge/",) + tuple(GOOGLE_SIGNIN_PRIVACY_PAGES) + (
                 "/privacy", "/terms", "/account-deletion",
             )
             for path in paths:
@@ -334,6 +334,40 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(result), {"outcome", "next_outcome_preview"})
         del raw["outcome"]["can_do"][0]["translation"]["tj"]
         self.assertIsNone(sales_value_projection(raw))
+
+    async def test_english_reference_is_public_without_new_learner_locale(self):
+        from app.public_site.content import REFERENCE_PAGES
+        path = "/knowledge/"
+        response = await self.client.get(path)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-language"], "en")
+        html = response.text
+        parsed = Tags(html)
+        self.assertEqual(parsed.find("html")[0]["lang"], "en")
+        self.assertEqual(len(parsed.find("h1")), 1)
+        self.assertEqual(parsed.find("link", rel="canonical")[0]["href"], ORIGIN + path)
+        self.assertFalse(any("hreflang" in t for t in parsed.find("link")))
+        self.assertIn(path, SITEMAP_PATHS)
+        self.assertNotIn(path, PAGES)
+        self.assertNotIn("en", HOME_PATHS)
+        for section_id, title, body in REFERENCE_PAGES[path]["sections"]:
+            self.assertTrue(parsed.find("section", id=section_id))
+            self.assertTrue(parsed.find("a", href="#" + section_id))
+        self.assertNotIn("telegram-web-app.js", html)
+        self.assertNotIn("language-switch", html)
+        self.assertIn("N1–N3", html)
+        self.assertEqual((await self.client.head(path)).content, b"")
+        self.assertEqual((await self.client.get(path + "private")).status_code, 404)
+        self.assertEqual((await self.client.get("/go/telegram?page=/knowledge/")).status_code, 400)
+        for locale in ("ru", "uz", "tj"):
+            home = (await self.client.get(f"/{locale}/")).text
+            self.assertTrue(Tags(home).find("a", href=path))
+            self.assertNotIn('hreflang="en"', home)
+        robots = (await self.client.get("/robots.txt")).text
+        for agent in ("*", "Googlebot", "Bingbot", "OAI-SearchBot"):
+            self.assertTrue(allowed(robots, agent, path))
+            self.assertFalse(allowed(robots, agent, path + "private"))
+        self.assertIn(path, (await self.client.get("/llms.txt")).text)
 
     async def test_branded_homepage_is_distinct_and_canonical(self):
         home = await self.client.get("/")

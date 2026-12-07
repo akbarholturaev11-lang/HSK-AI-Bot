@@ -26,6 +26,12 @@ def main():
                 assert page.locator("h1").is_visible()
                 assert page.locator("a.cta").first.is_visible()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
+            reference = page.goto("http://127.0.0.1:8765/knowledge/")
+            assert reference.status == 200
+            assert page.locator("html").get_attribute("lang") == "en"
+            assert page.locator("h1").is_visible()
+            assert page.locator("#learning").is_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, "/knowledge/")
             if width == 390:
                 page.goto("http://127.0.0.1:8765/tj/")
                 Path("/tmp/hsk-seo").mkdir(exist_ok=True)
@@ -79,6 +85,9 @@ def main():
         assert source_page.locator("h1").is_visible()
         assert source_page.get_by_text("Пинйинро ҳамчун роҳнамои садо истифода баред").is_visible()
         assert source_page.locator("a.cta").first.get_attribute("href").startswith("/go/telegram?")
+        source_page.goto("http://127.0.0.1:8765/knowledge/")
+        assert source_page.locator("#facts").is_visible()
+        assert source_page.locator('a[href="/download"]').count() == 1
         no_js.close()
         browser.close()
         print(f"PASS: {len(PAGES)} pages × 3 widths; no overflow/console errors; locale persisted across download; UTM navigation; CTA redirect; JavaScript disabled")

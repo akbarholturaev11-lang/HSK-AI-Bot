@@ -11,7 +11,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
 from app.public_site.account_deletion_render import render_account_deletion
-from app.public_site.content import AUTOMATIC_DIAGNOSTICS_DISCLOSURE, DOWNLOAD_PATH, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGES
+from app.public_site.content import AUTOMATIC_DIAGNOSTICS_DISCLOSURE, DOWNLOAD_PATH, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGES, REFERENCE_PAGES
 from app.public_site.render import (
     BOT_URL,
     GOOGLE_SIGNIN_RU_ALIAS,
@@ -19,6 +19,7 @@ from app.public_site.render import (
     public_origin,
     render_google_signin_privacy,
     render_page,
+    render_reference_page,
 )
 from app.services.public_site_analytics_service import (
     PublicSiteAnalyticsService,
@@ -29,7 +30,8 @@ logger = logging.getLogger("uvicorn.error.public_analytics")
 STATIC = Path(__file__).resolve().parents[1] / "static"
 GOOGLE_VERIFICATION_FILENAME = "google4575dc78c69e5824.html"
 GOOGLE_VERIFICATION_CONTENT = b"google-site-verification: google4575dc78c69e5824.html"
-SITEMAP_PATHS = tuple(PAGES) + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-deletion") + tuple(
+PUBLIC_CONTENT_PATHS = tuple(PAGES) + tuple(REFERENCE_PAGES)
+SITEMAP_PATHS = PUBLIC_CONTENT_PATHS + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-deletion") + tuple(
     path for path in GOOGLE_SIGNIN_PRIVACY_PAGES if path != GOOGLE_SIGNIN_RU_ALIAS
 )
 
@@ -37,7 +39,7 @@ SITEMAP_PATHS = tuple(PAGES) + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-d
 # Only existing public marketing and legal GET URLs move to the official host.
 LEGACY_RAILWAY_PUBLIC_HOST = "telegram-chinese-bot-production.up.railway.app"
 PUBLIC_DOWNLOAD_PATHS = (DOWNLOAD_PATH, "/apps", "/desktop-download", "/desktop-download.html")
-LEGACY_PUBLIC_REDIRECT_PATHS = frozenset(PAGES) | frozenset(GOOGLE_SIGNIN_PRIVACY_PAGES) | frozenset(PUBLIC_DOWNLOAD_PATHS) | frozenset({
+LEGACY_PUBLIC_REDIRECT_PATHS = frozenset(PUBLIC_CONTENT_PATHS) | frozenset(GOOGLE_SIGNIN_PRIVACY_PAGES) | frozenset(PUBLIC_DOWNLOAD_PATHS) | frozenset({
     "/privacy", "/terms", "/account-deletion",
 })
 
@@ -108,7 +110,7 @@ def sitemap_xml(origin):
 def robots_text(origin):
     # Exact allowlist: newly added private routes stay excluded by default.
     rules = ["Disallow: /", "Allow: /$", "Allow: /?*"]
-    for path in PAGES:
+    for path in PUBLIC_CONTENT_PATHS:
         if path != "/":
             rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
     for path in GOOGLE_SIGNIN_PRIVACY_PAGES:
@@ -174,12 +176,15 @@ def create_public_site_router(*, settings_obj, session_factory=None):
             record_event("landing_view", path, tags)
             if path in HOME_PATHS.values():
                 await record_attributed_source_visit(request, session_factory)
-        return HTMLResponse(render_page(path, settings_obj, tags), headers={
-            "Cache-Control": "no-cache", "Content-Language": PAGES[path]["lang"],
+        is_reference = path in REFERENCE_PAGES
+        page = REFERENCE_PAGES[path] if is_reference else PAGES[path]
+        html = render_reference_page(path, settings_obj, tags) if is_reference else render_page(path, settings_obj, tags)
+        return HTMLResponse(html, headers={
+            "Cache-Control": "no-cache", "Content-Language": page["lang"],
             "Referrer-Policy": "strict-origin-when-cross-origin", "X-Content-Type-Options": "nosniff",
         })
 
-    for path in PAGES:
+    for path in PUBLIC_CONTENT_PATHS:
         router.add_api_route(path, landing, methods=["GET", "HEAD"], name="public_" + path.replace("/", "_"))
 
     @router.get("/privacy")
@@ -348,6 +353,7 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
 - Удаление аккаунта: {origin}/account-deletion
 - Конфиденциальность входа через Google: {origin}/privacy/google-sign-in/
 - Условия использования: {origin}/terms
+- English product and learning reference: {origin}/knowledge/
 - Sitemap: {origin}/sitemap.xml
 
 ## Проверенные официальные каналы

@@ -16,6 +16,8 @@ from app.public_site.content import (
     PAGE_TRANSLATIONS,
     PAGES,
     RELATED_LINKS,
+    REFERENCE_PAGES,
+    REFERENCE_LINK_LABELS,
 )
 
 from app.services.course_sales_preview import public_sales_preview
@@ -105,6 +107,7 @@ def official_footer_links(lang):
         (legal_labels[2], google_privacy),
         ("Terms of Use", "/terms"),
     )
+    help_links += ((REFERENCE_LINK_LABELS[lang], "/knowledge/"),)
     help_html = "".join(
         f'<a href="{escape(url, quote=True)}" rel="noopener noreferrer">{escape(label)}</a>'
         for label, url in help_links
@@ -118,7 +121,7 @@ def official_footer_links(lang):
 
 
 def structured_data(path, origin):
-    page = PAGES[path]
+    page = PAGES[path] if path in PAGES else REFERENCE_PAGES[path]
     graph = [
         {"@type": "Organization", "@id": origin + "/#organization", "name": "HSK AI",
          "alternateName": list(BRAND_ALTERNATE_NAMES),
@@ -299,6 +302,40 @@ def render_page(path, settings_obj, tags=None):
 {product_summary}</section>
 <article class="content-grid">{sections}</article>{related_section}
 <div class="closing"><p>{esc({"tg": "Дар Telegram Mini App низ дастрас аст.", "ru": "Также доступно в Telegram Mini App.", "uz": "Telegram Mini App orqali ham foydalanish mumkin."}[lang])}</p>{cta}</div></main><footer class="site-footer"><a class="footer-brand" href="/">HSK AI</a> · Тоҷикӣ / Русский / O‘zbekcha{footer_links}<details><summary>{esc(labels['language'])}: {esc(LANGUAGE_NAMES[lang])}</summary><p>{privacy}</p></details></footer></body></html>'''
+
+
+def render_reference_page(path, settings_obj, tags=None):
+    """Simple English reference using the same public identity and metadata."""
+    page = REFERENCE_PAGES[path]
+    origin = public_origin(settings_obj)
+    canonical = escape(origin + path)
+    esc = escape
+    toc = "".join(
+        f'<li><a href="#{esc(section_id)}">{esc(title)}</a></li>'
+        for section_id, title, _ in page["sections"]
+    )
+    sections = "".join(
+        f'<section id="{esc(section_id)}"><h2>{esc(title)}</h2><p>{esc(body)}</p></section>'
+        for section_id, title, body in page["sections"]
+    )
+    links = "".join(
+        f'<li><a href="{esc(with_attribution(dest, tags or {}) if dest.startswith("/") else dest)}">{esc(title)}</a></li>'
+        for dest, title in page["links"]
+    )
+    schema = json.dumps(structured_data(path, origin), ensure_ascii=False).replace("<", "\\u003c")
+    return f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{esc(page["title"])}</title><meta name="description" content="{esc(page["description"])}">
+<meta name="robots" content="index,follow"><link rel="canonical" href="{canonical}">
+<meta property="og:title" content="{esc(page["title"])}"><meta property="og:description" content="{esc(page["description"])}">
+<meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="HSK AI">
+<link rel="alternate" type="text/plain" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=5">
+<script type="application/ld+json">{schema}</script></head>
+<body class="public-page legal-page"><header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="42" height="42" alt="">HSK AI</a></header>
+<main><article><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p><p>Reviewed: <time datetime="{esc(page["reviewed"])}">{esc(page["reviewed"])}</time></p>
+<nav aria-label="Contents"><ul>{toc}</ul></nav>{sections}<section><h2>Official sources and further reading</h2><ul>{links}</ul></section></article></main>
+<footer class="site-footer"><a class="footer-brand" href="/">HSK AI</a><a href="/ru/">Русский</a><a href="/uz/">O‘zbekcha</a><a href="/tj/">Тоҷикӣ</a><a href="/terms">Terms of Use</a><a href="/privacy">Privacy Policy</a><a href="mailto:hskaiapp@gmail.com">Corrections and support</a></footer></body></html>'''
 
 
 def render_google_signin_privacy(path, settings_obj):
