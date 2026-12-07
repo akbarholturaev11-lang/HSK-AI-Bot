@@ -346,6 +346,15 @@ def go_to_anchor(page, server):
     return at
 
 
+def voice_recovered(event):
+    """The page's own recovered-voice diagnostic (`tts_fallback`), never an error or a lesson event."""
+    rows = (event or {}).get("events") if (event or {}).get("event") == "app_error" else None
+    return bool(rows) and all((row or {}).get("feature_code") == "voice_practice"
+                              and (row or {}).get("failure_code") == "load_failed"
+                              and (row or {}).get("site_code") == "tts_fallback"
+                              and (row or {}).get("outcome") == "recovered" for row in rows)
+
+
 def wait_for(page, predicate, message):
     for _ in range(200):
         if predicate():
@@ -438,8 +447,11 @@ def test_scene_builds_the_missing_line_without_touching_lesson_state(engine, hos
             # Flow.next itself closes the anchor's section (the existing lesson event);
             # the interstitial adds no event of its own.
             page.wait_for_timeout(200)
-            names = [(e or {}).get("event") or (e or {}).get("event_name") for e in fixture.events[events_before:]]
-            assert set(names) <= {"section_completed"} and len(names) <= 1, names
+            # A browser without audio output (CI Linux WebKit) falls back to the system voice and the
+            # page reports that recovery as a diagnostic; it is not a lesson event.
+            posted = [e or {} for e in fixture.events[events_before:] if not voice_recovered(e)]
+            names = [e.get("event") or e.get("event_name") for e in posted]
+            assert set(names) <= {"section_completed"} and len(names) <= 1, posted
             page.locator("#f-barbtn").click()
             expect(card).to_have_count(0)
             after = page.evaluate("({hp: $('#f-hp').textContent, graded: Flow.graded, correct: Flow.correct,"
