@@ -76,7 +76,9 @@ def test_unified_first_paint_preserves_server_auth_transport_boundaries():
     assert 'X-HSK-PWA-User-ID' in source
     assert "PWA_PREBOOT_TAB=s;" in HTML
     assert "function boundedSectionRequest(" in HTML
-    assert 'if(PWA_COURSE_HOST&&!PROFILE_DETAIL&&!PROFILE_DETAIL_FAILED)' in HTML
+    # 2026-12-07: no Profile region waits on the profile detail read any more (accuracy rings removed);
+    # the read only re-renders Profile when the paid state it reports differs.
+    assert 'function updateProfileAfterDetail(){if(SCREEN==="profile"&&profileAccess().paid!==PROFILE_RENDERED_PAID)' in HTML
 
 
 # Task 2.9 (design decision 13): the real PWA document, whose four character
