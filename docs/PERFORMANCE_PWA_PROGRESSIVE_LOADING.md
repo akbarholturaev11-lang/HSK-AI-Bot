@@ -2027,6 +2027,10 @@ run alone.
 opens a day. That is too little traffic to say the cause is gone, so the
 stored-totals decision stays with the owner.
 
+**Decision** (owner, 2026-12-07): close 4.3 without stored totals. The cause
+above stays the record. Look at it again if the daily p95 of
+`GET /api/v3/pwa/profile` goes over 1 s.
+
 ## Network gap and launch payload sizes (task 4.4)
 
 No code change and no infrastructure change. These are readings.

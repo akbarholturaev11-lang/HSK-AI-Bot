@@ -215,8 +215,10 @@ DB=postgresql+asyncpg://postgres@127.0.0.1:55439/hsk_android_lab
   --signing-secret $LAB/signing.secret approver --serial emulator-5554
 ```
 
-- `serve` logs one `REQ` line per answered request and one `BYTES` line with
-  its payload size; a Course open is counted from these lines.
+- `serve` listens on `127.0.0.1` only (the emulator reaches it as
+  `10.0.2.2`). It logs a `START` line when a request arrives (before any
+  hold), one `REQ` line per answered request and one `BYTES` line with its
+  payload size; a Course open is counted from these lines.
 - `--hold-file`: while the file exists, a request whose path starts with one
   of its lines waits until the file is removed (at most 60 s). This is the
   "server held" case: `echo /api/v3/android/mistakes/review/answer > $LAB/hold.txt`.
@@ -245,6 +247,28 @@ HSK AI process can be killed underneath them. They are included only with
 the first is ever drawn) and `AutomaticReconnectTest` (airplane mode on,
 then off, the offline banner clears without a tap). Results and the
 measurement tables are in `ANDROID_CONTEXT.md`.
+
+**6. Timing runs** (NXT-001 3.7) are not pass/fail and need a prepared
+account, so they are skipped unless `-e timing 1` is given. Install the lab
+APKs (`:lab:assembleDebug :lab:assembleDebugAndroidTest`), then:
+
+```bash
+adb shell am instrument -w -e timing 1 -e targetPackage com.pomp.hskai.qa \
+  -e class com.pomp.hskai.lab.ReviewFeedbackTimingTest \
+  com.pomp.hskai.lab.test/androidx.test.runner.AndroidJUnitRunner
+adb logcat -d -s HskLab:I | grep "timing "
+```
+
+- `ReviewFeedbackTimingTest` answers one Mistakes review round (seed it
+  with `seed-mistakes`; a free account may hit its review limit, a lab
+  account whose `users.pro_trial_ends_at` in the scratch database is in the
+  future does not) and logs
+  `review_feedback_ms` per question: from the Tekshirish tap to the verdict.
+  For the held case, hold `/api/v3/android/mistakes/review/answer`.
+- `LimitSheetTimingTest` needs a free account whose review allowance is
+  spent; it logs the time to the limit sheet's title and to its prices,
+  and whether any loading text was drawn. Hold `/api/v3/android/subscription/`
+  to show that the sheet does not wait for prices.
 
 ## Release signing
 

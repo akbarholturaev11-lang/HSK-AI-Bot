@@ -67,3 +67,34 @@ class SafariInstallVideoRouteTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(entire.content, video)
             self.assertEqual(entire.headers.get("x-content-type-options"), "nosniff")
             self.assertEqual(entire.headers.get("content-encoding"), "identity")
+
+
+class PublicDownloadRouteTests(unittest.IsolatedAsyncioTestCase):
+    async def test_download_head_redirect_and_no_visit_count(self):
+        from unittest.mock import AsyncMock, patch
+        from fastapi.responses import HTMLResponse
+
+        official = "https://hskai.app"
+        old = "https://telegram-chinese-bot-production.up.railway.app"
+        with patch("app.main.public_origin", return_value=official), \
+             patch("app.main._rendered_downloads_page", new_callable=AsyncMock) as render, \
+             patch("app.main.record_event") as event, \
+             patch("app.main.record_attributed_source_visit", new_callable=AsyncMock) as visit:
+            render.return_value = HTMLResponse("<html>download</html>")
+            async with AsyncClient(transport=ASGITransport(app=app),
+                                   base_url=official, follow_redirects=False) as client:
+                for path in ("/download", "/apps", "/desktop-download", "/desktop-download.html"):
+                    with self.subTest(path=path):
+                        moved = await client.head(old + path + "?lang=uz&token=secret")
+                        self.assertEqual(moved.status_code, 301)
+                        self.assertEqual(moved.headers["location"], official + path + "?lang=uz")
+                        response = await client.head(official + path)
+                        self.assertEqual(response.status_code, 200)
+                        self.assertEqual(response.content, b"")
+                event.assert_not_called()
+                visit.assert_not_awaited()
+                self.assertEqual(render.await_count, 4)
+                response = await client.get("/download?utm_source=test")
+                self.assertEqual(response.status_code, 200)
+                event.assert_called_once()
+                visit.assert_awaited_once()
