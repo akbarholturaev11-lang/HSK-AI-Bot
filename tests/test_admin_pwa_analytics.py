@@ -539,3 +539,13 @@ class AnalyticsTrafficCalendarTests(AnalyticsProjectionTests):
         self.assertEqual(result['traffic'],[{'source':'youtube','visits':7}])
         self.assertEqual(result['traffic_since'],'2026-10-20')
         self.assertEqual(result['traffic_timezone'],'UTC')
+        coverage = result['website_acquisition_coverage']
+        self.assertEqual(coverage['tagged_entry_visits']['state'], 'available')
+        self.assertEqual(coverage['tagged_entry_visits']['unit'], 'visits')
+        for metric in ('organic_search_visits', 'ai_referral_visits', 'unique_visitors',
+                       'all_cta_clicks', 'attributed_registrations',
+                       'attributed_first_lesson_completions', 'attributed_first_paid_accounts'):
+            self.assertEqual(coverage[metric], {'state': 'unavailable', 'reason': 'not_instrumented'})
+        self.assertEqual(coverage['visitor_to_paid_conversion'],
+                         {'state': 'unavailable', 'reason': 'no_joined_cohort'})
+        self.assertFalse(any('value' in row for row in coverage.values()))

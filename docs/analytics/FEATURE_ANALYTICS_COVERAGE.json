@@ -802,6 +802,7 @@
     {"section": "sources", "key": "traffic_grain", "kind": "metadata", "filters": ["overall"]},
     {"section": "sources", "key": "traffic_since", "kind": "metadata", "filters": ["overall"]},
     {"section": "sources", "key": "traffic_timezone", "kind": "metadata", "filters": ["overall"]},
+    {"section": "sources", "key": "website_acquisition_coverage", "kind": "metadata", "filters": ["overall"]},
     {"section": "report", "key": "ai_is_estimate", "kind": "metadata", "filters": ["overall", "android", "telegram", "iphone_pwa", "macos", "windows"]},
     {"section": "report", "key": "daily_cache_hours", "kind": "metadata", "filters": ["overall", "android", "telegram", "iphone_pwa", "macos", "windows"]},
     {"section": "report", "key": "detail_row_limit", "kind": "metadata", "filters": ["overall", "android", "telegram", "iphone_pwa", "macos", "windows"]},

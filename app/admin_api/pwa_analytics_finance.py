@@ -236,4 +236,19 @@ async def sources_metrics(db, *, since, now):
         'traffic':[{'source':s,'visits':int(n)} for s,n in traffic if s in PUBLIC_SITE_TRAFFIC_SOURCES],
         'attribution_basis':'nearest recorded entry at or before payment submission; all prior history; descriptive, not causal',
         'traffic_grain':'anonymous tagged public-site visits by UTC calendar visit_day; not users or registrations',
-        'traffic_since':traffic_start.isoformat() if traffic_start else None,'traffic_timezone':'UTC'}
+        'traffic_since':traffic_start.isoformat() if traffic_start else None,'traffic_timezone':'UTC',
+        # Existing tagged entry counts are not a joined acquisition funnel.
+        # Keep this contract machine-readable in the private aggregate export;
+        # never manufacture a rate or count from independent denominators.
+        'website_acquisition_coverage': {
+            'tagged_entry_visits': {'state':'available','unit':'visits',
+                'scope':'tagged home/download GETs; includes repeat requests; no unique visitors'},
+            'organic_search_visits': {'state':'unavailable','reason':'not_instrumented'},
+            'ai_referral_visits': {'state':'unavailable','reason':'not_instrumented'},
+            'unique_visitors': {'state':'unavailable','reason':'not_instrumented'},
+            'all_cta_clicks': {'state':'unavailable','reason':'not_instrumented'},
+            'attributed_registrations': {'state':'unavailable','reason':'not_instrumented'},
+            'attributed_first_lesson_completions': {'state':'unavailable','reason':'not_instrumented'},
+            'attributed_first_paid_accounts': {'state':'unavailable','reason':'not_instrumented'},
+            'visitor_to_paid_conversion': {'state':'unavailable','reason':'no_joined_cohort'},
+        }}
