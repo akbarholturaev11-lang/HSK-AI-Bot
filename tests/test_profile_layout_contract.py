@@ -4,7 +4,9 @@ from pathlib import Path
 WEB = Path("app/static/course-v3.html").read_text(encoding="utf-8")
 ANDROID = Path("android/app/src/main/java/com/pomp/hskai/feature/profile/ProfileScreen.kt").read_text(encoding="utf-8")
 RATING = Path("android/app/src/main/java/com/pomp/hskai/feature/rating/RatingScreen.kt").read_text(encoding="utf-8")
-RINGS = Path("android/app/src/main/java/com/pomp/hskai/feature/profile/ProfileAccuracyRings.kt").read_text(encoding="utf-8")
+PROFILE_DIR = Path("android/app/src/main/java/com/pomp/hskai/feature/profile")
+# 2026-12-07 (task 3.4): Android dropped the rings too; the words block took their place.
+WORDS = (PROFILE_DIR / "ProfileLearningWords.kt").read_text(encoding="utf-8")
 
 
 def test_ranking_has_header_in_both_apps():
@@ -51,7 +53,9 @@ def test_accuracy_compact_and_profile_surfaces_soft():
     # Owner (2026-12-07): the web Profile no longer shows the accuracy rings (the words block replaced them).
     assert "function profileAccuracyHtml(" not in WEB
     assert "profile-accuracy" not in WEB
-    assert "profile_accuracy_note" not in RINGS
-    assert "profile_accuracy_count" not in RINGS
-    assert "PompColors.PaperRaised.copy(alpha = 0.72f)" in RINGS
+    assert not (PROFILE_DIR / "ProfileAccuracyRings.kt").exists()
+    assert "ProfileAccuracyRings(" not in ANDROID
+    assert "profile_accuracy_note" not in WORDS
+    assert "profile_accuracy_count" not in WORDS
+    assert "PompColors.PaperRaised.copy(alpha = 0.72f)" in WORDS
     assert "profile-hero-content" in WEB

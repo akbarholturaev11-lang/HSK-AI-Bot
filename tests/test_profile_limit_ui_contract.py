@@ -127,10 +127,13 @@ class MiniAppProfileHierarchyTests(unittest.TestCase):
         native = Path("android/app/src/main/java/com/pomp/hskai/feature/profile/ProfileScreen.kt").read_text(encoding="utf-8")
         self.assertIn("private fun ProfileFriendsLink(", native)
         self.assertNotIn("showProCrown =", native)
-        self.assertIn("ProfileProCta", native)
-        self.assertIn("ProfileAccuracyRings", native)
-        self.assertIn("state.profile?.subscription?.isPaid != true", native)
-        self.assertIn("state.trial?.active != true", native)
+        # Owner (2026-12-07, task 3.4): no rings and no separate Pro link; the
+        # carousel opens on Pro first for everyone but paid Pro, who meet it last.
+        self.assertNotIn("ProfileProCta", native)
+        self.assertNotIn("ProfileAccuracyRings", native)
+        self.assertIn("val paidPro = account.isPaid || state.profile?.subscription?.isPaid == true", native)
+        self.assertIn('if (!paidPro) item(key = "profile-promo") { promo() }', native)
+        self.assertIn("startOnPro = !paidPro", native)
         self.assertIn("SocialLinksRow(onOpen = onOpenSupport)", native)
         self.assertNotIn("item { StatsGrid(state) }", native)
         self.assertNotIn("DailyGoalCard(\n", native.split("LazyColumn(", 1)[1].split("if (settingsOpen)", 1)[0])

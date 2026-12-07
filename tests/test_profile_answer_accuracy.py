@@ -80,13 +80,15 @@ def test_cross_platform_contract_and_status_cta():
     dto = Path("android/app/src/main/java/com/pomp/hskai/data/api/AndroidFeatureDto.kt").read_text(encoding="utf-8")
     service = Path("app/services/study_miniapp_service.py").read_text(encoding="utf-8")
     assert 'loadProfileDetail();' in web
-    # Owner (2026-12-07): the web Profile drops the unclear accuracy rings; the words block takes their slot
-    # and the promo carousel carries the Pro CTA (no separate after-streak link). Android keeps its rings.
+    # Owner (2026-12-07): the Profile drops the unclear accuracy rings; the words block takes their slot
+    # and the promo carousel carries the Pro CTA (no separate after-streak link). Android follows (task 3.4).
     assert 'profileAccuracyHtml' not in web and 'accuracy-ring' not in web
     assert 'class="pname"' not in web.split("function renderProfile(){",1)[1].split("/* ---------- sales_value_v1",1)[0]
     assert 'profile_after_streak' not in web
-    assert 'ProfileAccuracyRings(state.profile?.stats?.answerAccuracy)' in android
-    assert "ProfileProCta" in android
+    assert 'ProfileAccuracyRings' not in android
+    assert 'ProfileLearningWords(' in android
+    assert "ProfileProCta" not in android
+    assert "startOnPro = !paidPro" in android
     assert "showProCrown" not in android
     assert 'SerialName("answer_accuracy")' in dto
     assert '"answer_accuracy": accuracy' in service
