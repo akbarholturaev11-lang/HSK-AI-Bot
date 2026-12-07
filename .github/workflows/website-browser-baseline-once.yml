@@ -1,75 +1,55 @@
-name: Website production browser baseline (one-time, read-only)
+name: Public keyword suggestions and sitemap evidence (one-time)
 on:
   push:
     branches: [audit/website-browser-baseline-20261207]
 permissions:
   contents: read
 jobs:
-  browser-baseline:
+  public-evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: python -m pip install playwright && python -m playwright install --with-deps chromium
-      - name: Verify deployed public routes and browser lab baseline
+      - name: Read public suggestions and sitemap inventories
         run: |
-          python - <<'PY'
-          import json, urllib.request as u, urllib.error as e
-          from html.parser import HTMLParser
-          from playwright.sync_api import sync_playwright
-          base='https://hskai.app'
-          old='https://telegram-chinese-bot-production.up.railway.app'
-          class NoRedirect(u.HTTPRedirectHandler):
-              def redirect_request(self,*args,**kwargs): return None
-          class Canonical(HTMLParser):
-              def __init__(self): super().__init__(); self.c=[]
-              def handle_starttag(self,t,attrs):
-                  a=dict(attrs)
-                  if t=='link' and a.get('rel')=='canonical': self.c.append(a.get('href'))
-          def get(url,method='GET'):
-              try: res=u.build_opener(NoRedirect()).open(u.Request(url,method=method,headers={'User-Agent':'HSKAI-Public-SEO-Audit/1.0'}),timeout=15)
-              except e.HTTPError as err: res=err
-              with res: return res.status,res.headers,res.read(1000000)
-          for path in ['/privacy','/terms','/account-deletion','/download','/apps','/desktop-download','/desktop-download.html']:
-              for host in [base,old]:
-                  for method in ['GET','HEAD']:
+          python3 - <<'PY'
+          import json, urllib.request as u, urllib.parse as p, urllib.error as e
+          import xml.etree.ElementTree as ET
+          from concurrent.futures import ThreadPoolExecutor
+          seeds = [('ru','ru','китайский язык с нуля'),('ru','ru','HSK 1'),('ru','ru','приложение для изучения китайского'),('uz','uz','xitoy tilini'),('uz','uz','HSK 1'),('uz','uz','хитой тилини'),('tg','tj','забони чинӣ'),('tg','tj','HSK'),('ru','tj','китайский язык')]
+          def read(url,limit=1000000):
+              req=u.Request(url,headers={'User-Agent':'HSKAI-Public-SEO-Audit/1.0','Accept':'*/*'})
+              with u.urlopen(req, timeout=12) as resp:
+                  data=resp.read(limit+1)
+                  if len(data)>limit: raise ValueError('size limit')
+                  return resp.status,resp.geturl(),data
+          def suggest(s):
+              hl,gl,seed=s
+              try:
+                  url='https://suggestqueries.google.com/complete/search?'+p.urlencode({'client':'firefox','hl':hl,'gl':gl,'q':seed})
+                  status,_,raw=read(url,100000)
+                  data=json.loads(raw)
+                  return {'kind':'suggestions','hl':hl,'gl':gl,'seed':seed,'http':status,'suggestions':[x for x in data[1] if isinstance(x,str)][:15]}
+              except Exception as err:
+                  return {'kind':'suggestions','hl':hl,'gl':gl,'seed':seed,'error':type(err).__name__,'detail':str(err)[:180]}
+          def sitemap(domain):
+              try:
+                  status,_,raw=read('https://'+domain+'/robots.txt',100000)
+                  declared=[x.split(':',1)[1].strip() for x in raw.decode('utf-8','replace').splitlines() if x.lower().startswith('sitemap:')]
+                  if not declared: return {'kind':'sitemap','domain':domain,'robots_status':status,'declared':[]}
+                  output=[]
+                  for url in declared[:3]:
+                      if p.urlsplit(url).hostname not in (domain,'www.'+domain) or p.urlsplit(url).scheme!='https':
+                          output.append({'url':url,'skipped':'not same host HTTPS'}); continue
                       try:
-                          st,hd,body=get(host+path,method)
-                          m=Canonical(); m.feed(body.decode('utf-8','replace'))
-                          print('DEPLOYED',host,path,method,st,'location',hd.get('Location'),'canonical',m.c)
-                      except Exception as exc: print('HTTP_ERROR',path,method,type(exc).__name__,str(exc))
-          paths=['/','/ru/','/uz/','/tj/','/download','/uz/learn-chinese/','/ru/hsk/','/tj/ai-chinese-teacher/']
-          init="""() => { window.__audit = {lcp:null,cls:0}; try {new PerformanceObserver(list=>{for(const e of list.getEntries())window.__audit.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true})}catch(e){} try {new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__audit.cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch(e){} }"""
-          with sync_playwright() as pw:
-              browser=pw.chromium.launch(headless=True)
-              for profile in ['mobile','desktop']:
-                  for path in paths:
-                      opts=dict(pw.devices['Pixel 7']) if profile=='mobile' else {'viewport':{'width':1440,'height':900},'device_scale_factor':1}
-                      opts['service_workers']='block'
-                      context=browser.new_context(**opts)
-                      page=context.new_page()
-                      errors=[]; bad=[]
-                      page.on('pageerror',lambda err:errors.append(str(err)[:180]))
-                      page.on('response',lambda res:bad.append([res.status,res.url.split('?')[0]]) if res.status>=400 and res.url.startswith(base+'/') else None)
-                      page.add_init_script('('+init+')()')
-                      try:
-                          response=page.goto(base+path,wait_until='load',timeout=35000)
-                          page.wait_for_timeout(1500)
-                          result=page.evaluate("""() => {const n=performance.getEntriesByType('navigation')[0], p=performance.getEntriesByType('paint'),r=performance.getEntriesByType('resource'); return {ttfb:Math.round(n.responseStart),domContentLoaded:Math.round(n.domContentLoadedEventEnd),load:Math.round(n.loadEventEnd),fcp:Math.round(p.find(e=>e.name==='first-contentful-paint')?.startTime||0),lcp:window.__audit.lcp===null?null:Math.round(window.__audit.lcp),layoutShiftSum:Math.round(window.__audit.cls*10000)/10000,resources:r.length,transferBytes:r.reduce((s,e)=>s+e.transferSize,0)+n.transferSize,lang:document.documentElement.lang,h1:document.querySelectorAll('h1').length,overflow:document.documentElement.scrollWidth>innerWidth+1,canonical:document.querySelector('link[rel=canonical]')?.href||null}}""")
-                          print('BROWSER',profile,path,json.dumps(dict(result,status=response.status if response else None,finalPath=page.url.split('?')[0],errors=errors,bad=bad),ensure_ascii=False))
-                      except Exception as exc: print('BROWSER_ERROR',profile,path,type(exc).__name__,str(exc))
-                      finally: context.close()
-              for path in ['/','/uz/learn-chinese/','/download']:
-                  context=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844},service_workers='block')
-                  page=context.new_page()
-                  try:
-                      res=page.goto(base+path,wait_until='domcontentloaded',timeout=35000)
-                      print('NO_JS',path,res.status if res else None,'h1',page.locator('h1').count(),'links',page.locator('a[href]').count(),'body_chars',len(page.locator('body').inner_text()))
-                  except Exception as exc: print('NO_JS_ERROR',path,type(exc).__name__,str(exc))
-                  finally: context.close()
-              browser.close()
-          print('LIMITS: single Chromium lab runner, cold contexts, no explicit network throttling, no INP/field CWV, no interaction with auth/payments/download/CTA. Layout shift sum is not formal CLS session-window metric. HTTP GETs may appear in anonymous operational logs.')
+                          st,actual,data=read(url)
+                          root=ET.fromstring(data)
+                          tag=root.tag.split('}')[-1]
+                          locs=[x.text for x in root.iter() if x.tag.split('}')[-1]=='loc' and x.text]
+                          output.append({'url':url,'http':st,'type':tag,'entries':len(locs),'sample_paths':[p.urlsplit(x).path for x in locs[:5]]})
+                      except Exception as err: output.append({'url':url,'error':type(err).__name__,'detail':str(err)[:180]})
+                  return {'kind':'sitemap','domain':domain,'robots_status':status,'declared':len(declared),'inspected':output}
+              except Exception as err: return {'kind':'sitemap','domain':domain,'error':type(err).__name__,'detail':str(err)[:180]}
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              for item in pool.map(suggest,seeds): print('EVIDENCE',json.dumps(item,ensure_ascii=False),flush=True)
+              for item in pool.map(sitemap,['hskai.app','zitou.uz','jiao.uz','laoshi.ru','kongzi.tj']): print('EVIDENCE',json.dumps(item,ensure_ascii=False),flush=True)
           PY
