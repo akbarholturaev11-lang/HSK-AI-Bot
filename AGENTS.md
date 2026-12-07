@@ -502,6 +502,7 @@ Agar men "davom et" desam:
 2. Qayerda to‘xtaganimizni top
 3. O‘sha joydan davom et
 4. Noldan boshlama
+5. Joriy vazifani yuzaki bajarib keyingisiga sakrama: dalillarni yig‘, haqiqiy sabablarni top, kamchiliklarni tuzat, tegishli test va acceptance mezonlarini tekshir. Faqat isbotlangan natijani bajarilgan deb belgilab, navbatdagi vazifaga o‘t. Yetishmayotgan tashqi ma’lumot/ruxsatni aniq qayd et, taxminni fakt sifatida yozma; mustaqil bajariladigan ishlarni davom ettir. HSK AI website SEO/GEO tashabbusida to‘liq scope tugamaguncha main’ga qisman merge qilma (yuqoridagi maxsus qoida).
 
 ---
 
