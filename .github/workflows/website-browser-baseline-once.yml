@@ -1,16 +1,16 @@
-name: Public Semrush keyword checker trial (one-time)
+name: Public Semrush country selection correction (one-time)
 on:
   push:
     branches: [audit/website-browser-baseline-20261207]
 permissions:
   contents: read
 jobs:
-  keyword-check:
+  public-check:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
       - run: python -m pip install playwright && python -m playwright install chromium
-      - name: Inspect ordinary public keyword checker controls
+      - name: Verify visible country menu before one free query
         run: |
           python - <<'PY'
           import json
@@ -19,58 +19,38 @@ jobs:
               browser=pw.chromium.launch(headless=True)
               page=browser.new_page()
               try:
-                  response=page.goto('https://www.semrush.com/free-tools/keyword-search-volume-checker/',wait_until='domcontentloaded',timeout=25000)
-                  print('SEM_HTTP',response.status,flush=True)
-                  if response.status!=200: raise RuntimeError('unavailable; stop')
-                  page.wait_for_timeout(2000)
-                  body=page.locator('body').inner_text()
-                  def guard(body):
-                      if any(s in body.lower() for s in ['verify you are human','checking your browser','access denied','just a moment...','captcha required','too many requests','daily limit reached','sign in to continue']): raise RuntimeError('access or quota restriction; stop')
-                  guard(body)
-                  for label in ['Reject All','Reject all','Only necessary','Necessary only']:
-                      loc=page.get_by_role('button',name=label,exact=True)
-                      if loc.count() and loc.first.is_visible(): loc.first.click(); break
-                  print('SEM_VISIBLE',page.locator('body').inner_text()[:3500],flush=True)
-                  controls=page.locator('input:visible,textarea:visible,select:visible,[role=combobox]:visible,button:visible').evaluate_all("""els=>els.slice(0,60).map(e=>({tag:e.tagName,type:e.type||null,role:e.getAttribute('role'),name:e.getAttribute('name'),label:e.getAttribute('aria-label'),placeholder:e.placeholder||null,text:(e.innerText||'').slice(0,100),value:e.tagName==='SELECT'?e.value:null,options:e.tagName==='SELECT'?[...e.options].map(o=>({label:o.textContent.trim(),value:o.value})):null}))""")
-                  print('SEM_CONTROLS',json.dumps(controls,ensure_ascii=False)[:12000],flush=True)
-                  # Only interact with explicit, visible country controls and documented public form.
-                  country_select=page.locator('select:visible')
-                  target=None
-                  for i in range(country_select.count()):
-                      select=country_select.nth(i)
-                      labels=select.locator('option').all_text_contents()
-                      if any(x.strip() in ('Uzbekistan','Tajikistan','Russia') for x in labels):
-                          target=select; break
-                  if target is None:
-                      candidates=page.get_by_role('button',name='United States',exact=True)
-                      combos=page.get_by_role('combobox')
-                      if candidates.count()==1 and candidates.first.is_visible(): candidates.first.click()
-                      elif combos.count()==1 and combos.first.is_visible(): combos.first.click()
-                      else: raise RuntimeError('country selector not established; no guess')
-                      page.wait_for_timeout(600)
-                      print('SEM_COUNTRY_MENU',page.locator('body').inner_text()[:5500],flush=True)
+                  res=page.goto('https://www.semrush.com/free-tools/keyword-search-volume-checker/',wait_until='load',timeout=35000)
+                  if res.status!=200: raise RuntimeError('HTTP '+str(res.status))
+                  page.wait_for_timeout(2500)
+                  def guard():
+                      body=page.locator('body').inner_text().lower()
+                      if any(x in body for x in ['verify you are human','checking your browser','access denied','just a moment...','captcha required','too many requests','daily limit reached','sign in to continue']): raise RuntimeError('access restriction; stop')
+                  guard()
+                  combo=page.get_by_role('combobox')
+                  if combo.count()!=1: raise RuntimeError('ambiguous combo')
+                  combo.click(timeout=5000)
+                  page.wait_for_timeout(1500)
+                  print('SEM_MENU_STATE',json.dumps({'expanded':combo.get_attribute('aria-expanded'),'controls':combo.get_attribute('aria-controls'),'text':combo.inner_text()}),flush=True)
+                  menus=page.locator('[role=listbox]:visible,[role=menu]:visible,[data-state=open]:visible')
+                  print('SEM_MENUS',json.dumps(menus.all_inner_texts()[:10],ensure_ascii=False)[:10000],flush=True)
+                  visible=page.locator('body').inner_text()
+                  print('SEM_TARGET_TEXT',json.dumps({c:c in visible.splitlines() for c in ['Uzbekistan','Tajikistan','Russia','United Kingdom','Germany']},ensure_ascii=False),flush=True)
                   for country,keyword in [('Uzbekistan',"xitoy tilini o'rganish"),('Tajikistan','забони чинӣ'),('Russia','китайский язык с нуля')]:
-                      if target is not None:
-                          matches=target.locator('option').all_text_contents()
-                          if country not in [x.strip() for x in matches]:
-                              print('SEM_UNAVAILABLE',country,flush=True);continue
-                          target.select_option(label=country)
-                      else:
-                          options=page.get_by_role('option',name=country,exact=True)
-                          if options.count()!=1 or not options.first.is_visible():
-                              print('SEM_UNAVAILABLE',country,'exact visible option absent',flush=True);continue
-                          options.first.click()
-                      fields=page.locator('textarea:visible,input[type=text]:visible,input[type=search]:visible')
-                      fields=[f for f in [fields.nth(i) for i in range(fields.count())] if 'keyword' in ((f.get_attribute('placeholder') or '')+' '+(f.get_attribute('aria-label') or '')).lower()]
-                      buttons=[page.get_by_role('button',name=x,exact=True) for x in ['Check search volume','Check Search Volume','Search','Check Volume','Analyze']]
-                      buttons=[b.first for b in buttons if b.count()==1 and b.first.is_visible()]
-                      if len(fields)!=1 or len(buttons)!=1: raise RuntimeError('keyword form not established')
-                      fields[0].fill(keyword)
-                      buttons[0].click(timeout=5000)
-                      page.wait_for_timeout(4000)
-                      body=page.locator('body').inner_text()
-                      guard(body)
-                      print('SEM_RESULT',json.dumps({'country':country,'keyword':keyword,'visible_body':body[:5500]},ensure_ascii=False),flush=True)
+                      match=page.get_by_text(country,exact=True)
+                      matches=[match.nth(i) for i in range(match.count()) if match.nth(i).is_visible()]
+                      if len(matches)!=1:
+                          print('SEM_NOT_VERIFIED',country,len(matches),flush=True)
+                          continue
+                      matches[0].click(timeout=5000)
+                      if country not in combo.inner_text(): raise RuntimeError('country selection not verified')
+                      field=page.get_by_placeholder('Enter a word or phrase',exact=True)
+                      submit=page.get_by_role('button',name='Check Search Volume',exact=True)
+                      if field.count()!=1 or submit.count()!=1: raise RuntimeError('form not verified')
+                      field.fill(keyword)
+                      submit.click(timeout=5000)
+                      page.wait_for_timeout(5000)
+                      guard()
+                      print('SEM_ONE_RESULT',json.dumps({'country':country,'keyword':keyword,'body':page.locator('body').inner_text()[:7000]},ensure_ascii=False),flush=True)
                       break
               except Exception as exc: print('SEM_STOP',type(exc).__name__,str(exc)[:250],flush=True)
               finally: browser.close()
