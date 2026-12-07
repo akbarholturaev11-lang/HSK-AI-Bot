@@ -36,8 +36,8 @@ SITEMAP_PATHS = tuple(PAGES) + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-d
 # Keep the Railway-generated hostname for bot/webhook/API/OAuth traffic.
 # Only existing public marketing and legal GET URLs move to the official host.
 LEGACY_RAILWAY_PUBLIC_HOST = "telegram-chinese-bot-production.up.railway.app"
-LEGACY_PUBLIC_REDIRECT_PATHS = frozenset(PAGES) | frozenset(GOOGLE_SIGNIN_PRIVACY_PAGES) | frozenset({
-    "/download", "/apps", "/desktop-download", "/desktop-download.html",
+PUBLIC_DOWNLOAD_PATHS = (DOWNLOAD_PATH, "/apps", "/desktop-download", "/desktop-download.html")
+LEGACY_PUBLIC_REDIRECT_PATHS = frozenset(PAGES) | frozenset(GOOGLE_SIGNIN_PRIVACY_PAGES) | frozenset(PUBLIC_DOWNLOAD_PATHS) | frozenset({
     "/privacy", "/terms", "/account-deletion",
 })
 
@@ -61,7 +61,7 @@ def legacy_public_site_redirect(request: Request, official_origin: str):
     # Preserve only public campaign attribution and a valid download language.
     # Do not reflect tokens, callbacks or arbitrary query parameters.
     params = attribution(request.query_params)
-    if path in {"/download", "/apps", "/desktop-download", "/desktop-download.html"}:
+    if path in PUBLIC_DOWNLOAD_PATHS:
         lang = request.query_params.get("lang", "")
         if lang in {"ru", "uz", "tj"}:
             params["lang"] = lang
@@ -113,15 +113,12 @@ def robots_text(origin):
             rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
     for path in GOOGLE_SIGNIN_PRIVACY_PAGES:
         rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
+    # Download aliases must remain crawlable so crawlers can see their canonical.
+    for path in PUBLIC_DOWNLOAD_PATHS:
+        rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
     rules.extend([
-        f"Allow: {DOWNLOAD_PATH}$",
-        f"Allow: {DOWNLOAD_PATH}?*",
         f"Allow: /{GOOGLE_VERIFICATION_FILENAME}$",
         "Allow: /public-assets/",
-        "Allow: /desktop-download$",
-        "Allow: /desktop-download?*",
-        "Allow: /desktop-download.html$",
-        "Allow: /desktop-download.html?*",
         "Allow: /desktop-download-page.css$",
         "Allow: /desktop-download-page.js$",
         "Allow: /assets/",

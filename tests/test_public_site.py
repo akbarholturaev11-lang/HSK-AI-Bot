@@ -381,8 +381,12 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
             for path in GOOGLE_SIGNIN_PRIVACY_PAGES:
                 self.assertTrue(allowed(robots.text, agent, path))
                 self.assertTrue(allowed(robots.text, agent, path + "?utm_source=x"))
-            self.assertTrue(allowed(robots.text, agent, DOWNLOAD_PATH))
-            self.assertTrue(allowed(robots.text, agent, DOWNLOAD_PATH + "?lang=uz"))
+            for download_path in (DOWNLOAD_PATH, "/apps", "/desktop-download", "/desktop-download.html"):
+                self.assertTrue(allowed(robots.text, agent, download_path), (agent, download_path))
+                self.assertTrue(allowed(robots.text, agent, download_path + "?lang=uz"), (agent, download_path))
+                self.assertFalse(allowed(robots.text, agent, download_path + "/private"), (agent, download_path))
+            for alias in ("/apps", "/desktop-download", "/desktop-download.html"):
+                self.assertNotIn(alias, SITEMAP_PATHS)
             for path in ("/admin.html", "/api/v3/map", "/subscription.html", "/payments/x", "/course-v3.html",
                          "/course-v3", "/course_v3_data/hsk1.json", "/uploads/private", "/docs", "/openapi.json",
                          "/go/telegram", "/tj/private", "/future-private"):
