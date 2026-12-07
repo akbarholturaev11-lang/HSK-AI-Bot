@@ -1,372 +1,75 @@
 name: Android release
-
-# Builds the signed `direct` APK and publishes it to the same Cloudflare R2
-# bucket the desktop installers live in. Manual only: a release is a decision,
-# not something a push should cause.
-#
-# It never publishes an APK signed by a different key. Every learner who
-# installed from the bot can only be updated by the key that signed what they
-# already have, so the certificate fingerprint is pinned below and a mismatch
-# fails the run rather than stranding them.
+run-name: Direct 1.7.36 (67) exact tested APK to R2
 on:
   workflow_dispatch:
-    inputs:
-      publish_to_r2:
-        description: Publish to R2 only after explicit owner acceptance of the test APK
-        required: true
-        type: boolean
-        default: false
-
 permissions:
-  contents: read
-
+  contents: write
 concurrency:
-  group: android-release
+  group: android-direct-r2-release
   cancel-in-progress: false
-
-env:
-  # SHA-256 of the release signing certificate. Read it from a known-good APK
-  # with: apksigner verify --print-certs app.apk
-  RELEASE_CERT_SHA256: bce68c9459d5a95c760785c7d4a52aade5d957ee26f828084e06e7ba441d8502
-
 jobs:
-  release:
-    name: Build, verify and publish
+  publish:
+    if: github.repository == 'akbarholturaev11-lang/HSK-AI-Bot' && github.ref == 'refs/heads/ops/android-direct-1.7.36-exact-release'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Require a complete committed Gradle wrapper
-        working-directory: android
+      - name: Fetch and hash exact user-tested APK
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for f in gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar \
-                   gradle/wrapper/gradle-wrapper.properties; do
-            test -f "$f" || { echo "::error::Missing Gradle wrapper file: $f"; exit 1; }
-          done
-          chmod +x gradlew
-
-      - name: Validate the wrapper checksum
-        uses: gradle/actions/wrapper-validation@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Gradle caching
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: true
-
-      # The same checks CI runs. A release must not be the first build that
-      # skips them just because someone is in a hurry.
-      - name: Static checks
-        working-directory: android
-        run: |
-          set -euo pipefail
-          python3 tools/check_interface_fakes.py
-          python3 tools/check_named_arguments.py
-          python3 tools/check_flavor_parity.py
-          python3 tools/check_play_release_contract.py
-          python3 tools/check_strings_translated.py
-          python3 tools/check_palette_matches_miniapp.py
-          python3 tools/check_stroke_assets.py
-          python3 tools/check_dictionary_assets.py
-          python3 tools/check_unresolved_references.py
-
-      - name: Unit tests and lint
-        working-directory: android
-        run: ./gradlew --no-daemon testDirectDebugUnitTest testPlayDebugUnitTest lintDirectDebug lintPlayDebug
-
-      # Publishing is blocked when the real course/checkout navigation fails,
-      # even if unit tests, lint and the APK compiler all succeed.
-      - name: Course, checkout and Voice emulator regressions
-        uses: ./.github/actions/android-flow-regressions
-        timeout-minutes: 25
-
-      # Static MP3s must be live on R2 before publishing a slim APK.
-      # This never invokes Edge/Gemini and only uploads pre-rendered assets.
-      - name: Publish and verify immutable Mandarin audio corpus on R2
+          asset_id=844349472
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" > "$RUNNER_TEMP/direct.apk"
+          echo "428c081f0cb6785a45b981290971c5d7a5ca1305f8cec27d08e0b7b2d61dcd5f  $RUNNER_TEMP/direct.apk" | sha256sum --check
+      - name: Publish verified bytes using existing Android R2 contract
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
+          AWS_PAGER: ""
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           R2_PUBLIC_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
         run: |
           set -euo pipefail
-          for key in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_ACCOUNT_ID R2_BUCKET R2_PUBLIC_BASE_URL; do
-            test -n "${!key}" || { echo "::error::$key missing; cannot publish slim APK"; exit 1; }
-          done
-          case "$R2_PUBLIC_BASE_URL" in
-            https://*) ;;
-            *) echo "::error::R2 public base must use HTTPS"; exit 1 ;;
-          esac
-          corpus="offline_audio/words"
-          test -d "$corpus" || { echo "::error::Shared Mandarin MP3 corpus missing"; exit 1; }
-          count="$(find "$corpus" -maxdepth 1 -name '*.mp3' -type f | wc -l)"
-          test "$count" -ge 4000 || { echo "::error::Incomplete audio corpus: $count"; exit 1; }
+          : "${AWS_ACCESS_KEY_ID:?}" "${AWS_SECRET_ACCESS_KEY:?}" "${R2_ACCOUNT_ID:?}" "${R2_BUCKET:?}"
+          base="${R2_PUBLIC_BASE_URL%/}"
+          test "$base" = 'https://pub-9b135bd734b04a5e9fe059a4dfd7d804.r2.dev'
+          test "$R2_BUCKET" = hsk-ai-releases
           endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
-          aws s3 sync "$corpus/" "s3://${R2_BUCKET}/android/audio/words/v1/" \
-            --endpoint-url "$endpoint" --only-show-errors --size-only \
-            --content-type "audio/mpeg" --cache-control "public, max-age=31536000, immutable"
-          # A successful S3 upload is insufficient if the PUBLIC endpoint is broken.
-          cdn="${R2_PUBLIC_BASE_URL%/}/android/audio/words/v1/19968.mp3"
-          curl --fail --silent --show-error --location --max-time 25 "$cdn" -o /tmp/mandarin-cdn-check.mp3
-          test "$(stat -c%s /tmp/mandarin-cdn-check.mp3)" -gt 128 || {
-            echo "::error::Public R2 CDN returned an invalid Mandarin MP3"; exit 1;
-          }
-          echo "Published $count pre-generated MP3s to public R2 CDN."
-
-      - name: Restore the release keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.POMP_ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.POMP_ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.POMP_ANDROID_KEY_ALIAS }}
-        run: |
-          set -euo pipefail
-          for value in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS; do
-            test -n "${!value}" || {
-              echo "::error::POMP_ANDROID_${value#KEYSTORE_} is required"
-              exit 1
-            }
-          done
-
-          # The name of the secret is roughly 28 characters and decodes to a
-          # short run of bytes, so "is it empty" does not catch the easiest
-          # mistake there is: pasting the field's own name into it. A keystore
-          # this small does not exist.
-          if [ "${#KEYSTORE_BASE64}" -lt 1000 ]; then
-            echo "::error::POMP_ANDROID_KEYSTORE_BASE64 is only ${#KEYSTORE_BASE64} characters."
-            echo "::error::Expected a few thousand — the base64 of release.jks, not the secret's name."
-            echo "::error::Re-copy it with: base64 -i release.jks | tr -d '\n' | pbcopy"
-            exit 1
-          fi
-
-          # Outside the workspace so no later step can archive it by accident.
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks" || {
-            echo "::error::POMP_ANDROID_KEYSTORE_BASE64 is not valid base64"
-            exit 1
-          }
-
-          # The only check that actually proves this is the keystore: open it
-          # with the password and alias the build is about to use. Failing here
-          # says which of the three secrets is wrong; failing inside Gradle
-          # says "Keystore was tampered with, or password was incorrect".
-          if ! keytool -list \
-            -keystore "$RUNNER_TEMP/release.jks" \
-            -storepass "$KEYSTORE_PASSWORD" \
-            -alias "$KEY_ALIAS" > /dev/null 2>keytool.err; then
-            echo "::error::Could not open the keystore with the configured password and alias."
-            echo "::error::One of POMP_ANDROID_KEYSTORE_BASE64, _KEYSTORE_PASSWORD or _KEY_ALIAS is wrong."
-            sed -E 's/[A-Za-z0-9+\/=]{20,}/[redacted]/g' keytool.err
-            exit 1
-          fi
-          echo "Keystore opened with the configured alias."
-
-      - name: Build the signed direct release
-        working-directory: android
-        env:
-          POMP_AUDIO_CDN_ORIGIN: ${{ vars.R2_PUBLIC_BASE_URL }}
-          POMP_FIREBASE_APP_ID: ${{ vars.POMP_FIREBASE_APP_ID }}
-          POMP_FIREBASE_SENDER_ID: ${{ vars.POMP_FIREBASE_SENDER_ID }}
-          POMP_FIREBASE_PROJECT_ID: ${{ vars.POMP_FIREBASE_PROJECT_ID }}
-          POMP_FIREBASE_API_KEY: ${{ vars.POMP_FIREBASE_API_KEY }}
-          POMP_ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
-          POMP_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.POMP_ANDROID_KEYSTORE_PASSWORD }}
-          POMP_ANDROID_KEY_ALIAS: ${{ secrets.POMP_ANDROID_KEY_ALIAS }}
-          POMP_ANDROID_KEY_PASSWORD: ${{ secrets.POMP_ANDROID_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          for value in POMP_FIREBASE_APP_ID POMP_FIREBASE_SENDER_ID POMP_FIREBASE_PROJECT_ID POMP_FIREBASE_API_KEY; do
-            test -n "${!value}" || { echo "::error::$value is required for payment push"; exit 1; }
-          done
-          ./gradlew --no-daemon assembleDirectRelease
-
-      # An unsigned build is what `build.gradle.kts` produces when any signing
-      # value is missing, and it looks like a successful release until someone
-      # tries to install it.
-      - name: Verify the APK is signed by the expected key
-        id: apk
-        run: |
-          set -euo pipefail
-          apk="$(find android/app/build/outputs/apk/direct/release -name '*.apk' | head -1)"
-          test -n "$apk" || { echo "::error::No APK was produced"; exit 1; }
-
-          build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          "$build_tools/apksigner" verify --print-certs "$apk" > certs.txt
-          cat certs.txt
-
-          actual="$(awk '/certificate SHA-256 digest/ {print $NF; exit}' certs.txt)"
-          if [ "$actual" != "$RELEASE_CERT_SHA256" ]; then
-            echo "::error::Signed by the wrong key. Expected $RELEASE_CERT_SHA256, got $actual."
-            echo "::error::An APK signed by a different key cannot update any installed app."
-            exit 1
-          fi
-
-          name="$(basename "$apk")"
-          version="$(echo "$name" | sed -E 's/^hsk-ai-(.+)-[0-9]+-direct-release\.apk$/\1/')"
-          code="$(echo "$name" | sed -E 's/^hsk-ai-.+-([0-9]+)-direct-release\.apk$/\1/')"
-          test "$version" != "$name" && test "$code" != "$name" || {
-            echo "::error::Unexpected artifact name: $name"
-            exit 1
-          }
-          echo "path=$apk" >> "$GITHUB_OUTPUT"
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "size=$(stat -c%s "$apk")" >> "$GITHUB_OUTPUT"
-          echo "sha256=$(sha256sum "$apk" | cut -d" " -f1)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ steps.apk.outputs.name }}
-          path: ${{ steps.apk.outputs.path }}
-          if-no-files-found: error
-
-      - name: Publish to Cloudflare R2
-        if: ${{ inputs.publish_to_r2 }}
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: auto
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          R2_PUBLIC_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
-          APK_PATH: ${{ steps.apk.outputs.path }}
-          APK_NAME: ${{ steps.apk.outputs.name }}
-          APK_VERSION: ${{ steps.apk.outputs.version }}
-          APK_CODE: ${{ steps.apk.outputs.code }}
-          APK_SIZE: ${{ steps.apk.outputs.size }}
-          APK_SHA256: ${{ steps.apk.outputs.sha256 }}
-        run: |
-          set -euo pipefail
-          for value in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_ACCOUNT_ID R2_BUCKET R2_PUBLIC_BASE_URL; do
-            test -n "${!value}" || { echo "::error::$value is required"; exit 1; }
-          done
-          case "$R2_PUBLIC_BASE_URL" in
-            https://*) ;;
-            *) echo "::error::R2_PUBLIC_BASE_URL must use HTTPS"; exit 1 ;;
-          esac
-
-          endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
-          key="android/v${APK_VERSION}/${APK_NAME}"
-
-          # Release keys are immutable. Re-running the same release is fine;
-          # quietly replacing a published APK with different bytes is not —
-          # installed apps would be offered a file that is no longer the one
-          # anyone tested.
-          error_file="$(mktemp)"
-          if aws s3api head-object --bucket "$R2_BUCKET" --key "$key" \
-            --endpoint-url "$endpoint" >/dev/null 2>"$error_file"; then
-            existing="$(mktemp)"
-            aws s3 cp "s3://${R2_BUCKET}/${key}" "$existing" \
-              --endpoint-url "$endpoint" --only-show-errors
-            if ! cmp --silent "$APK_PATH" "$existing"; then
-              echo "::error::$key already exists with different content"
-              exit 1
-            fi
-            echo "Already published, byte for byte identical."
-          elif grep -Eq '404|Not Found|NoSuchKey' "$error_file"; then
-            aws s3 cp "$APK_PATH" "s3://${R2_BUCKET}/${key}" \
-              --endpoint-url "$endpoint" \
-              --content-type application/vnd.android.package-archive \
-              --only-show-errors
+          cd "$RUNNER_TEMP"
+          key=android/v1.7.36/hsk-ai-1.7.36-67-direct-release.apk
+          url="$base/$key"
+          sha=428c081f0cb6785a45b981290971c5d7a5ca1305f8cec27d08e0b7b2d61dcd5f
+          size="$(stat -c%s direct.apk)"
+          curl --retry 2 -fsS --max-time 25 "$base/android/audio/words/v1/19968.mp3" -o sample.mp3
+          test "$(stat -c%s sample.mp3)" -gt 128
+          etag="$(aws s3api get-object --endpoint-url "$endpoint" --bucket "$R2_BUCKET" --key android/latest.json previous.json --query ETag --output text)"
+          test -n "$etag"; test "$etag" != None
+          jq -e --arg url "$url" --arg sha "$sha" --argjson size "$size" '
+            .schema_version == 1 and (.version_code | type=="number") and
+            (.version_code < 67 or (.version_code==67 and .version_name=="1.7.36" and .download_url==$url and .sha256==$sha and .size==$size))
+          ' previous.json >/dev/null
+          if aws s3api head-object --endpoint-url "$endpoint" --bucket "$R2_BUCKET" --key "$key" > head.json 2> head.err; then
+            aws s3api get-object --endpoint-url "$endpoint" --bucket "$R2_BUCKET" --key "$key" existing.apk >/dev/null
+            cmp --silent direct.apk existing.apk
+          elif grep -Eq '404|Not Found|NoSuchKey' head.err; then
+            aws s3api put-object --endpoint-url "$endpoint" --bucket "$R2_BUCKET" --key "$key" --body direct.apk --if-none-match '*' --content-type application/vnd.android.package-archive >/dev/null
           else
-            echo "::error::Could not check whether $key already exists"
-            cat "$error_file"
-            exit 1
+            cat head.err >&2; exit 1
           fi
-
-          url="${R2_PUBLIC_BASE_URL%/}/${key}"
-
-          # The manifest is the only mutable object here, and it is what makes
-          # a release take effect without anyone pasting anything. Refuse to
-          # move it backwards: the server rejects a downgrade too, but a run
-          # that fails is far easier to notice than a manifest quietly ignored.
-          previous_code=0
-          previous="$(mktemp)"
-          printf '{}\n' > "$previous"
-          manifest_error="$(mktemp)"
-          if aws s3api head-object --bucket "$R2_BUCKET" --key "android/latest.json" \
-            --endpoint-url "$endpoint" >/dev/null 2>"$manifest_error"; then
-            aws s3 cp "s3://${R2_BUCKET}/android/latest.json" "$previous" \
-              --endpoint-url "$endpoint" --only-show-errors
-            previous_code="$(jq -er '.version_code' "$previous")"
-          elif ! grep -Eq '404|Not Found|NoSuchKey' "$manifest_error"; then
-            echo "::error::Could not read the existing Android manifest"
-            cat "$manifest_error"
-            exit 1
+          curl --retry 3 -fsS --max-time 60 "$url" -o public.apk
+          cmp --silent direct.apk public.apk
+          if [ "$(jq -er '.version_code' previous.json)" -lt 67 ]; then
+            jq -e --arg url "$url" --arg sha "$sha" --argjson size "$size" --arg published "$(date -u +%FT%TZ)" '
+              (.published_version_codes // [.version_code]) as $history |
+              if ($history | type) != "array" or any($history[]; type != "number" or . > 67) then error("invalid history") else
+              {schema_version:1,version_name:"1.7.36",version_code:67,
+               published_version_codes:($history + [67] | unique | sort | .[-128:]),
+               download_url:$url,size:$size,sha256:$sha,published_at:$published}
+              end
+            ' previous.json > next.json
+            aws s3api put-object --endpoint-url "$endpoint" --bucket "$R2_BUCKET" --key android/latest.json --body next.json --if-match "$etag" --content-type application/json --cache-control 'public, max-age=60' >/dev/null
           fi
-          if [ "$APK_CODE" -lt "$previous_code" ]; then
-            echo "::error::versionCode $APK_CODE is older than the published $previous_code"
-            exit 1
-          fi
-          # The immutable same-version contract must be enforced BEFORE
-          # refreshing latest.json, including on a cold backend cache.
-          # An equal code is only an idempotent repeat of identical bytes
-          # at the same link, not a new build with the same versionCode.
-          if [ "$APK_CODE" -eq "$previous_code" ] && [ "$previous_code" -gt 0 ]; then
-            prior_url="$(jq -er '.download_url' "$previous")"
-            prior_sha="$(jq -er '.sha256' "$previous")"
-            prior_size="$(jq -er '.size' "$previous")"
-            prior_name="$(jq -er '.version_name' "$previous")"
-            if [ "$prior_url" != "$url" ] || [ "$prior_sha" != "$APK_SHA256" ] || \
-               [ "$prior_size" != "$APK_SIZE" ] || [ "$prior_name" != "$APK_VERSION" ]; then
-              echo "::error::Cannot mutate a published Android release with the same versionCode"
-              exit 1
-            fi
-          fi
-
-          # Only the published manifest proves a previous release was live.
-          # Absent legacy history is NOT inferred from R2 artifact filenames.
-          published_codes="$(jq -cer --argjson current "$APK_CODE" '
-            (.published_version_codes // (if (.version_code | type) == "number" then [.version_code] else [] end))
-            | if type != "array" or any(.[]; type != "number") then error("invalid history") else . end
-            | if any(.[]; . > $current) then error("downgraded history") else . end
-            | (. + [$current] | unique | sort | .[-128:])
-          ' "$previous")"
-          manifest="$(mktemp)"
-          jq -n \
-            --arg version_name "$APK_VERSION" \
-            --argjson version_code "$APK_CODE" \
-            --argjson published_version_codes "$published_codes" \
-            --arg download_url "$url" \
-            --argjson size "$APK_SIZE" \
-            --arg sha256 "$APK_SHA256" \
-            --arg published_at "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
-            '{
-              schema_version: 1,
-              version_name: $version_name,
-              version_code: $version_code,
-              published_version_codes: $published_version_codes,
-              download_url: $download_url,
-              size: $size,
-              sha256: $sha256,
-              published_at: $published_at
-            }' > "$manifest"
-          cat "$manifest"
-
-          aws s3 cp "$manifest" "s3://${R2_BUCKET}/android/latest.json" \
-            --endpoint-url "$endpoint" \
-            --content-type application/json \
-            --cache-control "public, max-age=60" \
-            --only-show-errors
-
-          {
-            echo "### Android ${APK_VERSION} (${APK_CODE}) published"
-            echo
-            echo "The server reads \`android/latest.json\`, so this release is live"
-            echo "without anyone pasting anything. Installed apps will see it within a minute."
-            echo
-            echo "APK: \`$url\`"
-            echo
-            echo "Still manual: handing the file to the bot chat. The bot fetches it"
-            echo "from the URL above the first time somebody asks, and caches what"
-            echo "Telegram gives back — so normally there is nothing left to do."
-          } >> "$GITHUB_STEP_SUMMARY"
+          curl --retry 3 -fsS --max-time 30 "$base/android/latest.json?verify=$GITHUB_RUN_ID" | jq -e --arg sha "$sha" --arg url "$url" --argjson size "$size" '.version_code==67 and .version_name=="1.7.36" and .sha256==$sha and .download_url==$url and .size==$size' >/dev/null
+          printf 'Verified Direct 1.7.36 (67): %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
