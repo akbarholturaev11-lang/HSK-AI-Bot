@@ -97,9 +97,12 @@ class MiniAppProfileHierarchyTests(unittest.TestCase):
             "/* ---------- sales_value_v1", 1
         )[0]
         self.assertIn('var nickname=esc((PWA_COURSE_HOST&&PROF.display_name)||PROF.name||courseMessage("you",t.you))', body)
-        self.assertIn("var showProLink=!paid&&!trialActive", body)
-        self.assertIn("profile_after_streak", body)
-        self.assertIn("profileAccuracyHtml()", body)
+        # Owner (2026-12-07): the words block replaces the accuracy rings; the promo carousel (Pro card
+        # first) sits under the name for non-paid learners, so the separate after-streak Pro link is gone.
+        self.assertNotIn("var showProLink", body)
+        self.assertNotIn("profile_after_streak", body)
+        self.assertNotIn("profileAccuracyHtml()", body)
+        self.assertIn("+loopWordsHtml()", body)
         self.assertIn("profile-access-badge", body)
         self.assertNotIn("profile_crown", body)
         self.assertIn("profile-friends-link", body)
@@ -108,7 +111,8 @@ class MiniAppProfileHierarchyTests(unittest.TestCase):
         self.assertIn("profile-compact-ach", body)
         self.assertIn('(PWA_COURSE_HOST?"":friendsLink)', body)
         self.assertIn('(PWA_COURSE_HOST?friendsLink:"")', body)
-        self.assertLess(body.index("profile-compact-ach"), body.index("hsk-profile-promo-root"))
+        self.assertLess(body.index('+(promoFirst?promo:"")'), body.index("+loopWordsHtml()"))
+        self.assertLess(body.index("profile-compact-ach"), body.index('+(promoFirst?"":promo)'))
         for removed in ('class="pgoal"', 'class="stats profile-stats"', "t.mistakesSub",
                         "p.a1", "socialLinksHtml()"):
             self.assertNotIn(removed, body)

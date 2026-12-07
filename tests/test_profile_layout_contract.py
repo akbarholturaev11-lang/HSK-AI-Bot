@@ -32,8 +32,9 @@ def test_paid_pro_status_is_inline_without_brown_card_in_both_apps():
     # PR #284: the PWA also styles server TEMP_ACCESS as active (clock icon),
     # never as paid Pro; Mini App has no map-state branch so it is unchanged.
     assert "profile-access-badge'+(paid||trialActive||temporaryActive?' pro':'')" in WEB
-    assert 'var temporaryActive=hasMapState&&mapState==="TEMP_ACCESS";' in WEB
-    assert 'var paid=hasMapState?mapState==="PRO_ACTIVE":' in WEB
+    # 2026-12-07: the same entitlement read lives in profileAccess() so Profile can re-render when it changes.
+    assert 'temporaryActive:hasMapState&&mapState==="TEMP_ACCESS"' in WEB
+    assert 'return {paid:hasMapState?mapState==="PRO_ACTIVE":' in WEB
     assert "background:linear-gradient(115deg,#2b2018,#684124)" not in WEB
 
     pill = ANDROID.split("private fun AccessPill(", 1)[1].split(
@@ -47,9 +48,9 @@ def test_paid_pro_status_is_inline_without_brown_card_in_both_apps():
 
 
 def test_accuracy_compact_and_profile_surfaces_soft():
-    web_rings = WEB.split("function profileAccuracyHtml(){", 1)[1].split("function renderProfile(){", 1)[0]
-    assert "profile-accuracy-help" not in web_rings
-    assert "accuracy-note" not in web_rings
+    # Owner (2026-12-07): the web Profile no longer shows the accuracy rings (the words block replaced them).
+    assert "function profileAccuracyHtml(" not in WEB
+    assert "profile-accuracy" not in WEB
     assert "profile_accuracy_note" not in RINGS
     assert "profile_accuracy_count" not in RINGS
     assert "PompColors.PaperRaised.copy(alpha = 0.72f)" in RINGS

@@ -550,23 +550,32 @@ def test_result_composes_mission_goal_words_and_next_question(engine, host, lang
                 flowDone();
             }""")
             result = page.locator("#levelup.on")
+            cta = result.locator("#lu-cta")
+            # Step 1 (owner, 2026-12-07): heading and reward tiles only; what was learned waits for step 2.
+            expect(result.locator(".lu-emb")).to_be_visible(timeout=7000)
+            rewards = result.locator(".lu-rewards").inner_text()
+            assert "+6" in rewards and text["learningLoop.tileWords"].lower() in rewards.lower()
+            assert result.locator(".lu-loop-mission").count() == 0
+            assert cta.locator("small").count() == 0
+            assert result.get_by_role("button").count() == 1
+            assert page.evaluate("document.documentElement.scrollWidth") <= width
+            if SHOTS:
+                page.screenshot(path=str(Path(SHOTS) / f"result1-{host}-{engine}-{lang}-{width}.png"))
+            cta.click()
             mission = result.locator(".lu-loop-mission")
-            expect(mission).to_be_visible(timeout=7000)
+            expect(mission).to_be_visible()
             assert server.completions[0]["session_id"] and UUID.match(server.completions[0]["session_id"])
             status = mission.locator(".lu-loop-status")
             expect(status).to_have_class(re.compile(r"\bok\b"))
-            assert status.inner_text().strip() == (text["learningLoop.statusDemonstrated"] + " · "
-                                                   + text["learningLoop.modeChoice"])
+            assert status.inner_text().strip() == text["learningLoop.statusDemonstrated"]
+            assert mission.locator(".lu-loop-mode").inner_text() == text["learningLoop.modeChoice"]
             assert mission.locator("strong").inner_text() == server.completion["mission"]["statement"]
             assert mission.locator("b#x").count() == 0
             assert mission.locator(".han").inner_text() == "没关系！"
             assert mission.locator(".lu-loop-py").inner_text() == "Méi guānxi!"
-            goal = page.evaluate("(t) => t.replace('{level}', courseLevelLabel('hsk1')).replace('{seen}', 42)"
-                                 ".replace('{total}', 150).replace('{checked}', 7)", text["learningLoop.goalExam"])
-            assert mission.locator(".lu-result-note").inner_text() == goal
-            rewards = result.locator(".lu-rewards").inner_text()
-            assert "+6" in rewards and text["learningLoop.tileWords"].lower() in rewards.lower()
-            cta = result.locator("#lu-cta")
+            goal = page.evaluate("(t) => t.replace('{level}', courseLevelLabel('hsk1'))", text["learningLoop.goalExam"])
+            assert mission.locator(".lu-goal > span > span").inner_text() == goal
+            assert mission.locator(".lu-goal > span > b").inner_text() == "42 / 150"
             if cta.locator("small").count():
                 assert cta.locator("small").inner_text() == TR["question"][lang]
             assert result.get_by_role("button").count() == 1
@@ -578,7 +587,8 @@ def test_result_composes_mission_goal_words_and_next_question(engine, host, lang
             result.wait_for(state="hidden")
             if has_question:
                 sheet = page.locator("#sheet.on .loop-next-q")
-                expect(sheet).to_have_text(TR["question"][lang])
+                expect(sheet.locator("b")).to_have_text(TR["question"][lang])
+                expect(sheet.locator("small")).to_have_text(text["learningLoop.nextLearn"])
             assert errors == []
         finally:
             browser.close()
@@ -612,10 +622,12 @@ def test_profile_words_block_reads_once_on_profile_and_hides_when_off(engine, ho
                 block = root.locator(".loop-words")
                 expect(block).to_be_visible()
                 assert root.locator(".loop-words-head span").inner_text() == text["learningLoop.wordsTitle"]
-                stats = block.locator(".loop-words-stats b").all_inner_texts()
-                assert stats == ["42", "7"]
+                # One main number with the level total, a progress bar and one secondary line (owner, 2026-12-07).
+                assert block.locator(".loop-words-hero b").inner_text().replace("\n", "") == "42 / 150"
                 scope = page.evaluate("(t) => t.replace('{scope}', courseLevelLabel('hsk1'))", text["learningLoop.scope"])
-                assert block.locator(".loop-words-scope").inner_text() == scope
+                assert block.locator(".loop-words-hero span").inner_text() == text["learningLoop.wordsSeen"] + " · " + scope
+                assert block.locator(".loop-words-bar i").get_attribute("style") == "width:28%"
+                assert block.locator(".loop-words-meta").inner_text().strip() == text["learningLoop.wordsChecked"].replace("{count}", "7")
                 words = block.locator(".loop-word")
                 assert words.count() == 1
                 assert words.locator(".han").inner_text() == "朋友"
