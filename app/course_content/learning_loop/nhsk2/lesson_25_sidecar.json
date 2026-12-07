@@ -13,11 +13,12 @@
     },
     "next_source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
     "next_task_id": "nhsk2.invite_listener_up_toward_speaker.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "553bb401341f5365480d1170019100cf252b6e4e4ea8f32db093ef1dbbccf10f",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "8c5232b06877044f32bb55cecc7ee208576f5a87e3a88d97192bf33bbb59d0fd",
+  "digest": "3e018886e94f6fc8f08e9801b207d4e33b831bbdd57b0bd92211890fc81364fe",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -1,5 +1,5 @@
 {
-  "digest": "f70520b6124421767a192afca1252579040c3c2e77fde07fa87ca2a71f0d37fd",
+  "digest": "b2376021b3aab44f5ac173261fcebdd7d56e90edaf708105e99ecd95dc464866",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
@@ -122,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "младшая сестра",
+          "день, дата",
+          "путешествовать",
+          "ещё более, ещё больше"
+        ],
+        "pinyin": "rì",
+        "prompt": "日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "младшая сестра",
+          "день, дата",
+          "путешествовать",
+          "ещё более, ещё больше"
+        ],
+        "pinyin": "rì",
+        "prompt": "日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "все, каждый",
+          "новый год",
+          "путешествовать",
+          "праздник"
+        ],
+        "pinyin": "xīnnián",
+        "prompt": "新年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "все, каждый",
+          "новый год",
+          "путешествовать",
+          "праздник"
+        ],
+        "pinyin": "xīnnián",
+        "prompt": "新年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "все, каждый",
+          "билет",
+          "желать, поздравлять",
+          "младшая сестра"
+        ],
+        "pinyin": "piào",
+        "prompt": "票",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "все, каждый",
+          "билет",
+          "желать, поздравлять",
+          "младшая сестра"
+        ],
+        "pinyin": "piào",
+        "prompt": "票",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "билет",
+          "месяц",
+          "железнодорожная станция, вокзал",
+          "зонт"
+        ],
+        "pinyin": "huǒchēzhàn",
+        "prompt": "火车站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "билет",
+          "месяц",
+          "железнодорожная станция, вокзал",
+          "зонт"
+        ],
+        "pinyin": "huǒchēzhàn",
+        "prompt": "火车站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
       "version": 1

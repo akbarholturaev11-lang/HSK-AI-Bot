@@ -1,5 +1,5 @@
 {
-  "digest": "bdc9930009e39363766b5519952f17f1c5a6361f7f6afb9f1178e7e728eed4b7",
+  "digest": "3d8d133f29cd455775b4594fca735e4dd9a3ebe1abdef0cb94a25db070882e57",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
@@ -126,6 +126,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "прошлый год",
+          "который; какой",
+          "любить; очень нравиться",
+          "парень; бойфренд"
+        ],
+        "pinyin": "ài",
+        "prompt": "爱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "прошлый год",
+          "который; какой",
+          "любить; очень нравиться",
+          "парень; бойфренд"
+        ],
+        "pinyin": "ài",
+        "prompt": "爱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "любить; очень нравиться",
+          "парень; бойфренд",
+          "прошлый год",
+          "который; какой"
+        ],
+        "pinyin": "nǎge",
+        "prompt": "哪个",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "любить; очень нравиться",
+          "парень; бойфренд",
+          "прошлый год",
+          "который; какой"
+        ],
+        "pinyin": "nǎge",
+        "prompt": "哪个",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "любить; очень нравиться",
+          "парень; бойфренд",
+          "который; какой",
+          "прошлый год"
+        ],
+        "pinyin": "qùnián",
+        "prompt": "去年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "любить; очень нравиться",
+          "парень; бойфренд",
+          "который; какой",
+          "прошлый год"
+        ],
+        "pinyin": "qùnián",
+        "prompt": "去年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "любить; очень нравиться",
+          "парень; бойфренд",
+          "прошлый год",
+          "который; какой"
+        ],
+        "pinyin": "nánpéngyou",
+        "prompt": "男朋友",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "любить; очень нравиться",
+          "парень; бойфренд",
+          "прошлый год",
+          "который; какой"
+        ],
+        "pinyin": "nánpéngyou",
+        "prompt": "男朋友",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
       "version": 1

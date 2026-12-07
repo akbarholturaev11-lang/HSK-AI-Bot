@@ -1,5 +1,5 @@
 {
-  "digest": "f050d00f9e1712efa61b985a011154387fefd2eed6bdfae684eff9be79cf5c0d",
+  "digest": "d2eae419604cd5a160f604fb456d42b0481616a52bdabb94e78431ea6cdf5b4f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
@@ -118,6 +118,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "этот, это (указательное местоимение)",
+          "сколько (больше 10)",
+          "стакан, кружка",
+          "общее счётное слово (штука/единица)"
+        ],
+        "pinyin": "gè",
+        "prompt": "个",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "этот, это (указательное местоимение)",
+          "сколько (больше 10)",
+          "стакан, кружка",
+          "общее счётное слово (штука/единица)"
+        ],
+        "pinyin": "gè",
+        "prompt": "个",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "этот, это (указательное местоимение)",
+          "сколько (больше 10)",
+          "стакан, кружка",
+          "общее счётное слово (штука/единица)"
+        ],
+        "pinyin": "bēizi",
+        "prompt": "杯子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "этот, это (указательное местоимение)",
+          "сколько (больше 10)",
+          "стакан, кружка",
+          "общее счётное слово (штука/единица)"
+        ],
+        "pinyin": "bēizi",
+        "prompt": "杯子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "общее счётное слово (штука/единица)",
+          "этот, это (указательное местоимение)",
+          "стакан, кружка",
+          "сколько (больше 10)"
+        ],
+        "pinyin": "zhè",
+        "prompt": "这",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "общее счётное слово (штука/единица)",
+          "этот, это (указательное местоимение)",
+          "стакан, кружка",
+          "сколько (больше 10)"
+        ],
+        "pinyin": "zhè",
+        "prompt": "这",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "стакан, кружка",
+          "общее счётное слово (штука/единица)",
+          "сколько (больше 10)",
+          "этот, это (указательное местоимение)"
+        ],
+        "pinyin": "duōshao",
+        "prompt": "多少",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "стакан, кружка",
+          "общее счётное слово (штука/единица)",
+          "сколько (больше 10)",
+          "этот, это (указательное местоимение)"
+        ],
+        "pinyin": "duōshao",
+        "prompt": "多少",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
       "version": 1

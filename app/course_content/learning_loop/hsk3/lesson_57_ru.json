@@ -1,5 +1,5 @@
 {
-  "digest": "6fe9fba0d89b11bc99dca48c286f9f086c51cf6066b1a86f38ff3e70bf957f3d",
+  "digest": "99581598e31608606caa31f2453991ca63d70354b3574c12df5a288130b33116",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
@@ -138,6 +138,254 @@
       "source_refs": [
         "dialogues.0.dialogue.2",
         "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "счётное слово для парных предметов",
+          "выключать, закрывать",
+          "кондиционер",
+          "метро"
+        ],
+        "pinyin": "kōngtiáo",
+        "prompt": "空调",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "счётное слово для парных предметов",
+          "выключать, закрывать",
+          "кондиционер",
+          "метро"
+        ],
+        "pinyin": "kōngtiáo",
+        "prompt": "空调",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "счётное слово для парных предметов",
+          "выключать, закрывать",
+          "кондиционер",
+          "метро"
+        ],
+        "pinyin": "guān",
+        "prompt": "关",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "счётное слово для парных предметов",
+          "выключать, закрывать",
+          "кондиционер",
+          "метро"
+        ],
+        "pinyin": "guān",
+        "prompt": "关",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "метро",
+          "счётное слово для парных предметов",
+          "выключать, закрывать",
+          "кондиционер"
+        ],
+        "pinyin": "dìtiě",
+        "prompt": "地铁",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "метро",
+          "счётное слово для парных предметов",
+          "выключать, закрывать",
+          "кондиционер"
+        ],
+        "pinyin": "dìtiě",
+        "prompt": "地铁",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "выключать, закрывать",
+          "кондиционер",
+          "метро",
+          "счётное слово для парных предметов"
+        ],
+        "pinyin": "shuāng",
+        "prompt": "双",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "выключать, закрывать",
+          "кондиционер",
+          "метро",
+          "счётное слово для парных предметов"
+        ],
+        "pinyin": "shuāng",
+        "prompt": "双",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "e67bf644adfd7e4fc4f9a784bc0aa74e49c3a67d0c286698eff0a7dbdd257ba3",
       "version": 1

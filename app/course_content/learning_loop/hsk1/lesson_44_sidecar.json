@@ -13,11 +13,12 @@
     },
     "next_source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
     "next_task_id": "hsk1.describe_heat.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "435ca9ec6b119a10bd8e7b2aadc804f64160e759c9baf3e35cb19b931c127c53",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "20af7ae3639c6dd0fc5b9b27e72004ef0acf67b015e848e132ea3e6c811efa76",
+  "digest": "1c69cd96637726b7618a6a7609bf9698083d55d1cce41793ddb316f8e23aafda",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

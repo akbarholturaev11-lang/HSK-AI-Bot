@@ -1,5 +1,5 @@
 {
-  "digest": "b74cc17d2cf8c1220c3efe8839917d9d8fe2c8d94f0195246ab6c85e11e08c28",
+  "digest": "6ce7833bea1219ea4e0b7dba59fa04888af697b6e28433b270026075f6c78ae2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
@@ -146,6 +146,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "разделяться; расходиться",
+          "проводить/сканировать карту или документ",
+          "запоминать; записывать",
+          "проверять билет"
+        ],
+        "pinyin": "fēnkāi",
+        "prompt": "分开",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "разделяться; расходиться",
+          "проводить/сканировать карту или документ",
+          "запоминать; записывать",
+          "проверять билет"
+        ],
+        "pinyin": "fēnkāi",
+        "prompt": "分开",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "проверять",
+          "волосы",
+          "проводить/сканировать карту или документ",
+          "разделяться; расходиться"
+        ],
+        "pinyin": "jiǎnchá",
+        "prompt": "检查",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "проверять",
+          "волосы",
+          "проводить/сканировать карту или документ",
+          "разделяться; расходиться"
+        ],
+        "pinyin": "jiǎnchá",
+        "prompt": "检查",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "проверять",
+          "гостиница",
+          "проводить/сканировать карту или документ",
+          "разделяться; расходиться"
+        ],
+        "pinyin": "shuā",
+        "prompt": "刷",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "проверять",
+          "гостиница",
+          "проводить/сканировать карту или документ",
+          "разделяться; расходиться"
+        ],
+        "pinyin": "shuā",
+        "prompt": "刷",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "раньше; до",
+          "проверять билет",
+          "разделяться; расходиться",
+          "проводить/сканировать карту или документ"
+        ],
+        "pinyin": "jiǎnpiào",
+        "prompt": "检票",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "раньше; до",
+          "проверять билет",
+          "разделяться; расходиться",
+          "проводить/сканировать карту или документ"
+        ],
+        "pinyin": "jiǎnpiào",
+        "prompt": "检票",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
       "version": 1

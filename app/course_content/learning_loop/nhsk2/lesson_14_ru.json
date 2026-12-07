@@ -1,5 +1,5 @@
 {
-  "digest": "a2d08a6a09df593ae8a389df14dfda3cfacde263d9de0e9afc778f957bd3f73d",
+  "digest": "c8ffad0cae2d7473e4cdc96eace3461925745ea7044688c78c82d23b6b74b6d0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
@@ -142,6 +142,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "остановка; станция",
+          "вернуться туда",
+          "модальная частица эмоции/согласия",
+          "уставший"
+        ],
+        "pinyin": "huíqù",
+        "prompt": "回去",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "остановка; станция",
+          "вернуться туда",
+          "модальная частица эмоции/согласия",
+          "уставший"
+        ],
+        "pinyin": "huíqù",
+        "prompt": "回去",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сам; себя",
+          "каждый",
+          "встречать; принимать",
+          "вернуться туда"
+        ],
+        "pinyin": "měi",
+        "prompt": "每",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сам; себя",
+          "каждый",
+          "встречать; принимать",
+          "вернуться туда"
+        ],
+        "pinyin": "měi",
+        "prompt": "每",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "уставший",
+          "взять такси",
+          "встречать; принимать",
+          "вернуться туда"
+        ],
+        "pinyin": "lèi",
+        "prompt": "累",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "уставший",
+          "взять такси",
+          "встречать; принимать",
+          "вернуться туда"
+        ],
+        "pinyin": "lèi",
+        "prompt": "累",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
       "version": 1

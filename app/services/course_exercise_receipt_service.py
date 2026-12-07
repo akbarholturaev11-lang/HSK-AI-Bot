@@ -15,11 +15,12 @@ import re
 from pathlib import Path
 import time
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from typing import Annotated, Literal
 from uuid import UUID, uuid4, uuid5
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 
 from app.db.models.course_exercise_receipt import CourseExerciseReceipt as Receipt
 from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
@@ -39,6 +40,7 @@ from app.services.monitoring.backend import report_server_failure
 logger = logging.getLogger(__name__)
 
 Purpose = Literal["formative", "mission", "probe_immediate", "probe_delayed"]
+PROBE_PURPOSES = frozenset({"probe_immediate", "probe_delayed"})
 RECEIPT_EVENTS = RECEIPT_EVENT_NAMES
 RETENTION_DAYS = 90
 START_SECONDS = 45
@@ -163,7 +165,10 @@ def load_receipt_snapshot(*, level: str, lesson_order: int, language: str, item_
         if (bundle["review_sha"], bundle["p3_sha"]) != review_fingerprints(ROOT.parent):
             return None
         sidecar = load_part_content(level=level, lesson_order=lesson_order, root=ROOT.parent)
-        if sidecar is None or sidecar.can_do is None or item_id not in sidecar.available_task_ids:
+        # Treatment tasks and common probes are separate lists: a probe ID can
+        # never be issued as a scene/mission, nor a treatment task as a probe.
+        allowed = () if sidecar is None else sidecar.probe_task_ids if purpose in PROBE_PURPOSES else sidecar.available_task_ids
+        if sidecar is None or sidecar.can_do is None or item_id not in allowed:
             return None
     tasks = bundle["tasks"]
     if not isinstance(tasks, list) or len(tasks) > 24:
@@ -330,6 +335,9 @@ class CourseExerciseReceiptService:
         await self._access(owner, level, lesson_order)
         if existing:
             return self._public(existing) if self.mode_cache.fresh(sample) else dict(BASE)
+        if purpose in PROBE_PURPOSES and not await probe_admissible(self.session, owner.id, assignment,
+                level=level, lesson_order=lesson_order, item_id=item_id, purpose=purpose, now=_utc(self.now())):
+            return dict(BASE)  # Only the frozen policy's own item, in its own window.
         snapshot = self.snapshot_loader(level=level, lesson_order=lesson_order, language=language, item_id=item_id, purpose=purpose)
         if snapshot is None:
             return dict(BASE)
@@ -508,13 +516,113 @@ def plan_seed(user_id, assignment, level, lesson_order):
         _utc(assignment.ab_enrolled_at).isoformat(), level, lesson_order]))
 
 
+# D10 common measurement, frozen and identical in both arms. One eligible part
+# in PROBE_SHARE is sampled by the arm-independent plan seed. Its first three
+# seeded probe items measure application right after teaching, then recall in
+# the 24-48 h and 6-8 d windows after that immediate probe was issued, each on
+# an item never answered or revealed before. A lesson read carries at most one
+# probe; the immediate one goes first because it opens both later windows.
+PROBE_SHARE = 8
+PROBE_ITEMS = 3
+PROBE_WINDOWS = ((timedelta(hours=24), timedelta(hours=48)), (timedelta(days=6), timedelta(days=8)))
+PROBE_ANCHOR_LIMIT = 16
+
+
+def _probe_draw(seed, label):
+    return int(hashlib.sha256(_json(["learning_loop_probe_v1", str(seed), label]).encode()).hexdigest()[:16], 16)
+
+
+def probe_policy_items(seed, content):
+    """() or the sampled part's (immediate, 24-48 h, 6-8 d) probe item IDs.
+
+    Depends only on the enrolled account, part and compiled material, never on
+    the arm, history or client. Parts without three items are not eligible.
+    """
+    ids = list(content.probe_task_ids) if content is not None and content.can_do is not None else []
+    if len(ids) < PROBE_ITEMS or _probe_draw(seed, "sample") % PROBE_SHARE:
+        return ()
+    return tuple(sorted(ids, key=lambda item: (_probe_draw(seed, item), item))[:PROBE_ITEMS])
+
+
+async def _probe_anchor(session, user_id, level, lesson_order):
+    """When the part's immediate probe was first issued, or None."""
+    return await session.scalar(select(func.min(Receipt.created_at)).where(Receipt.user_id == user_id,
+        Receipt.purpose == "probe_immediate", Receipt.level == level, Receipt.lesson_order == lesson_order))
+
+
+def _window_open(anchor, index, now):
+    start, end = PROBE_WINDOWS[index - 1]
+    return anchor is not None and _utc(anchor) + start <= now < _utc(anchor) + end
+
+
+async def _probe_unseen(receipts, user_id, assignment, *, level, lesson_order, item_id, purpose, language):
+    """Whether this probe could still count as unseen for this account.
+
+    Its own key, and the same word in the same question form from any other
+    receipt, must never have been answered or revealed.
+    """
+    snapshot = load_receipt_snapshot(level=level, lesson_order=lesson_order, language=language,
+        item_id=item_id, purpose=purpose)
+    if snapshot is None or snapshot.key_exposed or await receipts._exposed(snapshot, user_id, level, lesson_order):
+        return False
+    row = SimpleNamespace(user_id=user_id, purpose=purpose, level=level, lesson_order=lesson_order,
+        language=language, assignment_json=assignment.model_dump_json())
+    return not await receipts._word_exposed(row, snapshot, assessment_target(row, snapshot, include_probes=True))
+
+
+async def common_probe(session, user_id, assignment, *, level, lesson_order, content, language, now, receipts):
+    """The one common probe this lesson read may carry, for either arm, or None."""
+    from app.services.course_lesson_plan_service import PlannedProbe
+    items = probe_policy_items(plan_seed(user_id, assignment, level, lesson_order), content)
+    if items and await _probe_unseen(receipts, user_id, assignment, level=level, lesson_order=lesson_order,
+            item_id=items[0], purpose="probe_immediate", language=language):
+        return PlannedProbe(items[0], "probe_immediate", level, lesson_order)
+    # Delayed recall measures an earlier part of the current level whose own
+    # immediate probe opened a window that is open now; the soonest to close
+    # goes first. Older or newer anchors cannot be in any window.
+    first = func.min(Receipt.created_at)
+    anchors = (await session.execute(select(Receipt.lesson_order, first)
+        .where(Receipt.user_id == user_id, Receipt.purpose == "probe_immediate", Receipt.level == level)
+        .group_by(Receipt.lesson_order)
+        .having(first > now - PROBE_WINDOWS[-1][1], first <= now - PROBE_WINDOWS[0][0])
+        .order_by(first, Receipt.lesson_order).limit(PROBE_ANCHOR_LIMIT))).all()
+    due = []
+    for order, anchor in anchors:
+        earlier = probe_policy_items(plan_seed(user_id, assignment, level, order),
+            load_part_content(level=level, lesson_order=order))
+        for index in range(1, len(earlier)):
+            if _window_open(anchor, index, now):
+                due.append((_utc(anchor) + PROBE_WINDOWS[index - 1][1], order, earlier[index]))
+    for _, order, item_id in sorted(due):
+        if await _probe_unseen(receipts, user_id, assignment, level=level, lesson_order=order,
+                item_id=item_id, purpose="probe_delayed", language=language):
+            return PlannedProbe(item_id, "probe_delayed", level, order)
+    return None
+
+
+async def probe_admissible(session, user_id, assignment, *, level, lesson_order, item_id, purpose, now):
+    """Issue-time check that a probe is the one the frozen policy assigns.
+
+    A client cannot pick another part's item, sample an unsampled part or open
+    a delayed item outside its window; the measurement stays the policy's.
+    """
+    items = probe_policy_items(plan_seed(user_id, assignment, level, lesson_order),
+        load_part_content(level=level, lesson_order=lesson_order))
+    if purpose == "probe_immediate":
+        return bool(items) and item_id == items[0]
+    if item_id not in items[1:]:
+        return False
+    return _window_open(await _probe_anchor(session, user_id, level, lesson_order), items.index(item_id), now)
+
+
 async def learning_loop_lesson_context(session, user, *, level, lesson_order, capability,
                                        mode_cache=None, now=None):
     """Authorized planner input for an already access-checked lesson read.
 
-    Only a capable treatment member under a fresh `ab` sample receives one.
-    Admission requires current private material for the learner's locale and
-    an unexposed mission key. Every failure is the unchanged base lesson.
+    A capable member of either arm under a fresh `ab` sample may receive the
+    common probe. Only treatment receives scene/mission admission, which
+    requires current private material for the learner's locale and an
+    unexposed mission key. Every failure is the unchanged base lesson.
     """
     if (not has_capability(capability) or not getattr(user, "id", None)
             or content_level(getattr(user, "level", None)) != level):
@@ -525,16 +633,28 @@ async def learning_loop_lesson_context(session, user, *, level, lesson_order, ca
         if not cache.fresh(sample) or sample[2] is None or sample[2].mode != "ab" or sample[2].veto:
             return None
         assignment, invalid = await CourseLearningLoopService(session)._assignment(user.id)
-        if (invalid or assignment is None or assignment.arm != "treatment"
-                or assignment.activated_at != sample[2].activated_at):
+        if invalid or assignment is None or assignment.activated_at != sample[2].activated_at:
             return None
         content = load_part_content(level=level, lesson_order=lesson_order)
-        if content is None or content.can_do is None:
-            return None
         language = user.language if user.language in {"uz", "ru", "tj"} else "uz"
         receipts = CourseExerciseReceiptService(session, mode_cache=cache)
+        stamp = _utc(now or datetime.now(timezone.utc))
+        probe = await common_probe(session, user.id, assignment, level=level, lesson_order=lesson_order,
+            content=content, language=language, now=stamp, receipts=receipts)
+        reserved = dict(reserved_units=1, reserved_slots=1, retrieval_reserved=True,
+            retrieval_ref=probe.ref, probe=probe) if probe else {}
+        if assignment.arm != "treatment":
+            from app.services.course_lesson_plan_service import NO_CONTENT_SHA, LearningLoopPlanContext
+            if probe is None or not cache.fresh(sample):
+                return None
+            # Existing + probe: no content, task, history or treatment choice.
+            return LearningLoopPlanContext(receipt_id=str(plan_seed(user.id, assignment, level, lesson_order)),
+                content=None, source_sha=NO_CONTENT_SHA, authorized=True, language=language,
+                treatment=False, **reserved)
+        if content is None or content.can_do is None:
+            content = None
         admissible = []
-        for item_id in content.available_task_ids:
+        for item_id in content.available_task_ids if content else ():
             purpose = FAMILY_PURPOSE.get(item_id.rsplit(".", 1)[-1])
             snapshot = purpose and load_receipt_snapshot(level=level, lesson_order=lesson_order,
                 language=language, item_id=item_id, purpose=purpose)
@@ -543,13 +663,19 @@ async def learning_loop_lesson_context(session, user, *, level, lesson_order, ca
             if not snapshot.key_exposed and await receipts._exposed(snapshot, user.id, level, lesson_order):
                 continue  # A known mission key can no longer be offered as unseen.
             admissible.append(item_id)
-        if not admissible or not cache.fresh(sample):
+        if (not admissible and probe is None) or not cache.fresh(sample):
             return None
+        if not admissible:
+            # Treatment with nothing of its own to admit here still carries the
+            # common probe in the same slot and place as control.
+            from app.services.course_lesson_plan_service import NO_CONTENT_SHA, LearningLoopPlanContext
+            return LearningLoopPlanContext(receipt_id=str(plan_seed(user.id, assignment, level, lesson_order)),
+                content=None, source_sha=NO_CONTENT_SHA, authorized=True, language=language, **reserved)
         from app.services.course_lesson_plan_service import learning_loop_plan_context
         return await learning_loop_plan_context(session, user_id=user.id,
             receipt_id=plan_seed(user.id, assignment, level, lesson_order), content=content,
             source_sha=content.source_sha, admissible_task_ids=admissible, authorized=True,
-            language=language, now=_utc(now or datetime.now(timezone.utc)))
+            language=language, now=stamp, **reserved)
     except Exception:
         logger.warning("Learning Loop plan admission unavailable; base lesson retained")
         report_server_failure("lessons", "server_exception", "v3_loop_plan")

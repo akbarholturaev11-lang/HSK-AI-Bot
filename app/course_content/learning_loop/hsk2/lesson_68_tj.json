@@ -1,5 +1,5 @@
 {
-  "digest": "e7a6c0d5d17d7089008dfcde8cccd9a5e263a244ad0c86104442281da85fe847",
+  "digest": "65786e77c3cc37af3279354207beb5a3c1ef8d3ab498acee54e291d4cd50cc26",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
@@ -122,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истгоҳи роҳи оҳан, вокзал",
+          "соли нав",
+          "рӯз, сана",
+          "чиптаи сафар"
+        ],
+        "pinyin": "rì",
+        "prompt": "日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истгоҳи роҳи оҳан, вокзал",
+          "соли нав",
+          "рӯз, сана",
+          "чиптаи сафар"
+        ],
+        "pinyin": "rì",
+        "prompt": "日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "соли нав",
+          "истгоҳи роҳи оҳан, вокзал",
+          "рӯз, сана",
+          "чиптаи сафар"
+        ],
+        "pinyin": "xīnnián",
+        "prompt": "新年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "соли нав",
+          "истгоҳи роҳи оҳан, вокзал",
+          "рӯз, сана",
+          "чиптаи сафар"
+        ],
+        "pinyin": "xīnnián",
+        "prompt": "新年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "соли нав",
+          "чиптаи сафар",
+          "рӯз, сана",
+          "истгоҳи роҳи оҳан, вокзал"
+        ],
+        "pinyin": "piào",
+        "prompt": "票",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "соли нав",
+          "чиптаи сафар",
+          "рӯз, сана",
+          "истгоҳи роҳи оҳан, вокзал"
+        ],
+        "pinyin": "piào",
+        "prompt": "票",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истгоҳи роҳи оҳан, вокзал",
+          "чиптаи сафар",
+          "соли нав",
+          "рӯз, сана"
+        ],
+        "pinyin": "huǒchēzhàn",
+        "prompt": "火车站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истгоҳи роҳи оҳан, вокзал",
+          "чиптаи сафар",
+          "соли нав",
+          "рӯз, сана"
+        ],
+        "pinyin": "huǒchēzhàn",
+        "prompt": "火车站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
       "version": 1

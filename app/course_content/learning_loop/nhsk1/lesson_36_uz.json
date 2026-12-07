@@ -1,5 +1,5 @@
 {
-  "digest": "a7803173fcb55035ca00592944f8135136d9682f6518a3a41f82dd81c27cacd0",
+  "digest": "628e5c44fcc1fd197688a74fb73c4572b38338619cea08d2a55c49314d0cad03",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
@@ -122,6 +122,254 @@
       "source_refs": [
         "dialogues.1.dialogue.2",
         "dialogues.1.dialogue.3"
+      ],
+      "source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yemoq",
+          "u yer; o‘sha tomon",
+          "bug‘da pishirilgan bulochka",
+          "kechki ovqat"
+        ],
+        "pinyin": "chī",
+        "prompt": "吃",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yemoq",
+          "u yer; o‘sha tomon",
+          "bug‘da pishirilgan bulochka",
+          "kechki ovqat"
+        ],
+        "pinyin": "chī",
+        "prompt": "吃",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bug‘da pishirilgan bulochka",
+          "kechki ovqat",
+          "yemoq",
+          "u yer; o‘sha tomon"
+        ],
+        "pinyin": "wǎnfàn",
+        "prompt": "晚饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bug‘da pishirilgan bulochka",
+          "kechki ovqat",
+          "yemoq",
+          "u yer; o‘sha tomon"
+        ],
+        "pinyin": "wǎnfàn",
+        "prompt": "晚饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kechki ovqat",
+          "u yer; o‘sha tomon",
+          "yemoq",
+          "bug‘da pishirilgan bulochka"
+        ],
+        "pinyin": "nàbian",
+        "prompt": "那边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kechki ovqat",
+          "u yer; o‘sha tomon",
+          "yemoq",
+          "bug‘da pishirilgan bulochka"
+        ],
+        "pinyin": "nàbian",
+        "prompt": "那边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yemoq",
+          "bug‘da pishirilgan bulochka",
+          "u yer; o‘sha tomon",
+          "kechki ovqat"
+        ],
+        "pinyin": "bāozi",
+        "prompt": "包子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yemoq",
+          "bug‘da pishirilgan bulochka",
+          "u yer; o‘sha tomon",
+          "kechki ovqat"
+        ],
+        "pinyin": "bāozi",
+        "prompt": "包子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
       "version": 1

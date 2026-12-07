@@ -1,5 +1,5 @@
 {
-  "digest": "d79a971e2f191806f39ffb2251ad8b6e2fc95884183943920c581a897044d2ce",
+  "digest": "20c33c063ad0640302dc2a4c5aada2631a669e58000459d91004327b4aa8c28e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
@@ -134,6 +134,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "брюки",
+          "белый цвет",
+          "пробовать; примерять",
+          "потому что"
+        ],
+        "pinyin": "kùzi",
+        "prompt": "裤子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "брюки",
+          "белый цвет",
+          "пробовать; примерять",
+          "потому что"
+        ],
+        "pinyin": "kùzi",
+        "prompt": "裤子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пробовать; примерять",
+          "потому что",
+          "белый цвет",
+          "брюки"
+        ],
+        "pinyin": "báisè",
+        "prompt": "白色",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пробовать; примерять",
+          "потому что",
+          "белый цвет",
+          "брюки"
+        ],
+        "pinyin": "báisè",
+        "prompt": "白色",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "белый цвет",
+          "потому что",
+          "брюки",
+          "пробовать; примерять"
+        ],
+        "pinyin": "yīnwèi",
+        "prompt": "因为",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "белый цвет",
+          "потому что",
+          "брюки",
+          "пробовать; примерять"
+        ],
+        "pinyin": "yīnwèi",
+        "prompt": "因为",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "белый цвет",
+          "брюки",
+          "пробовать; примерять",
+          "потому что"
+        ],
+        "pinyin": "shì",
+        "prompt": "试",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "белый цвет",
+          "брюки",
+          "пробовать; примерять",
+          "потому что"
+        ],
+        "pinyin": "shì",
+        "prompt": "试",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
       "version": 1

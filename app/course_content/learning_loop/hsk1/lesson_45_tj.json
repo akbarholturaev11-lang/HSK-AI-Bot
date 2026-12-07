@@ -1,5 +1,5 @@
 {
-  "digest": "91bb2f4a722b2b4dfca2fd72497e5e6524e853c9acc6a2dacc9aa27dd4c7662b",
+  "digest": "2a70881797e682b5a33dd692cde04b7f16221158cad0308d0c43d35f44f47490",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
@@ -114,6 +114,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чӣ тавр, чӣ хел",
+          "обу ҳаво",
+          "хеле зиёд, аз ҳад зиёд",
+          "гарм, гармо"
+        ],
+        "pinyin": "tiānqì",
+        "prompt": "天气",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чӣ тавр, чӣ хел",
+          "обу ҳаво",
+          "хеле зиёд, аз ҳад зиёд",
+          "гарм, гармо"
+        ],
+        "pinyin": "tiānqì",
+        "prompt": "天气",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "обу ҳаво",
+          "хеле зиёд, аз ҳад зиёд",
+          "гарм, гармо",
+          "чӣ тавр, чӣ хел"
+        ],
+        "pinyin": "zěnmeyàng",
+        "prompt": "怎么样",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "обу ҳаво",
+          "хеле зиёд, аз ҳад зиёд",
+          "гарм, гармо",
+          "чӣ тавр, чӣ хел"
+        ],
+        "pinyin": "zěnmeyàng",
+        "prompt": "怎么样",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гарм, гармо",
+          "обу ҳаво",
+          "чӣ тавр, чӣ хел",
+          "хеле зиёд, аз ҳад зиёд"
+        ],
+        "pinyin": "tài",
+        "prompt": "太",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гарм, гармо",
+          "обу ҳаво",
+          "чӣ тавр, чӣ хел",
+          "хеле зиёд, аз ҳад зиёд"
+        ],
+        "pinyin": "tài",
+        "prompt": "太",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гарм, гармо",
+          "хеле зиёд, аз ҳад зиёд",
+          "чӣ тавр, чӣ хел",
+          "обу ҳаво"
+        ],
+        "pinyin": "rè",
+        "prompt": "热",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гарм, гармо",
+          "хеле зиёд, аз ҳад зиёд",
+          "чӣ тавр, чӣ хел",
+          "обу ҳаво"
+        ],
+        "pinyin": "rè",
+        "prompt": "热",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "98046512060dcf45960a5cf6423f5b765a752acfbaff6b29d9652d3182c11407",
       "version": 1

@@ -1,5 +1,5 @@
 {
-  "digest": "3854d8526f730d813f8ff59c0ea1689137136a358b9bdd71d86d194452e8ad5e",
+  "digest": "4f327456553d6503592e2ccac996d7cfd864c83b897e9dfa872a24ef89510545",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
@@ -130,6 +130,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yurib bormoq, ketmoq",
+          "yetib bormoq, kelmoq",
+          "o'tmoq; o'tkazmoq (bayramni)",
+          "ma'no, mazmun"
+        ],
+        "pinyin": "guò",
+        "prompt": "过",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yurib bormoq, ketmoq",
+          "yetib bormoq, kelmoq",
+          "o'tmoq; o'tkazmoq (bayramni)",
+          "ma'no, mazmun"
+        ],
+        "pinyin": "guò",
+        "prompt": "过",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o'tmoq; o'tkazmoq (bayramni)",
+          "yurib bormoq, ketmoq",
+          "xona, uy",
+          "yetib bormoq, kelmoq"
+        ],
+        "pinyin": "zǒu",
+        "prompt": "走",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o'tmoq; o'tkazmoq (bayramni)",
+          "yurib bormoq, ketmoq",
+          "xona, uy",
+          "yetib bormoq, kelmoq"
+        ],
+        "pinyin": "zǒu",
+        "prompt": "走",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yurib bormoq, ketmoq",
+          "yetib bormoq, kelmoq",
+          "sport; sport qilmoq",
+          "o'tmoq; o'tkazmoq (bayramni)"
+        ],
+        "pinyin": "dào",
+        "prompt": "到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yurib bormoq, ketmoq",
+          "yetib bormoq, kelmoq",
+          "sport; sport qilmoq",
+          "o'tmoq; o'tkazmoq (bayramni)"
+        ],
+        "pinyin": "dào",
+        "prompt": "到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
       "version": 1

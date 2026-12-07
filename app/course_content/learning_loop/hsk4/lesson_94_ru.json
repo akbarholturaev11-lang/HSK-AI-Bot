@@ -1,5 +1,5 @@
 {
-  "digest": "c339d4ab7f5f0d268ccf37c8831732ce50ab9f751a712259bd2318d1dfa3e9ad",
+  "digest": "986b0ed0098b448fd345b58bb417eb6ae83ea2fe735e17877e27592791ffac58",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "97bddc61b46b5c63278b04ca23970f4dc3164ed2f341833dfb0bb5b0aa0e3044",
@@ -106,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "97bddc61b46b5c63278b04ca23970f4dc3164ed2f341833dfb0bb5b0aa0e3044",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сложный",
+          "вынужденно",
+          "угадывать",
+          "заполнять пропуски"
+        ],
+        "pinyin": "fùzá",
+        "prompt": "复杂",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "97bddc61b46b5c63278b04ca23970f4dc3164ed2f341833dfb0bb5b0aa0e3044",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сложный",
+          "вынужденно",
+          "угадывать",
+          "заполнять пропуски"
+        ],
+        "pinyin": "fùzá",
+        "prompt": "复杂",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "97bddc61b46b5c63278b04ca23970f4dc3164ed2f341833dfb0bb5b0aa0e3044",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вынужденно",
+          "угадывать",
+          "заполнять пропуски",
+          "сложный"
+        ],
+        "pinyin": "zhǐhǎo",
+        "prompt": "只好",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "97bddc61b46b5c63278b04ca23970f4dc3164ed2f341833dfb0bb5b0aa0e3044",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вынужденно",
+          "угадывать",
+          "заполнять пропуски",
+          "сложный"
+        ],
+        "pinyin": "zhǐhǎo",
+        "prompt": "只好",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "97bddc61b46b5c63278b04ca23970f4dc3164ed2f341833dfb0bb5b0aa0e3044",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вынужденно",
+          "сложный",
+          "угадывать",
+          "заполнять пропуски"
+        ],
+        "pinyin": "tián kòng",
+        "prompt": "填空",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "97bddc61b46b5c63278b04ca23970f4dc3164ed2f341833dfb0bb5b0aa0e3044",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вынужденно",
+          "сложный",
+          "угадывать",
+          "заполнять пропуски"
+        ],
+        "pinyin": "tián kòng",
+        "prompt": "填空",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "97bddc61b46b5c63278b04ca23970f4dc3164ed2f341833dfb0bb5b0aa0e3044",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "угадывать",
+          "сложный",
+          "вынужденно",
+          "заполнять пропуски"
+        ],
+        "pinyin": "cāi",
+        "prompt": "猜",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "97bddc61b46b5c63278b04ca23970f4dc3164ed2f341833dfb0bb5b0aa0e3044",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "угадывать",
+          "сложный",
+          "вынужденно",
+          "заполнять пропуски"
+        ],
+        "pinyin": "cāi",
+        "prompt": "猜",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "97bddc61b46b5c63278b04ca23970f4dc3164ed2f341833dfb0bb5b0aa0e3044",
       "version": 1

@@ -1,5 +1,5 @@
 {
-  "digest": "3673297b9952823004fd2cbc238bc73afaf6fb05d88a5da736bdc1c1fa2448f9",
+  "digest": "493d8a12fe78ceeda17f54fbca616beb62f05f57fb93a9237635a8b47f1c2e9e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
@@ -134,6 +134,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.identify_watch_owner.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рядом, сбоку",
+          "действительно, очень (для усиления)",
+          "выписаться из больницы",
+          "розовый цвет"
+        ],
+        "pinyin": "pángbiān",
+        "prompt": "旁边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.identify_watch_owner.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рядом, сбоку",
+          "действительно, очень (для усиления)",
+          "выписаться из больницы",
+          "розовый цвет"
+        ],
+        "pinyin": "pángbiān",
+        "prompt": "旁边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.identify_watch_owner.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "действительно, очень (для усиления)",
+          "рядом, сбоку",
+          "розовый цвет",
+          "занятый, загруженный"
+        ],
+        "pinyin": "zhēn",
+        "prompt": "真",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.identify_watch_owner.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "действительно, очень (для усиления)",
+          "рядом, сбоку",
+          "розовый цвет",
+          "занятый, загруженный"
+        ],
+        "pinyin": "zhēn",
+        "prompt": "真",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.identify_watch_owner.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "действительно, очень (для усиления)",
+          "рядом, сбоку",
+          "выходить, выезжать",
+          "розовый цвет"
+        ],
+        "pinyin": "fěnsè",
+        "prompt": "粉色",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.identify_watch_owner.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "действительно, очень (для усиления)",
+          "рядом, сбоку",
+          "выходить, выезжать",
+          "розовый цвет"
+        ],
+        "pinyin": "fěnsè",
+        "prompt": "粉色",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.identify_watch_owner.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рядом, сбоку",
+          "розовый",
+          "газета",
+          "действительно, очень (для усиления)"
+        ],
+        "pinyin": "fěn",
+        "prompt": "粉",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.identify_watch_owner.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.identify_watch_owner.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рядом, сбоку",
+          "розовый",
+          "газета",
+          "действительно, очень (для усиления)"
+        ],
+        "pinyin": "fěn",
+        "prompt": "粉",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
       "version": 1

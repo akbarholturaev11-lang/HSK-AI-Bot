@@ -53,11 +53,17 @@
     },
     "next_source_sha": "da14b914c672be5fe7bb5f4d81259900e80c61d25b30da8f20921ecdc37e5a82",
     "next_task_id": "nhsk2.prefer_left_watch_appearance.v1.mission",
+    "probe_task_ids": [
+      "nhsk2.prefer_left_watch_appearance.v1.probe.0",
+      "nhsk2.prefer_left_watch_appearance.v1.probe.1",
+      "nhsk2.prefer_left_watch_appearance.v1.probe.2",
+      "nhsk2.prefer_left_watch_appearance.v1.probe.3"
+    ],
     "source_sha": "79637090b6eb876dd5218593b87327b973080236a82de1695570b434bd52ee4a",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "020207d6c816552363a887ebc3a02bc84622868967ff07471cdb9cd1227d1210",
+  "digest": "9326a83ae890a1acc31a7fafd2f6fbb28026a725c8fa310dc0d59d93649485dd",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

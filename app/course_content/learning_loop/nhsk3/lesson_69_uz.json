@@ -1,5 +1,5 @@
 {
-  "digest": "67d65d93625a741bb669580c0c60b22f77e681bb1e76e780a97f6345943f36d3",
+  "digest": "72b3121459babd7c686a1f0058c445c68fdd69c091a32546de26b2adcf29e78f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
@@ -106,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.1",
         "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hayajonlangan; tarang",
+          "kechikmoq (transport)",
+          "ta’sir; ta’sir qilmoq",
+          "asosiy"
+        ],
+        "pinyin": "jǐnzhāng",
+        "prompt": "紧张",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hayajonlangan; tarang",
+          "kechikmoq (transport)",
+          "ta’sir; ta’sir qilmoq",
+          "asosiy"
+        ],
+        "pinyin": "jǐnzhāng",
+        "prompt": "紧张",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "quloq",
+          "asosiy",
+          "ta’sir/qabul qilmoq; duchor bo‘lmoq",
+          "hayajonlangan; tarang"
+        ],
+        "pinyin": "zhǔyào",
+        "prompt": "主要",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "quloq",
+          "asosiy",
+          "ta’sir/qabul qilmoq; duchor bo‘lmoq",
+          "hayajonlangan; tarang"
+        ],
+        "pinyin": "zhǔyào",
+        "prompt": "主要",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kampus; maktab hududi",
+          "asosiy",
+          "hayajonlangan; tarang",
+          "ta’sir/qabul qilmoq; duchor bo‘lmoq"
+        ],
+        "pinyin": "shòudào",
+        "prompt": "受到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kampus; maktab hududi",
+          "asosiy",
+          "hayajonlangan; tarang",
+          "ta’sir/qabul qilmoq; duchor bo‘lmoq"
+        ],
+        "pinyin": "shòudào",
+        "prompt": "受到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ta’sir; ta’sir qilmoq",
+          "hayajonlangan; tarang",
+          "rejalashtirmoq; reja",
+          "asosiy"
+        ],
+        "pinyin": "yǐngxiǎng",
+        "prompt": "影响",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ta’sir; ta’sir qilmoq",
+          "hayajonlangan; tarang",
+          "rejalashtirmoq; reja",
+          "asosiy"
+        ],
+        "pinyin": "yǐngxiǎng",
+        "prompt": "影响",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
       "version": 1

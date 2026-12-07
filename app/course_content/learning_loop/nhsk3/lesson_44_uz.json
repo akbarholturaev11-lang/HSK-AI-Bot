@@ -1,5 +1,5 @@
 {
-  "digest": "b01281777ef09780adcdc62be4f036fc75217d32b40c16b51e47c65fd9484991",
+  "digest": "14b675b97fe04090a7707723ef1763481646aaebc17b1eabd0bc75c853aa80be",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f4677249fb5a4f8ec6ec33bb92ef0b5cb41c1d831bffb0bb0a1055ead2f8d110",
@@ -146,6 +146,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "f4677249fb5a4f8ec6ec33bb92ef0b5cb41c1d831bffb0bb0a1055ead2f8d110",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ko‘p ishlatiladigan",
+          "borgan sari; qanchalik",
+          "powerbank; tashqi quvvatlagich",
+          "quloqchin"
+        ],
+        "pinyin": "ěrjī",
+        "prompt": "耳机",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f4677249fb5a4f8ec6ec33bb92ef0b5cb41c1d831bffb0bb0a1055ead2f8d110",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ko‘p ishlatiladigan",
+          "borgan sari; qanchalik",
+          "powerbank; tashqi quvvatlagich",
+          "quloqchin"
+        ],
+        "pinyin": "ěrjī",
+        "prompt": "耳机",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f4677249fb5a4f8ec6ec33bb92ef0b5cb41c1d831bffb0bb0a1055ead2f8d110",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "powerbank; tashqi quvvatlagich",
+          "ko‘p ishlatiladigan",
+          "borgan sari; qanchalik",
+          "quloqchin"
+        ],
+        "pinyin": "chōngdiànbǎo",
+        "prompt": "充电宝",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f4677249fb5a4f8ec6ec33bb92ef0b5cb41c1d831bffb0bb0a1055ead2f8d110",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "powerbank; tashqi quvvatlagich",
+          "ko‘p ishlatiladigan",
+          "borgan sari; qanchalik",
+          "quloqchin"
+        ],
+        "pinyin": "chōngdiànbǎo",
+        "prompt": "充电宝",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f4677249fb5a4f8ec6ec33bb92ef0b5cb41c1d831bffb0bb0a1055ead2f8d110",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "quloqchin",
+          "powerbank; tashqi quvvatlagich",
+          "borgan sari; qanchalik",
+          "ko‘p ishlatiladigan"
+        ],
+        "pinyin": "chángyòng",
+        "prompt": "常用",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f4677249fb5a4f8ec6ec33bb92ef0b5cb41c1d831bffb0bb0a1055ead2f8d110",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "quloqchin",
+          "powerbank; tashqi quvvatlagich",
+          "borgan sari; qanchalik",
+          "ko‘p ishlatiladigan"
+        ],
+        "pinyin": "chángyòng",
+        "prompt": "常用",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f4677249fb5a4f8ec6ec33bb92ef0b5cb41c1d831bffb0bb0a1055ead2f8d110",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "borgan sari; qanchalik",
+          "powerbank; tashqi quvvatlagich",
+          "quloqchin",
+          "ko‘p ishlatiladigan"
+        ],
+        "pinyin": "yuè",
+        "prompt": "越",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "f4677249fb5a4f8ec6ec33bb92ef0b5cb41c1d831bffb0bb0a1055ead2f8d110",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "borgan sari; qanchalik",
+          "powerbank; tashqi quvvatlagich",
+          "quloqchin",
+          "ko‘p ishlatiladigan"
+        ],
+        "pinyin": "yuè",
+        "prompt": "越",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "f4677249fb5a4f8ec6ec33bb92ef0b5cb41c1d831bffb0bb0a1055ead2f8d110",
       "version": 1

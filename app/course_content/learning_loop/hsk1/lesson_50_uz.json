@@ -1,5 +1,5 @@
 {
-  "digest": "e55737faab5c3008574620cd72bb41ba0c965b5f7592ff5451a1e11e5b536428",
+  "digest": "0cc23170a71d3d8cfe2870ce8723e99cc059102c2c682feef37c626e7b21497e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "acb141bae37750dff75fdd6a3d08bad64947326f2bc2e17498ed89801ce6b208",
@@ -122,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "acb141bae37750dff75fdd6a3d08bad64947326f2bc2e17498ed89801ce6b208",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ertalab (tushgacha)",
+          "allo (telefonda)",
+          "ham, shuningdek",
+          "o'qimoq, o'rganmoq"
+        ],
+        "pinyin": "wèi",
+        "prompt": "喂",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "acb141bae37750dff75fdd6a3d08bad64947326f2bc2e17498ed89801ce6b208",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ertalab (tushgacha)",
+          "allo (telefonda)",
+          "ham, shuningdek",
+          "o'qimoq, o'rganmoq"
+        ],
+        "pinyin": "wèi",
+        "prompt": "喂",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "acb141bae37750dff75fdd6a3d08bad64947326f2bc2e17498ed89801ce6b208",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ham, shuningdek",
+          "ertalab (tushgacha)",
+          "o'qimoq, o'rganmoq",
+          "allo (telefonda)"
+        ],
+        "pinyin": "yě",
+        "prompt": "也",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "acb141bae37750dff75fdd6a3d08bad64947326f2bc2e17498ed89801ce6b208",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ham, shuningdek",
+          "ertalab (tushgacha)",
+          "o'qimoq, o'rganmoq",
+          "allo (telefonda)"
+        ],
+        "pinyin": "yě",
+        "prompt": "也",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "acb141bae37750dff75fdd6a3d08bad64947326f2bc2e17498ed89801ce6b208",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ham, shuningdek",
+          "allo (telefonda)",
+          "o'qimoq, o'rganmoq",
+          "ertalab (tushgacha)"
+        ],
+        "pinyin": "xuéxí",
+        "prompt": "学习",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "acb141bae37750dff75fdd6a3d08bad64947326f2bc2e17498ed89801ce6b208",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ham, shuningdek",
+          "allo (telefonda)",
+          "o'qimoq, o'rganmoq",
+          "ertalab (tushgacha)"
+        ],
+        "pinyin": "xuéxí",
+        "prompt": "学习",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "acb141bae37750dff75fdd6a3d08bad64947326f2bc2e17498ed89801ce6b208",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ertalab (tushgacha)",
+          "allo (telefonda)",
+          "o'qimoq, o'rganmoq",
+          "ham, shuningdek"
+        ],
+        "pinyin": "shàngwǔ",
+        "prompt": "上午",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "acb141bae37750dff75fdd6a3d08bad64947326f2bc2e17498ed89801ce6b208",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ertalab (tushgacha)",
+          "allo (telefonda)",
+          "o'qimoq, o'rganmoq",
+          "ham, shuningdek"
+        ],
+        "pinyin": "shàngwǔ",
+        "prompt": "上午",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "acb141bae37750dff75fdd6a3d08bad64947326f2bc2e17498ed89801ce6b208",
       "version": 1

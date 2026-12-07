@@ -1,5 +1,5 @@
 {
-  "digest": "31c6e2fc0259ca295413dce26aabbf01bb815192f63606ac2c2202727ee28125",
+  "digest": "9c7781b9d1dbaa1cfe053636dab44871c6367fa82833fc6339622f85edbe935e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
@@ -166,6 +166,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "отрезок; период (счётное слово)",
+          "поблизости; окрестности",
+          "синий; голубой",
+          "дорога; проезжая часть"
+        ],
+        "pinyin": "lán",
+        "prompt": "蓝",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "отрезок; период (счётное слово)",
+          "поблизости; окрестности",
+          "синий; голубой",
+          "дорога; проезжая часть"
+        ],
+        "pinyin": "lán",
+        "prompt": "蓝",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "отрезок; период (счётное слово)",
+          "поблизости; окрестности",
+          "синий; голубой",
+          "дорога; проезжая часть"
+        ],
+        "pinyin": "duàn",
+        "prompt": "段",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "отрезок; период (счётное слово)",
+          "поблизости; окрестности",
+          "синий; голубой",
+          "дорога; проезжая часть"
+        ],
+        "pinyin": "duàn",
+        "prompt": "段",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "отрезок; период (счётное слово)",
+          "дорога; проезжая часть",
+          "синий; голубой",
+          "поблизости; окрестности"
+        ],
+        "pinyin": "fùjìn",
+        "prompt": "附近",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "отрезок; период (счётное слово)",
+          "дорога; проезжая часть",
+          "синий; голубой",
+          "поблизости; окрестности"
+        ],
+        "pinyin": "fùjìn",
+        "prompt": "附近",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дорога; проезжая часть",
+          "синий; голубой",
+          "поблизости; окрестности",
+          "отрезок; период (счётное слово)"
+        ],
+        "pinyin": "mǎlù",
+        "prompt": "马路",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дорога; проезжая часть",
+          "синий; голубой",
+          "поблизости; окрестности",
+          "отрезок; период (счётное слово)"
+        ],
+        "pinyin": "mǎlù",
+        "prompt": "马路",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
       "version": 1

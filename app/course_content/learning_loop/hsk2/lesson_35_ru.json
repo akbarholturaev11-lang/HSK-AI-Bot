@@ -1,5 +1,5 @@
 {
-  "digest": "2d9fc175a5e71cb24b31f4a450dd42c9ca9e14b8c24edee5d7fb2311c1ff0834",
+  "digest": "43d8da2ce89230cf68df4ad31f5b457a9f9137a8848051cd1f106c251afa9880",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
@@ -130,6 +130,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "классная комната, аудитория",
+          "медленный",
+          "проходить; отмечать (праздник)",
+          "дорога, улица"
+        ],
+        "pinyin": "jiàoshì",
+        "prompt": "教室",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "классная комната, аудитория",
+          "медленный",
+          "проходить; отмечать (праздник)",
+          "дорога, улица"
+        ],
+        "pinyin": "jiàoshì",
+        "prompt": "教室",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "проходить; отмечать (праздник)",
+          "от, до (для выражения расстояния)",
+          "автобус (общественный транспорт)",
+          "аэропорт"
+        ],
+        "pinyin": "jīchǎng",
+        "prompt": "机场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "проходить; отмечать (праздник)",
+          "от, до (для выражения расстояния)",
+          "автобус (общественный транспорт)",
+          "аэропорт"
+        ],
+        "pinyin": "jīchǎng",
+        "prompt": "机场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "добираться, прибывать",
+          "проходить; отмечать (праздник)",
+          "дорога, улица",
+          "автобус (общественный транспорт)"
+        ],
+        "pinyin": "lù",
+        "prompt": "路",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "добираться, прибывать",
+          "проходить; отмечать (праздник)",
+          "дорога, улица",
+          "автобус (общественный транспорт)"
+        ],
+        "pinyin": "lù",
+        "prompt": "路",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "классная комната, аудитория",
+          "от, до (для выражения расстояния)",
+          "компания, фирма",
+          "час (единица времени)"
+        ],
+        "pinyin": "lí",
+        "prompt": "离",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "классная комната, аудитория",
+          "от, до (для выражения расстояния)",
+          "компания, фирма",
+          "час (единица времени)"
+        ],
+        "pinyin": "lí",
+        "prompt": "离",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "849b340e6143523fc5fd422c140c3dfe5235b037fb29484551c77d4103bf1370",
       "version": 1

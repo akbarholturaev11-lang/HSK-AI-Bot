@@ -1,5 +1,5 @@
 {
-  "digest": "bce605bf4d68d2c2377f2cd44dc5d9067b2a172264423efcf88bf18e588d4c87",
+  "digest": "7797f25d76f4f5495a8d9c899d7bbffe5d1502abd716ba8833da9e225561f2ec",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
@@ -106,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "dam olmoq",
+          "yakshanba",
+          "bola; farzand",
+          "hafta"
+        ],
+        "pinyin": "xīngqī",
+        "prompt": "星期",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "dam olmoq",
+          "yakshanba",
+          "bola; farzand",
+          "hafta"
+        ],
+        "pinyin": "xīngqī",
+        "prompt": "星期",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "dam olmoq",
+          "yakshanba",
+          "opa",
+          "hafta"
+        ],
+        "pinyin": "Xīngqīrì",
+        "prompt": "星期日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "dam olmoq",
+          "yakshanba",
+          "opa",
+          "hafta"
+        ],
+        "pinyin": "Xīngqīrì",
+        "prompt": "星期日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "juda",
+          "hafta",
+          "dam olmoq",
+          "yakshanba"
+        ],
+        "pinyin": "Xīngqītiān",
+        "prompt": "星期天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "juda",
+          "hafta",
+          "dam olmoq",
+          "yakshanba"
+        ],
+        "pinyin": "Xīngqītiān",
+        "prompt": "星期天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hafta",
+          "dam olmoq",
+          "yakshanba",
+          "nima; qanday"
+        ],
+        "pinyin": "xiūxi",
+        "prompt": "休息",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hafta",
+          "dam olmoq",
+          "yakshanba",
+          "nima; qanday"
+        ],
+        "pinyin": "xiūxi",
+        "prompt": "休息",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
       "version": 1

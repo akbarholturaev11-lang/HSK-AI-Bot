@@ -187,6 +187,28 @@ There is no new modal, notification or second CTA. Due-word review lives on Prof
 
 **Common measurement:** probes replace a legal optional opportunity under D2 with the same reviewed assessment/burden in both arms. Label the contrast "existing + probes" versus "loop + probes". Collection counts, XP and streak never establish knowledge.
 
+**Probe implementation (4.1, 2026-12-07).**
+
+- *Item and rubric.* `probe_word_meaning_v1`: the Hanzi and pinyin of a part's word, four meanings in the learner's language, one key. Distractors never share a sense with the key once parenthesised qualifiers are removed. The compiler writes each part's `probe_task_ids`; 214 parts have at least three. The key stays on the server until the verdict. A probe writes no SRS state, collection, demonstration or XP.
+- *Sampling (`learning_loop_probe_v1`).* The policy is frozen and arm-independent, seeded by the assignment's `plan_seed`. It samples one eligible part in eight (`PROBE_SHARE`); a part is eligible with a can-do and at least three probe items. A sampled part takes three seeded items:
+  - `items[0]`: immediate, in that part;
+  - `items[1]`: delayed, 24–48 h after the part's first issued immediate probe receipt (server time);
+  - `items[2]`: delayed, 6–8 d after the same anchor.
+- *Offering.*
+  - At most one probe per lesson read. The immediate probe comes first; otherwise the due delayed probe whose window closes first.
+  - An item is offered only while unseen: neither its exposure key nor its word form has been exposed, so a word a formative scene disclosed is never an unseen probe.
+  - `issue` re-checks the same admission, so a client cannot ask for another item or purpose.
+- *Planner (D2).*
+  - A probe reserves one unit and one optional slot (`retrieval_ref = probe:<id>`). It is anchored after the last protected teaching card of a non-exit section.
+  - If the probe takes the only slot (5/10 min), the treatment records `non_delivery = "reserved_slots"`, the picture deck is not added, and nothing is appended. With two slots the treatment follows the probe (`anchor.after_ref = probe:<id>`).
+  - Control gets a probe-only context: no content, `NO_CONTENT_SHA`, no history or choice.
+  - When the reservation does not fit, the treatment plan records `probe_non_delivery` (`no_budget`/`no_anchor`) and control keeps its exact base plan. Real parts: 337 of 420 part/minute plans place the probe and 83 short-session plans do not; durable offered/delivered facts are 4.2.
+  - The plan carries only identity, purpose, part and place. The prompt and options come from the receipt.
+- *Clients.*
+  - Telegram/PWA and Android issue the probe while its anchor card is on screen. A treatment placed after it is issued only once the probe has started, because the server keeps one unstarted receipt per learner and the lease holds one pending request.
+  - The card is the lesson's own meaning question ("Ma'nosi nima?" in all three catalogs, no new copy): Hanzi, pinyin, options, a neutral "checking" state until the server verdict, then the marks and one Continue.
+  - A probe that is declined, sent with a key or sent with a scene is dropped, and the treatment keeps its place.
+
 **Paid conversion rules:** freeze eligibility under existing policy and prior-payment/trial status at enrollment, never after result/paywall/checkout exposure. Prior refunded/charged-back purchases still make an account prior-paid. Use verified approval plus Pro grant at the original approval time, never submission time; exclude renewals, pending/failed payments, free trials/grants and one-time unlocks. Count a purchase on another supported surface when ownership/time are verified. Preserve reversals, immature windows and unknown ownership/history coverage; do not silently exclude them or make them zero. Existing paid/trial accounts remain in the learning ITT; trial status is a frozen business subgroup. Play remains consumption-only.
 
 Existing PWA/Android attempt funnels diagnose opened → selected → invoice → verified paid drop-off under their own denominators. A missing attempt link does not erase a verified account payment, and attempt totals are not the experiment's conversion denominator.

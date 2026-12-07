@@ -1,5 +1,5 @@
 {
-  "digest": "9a7a727d7fa592654358bec7091a9ee1ec05b6280a62585034f15f3119b49021",
+  "digest": "b89beff4ee58fc91c5f4d5ef975004912bfccfc9f8a873464b117aaed5376a25",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "e68f0c3168ef6f9950adefd58e890ec48099ab35fa4136cf1cc59c7276291185",
@@ -162,6 +162,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "e68f0c3168ef6f9950adefd58e890ec48099ab35fa4136cf1cc59c7276291185",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "добавлять",
+          "разный; отличаться",
+          "если; в случае если",
+          "ходить в гости"
+        ],
+        "pinyin": "bù tóng",
+        "prompt": "不同",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e68f0c3168ef6f9950adefd58e890ec48099ab35fa4136cf1cc59c7276291185",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "добавлять",
+          "разный; отличаться",
+          "если; в случае если",
+          "ходить в гости"
+        ],
+        "pinyin": "bù tóng",
+        "prompt": "不同",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e68f0c3168ef6f9950adefd58e890ec48099ab35fa4136cf1cc59c7276291185",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "если; в случае если",
+          "добавлять",
+          "разный; отличаться",
+          "ходить в гости"
+        ],
+        "pinyin": "jiā",
+        "prompt": "加",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "e68f0c3168ef6f9950adefd58e890ec48099ab35fa4136cf1cc59c7276291185",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "если; в случае если",
+          "добавлять",
+          "разный; отличаться",
+          "ходить в гости"
+        ],
+        "pinyin": "jiā",
+        "prompt": "加",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "e68f0c3168ef6f9950adefd58e890ec48099ab35fa4136cf1cc59c7276291185",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "разный; отличаться",
+          "ходить в гости",
+          "добавлять",
+          "если; в случае если"
+        ],
+        "pinyin": "dehuà",
+        "prompt": "的话",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e68f0c3168ef6f9950adefd58e890ec48099ab35fa4136cf1cc59c7276291185",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "разный; отличаться",
+          "ходить в гости",
+          "добавлять",
+          "если; в случае если"
+        ],
+        "pinyin": "dehuà",
+        "prompt": "的话",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e68f0c3168ef6f9950adefd58e890ec48099ab35fa4136cf1cc59c7276291185",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "добавлять",
+          "если; в случае если",
+          "разный; отличаться",
+          "ходить в гости"
+        ],
+        "pinyin": "zuòkè",
+        "prompt": "做客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "e68f0c3168ef6f9950adefd58e890ec48099ab35fa4136cf1cc59c7276291185",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "добавлять",
+          "если; в случае если",
+          "разный; отличаться",
+          "ходить в гости"
+        ],
+        "pinyin": "zuòkè",
+        "prompt": "做客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "e68f0c3168ef6f9950adefd58e890ec48099ab35fa4136cf1cc59c7276291185",
       "version": 1

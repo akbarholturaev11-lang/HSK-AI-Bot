@@ -1,5 +1,5 @@
 {
-  "digest": "a4ee1f5bfcf5514c27692645afe2b97ac776d4737a1117c33f51f7618bf09d8b",
+  "digest": "f1d30bacc48f78556b45c17603c4d362e5a3c52c1f2780f2a826b59cc0ccea25",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
@@ -106,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.1",
         "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "нервничать; напряжённый",
+          "опаздывать; задерживаться",
+          "влияние; влиять",
+          "основной; главный"
+        ],
+        "pinyin": "jǐnzhāng",
+        "prompt": "紧张",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "нервничать; напряжённый",
+          "опаздывать; задерживаться",
+          "влияние; влиять",
+          "основной; главный"
+        ],
+        "pinyin": "jǐnzhāng",
+        "prompt": "紧张",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ухо",
+          "основной; главный",
+          "подвергаться; получать",
+          "нервничать; напряжённый"
+        ],
+        "pinyin": "zhǔyào",
+        "prompt": "主要",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ухо",
+          "основной; главный",
+          "подвергаться; получать",
+          "нервничать; напряжённый"
+        ],
+        "pinyin": "zhǔyào",
+        "prompt": "主要",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кампус; территория учебного заведения",
+          "основной; главный",
+          "нервничать; напряжённый",
+          "подвергаться; получать"
+        ],
+        "pinyin": "shòudào",
+        "prompt": "受到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кампус; территория учебного заведения",
+          "основной; главный",
+          "нервничать; напряжённый",
+          "подвергаться; получать"
+        ],
+        "pinyin": "shòudào",
+        "prompt": "受到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "влияние; влиять",
+          "нервничать; напряжённый",
+          "планировать; план",
+          "основной; главный"
+        ],
+        "pinyin": "yǐngxiǎng",
+        "prompt": "影响",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "влияние; влиять",
+          "нервничать; напряжённый",
+          "планировать; план",
+          "основной; главный"
+        ],
+        "pinyin": "yǐngxiǎng",
+        "prompt": "影响",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
       "version": 1

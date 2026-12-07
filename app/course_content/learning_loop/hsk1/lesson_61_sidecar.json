@@ -53,11 +53,16 @@
     },
     "next_source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
     "next_task_id": "hsk1.state_arrival_transport.v1.mission",
+    "probe_task_ids": [
+      "hsk1.state_arrival_transport.v1.probe.0",
+      "hsk1.state_arrival_transport.v1.probe.1",
+      "hsk1.state_arrival_transport.v1.probe.2"
+    ],
     "source_sha": "3d8f1ee7d55a2c5bb8f29394c32d58a513869976e4df862ce872325c6c42558c",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "88004125ebc5d405af6f776c8c70aecef52f8b4e6d827b83053e7cd0c48b1ee9",
+  "digest": "11c13bc4719218275441d94208cf9b84234a9f0c01bbbe5271dcffb3ee64ec65",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

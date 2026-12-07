@@ -55,11 +55,17 @@
     },
     "next_source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
     "next_task_id": "hsk2.ask_new_year_plans.v1.mission",
+    "probe_task_ids": [
+      "hsk2.ask_new_year_plans.v1.probe.0",
+      "hsk2.ask_new_year_plans.v1.probe.1",
+      "hsk2.ask_new_year_plans.v1.probe.2",
+      "hsk2.ask_new_year_plans.v1.probe.3"
+    ],
     "source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "4ef39722e4b78905423760f87f09c3638d26bcc40eab03317c8cd0560f4a1b78",
+  "digest": "7b86caa0ab7efd65c0b8f72b94a75dc103d6bd4b3cfd598fba72ab60c2516cc0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

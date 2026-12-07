@@ -1,5 +1,5 @@
 {
-  "digest": "808cdc638d958ba9463192d145d5034011a63bf6facc8e55630cb51bb0d23b22",
+  "digest": "39d9787f7477e414f711720c87f51ef832992f82e95282e4f55a76065b14d6d2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "e56c92aa949c324765214ae366fd8a5ed240e88cea139df9606db58f657d0164",
@@ -134,6 +134,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "e56c92aa949c324765214ae366fd8a5ed240e88cea139df9606db58f657d0164",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бинобар ин",
+          "ранги сурх",
+          "ба он тараф гузаштан/рафтан",
+          "ҷузвдони мактабӣ"
+        ],
+        "pinyin": "hóngsè",
+        "prompt": "红色",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e56c92aa949c324765214ae366fd8a5ed240e88cea139df9606db58f657d0164",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бинобар ин",
+          "ранги сурх",
+          "ба он тараф гузаштан/рафтан",
+          "ҷузвдони мактабӣ"
+        ],
+        "pinyin": "hóngsè",
+        "prompt": "红色",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e56c92aa949c324765214ae366fd8a5ed240e88cea139df9606db58f657d0164",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бинобар ин",
+          "ҷузвдони мактабӣ",
+          "ба он тараф гузаштан/рафтан",
+          "ранги сурх"
+        ],
+        "pinyin": "suǒyǐ",
+        "prompt": "所以",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "e56c92aa949c324765214ae366fd8a5ed240e88cea139df9606db58f657d0164",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бинобар ин",
+          "ҷузвдони мактабӣ",
+          "ба он тараф гузаштан/рафтан",
+          "ранги сурх"
+        ],
+        "pinyin": "suǒyǐ",
+        "prompt": "所以",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "e56c92aa949c324765214ae366fd8a5ed240e88cea139df9606db58f657d0164",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ба он тараф гузаштан/рафтан",
+          "бинобар ин",
+          "ҷузвдони мактабӣ",
+          "ранги сурх"
+        ],
+        "pinyin": "shūbāo",
+        "prompt": "书包",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e56c92aa949c324765214ae366fd8a5ed240e88cea139df9606db58f657d0164",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ба он тараф гузаштан/рафтан",
+          "бинобар ин",
+          "ҷузвдони мактабӣ",
+          "ранги сурх"
+        ],
+        "pinyin": "shūbāo",
+        "prompt": "书包",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e56c92aa949c324765214ae366fd8a5ed240e88cea139df9606db58f657d0164",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ранги сурх",
+          "ҷузвдони мактабӣ",
+          "ба он тараф гузаштан/рафтан",
+          "бинобар ин"
+        ],
+        "pinyin": "guòqu",
+        "prompt": "过去",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "e56c92aa949c324765214ae366fd8a5ed240e88cea139df9606db58f657d0164",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.deny_previous_mall_visit.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.deny_previous_mall_visit.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ранги сурх",
+          "ҷузвдони мактабӣ",
+          "ба он тараф гузаштан/рафтан",
+          "бинобар ин"
+        ],
+        "pinyin": "guòqu",
+        "prompt": "过去",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "e56c92aa949c324765214ae366fd8a5ed240e88cea139df9606db58f657d0164",
       "version": 1

@@ -1,5 +1,5 @@
 {
-  "digest": "d08be52320bc95d9fa43be2d035e3418e731af9aa6c1641a7a0c907e435df6bd",
+  "digest": "a80892f1a444c8f35924bb0551fe3ae048e5dd55f1849fde49213ea8c8fe3d43",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
@@ -122,6 +122,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳама, тамоми",
+          "хоҳари хурдӣ",
+          "бад нест, хуб аст",
+          "ҳатто бештар, боз ҳам зиёдтар"
+        ],
+        "pinyin": "dàjiā",
+        "prompt": "大家",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳама, тамоми",
+          "хоҳари хурдӣ",
+          "бад нест, хуб аст",
+          "ҳатто бештар, боз ҳам зиёдтар"
+        ],
+        "pinyin": "dàjiā",
+        "prompt": "大家",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳатто бештар, боз ҳам зиёдтар",
+          "ҳама, тамоми",
+          "хӯрданӣ, болаззат (дар бораи хӯрок)",
+          "хоҳари хурдӣ"
+        ],
+        "pinyin": "gèng",
+        "prompt": "更",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳатто бештар, боз ҳам зиёдтар",
+          "ҳама, тамоми",
+          "хӯрданӣ, болаззат (дар бораи хӯрок)",
+          "хоҳари хурдӣ"
+        ],
+        "pinyin": "gèng",
+        "prompt": "更",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳама, тамоми",
+          "якҷо, бо ҳам",
+          "ҳатто бештар, боз ҳам зиёдтар",
+          "хоҳари хурдӣ"
+        ],
+        "pinyin": "mèimei",
+        "prompt": "妹妹",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳама, тамоми",
+          "якҷо, бо ҳам",
+          "ҳатто бештар, боз ҳам зиёдтар",
+          "хоҳари хурдӣ"
+        ],
+        "pinyin": "mèimei",
+        "prompt": "妹妹",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "557f896c8473a84bf774f4d0d4fe44d734d615d43407653c356c4fd2af1498a0",
       "version": 1

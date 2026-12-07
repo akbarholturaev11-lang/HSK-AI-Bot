@@ -1,5 +1,5 @@
 {
-  "digest": "2663ada73acccc29662bbe45940ffc91eb53114e83d77cc6a08c1904eae75014",
+  "digest": "7920f8342fa44d4210ecbd8b04a2d024dc93adc4f29c30bfbe203c8ef9ec3c93",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "73539af4cd6d2a37fea46bf9e5b2bb5ed4179459400ca805e2214bcfa775c085",
@@ -142,6 +142,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "73539af4cd6d2a37fea46bf9e5b2bb5ed4179459400ca805e2214bcfa775c085",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "искать; найти",
+          "служащий, официант",
+          "помогать",
+          "дело, задача; событие"
+        ],
+        "pinyin": "zhǎo",
+        "prompt": "找",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "73539af4cd6d2a37fea46bf9e5b2bb5ed4179459400ca805e2214bcfa775c085",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "искать; найти",
+          "служащий, официант",
+          "помогать",
+          "дело, задача; событие"
+        ],
+        "pinyin": "zhǎo",
+        "prompt": "找",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "73539af4cd6d2a37fea46bf9e5b2bb5ed4179459400ca805e2214bcfa775c085",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дело, задача; событие",
+          "искать; найти",
+          "служащий, официант",
+          "розовый цвет"
+        ],
+        "pinyin": "shìqing",
+        "prompt": "事情",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "73539af4cd6d2a37fea46bf9e5b2bb5ed4179459400ca805e2214bcfa775c085",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дело, задача; событие",
+          "искать; найти",
+          "служащий, официант",
+          "розовый цвет"
+        ],
+        "pinyin": "shìqing",
+        "prompt": "事情",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "73539af4cd6d2a37fea46bf9e5b2bb5ed4179459400ca805e2214bcfa775c085",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "искать; найти",
+          "дело, задача; событие",
+          "высокий",
+          "служащий, официант"
+        ],
+        "pinyin": "fúwùyuán",
+        "prompt": "服务员",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "73539af4cd6d2a37fea46bf9e5b2bb5ed4179459400ca805e2214bcfa775c085",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "искать; найти",
+          "дело, задача; событие",
+          "высокий",
+          "служащий, официант"
+        ],
+        "pinyin": "fúwùyuán",
+        "prompt": "服务员",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "73539af4cd6d2a37fea46bf9e5b2bb5ed4179459400ca805e2214bcfa775c085",
       "version": 1

@@ -120,6 +120,9 @@ class PartLearningLoopContent(StrictContent):
     content_version: Literal["learning_loop_content_v1"]
     can_do: CanDoMaterial | None = None
     available_task_ids: list[Reference] = Field(default_factory=list, max_length=24)
+    # Common measurement (4.1): word-meaning probes for both arms. Separate from
+    # the treatment task list, so a probe can never be admitted as a scene/mission.
+    probe_task_ids: list[Reference] = Field(default_factory=list, max_length=8)
     next_question: LocalizedText | None = None
     next_task_id: Reference | None = None
     next_source_sha: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
@@ -133,8 +136,10 @@ class PartLearningLoopContent(StrictContent):
             raise ValueError("unavailable content needs an explicit fallback")
         if self.can_do is not None and not set(self.can_do.task_ids) <= set(self.available_task_ids):
             raise ValueError("a promise needs its actual mission task")
-        if self.can_do is None and self.available_task_ids:
+        if self.can_do is None and (self.available_task_ids or self.probe_task_ids):
             raise ValueError("unavailable content cannot advertise tasks")
+        if set(self.probe_task_ids) & set(self.available_task_ids) or len(set(self.probe_task_ids)) != len(self.probe_task_ids):
+            raise ValueError("a probe is not a treatment task")
         if self.next_question is not None and (not self.next_task_id or not self.next_source_sha):
             raise ValueError("a next question needs its target task and source")
         return self

@@ -1,5 +1,5 @@
 {
-  "digest": "8c7b9e5e41d19d6497f9b465bb5b4f5db3f899681a5b15d727e8d8b0c356e340",
+  "digest": "bbb7abe1b6a6af015a3150a9b4c15cc091fe2625b3dd01deeb5b0cb9024a12a2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f3e9dc5f6aefe97aac59c49945cf3ca665ed2656d4bea31254bd37b1f4ec27f4",
@@ -162,6 +162,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "f3e9dc5f6aefe97aac59c49945cf3ca665ed2656d4bea31254bd37b1f4ec27f4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шарқ",
+          "фарҳанг",
+          "муҳит; шароит",
+          "ҳис кардан"
+        ],
+        "pinyin": "gǎndào",
+        "prompt": "感到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f3e9dc5f6aefe97aac59c49945cf3ca665ed2656d4bea31254bd37b1f4ec27f4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шарқ",
+          "фарҳанг",
+          "муҳит; шароит",
+          "ҳис кардан"
+        ],
+        "pinyin": "gǎndào",
+        "prompt": "感到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f3e9dc5f6aefe97aac59c49945cf3ca665ed2656d4bea31254bd37b1f4ec27f4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳис кардан",
+          "аз беморхона ҷавоб шудан",
+          "фарҳанг",
+          "шарқ"
+        ],
+        "pinyin": "dōngfāng",
+        "prompt": "东方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f3e9dc5f6aefe97aac59c49945cf3ca665ed2656d4bea31254bd37b1f4ec27f4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳис кардан",
+          "аз беморхона ҷавоб шудан",
+          "фарҳанг",
+          "шарқ"
+        ],
+        "pinyin": "dōngfāng",
+        "prompt": "东方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f3e9dc5f6aefe97aac59c49945cf3ca665ed2656d4bea31254bd37b1f4ec27f4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шарқ",
+          "боғ",
+          "фарҳанг",
+          "ҳис кардан"
+        ],
+        "pinyin": "wénhuà",
+        "prompt": "文化",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f3e9dc5f6aefe97aac59c49945cf3ca665ed2656d4bea31254bd37b1f4ec27f4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шарқ",
+          "боғ",
+          "фарҳанг",
+          "ҳис кардан"
+        ],
+        "pinyin": "wénhuà",
+        "prompt": "文化",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "f3e9dc5f6aefe97aac59c49945cf3ca665ed2656d4bea31254bd37b1f4ec27f4",
       "version": 1

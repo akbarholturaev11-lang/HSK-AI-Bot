@@ -53,11 +53,17 @@
     },
     "next_source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
     "next_task_id": "nhsk3.explain_running_over_after_call.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "nhsk3.explain_running_over_after_call.v1.probe.3"
+    ],
     "source_sha": "36b9fa3dc64602ce889d8c379ab738d067c785437344a62be1c3ae8977ecd233",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "3906ad79aa293f52f06cad5ec0c0551e4cd70c9e037b481cfa33f456cbd9d4ab",
+  "digest": "9dd10727e170152e36f1e39788a489d97b708e6bff211741baf20e2d0914f3e5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

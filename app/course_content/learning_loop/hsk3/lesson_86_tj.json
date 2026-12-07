@@ -1,5 +1,5 @@
 {
-  "digest": "4884992e029bccc9b7e728c417b3898ba07c9e076b3f2ec333f0d9df31423f97",
+  "digest": "e4109b0f0125811f0d9fb7aa74d2447c177857e0b7dfb8737beb216b7547f7bc",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
@@ -142,6 +142,254 @@
       "source_refs": [
         "dialogues.0.dialogue.2",
         "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мӯй",
+          "бинӣ",
+          "санҷидан, муоина кардан",
+          "килограмм"
+        ],
+        "pinyin": "gōngjīn",
+        "prompt": "公斤",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мӯй",
+          "бинӣ",
+          "санҷидан, муоина кардан",
+          "килограмм"
+        ],
+        "pinyin": "gōngjīn",
+        "prompt": "公斤",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мӯй",
+          "санҷидан, муоина кардан",
+          "килограмм",
+          "бинӣ"
+        ],
+        "pinyin": "bízi",
+        "prompt": "鼻子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мӯй",
+          "санҷидан, муоина кардан",
+          "килограмм",
+          "бинӣ"
+        ],
+        "pinyin": "bízi",
+        "prompt": "鼻子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "килограмм",
+          "санҷидан, муоина кардан",
+          "мӯй",
+          "бинӣ"
+        ],
+        "pinyin": "tóufa",
+        "prompt": "头发",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "килограмм",
+          "санҷидан, муоина кардан",
+          "мӯй",
+          "бинӣ"
+        ],
+        "pinyin": "tóufa",
+        "prompt": "头发",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "килограмм",
+          "мӯй",
+          "бинӣ",
+          "санҷидан, муоина кардан"
+        ],
+        "pinyin": "jiǎnchá",
+        "prompt": "检查",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "килограмм",
+          "мӯй",
+          "бинӣ",
+          "санҷидан, муоина кардан"
+        ],
+        "pinyin": "jiǎnchá",
+        "prompt": "检查",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
       "version": 1

@@ -1,5 +1,5 @@
 {
-  "digest": "4cc9c3157b262f0dd9dd2db957f7acd53157e0fb112480fc312205807f9d446e",
+  "digest": "47a12bd43b0af747993b534c13087e7018e1f65272f43c8c37ae6321b35f49ad",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "cbbecfb5b36d5a80da0e150c7a86169141a4927bf3095e8ea7d75bb1fc534edb",
@@ -126,6 +126,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "cbbecfb5b36d5a80da0e150c7a86169141a4927bf3095e8ea7d75bb1fc534edb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "год",
+          "извините; простите",
+          "тогда",
+          "ранний; рано"
+        ],
+        "pinyin": "zǎo",
+        "prompt": "早",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "cbbecfb5b36d5a80da0e150c7a86169141a4927bf3095e8ea7d75bb1fc534edb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "год",
+          "извините; простите",
+          "тогда",
+          "ранний; рано"
+        ],
+        "pinyin": "zǎo",
+        "prompt": "早",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "cbbecfb5b36d5a80da0e150c7a86169141a4927bf3095e8ea7d75bb1fc534edb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "водить машину",
+          "тогда",
+          "год",
+          "ранний; рано"
+        ],
+        "pinyin": "nà",
+        "prompt": "那",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "cbbecfb5b36d5a80da0e150c7a86169141a4927bf3095e8ea7d75bb1fc534edb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "водить машину",
+          "тогда",
+          "год",
+          "ранний; рано"
+        ],
+        "pinyin": "nà",
+        "prompt": "那",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "cbbecfb5b36d5a80da0e150c7a86169141a4927bf3095e8ea7d75bb1fc534edb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "здесь",
+          "год",
+          "тогда",
+          "ранний; рано"
+        ],
+        "pinyin": "nián",
+        "prompt": "年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "cbbecfb5b36d5a80da0e150c7a86169141a4927bf3095e8ea7d75bb1fc534edb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "здесь",
+          "год",
+          "тогда",
+          "ранний; рано"
+        ],
+        "pinyin": "nián",
+        "prompt": "年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "cbbecfb5b36d5a80da0e150c7a86169141a4927bf3095e8ea7d75bb1fc534edb",
       "version": 1

@@ -1,5 +1,5 @@
 {
-  "digest": "93ec34bc6dbdb648c281089eaf9c8b128990e15474ffbe0bdc7602c273589c6e",
+  "digest": "1bad2492f4035fdc00a08cf5f4a2e596b1cab5be667cfc681fe3af4b6a6e2c56",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "82b39b5627719c26e39b4a6dc3bca13c3d0c3db62e486ebce96af38b7ebb98bb",
@@ -142,6 +142,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "82b39b5627719c26e39b4a6dc3bca13c3d0c3db62e486ebce96af38b7ebb98bb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "другой; остальные",
+          "особенный; особенно",
+          "одинаковый",
+          "корова; крупный рогатый скот"
+        ],
+        "pinyin": "tèbié",
+        "prompt": "特别",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "82b39b5627719c26e39b4a6dc3bca13c3d0c3db62e486ebce96af38b7ebb98bb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "другой; остальные",
+          "особенный; особенно",
+          "одинаковый",
+          "корова; крупный рогатый скот"
+        ],
+        "pinyin": "tèbié",
+        "prompt": "特别",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "82b39b5627719c26e39b4a6dc3bca13c3d0c3db62e486ebce96af38b7ebb98bb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "другой; остальные",
+          "особенный; особенно",
+          "корова; крупный рогатый скот",
+          "одинаковый"
+        ],
+        "pinyin": "biéde",
+        "prompt": "别的",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "82b39b5627719c26e39b4a6dc3bca13c3d0c3db62e486ebce96af38b7ebb98bb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "другой; остальные",
+          "особенный; особенно",
+          "корова; крупный рогатый скот",
+          "одинаковый"
+        ],
+        "pinyin": "biéde",
+        "prompt": "别的",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "82b39b5627719c26e39b4a6dc3bca13c3d0c3db62e486ebce96af38b7ebb98bb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "другой; остальные",
+          "особенный; особенно",
+          "корова; крупный рогатый скот",
+          "одинаковый"
+        ],
+        "pinyin": "yíyàng",
+        "prompt": "一样",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "82b39b5627719c26e39b4a6dc3bca13c3d0c3db62e486ebce96af38b7ebb98bb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "другой; остальные",
+          "особенный; особенно",
+          "корова; крупный рогатый скот",
+          "одинаковый"
+        ],
+        "pinyin": "yíyàng",
+        "prompt": "一样",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "82b39b5627719c26e39b4a6dc3bca13c3d0c3db62e486ebce96af38b7ebb98bb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "корова; крупный рогатый скот",
+          "одинаковый",
+          "другой; остальные",
+          "особенный; особенно"
+        ],
+        "pinyin": "niú",
+        "prompt": "牛",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "82b39b5627719c26e39b4a6dc3bca13c3d0c3db62e486ebce96af38b7ebb98bb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "корова; крупный рогатый скот",
+          "одинаковый",
+          "другой; остальные",
+          "особенный; особенно"
+        ],
+        "pinyin": "niú",
+        "prompt": "牛",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "82b39b5627719c26e39b4a6dc3bca13c3d0c3db62e486ebce96af38b7ebb98bb",
       "version": 1

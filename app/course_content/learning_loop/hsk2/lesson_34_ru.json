@@ -1,5 +1,5 @@
 {
-  "digest": "9bf0cda73a17c13188e8ed8f791794d7820d46d12f5a1aebd3b619d93b3e3c15",
+  "digest": "f7e09a9fefe3065f2e064a2b2e53824d39654a611af610c04379957091d22f03",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
@@ -130,6 +130,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "идти пешком, уходить",
+          "добираться, прибывать",
+          "проходить; отмечать (праздник)",
+          "смысл, значение"
+        ],
+        "pinyin": "guò",
+        "prompt": "过",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "идти пешком, уходить",
+          "добираться, прибывать",
+          "проходить; отмечать (праздник)",
+          "смысл, значение"
+        ],
+        "pinyin": "guò",
+        "prompt": "过",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "проходить; отмечать (праздник)",
+          "идти пешком, уходить",
+          "комната",
+          "добираться, прибывать"
+        ],
+        "pinyin": "zǒu",
+        "prompt": "走",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "проходить; отмечать (праздник)",
+          "идти пешком, уходить",
+          "комната",
+          "добираться, прибывать"
+        ],
+        "pinyin": "zǒu",
+        "prompt": "走",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "идти пешком, уходить",
+          "добираться, прибывать",
+          "спорт; заниматься спортом",
+          "проходить; отмечать (праздник)"
+        ],
+        "pinyin": "dào",
+        "prompt": "到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "идти пешком, уходить",
+          "добираться, прибывать",
+          "спорт; заниматься спортом",
+          "проходить; отмечать (праздник)"
+        ],
+        "pinyin": "dào",
+        "prompt": "到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "c00540e1c2007e8fb6cf509d96d218deab36f0a764ef83c2fe71a1c75a038c54",
       "version": 1

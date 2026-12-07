@@ -56,11 +56,17 @@
     },
     "next_source_sha": "7f10c8b5e6c6f79458bb5e796bb984fa4bc87b3cfeba8626441ccfb128ecf550",
     "next_task_id": "nhsk1.describe_rainy_weather_change.v1.mission",
+    "probe_task_ids": [
+      "nhsk1.describe_rainy_weather_change.v1.probe.0",
+      "nhsk1.describe_rainy_weather_change.v1.probe.1",
+      "nhsk1.describe_rainy_weather_change.v1.probe.2",
+      "nhsk1.describe_rainy_weather_change.v1.probe.3"
+    ],
     "source_sha": "c54e7a45d1be32dfc376e32a744ed26b9a42b4b98f1e8baa551a6fe85a572640",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "4697042ca5412ff45ae6d6096f024db840be6fc9386b9b1ea106d45d08b844e7",
+  "digest": "48156e19044781591a8329711b303759cff6c6b6c1bb8dbdd23578b6abe49da1",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

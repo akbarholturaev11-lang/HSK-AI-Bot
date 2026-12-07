@@ -1,5 +1,5 @@
 {
-  "digest": "09831f3b1bd300eed66bdb6d570bbb0d7f0388971bfbf90f0d6da38d0c7e2c5e",
+  "digest": "f0436944df6bfd87d2b28f890e38d3e04dfdecd75f77d0526ef5dca35d01318a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
@@ -142,6 +142,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гӯсфанд",
+          "моҳ",
+          "савор шудан",
+          "асп"
+        ],
+        "pinyin": "qí",
+        "prompt": "骑",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гӯсфанд",
+          "моҳ",
+          "савор шудан",
+          "асп"
+        ],
+        "pinyin": "qí",
+        "prompt": "骑",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "савор шудан",
+          "моҳ",
+          "асп",
+          "гӯсфанд"
+        ],
+        "pinyin": "mǎ",
+        "prompt": "马",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "савор шудан",
+          "моҳ",
+          "асп",
+          "гӯсфанд"
+        ],
+        "pinyin": "mǎ",
+        "prompt": "马",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "савор шудан",
+          "асп",
+          "гӯсфанд",
+          "моҳ"
+        ],
+        "pinyin": "yáng",
+        "prompt": "羊",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "савор шудан",
+          "асп",
+          "гӯсфанд",
+          "моҳ"
+        ],
+        "pinyin": "yáng",
+        "prompt": "羊",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "асп",
+          "савор шудан",
+          "моҳ",
+          "гӯсфанд"
+        ],
+        "pinyin": "yuèliang",
+        "prompt": "月亮",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "асп",
+          "савор шудан",
+          "моҳ",
+          "гӯсфанд"
+        ],
+        "pinyin": "yuèliang",
+        "prompt": "月亮",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
       "version": 1

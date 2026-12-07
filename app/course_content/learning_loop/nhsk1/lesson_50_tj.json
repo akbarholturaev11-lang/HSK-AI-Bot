@@ -1,5 +1,5 @@
 {
-  "digest": "555015e2bddb005fb49833b1af0a75e7a16e007b1c6caf961e20d72381848dc8",
+  "digest": "134f7e719f0122aa1aed6f4662783bb79ebdb34195f87b0fbb9d51898ca76005",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "7f13aca7e51aaf33686f02685c35857731780dfe854e09a97a9dd5c92de2f47c",
@@ -122,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.1",
         "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "7f13aca7e51aaf33686f02685c35857731780dfe854e09a97a9dd5c92de2f47c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "зебо",
+          "поён; зери",
+          "мактаб; муассисаи таълимӣ",
+          "дар; назди"
+        ],
+        "pinyin": "xià",
+        "prompt": "下",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "7f13aca7e51aaf33686f02685c35857731780dfe854e09a97a9dd5c92de2f47c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "зебо",
+          "поён; зери",
+          "мактаб; муассисаи таълимӣ",
+          "дар; назди"
+        ],
+        "pinyin": "xià",
+        "prompt": "下",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "7f13aca7e51aaf33686f02685c35857731780dfe854e09a97a9dd5c92de2f47c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "поён; зери",
+          "дар; назди",
+          "зебо",
+          "мактаб; муассисаи таълимӣ"
+        ],
+        "pinyin": "piàoliang",
+        "prompt": "漂亮",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7f13aca7e51aaf33686f02685c35857731780dfe854e09a97a9dd5c92de2f47c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "поён; зери",
+          "дар; назди",
+          "зебо",
+          "мактаб; муассисаи таълимӣ"
+        ],
+        "pinyin": "piàoliang",
+        "prompt": "漂亮",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7f13aca7e51aaf33686f02685c35857731780dfe854e09a97a9dd5c92de2f47c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мактаб; муассисаи таълимӣ",
+          "зебо",
+          "поён; зери",
+          "дар; назди"
+        ],
+        "pinyin": "zài",
+        "prompt": "在",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "7f13aca7e51aaf33686f02685c35857731780dfe854e09a97a9dd5c92de2f47c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мактаб; муассисаи таълимӣ",
+          "зебо",
+          "поён; зери",
+          "дар; назди"
+        ],
+        "pinyin": "zài",
+        "prompt": "在",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "7f13aca7e51aaf33686f02685c35857731780dfe854e09a97a9dd5c92de2f47c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дар; назди",
+          "мактаб; муассисаи таълимӣ",
+          "зебо",
+          "поён; зери"
+        ],
+        "pinyin": "xuéxiào",
+        "prompt": "学校",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "7f13aca7e51aaf33686f02685c35857731780dfe854e09a97a9dd5c92de2f47c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дар; назди",
+          "мактаб; муассисаи таълимӣ",
+          "зебо",
+          "поён; зери"
+        ],
+        "pinyin": "xuéxiào",
+        "prompt": "学校",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "7f13aca7e51aaf33686f02685c35857731780dfe854e09a97a9dd5c92de2f47c",
       "version": 1

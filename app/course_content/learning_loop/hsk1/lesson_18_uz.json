@@ -1,5 +1,5 @@
 {
-  "digest": "3f06b1a7fc17a1c534dd8931b88fdde37a7d32d0363560c1f253f44045cff761",
+  "digest": "da58c2c6fd8caf5ecebda45f9c1414af557009ba180a4659e8cb869e03d44b5c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
@@ -118,6 +118,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "taom, sabzavot",
+          "qila olmoq (o'rganish orqali)",
+          "gapirmoq, aytmoq",
+          "ona, onaxon"
+        ],
+        "pinyin": "huì",
+        "prompt": "会",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "taom, sabzavot",
+          "qila olmoq (o'rganish orqali)",
+          "gapirmoq, aytmoq",
+          "ona, onaxon"
+        ],
+        "pinyin": "huì",
+        "prompt": "会",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ona, onaxon",
+          "gapirmoq, aytmoq",
+          "taom, sabzavot",
+          "qila olmoq (o'rganish orqali)"
+        ],
+        "pinyin": "shuō",
+        "prompt": "说",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ona, onaxon",
+          "gapirmoq, aytmoq",
+          "taom, sabzavot",
+          "qila olmoq (o'rganish orqali)"
+        ],
+        "pinyin": "shuō",
+        "prompt": "说",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qila olmoq (o'rganish orqali)",
+          "taom, sabzavot",
+          "ona, onaxon",
+          "gapirmoq, aytmoq"
+        ],
+        "pinyin": "māma",
+        "prompt": "妈妈",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qila olmoq (o'rganish orqali)",
+          "taom, sabzavot",
+          "ona, onaxon",
+          "gapirmoq, aytmoq"
+        ],
+        "pinyin": "māma",
+        "prompt": "妈妈",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "gapirmoq, aytmoq",
+          "ona, onaxon",
+          "taom, sabzavot",
+          "qila olmoq (o'rganish orqali)"
+        ],
+        "pinyin": "cài",
+        "prompt": "菜",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "gapirmoq, aytmoq",
+          "ona, onaxon",
+          "taom, sabzavot",
+          "qila olmoq (o'rganish orqali)"
+        ],
+        "pinyin": "cài",
+        "prompt": "菜",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
       "version": 1

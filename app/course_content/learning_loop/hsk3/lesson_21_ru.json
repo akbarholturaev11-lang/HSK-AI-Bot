@@ -1,5 +1,5 @@
 {
-  "digest": "5c1fff0831107ee1920f7c51689f784c53c35ce15f182bdba1cdb15be56c8b82",
+  "digest": "24e916a19f8bbcb4045a6290d7a438d018b4ace1460588e0b5f6487b27c3d908",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
@@ -134,6 +134,254 @@
       "source_refs": [
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "стоять",
+          "голодный",
+          "отвечать",
+          "супермаркет"
+        ],
+        "pinyin": "huídá",
+        "prompt": "回答",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "стоять",
+          "голодный",
+          "отвечать",
+          "супермаркет"
+        ],
+        "pinyin": "huídá",
+        "prompt": "回答",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "голодный",
+          "стоять",
+          "супермаркет",
+          "отвечать"
+        ],
+        "pinyin": "zhàn",
+        "prompt": "站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "голодный",
+          "стоять",
+          "супермаркет",
+          "отвечать"
+        ],
+        "pinyin": "zhàn",
+        "prompt": "站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "отвечать",
+          "голодный",
+          "стоять",
+          "супермаркет"
+        ],
+        "pinyin": "è",
+        "prompt": "饿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "отвечать",
+          "голодный",
+          "стоять",
+          "супермаркет"
+        ],
+        "pinyin": "è",
+        "prompt": "饿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "стоять",
+          "голодный",
+          "супермаркет",
+          "отвечать"
+        ],
+        "pinyin": "chāoshì",
+        "prompt": "超市",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "стоять",
+          "голодный",
+          "супермаркет",
+          "отвечать"
+        ],
+        "pinyin": "chāoshì",
+        "prompt": "超市",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
       "version": 1

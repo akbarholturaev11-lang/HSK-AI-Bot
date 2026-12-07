@@ -1,5 +1,5 @@
 {
-  "digest": "d6d87e17d8e4b0af2ce4238f6065934564f85247123425e65fe2c8d21324a2f4",
+  "digest": "dcda01a4cf90a978b4037e32e5a2c46abf0573dc943a3bfbeecc2d50e3197093",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
@@ -106,6 +106,254 @@
       "source_refs": [
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хоҳиш мекунам, мушкиле нест",
+          "ташаккур гуфтан, раҳмат",
+          "хайр, то дидан",
+          "шумоён (ҷамъ)"
+        ],
+        "pinyin": "xièxie",
+        "prompt": "谢谢",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хоҳиш мекунам, мушкиле нест",
+          "ташаккур гуфтан, раҳмат",
+          "хайр, то дидан",
+          "шумоён (ҷамъ)"
+        ],
+        "pinyin": "xièxie",
+        "prompt": "谢谢",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хайр, то дидан",
+          "ташаккур гуфтан, раҳмат",
+          "не, нест",
+          "шумоён (ҷамъ)"
+        ],
+        "pinyin": "bù",
+        "prompt": "不",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хайр, то дидан",
+          "ташаккур гуфтан, раҳмат",
+          "не, нест",
+          "шумоён (ҷамъ)"
+        ],
+        "pinyin": "bù",
+        "prompt": "不",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хоҳиш мекунам, мушкиле нест",
+          "шумо (расмӣ/ҳурматнок)",
+          "хайр, то дидан",
+          "ташаккур гуфтан, раҳмат"
+        ],
+        "pinyin": "bú kèqi",
+        "prompt": "不客气",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хоҳиш мекунам, мушкиле нест",
+          "шумо (расмӣ/ҳурматнок)",
+          "хайр, то дидан",
+          "ташаккур гуфтан, раҳмат"
+        ],
+        "pinyin": "bú kèqi",
+        "prompt": "不客气",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хайр, то дидан",
+          "бубахшед, узр",
+          "не, нест",
+          "ташаккур гуфтан, раҳмат"
+        ],
+        "pinyin": "zàijiàn",
+        "prompt": "再见",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хайр, то дидан",
+          "бубахшед, узр",
+          "не, нест",
+          "ташаккур гуфтан, раҳмат"
+        ],
+        "pinyin": "zàijiàn",
+        "prompt": "再见",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
       "version": 1

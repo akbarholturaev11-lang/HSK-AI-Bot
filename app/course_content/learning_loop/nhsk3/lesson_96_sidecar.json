@@ -13,11 +13,12 @@
     },
     "next_source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
     "next_task_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "c7b4aa522efdec647483ca4df40f3cb9ddea11461e13d0d119a7f8fd607e85b3",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "36ef22a2166b59b52e03126a2fd346a595df1d4443282e8753a2a432acf0ce7d",
+  "digest": "b1c7806201b71b6e467bc602d3676e73e3fbc0f5407edc4d4089427d16d9fbbe",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -44,11 +44,17 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [
+      "hsk2.ask_new_year_plans.v1.probe.0",
+      "hsk2.ask_new_year_plans.v1.probe.1",
+      "hsk2.ask_new_year_plans.v1.probe.2",
+      "hsk2.ask_new_year_plans.v1.probe.3"
+    ],
     "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "e6df076869796bc2a098ccf6b90cabc4d5447b1ba6b3519177a0866ab7d6cf69",
+  "digest": "653210b7d3f8b71b2fde9d8baf478613354f3572486428ecd90fbc40ff7eb0d5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

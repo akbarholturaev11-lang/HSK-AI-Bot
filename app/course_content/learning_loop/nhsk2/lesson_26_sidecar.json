@@ -44,11 +44,17 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [
+      "nhsk2.invite_listener_up_toward_speaker.v1.probe.0",
+      "nhsk2.invite_listener_up_toward_speaker.v1.probe.1",
+      "nhsk2.invite_listener_up_toward_speaker.v1.probe.2",
+      "nhsk2.invite_listener_up_toward_speaker.v1.probe.3"
+    ],
     "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "ff4fc07037f6991f1f87811f91a60724fa827daf289dc8636e2c74166fe526c3",
+  "digest": "7fa3290746dd9b0dbdc10923814163dcdfa5000f3d0bc821ad61738fcac9ad55",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

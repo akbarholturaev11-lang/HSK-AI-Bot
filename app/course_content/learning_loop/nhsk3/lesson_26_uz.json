@@ -1,5 +1,5 @@
 {
-  "digest": "6f16a4003f952bcdb2210bc0d7a3aac80eed4f9e7a45824f939d6576fb4dc25a",
+  "digest": "5a6d18f5263119131cb1f48d8f1cd680435584d3d2e951d529f2095d2d90db2f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
@@ -142,6 +142,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qo‘y",
+          "oy",
+          "minmoq (ot/velosiped)",
+          "ot"
+        ],
+        "pinyin": "qí",
+        "prompt": "骑",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qo‘y",
+          "oy",
+          "minmoq (ot/velosiped)",
+          "ot"
+        ],
+        "pinyin": "qí",
+        "prompt": "骑",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "minmoq (ot/velosiped)",
+          "oy",
+          "ot",
+          "qo‘y"
+        ],
+        "pinyin": "mǎ",
+        "prompt": "马",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "minmoq (ot/velosiped)",
+          "oy",
+          "ot",
+          "qo‘y"
+        ],
+        "pinyin": "mǎ",
+        "prompt": "马",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "minmoq (ot/velosiped)",
+          "ot",
+          "qo‘y",
+          "oy"
+        ],
+        "pinyin": "yáng",
+        "prompt": "羊",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "minmoq (ot/velosiped)",
+          "ot",
+          "qo‘y",
+          "oy"
+        ],
+        "pinyin": "yáng",
+        "prompt": "羊",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ot",
+          "minmoq (ot/velosiped)",
+          "oy",
+          "qo‘y"
+        ],
+        "pinyin": "yuèliang",
+        "prompt": "月亮",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ot",
+          "minmoq (ot/velosiped)",
+          "oy",
+          "qo‘y"
+        ],
+        "pinyin": "yuèliang",
+        "prompt": "月亮",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
       "version": 1

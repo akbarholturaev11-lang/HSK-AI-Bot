@@ -13,11 +13,12 @@
     },
     "next_source_sha": "5e938ed180439d7f3d6c06f48b0d00f9235694a9bbe00ad03df5ac7f3bbfc8d7",
     "next_task_id": "hsk3.request_dictionary_return.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "68e83c53dbecef286dac4998fac60e2296ab0fb469cdcc13e51a999217535769",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "95deea3a97e4923af2d22d1b34ec1f0aeb0243f948ce4a1e3515b5db64919af0",
+  "digest": "9f2c554e46158879c4affcfc321d982f8cba3504d28756e331ff36bc2b3b0965",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

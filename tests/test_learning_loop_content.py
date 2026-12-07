@@ -20,6 +20,7 @@ from scripts import course_learning_loop_content as compiler
 from scripts.gen_course_v3_from_seed import load_seed_lesson, loadjson
 
 ROOT = Path(__file__).resolve().parents[1]
+PROBES = {"probe_immediate", "probe_delayed"}
 
 
 class LearningLoopContentTests(unittest.TestCase):
@@ -60,6 +61,8 @@ class LearningLoopContentTests(unittest.TestCase):
             if not any(path.endswith(f"_{lang}.json") for lang in LOCALES):
                 continue
             for raw in bundle["tasks"]:
+                if raw["purpose"] in PROBES:
+                    continue  # Probes have no scene; their key rules are tested below.
                 task = receipts.ReceiptSnapshot.model_validate(raw)
                 shown = task.presentation.before_answer()
                 target = task.presentation.turns[task.presentation.target_turn_index]
@@ -225,6 +228,8 @@ class LearningLoopContentTests(unittest.TestCase):
             if not any(path.endswith(f"_{lang}.json") for lang in LOCALES):
                 continue
             for raw in bundle["tasks"]:
+                if raw["purpose"] in PROBES:
+                    continue
                 task = receipts.ReceiptSnapshot.model_validate(raw)
                 shown = task.presentation.before_answer()
                 self.assertEqual(shown["setting"], reviewed[task.objective_id])
@@ -274,6 +279,8 @@ class LearningLoopContentTests(unittest.TestCase):
         checked = 0
         for bundle in self.outputs.values():
             for raw in bundle.get("tasks", []):
+                if raw["purpose"] in PROBES:
+                    continue
                 place = raw["presentation"]["setting"]
                 text = "".join(chinese(raw))
                 for sign in signs[place]:

@@ -1,5 +1,5 @@
 {
-  "digest": "d51f6cd74b54b307850974407b19f7aa4462e6c96157fcb1bccd60019d3013e4",
+  "digest": "ffe108bc32478e842cd0f720bc59ea6a149e2777cca542b2cdd9889680074102",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
@@ -134,6 +134,254 @@
       "source_refs": [
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "turmoq",
+          "och, qorni och",
+          "javob bermoq",
+          "supermarket"
+        ],
+        "pinyin": "huídá",
+        "prompt": "回答",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "turmoq",
+          "och, qorni och",
+          "javob bermoq",
+          "supermarket"
+        ],
+        "pinyin": "huídá",
+        "prompt": "回答",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "och, qorni och",
+          "turmoq",
+          "supermarket",
+          "javob bermoq"
+        ],
+        "pinyin": "zhàn",
+        "prompt": "站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "och, qorni och",
+          "turmoq",
+          "supermarket",
+          "javob bermoq"
+        ],
+        "pinyin": "zhàn",
+        "prompt": "站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "javob bermoq",
+          "och, qorni och",
+          "turmoq",
+          "supermarket"
+        ],
+        "pinyin": "è",
+        "prompt": "饿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "javob bermoq",
+          "och, qorni och",
+          "turmoq",
+          "supermarket"
+        ],
+        "pinyin": "è",
+        "prompt": "饿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "turmoq",
+          "och, qorni och",
+          "supermarket",
+          "javob bermoq"
+        ],
+        "pinyin": "chāoshì",
+        "prompt": "超市",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "turmoq",
+          "och, qorni och",
+          "supermarket",
+          "javob bermoq"
+        ],
+        "pinyin": "chāoshì",
+        "prompt": "超市",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
       "version": 1

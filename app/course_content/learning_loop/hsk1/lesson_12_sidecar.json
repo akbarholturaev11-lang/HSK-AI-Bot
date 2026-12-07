@@ -53,11 +53,16 @@
     },
     "next_source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
     "next_task_id": "hsk1.introduce_classmate.v1.mission",
+    "probe_task_ids": [
+      "hsk1.introduce_classmate.v1.probe.0",
+      "hsk1.introduce_classmate.v1.probe.1",
+      "hsk1.introduce_classmate.v1.probe.2"
+    ],
     "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "89d965c1eeb5266c465f905c44e21b82333c32808c8d2d3675734afe2e77f9fe",
+  "digest": "bd3f750fee983a331bddbfa381cc1eb6e8204866c3b96fe192da2e62adef777b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

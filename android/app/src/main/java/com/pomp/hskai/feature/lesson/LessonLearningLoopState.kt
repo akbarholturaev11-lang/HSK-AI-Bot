@@ -36,6 +36,9 @@ data class LearningLoopCardState(
     val continuation: List<LoopTurnDto> = emptyList(),
 ) {
     val isScene: Boolean get() = family == FAMILY_SCENE
+
+    /** The common probe (4.1): a plain word question, the same in both arms. */
+    val isProbe: Boolean get() = family == FAMILY_PROBE
     val answered: Boolean get() = correct != null || unchecked
     val locked: Boolean get() = checking || answered || selectedIndex != null || selectedTokens != null
     val learnerSpeaker: String get() = if (receipt.presentation?.learnerSpeaker == "A") "A" else "B"
@@ -49,6 +52,8 @@ data class LearningLoopCardState(
     companion object {
         const val FAMILY_SCENE = "scene"
         const val FAMILY_MISSION = "mission"
+        const val FAMILY_PROBE = "probe"
+        val PROBE_PURPOSES = setOf("probe_immediate", "probe_delayed")
         const val MAX_TURNS = 5
         const val MAX_CONTINUATION = 4
     }
@@ -60,6 +65,13 @@ data class LearningLoopCardState(
  * control for. Anything else keeps the lesson as planned.
  */
 internal fun LoopReceiptDto.isDrawableFor(family: String, purpose: String): Boolean {
+    if (family == LearningLoopCardState.FAMILY_PROBE) {
+        // A probe carries no scene, no key and no hint: the word and its options.
+        val options = question.options ?: return false
+        return this.purpose == purpose && purpose in LearningLoopCardState.PROBE_PURPOSES && !keyExposed &&
+            presentation == null && question.prompt.isNotBlank() && options.size in 2..8 &&
+            question.tokens == null && question.answerIndex == null && question.answerTokens == null
+    }
     val presentation = presentation ?: return false
     if (presentation.family != family || this.purpose != purpose) return false
     val scene = family == LearningLoopCardState.FAMILY_SCENE

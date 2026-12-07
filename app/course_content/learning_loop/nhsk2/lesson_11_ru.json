@@ -1,5 +1,5 @@
 {
-  "digest": "3e0d3e7905b244269d09f63c3929033f72df9d328f6235bfeca69d6aebc28a48",
+  "digest": "943b94e782419c37d22b5aa62c569d535115d6b032eb51ac3c3ae40df4880176",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
@@ -142,6 +142,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вернуться; прийти обратно",
+          "вместе",
+          "закончить; завершить",
+          "так; настолько"
+        ],
+        "pinyin": "huílái",
+        "prompt": "回来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вернуться; прийти обратно",
+          "вместе",
+          "закончить; завершить",
+          "так; настолько"
+        ],
+        "pinyin": "huílái",
+        "prompt": "回来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "так; настолько",
+          "вернуться; прийти обратно",
+          "закончить; завершить",
+          "вместе"
+        ],
+        "pinyin": "zhème",
+        "prompt": "这么",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "так; настолько",
+          "вернуться; прийти обратно",
+          "закончить; завершить",
+          "вместе"
+        ],
+        "pinyin": "zhème",
+        "prompt": "这么",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "закончить; завершить",
+          "вернуться; прийти обратно",
+          "так; настолько",
+          "вместе"
+        ],
+        "pinyin": "wán",
+        "prompt": "完",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "закончить; завершить",
+          "вернуться; прийти обратно",
+          "так; настолько",
+          "вместе"
+        ],
+        "pinyin": "wán",
+        "prompt": "完",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вместе",
+          "так; настолько",
+          "вернуться; прийти обратно",
+          "закончить; завершить"
+        ],
+        "pinyin": "yìqǐ",
+        "prompt": "一起",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вместе",
+          "так; настолько",
+          "вернуться; прийти обратно",
+          "закончить; завершить"
+        ],
+        "pinyin": "yìqǐ",
+        "prompt": "一起",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
       "version": 1

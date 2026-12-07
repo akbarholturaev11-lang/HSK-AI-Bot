@@ -1,5 +1,5 @@
 {
-  "digest": "cc9fd8e16d8b41993d509f9249ac8e692ff44b73584a7c06ba079e9e1e2fc66d",
+  "digest": "80003876199caa059daa3fb7a46a8c76e76d43439e7ad662fad3de026e361a5e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
@@ -106,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "независимо от",
+          "журнал",
+          "гостиная",
+          "иначе"
+        ],
+        "pinyin": "fǒuzé",
+        "prompt": "否则",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "независимо от",
+          "журнал",
+          "гостиная",
+          "иначе"
+        ],
+        "pinyin": "fǒuzé",
+        "prompt": "否则",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иначе",
+          "журнал",
+          "независимо от",
+          "гостиная"
+        ],
+        "pinyin": "kètīng",
+        "prompt": "客厅",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иначе",
+          "журнал",
+          "независимо от",
+          "гостиная"
+        ],
+        "pinyin": "kètīng",
+        "prompt": "客厅",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гостиная",
+          "независимо от",
+          "журнал",
+          "иначе"
+        ],
+        "pinyin": "wúlùn",
+        "prompt": "无论",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гостиная",
+          "независимо от",
+          "журнал",
+          "иначе"
+        ],
+        "pinyin": "wúlùn",
+        "prompt": "无论",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гостиная",
+          "журнал",
+          "иначе",
+          "независимо от"
+        ],
+        "pinyin": "zázhì",
+        "prompt": "杂志",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гостиная",
+          "журнал",
+          "иначе",
+          "независимо от"
+        ],
+        "pinyin": "zázhì",
+        "prompt": "杂志",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "5cd1c1f21b7d0a986a8cb0b388bd630112aa603e911ba45c9662633aa1dfaa96",
       "version": 1

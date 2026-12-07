@@ -51,11 +51,16 @@
     },
     "next_source_sha": "200882829f9b81e1cf5a8a232642e94b8c6bffbf5173c5be3a0d3b5aae7c5df1",
     "next_task_id": "nhsk2.report_work_not_finished_by_leaving.v1.mission",
+    "probe_task_ids": [
+      "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "nhsk2.report_work_not_finished_by_leaving.v1.probe.2"
+    ],
     "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "bdee156a654b05dcdc8cf8857a9fe298ffcc96276f8f60b82a115e500d4d69b4",
+  "digest": "a8a64c8fa84e8d7d35cbf0444292c8ad9c49e49b50f48b163681e30501db1d8a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

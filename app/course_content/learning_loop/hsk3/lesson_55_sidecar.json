@@ -55,11 +55,17 @@
     },
     "next_source_sha": "375cf89ff6cc31b768a1ed91b86c9233a73faee7a0143c529ab96413a6c7daae",
     "next_task_id": "hsk3.request_dictionary_return.v1.mission",
+    "probe_task_ids": [
+      "hsk3.request_dictionary_return.v1.probe.0",
+      "hsk3.request_dictionary_return.v1.probe.1",
+      "hsk3.request_dictionary_return.v1.probe.2",
+      "hsk3.request_dictionary_return.v1.probe.3"
+    ],
     "source_sha": "5e938ed180439d7f3d6c06f48b0d00f9235694a9bbe00ad03df5ac7f3bbfc8d7",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "e38e15bd6b2f45187f33958b393293661aa3dbba2c1a23aaa77f65cbc751f131",
+  "digest": "a767d47da1f5d1648a58c72896cc5232c89172beeebe296c929ff6e344881529",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

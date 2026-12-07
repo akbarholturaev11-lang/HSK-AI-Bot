@@ -1,5 +1,5 @@
 {
-  "digest": "0112c9bd72d30e8d50808ce87a8e2ae9b58dcc3aa858eb7a36b758dc5f6760ca",
+  "digest": "0642414276f9987598dc03c2af2eab89ad9bd670b8ea17360096f892e984d40e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
@@ -146,6 +146,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "agar",
+          "shoshilmoq; tashvishlanmoq",
+          "oldin; ilgari",
+          "keyinroq; undan keyin"
+        ],
+        "pinyin": "hòulái",
+        "prompt": "后来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "agar",
+          "shoshilmoq; tashvishlanmoq",
+          "oldin; ilgari",
+          "keyinroq; undan keyin"
+        ],
+        "pinyin": "hòulái",
+        "prompt": "后来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "oldin; ilgari",
+          "keyinroq; undan keyin",
+          "agar",
+          "shoshilmoq; tashvishlanmoq"
+        ],
+        "pinyin": "jí",
+        "prompt": "急",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "oldin; ilgari",
+          "keyinroq; undan keyin",
+          "agar",
+          "shoshilmoq; tashvishlanmoq"
+        ],
+        "pinyin": "jí",
+        "prompt": "急",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "agar",
+          "keyinroq; undan keyin",
+          "oldin; ilgari",
+          "shoshilmoq; tashvishlanmoq"
+        ],
+        "pinyin": "rúguǒ",
+        "prompt": "如果",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "agar",
+          "keyinroq; undan keyin",
+          "oldin; ilgari",
+          "shoshilmoq; tashvishlanmoq"
+        ],
+        "pinyin": "rúguǒ",
+        "prompt": "如果",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "shoshilmoq; tashvishlanmoq",
+          "oldin; ilgari",
+          "keyinroq; undan keyin",
+          "agar"
+        ],
+        "pinyin": "yǐqián",
+        "prompt": "以前",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "shoshilmoq; tashvishlanmoq",
+          "oldin; ilgari",
+          "keyinroq; undan keyin",
+          "agar"
+        ],
+        "pinyin": "yǐqián",
+        "prompt": "以前",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "6fc4491acc5f249cab11cac8a6af0aba590490e27939336f7497e46d2ba18aa6",
       "version": 1

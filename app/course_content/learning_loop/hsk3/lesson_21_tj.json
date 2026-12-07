@@ -1,5 +1,5 @@
 {
-  "digest": "50b1a335dd9516aab84eeb5f0174b5c8e275cd514f188e5f11c8125dadedb841",
+  "digest": "e133ea5f2dde0572cdb3ed1705a4327aab0f91a3cafb3996404e31b2990bbfbb",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
@@ -134,6 +134,254 @@
       "source_refs": [
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истодан",
+          "гурусна",
+          "ҷавоб додан",
+          "супермаркет"
+        ],
+        "pinyin": "huídá",
+        "prompt": "回答",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истодан",
+          "гурусна",
+          "ҷавоб додан",
+          "супермаркет"
+        ],
+        "pinyin": "huídá",
+        "prompt": "回答",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гурусна",
+          "истодан",
+          "супермаркет",
+          "ҷавоб додан"
+        ],
+        "pinyin": "zhàn",
+        "prompt": "站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гурусна",
+          "истодан",
+          "супермаркет",
+          "ҷавоб додан"
+        ],
+        "pinyin": "zhàn",
+        "prompt": "站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҷавоб додан",
+          "гурусна",
+          "истодан",
+          "супермаркет"
+        ],
+        "pinyin": "è",
+        "prompt": "饿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҷавоб додан",
+          "гурусна",
+          "истодан",
+          "супермаркет"
+        ],
+        "pinyin": "è",
+        "prompt": "饿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истодан",
+          "гурусна",
+          "супермаркет",
+          "ҷавоб додан"
+        ],
+        "pinyin": "chāoshì",
+        "prompt": "超市",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.describe_person_qualities.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.describe_person_qualities.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истодан",
+          "гурусна",
+          "супермаркет",
+          "ҷавоб додан"
+        ],
+        "pinyin": "chāoshì",
+        "prompt": "超市",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
       "version": 1

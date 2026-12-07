@@ -1,5 +1,5 @@
 {
-  "digest": "c70fe7d7805aebcff9c053e1b2bc06955a05a9e13cbe35b518a6096d4c8aada4",
+  "digest": "8ef3ed9454c8008a4ec7e12d6013463a9dcb173ab283ab4e08033ef77baf79d7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
@@ -114,6 +114,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Вы (уважительная форма)",
+          "суффикс множественного числа",
+          "учитель; преподаватель",
+          "хороший; хорошо"
+        ],
+        "pinyin": "men",
+        "prompt": "们",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Вы (уважительная форма)",
+          "суффикс множественного числа",
+          "учитель; преподаватель",
+          "хороший; хорошо"
+        ],
+        "pinyin": "men",
+        "prompt": "们",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "суффикс множественного числа",
+          "Вы (уважительная форма)",
+          "ученик; студент",
+          "учитель; преподаватель"
+        ],
+        "pinyin": "lǎoshī",
+        "prompt": "老师",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "суффикс множественного числа",
+          "Вы (уважительная форма)",
+          "ученик; студент",
+          "учитель; преподаватель"
+        ],
+        "pinyin": "lǎoshī",
+        "prompt": "老师",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Вы (уважительная форма)",
+          "учитель; преподаватель",
+          "суффикс множественного числа",
+          "хороший; хорошо"
+        ],
+        "pinyin": "nín",
+        "prompt": "您",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Вы (уважительная форма)",
+          "учитель; преподаватель",
+          "суффикс множественного числа",
+          "хороший; хорошо"
+        ],
+        "pinyin": "nín",
+        "prompt": "您",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вы (мн. ч.)",
+          "учитель; преподаватель",
+          "суффикс множественного числа",
+          "ученик; студент"
+        ],
+        "pinyin": "nǐmen",
+        "prompt": "你们",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вы (мн. ч.)",
+          "учитель; преподаватель",
+          "суффикс множественного числа",
+          "ученик; студент"
+        ],
+        "pinyin": "nǐmen",
+        "prompt": "你们",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
       "version": 1

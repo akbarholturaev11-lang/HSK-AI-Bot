@@ -1,5 +1,5 @@
 {
-  "digest": "65be9a7bb787bcbbac932248fa00a5223f986458bddf259f7e4df67dce382334",
+  "digest": "8b4289cd04714003ba22b19acf2201db8c8bee9b84b65784ca02d763adc2269f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
@@ -142,6 +142,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "rang",
+          "kasal bo'lmoq; kasallik",
+          "yordam bermoq",
+          "sport qilmoq; sport, mashq"
+        ],
+        "pinyin": "bìng",
+        "prompt": "病",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "rang",
+          "kasal bo'lmoq; kasallik",
+          "yordam bermoq",
+          "sport qilmoq; sport, mashq"
+        ],
+        "pinyin": "bìng",
+        "prompt": "病",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kasal bo'lmoq; kasallik",
+          "sport qilmoq; sport, mashq",
+          "rang",
+          "allaqachon, avvaldan"
+        ],
+        "pinyin": "yùndòng",
+        "prompt": "运动",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kasal bo'lmoq; kasallik",
+          "sport qilmoq; sport, mashq",
+          "rang",
+          "allaqachon, avvaldan"
+        ],
+        "pinyin": "yùndòng",
+        "prompt": "运动",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kasal bo'lmoq; kasallik",
+          "sport qilmoq; sport, mashq",
+          "baland, bo'yi baland",
+          "rang"
+        ],
+        "pinyin": "yánsè",
+        "prompt": "颜色",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kasal bo'lmoq; kasallik",
+          "sport qilmoq; sport, mashq",
+          "baland, bo'yi baland",
+          "rang"
+        ],
+        "pinyin": "yánsè",
+        "prompt": "颜色",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
       "version": 1

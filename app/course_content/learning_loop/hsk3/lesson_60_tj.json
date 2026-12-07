@@ -1,5 +1,5 @@
 {
-  "digest": "5b235805152a1cc406d873a6e75b08cd87109f1a216f78d299351d182532edb5",
+  "digest": "f69c59f075874eceb41fe539ec97b3edd950c35ac29b9e61070917fcaba95ae1",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
@@ -138,6 +138,254 @@
       "source_refs": [
         "dialogues.0.dialogue.2",
         "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "баргардондан",
+          "китобхона",
+          "почтаи электронӣ",
+          "чароғ"
+        ],
+        "pinyin": "túshūguǎn",
+        "prompt": "图书馆",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "баргардондан",
+          "китобхона",
+          "почтаи электронӣ",
+          "чароғ"
+        ],
+        "pinyin": "túshūguǎn",
+        "prompt": "图书馆",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "қарз гирифтан, қарз додан",
+          "почтаи электронӣ",
+          "ба поён расидан",
+          "метро"
+        ],
+        "pinyin": "jiè",
+        "prompt": "借",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "қарз гирифтан, қарз додан",
+          "почтаи электронӣ",
+          "ба поён расидан",
+          "метро"
+        ],
+        "pinyin": "jiè",
+        "prompt": "借",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "маҷлис",
+          "луғат",
+          "метро",
+          "пиво"
+        ],
+        "pinyin": "cídiǎn",
+        "prompt": "词典",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "маҷлис",
+          "луғат",
+          "метро",
+          "пиво"
+        ],
+        "pinyin": "cídiǎn",
+        "prompt": "词典",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чароғ",
+          "чӯбчаҳои хӯрокхӯрӣ",
+          "қарз гирифтан, қарз додан",
+          "баргардондан"
+        ],
+        "pinyin": "huán",
+        "prompt": "还",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чароғ",
+          "чӯбчаҳои хӯрокхӯрӣ",
+          "қарз гирифтан, қарз додан",
+          "баргардондан"
+        ],
+        "pinyin": "huán",
+        "prompt": "还",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
       "version": 1

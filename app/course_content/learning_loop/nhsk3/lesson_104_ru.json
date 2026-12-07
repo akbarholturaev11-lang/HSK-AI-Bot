@@ -1,5 +1,5 @@
 {
-  "digest": "bf78bb769056e0ff1888db2f39e879aa4b91f40d86ece056dbcc0db563895023",
+  "digest": "a390e2aa9bcf8dab34eb5052298335487a6d4bd1536812427f1606d728811230",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
@@ -162,6 +162,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "угощать; приглашать за свой счёт",
+          "карта",
+          "одновременно; делая одно",
+          "точка; место"
+        ],
+        "pinyin": "qǐngkè",
+        "prompt": "请客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "угощать; приглашать за свой счёт",
+          "карта",
+          "одновременно; делая одно",
+          "точка; место"
+        ],
+        "pinyin": "qǐngkè",
+        "prompt": "请客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "юг",
+          "восток",
+          "художник",
+          "ходить в гости"
+        ],
+        "pinyin": "nánfāng",
+        "prompt": "南方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "юг",
+          "восток",
+          "художник",
+          "ходить в гости"
+        ],
+        "pinyin": "nánfāng",
+        "prompt": "南方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "класть; ставить",
+          "север",
+          "карта",
+          "гость"
+        ],
+        "pinyin": "běifāng",
+        "prompt": "北方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "класть; ставить",
+          "север",
+          "карта",
+          "гость"
+        ],
+        "pinyin": "běifāng",
+        "prompt": "北方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чувствовать",
+          "способ; метод приготовления",
+          "быть родом из; происходить из",
+          "точка; место"
+        ],
+        "pinyin": "zuòfǎ",
+        "prompt": "做法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чувствовать",
+          "способ; метод приготовления",
+          "быть родом из; происходить из",
+          "точка; место"
+        ],
+        "pinyin": "zuòfǎ",
+        "prompt": "做法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
       "version": 1

@@ -1,5 +1,5 @@
 {
-  "digest": "a69b51823201de416a75d138aa9c7ef208da2c5a199d0fecab9f2510155c8ac4",
+  "digest": "63f21571f754fb523655f07694beb7b20f1f78a6f4217f0b2cadf1e1b31c4f58",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
@@ -146,6 +146,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "снаружи, на улице",
+          "рыба",
+          "готовить, готовиться",
+          "именно, вот; сразу, тут же"
+        ],
+        "pinyin": "wàimiàn",
+        "prompt": "外面",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "снаружи, на улице",
+          "рыба",
+          "готовить, готовиться",
+          "именно, вот; сразу, тут же"
+        ],
+        "pinyin": "wàimiàn",
+        "prompt": "外面",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рыба",
+          "именно, вот; сразу, тут же",
+          "снаружи, на улице",
+          "готовить, готовиться"
+        ],
+        "pinyin": "zhǔnbèi",
+        "prompt": "准备",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рыба",
+          "именно, вот; сразу, тут же",
+          "снаружи, на улице",
+          "готовить, готовиться"
+        ],
+        "pinyin": "zhǔnbèi",
+        "prompt": "准备",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рыба",
+          "снаружи, на улице",
+          "готовить, готовиться",
+          "именно, вот; сразу, тут же"
+        ],
+        "pinyin": "jiù",
+        "prompt": "就",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рыба",
+          "снаружи, на улице",
+          "готовить, готовиться",
+          "именно, вот; сразу, тут же"
+        ],
+        "pinyin": "jiù",
+        "prompt": "就",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "готовить, готовиться",
+          "снаружи, на улице",
+          "рыба",
+          "именно, вот; сразу, тут же"
+        ],
+        "pinyin": "yú",
+        "prompt": "鱼",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "готовить, готовиться",
+          "снаружи, на улице",
+          "рыба",
+          "именно, вот; сразу, тут же"
+        ],
+        "pinyin": "yú",
+        "prompt": "鱼",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
       "version": 1

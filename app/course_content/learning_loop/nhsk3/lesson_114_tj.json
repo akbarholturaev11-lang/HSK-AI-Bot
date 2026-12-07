@@ -1,5 +1,5 @@
 {
-  "digest": "7a04b1dcdfaccc1a094bdd57420bdac16e1acc9983fe409e3044a16086f0af75",
+  "digest": "08deeabd2070adf36bad984be7cb755d3c6e04fe6947a24155170638b63b7727",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
@@ -166,6 +166,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бозӣ",
+          "дарс тамом шудан; аз мактаб баромадан",
+          "пиронсол",
+          "одатан; вақти муқаррарӣ"
+        ],
+        "pinyin": "píngshí",
+        "prompt": "平时",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бозӣ",
+          "дарс тамом шудан; аз мактаб баромадан",
+          "пиронсол",
+          "одатан; вақти муқаррарӣ"
+        ],
+        "pinyin": "píngshí",
+        "prompt": "平时",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пиронсол",
+          "одатан; вақти муқаррарӣ",
+          "бозӣ",
+          "дарс тамом шудан; аз мактаб баромадан"
+        ],
+        "pinyin": "fàngxué",
+        "prompt": "放学",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пиронсол",
+          "одатан; вақти муқаррарӣ",
+          "бозӣ",
+          "дарс тамом шудан; аз мактаб баромадан"
+        ],
+        "pinyin": "fàngxué",
+        "prompt": "放学",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пиронсол",
+          "дарс тамом шудан; аз мактаб баромадан",
+          "бозӣ",
+          "одатан; вақти муқаррарӣ"
+        ],
+        "pinyin": "yóuxì",
+        "prompt": "游戏",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пиронсол",
+          "дарс тамом шудан; аз мактаб баромадан",
+          "бозӣ",
+          "одатан; вақти муқаррарӣ"
+        ],
+        "pinyin": "yóuxì",
+        "prompt": "游戏",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "одатан; вақти муқаррарӣ",
+          "дарс тамом шудан; аз мактаб баромадан",
+          "бозӣ",
+          "пиронсол"
+        ],
+        "pinyin": "lǎorén",
+        "prompt": "老人",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "одатан; вақти муқаррарӣ",
+          "дарс тамом шудан; аз мактаб баромадан",
+          "бозӣ",
+          "пиронсол"
+        ],
+        "pinyin": "lǎorén",
+        "prompt": "老人",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
       "version": 1

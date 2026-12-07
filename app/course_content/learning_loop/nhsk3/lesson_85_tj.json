@@ -1,5 +1,5 @@
 {
-  "digest": "562e0eb0dd5720af598766c4a7f5790e31cf31d765677c085416e6df5c5e3964",
+  "digest": "aa7418d3f66392188e81678f0daeea2499238aa1a5d06b022ebde89567b615a6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "25d2691dfdd28527025aee63bb9158e005a0c3fd5cec48642e0c26d3cb2b0849",
@@ -134,6 +134,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "25d2691dfdd28527025aee63bb9158e005a0c3fd5cec48642e0c26d3cb2b0849",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "тарсидан; хавотир шудан",
+          "ҳамкор",
+          "почтаи электронӣ",
+          "рухсатӣ кардан"
+        ],
+        "pinyin": "tóngshì",
+        "prompt": "同事",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "25d2691dfdd28527025aee63bb9158e005a0c3fd5cec48642e0c26d3cb2b0849",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "тарсидан; хавотир шудан",
+          "ҳамкор",
+          "почтаи электронӣ",
+          "рухсатӣ кардан"
+        ],
+        "pinyin": "tóngshì",
+        "prompt": "同事",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "25d2691dfdd28527025aee63bb9158e005a0c3fd5cec48642e0c26d3cb2b0849",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳамкор",
+          "тарсидан; хавотир шудан",
+          "рухсатӣ кардан",
+          "почтаи электронӣ"
+        ],
+        "pinyin": "xiūjià",
+        "prompt": "休假",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "25d2691dfdd28527025aee63bb9158e005a0c3fd5cec48642e0c26d3cb2b0849",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳамкор",
+          "тарсидан; хавотир шудан",
+          "рухсатӣ кардан",
+          "почтаи электронӣ"
+        ],
+        "pinyin": "xiūjià",
+        "prompt": "休假",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "25d2691dfdd28527025aee63bb9158e005a0c3fd5cec48642e0c26d3cb2b0849",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рухсатӣ кардан",
+          "тарсидан; хавотир шудан",
+          "ҳамкор",
+          "почтаи электронӣ"
+        ],
+        "pinyin": "pà",
+        "prompt": "怕",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "25d2691dfdd28527025aee63bb9158e005a0c3fd5cec48642e0c26d3cb2b0849",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рухсатӣ кардан",
+          "тарсидан; хавотир шудан",
+          "ҳамкор",
+          "почтаи электронӣ"
+        ],
+        "pinyin": "pà",
+        "prompt": "怕",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "25d2691dfdd28527025aee63bb9158e005a0c3fd5cec48642e0c26d3cb2b0849",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "почтаи электронӣ",
+          "рухсатӣ кардан",
+          "тарсидан; хавотир шудан",
+          "ҳамкор"
+        ],
+        "pinyin": "yóuxiāng",
+        "prompt": "邮箱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "25d2691dfdd28527025aee63bb9158e005a0c3fd5cec48642e0c26d3cb2b0849",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "почтаи электронӣ",
+          "рухсатӣ кардан",
+          "тарсидан; хавотир шудан",
+          "ҳамкор"
+        ],
+        "pinyin": "yóuxiāng",
+        "prompt": "邮箱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "25d2691dfdd28527025aee63bb9158e005a0c3fd5cec48642e0c26d3cb2b0849",
       "version": 1

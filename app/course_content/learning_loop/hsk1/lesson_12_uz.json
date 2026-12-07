@@ -1,5 +1,5 @@
 {
-  "digest": "9b9106794d9c1c434c772c4bc1de41c76e19d4f9fce3487cf82f9107cabe8361",
+  "digest": "75b86445fef265e6c85fbe0bb38a1b50d5f0f86fba35ba8878778d9c5b6c9718",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
@@ -118,6 +118,192 @@
       "source_refs": [
         "dialogues.2.dialogue.0",
         "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o'qituvchi, muallim",
+          "do'st",
+          "sinfdosh, o'rtoq",
+          "u (erkak)"
+        ],
+        "pinyin": "tā",
+        "prompt": "他",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o'qituvchi, muallim",
+          "do'st",
+          "sinfdosh, o'rtoq",
+          "u (erkak)"
+        ],
+        "pinyin": "tā",
+        "prompt": "他",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "u (erkak)",
+          "xo'sh, -chi (qaytarma savol)",
+          "sinfdosh, o'rtoq",
+          "do'st"
+        ],
+        "pinyin": "tóngxué",
+        "prompt": "同学",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "u (erkak)",
+          "xo'sh, -chi (qaytarma savol)",
+          "sinfdosh, o'rtoq",
+          "do'st"
+        ],
+        "pinyin": "tóngxué",
+        "prompt": "同学",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "iltimos, muammo yo'q",
+          "u (erkak)",
+          "do'st",
+          "sinfdosh, o'rtoq"
+        ],
+        "pinyin": "péngyou",
+        "prompt": "朋友",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "iltimos, muammo yo'q",
+          "u (erkak)",
+          "do'st",
+          "sinfdosh, o'rtoq"
+        ],
+        "pinyin": "péngyou",
+        "prompt": "朋友",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
       "version": 1

@@ -1,5 +1,5 @@
 {
-  "digest": "c6200b37fba3800d79d31eaa67fcc42aebb1fb0fc7ed5c874e21fcece98f9207",
+  "digest": "a0ae250f34d6b47023db816358ab3cdf1190b8a3ca844f2f486854391ddcdd95",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
@@ -118,6 +118,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bu (ko'rsatish olmoshi)",
+          "qancha, nechta (10 dan ortiq)",
+          "stakan, piyola",
+          "umumiy o'lchov so'z (dona/birlik)"
+        ],
+        "pinyin": "gè",
+        "prompt": "个",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bu (ko'rsatish olmoshi)",
+          "qancha, nechta (10 dan ortiq)",
+          "stakan, piyola",
+          "umumiy o'lchov so'z (dona/birlik)"
+        ],
+        "pinyin": "gè",
+        "prompt": "个",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bu (ko'rsatish olmoshi)",
+          "qancha, nechta (10 dan ortiq)",
+          "stakan, piyola",
+          "umumiy o'lchov so'z (dona/birlik)"
+        ],
+        "pinyin": "bēizi",
+        "prompt": "杯子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bu (ko'rsatish olmoshi)",
+          "qancha, nechta (10 dan ortiq)",
+          "stakan, piyola",
+          "umumiy o'lchov so'z (dona/birlik)"
+        ],
+        "pinyin": "bēizi",
+        "prompt": "杯子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "umumiy o'lchov so'z (dona/birlik)",
+          "bu (ko'rsatish olmoshi)",
+          "stakan, piyola",
+          "qancha, nechta (10 dan ortiq)"
+        ],
+        "pinyin": "zhè",
+        "prompt": "这",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "umumiy o'lchov so'z (dona/birlik)",
+          "bu (ko'rsatish olmoshi)",
+          "stakan, piyola",
+          "qancha, nechta (10 dan ortiq)"
+        ],
+        "pinyin": "zhè",
+        "prompt": "这",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "stakan, piyola",
+          "umumiy o'lchov so'z (dona/birlik)",
+          "qancha, nechta (10 dan ortiq)",
+          "bu (ko'rsatish olmoshi)"
+        ],
+        "pinyin": "duōshao",
+        "prompt": "多少",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "stakan, piyola",
+          "umumiy o'lchov so'z (dona/birlik)",
+          "qancha, nechta (10 dan ortiq)",
+          "bu (ko'rsatish olmoshi)"
+        ],
+        "pinyin": "duōshao",
+        "prompt": "多少",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "b4d6c4b7f73aba7f2ecc30333804440bed6d0118aaa7666dd6c0d480c6884321",
       "version": 1

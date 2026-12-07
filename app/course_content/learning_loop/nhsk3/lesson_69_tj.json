@@ -1,5 +1,5 @@
 {
-  "digest": "83a6d68317120635d2291851c805df36e2736bd656a4b21aabf2afcf585f54ee",
+  "digest": "8fb6ba6fe7ca22a8e1b1ecc38b0635ce33ae3247b87054b7dc8049d5bd1e5eb4",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
@@ -106,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.1",
         "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "асабӣ; ҳаяҷонзада",
+          "дер кардан",
+          "таъсир; таъсир расондан",
+          "асосӣ"
+        ],
+        "pinyin": "jǐnzhāng",
+        "prompt": "紧张",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "асабӣ; ҳаяҷонзада",
+          "дер кардан",
+          "таъсир; таъсир расондан",
+          "асосӣ"
+        ],
+        "pinyin": "jǐnzhāng",
+        "prompt": "紧张",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гӯш",
+          "асосӣ",
+          "таъсир гирифтан; дучор шудан",
+          "асабӣ; ҳаяҷонзада"
+        ],
+        "pinyin": "zhǔyào",
+        "prompt": "主要",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гӯш",
+          "асосӣ",
+          "таъсир гирифтан; дучор шудан",
+          "асабӣ; ҳаяҷонзада"
+        ],
+        "pinyin": "zhǔyào",
+        "prompt": "主要",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кампус; ҳудуди мактаб",
+          "асосӣ",
+          "асабӣ; ҳаяҷонзада",
+          "таъсир гирифтан; дучор шудан"
+        ],
+        "pinyin": "shòudào",
+        "prompt": "受到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кампус; ҳудуди мактаб",
+          "асосӣ",
+          "асабӣ; ҳаяҷонзада",
+          "таъсир гирифтан; дучор шудан"
+        ],
+        "pinyin": "shòudào",
+        "prompt": "受到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "таъсир; таъсир расондан",
+          "асабӣ; ҳаяҷонзада",
+          "нақша кардан; нақша",
+          "асосӣ"
+        ],
+        "pinyin": "yǐngxiǎng",
+        "prompt": "影响",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "таъсир; таъсир расондан",
+          "асабӣ; ҳаяҷонзада",
+          "нақша кардан; нақша",
+          "асосӣ"
+        ],
+        "pinyin": "yǐngxiǎng",
+        "prompt": "影响",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "c801f7be6df420305a36465ef89a50fbe3e07bb156c73746386bf2c4349a8b2a",
       "version": 1

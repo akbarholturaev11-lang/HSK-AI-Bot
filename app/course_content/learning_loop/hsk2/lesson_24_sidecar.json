@@ -52,11 +52,16 @@
     },
     "next_source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
     "next_task_id": "hsk2.prefer_eating_home.v1.mission",
+    "probe_task_ids": [
+      "hsk2.prefer_eating_home.v1.probe.0",
+      "hsk2.prefer_eating_home.v1.probe.1",
+      "hsk2.prefer_eating_home.v1.probe.2"
+    ],
     "source_sha": "a799851cbf417042843b39020791ac558f648ae56972ddc272aa18e710285ab1",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "dcacb1e267c3f55be04b332ef80ec62894273365d91d57d6f53b9a67f3d02cc2",
+  "digest": "13799eae631cd90c06f024e5fefd90b172d48eeaf546853f09d16d3bd04c3a1b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

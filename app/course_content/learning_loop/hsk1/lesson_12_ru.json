@@ -1,5 +1,5 @@
 {
-  "digest": "c192f6e14289a47373311356983140140da12695368e2e2567f4cefa7f1e633f",
+  "digest": "fd811e26d616f644a52ec1874437e6a0e89852964ad14dc4d35bd40c4136d5df",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
@@ -118,6 +118,192 @@
       "source_refs": [
         "dialogues.2.dialogue.0",
         "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "учитель, преподаватель",
+          "друг, подруга",
+          "одноклассник, однокурсник",
+          "он"
+        ],
+        "pinyin": "tā",
+        "prompt": "他",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "учитель, преподаватель",
+          "друг, подруга",
+          "одноклассник, однокурсник",
+          "он"
+        ],
+        "pinyin": "tā",
+        "prompt": "他",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "он",
+          "а, ну а (уточняющий вопрос)",
+          "одноклассник, однокурсник",
+          "друг, подруга"
+        ],
+        "pinyin": "tóngxué",
+        "prompt": "同学",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "он",
+          "а, ну а (уточняющий вопрос)",
+          "одноклассник, однокурсник",
+          "друг, подруга"
+        ],
+        "pinyin": "tóngxué",
+        "prompt": "同学",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пожалуйста, не за что",
+          "он",
+          "друг, подруга",
+          "одноклассник, однокурсник"
+        ],
+        "pinyin": "péngyou",
+        "prompt": "朋友",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пожалуйста, не за что",
+          "он",
+          "друг, подруга",
+          "одноклассник, однокурсник"
+        ],
+        "pinyin": "péngyou",
+        "prompt": "朋友",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "0acce75984d34b8488bad6479a36ca73707e4e2efa3fadf9f9e933d1420b0b4d",
       "version": 1

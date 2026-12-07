@@ -56,11 +56,17 @@
     },
     "next_source_sha": "e56c92aa949c324765214ae366fd8a5ed240e88cea139df9606db58f657d0164",
     "next_task_id": "nhsk2.deny_previous_mall_visit.v1.mission",
+    "probe_task_ids": [
+      "nhsk2.deny_previous_mall_visit.v1.probe.0",
+      "nhsk2.deny_previous_mall_visit.v1.probe.1",
+      "nhsk2.deny_previous_mall_visit.v1.probe.2",
+      "nhsk2.deny_previous_mall_visit.v1.probe.3"
+    ],
     "source_sha": "6ce75c70e999706fe1ee660f2239dee1248426dbd6589c72fa118aabb2c400b2",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "37ff2e2cd929d464617876f0336a390dfe9d887f495108d5fbbab93b3c226e30",
+  "digest": "8b8b38924d144ce91cf9bfb26616892f277a45324400a28d13472096d705c60f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

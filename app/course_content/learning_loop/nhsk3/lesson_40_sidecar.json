@@ -13,11 +13,12 @@
     },
     "next_source_sha": "5f9dc568a3744d1376b9738b965705dfa362c3c0332d72459d2c10aa5d975f50",
     "next_task_id": "nhsk3.propose_first_high_speed_train_ride.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "76fd447fe4d3db50455772534cc70bd9a8e4023a32e4b9ab96590c8879d1a5ae",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "35335282d811259b4f8e8043ca71359583f1d621b3cdf989f7a9364aae0d13dc",
+  "digest": "58d14fc81b723545356175059095a78ed2ecbd2f81fc0cca50a48d326f8d0e09",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

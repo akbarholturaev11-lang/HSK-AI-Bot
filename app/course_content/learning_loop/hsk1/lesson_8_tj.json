@@ -1,5 +1,5 @@
 {
-  "digest": "a2df47ab02e16cfb327f99bd66954c70b2720446e9abba0fba48615d585c7e9c",
+  "digest": "fa66ecb3219c1851de6fe427c90dfe019f6c52d7ad995cd574e43110af127bf7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
@@ -114,6 +114,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Чин",
+          "чӣ, кадом",
+          "одам, инсон",
+          "Амрико, ИМА"
+        ],
+        "pinyin": "rén",
+        "prompt": "人",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Чин",
+          "чӣ, кадом",
+          "одам, инсон",
+          "Амрико, ИМА"
+        ],
+        "pinyin": "rén",
+        "prompt": "人",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Чин",
+          "хоҳиш мекунам, мушкиле нест",
+          "одам, инсон",
+          "Амрико, ИМА"
+        ],
+        "pinyin": "Zhōngguó",
+        "prompt": "中国",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Чин",
+          "хоҳиш мекунам, мушкиле нест",
+          "одам, инсон",
+          "Амрико, ИМА"
+        ],
+        "pinyin": "Zhōngguó",
+        "prompt": "中国",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ман",
+          "одам, инсон",
+          "Чин",
+          "Амрико, ИМА"
+        ],
+        "pinyin": "Měiguó",
+        "prompt": "美国",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ман",
+          "одам, инсон",
+          "Чин",
+          "Амрико, ИМА"
+        ],
+        "pinyin": "Měiguó",
+        "prompt": "美国",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
       "version": 1

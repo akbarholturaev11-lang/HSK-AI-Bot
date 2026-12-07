@@ -13,11 +13,12 @@
     },
     "next_source_sha": "c21ef0691c6c21f9ab013165360a262b9f8a403ebf2475aa0cb211ee6e7108dd",
     "next_task_id": "hsk1.state_workplace.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "be0e1ad7efc3b607922296eb8a7ad58f567c123b17a5755a706220bd57d38b56",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "a368076c3afed7f3ce77b9fec7984a6e2af9d442c26406ff2eaf40ed12163ca6",
+  "digest": "51939730f29c857d8b245f5fc251f50c1b6f202cb97212872a12e245e1df7546",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

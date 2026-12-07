@@ -543,7 +543,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .ls-bub{position:relative;margin-top:12px;border:1.5px solid var(--line);border-radius:6px 20px 20px 20px;padding:10px 46px 12px 14px;background:var(--card);box-shadow:0 2px 0 var(--line)}.ls-say{margin-right:28px}.ls-say.first::before{content:"";position:absolute;left:70px;top:-8px;width:14px;height:14px;background:var(--card);border-left:1.5px solid var(--line);border-top:1.5px solid var(--line);transform:rotate(45deg)}.ls-me{margin-left:40px;border-radius:20px 6px 20px 20px;background:var(--jadebg);border-color:var(--jadebg);box-shadow:none}.ls-me.wait{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:transparent;border:2px dashed var(--jadebg)}.ls-me.ok{border-color:var(--jade)}.ls-me.no{background:var(--card);border-color:var(--line)}.ls-who{display:flex;align-items:baseline;gap:6px;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3px}.ls-who b{color:var(--ink)}.ls-me .ls-who{justify-content:flex-end}.ls-me.wait .ls-who{margin:0}.ls-bub .z3{font-size:22px;line-height:1.3}.ls-bub .p3{color:var(--cin2);font-size:14px;margin-top:2px}.ls-bub .t3{color:var(--ink2);font-size:14px;line-height:1.35;margin-top:2px}.ls-bub .au{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--cin);display:flex;align-items:center;justify-content:center}.ls-tag{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--jade-ink);margin-bottom:2px}.ls-task{display:flex;gap:9px;align-items:flex-start;margin-top:12px;padding:11px 14px;border-radius:16px;background:var(--goldbg);border:1.5px solid var(--goldbg);color:var(--gold-on);font-size:15px;font-weight:600;line-height:1.4}.ls-task .ti{color:var(--gold-ink);font-size:18px}.loop-card #lp-after+.opt{margin-top:16px}
 .ls-dots{display:inline-flex;gap:5px;padding:6px 2px}.ls-dots i{width:7px;height:7px;border-radius:50%;background:var(--ink3);animation:lsDot 1s ease-in-out infinite}.ls-dots i:nth-child(2){animation-delay:.15s}.ls-dots i:nth-child(3){animation-delay:.3s}.ls-pop{animation:lsPop .34s cubic-bezier(.2,1.2,.4,1) both}@keyframes lsPop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}@keyframes lsDot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-4px);opacity:1}}@keyframes lsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes lsActor{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}@media (max-height:640px){.ls-stage{height:184px}.ls-actor{width:116px;height:128px;bottom:34px}}:root[data-hsk-theme="dark"] .ls-stage .ss-layer{filter:brightness(.8) saturate(.9)}@media (max-width:359px){.ls-actor{left:6px;width:112px;height:124px}}
 @media (prefers-reduced-motion:reduce){.ls-pop,.ls-stage,.ls-actor,.ls-dots i{animation:none!important}}
-.loop-status{font-size:12px;color:var(--ink2);text-align:center;min-height:18px;margin-top:10px}#flow.loop-on #f-cta{display:none!important}
+.loop-status{font-size:12px;color:var(--ink2);text-align:center;min-height:18px;margin-top:10px}.loop-probe .qq{margin-top:0}#flow.loop-on #f-cta{display:none!important}
 .tokens .tok.ok{border-color:var(--jade);background:var(--jadebg)}.tokens .tok.no{border-color:var(--cin);background:var(--cinbg)}
 .foundation-hero{text-align:center;padding:8px 0 4px}.foundation-hero .zh{font-size:72px;line-height:1.05;color:var(--ink)}.foundation-hero .py{font-size:21px;color:var(--cin2);font-weight:600;margin-top:6px}.foundation-hero h2{font-size:22px;line-height:1.25;margin:16px 0 7px}.foundation-hero p{font-size:14px;line-height:1.55;color:var(--ink2);margin:0 auto;max-width:330px}
 .foundation-audio{width:64px;height:64px;border:0;border-radius:50%;background:var(--cin);color:var(--cin-ink);font-size:27px;margin:18px auto 2px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(194,64,58,.28)}
@@ -5829,8 +5829,9 @@ function cardWordMeaning(c){
   var w=c.word||{};var right=tr(w.meaning);var opts=[right].concat(_wrongWordOptions(c.words,"meaning",right)).slice(0,4);
   opts=opts.map(function(v,i){return {v:v,sort:Math.random()+i/100}}).sort(function(a,b){return a.sort-b.sort}).map(function(x){return x.v});
   var head='<div class="qcard"><div class="qh han">'+esc(w.zh||"")+'</div><div class="qpy">'+esc(w.pinyin||"")+'</div></div>';
-  _choiceFromWord(c,opts,opts.indexOf(right),courseMessage("lessonFlow.meaningQuestion",LANG==="ru"?"Что означает?":LANG==="tj"?"Маъно чист?":"Ma'nosi nima?"),{},head);
+  _choiceFromWord(c,opts,opts.indexOf(right),meaningQuestion(),{},head);
 }
+function meaningQuestion(){return courseMessage("lessonFlow.meaningQuestion",LANG==="ru"?"Что означает?":LANG==="tj"?"Маъно чист?":"Ma'nosi nima?")}
 function cardWordHanzi(c){
   var w=c.word||{};var opts=[w.zh].concat(_wrongWordOptions(c.words,"hanzi",w.zh)).slice(0,4);
   opts=opts.map(function(v,i){return {v:v,sort:Math.random()+i/100}}).sort(function(a,b){return a.sort-b.sort}).map(function(x){return x.v});
@@ -6592,7 +6593,10 @@ function adaptiveFlushOutbox(){
    bog'liq EMAS. Reja, kvitansiya, start yoki tarmoq xatosida element jim
    o'tkazib yuboriladi; dars odatdagidek davom etadi. Vazifa javobi (model)
    faqat server javobidan keyin chiziladi. */
-var Loop={token:0,item:null,family:"",purpose:"",level:"",lesson:0,anchorRef:"",anchor:-1,slot:-1,ticket:null,receipt:null,done:false,card:null};
+var Loop={token:0,item:null,family:"",purpose:"",level:"",lesson:0,anchorRef:"",anchor:-1,slot:-1,ticket:null,receipt:null,done:false,card:null,afterProbe:false};
+/* Umumiy o'lchov (4.1): ikkala guruhda bir xil savol, bir xil joyda. Kalit server javobigacha kelmaydi;
+   sahna/vazifa bo'lsa, u probe'dan keyin keladi va probe boshlangach so'raladi. */
+var Probe={item:null,anchorRef:"",anchor:-1,slot:-1,ticket:null,receipt:null,done:false};
 var LOOP_LEASE=null,LOOP_NEXT_QUESTION=null,LOOP_WORDS={owner:"",level:"",data:null,state:"idle",token:0};
 function loopText(key){return courseMessage("learningLoop."+key,"")}
 function loopFill(s,v){return String(s||"").replace(/\{(\w+)\}/g,function(m,k){return Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m})}
@@ -6608,24 +6612,36 @@ function loopReset(){
   if(Loop.card)stopSpeak();
   loopVoiceReset();
   if(LOOP_LEASE)LOOP_LEASE.invalidate();
-  Loop.item=null;Loop.anchorRef="";Loop.anchor=-1;Loop.slot=-1;Loop.ticket=null;Loop.receipt=null;Loop.done=false;Loop.card=null;
+  Loop.item=null;Loop.anchorRef="";Loop.anchor=-1;Loop.slot=-1;Loop.ticket=null;Loop.receipt=null;Loop.done=false;Loop.card=null;Loop.afterProbe=false;
+  Probe.item=null;Probe.anchorRef="";Probe.anchor=-1;Probe.slot=-1;Probe.ticket=null;Probe.receipt=null;Probe.done=false;
   var btn=$("#f-barbtn");if(btn&&btn.onclick===loopContinue)btn.onclick=Flow.next;$("#flow").classList.remove("loop-on");
 }
 function loopLoad(d,level,lessonOrder){
   loopReset();
   if(!LOOP_CAPABLE||!adaptiveEligible()||Flow.previewHalf||["uz","ru","tj"].indexOf(LANG)<0)return;
-  var plan=lessonPlanOf(d),loop=plan&&plan.learning_loop,item=loop&&Array.isArray(loop.items)?loop.items[0]:null;
-  var purpose=item&&({scene:"formative",mission:"mission"})[item.family];
-  var ref=loop&&loop.anchor&&typeof loop.anchor.after_ref==="string"?loop.anchor.after_ref:"";
-  if(!purpose||!ref||typeof item.item_id!=="string")return;
-  var q=Flow.queue||[],at=-1;
-  for(var k=0;k<q.length;k++){if(q[k]&&q[k]._materialRef===ref){at=k;break}}
+  var plan=lessonPlanOf(d),loop=plan&&plan.learning_loop;if(!loop||typeof loop!=="object")return;
+  var item=Array.isArray(loop.items)?loop.items[0]:null,purpose=item&&({scene:"formative",mission:"mission"})[item.family];
+  var ref=loop.anchor&&typeof loop.anchor.after_ref==="string"?loop.anchor.after_ref:"";
+  var q=Flow.queue||[];
+  function at(r){for(var k=0;k<q.length;k++){if(q[k]&&q[k]._materialRef===r)return k}return -1}
+  var probe=probeOf(loop),pat=probe?at(probe.anchor.after_ref):-1,afterProbe=!!probe&&ref===probe.ref;
+  var lat=afterProbe?pat:ref.indexOf("probe:")===0?-1:at(ref);
   /* Resume anchor'dan o'tib ketgan: qo'shimcha ish qo'shilmaydi. */
-  if(at<0||at<Flow.i)return;
+  var probeOk=pat>=0&&pat>=Flow.i,loopOk=!!purpose&&!!ref&&typeof item.item_id==="string"&&lat>=0&&lat>=Flow.i&&(!afterProbe||probeOk);
+  if(!probeOk&&!loopOk)return;
   var lease=loopLease();if(!lease)return;
   lease.setContext(localUserScope(),COURSE_SESSION_ID+"|"+level+"|"+lessonOrder);
-  Loop.item=item;Loop.family=item.family;Loop.purpose=purpose;Loop.level=level;Loop.lesson=Number(lessonOrder);
-  Loop.anchorRef=ref;Loop.anchor=at;Loop.slot=at+1;loopStageAsset();
+  if(probeOk){Probe.item=probe;Probe.anchorRef=probe.anchor.after_ref;Probe.anchor=pat;Probe.slot=pat+1}
+  if(loopOk){
+    Loop.item=item;Loop.family=item.family;Loop.purpose=purpose;Loop.level=level;Loop.lesson=Number(lessonOrder);
+    Loop.anchorRef=afterProbe?probe.ref:ref;Loop.anchor=lat;Loop.slot=lat+1;Loop.afterProbe=afterProbe;loopStageAsset();
+  }
+}
+function probeOf(loop){
+  var p=loop&&loop.probe;
+  return p&&typeof p==="object"&&typeof p.item_id==="string"&&p.ref==="probe:"+p.item_id
+    &&(p.purpose==="probe_immediate"||p.purpose==="probe_delayed")&&typeof p.level==="string"&&Number.isInteger(p.lesson_order)
+    &&p.anchor&&typeof p.anchor.after_ref==="string"?p:null;
 }
 /* Sahna fonlari faqat element qabul qilinganda bir marta yuklanadi; yuklanmasa oddiy fon + personaj. */
 var LOOP_STAGE_SRC="/assets/characters/hsk-scene-settings.js?v=20261207-05b78e475e23";
@@ -6635,7 +6651,13 @@ function loopStageAsset(){
 }
 /* Faqat bitta element oldinda: kvitansiya anchor kartasi chizilganda so'raladi. */
 function loopPrepare(c){
-  if(!Loop.item||Loop.ticket||Loop.done||!c||c._materialRef!==Loop.anchorRef||Flow.i!==Loop.anchor||!adaptiveEligible())return;
+  if(!c||!adaptiveEligible())return;
+  if(Probe.item&&!Probe.ticket&&!Probe.done&&c._materialRef===Probe.anchorRef&&Flow.i===Probe.anchor){probeIssue();return}
+  /* Probe'dan keyingi sahna/vazifa probe boshlangach (yoki u tushib qolganda) so'raladi. */
+  if(!Loop.afterProbe&&c._materialRef===Loop.anchorRef&&Flow.i===Loop.anchor)loopIssue();
+}
+function loopIssue(){
+  if(!Loop.item||Loop.ticket||Loop.done||!adaptiveEligible())return;
   var lease=loopLease(),ticket=lease&&lease.begin();if(!ticket)return;
   var token=Loop.token,item=Loop.item;Loop.ticket=ticket;
   loopPost("receipts/issue",{request_id:ticket.requestId,level:Loop.level,lesson_order:Loop.lesson,language:LANG,item_id:item.item_id,purpose:Loop.purpose},10000)
@@ -6653,7 +6675,56 @@ function loopValid(r){
   if(Array.isArray(q.tokens))return q.tokens.length>=2&&q.tokens.length<=30;
   return Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8;
 }
+function probeIssue(){
+  var lease=loopLease(),ticket=lease&&lease.begin(),token=Loop.token,item=Probe.item;
+  function drop(){lease&&lease.invalidate();Probe.done=true;if(Loop.afterProbe)loopIssue()}
+  if(!ticket){Probe.done=true;return}
+  Probe.ticket=ticket;
+  loopPost("receipts/issue",{request_id:ticket.requestId,level:item.level,lesson_order:item.lesson_order,language:LANG,item_id:item.item_id,purpose:item.purpose},10000)
+    .then(function(d){
+      if(token!==Loop.token||Probe.ticket!==ticket)return;
+      var receipt=lease.bind(ticket,d);
+      if(receipt&&probeValid(receipt))Probe.receipt=receipt;else drop();
+    })
+    .catch(function(){if(token===Loop.token&&Probe.ticket===ticket)drop()});
+}
+/* Probe kartasi: kalit ham, izoh ham, sahna ham yo'q; faqat so'z va variantlar. */
+function probeValid(r){
+  var q=r&&r.question;
+  return !!(q&&r.purpose===Probe.item.purpose&&r.key_exposed===false&&!r.presentation&&typeof q.prompt==="string"&&q.prompt
+    &&Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8&&!("answer_index" in q)&&!("answer_tokens" in q));
+}
+function probeShow(){
+  if(!Probe.item||Probe.done||Probe.slot<0||Flow.i<Probe.slot||!adaptiveEligible())return false;
+  Probe.done=true;
+  var receipt=Probe.receipt,lease=LOOP_LEASE;
+  if(!receipt||!lease||!lease.start(Probe.ticket,receipt.id)){if(lease)lease.invalidate();return false}
+  var card={token:Loop.token,receipt:receipt,purpose:receipt.purpose,family:"probe",line:[],locked:false,answered:false};
+  Loop.card=card;
+  card.started=loopPost("receipts/start",{receipt_id:receipt.id,purpose:card.purpose}).then(function(d){
+    if(!d||d.ok!==true||d.started!==true)throw new Error("loop_start");
+    return true;
+  });
+  /* Server bir vaqtda bitta boshlanmagan elementga ruxsat beradi: keyingisi start'dan keyin. */
+  card.started.then(function(){if(card.token===Loop.token&&Loop.afterProbe)loopIssue()},function(){});
+  probeRender(card);
+  return true;
+}
+function probeRender(card){
+  var q=card.receipt.question,body=$("#f-body");
+  cancelLessonPron();body.classList.remove("has-lesson-pron");hideBar();setWriteBtn("");
+  var dock=$("#f-coach-dock");if(dock)dock.classList.remove("on");
+  saveLessonResume();
+  $("#f-cta").style.display="none";$("#flow").classList.add("loop-on");
+  /* Darsdagi "Ma'nosi nima?" kartasi bilan bir xil: ikkala guruhda bir xil yuk, yangi matn yo'q. */
+  body.innerHTML='<div class="loop-card loop-probe"><div class="qq">'+esc(meaningQuestion())+'</div>'
+    +'<div class="qcard"><div class="qh han" lang="zh">'+esc(q.prompt)+'</div>'+(q.pinyin?'<div class="qpy">'+esc(q.pinyin)+'</div>':'')+'</div>'
+    +q.options.map(function(o,k){return '<button class="opt" type="button" data-k="'+k+'"><span class="k">'+"ABCDEFGH"[k]+'</span>'+esc(String(o))+'</button>'}).join("")
+    +'<div class="loop-status" id="lp-status" role="status" aria-live="polite"></div></div>';
+  body.querySelectorAll(".loop-card .opt").forEach(function(el){el.onclick=function(){loopPick(card,Number(el.dataset.k))}});
+}
 function loopShow(){
+  if(probeShow())return true;
   if(!Loop.item||Loop.done||Loop.slot<0||Flow.i<Loop.slot||!adaptiveEligible())return false;
   Loop.done=true;
   var receipt=Loop.receipt,lease=LOOP_LEASE;
@@ -6863,7 +6934,7 @@ function loopBar(ok,msg){
 function loopContinue(){
   var btn=$("#f-barbtn");if(btn)btn.onclick=Flow.next;$("#flow").classList.remove("loop-on");
   var card=Loop.card;Loop.card=null;hideBar();stopSpeak();
-  if(card&&card.token===Loop.token&&adaptiveEligible()){if(!adaptiveShow())renderFlowCard()}else Flow.next();
+  if(card&&card.token===Loop.token&&adaptiveEligible()){if(!loopShow()&&!adaptiveShow())renderFlowCard()}else Flow.next();
 }
 /* ---------- Learning Loop natijasi (D8): mavjud natija ekrani slotlari ---------- */
 function loopResultFrame(d,owner,level){

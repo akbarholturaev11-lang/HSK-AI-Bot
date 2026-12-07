@@ -53,11 +53,17 @@
     },
     "next_source_sha": "f3e9dc5f6aefe97aac59c49945cf3ca665ed2656d4bea31254bd37b1f4ec27f4",
     "next_task_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3"
+    ],
     "source_sha": "7721e451bfe42b279f23bbb01c3b0e46c5ecbf722ba996dd03c2d9bdd3c0d7d7",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "4c6b42fc8bed5e1789a310c5c5e1b5d99caf73e3add6b9e73a8b0d8124d4ff14",
+  "digest": "ab7c9c4ac0fad387cee7190159dddfe0bd3656b6ea609aebe7bacfe8f09eca10",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

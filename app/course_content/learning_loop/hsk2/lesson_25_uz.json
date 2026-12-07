@@ -1,5 +1,5 @@
 {
-  "digest": "b043ea55cb04144aa631308db97252ab6fa7099b14c06a2757059499cdefc557",
+  "digest": "91417631c0b9ebd107503241d5a3e4d61a3cf417bc2142800d66a74fc716312d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
@@ -146,6 +146,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yomon emas, yaxshi",
+          "tashqarida, tashqi tomon",
+          "imtihon",
+          "aynan, shu, xuddi shunday; darhol"
+        ],
+        "pinyin": "wàimiàn",
+        "prompt": "外面",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yomon emas, yaxshi",
+          "tashqarida, tashqi tomon",
+          "imtihon",
+          "aynan, shu, xuddi shunday; darhol"
+        ],
+        "pinyin": "wàimiàn",
+        "prompt": "外面",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ma'no, mazmun",
+          "mumkin, yaxshi, qabul qilarli",
+          "tayyorlamoq, tayyorgarlik ko'rmoq",
+          "dona (kiyim uchun ko'makchi)"
+        ],
+        "pinyin": "zhǔnbèi",
+        "prompt": "准备",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ma'no, mazmun",
+          "mumkin, yaxshi, qabul qilarli",
+          "tayyorlamoq, tayyorgarlik ko'rmoq",
+          "dona (kiyim uchun ko'makchi)"
+        ],
+        "pinyin": "zhǔnbèi",
+        "prompt": "准备",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hali, yana; qabul qilarli, yaxshi",
+          "imtihon",
+          "aynan, shu, xuddi shunday; darhol",
+          "tashqarida, tashqi tomon"
+        ],
+        "pinyin": "jiù",
+        "prompt": "就",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hali, yana; qabul qilarli, yaxshi",
+          "imtihon",
+          "aynan, shu, xuddi shunday; darhol",
+          "tashqarida, tashqi tomon"
+        ],
+        "pinyin": "jiù",
+        "prompt": "就",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "baliq",
+          "hali, yana; qabul qilarli, yaxshi",
+          "dona (kiyim uchun ko'makchi)",
+          "so'roq yoki taklif yuklamasi (shunday emasmi, keling)"
+        ],
+        "pinyin": "yú",
+        "prompt": "鱼",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "baliq",
+          "hali, yana; qabul qilarli, yaxshi",
+          "dona (kiyim uchun ko'makchi)",
+          "so'roq yoki taklif yuklamasi (shunday emasmi, keling)"
+        ],
+        "pinyin": "yú",
+        "prompt": "鱼",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
       "version": 1

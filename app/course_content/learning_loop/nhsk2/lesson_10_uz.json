@@ -1,5 +1,5 @@
 {
-  "digest": "c699d4a913424ef97d79801ca7d3e56e9468dea159a97b05d302c300d7a3269d",
+  "digest": "68e37bf8811a6e44e1a1a6838147cda3ccdcedfe732c0d63f9980a0b52965e9d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
@@ -122,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.qualify_bus_availability.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.qualify_bus_availability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "avtobus",
+          "yaxshisi; ma’quli",
+          "taksi tutmoq/minmoq",
+          "o‘n ming"
+        ],
+        "pinyin": "gōngjiāochē",
+        "prompt": "公交车",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.qualify_bus_availability.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.qualify_bus_availability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "avtobus",
+          "yaxshisi; ma’quli",
+          "taksi tutmoq/minmoq",
+          "o‘n ming"
+        ],
+        "pinyin": "gōngjiāochē",
+        "prompt": "公交车",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.qualify_bus_availability.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.qualify_bus_availability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bu tomonga kelmoq",
+          "bekat; stansiya",
+          "ammo; lekin",
+          "odamlar uchun hisob so‘zi; o‘rin; nom"
+        ],
+        "pinyin": "dàn",
+        "prompt": "但",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.qualify_bus_availability.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.qualify_bus_availability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bu tomonga kelmoq",
+          "bekat; stansiya",
+          "ammo; lekin",
+          "odamlar uchun hisob so‘zi; o‘rin; nom"
+        ],
+        "pinyin": "dàn",
+        "prompt": "但",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.qualify_bus_availability.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.qualify_bus_availability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bekat; stansiya",
+          "his-hayajon/ma’qullash yuklamasi",
+          "avtobus",
+          "ammo; lekin"
+        ],
+        "pinyin": "chēzhàn",
+        "prompt": "车站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.qualify_bus_availability.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.qualify_bus_availability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bekat; stansiya",
+          "his-hayajon/ma’qullash yuklamasi",
+          "avtobus",
+          "ammo; lekin"
+        ],
+        "pinyin": "chēzhàn",
+        "prompt": "车站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.qualify_bus_availability.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.qualify_bus_availability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "chipta",
+          "bu tomonga kelmoq",
+          "uzoq",
+          "internetda"
+        ],
+        "pinyin": "yuǎn",
+        "prompt": "远",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.qualify_bus_availability.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.qualify_bus_availability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "chipta",
+          "bu tomonga kelmoq",
+          "uzoq",
+          "internetda"
+        ],
+        "pinyin": "yuǎn",
+        "prompt": "远",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
       "version": 1

@@ -1,5 +1,5 @@
 {
-  "digest": "6d6671c10164c92006b6edef2315a7803ec363a8a45fc89460c3a8b865bf1a79",
+  "digest": "f03ab39cf11b1d7fbc2b0ab4c500d3a9e2a3d4e5773809a4ade4238ecb6bc157",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
@@ -122,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yumshatuvchi yukla (taklif yoki maslahat uchun)",
+          "allo (telefonda)",
+          "uxlamoq",
+          "ertalab (tushgacha)"
+        ],
+        "pinyin": "wèi",
+        "prompt": "喂",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yumshatuvchi yukla (taklif yoki maslahat uchun)",
+          "allo (telefonda)",
+          "uxlamoq",
+          "ertalab (tushgacha)"
+        ],
+        "pinyin": "wèi",
+        "prompt": "喂",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ham, shuningdek",
+          "ertalab (tushgacha)",
+          "o'qimoq, o'rganmoq",
+          "yumshatuvchi yukla (taklif yoki maslahat uchun)"
+        ],
+        "pinyin": "yě",
+        "prompt": "也",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ham, shuningdek",
+          "ertalab (tushgacha)",
+          "o'qimoq, o'rganmoq",
+          "yumshatuvchi yukla (taklif yoki maslahat uchun)"
+        ],
+        "pinyin": "yě",
+        "prompt": "也",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ham, shuningdek",
+          "televizor",
+          "allo (telefonda)",
+          "o'qimoq, o'rganmoq"
+        ],
+        "pinyin": "xuéxí",
+        "prompt": "学习",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ham, shuningdek",
+          "televizor",
+          "allo (telefonda)",
+          "o'qimoq, o'rganmoq"
+        ],
+        "pinyin": "xuéxí",
+        "prompt": "学习",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ertalab (tushgacha)",
+          "o'qimoq, o'rganmoq",
+          "televizor",
+          "yumshatuvchi yukla (taklif yoki maslahat uchun)"
+        ],
+        "pinyin": "shàngwǔ",
+        "prompt": "上午",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ertalab (tushgacha)",
+          "o'qimoq, o'rganmoq",
+          "televizor",
+          "yumshatuvchi yukla (taklif yoki maslahat uchun)"
+        ],
+        "pinyin": "shàngwǔ",
+        "prompt": "上午",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
       "version": 1

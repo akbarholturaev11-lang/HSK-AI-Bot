@@ -1,5 +1,5 @@
 {
-  "digest": "f6b98ba82d260def48fc0cce41c46d1c24130427a7e03200f15fce4cf0ebce5d",
+  "digest": "7f6a448052578d442dc136c299d0cd7e95bc5bc00f3ce9bd3c880aa90de5fd65",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
@@ -146,6 +146,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "путешествовать",
+          "можно, хорошо, приемлемо",
+          "частица вопроса или предложения (ведь, давай)",
+          "штука (счётное слово для одежды)"
+        ],
+        "pinyin": "ba",
+        "prompt": "吧",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "путешествовать",
+          "можно, хорошо, приемлемо",
+          "частица вопроса или предложения (ведь, давай)",
+          "штука (счётное слово для одежды)"
+        ],
+        "pinyin": "ba",
+        "prompt": "吧",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "частица вопроса или предложения (ведь, давай)",
+          "почему, зачем",
+          "штука (счётное слово для одежды)",
+          "можно, хорошо, приемлемо"
+        ],
+        "pinyin": "jiàn",
+        "prompt": "件",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "частица вопроса или предложения (ведь, давай)",
+          "почему, зачем",
+          "штука (счётное слово для одежды)",
+          "можно, хорошо, приемлемо"
+        ],
+        "pinyin": "jiàn",
+        "prompt": "件",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "частица вопроса или предложения (ведь, давай)",
+          "штука (счётное слово для одежды)",
+          "спорт; заниматься спортом",
+          "ещё, пока; приемлемо, неплохо"
+        ],
+        "pinyin": "hái",
+        "prompt": "还",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "частица вопроса или предложения (ведь, давай)",
+          "штука (счётное слово для одежды)",
+          "спорт; заниматься спортом",
+          "ещё, пока; приемлемо, неплохо"
+        ],
+        "pinyin": "hái",
+        "prompt": "还",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "частица вопроса или предложения (ведь, давай)",
+          "штука (счётное слово для одежды)",
+          "можно, хорошо, приемлемо",
+          "бегать, бежать"
+        ],
+        "pinyin": "kěyǐ",
+        "prompt": "可以",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "частица вопроса или предложения (ведь, давай)",
+          "штука (счётное слово для одежды)",
+          "можно, хорошо, приемлемо",
+          "бегать, бежать"
+        ],
+        "pinyin": "kěyǐ",
+        "prompt": "可以",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "5f2eb01bf734b549029ad71b04d6512c7362553bb32cd62229949f580826f152",
       "version": 1

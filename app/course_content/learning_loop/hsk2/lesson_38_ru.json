@@ -1,5 +1,5 @@
 {
-  "digest": "d372fb7e476bd28a2dabf4761c5f60e9501999bd365d6ae08f94bf13faa8f3e1",
+  "digest": "2ff5ce5e55010a9b3177f84e747a1cae307a9a24343f0e600ae770ef6a015832",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
@@ -142,6 +142,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "белый (цвет)",
+          "чёрный (цвет)",
+          "дорогой, высокая цена",
+          "помогать"
+        ],
+        "pinyin": "bái",
+        "prompt": "白",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "белый (цвет)",
+          "чёрный (цвет)",
+          "дорогой, высокая цена",
+          "помогать"
+        ],
+        "pinyin": "bái",
+        "prompt": "白",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дорогой, высокая цена",
+          "розовый цвет",
+          "чёрный (цвет)",
+          "белый (цвет)"
+        ],
+        "pinyin": "hēi",
+        "prompt": "黑",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дорогой, высокая цена",
+          "розовый цвет",
+          "чёрный (цвет)",
+          "белый (цвет)"
+        ],
+        "pinyin": "hēi",
+        "prompt": "黑",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чёрный (цвет)",
+          "дорогой, высокая цена",
+          "белый (цвет)",
+          "два (используется со счётным словом)"
+        ],
+        "pinyin": "guì",
+        "prompt": "贵",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чёрный (цвет)",
+          "дорогой, высокая цена",
+          "белый (цвет)",
+          "два (используется со счётным словом)"
+        ],
+        "pinyin": "guì",
+        "prompt": "贵",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
       "version": 1

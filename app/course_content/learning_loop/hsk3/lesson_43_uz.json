@@ -1,5 +1,5 @@
 {
-  "digest": "52ba0e5d2f4d64cf2d327676de9be000360ff134621896ad964a8e4b04637dac",
+  "digest": "240488f7d2229845cfa8debc18bb2b89bd00a59c29d0306ef7bd1f7651a0af55",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
@@ -130,6 +130,192 @@
       "source_refs": [
         "dialogues.2.dialogue.0",
         "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "sog'lom",
+          "o'zgarmoq; o'zgarish",
+          "muhim",
+          "oldin, ilgari"
+        ],
+        "pinyin": "biànhuà",
+        "prompt": "变化",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "sog'lom",
+          "o'zgarmoq; o'zgarish",
+          "muhim",
+          "oldin, ilgari"
+        ],
+        "pinyin": "biànhuà",
+        "prompt": "变化",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "sog'lom",
+          "uchrashmoq",
+          "o'zgarmoq; o'zgarish",
+          "muhim"
+        ],
+        "pinyin": "jiànkāng",
+        "prompt": "健康",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "sog'lom",
+          "uchrashmoq",
+          "o'zgarmoq; o'zgarish",
+          "muhim"
+        ],
+        "pinyin": "jiànkāng",
+        "prompt": "健康",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "muhim",
+          "o'zgarmoq; o'zgarish",
+          "yoki (darak gapda)",
+          "sog'lom"
+        ],
+        "pinyin": "zhòngyào",
+        "prompt": "重要",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "muhim",
+          "o'zgarmoq; o'zgarish",
+          "yoki (darak gapda)",
+          "sog'lom"
+        ],
+        "pinyin": "zhòngyào",
+        "prompt": "重要",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
       "version": 1

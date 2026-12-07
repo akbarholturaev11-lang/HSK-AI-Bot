@@ -1,5 +1,5 @@
 {
-  "digest": "1be2c3a08e78525e85bbef78af8fbc1f8cdba7d9c1a65a7554f44947fd29dacf",
+  "digest": "3250e82f196f198abd0d4455edb2e5497cbf1260f66545c77620d383d96c4bf5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "88be95cd88b6f6270670e540561ef191e267bdb5c6a0e12f91bdf70546676456",
@@ -146,6 +146,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "88be95cd88b6f6270670e540561ef191e267bdb5c6a0e12f91bdf70546676456",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ta’tilga chiqmoq",
+          "tinch; sokin",
+          "divan",
+          "lift"
+        ],
+        "pinyin": "diàntī",
+        "prompt": "电梯",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "88be95cd88b6f6270670e540561ef191e267bdb5c6a0e12f91bdf70546676456",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ta’tilga chiqmoq",
+          "tinch; sokin",
+          "divan",
+          "lift"
+        ],
+        "pinyin": "diàntī",
+        "prompt": "电梯",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "88be95cd88b6f6270670e540561ef191e267bdb5c6a0e12f91bdf70546676456",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ta’tilga chiqmoq",
+          "lift",
+          "divan",
+          "tinch; sokin"
+        ],
+        "pinyin": "fàngjià",
+        "prompt": "放假",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "88be95cd88b6f6270670e540561ef191e267bdb5c6a0e12f91bdf70546676456",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ta’tilga chiqmoq",
+          "lift",
+          "divan",
+          "tinch; sokin"
+        ],
+        "pinyin": "fàngjià",
+        "prompt": "放假",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "88be95cd88b6f6270670e540561ef191e267bdb5c6a0e12f91bdf70546676456",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "tinch; sokin",
+          "lift",
+          "ta’tilga chiqmoq",
+          "divan"
+        ],
+        "pinyin": "shāfā",
+        "prompt": "沙发",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "88be95cd88b6f6270670e540561ef191e267bdb5c6a0e12f91bdf70546676456",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "tinch; sokin",
+          "lift",
+          "ta’tilga chiqmoq",
+          "divan"
+        ],
+        "pinyin": "shāfā",
+        "prompt": "沙发",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "88be95cd88b6f6270670e540561ef191e267bdb5c6a0e12f91bdf70546676456",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "divan",
+          "lift",
+          "tinch; sokin",
+          "ta’tilga chiqmoq"
+        ],
+        "pinyin": "ānjìng",
+        "prompt": "安静",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "88be95cd88b6f6270670e540561ef191e267bdb5c6a0e12f91bdf70546676456",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "divan",
+          "lift",
+          "tinch; sokin",
+          "ta’tilga chiqmoq"
+        ],
+        "pinyin": "ānjìng",
+        "prompt": "安静",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "88be95cd88b6f6270670e540561ef191e267bdb5c6a0e12f91bdf70546676456",
       "version": 1

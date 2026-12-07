@@ -13,11 +13,12 @@
     },
     "next_source_sha": "0f1d698b82af080171f70914c939ca17aa0a3911e8d6c7022cdb1a97da38c746",
     "next_task_id": "hsk4.acknowledge_language_limits.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "0389d56835647427df642b9c4429f59c7882a6ce00550690d8227b8035185fd9",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "b594bad15a6480a97e25091e1eab54e018f96b45bc4e45debf84c67283c81015",
+  "digest": "3cc53d4f612732f74a6e1dbb9a51b2cc13cc5ecff94bd66bd2118b1b087c33d5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

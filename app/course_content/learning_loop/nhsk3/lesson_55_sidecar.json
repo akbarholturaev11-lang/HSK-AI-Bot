@@ -13,11 +13,12 @@
     },
     "next_source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
     "next_task_id": "nhsk3.explain_outgrown_bicycle.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "bec0019891fafb0f392b2aad8b4e2f55f118489eacfec8848245ddebd8b62bda",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "fb8f88caa6948531677c0c5b4cb1369d5d34b518f0f0f6765ae030b1df05d6f2",
+  "digest": "c948793cf9cfdd2cf794784d74f6b4b776209f4f3919f787482dbcdbfd858520",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

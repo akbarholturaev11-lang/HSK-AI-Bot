@@ -1,5 +1,5 @@
 {
-  "digest": "f5cc9a0bb63e966076cb00503d80ad134cc295b7810bd8d6907284f1c72ea6d5",
+  "digest": "9ccbbd0124abb25e9beae3ebde409efcf9fe43555ffbdedbc8db63437a5d5d4c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
@@ -138,6 +138,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kunduz",
+          "kitob o‘qimoq",
+          "qilmoq; shug‘ullanmoq",
+          "bilan"
+        ],
+        "pinyin": "zuò",
+        "prompt": "做",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kunduz",
+          "kitob o‘qimoq",
+          "qilmoq; shug‘ullanmoq",
+          "bilan"
+        ],
+        "pinyin": "zuò",
+        "prompt": "做",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bilan",
+          "qilmoq; shug‘ullanmoq",
+          "kitob o‘qimoq",
+          "kunduz"
+        ],
+        "pinyin": "báitiān",
+        "prompt": "白天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bilan",
+          "qilmoq; shug‘ullanmoq",
+          "kitob o‘qimoq",
+          "kunduz"
+        ],
+        "pinyin": "báitiān",
+        "prompt": "白天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bilan",
+          "kunduz",
+          "qilmoq; shug‘ullanmoq",
+          "kitob o‘qimoq"
+        ],
+        "pinyin": "dúshū",
+        "prompt": "读书",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bilan",
+          "kunduz",
+          "qilmoq; shug‘ullanmoq",
+          "kitob o‘qimoq"
+        ],
+        "pinyin": "dúshū",
+        "prompt": "读书",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bilan",
+          "kunduz",
+          "kitob o‘qimoq",
+          "qilmoq; shug‘ullanmoq"
+        ],
+        "pinyin": "hé",
+        "prompt": "和",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bilan",
+          "kunduz",
+          "kitob o‘qimoq",
+          "qilmoq; shug‘ullanmoq"
+        ],
+        "pinyin": "hé",
+        "prompt": "和",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "ba3b0a70f2a3430b4fbc0de02db2defe9652d545ca43b2c9d21df862f5bb5fb7",
       "version": 1

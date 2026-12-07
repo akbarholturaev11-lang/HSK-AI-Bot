@@ -1,5 +1,5 @@
 {
-  "digest": "0c5a918ed4ec41773e2d413979338d615694929b382709f47cd825d16edd2c0a",
+  "digest": "50a587a00b1126bc63cea6ea4471ebbdbe884c4fa0e8f8e5fb42551072b1efb5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "792b8bef90d6c8296e9cb60dc4aad600c86c362038b2b17e4f73ffa7688656c5",
@@ -118,6 +118,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "792b8bef90d6c8296e9cb60dc4aad600c86c362038b2b17e4f73ffa7688656c5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хостан, орзу доштан",
+          "хӯрдан",
+          "чой",
+          "нӯшидан"
+        ],
+        "pinyin": "xiǎng",
+        "prompt": "想",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "792b8bef90d6c8296e9cb60dc4aad600c86c362038b2b17e4f73ffa7688656c5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хостан, орзу доштан",
+          "хӯрдан",
+          "чой",
+          "нӯшидан"
+        ],
+        "pinyin": "xiǎng",
+        "prompt": "想",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "792b8bef90d6c8296e9cb60dc4aad600c86c362038b2b17e4f73ffa7688656c5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хӯрдан",
+          "нӯшидан",
+          "чой",
+          "хостан, орзу доштан"
+        ],
+        "pinyin": "hē",
+        "prompt": "喝",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "792b8bef90d6c8296e9cb60dc4aad600c86c362038b2b17e4f73ffa7688656c5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хӯрдан",
+          "нӯшидан",
+          "чой",
+          "хостан, орзу доштан"
+        ],
+        "pinyin": "hē",
+        "prompt": "喝",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "792b8bef90d6c8296e9cb60dc4aad600c86c362038b2b17e4f73ffa7688656c5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чой",
+          "хӯрдан",
+          "хостан, орзу доштан",
+          "нӯшидан"
+        ],
+        "pinyin": "chá",
+        "prompt": "茶",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "792b8bef90d6c8296e9cb60dc4aad600c86c362038b2b17e4f73ffa7688656c5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чой",
+          "хӯрдан",
+          "хостан, орзу доштан",
+          "нӯшидан"
+        ],
+        "pinyin": "chá",
+        "prompt": "茶",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "792b8bef90d6c8296e9cb60dc4aad600c86c362038b2b17e4f73ffa7688656c5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "нӯшидан",
+          "чой",
+          "хӯрдан",
+          "хостан, орзу доштан"
+        ],
+        "pinyin": "chī",
+        "prompt": "吃",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "792b8bef90d6c8296e9cb60dc4aad600c86c362038b2b17e4f73ffa7688656c5",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "нӯшидан",
+          "чой",
+          "хӯрдан",
+          "хостан, орзу доштан"
+        ],
+        "pinyin": "chī",
+        "prompt": "吃",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "792b8bef90d6c8296e9cb60dc4aad600c86c362038b2b17e4f73ffa7688656c5",
       "version": 1

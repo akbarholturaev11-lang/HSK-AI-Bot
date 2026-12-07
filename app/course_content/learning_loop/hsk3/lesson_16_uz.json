@@ -1,5 +1,5 @@
 {
-  "digest": "fb87d469f82ea47cb62f93b2fac42c5d85b29d9ccfc9f030575ce32bc20cf82c",
+  "digest": "03d3931d0c7b971cd7fd3b3ddfc5fdcc9a716c76675a5d211bf5627d4dc0d583",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
@@ -106,6 +106,192 @@
       "source_refs": [
         "dialogues.3.dialogue.0",
         "dialogues.3.dialogue.1"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qo'ymoq, joylashtirmoq",
+          "yoki (darak gapda)",
+          "ichimlik",
+          "daraxt"
+        ],
+        "pinyin": "fàng",
+        "prompt": "放",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qo'ymoq, joylashtirmoq",
+          "yoki (darak gapda)",
+          "ichimlik",
+          "daraxt"
+        ],
+        "pinyin": "fàng",
+        "prompt": "放",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "shimol, shimoliy tomon",
+          "qo'ymoq, joylashtirmoq",
+          "yoki (darak gapda)",
+          "ichimlik"
+        ],
+        "pinyin": "yǐnliào",
+        "prompt": "饮料",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "shimol, shimoliy tomon",
+          "qo'ymoq, joylashtirmoq",
+          "yoki (darak gapda)",
+          "ichimlik"
+        ],
+        "pinyin": "yǐnliào",
+        "prompt": "饮料",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ichimlik",
+          "qo'ymoq, joylashtirmoq",
+          "yoki (darak gapda)",
+          "qiyin"
+        ],
+        "pinyin": "huòzhě",
+        "prompt": "或者",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ichimlik",
+          "qo'ymoq, joylashtirmoq",
+          "yoki (darak gapda)",
+          "qiyin"
+        ],
+        "pinyin": "huòzhě",
+        "prompt": "或者",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
       "version": 1

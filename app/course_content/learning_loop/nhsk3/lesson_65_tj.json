@@ -1,5 +1,5 @@
 {
-  "digest": "7b953315042452d30e84266b5718a4944bc2ac88d5850ea7b9740caa7c9d5a3f",
+  "digest": "529c358dbee2dd50f21580a96c238ec0d7050e0079e0a0e3bd9d0a2858bb4e2d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
@@ -106,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.1",
         "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кампус; ҳудуди мактаб",
+          "майдони варзишӣ",
+          "барои; ба хотири",
+          "корт"
+        ],
+        "pinyin": "xiàoyuán",
+        "prompt": "校园",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кампус; ҳудуди мактаб",
+          "майдони варзишӣ",
+          "барои; ба хотири",
+          "корт"
+        ],
+        "pinyin": "xiàoyuán",
+        "prompt": "校园",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "корт",
+          "кампус; ҳудуди мактаб",
+          "барои; ба хотири",
+          "майдони варзишӣ"
+        ],
+        "pinyin": "kǎ",
+        "prompt": "卡",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "корт",
+          "кампус; ҳудуди мактаб",
+          "барои; ба хотири",
+          "майдони варзишӣ"
+        ],
+        "pinyin": "kǎ",
+        "prompt": "卡",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "барои; ба хотири",
+          "майдони варзишӣ",
+          "кампус; ҳудуди мактаб",
+          "корт"
+        ],
+        "pinyin": "qiúchǎng",
+        "prompt": "球场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "барои; ба хотири",
+          "майдони варзишӣ",
+          "кампус; ҳудуди мактаб",
+          "корт"
+        ],
+        "pinyin": "qiúchǎng",
+        "prompt": "球场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "майдони варзишӣ",
+          "барои; ба хотири",
+          "кампус; ҳудуди мактаб",
+          "корт"
+        ],
+        "pinyin": "wèile",
+        "prompt": "为了",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "майдони варзишӣ",
+          "барои; ба хотири",
+          "кампус; ҳудуди мактаб",
+          "корт"
+        ],
+        "pinyin": "wèile",
+        "prompt": "为了",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
       "version": 1

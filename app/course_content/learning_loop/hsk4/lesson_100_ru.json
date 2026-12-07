@@ -1,5 +1,5 @@
 {
-  "digest": "f5e1a82a4e6dd77fb7b44a78c944bd06f01bcb962d78195b057d821b4e6c6cfd",
+  "digest": "d1c6e3ffbafcc64333bcea44acbf4249107285fd2c6a10583bf0664daed39b1f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "0be5be91c01199368d9936a186067af4c0a18c909a0c8d005c5d8a56d8348125",
@@ -106,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "0be5be91c01199368d9936a186067af4c0a18c909a0c8d005c5d8a56d8348125",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "замечательный",
+          "беглый, свободный",
+          "увеличивать",
+          "журнал"
+        ],
+        "pinyin": "liúlì",
+        "prompt": "流利",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "0be5be91c01199368d9936a186067af4c0a18c909a0c8d005c5d8a56d8348125",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "замечательный",
+          "беглый, свободный",
+          "увеличивать",
+          "журнал"
+        ],
+        "pinyin": "liúlì",
+        "prompt": "流利",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "0be5be91c01199368d9936a186067af4c0a18c909a0c8d005c5d8a56d8348125",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сильный, впечатляющий",
+          "выражать",
+          "грамматика",
+          "замечательный"
+        ],
+        "pinyin": "lìhai",
+        "prompt": "厉害",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0be5be91c01199368d9936a186067af4c0a18c909a0c8d005c5d8a56d8348125",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сильный, впечатляющий",
+          "выражать",
+          "грамматика",
+          "замечательный"
+        ],
+        "pinyin": "lìhai",
+        "prompt": "厉害",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0be5be91c01199368d9936a186067af4c0a18c909a0c8d005c5d8a56d8348125",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "грамматика",
+          "гостиная",
+          "выражать",
+          "вынужденно"
+        ],
+        "pinyin": "yǔfǎ",
+        "prompt": "语法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0be5be91c01199368d9936a186067af4c0a18c909a0c8d005c5d8a56d8348125",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "грамматика",
+          "гостиная",
+          "выражать",
+          "вынужденно"
+        ],
+        "pinyin": "yǔfǎ",
+        "prompt": "语法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0be5be91c01199368d9936a186067af4c0a18c909a0c8d005c5d8a56d8348125",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "точный, правильный",
+          "книжная частица связи",
+          "замечательный",
+          "независимо от"
+        ],
+        "pinyin": "zhǔnquè",
+        "prompt": "准确",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "0be5be91c01199368d9936a186067af4c0a18c909a0c8d005c5d8a56d8348125",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "точный, правильный",
+          "книжная частица связи",
+          "замечательный",
+          "независимо от"
+        ],
+        "pinyin": "zhǔnquè",
+        "prompt": "准确",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "0be5be91c01199368d9936a186067af4c0a18c909a0c8d005c5d8a56d8348125",
       "version": 1

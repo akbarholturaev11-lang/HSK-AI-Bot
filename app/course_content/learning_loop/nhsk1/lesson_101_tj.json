@@ -1,5 +1,5 @@
 {
-  "digest": "9e368decd8ea5f74ba40c18b6fa76b7b7bb8a926c867af9e96f01d32e3b590cb",
+  "digest": "a989d0e064ff5e7cc2a9f854a3ed8714ebdb4b6ec3e706de0ef6cd4c8fe2e472",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
@@ -126,6 +126,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мебахшед; узр",
+          "фурудгоҳ",
+          "зиндагӣ кардан; мондан",
+          "пешвоз гирифтан"
+        ],
+        "pinyin": "jīchǎng",
+        "prompt": "机场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мебахшед; узр",
+          "фурудгоҳ",
+          "зиндагӣ кардан; мондан",
+          "пешвоз гирифтан"
+        ],
+        "pinyin": "jīchǎng",
+        "prompt": "机场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мошин рондан",
+          "фурудгоҳ",
+          "пешвоз гирифтан",
+          "зиндагӣ кардан; мондан"
+        ],
+        "pinyin": "jiē",
+        "prompt": "接",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мошин рондан",
+          "фурудгоҳ",
+          "пешвоз гирифтан",
+          "зиндагӣ кардан; мондан"
+        ],
+        "pinyin": "jiē",
+        "prompt": "接",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ин ҷо",
+          "зиндагӣ кардан; мондан",
+          "пешвоз гирифтан",
+          "фурудгоҳ"
+        ],
+        "pinyin": "zhù",
+        "prompt": "住",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ин ҷо",
+          "зиндагӣ кардан; мондан",
+          "пешвоз гирифтан",
+          "фурудгоҳ"
+        ],
+        "pinyin": "zhù",
+        "prompt": "住",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
       "version": 1

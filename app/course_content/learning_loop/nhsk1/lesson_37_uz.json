@@ -1,5 +1,5 @@
 {
-  "digest": "29c480464d8fc183d7770f529e2da5e8d6b5151874791a7956fb52c30eb16f4d",
+  "digest": "6b7dec6913eba90a39383ffd7810025c314dc61d92998064bf2d1a37e039ca05",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
@@ -122,6 +122,192 @@
       "source_refs": [
         "dialogues.1.dialogue.2",
         "dialogues.1.dialogue.3"
+      ],
+      "source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "juda; nihoyatda",
+          "mazali",
+          "emas; yo'q; -ma",
+          "pishirilgan guruch"
+        ],
+        "pinyin": "fēicháng",
+        "prompt": "非常",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "juda; nihoyatda",
+          "mazali",
+          "emas; yo'q; -ma",
+          "pishirilgan guruch"
+        ],
+        "pinyin": "fēicháng",
+        "prompt": "非常",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "besh",
+          "juda; nihoyatda",
+          "mazali",
+          "pishirilgan guruch"
+        ],
+        "pinyin": "hǎochī",
+        "prompt": "好吃",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "besh",
+          "juda; nihoyatda",
+          "mazali",
+          "pishirilgan guruch"
+        ],
+        "pinyin": "hǎochī",
+        "prompt": "好吃",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "pishirilgan guruch",
+          "o‘n",
+          "mazali",
+          "juda; nihoyatda"
+        ],
+        "pinyin": "mǐfàn",
+        "prompt": "米饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "pishirilgan guruch",
+          "o‘n",
+          "mazali",
+          "juda; nihoyatda"
+        ],
+        "pinyin": "mǐfàn",
+        "prompt": "米饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
       "version": 1

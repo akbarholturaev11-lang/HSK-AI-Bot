@@ -1,5 +1,5 @@
 {
-  "digest": "1a9b1756f780566aa7b0c416cd065533d0b3e60ece872955128eab6061fb8976",
+  "digest": "b0f0ff5708628e7341cd0ce0fb580fa7e31def669ce8f452e3a22acf5d90e6fa",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
@@ -158,6 +158,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_outgrown_bicycle.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шорты",
+          "но и; к тому же",
+          "жёлтый цвет",
+          "счётное слово для транспортных средств"
+        ],
+        "pinyin": "liàng",
+        "prompt": "辆",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_outgrown_bicycle.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шорты",
+          "но и; к тому же",
+          "жёлтый цвет",
+          "счётное слово для транспортных средств"
+        ],
+        "pinyin": "liàng",
+        "prompt": "辆",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_outgrown_bicycle.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "размер",
+          "велосипед",
+          "но и; к тому же",
+          "свежий"
+        ],
+        "pinyin": "zìxíngchē",
+        "prompt": "自行车",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_outgrown_bicycle.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "размер",
+          "велосипед",
+          "но и; к тому же",
+          "свежий"
+        ],
+        "pinyin": "zìxíngchē",
+        "prompt": "自行车",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_outgrown_bicycle.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "всего; итого",
+          "размер",
+          "старый",
+          "килограмм"
+        ],
+        "pinyin": "jiù",
+        "prompt": "旧",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_outgrown_bicycle.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "всего; итого",
+          "размер",
+          "старый",
+          "килограмм"
+        ],
+        "pinyin": "jiù",
+        "prompt": "旧",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_outgrown_bicycle.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "килограмм",
+          "низкий; невысокий",
+          "пробовать; примерять",
+          "звук; счётное слово для звуков"
+        ],
+        "pinyin": "ǎi",
+        "prompt": "矮",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_outgrown_bicycle.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_outgrown_bicycle.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "килограмм",
+          "низкий; невысокий",
+          "пробовать; примерять",
+          "звук; счётное слово для звуков"
+        ],
+        "pinyin": "ǎi",
+        "prompt": "矮",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
       "version": 1

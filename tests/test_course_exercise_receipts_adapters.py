@@ -3,7 +3,7 @@ import json
 import os
 import unittest
 from datetime import datetime, timezone
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 from sqlalchemy import func, select
@@ -12,6 +12,7 @@ from app.api.course_exercise_receipts import create_course_exercise_receipts_rou
 from app.db.models.course_exercise_receipt import CourseExerciseReceipt as Receipt
 from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
 from app.db.models.user import User
+from app.services import course_exercise_receipt_service as receipts
 from app.services.course_exercise_receipt_service import CourseExerciseReceiptService, LearningLoopModeCache
 from app.services.course_learning_loop_service import CAPABILITY_HEADER, EXPERIMENT_ID, CourseLearningLoopService
 from tests import test_analytics_platform_chain as fixtures
@@ -27,6 +28,11 @@ class ReceiptAdapterTests(unittest.IsolatedAsyncioTestCase):
     admin_read = fixtures.CoursePlatformChainTests.admin_read
 
     async def asyncSetUp(self):
+        # Transport mechanics on a fixture probe; the frozen probe policy is
+        # tested in ProbePolicyTests (SQLite and real PostgreSQL).
+        policy = patch.object(receipts, "probe_admissible", AsyncMock(return_value=True))
+        policy.start()
+        self.addCleanup(policy.stop)
         await fixtures.CoursePlatformChainTests.asyncSetUp(self)
         cache = LearningLoopModeCache()
         self.learner.include_router(create_course_exercise_receipts_router(session_factory=self.sessions,

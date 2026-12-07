@@ -1,5 +1,5 @@
 {
-  "digest": "8a63f7344dd29506b633e81a46dd90011df73e0b1932cb9cbb64340d7c855a97",
+  "digest": "3ad21a4e22f309899fcda199850ffc2e7db1c782dc46ebd6bd5a3f2f5f69f7a7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
@@ -158,6 +158,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "немного; некоторые",
+          "Новый год",
+          "верить",
+          "перед; перед глазами"
+        ],
+        "pinyin": "miànqián",
+        "prompt": "面前",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "немного; некоторые",
+          "Новый год",
+          "верить",
+          "перед; перед глазами"
+        ],
+        "pinyin": "miànqián",
+        "prompt": "面前",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "немного; некоторые",
+          "Новый год",
+          "перед; перед глазами",
+          "верить"
+        ],
+        "pinyin": "yǒuxiē",
+        "prompt": "有些",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "немного; некоторые",
+          "Новый год",
+          "перед; перед глазами",
+          "верить"
+        ],
+        "pinyin": "yǒuxiē",
+        "prompt": "有些",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "верить",
+          "Новый год",
+          "перед; перед глазами",
+          "немного; некоторые"
+        ],
+        "pinyin": "xiāngxìn",
+        "prompt": "相信",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "верить",
+          "Новый год",
+          "перед; перед глазами",
+          "немного; некоторые"
+        ],
+        "pinyin": "xiāngxìn",
+        "prompt": "相信",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "верить",
+          "Новый год",
+          "перед; перед глазами",
+          "немного; некоторые"
+        ],
+        "pinyin": "xīnnián",
+        "prompt": "新年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "верить",
+          "Новый год",
+          "перед; перед глазами",
+          "немного; некоторые"
+        ],
+        "pinyin": "xīnnián",
+        "prompt": "新年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
       "version": 1

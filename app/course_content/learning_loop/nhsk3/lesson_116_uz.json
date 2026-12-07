@@ -1,5 +1,5 @@
 {
-  "digest": "79f057ad82f8079cd9d36204e14f88d9b76593a234b389843383743cfa6b1480",
+  "digest": "76e79df84118091808bf3b2ff3e88ed78532123fb83c434d80bf10cac0ea92d7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
@@ -166,6 +166,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mashhur",
+          "sayyoh",
+          "diqqatga sazovor joy",
+          "boshqa joy; boshqa hudud"
+        ],
+        "pinyin": "yǒumíng",
+        "prompt": "有名",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mashhur",
+          "sayyoh",
+          "diqqatga sazovor joy",
+          "boshqa joy; boshqa hudud"
+        ],
+        "pinyin": "yǒumíng",
+        "prompt": "有名",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mashhur",
+          "diqqatga sazovor joy",
+          "sayyoh",
+          "boshqa joy; boshqa hudud"
+        ],
+        "pinyin": "jǐngdiǎn",
+        "prompt": "景点",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mashhur",
+          "diqqatga sazovor joy",
+          "sayyoh",
+          "boshqa joy; boshqa hudud"
+        ],
+        "pinyin": "jǐngdiǎn",
+        "prompt": "景点",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mashhur",
+          "boshqa joy; boshqa hudud",
+          "diqqatga sazovor joy",
+          "sayyoh"
+        ],
+        "pinyin": "yóukè",
+        "prompt": "游客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mashhur",
+          "boshqa joy; boshqa hudud",
+          "diqqatga sazovor joy",
+          "sayyoh"
+        ],
+        "pinyin": "yóukè",
+        "prompt": "游客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "boshqa joy; boshqa hudud",
+          "diqqatga sazovor joy",
+          "mashhur",
+          "sayyoh"
+        ],
+        "pinyin": "wàidì",
+        "prompt": "外地",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "boshqa joy; boshqa hudud",
+          "diqqatga sazovor joy",
+          "mashhur",
+          "sayyoh"
+        ],
+        "pinyin": "wàidì",
+        "prompt": "外地",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
       "version": 1

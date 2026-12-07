@@ -1,5 +1,5 @@
 {
-  "digest": "8541cf0aa1de6fc9ff2262a32835ca0ad7c4fc4749ff86d1bf52020f9041b108",
+  "digest": "fd2a806f19be97f9a4f2d7cfa6f52728183b1a67136e90839aa1c22a1bca33c6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
@@ -142,6 +142,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "баргашта омадан",
+          "якҷо",
+          "тамом кардан",
+          "ин қадар; ҳамин тавр"
+        ],
+        "pinyin": "huílái",
+        "prompt": "回来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "баргашта омадан",
+          "якҷо",
+          "тамом кардан",
+          "ин қадар; ҳамин тавр"
+        ],
+        "pinyin": "huílái",
+        "prompt": "回来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ин қадар; ҳамин тавр",
+          "баргашта омадан",
+          "тамом кардан",
+          "якҷо"
+        ],
+        "pinyin": "zhème",
+        "prompt": "这么",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ин қадар; ҳамин тавр",
+          "баргашта омадан",
+          "тамом кардан",
+          "якҷо"
+        ],
+        "pinyin": "zhème",
+        "prompt": "这么",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "тамом кардан",
+          "баргашта омадан",
+          "ин қадар; ҳамин тавр",
+          "якҷо"
+        ],
+        "pinyin": "wán",
+        "prompt": "完",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "тамом кардан",
+          "баргашта омадан",
+          "ин қадар; ҳамин тавр",
+          "якҷо"
+        ],
+        "pinyin": "wán",
+        "prompt": "完",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "якҷо",
+          "ин қадар; ҳамин тавр",
+          "баргашта омадан",
+          "тамом кардан"
+        ],
+        "pinyin": "yìqǐ",
+        "prompt": "一起",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "якҷо",
+          "ин қадар; ҳамин тавр",
+          "баргашта омадан",
+          "тамом кардан"
+        ],
+        "pinyin": "yìqǐ",
+        "prompt": "一起",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "899490c4f3723964e2910441acbc20ae8cf40890b1424784fb7e56050e310326",
       "version": 1

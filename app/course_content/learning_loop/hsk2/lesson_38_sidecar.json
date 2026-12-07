@@ -53,11 +53,16 @@
     },
     "next_source_sha": "709b3b894a2a0d47979ed077fbd33727c5bc84b87923f67093c505523c3f9ec4",
     "next_task_id": "hsk2.postpone_cinema.v1.mission",
+    "probe_task_ids": [
+      "hsk2.postpone_cinema.v1.probe.0",
+      "hsk2.postpone_cinema.v1.probe.1",
+      "hsk2.postpone_cinema.v1.probe.2"
+    ],
     "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "2751d6e10bdf0a77d9ae351e9423cf2db5fcdc6eb090019b6ae94e5e3398d429",
+  "digest": "da71688fb3ebccd8b2bb2907dde1c25113c9959a9ae529cab08cc863736eddff",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -1,5 +1,5 @@
 {
-  "digest": "898bd19a851f2bd87234e73d462be44f0e4de8f8bc58d2356831a50be136a6ae",
+  "digest": "b11cf942bb11c37137794f36405a3e3fc14aedeb412a3b6c21cb33bb5939eb81",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "2a73851ee295aa9e58cc12188f8981ae21abe386cbe269ed1b064d5798207bbe",
@@ -122,6 +122,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "2a73851ee295aa9e58cc12188f8981ae21abe386cbe269ed1b064d5798207bbe",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bayram, tantana",
+          "tilak bildirmoq, tabriklamoq",
+          "oy (vaqt o'lchovi)",
+          "yomon emas, yaxshi"
+        ],
+        "pinyin": "yuè",
+        "prompt": "月",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "2a73851ee295aa9e58cc12188f8981ae21abe386cbe269ed1b064d5798207bbe",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bayram, tantana",
+          "tilak bildirmoq, tabriklamoq",
+          "oy (vaqt o'lchovi)",
+          "yomon emas, yaxshi"
+        ],
+        "pinyin": "yuè",
+        "prompt": "月",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "2a73851ee295aa9e58cc12188f8981ae21abe386cbe269ed1b064d5798207bbe",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mazali (ovqat haqida)",
+          "tilak bildirmoq, tabriklamoq",
+          "bayram, tantana",
+          "oy (vaqt o'lchovi)"
+        ],
+        "pinyin": "jiérì",
+        "prompt": "节日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "2a73851ee295aa9e58cc12188f8981ae21abe386cbe269ed1b064d5798207bbe",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mazali (ovqat haqida)",
+          "tilak bildirmoq, tabriklamoq",
+          "bayram, tantana",
+          "oy (vaqt o'lchovi)"
+        ],
+        "pinyin": "jiérì",
+        "prompt": "节日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "2a73851ee295aa9e58cc12188f8981ae21abe386cbe269ed1b064d5798207bbe",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "oy (vaqt o'lchovi)",
+          "birga, birgalikda",
+          "tilak bildirmoq, tabriklamoq",
+          "bayram, tantana"
+        ],
+        "pinyin": "zhù",
+        "prompt": "祝",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "2a73851ee295aa9e58cc12188f8981ae21abe386cbe269ed1b064d5798207bbe",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "oy (vaqt o'lchovi)",
+          "birga, birgalikda",
+          "tilak bildirmoq, tabriklamoq",
+          "bayram, tantana"
+        ],
+        "pinyin": "zhù",
+        "prompt": "祝",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "2a73851ee295aa9e58cc12188f8981ae21abe386cbe269ed1b064d5798207bbe",
       "version": 1

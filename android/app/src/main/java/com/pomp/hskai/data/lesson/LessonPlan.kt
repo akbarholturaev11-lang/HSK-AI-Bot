@@ -76,25 +76,63 @@ object LessonPlan {
             if (cards === section.cards) section else section.copy(cards = cards)
         }
         val planned = lesson.copy(sections = sections)
-        return planned.copy(learningLoop = learningLoop(plan["learning_loop"], planned))
+        val probe = learningLoopProbe(plan["learning_loop"], planned)
+        return planned.copy(
+            learningLoop = learningLoop(plan["learning_loop"], planned, probe),
+            learningLoopProbe = probe,
+        )
     }
 
     private val ITEM_ID = Regex("^[a-zA-Z0-9_.:-]{1,120}$")
+    private val PROBE_ID = Regex("^[a-z0-9_]+(\\.[a-z0-9_]+)*\\.probe\\.[0-9]{1,4}$")
+    private val PROBE_PURPOSES = setOf("probe_immediate", "probe_delayed")
 
     /**
      * The server's single planned scene/mission (task 3.4). Only an item whose
      * anchor card is still in the planned lesson is kept; anything else is the
-     * lesson as served, never a guess about where the item should go.
+     * lesson as served, never a guess about where the item should go. An item
+     * placed after the common probe (4.1) names the probe, and is kept only
+     * when that probe is.
      */
-    internal fun learningLoop(element: JsonElement?, lesson: Lesson): LearningLoopPlanItem? {
+    internal fun learningLoop(
+        element: JsonElement?,
+        lesson: Lesson,
+        probe: LearningLoopPlanItem? = learningLoopProbe(element, lesson),
+    ): LearningLoopPlanItem? {
         val loop = element as? JsonObject ?: return null
         val item = (loop["items"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return null
         val itemId = (item["item_id"] as? JsonPrimitive)?.contentOrNull().orEmpty()
         val family = (item["family"] as? JsonPrimitive)?.contentOrNull()
         val anchor = ((loop["anchor"] as? JsonObject)?.get("after_ref") as? JsonPrimitive)?.contentOrNull()
         if (!ITEM_ID.matches(itemId) || family !in setOf("scene", "mission") || anchor.isNullOrBlank()) return null
-        if (lesson.cards.none { it.materialRef == anchor }) return null
+        val placed = if (anchor.startsWith("probe:")) probe?.ref == anchor else lesson.cards.any { it.materialRef == anchor }
+        if (!placed) return null
         return LearningLoopPlanItem(itemId = itemId, family = family!!, anchorRef = anchor)
+    }
+
+    /**
+     * The common probe (task 4.1): identity and place only, the same in both
+     * arms. Its key, prompt and options come later from its own receipt.
+     */
+    internal fun learningLoopProbe(element: JsonElement?, lesson: Lesson): LearningLoopPlanItem? {
+        val probe = (element as? JsonObject)?.get("probe") as? JsonObject ?: return null
+        val itemId = (probe["item_id"] as? JsonPrimitive)?.contentOrNull().orEmpty()
+        val purpose = (probe["purpose"] as? JsonPrimitive)?.contentOrNull()
+        val level = (probe["level"] as? JsonPrimitive)?.contentOrNull().orEmpty()
+        val order = (probe["lesson_order"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull()
+        val ref = (probe["ref"] as? JsonPrimitive)?.contentOrNull()
+        val anchor = ((probe["anchor"] as? JsonObject)?.get("after_ref") as? JsonPrimitive)?.contentOrNull()
+        if (itemId.length > 114 || !PROBE_ID.matches(itemId) || purpose !in PROBE_PURPOSES) return null
+        if (level.isBlank() || order == null || order !in 1..999 || ref != "probe:$itemId") return null
+        if (anchor.isNullOrBlank() || lesson.cards.none { it.materialRef == anchor }) return null
+        return LearningLoopPlanItem(
+            itemId = itemId,
+            family = "probe",
+            anchorRef = anchor,
+            probePurpose = purpose,
+            level = level,
+            lessonOrder = order,
+        )
     }
 
     private fun words(

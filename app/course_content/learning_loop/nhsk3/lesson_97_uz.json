@@ -1,5 +1,5 @@
 {
-  "digest": "6048c9e30fc92cad2cb92cbbc937311da66aae5e70a62e519f52c3d72608e04f",
+  "digest": "62d111bfb4d0f2202e2e4637674bfe5702be94d1c142b2b6b49b1ab0c499c460",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
@@ -162,6 +162,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "janub",
+          "mehmon qilmoq; hisobni to‘lamoq",
+          "usul; tayyorlash yo‘li",
+          "shimol"
+        ],
+        "pinyin": "qǐngkè",
+        "prompt": "请客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "janub",
+          "mehmon qilmoq; hisobni to‘lamoq",
+          "usul; tayyorlash yo‘li",
+          "shimol"
+        ],
+        "pinyin": "qǐngkè",
+        "prompt": "请客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "janub",
+          "usul; tayyorlash yo‘li",
+          "shimol",
+          "mehmon qilmoq; hisobni to‘lamoq"
+        ],
+        "pinyin": "nánfāng",
+        "prompt": "南方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "janub",
+          "usul; tayyorlash yo‘li",
+          "shimol",
+          "mehmon qilmoq; hisobni to‘lamoq"
+        ],
+        "pinyin": "nánfāng",
+        "prompt": "南方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "janub",
+          "shimol",
+          "usul; tayyorlash yo‘li",
+          "mehmon qilmoq; hisobni to‘lamoq"
+        ],
+        "pinyin": "běifāng",
+        "prompt": "北方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "janub",
+          "shimol",
+          "usul; tayyorlash yo‘li",
+          "mehmon qilmoq; hisobni to‘lamoq"
+        ],
+        "pinyin": "běifāng",
+        "prompt": "北方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mehmon qilmoq; hisobni to‘lamoq",
+          "usul; tayyorlash yo‘li",
+          "janub",
+          "shimol"
+        ],
+        "pinyin": "zuòfǎ",
+        "prompt": "做法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mehmon qilmoq; hisobni to‘lamoq",
+          "usul; tayyorlash yo‘li",
+          "janub",
+          "shimol"
+        ],
+        "pinyin": "zuòfǎ",
+        "prompt": "做法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
       "version": 1

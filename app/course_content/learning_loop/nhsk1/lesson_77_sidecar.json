@@ -13,11 +13,12 @@
     },
     "next_source_sha": "c54e7a45d1be32dfc376e32a744ed26b9a42b4b98f1e8baa551a6fe85a572640",
     "next_task_id": "nhsk1.describe_rainy_weather_change.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "69799e1b425f5e4dbf6d137008fe3611b27232ac71bc647c4552e7c2deb8907b",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "998d64d30eff4219264f1e90bbf723dd45c479f29d9a02e49dbf877b684db6ef",
+  "digest": "72c3b9a051045a882b810d9c116d6183f6704196a5ea0b3a38004c73871f62e6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

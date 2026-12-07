@@ -1,5 +1,5 @@
 {
-  "digest": "64a0e66355279f7c2aa210296cae88a5b24c21b1ed067f4066fede8c809703dd",
+  "digest": "f686a66d9926b02ec6780d285972779a815fdd159e54016531d4e9d7820285a7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "5f9dc568a3744d1376b9738b965705dfa362c3c0332d72459d2c10aa5d975f50",
@@ -146,6 +146,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "5f9dc568a3744d1376b9738b965705dfa362c3c0332d72459d2c10aa5d975f50",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kerak; vaqti keldi",
+          "bo‘ladi; yaroqli",
+          "tezyurar temiryo‘l/poyezd",
+          "rejalashtirmoq; reja"
+        ],
+        "pinyin": "gāi",
+        "prompt": "该",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "5f9dc568a3744d1376b9738b965705dfa362c3c0332d72459d2c10aa5d975f50",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kerak; vaqti keldi",
+          "bo‘ladi; yaroqli",
+          "tezyurar temiryo‘l/poyezd",
+          "rejalashtirmoq; reja"
+        ],
+        "pinyin": "gāi",
+        "prompt": "该",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "5f9dc568a3744d1376b9738b965705dfa362c3c0332d72459d2c10aa5d975f50",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bo‘ladi; yaroqli",
+          "tezyurar temiryo‘l/poyezd",
+          "kerak; vaqti keldi",
+          "rejalashtirmoq; reja"
+        ],
+        "pinyin": "dǎsuàn",
+        "prompt": "打算",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "5f9dc568a3744d1376b9738b965705dfa362c3c0332d72459d2c10aa5d975f50",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bo‘ladi; yaroqli",
+          "tezyurar temiryo‘l/poyezd",
+          "kerak; vaqti keldi",
+          "rejalashtirmoq; reja"
+        ],
+        "pinyin": "dǎsuàn",
+        "prompt": "打算",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "5f9dc568a3744d1376b9738b965705dfa362c3c0332d72459d2c10aa5d975f50",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kerak; vaqti keldi",
+          "bo‘ladi; yaroqli",
+          "rejalashtirmoq; reja",
+          "tezyurar temiryo‘l/poyezd"
+        ],
+        "pinyin": "gāotiě",
+        "prompt": "高铁",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "5f9dc568a3744d1376b9738b965705dfa362c3c0332d72459d2c10aa5d975f50",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kerak; vaqti keldi",
+          "bo‘ladi; yaroqli",
+          "rejalashtirmoq; reja",
+          "tezyurar temiryo‘l/poyezd"
+        ],
+        "pinyin": "gāotiě",
+        "prompt": "高铁",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "5f9dc568a3744d1376b9738b965705dfa362c3c0332d72459d2c10aa5d975f50",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kerak; vaqti keldi",
+          "bo‘ladi; yaroqli",
+          "rejalashtirmoq; reja",
+          "tezyurar temiryo‘l/poyezd"
+        ],
+        "pinyin": "xíng",
+        "prompt": "行",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "5f9dc568a3744d1376b9738b965705dfa362c3c0332d72459d2c10aa5d975f50",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kerak; vaqti keldi",
+          "bo‘ladi; yaroqli",
+          "rejalashtirmoq; reja",
+          "tezyurar temiryo‘l/poyezd"
+        ],
+        "pinyin": "xíng",
+        "prompt": "行",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "5f9dc568a3744d1376b9738b965705dfa362c3c0332d72459d2c10aa5d975f50",
       "version": 1

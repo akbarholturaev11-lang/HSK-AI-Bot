@@ -13,11 +13,12 @@
     },
     "next_source_sha": "cf8bb157c5404f637b6a5d1191dce3d9b250a300035fbc215ee7f6deaeaa35a4",
     "next_task_id": "hsk2.ask_new_year_plans.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "985678fa527d46f2330a53c2413638527201f83b35e9d2ba736530207f5369fc",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "bb7ec14e03a160c39747aaffa35fe6fb36c1e6f7bb638782e6176cda891a8a4d",
+  "digest": "330e772afc1ff99e8958a51ebbbdb07b24bc45e5f29985d1a3d97ae28b655a99",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

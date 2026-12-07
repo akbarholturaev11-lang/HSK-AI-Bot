@@ -13,11 +13,12 @@
     },
     "next_source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
     "next_task_id": "hsk2.report_still_studying.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "641e24ea2fc6bea5eb15b3f6b7a74e93db6cff9b7970509760b8b1c51fd1a995",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "67bcbf7f482bd08115bb963e32ab3bede9565391456d979278c9c7a4ce029d3f",
+  "digest": "e3e8101afe39d45df979474c65a478c7034a4aa38b0edbee1c520e402e8648ab",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -13,11 +13,12 @@
     },
     "next_source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
     "next_task_id": "hsk1.introduce_name.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "b4e4ca07d2e3a0185b0978bfd6a53a50c78c115808ae55979165613aafd53919",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "7e8ad41346889f903194955458572e7f6456d3f5e2466370be2677c79f739993",
+  "digest": "06508b97ca973544fdd327693d4c2bef367bba7b5220558e2e6962a2641e2b72",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

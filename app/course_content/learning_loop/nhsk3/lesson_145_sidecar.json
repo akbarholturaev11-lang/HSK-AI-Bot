@@ -44,11 +44,17 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [
+      "nhsk3.state_approximate_holiday_duration.v1.probe.0",
+      "nhsk3.state_approximate_holiday_duration.v1.probe.1",
+      "nhsk3.state_approximate_holiday_duration.v1.probe.2",
+      "nhsk3.state_approximate_holiday_duration.v1.probe.3"
+    ],
     "source_sha": "82750b3ecdcfb4f55d632385d16032c99aed41dccab576af261beea9f5e9fdd1",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "0e37a6ddab763471f5ecad9d0f570f97c813f73934c348f2bb4245796e06fedf",
+  "digest": "38ba51139a2d43b100ee075191e6adf4c63ce7819cbf1e2b5dc6ef284c7f6802",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

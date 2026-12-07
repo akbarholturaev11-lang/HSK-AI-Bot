@@ -1,5 +1,5 @@
 {
-  "digest": "d2103ceb5889c219f7701dcb5cd678bbfc21fc96a1675629b43597def80343e2",
+  "digest": "b632118a01b2939cf355c18add002d254c5782d3f37c5d45887a2586dec7732e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
@@ -142,6 +142,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гусел кардан; расондан; тӯҳфа кардан",
+          "даст",
+          "бад нест; хуб",
+          "чаро; барои чӣ"
+        ],
+        "pinyin": "shǒu",
+        "prompt": "手",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гусел кардан; расондан; тӯҳфа кардан",
+          "даст",
+          "бад нест; хуб",
+          "чаро; барои чӣ"
+        ],
+        "pinyin": "shǒu",
+        "prompt": "手",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "даст",
+          "гусел кардан; расондан; тӯҳфа кардан",
+          "бад нест; хуб",
+          "чаро; барои чӣ"
+        ],
+        "pinyin": "wèishénme",
+        "prompt": "为什么",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "даст",
+          "гусел кардан; расондан; тӯҳфа кардан",
+          "бад нест; хуб",
+          "чаро; барои чӣ"
+        ],
+        "pinyin": "wèishénme",
+        "prompt": "为什么",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бад нест; хуб",
+          "даст",
+          "чаро; барои чӣ",
+          "гусел кардан; расондан; тӯҳфа кардан"
+        ],
+        "pinyin": "búcuò",
+        "prompt": "不错",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бад нест; хуб",
+          "даст",
+          "чаро; барои чӣ",
+          "гусел кардан; расондан; тӯҳфа кардан"
+        ],
+        "pinyin": "búcuò",
+        "prompt": "不错",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чаро; барои чӣ",
+          "даст",
+          "бад нест; хуб",
+          "гусел кардан; расондан; тӯҳфа кардан"
+        ],
+        "pinyin": "sòng",
+        "prompt": "送",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чаро; барои чӣ",
+          "даст",
+          "бад нест; хуб",
+          "гусел кардан; расондан; тӯҳфа кардан"
+        ],
+        "pinyin": "sòng",
+        "prompt": "送",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
       "version": 1

@@ -1,5 +1,5 @@
 {
-  "digest": "8683051a99f542e6170e1e6c5b41d0e1e2ba93af2918154d1af8657f9c3196ae",
+  "digest": "99dedc323e40d298e3e21e1081527ffc05f8b432422c224fc2d951198538903c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
@@ -158,6 +158,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "в конце; последний",
+          "словарь",
+          "история; рассказ",
+          "перед; перед глазами"
+        ],
+        "pinyin": "cídiǎn",
+        "prompt": "词典",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "в конце; последний",
+          "словарь",
+          "история; рассказ",
+          "перед; перед глазами"
+        ],
+        "pinyin": "cídiǎn",
+        "prompt": "词典",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "лучше всего; самый хороший",
+          "перед; перед глазами",
+          "иностранный студент",
+          "счётное слово для уроков"
+        ],
+        "pinyin": "zuìhǎo",
+        "prompt": "最好",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "лучше всего; самый хороший",
+          "перед; перед глазами",
+          "иностранный студент",
+          "счётное слово для уроков"
+        ],
+        "pinyin": "zuìhǎo",
+        "prompt": "最好",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "прыгать; танцевать",
+          "верить",
+          "в конце; последний",
+          "счётное слово для уроков"
+        ],
+        "pinyin": "jié",
+        "prompt": "节",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "прыгать; танцевать",
+          "верить",
+          "в конце; последний",
+          "счётное слово для уроков"
+        ],
+        "pinyin": "jié",
+        "prompt": "节",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "библиотека",
+          "Новый год",
+          "лучше всего; самый хороший",
+          "выступать; исполнять"
+        ],
+        "pinyin": "túshūguǎn",
+        "prompt": "图书馆",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "библиотека",
+          "Новый год",
+          "лучше всего; самый хороший",
+          "выступать; исполнять"
+        ],
+        "pinyin": "túshūguǎn",
+        "prompt": "图书馆",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
       "version": 1

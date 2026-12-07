@@ -1,5 +1,5 @@
 {
-  "digest": "5e55ddd939948321451b06acc8e47201fb42bebc840c841d7f47e264f709ae97",
+  "digest": "9c3215fb7eebd2f6be5dac1807eab06c31c6ec1daf53f50a3d3c01a11e95aa42",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
@@ -158,6 +158,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "каме; баъзе",
+          "Соли нав",
+          "бовар кардан",
+          "дар пеш; назди"
+        ],
+        "pinyin": "miànqián",
+        "prompt": "面前",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "каме; баъзе",
+          "Соли нав",
+          "бовар кардан",
+          "дар пеш; назди"
+        ],
+        "pinyin": "miànqián",
+        "prompt": "面前",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "каме; баъзе",
+          "Соли нав",
+          "дар пеш; назди",
+          "бовар кардан"
+        ],
+        "pinyin": "yǒuxiē",
+        "prompt": "有些",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "каме; баъзе",
+          "Соли нав",
+          "дар пеш; назди",
+          "бовар кардан"
+        ],
+        "pinyin": "yǒuxiē",
+        "prompt": "有些",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бовар кардан",
+          "Соли нав",
+          "дар пеш; назди",
+          "каме; баъзе"
+        ],
+        "pinyin": "xiāngxìn",
+        "prompt": "相信",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бовар кардан",
+          "Соли нав",
+          "дар пеш; назди",
+          "каме; баъзе"
+        ],
+        "pinyin": "xiāngxìn",
+        "prompt": "相信",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бовар кардан",
+          "Соли нав",
+          "дар пеш; назди",
+          "каме; баъзе"
+        ],
+        "pinyin": "xīnnián",
+        "prompt": "新年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бовар кардан",
+          "Соли нав",
+          "дар пеш; назди",
+          "каме; баъзе"
+        ],
+        "pinyin": "xīnnián",
+        "prompt": "新年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "9be709734f8a154a7ff833d542bd640b5cf3988270dd9f1415a500fc8892f13b",
       "version": 1

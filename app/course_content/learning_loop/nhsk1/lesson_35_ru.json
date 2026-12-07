@@ -1,5 +1,5 @@
 {
-  "digest": "782bab99574da273b98303f7c4bcfc0b046c0d5973a0addc549d7c600599c7b4",
+  "digest": "25d3780521e001a0cb48e74785eb5350f602915928bdeb715b035b5492740ee5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
@@ -122,6 +122,254 @@
       "source_refs": [
         "dialogues.1.dialogue.2",
         "dialogues.1.dialogue.3"
+      ],
+      "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вещь; вещи",
+          "молоко",
+          "покупать",
+          "немного; несколько"
+        ],
+        "pinyin": "mǎi",
+        "prompt": "买",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "вещь; вещи",
+          "молоко",
+          "покупать",
+          "немного; несколько"
+        ],
+        "pinyin": "mǎi",
+        "prompt": "买",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "молоко",
+          "вещь; вещи",
+          "немного; несколько",
+          "покупать"
+        ],
+        "pinyin": "dōngxi",
+        "prompt": "东西",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "молоко",
+          "вещь; вещи",
+          "немного; несколько",
+          "покупать"
+        ],
+        "pinyin": "dōngxi",
+        "prompt": "东西",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "покупать",
+          "вещь; вещи",
+          "немного; несколько",
+          "молоко"
+        ],
+        "pinyin": "xiē",
+        "prompt": "些",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "покупать",
+          "вещь; вещи",
+          "немного; несколько",
+          "молоко"
+        ],
+        "pinyin": "xiē",
+        "prompt": "些",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "покупать",
+          "вещь; вещи",
+          "немного; несколько",
+          "молоко"
+        ],
+        "pinyin": "niúnǎi",
+        "prompt": "牛奶",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "покупать",
+          "вещь; вещи",
+          "немного; несколько",
+          "молоко"
+        ],
+        "pinyin": "niúnǎi",
+        "prompt": "牛奶",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
       "version": 1

@@ -1,5 +1,5 @@
 {
-  "digest": "2b306f6e1646e9c0947d1bf4fdcb04edcf30139e201e237ace1442a1cf9fc2b6",
+  "digest": "621769cb760aaa3936a2cddb660d6240887167bcd7ec98ddabf56c45d9bf92ab",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
@@ -122,6 +122,130 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qo'ng'iroq qilmoq, telefon qilmoq",
+          "guruch, pishirilgan guruch",
+          "yumshatuvchi yukla (taklif yoki maslahat uchun)",
+          "yuan (so'zlashuv)"
+        ],
+        "pinyin": "dǎ diànhuà",
+        "prompt": "打电话",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qo'ng'iroq qilmoq, telefon qilmoq",
+          "guruch, pishirilgan guruch",
+          "yumshatuvchi yukla (taklif yoki maslahat uchun)",
+          "yuan (so'zlashuv)"
+        ],
+        "pinyin": "dǎ diànhuà",
+        "prompt": "打电话",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qo'ng'iroq qilmoq, telefon qilmoq",
+          "issiq",
+          "xohlamoq, istаmoq",
+          "yumshatuvchi yukla (taklif yoki maslahat uchun)"
+        ],
+        "pinyin": "ba",
+        "prompt": "吧",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qo'ng'iroq qilmoq, telefon qilmoq",
+          "issiq",
+          "xohlamoq, istаmoq",
+          "yumshatuvchi yukla (taklif yoki maslahat uchun)"
+        ],
+        "pinyin": "ba",
+        "prompt": "吧",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
       ],
       "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
       "version": 1

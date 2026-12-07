@@ -1,5 +1,5 @@
 {
-  "digest": "fc3c37336c8e9e8ebeef9f6592f9085a1a33b61bfd1bb6504c60a2b13b2eda84",
+  "digest": "3d6214856eb7970c0a0208d1fb49a8e46807922f88922934e4ef7b3e9e012a6d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
@@ -126,6 +126,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "извините; простите",
+          "аэропорт",
+          "жить; останавливаться",
+          "встречать"
+        ],
+        "pinyin": "jīchǎng",
+        "prompt": "机场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "извините; простите",
+          "аэропорт",
+          "жить; останавливаться",
+          "встречать"
+        ],
+        "pinyin": "jīchǎng",
+        "prompt": "机场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "водить машину",
+          "аэропорт",
+          "встречать",
+          "жить; останавливаться"
+        ],
+        "pinyin": "jiē",
+        "prompt": "接",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "водить машину",
+          "аэропорт",
+          "встречать",
+          "жить; останавливаться"
+        ],
+        "pinyin": "jiē",
+        "prompt": "接",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "здесь",
+          "жить; останавливаться",
+          "встречать",
+          "аэропорт"
+        ],
+        "pinyin": "zhù",
+        "prompt": "住",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.like_both_dishes.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.like_both_dishes.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "здесь",
+          "жить; останавливаться",
+          "встречать",
+          "аэропорт"
+        ],
+        "pinyin": "zhù",
+        "prompt": "住",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "bf9ef4453326d6a0a6b58cde75b067e7401ee64c084665ac3ce47bd5b9888301",
       "version": 1

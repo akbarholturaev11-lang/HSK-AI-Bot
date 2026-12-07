@@ -1,5 +1,5 @@
 {
-  "digest": "c8c6785575176fa60bb631cec5aa3b03bb1f95e22d68b3889aa98af4509cde27",
+  "digest": "f850f20df74bd04b2240c56fbd2a88a0640a8c972e551a8358b842f3fadd8f68",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "a9841f2ef171251e4f90f5347106b5f524c17894d57ab2361e5db8a64b751f26",
@@ -122,6 +122,192 @@
       "source_refs": [
         "dialogues.1.dialogue.2",
         "dialogues.1.dialogue.3"
+      ],
+      "source_sha": "a9841f2ef171251e4f90f5347106b5f524c17894d57ab2361e5db8a64b751f26",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "transportda bormoq; o‘tirmoq",
+          "taksi",
+          "haqiqatan; juda",
+          "qanday; qanday qilib"
+        ],
+        "pinyin": "zěnme",
+        "prompt": "怎么",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "a9841f2ef171251e4f90f5347106b5f524c17894d57ab2361e5db8a64b751f26",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "transportda bormoq; o‘tirmoq",
+          "taksi",
+          "haqiqatan; juda",
+          "qanday; qanday qilib"
+        ],
+        "pinyin": "zěnme",
+        "prompt": "怎么",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "a9841f2ef171251e4f90f5347106b5f524c17894d57ab2361e5db8a64b751f26",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "besh",
+          "transportda bormoq; o‘tirmoq",
+          "taksi",
+          "qanday; qanday qilib"
+        ],
+        "pinyin": "zuò",
+        "prompt": "坐",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a9841f2ef171251e4f90f5347106b5f524c17894d57ab2361e5db8a64b751f26",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "besh",
+          "transportda bormoq; o‘tirmoq",
+          "taksi",
+          "qanday; qanday qilib"
+        ],
+        "pinyin": "zuò",
+        "prompt": "坐",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a9841f2ef171251e4f90f5347106b5f524c17894d57ab2361e5db8a64b751f26",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o‘n",
+          "qanday; qanday qilib",
+          "transportda bormoq; o‘tirmoq",
+          "taksi"
+        ],
+        "pinyin": "chūzūchē",
+        "prompt": "出租车",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "a9841f2ef171251e4f90f5347106b5f524c17894d57ab2361e5db8a64b751f26",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_milk_purchase_intent.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_milk_purchase_intent.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o‘n",
+          "qanday; qanday qilib",
+          "transportda bormoq; o‘tirmoq",
+          "taksi"
+        ],
+        "pinyin": "chūzūchē",
+        "prompt": "出租车",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "a9841f2ef171251e4f90f5347106b5f524c17894d57ab2361e5db8a64b751f26",
       "version": 1

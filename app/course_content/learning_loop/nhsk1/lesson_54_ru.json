@@ -1,5 +1,5 @@
 {
-  "digest": "fcc337652bc58e0790bfe8b42b05b2bb8c87886a92951d2647e165d8e6a6218f",
+  "digest": "5937945c7901e50dddce1341725ac0ebaa06646c2a6213c02050c7ae5dc7981a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
@@ -122,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.1",
         "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пациент; больной",
+          "комната",
+          "прибывать; достигать",
+          "много"
+        ],
+        "pinyin": "fángjiān",
+        "prompt": "房间",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пациент; больной",
+          "комната",
+          "прибывать; достигать",
+          "много"
+        ],
+        "pinyin": "fángjiān",
+        "prompt": "房间",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "снаружи; вне",
+          "мочь; быть в состоянии",
+          "перед; впереди",
+          "красивый"
+        ],
+        "pinyin": "wài",
+        "prompt": "外",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "снаружи; вне",
+          "мочь; быть в состоянии",
+          "перед; впереди",
+          "красивый"
+        ],
+        "pinyin": "wài",
+        "prompt": "外",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "увидеть; заметить",
+          "счётное слово для животных",
+          "пациент; больной",
+          "низ; под"
+        ],
+        "pinyin": "zhī",
+        "prompt": "只",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "увидеть; заметить",
+          "счётное слово для животных",
+          "пациент; больной",
+          "низ; под"
+        ],
+        "pinyin": "zhī",
+        "prompt": "只",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "не; ещё не",
+          "кошка",
+          "маленький",
+          "много"
+        ],
+        "pinyin": "xiǎo",
+        "prompt": "小",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "не; ещё не",
+          "кошка",
+          "маленький",
+          "много"
+        ],
+        "pinyin": "xiǎo",
+        "prompt": "小",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
       "version": 1

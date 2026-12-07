@@ -107,6 +107,10 @@ internal fun LessonLearningLoop(
     onSpeak: (part: String, index: Int, automatic: Boolean) -> Unit,
     onOpenPinyinSettings: () -> Unit,
 ) {
+    if (loop.isProbe) {
+        LoopProbeCard(state, loop, showPinyin, onAnswer, onContinue, onOpenPinyinSettings)
+        return
+    }
     val question = loop.receipt.question
     val presentation = loop.receipt.presentation
     val tokens = question.tokens
@@ -260,6 +264,106 @@ internal fun LessonLearningLoop(
                                 )
                             }
                         }
+                    }
+                }
+                if (loop.checking) {
+                    Text(
+                        text = stringResource(R.string.hsk_course_learning_loop_checking),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = PompColors.InkSecondary,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+                Spacer(Modifier.height(PompSpacing.Small))
+            }
+            when {
+                loop.correct != null -> FeedbackPanel(
+                    answer = AnswerState.Checked(loop.correct, ""),
+                    offerHelp = false,
+                    submitting = false,
+                    onAdvance = onContinue,
+                    onAskAssistant = null,
+                    maxHeight = feedbackMaxHeight,
+                )
+                loop.unchecked -> LoopUncheckedPanel(onContinue)
+            }
+        }
+    }
+}
+
+/**
+ * The common probe (task 4.1): the lesson's own "what does it mean?" question,
+ * with no scene, partner or hint, the same in both arms. The answer stays
+ * neutral ("checking") until the server's verdict; no key is on the phone
+ * before it.
+ */
+@Composable
+private fun LoopProbeCard(
+    state: LessonUiState,
+    loop: LearningLoopCardState,
+    showPinyin: Boolean,
+    onAnswer: (selectedIndex: Int?, selectedTokens: List<String>?) -> Unit,
+    onContinue: () -> Unit,
+    onOpenPinyinSettings: () -> Unit,
+) {
+    val question = loop.receipt.question
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(loop.correct) {
+        val correct = loop.correct ?: return@LaunchedEffect
+        haptics.performHapticFeedback(if (correct) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove)
+    }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val feedbackMaxHeight = maxHeight * 0.4f
+        HskSceneBackground(Modifier.fillMaxSize())
+        Column(modifier = Modifier.fillMaxSize()) {
+            LessonTopBar(
+                progress = state.progress,
+                onOpenPinyinSettings = onOpenPinyinSettings,
+                counter = "${(state.cardIndex + 1).coerceAtMost(state.totalCards)} / ${state.totalCards}",
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Small),
+                verticalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
+            ) {
+                Text(
+                    text = stringResource(R.string.hsk_course_lesson_flow_meaning_question),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = PompColors.Ink,
+                )
+                Surface(
+                    shape = PompShapes.Medium,
+                    color = PompColors.PaperRaised,
+                    border = BorderStroke(1.dp, PompColors.Divider),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(PompSpacing.Large),
+                        verticalArrangement = Arrangement.spacedBy(PompSpacing.Small),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        LessonStimulus(question.prompt)
+                        if (showPinyin && question.pinyin.isNotBlank()) {
+                            Text(question.pinyin, fontSize = 15.sp, lineHeight = 20.sp, color = PompColors.CinnabarInk)
+                        }
+                    }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(PompSpacing.Small)) {
+                    question.options.orEmpty().forEachIndexed { index, option ->
+                        LessonAnswerOption(
+                            text = option,
+                            state = hskOptionState(
+                                index,
+                                loop.correctIndex ?: -1,
+                                loop.selectedIndex,
+                                isAnswered = loop.correctIndex != null,
+                            ),
+                            enabled = !loop.locked,
+                            onClick = { onAnswer(index, null) },
+                        )
                     }
                 }
                 if (loop.checking) {

@@ -1,5 +1,5 @@
 {
-  "digest": "a3e067b787dd3194397b396556047067a3b1441682432e27daf518fad89292c3",
+  "digest": "f5cd59fc00762d31f11f7b50574136a67aab23eb824e56d982b3459fec09ac37",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "bc644e85317d22f3c4817cf07be9dbefef5edba28614246c005c50685d71e4f0",
@@ -158,6 +158,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bc644e85317d22f3c4817cf07be9dbefef5edba28614246c005c50685d71e4f0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "passiv gap ko‘rsatkichi",
+          "keyin; undan so‘ng",
+          "mashhur shaxs",
+          "hikoya"
+        ],
+        "pinyin": "bèi",
+        "prompt": "被",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bc644e85317d22f3c4817cf07be9dbefef5edba28614246c005c50685d71e4f0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "passiv gap ko‘rsatkichi",
+          "keyin; undan so‘ng",
+          "mashhur shaxs",
+          "hikoya"
+        ],
+        "pinyin": "bèi",
+        "prompt": "被",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bc644e85317d22f3c4817cf07be9dbefef5edba28614246c005c50685d71e4f0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hikoya",
+          "keyin; undan so‘ng",
+          "mashhur shaxs",
+          "passiv gap ko‘rsatkichi"
+        ],
+        "pinyin": "míngrén",
+        "prompt": "名人",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bc644e85317d22f3c4817cf07be9dbefef5edba28614246c005c50685d71e4f0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hikoya",
+          "keyin; undan so‘ng",
+          "mashhur shaxs",
+          "passiv gap ko‘rsatkichi"
+        ],
+        "pinyin": "míngrén",
+        "prompt": "名人",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bc644e85317d22f3c4817cf07be9dbefef5edba28614246c005c50685d71e4f0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "keyin; undan so‘ng",
+          "mashhur shaxs",
+          "passiv gap ko‘rsatkichi",
+          "hikoya"
+        ],
+        "pinyin": "gùshi",
+        "prompt": "故事",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bc644e85317d22f3c4817cf07be9dbefef5edba28614246c005c50685d71e4f0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "keyin; undan so‘ng",
+          "mashhur shaxs",
+          "passiv gap ko‘rsatkichi",
+          "hikoya"
+        ],
+        "pinyin": "gùshi",
+        "prompt": "故事",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bc644e85317d22f3c4817cf07be9dbefef5edba28614246c005c50685d71e4f0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "keyin; undan so‘ng",
+          "passiv gap ko‘rsatkichi",
+          "hikoya",
+          "mashhur shaxs"
+        ],
+        "pinyin": "ránhòu",
+        "prompt": "然后",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "bc644e85317d22f3c4817cf07be9dbefef5edba28614246c005c50685d71e4f0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "keyin; undan so‘ng",
+          "passiv gap ko‘rsatkichi",
+          "hikoya",
+          "mashhur shaxs"
+        ],
+        "pinyin": "ránhòu",
+        "prompt": "然后",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "bc644e85317d22f3c4817cf07be9dbefef5edba28614246c005c50685d71e4f0",
       "version": 1

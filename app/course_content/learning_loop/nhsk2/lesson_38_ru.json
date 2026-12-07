@@ -1,5 +1,5 @@
 {
-  "digest": "50863040cad5009c2fecea0acd4ca80f67bf83508b9d2a9c9b2eac31ceea5053",
+  "digest": "08c41177e681cc7f5650ee9af8bd0b846ab7a08570308b3f09588f8e42dd12cb",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
@@ -138,6 +138,254 @@
       "source_refs": [
         "dialogues.0.dialogue.2",
         "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "помнить",
+          "подняться туда",
+          "романтический фильм",
+          "правая сторона"
+        ],
+        "pinyin": "yòubian",
+        "prompt": "右边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "помнить",
+          "подняться туда",
+          "романтический фильм",
+          "правая сторона"
+        ],
+        "pinyin": "yòubian",
+        "prompt": "右边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "право; правый",
+          "романтический фильм",
+          "помнить",
+          "брюки"
+        ],
+        "pinyin": "yòu",
+        "prompt": "右",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "право; правый",
+          "романтический фильм",
+          "помнить",
+          "брюки"
+        ],
+        "pinyin": "yòu",
+        "prompt": "右",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "модальная частица эмоции/согласия",
+          "романтический фильм",
+          "правая сторона",
+          "помнить"
+        ],
+        "pinyin": "jìde",
+        "prompt": "记得",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "модальная частица эмоции/согласия",
+          "романтический фильм",
+          "правая сторона",
+          "помнить"
+        ],
+        "pinyin": "jìde",
+        "prompt": "记得",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "правая сторона",
+          "помнить",
+          "романтический фильм",
+          "вернуться; прийти обратно"
+        ],
+        "pinyin": "àiqíngpiàn",
+        "prompt": "爱情片",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.prefer_left_watch_appearance.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.prefer_left_watch_appearance.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "правая сторона",
+          "помнить",
+          "романтический фильм",
+          "вернуться; прийти обратно"
+        ],
+        "pinyin": "àiqíngpiàn",
+        "prompt": "爱情片",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
       "version": 1

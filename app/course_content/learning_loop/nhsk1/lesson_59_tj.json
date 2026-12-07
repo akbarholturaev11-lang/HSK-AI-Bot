@@ -1,5 +1,5 @@
 {
-  "digest": "0ed54b1c824065a47fcebf1543cd692c7a42c329771eac2fdeebc5e9912be07a",
+  "digest": "05b2f138f7ee068f4ba25443772409bbf02e96f37ea1cda8a4bb2ece26a48157",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
@@ -138,6 +138,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳуҷра",
+          "хушсадо",
+          "суруд хондан",
+          "дӯст"
+        ],
+        "pinyin": "péngyou",
+        "prompt": "朋友",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳуҷра",
+          "хушсадо",
+          "суруд хондан",
+          "дӯст"
+        ],
+        "pinyin": "péngyou",
+        "prompt": "朋友",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кӣ",
+          "хушсадо",
+          "суруд хондан",
+          "дӯст"
+        ],
+        "pinyin": "chàng",
+        "prompt": "唱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кӣ",
+          "хушсадо",
+          "суруд хондан",
+          "дӯст"
+        ],
+        "pinyin": "chàng",
+        "prompt": "唱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хушсадо",
+          "дӯст",
+          "суруд",
+          "гурба"
+        ],
+        "pinyin": "gē",
+        "prompt": "歌",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хушсадо",
+          "дӯст",
+          "суруд",
+          "гурба"
+        ],
+        "pinyin": "gē",
+        "prompt": "歌",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хушсадо",
+          "нав",
+          "суруд хондан",
+          "дӯст"
+        ],
+        "pinyin": "hǎotīng",
+        "prompt": "好听",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хушсадо",
+          "нав",
+          "суруд хондан",
+          "дӯст"
+        ],
+        "pinyin": "hǎotīng",
+        "prompt": "好听",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
       "version": 1

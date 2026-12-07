@@ -55,11 +55,17 @@
     },
     "next_source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
     "next_task_id": "nhsk1.state_milk_purchase_intent.v1.mission",
+    "probe_task_ids": [
+      "nhsk1.state_milk_purchase_intent.v1.probe.0",
+      "nhsk1.state_milk_purchase_intent.v1.probe.1",
+      "nhsk1.state_milk_purchase_intent.v1.probe.2",
+      "nhsk1.state_milk_purchase_intent.v1.probe.3"
+    ],
     "source_sha": "5617863b5f20c37043295520f30388bc057ed42d7fc5fa9bc22eed495cd72f91",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "21b65f5ab47c94f701762cb125c277cd0ceb7b617410a78b9a2a2a2e18ed78c2",
+  "digest": "678c51da5a6c5ce73b9d9ed41a3adf229780e5659ea4918c097dec67ef50caf0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

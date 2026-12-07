@@ -1,5 +1,5 @@
 {
-  "digest": "b44fd4ff0d3b66bee29aee02f5573f632640882f223d7154ad1f84c4c28fcc76",
+  "digest": "a7c50de9cfa127f3de1f5c18f00b37c2cd0f120c6a26c5ff20be3678396555bf",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "d3bba794b8f93211b13a225c61e7a96679201943314213c0fe6890f00aa6040b",
@@ -114,6 +114,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "d3bba794b8f93211b13a225c61e7a96679201943314213c0fe6890f00aa6040b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "soat (soat uchun o'lchov so'zi)",
+          "tana, sog'liq",
+          "sevmoq, yaxshi ko'rmoq",
+          "kelmoq"
+        ],
+        "pinyin": "lái",
+        "prompt": "来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "d3bba794b8f93211b13a225c61e7a96679201943314213c0fe6890f00aa6040b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "soat (soat uchun o'lchov so'zi)",
+          "tana, sog'liq",
+          "sevmoq, yaxshi ko'rmoq",
+          "kelmoq"
+        ],
+        "pinyin": "lái",
+        "prompt": "来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "d3bba794b8f93211b13a225c61e7a96679201943314213c0fe6890f00aa6040b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hozir, shu vaqtda",
+          "tana, sog'liq",
+          "kelmoq",
+          "sevmoq, yaxshi ko'rmoq"
+        ],
+        "pinyin": "shēntǐ",
+        "prompt": "身体",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "d3bba794b8f93211b13a225c61e7a96679201943314213c0fe6890f00aa6040b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hozir, shu vaqtda",
+          "tana, sog'liq",
+          "kelmoq",
+          "sevmoq, yaxshi ko'rmoq"
+        ],
+        "pinyin": "shēntǐ",
+        "prompt": "身体",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "d3bba794b8f93211b13a225c61e7a96679201943314213c0fe6890f00aa6040b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "gapirmoq, aytmoq",
+          "tana, sog'liq",
+          "kelmoq",
+          "sevmoq, yaxshi ko'rmoq"
+        ],
+        "pinyin": "ài",
+        "prompt": "爱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "d3bba794b8f93211b13a225c61e7a96679201943314213c0fe6890f00aa6040b",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "gapirmoq, aytmoq",
+          "tana, sog'liq",
+          "kelmoq",
+          "sevmoq, yaxshi ko'rmoq"
+        ],
+        "pinyin": "ài",
+        "prompt": "爱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "d3bba794b8f93211b13a225c61e7a96679201943314213c0fe6890f00aa6040b",
       "version": 1

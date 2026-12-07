@@ -44,11 +44,17 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [
+      "nhsk2.prefer_left_watch_appearance.v1.probe.0",
+      "nhsk2.prefer_left_watch_appearance.v1.probe.1",
+      "nhsk2.prefer_left_watch_appearance.v1.probe.2",
+      "nhsk2.prefer_left_watch_appearance.v1.probe.3"
+    ],
     "source_sha": "da14b914c672be5fe7bb5f4d81259900e80c61d25b30da8f20921ecdc37e5a82",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "2c6e0da1e3ec0b4be5a66e725ff1a9bea5a0571bb271e55f1d09f92ab20e7144",
+  "digest": "167ea9d4258f5d69e20e0cc7e9d38086782fc96be36cf79e15382f343be77162",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -1,5 +1,5 @@
 {
-  "digest": "d91102057336a0983d230a8798cc2863e5e1ad6566873dcffa7eadb5c64c628a",
+  "digest": "02e6fd7334a64d8dd34dce25cbdb0391ae382e8b324582e9c7241dc15a3e0b43",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
@@ -142,6 +142,254 @@
       "source_refs": [
         "dialogues.0.dialogue.2",
         "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "волосы",
+          "нос",
+          "проверять, осматривать",
+          "килограмм"
+        ],
+        "pinyin": "gōngjīn",
+        "prompt": "公斤",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "волосы",
+          "нос",
+          "проверять, осматривать",
+          "килограмм"
+        ],
+        "pinyin": "gōngjīn",
+        "prompt": "公斤",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "волосы",
+          "проверять, осматривать",
+          "килограмм",
+          "нос"
+        ],
+        "pinyin": "bízi",
+        "prompt": "鼻子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "волосы",
+          "проверять, осматривать",
+          "килограмм",
+          "нос"
+        ],
+        "pinyin": "bízi",
+        "prompt": "鼻子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "килограмм",
+          "проверять, осматривать",
+          "волосы",
+          "нос"
+        ],
+        "pinyin": "tóufa",
+        "prompt": "头发",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "килограмм",
+          "проверять, осматривать",
+          "волосы",
+          "нос"
+        ],
+        "pinyin": "tóufa",
+        "prompt": "头发",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "килограмм",
+          "волосы",
+          "нос",
+          "проверять, осматривать"
+        ],
+        "pinyin": "jiǎnchá",
+        "prompt": "检查",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "килограмм",
+          "волосы",
+          "нос",
+          "проверять, осматривать"
+        ],
+        "pinyin": "jiǎnchá",
+        "prompt": "检查",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
       "version": 1

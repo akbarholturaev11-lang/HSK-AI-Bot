@@ -1,5 +1,5 @@
 {
-  "digest": "afa396ef794c1ca1a3ac3a3c607a6fe27fa2241b1b3e251b9e19aa01ea5acc11",
+  "digest": "9cfe5efb9cb327b3f9e1b151b59a838901db71683be34df4ddf7de39c6d8d45d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
@@ -130,6 +130,192 @@
       "source_refs": [
         "dialogues.2.dialogue.0",
         "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "солим",
+          "тағйир ёфтан; тағйирот",
+          "муҳим",
+          "пештар, қаблан"
+        ],
+        "pinyin": "biànhuà",
+        "prompt": "变化",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "солим",
+          "тағйир ёфтан; тағйирот",
+          "муҳим",
+          "пештар, қаблан"
+        ],
+        "pinyin": "biànhuà",
+        "prompt": "变化",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "солим",
+          "вохӯрдан",
+          "тағйир ёфтан; тағйирот",
+          "муҳим"
+        ],
+        "pinyin": "jiànkāng",
+        "prompt": "健康",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "солим",
+          "вохӯрдан",
+          "тағйир ёфтан; тағйирот",
+          "муҳим"
+        ],
+        "pinyin": "jiànkāng",
+        "prompt": "健康",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "муҳим",
+          "тағйир ёфтан; тағйирот",
+          "ё (дар ҷумлаи хабарӣ)",
+          "солим"
+        ],
+        "pinyin": "zhòngyào",
+        "prompt": "重要",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "муҳим",
+          "тағйир ёфтан; тағйирот",
+          "ё (дар ҷумлаи хабарӣ)",
+          "солим"
+        ],
+        "pinyin": "zhòngyào",
+        "prompt": "重要",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "69a881d8e303a169a16e3933018260f7f85b35b1aae94fd4819d950b73708186",
       "version": 1

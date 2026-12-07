@@ -1,5 +1,5 @@
 {
-  "digest": "6568e489984445d475031cc2b95e6e9ef9c8eea500021031002c054de61f9f9e",
+  "digest": "25a17bd93efdad53789d09d1fe52446f13098b44fbc97b5292360a62e6868f6c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "0c6249741a146efb06dbe7ff910716e13d8a53621fa7c7610ceb886161f7849c",
@@ -134,6 +134,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "0c6249741a146efb06dbe7ff910716e13d8a53621fa7c7610ceb886161f7849c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yoki (darak gapda)",
+          "ko‘rinishidan; chamasi",
+          "yo‘l; usul; chora",
+          "ovoz; tovush"
+        ],
+        "pinyin": "huòzhě",
+        "prompt": "或者",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "0c6249741a146efb06dbe7ff910716e13d8a53621fa7c7610ceb886161f7849c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yoki (darak gapda)",
+          "ko‘rinishidan; chamasi",
+          "yo‘l; usul; chora",
+          "ovoz; tovush"
+        ],
+        "pinyin": "huòzhě",
+        "prompt": "或者",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "0c6249741a146efb06dbe7ff910716e13d8a53621fa7c7610ceb886161f7849c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yoki (darak gapda)",
+          "ovoz; tovush",
+          "ko‘rinishidan; chamasi",
+          "yo‘l; usul; chora"
+        ],
+        "pinyin": "shēngyīn",
+        "prompt": "声音",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0c6249741a146efb06dbe7ff910716e13d8a53621fa7c7610ceb886161f7849c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yoki (darak gapda)",
+          "ovoz; tovush",
+          "ko‘rinishidan; chamasi",
+          "yo‘l; usul; chora"
+        ],
+        "pinyin": "shēngyīn",
+        "prompt": "声音",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0c6249741a146efb06dbe7ff910716e13d8a53621fa7c7610ceb886161f7849c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ko‘rinishidan; chamasi",
+          "yo‘l; usul; chora",
+          "ovoz; tovush",
+          "yoki (darak gapda)"
+        ],
+        "pinyin": "kànlái",
+        "prompt": "看来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0c6249741a146efb06dbe7ff910716e13d8a53621fa7c7610ceb886161f7849c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ko‘rinishidan; chamasi",
+          "yo‘l; usul; chora",
+          "ovoz; tovush",
+          "yoki (darak gapda)"
+        ],
+        "pinyin": "kànlái",
+        "prompt": "看来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0c6249741a146efb06dbe7ff910716e13d8a53621fa7c7610ceb886161f7849c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ovoz; tovush",
+          "yoki (darak gapda)",
+          "ko‘rinishidan; chamasi",
+          "yo‘l; usul; chora"
+        ],
+        "pinyin": "bànfǎ",
+        "prompt": "办法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "0c6249741a146efb06dbe7ff910716e13d8a53621fa7c7610ceb886161f7849c",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ovoz; tovush",
+          "yoki (darak gapda)",
+          "ko‘rinishidan; chamasi",
+          "yo‘l; usul; chora"
+        ],
+        "pinyin": "bànfǎ",
+        "prompt": "办法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "0c6249741a146efb06dbe7ff910716e13d8a53621fa7c7610ceb886161f7849c",
       "version": 1

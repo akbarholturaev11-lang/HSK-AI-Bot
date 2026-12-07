@@ -13,11 +13,12 @@
     },
     "next_source_sha": "4b4f0ad1c07cd628207ffb178bd19e971b62fd2500c37c6eabb848cdb3576e8b",
     "next_task_id": "hsk2.prefer_eating_home.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "da9c0b5ed5fdc27f10292d260b8d78b00e9a45d6fe997c0b802bb2f8bf83218b",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "d9c90a3e21ef11e0459fbf4a4719e300f4964ef07543f11907f649ee19458de8",
+  "digest": "f2e24d698176231d4449e781b1655f47c900472f98a46a14465348e2c611cb66",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

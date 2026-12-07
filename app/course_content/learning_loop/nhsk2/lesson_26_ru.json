@@ -1,5 +1,5 @@
 {
-  "digest": "e35173838f427d6af966a661da46b0fced60a3f9c31793f01aeef8b0636f2b1a",
+  "digest": "fa9d2d2d571fae998edb6b246da9edc242f2f0ec001cc99f969ebdf532fe4f61",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
@@ -130,6 +130,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.invite_listener_up_toward_speaker.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "подарок",
+          "с; и",
+          "подняться сюда",
+          "быстро; скорый"
+        ],
+        "pinyin": "kuài",
+        "prompt": "快",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.invite_listener_up_toward_speaker.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "подарок",
+          "с; и",
+          "подняться сюда",
+          "быстро; скорый"
+        ],
+        "pinyin": "kuài",
+        "prompt": "快",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.invite_listener_up_toward_speaker.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "подарок",
+          "подняться туда",
+          "суффикс для слов места",
+          "спуститься сюда"
+        ],
+        "pinyin": "xiàlái",
+        "prompt": "下来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.invite_listener_up_toward_speaker.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "подарок",
+          "подняться туда",
+          "суффикс для слов места",
+          "спуститься сюда"
+        ],
+        "pinyin": "xiàlái",
+        "prompt": "下来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.invite_listener_up_toward_speaker.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "подарок",
+          "готовить; подготавливать",
+          "подняться сюда",
+          "суффикс для слов места"
+        ],
+        "pinyin": "shànglái",
+        "prompt": "上来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.invite_listener_up_toward_speaker.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "подарок",
+          "готовить; подготавливать",
+          "подняться сюда",
+          "суффикс для слов места"
+        ],
+        "pinyin": "shànglái",
+        "prompt": "上来",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.invite_listener_up_toward_speaker.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чай с молоком; milk tea",
+          "подняться туда",
+          "дедушка",
+          "быстро; скорый"
+        ],
+        "pinyin": "shàngqù",
+        "prompt": "上去",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.invite_listener_up_toward_speaker.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.invite_listener_up_toward_speaker.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чай с молоком; milk tea",
+          "подняться туда",
+          "дедушка",
+          "быстро; скорый"
+        ],
+        "pinyin": "shàngqù",
+        "prompt": "上去",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "c3188de8a15b75d189b12fa9ef3955eb10716f33c28394925f177724c810b3b1",
       "version": 1

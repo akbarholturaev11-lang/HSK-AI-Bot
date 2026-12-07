@@ -53,11 +53,16 @@
     },
     "next_source_sha": "7811131eecfae81ece53da72741074ac8459f328434bc79b4cf88fbfcb2b0721",
     "next_task_id": "hsk3.follow_seat_choice.v1.mission",
+    "probe_task_ids": [
+      "hsk3.follow_seat_choice.v1.probe.0",
+      "hsk3.follow_seat_choice.v1.probe.1",
+      "hsk3.follow_seat_choice.v1.probe.2"
+    ],
     "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "0c1601ce938f009c6f65b2e3a6bada2a12d43b8062874690ecb9ab6e52e33202",
+  "digest": "ed5a16f4293419b1493d9cb8e1fd863c66006d92dab1d7445c70208746597b47",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

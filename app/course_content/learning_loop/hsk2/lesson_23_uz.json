@@ -1,5 +1,5 @@
 {
-  "digest": "ba0fe561965af3f8f13621e3502d0b8f32b2ac3e7bc5912b70104023d69debb1",
+  "digest": "4a54dea49ddaf8d7e5c2d2807414d14203fe487a1f3818a8db382a7cf60c9d00",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "a85e39e92eb2b866b6bbf009d4d3dd0039d95bc5cf8b427a197a5b3103e05cdd",
@@ -146,6 +146,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "a85e39e92eb2b866b6bbf009d4d3dd0039d95bc5cf8b427a197a5b3103e05cdd",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "imtihon",
+          "sayohat qilmoq",
+          "yomon emas, yaxshi",
+          "ma'no, mazmun"
+        ],
+        "pinyin": "búcuò",
+        "prompt": "不错",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "a85e39e92eb2b866b6bbf009d4d3dd0039d95bc5cf8b427a197a5b3103e05cdd",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "imtihon",
+          "sayohat qilmoq",
+          "yomon emas, yaxshi",
+          "ma'no, mazmun"
+        ],
+        "pinyin": "búcuò",
+        "prompt": "不错",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "a85e39e92eb2b866b6bbf009d4d3dd0039d95bc5cf8b427a197a5b3103e05cdd",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yomon emas, yaxshi",
+          "nega, nima uchun",
+          "imtihon",
+          "ma'no, mazmun"
+        ],
+        "pinyin": "kǎoshì",
+        "prompt": "考试",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a85e39e92eb2b866b6bbf009d4d3dd0039d95bc5cf8b427a197a5b3103e05cdd",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yomon emas, yaxshi",
+          "nega, nima uchun",
+          "imtihon",
+          "ma'no, mazmun"
+        ],
+        "pinyin": "kǎoshì",
+        "prompt": "考试",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a85e39e92eb2b866b6bbf009d4d3dd0039d95bc5cf8b427a197a5b3103e05cdd",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ma'no, mazmun",
+          "yomon emas, yaxshi",
+          "sport; sport qilmoq",
+          "imtihon"
+        ],
+        "pinyin": "yìsi",
+        "prompt": "意思",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "a85e39e92eb2b866b6bbf009d4d3dd0039d95bc5cf8b427a197a5b3103e05cdd",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ma'no, mazmun",
+          "yomon emas, yaxshi",
+          "sport; sport qilmoq",
+          "imtihon"
+        ],
+        "pinyin": "yìsi",
+        "prompt": "意思",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "a85e39e92eb2b866b6bbf009d4d3dd0039d95bc5cf8b427a197a5b3103e05cdd",
       "version": 1

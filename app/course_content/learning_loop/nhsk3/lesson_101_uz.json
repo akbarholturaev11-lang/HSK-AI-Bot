@@ -1,5 +1,5 @@
 {
-  "digest": "b70afe668577b231a1ffabe118fb2732a37475cc942d570d3dd25f4e6fcae214",
+  "digest": "dbdbfdddb3503fbf16d9d7619d4430d6f8503d6c26f0869804963c8a15072a0e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
@@ -162,6 +162,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "suhbatlashmoq",
+          "...dan kelmoq; ...lik bo‘lmoq",
+          "likop; tarelka",
+          "bir vaqtning o‘zida; ... qilib turib"
+        ],
+        "pinyin": "pánzi",
+        "prompt": "盘子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "suhbatlashmoq",
+          "...dan kelmoq; ...lik bo‘lmoq",
+          "likop; tarelka",
+          "bir vaqtning o‘zida; ... qilib turib"
+        ],
+        "pinyin": "pánzi",
+        "prompt": "盘子",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "suhbatlashmoq",
+          "bir vaqtning o‘zida; ... qilib turib",
+          "likop; tarelka",
+          "...dan kelmoq; ...lik bo‘lmoq"
+        ],
+        "pinyin": "yìbiān",
+        "prompt": "一边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "suhbatlashmoq",
+          "bir vaqtning o‘zida; ... qilib turib",
+          "likop; tarelka",
+          "...dan kelmoq; ...lik bo‘lmoq"
+        ],
+        "pinyin": "yìbiān",
+        "prompt": "一边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "...dan kelmoq; ...lik bo‘lmoq",
+          "bir vaqtning o‘zida; ... qilib turib",
+          "likop; tarelka",
+          "suhbatlashmoq"
+        ],
+        "pinyin": "liáotiānr",
+        "prompt": "聊天儿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "...dan kelmoq; ...lik bo‘lmoq",
+          "bir vaqtning o‘zida; ... qilib turib",
+          "likop; tarelka",
+          "suhbatlashmoq"
+        ],
+        "pinyin": "liáotiānr",
+        "prompt": "聊天儿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "suhbatlashmoq",
+          "...dan kelmoq; ...lik bo‘lmoq",
+          "bir vaqtning o‘zida; ... qilib turib",
+          "likop; tarelka"
+        ],
+        "pinyin": "láizì",
+        "prompt": "来自",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "suhbatlashmoq",
+          "...dan kelmoq; ...lik bo‘lmoq",
+          "bir vaqtning o‘zida; ... qilib turib",
+          "likop; tarelka"
+        ],
+        "pinyin": "láizì",
+        "prompt": "来自",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "4c287ca879a678efb0f227addb32d328080974041c557ea21a9e8b283c1f0fd6",
       "version": 1

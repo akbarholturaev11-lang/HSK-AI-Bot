@@ -1,5 +1,5 @@
 {
-  "digest": "93faea9f0bafc365c1ffffa8f7e8f59999addea20bcb75b53b21852321aae53c",
+  "digest": "206d20a1ee3fb70f85b9306540bafcf2d7747fc26574518543200c716542550c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
@@ -118,6 +118,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "навиштан",
+          "болаззат, хуштаъм",
+          "кардан, тайёр кардан",
+          "хеле, басо"
+        ],
+        "pinyin": "hěn",
+        "prompt": "很",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "навиштан",
+          "болаззат, хуштаъм",
+          "кардан, тайёр кардан",
+          "хеле, басо"
+        ],
+        "pinyin": "hěn",
+        "prompt": "很",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "болаззат, хуштаъм",
+          "хеле, басо",
+          "кардан, тайёр кардан",
+          "навиштан"
+        ],
+        "pinyin": "hǎochī",
+        "prompt": "好吃",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "болаззат, хуштаъм",
+          "хеле, басо",
+          "кардан, тайёр кардан",
+          "навиштан"
+        ],
+        "pinyin": "hǎochī",
+        "prompt": "好吃",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кардан, тайёр кардан",
+          "хеле, басо",
+          "навиштан",
+          "болаззат, хуштаъм"
+        ],
+        "pinyin": "zuò",
+        "prompt": "做",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кардан, тайёр кардан",
+          "хеле, басо",
+          "навиштан",
+          "болаззат, хуштаъм"
+        ],
+        "pinyin": "zuò",
+        "prompt": "做",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кардан, тайёр кардан",
+          "болаззат, хуштаъм",
+          "хеле, басо",
+          "навиштан"
+        ],
+        "pinyin": "xiě",
+        "prompt": "写",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кардан, тайёр кардан",
+          "болаззат, хуштаъм",
+          "хеле, басо",
+          "навиштан"
+        ],
+        "pinyin": "xiě",
+        "prompt": "写",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "333cb1a6cd59ef544203285cbc753f2e0e25bdd620405b4b514ac504f06a663f",
       "version": 1

@@ -18,6 +18,8 @@ data class Lesson(
     val sections: List<LessonSection>,
     /** Learning Loop (3.4): at most one server-planned scene/mission after its anchor card. */
     val learningLoop: LearningLoopPlanItem? = null,
+    /** Learning Loop (4.1): the common probe both arms get, after its teaching card. */
+    val learningLoopProbe: LearningLoopPlanItem? = null,
 ) {
     val cards: List<LessonCard> get() = sections.flatMap { it.cards }
 
@@ -215,9 +217,23 @@ data class UnsupportedCard(
  */
 data class LearningLoopPlanItem(
     val itemId: String,
-    /** `scene` (formative, key exposed) or `mission` (key private until the verdict). */
+    /**
+     * `scene` (formative, key exposed), `mission` (key private until the
+     * verdict) or `probe` (common measurement in both arms, key private).
+     */
     val family: String,
+    /** A lesson card's material ref, or `probe:<id>` for a treatment that follows the probe. */
     val anchorRef: String,
+    /** A probe's own purpose, `probe_immediate` or `probe_delayed`. */
+    val probePurpose: String? = null,
+    /** The part a probe measures; a delayed probe names an earlier part. */
+    val level: String? = null,
+    val lessonOrder: Int? = null,
 ) {
-    val purpose: String get() = if (family == "scene") "formative" else "mission"
+    val purpose: String
+        get() = probePurpose ?: if (family == "scene") "formative" else "mission"
+    val isProbe: Boolean get() = family == "probe"
+
+    /** The place a treatment names when it follows this probe. */
+    val ref: String get() = "probe:$itemId"
 }

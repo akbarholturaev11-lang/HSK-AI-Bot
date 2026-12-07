@@ -1,5 +1,5 @@
 {
-  "digest": "c57b70fff086177cccc44cbe18136d87b0f8bec95b33ca79c7023cd3cfa18d9a",
+  "digest": "a6addb7723535e9e44130fb49ab5ed0c4a554c14c67344b16e883f095811cefc",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "16c338a87de53d4836f4a06ca32d68755a2cfe3d052af3c377f34ddf2009322d",
@@ -122,6 +122,192 @@
       "source_refs": [
         "dialogues.0.dialogue.1",
         "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "16c338a87de53d4836f4a06ca32d68755a2cfe3d052af3c377f34ddf2009322d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кор кардан",
+          "бисёр",
+          "духтур",
+          "кинотеатр"
+        ],
+        "pinyin": "duō",
+        "prompt": "多",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "16c338a87de53d4836f4a06ca32d68755a2cfe3d052af3c377f34ddf2009322d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кор кардан",
+          "бисёр",
+          "духтур",
+          "кинотеатр"
+        ],
+        "pinyin": "duō",
+        "prompt": "多",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "16c338a87de53d4836f4a06ca32d68755a2cfe3d052af3c377f34ddf2009322d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳозир",
+          "бисёр",
+          "духтур",
+          "кор кардан"
+        ],
+        "pinyin": "yīshēng",
+        "prompt": "医生",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "16c338a87de53d4836f4a06ca32d68755a2cfe3d052af3c377f34ddf2009322d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳозир",
+          "бисёр",
+          "духтур",
+          "кор кардан"
+        ],
+        "pinyin": "yīshēng",
+        "prompt": "医生",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "16c338a87de53d4836f4a06ca32d68755a2cfe3d052af3c377f34ddf2009322d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кор кардан",
+          "таом; хӯрок",
+          "духтур",
+          "бисёр"
+        ],
+        "pinyin": "gōngzuò",
+        "prompt": "工作",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "16c338a87de53d4836f4a06ca32d68755a2cfe3d052af3c377f34ddf2009322d",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кор кардан",
+          "таом; хӯрок",
+          "духтур",
+          "бисёр"
+        ],
+        "pinyin": "gōngzuò",
+        "prompt": "工作",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "16c338a87de53d4836f4a06ca32d68755a2cfe3d052af3c377f34ddf2009322d",
       "version": 1

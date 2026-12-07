@@ -164,6 +164,34 @@ class LessonLearningLoopUiTest {
         assertEquals(listOf<Pair<Int?, List<String>?>>(null to listOf("我", "要", "茶。")), answers)
     }
 
+    @Test fun aProbeIsTheLessonsOwnQuestionAndStaysNeutralUntilTheVerdict() {
+        loop.value = probe()
+        render()
+        val uz = strings("uz")
+        waitForText(uz.getString(R.string.hsk_course_lesson_flow_meaning_question))
+        compose.onNodeWithText("茶").assertIsDisplayed()
+        compose.onNodeWithText("chá").assertIsDisplayed()
+        // No scene, partner or task label: the same plain question in both arms.
+        for (label in listOf(R.string.hsk_course_learning_loop_scene, R.string.hsk_course_learning_loop_mission)) {
+            assertTrue(compose.onAllNodesWithText(uz.getString(label)).fetchSemanticsNodes().isEmpty())
+        }
+        compose.onNodeWithText("suv").performScrollTo().performClick()
+        assertEquals(listOf<Pair<Int?, List<String>?>>(1 to null), answers)
+
+        compose.runOnIdle { loop.value = loop.value.copy(checking = true, selectedIndex = 1) }
+        waitForText(uz.getString(R.string.hsk_course_learning_loop_checking))
+        compose.onNodeWithText("choy").assertIsNotEnabled()
+        val next = uz.getString(R.string.hsk_common_action_continue)
+        assertTrue("no verdict and no way on before the server's", compose.onAllNodesWithText(next).fetchSemanticsNodes().isEmpty())
+
+        compose.runOnIdle { loop.value = loop.value.copy(checking = false, correct = false, correctIndex = 0) }
+        waitForText(next)
+        compose.onAllNodes(hasClickAction() and hasText(next)).fetchSemanticsNodes().let { assertEquals(1, it.size) }
+        compose.onNodeWithText(next).performClick()
+        assertEquals(1, continues)
+        assertTrue("a probe says nothing by itself", spoken.isEmpty())
+    }
+
     @Test fun everyStateHasNativeEvidenceInEachLanguageAndWidth() {
         evidence.mkdirs()
         render()
@@ -174,9 +202,17 @@ class LessonLearningLoopUiTest {
                 "scene-answered" to answered(scene(tag)),
                 "mission-tiles" to mission(tag, tiles = true),
                 "mission-checking" to mission(tag, tiles = false).copy(checking = true, selectedIndex = 1),
+                "probe-checking" to probe(tag).copy(checking = true, selectedIndex = 1),
+                "probe-answered" to probe(tag).copy(selectedIndex = 1, correct = false, correctIndex = 0),
             )) {
                 compose.runOnIdle { language.value = tag; width.value = phone; loop.value = state }
-                waitForText(if (name == "scene-answered") "太好了！" else state.turns.last().zh)
+                waitForText(
+                    when {
+                        name == "scene-answered" -> "太好了！"
+                        state.isProbe -> "茶"
+                        else -> state.turns.last().zh
+                    },
+                )
                 compose.mainClock.advanceTimeBy(2_000)
                 // Hold the frame clock so the idle character and typing dots
                 // cannot keep a slow emulator from finishing the capture draw.
@@ -188,7 +224,7 @@ class LessonLearningLoopUiTest {
                 shots++
             }
         }
-        assertEquals(24, shots)
+        assertEquals(36, shots)
     }
 
     private fun scene(tag: String) = LearningLoopCardState(
@@ -209,6 +245,26 @@ class LessonLearningLoopUiTest {
         ),
         family = LearningLoopCardState.FAMILY_SCENE,
         purpose = "formative",
+    )
+
+    /** A common probe's public receipt: no key, no scene. */
+    private fun probe(tag: String = "uz") = LearningLoopCardState(
+        receipt = LoopReceiptDto(
+            id = "probe-$tag",
+            purpose = "probe_immediate",
+            keyExposed = false,
+            question = LoopQuestionDto(
+                prompt = "茶",
+                pinyin = "chá",
+                options = when (tag) {
+                    "ru" -> listOf("чай", "вода", "хлеб", "рис")
+                    "tg" -> listOf("чой", "об", "нон", "биринҷ")
+                    else -> listOf("choy", "suv", "non", "guruch")
+                },
+            ),
+        ),
+        family = LearningLoopCardState.FAMILY_PROBE,
+        purpose = "probe_immediate",
     )
 
     private fun answered(state: LearningLoopCardState) = state.copy(

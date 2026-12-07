@@ -44,11 +44,17 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [
+      "hsk3.describe_person_qualities.v1.probe.0",
+      "hsk3.describe_person_qualities.v1.probe.1",
+      "hsk3.describe_person_qualities.v1.probe.2",
+      "hsk3.describe_person_qualities.v1.probe.3"
+    ],
     "source_sha": "1f3a91484d2bcd71a4c495aa6ae7653794c4cd37477f73c5a6edef52f221322b",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "f538b0df0e19097e8575c62903a82ce88fb02e1ab9cfdcc95233931d98872169",
+  "digest": "5b19ac871b9e4117f8b385461e333d63c443cc7b2a36792e60a072f6f616022b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

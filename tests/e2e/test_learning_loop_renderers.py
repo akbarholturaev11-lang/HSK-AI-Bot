@@ -73,6 +73,22 @@ def plan(family):
     return {"version": 1, "learning_loop": {"items": [item], "anchor": {"after_ref": ANCHOR}, "retrieval_ref": ANCHOR}}
 
 
+PROBE_ITEM = "hsk1.e2e_friend.v1.probe.3"
+PROBE_OPTIONS = {"uz": ["do‘st", "o‘qituvchi", "talaba", "kitob"], "ru": ["друг", "учитель", "студент", "книга"],
+                 "tj": ["дӯст", "муаллим", "донишҷӯ", "китоб"]}
+
+
+def probe_plan(family=None):
+    """Common measurement (4.1): the same probe block in both arms; treatment follows it."""
+    ref = "probe:" + PROBE_ITEM
+    loop = {"items": [], "non_delivery": None, "retrieval_ref": ref, "probe": {
+        "item_id": PROBE_ITEM, "purpose": "probe_immediate", "level": "hsk1", "lesson_order": 1, "ref": ref,
+        "policy": "learning_loop_probe_v1", "anchor": {"after_ref": ANCHOR}}}
+    if family:
+        loop.update(plan(family)["learning_loop"], anchor={"after_ref": ref}, retrieval_ref=ref)
+    return {"version": 1, "learning_loop": loop}
+
+
 def turn(speaker, zh, pinyin, key, lang):
     return {"speaker": speaker, "zh": zh, "pinyin": pinyin, "translation": TR[key][lang]}
 
@@ -84,6 +100,7 @@ class LoopServer:
         self.lang, self.family, self.owner = lang, family, owner
         self.calls = []
         self.issue_mode = "ok"
+        self.probe_issue_mode = "ok"
         self.answer_mode = "ok"
         self.held = []
         self.collection_enabled = True
@@ -113,8 +130,20 @@ class LoopServer:
             "presentation": {"family": self.family, "scene_label": TR["scene"][lang], **self.stage,
                              "learner_speaker": "B", "turns": turns}}}
 
+    def probe_receipt(self, request_id, purpose):
+        # No key, explanation or scene before an accepted answer.
+        return {"ok": True, "enabled": True, "receipt": {
+            "id": "rcpt-probe-1", "request_id": request_id, "purpose": purpose,
+            "start_by": "2026-12-06T10:00:45Z", "expires_at": "2027-03-06T10:00:00Z", "started": False,
+            "key_exposed": False, "question": {"prompt": "朋友", "pinyin": "péngyou", "translation": "",
+                                               "options": PROBE_OPTIONS[self.lang]}}}
+
     def answer(self, body):
         lang = self.lang
+        if body.get("receipt_id") == "rcpt-probe-1":
+            correct = body.get("selected_index") == 0
+            return {"ok": True, "correct": correct, "unaided": True, "verified": correct,
+                    "feedback": {"correct_index": 0, "correct_answer": PROBE_OPTIONS[lang][0], "explanation": ""}}
         if self.family == "scene":
             correct = body.get("selected_tokens") == SCENE_ANSWER
             return {"ok": True, "correct": correct, "unaided": False, "verified": False,
@@ -147,6 +176,10 @@ class LoopServer:
         self.calls.append({"action": action, "body": body, "headers": request.headers})
         if action == "collection":
             return self.reply(route, self.collection())
+        if action == "receipts/issue" and str(body.get("purpose", "")).startswith("probe_"):
+            if self.probe_issue_mode == "disabled":
+                return self.reply(route, {"ok": True, "enabled": False})
+            return self.reply(route, self.probe_receipt(body["request_id"], body["purpose"]))
         if action == "receipts/issue":
             if self.issue_mode == "hold":
                 return self.held.append(route)
@@ -466,6 +499,124 @@ def test_mission_waits_for_the_server_verdict_and_shows_the_model(engine, host):
             page.locator("#f-barbtn").click()
             expect(card).to_have_count(0)
             assert page.evaluate("document.querySelector('#flow').classList.contains('loop-on')") is False
+            assert errors == []
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("host", HOSTS)
+@pytest.mark.parametrize("lang,width,arm", [("uz", 320, "control"), ("ru", 390, "treatment"), ("tj", 430, "control")])
+def test_common_probe_is_neutral_until_the_server_verdict_and_the_treatment_follows_it(engine, host, lang, width, arm):
+    server = LoopServer(lang, "mission")
+    server.answer_mode = "hold"
+    fixture = make_host(host, server, probe_plan("mission" if arm == "treatment" else None), lang)
+    text = copy(lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, engine, width)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            at = go_to_anchor(page, server)
+            wait_for(page, lambda: page.evaluate("!!Probe.receipt"), "probe receipt was not bound")
+            issue = server.calls[0]
+            assert {k: issue["body"][k] for k in ("level", "lesson_order", "language", "item_id", "purpose")} == {
+                "level": "hsk1", "lesson_order": 1, "language": lang, "item_id": PROBE_ITEM, "purpose": "probe_immediate"}
+            # One unstarted item at a time: the treatment is not even requested yet.
+            assert server.actions() == ["receipts/issue"]
+            before = page.evaluate("({hp: $('#f-hp').textContent, graded: Flow.graded, correct: Flow.correct,"
+                                   " queue: Flow.queue.length})")
+            page.evaluate("Flow.next()")
+            card = page.locator("#f-body .loop-card.loop-probe")
+            expect(card).to_be_visible()
+            # The lesson's own word-meaning question: Hanzi, pinyin, four meanings, one action.
+            expect(card.locator(".qq")).to_have_text(text["lessonFlow.meaningQuestion"])
+            expect(card.locator(".qh")).to_have_text("朋友")
+            expect(card.locator(".qpy")).to_have_text("péngyou")
+            assert [t.split("\n")[-1] for t in card.locator(".opt").all_inner_texts()] == PROBE_OPTIONS[lang]
+            assert card.locator(".ls-stage, .ls-task, #lp-talk").count() == 0
+            assert not page.locator("#f-cta").is_visible()
+            assert not page.locator("#f-bar.show").count()
+            wait_for(page, lambda: "receipts/start" in server.actions(), "probe was not started")
+            if arm == "treatment":
+                wait_for(page, lambda: server.actions().count("receipts/issue") == 2, "treatment was not requested")
+                assert server.actions()[:3] == ["receipts/issue", "receipts/start", "receipts/issue"]
+                assert server.calls[2]["body"]["purpose"] == "mission"
+            card.locator('.opt[data-k="1"]').click()
+            # Pending is neutral: no mark, colour, bar or second answer before the server decides.
+            expect(card.locator("#lp-status")).to_have_text(text["learningLoop.checking"])
+            assert card.locator(".opt.sel, .opt.bad, .opt.ok, .opt.no").count() == 0
+            assert not page.locator("#f-bar.show").count()
+            card.locator('.opt[data-k="2"]').click(force=True)
+            wait_for(page, lambda: len(server.held) == 1, "probe answer was not sent")
+            assert server.held[0].request.post_data_json == {"receipt_id": "rcpt-probe-1", "purpose": "probe_immediate",
+                                                             "selected_index": 1}
+            # No key anywhere on the device before the verdict: memory, DOM, storage or caches.
+            leaked = page.evaluate("""async () => {
+              var stores = [JSON.stringify(Probe.receipt), document.getElementById('flow').outerHTML];
+              for (var s of [localStorage, sessionStorage]) for (var k = 0; k < s.length; k++) stores.push(s.key(k) + (s.getItem(s.key(k)) || ''));
+              var cached = [];
+              if (window.caches) for (var name of await caches.keys()) for (var r of await (await caches.open(name)).keys()) cached.push(r.url);
+              return {text: stores.filter(x => /answer_index|correct_index|correct_answer/.test(x)).length,
+                      storage: stores.slice(2).filter(x => x.indexOf('rcpt-probe-1') >= 0).length,
+                      cached: cached.filter(u => u.indexOf('learning-loop') >= 0).length};
+            }""")
+            assert leaked == {"text": 0, "storage": 0, "cached": 0}, leaked
+            server.answer_mode = "ok"
+            server.reply(server.held[0], server.answer(server.held[0].request.post_data_json))
+            expect(page.locator("#f-bar.show.no")).to_be_visible()
+            assert page.locator("#f-msg").inner_text().strip() == text["wrong"]
+            expect(card.locator('.opt[data-k="0"]')).to_have_class(re.compile(r"\bsel\b"))
+            expect(card.locator('.opt[data-k="1"]')).to_have_class(re.compile(r"\bbad\b"))
+            assert server.actions().count("receipts/answer") == 1
+            assert "receipts/shown" not in server.actions()
+            box = page.locator("#f-barbtn").bounding_box()
+            assert box["height"] >= 44 and box["x"] + box["width"] <= width + 1
+            assert page.evaluate("document.documentElement.scrollWidth") <= width
+            if SHOTS:
+                page.screenshot(path=str(Path(SHOTS) / f"probe-{arm}-{host}-{engine}-{lang}-{width}.png"))
+            page.locator("#f-barbtn").click()
+            expect(card).to_have_count(0)
+            if arm == "treatment":
+                # The mission takes its place right after the probe, in the same slot.
+                mission = page.locator("#f-body .loop-card")
+                expect(mission.locator(".ls-task")).to_have_text(TR["prompt"][lang])
+                assert page.evaluate("Flow.i") == at + 1
+                mission.locator('.opt[data-k="2"]').click()
+                expect(page.locator("#f-bar.show.ok")).to_be_visible()
+                page.locator("#f-barbtn").click()
+                expect(mission).to_have_count(0)
+            assert page.locator("#f-body .loop-card").count() == 0
+            after = page.evaluate("({hp: $('#f-hp').textContent, graded: Flow.graded, correct: Flow.correct,"
+                                  " queue: Flow.queue.length, i: Flow.i})")
+            assert after.pop("i") == at + 1
+            assert after == before
+            assert server.actions().count("receipts/issue") == (2 if arm == "treatment" else 1)
+            assert errors == []
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize("host", HOSTS)
+def test_a_probe_the_server_declines_leaves_the_treatment_in_its_place(host):
+    lang = "uz"
+    server = LoopServer(lang, "mission")
+    server.probe_issue_mode = "disabled"
+    fixture = make_host(host, server, probe_plan("mission"), lang)
+    with sync_playwright() as pw:
+        browser, context = launch(pw, ENGINES[0], 390)
+        try:
+            page = fixture.open(context, lang)
+            errors = watch_errors(page)
+            at = go_to_anchor(page, server)
+            wait_for(page, lambda: page.evaluate("!!Loop.receipt"), "treatment was not requested after the probe")
+            assert [c["body"]["purpose"] for c in server.calls if c["action"] == "receipts/issue"] == [
+                "probe_immediate", "mission"]
+            page.evaluate("Flow.next()")
+            mission = page.locator("#f-body .loop-card")
+            expect(mission.locator(".ls-task")).to_have_text(TR["prompt"][lang])
+            assert page.locator("#f-body .loop-probe").count() == 0
+            assert page.evaluate("Flow.i") == at + 1
             assert errors == []
         finally:
             browser.close()

@@ -227,6 +227,98 @@ def build_task(row, lines, refs, source_sha, language, family):
                 for line, ref in zip(presented, refs)]}})
 
 
+PROBE_WORDS = 4
+PROBE_OPTIONS = 4
+PROBE_RUBRIC = "probe_word_meaning_v1"
+
+
+def _meaning_key(text):
+    return re.sub(r"\s+", " ", text.strip().lower())
+
+
+def _senses(text):
+    # "sinfdosh, o'rtoq" has two senses; a distractor sharing either one is
+    # ambiguous. Qualifiers are dropped for the comparison: "вы (мн. ч.)" and
+    # "Вы (уважительная форма)" differ only in a note, so they cannot both be
+    # options of one probe.
+    senses = set()
+    for part in re.split(r"[,;/，；、]", text):
+        bare = _meaning_key(re.sub(r"[(（][^)）]*[)）]", " ", part))
+        if bare or part.strip():
+            senses.add(bare or _meaning_key(part))
+    return senses
+
+
+def _overlap(left, right):
+    # Equal senses, or one sense inside another ("tashqari" in "...dan
+    # tashqari"), make a meaning option ambiguous. Very short senses
+    # ("он"/"она") are compared only for equality.
+    return any(a == b or (min(len(a), len(b)) >= 3 and (a in b or b in a)) for a in left for b in right)
+
+
+def probe_words(original, level):
+    """Exact frozen vocabulary entries a word probe may assess.
+
+    The receipt word target re-reads the same original bytes, so a probe is
+    built only where it can be verified: known level word, all three meanings.
+    """
+    from app.services.course_v3_word_index import word_position
+    words, seen = [], set()
+    for index, word in enumerate(original.get("active_words") or []):
+        zh = word.get("zh") if isinstance(word, dict) else None
+        meaning = word.get("meaning") if isinstance(word, dict) else None
+        if (isinstance(zh, str) and 0 < len(zh) <= 16 and zh not in seen and word_position(zh, level)
+                and isinstance(meaning, dict)
+                and all(isinstance(meaning.get(lang), str) and 0 < len(meaning[lang].strip()) <= 200 for lang in LOCALES)):
+            words.append((index, word))
+            seen.add(zh)
+    return words
+
+
+def build_probe_tasks(objective_id, words, pool, source_sha):
+    """Common word-meaning probes: Hanzi + pinyin, four meanings, key private.
+
+    Distractors come from the same part first, then earlier words of the same
+    level, and never share a sense with the answer or each other in any
+    locale. The same distractor words and option order serve every locale.
+    """
+    tasks, ids = [], []
+    part_words = [word for _, word in words]
+    for index, word in words:
+        if len(ids) >= PROBE_WORDS:
+            break
+        item_id = f"{objective_id}.probe.{index}"
+        same = [other for other in part_words if other["zh"] != word["zh"]]
+        later = [other for other in pool if other["zh"] not in {w["zh"] for w in part_words}]
+        ranked = sorted([(0, other) for other in same] + [(1, other) for other in later],
+            key=lambda pair: (pair[0], content_digest(["learning_loop_probe_distractor_v1", item_id, pair[1]["zh"]])))
+        taken = {lang: set(_senses(word["meaning"][lang])) for lang in LOCALES}
+        picked = []
+        for _, other in ranked:
+            if any(_overlap(_senses(other["meaning"][lang]), taken[lang]) for lang in LOCALES):
+                continue
+            picked.append(other)
+            for lang in LOCALES:
+                taken[lang] |= _senses(other["meaning"][lang])
+            if len(picked) == PROBE_OPTIONS - 1:
+                break
+        if len(picked) < PROBE_OPTIONS - 1:
+            continue
+        order = shuffled([word["zh"], *[other["zh"] for other in picked]], item_id)
+        by_zh = {other["zh"]: other for other in [word, *picked]}
+        for lang in LOCALES:
+            options = [by_zh[zh]["meaning"][lang] for zh in order]
+            for purpose in ("probe_immediate", "probe_delayed"):
+                tasks.append(ReceiptSnapshot.model_validate({"version": 1, "item_id": item_id,
+                    "purpose": purpose, "objective_id": objective_id, "response_mode": "recognition_choice",
+                    "rubric_version": PROBE_RUBRIC, "key_exposed": False, "source_sha": source_sha,
+                    "source_refs": [f"active_words.{index}"], "language": lang,
+                    "question": {"prompt": word["zh"], "pinyin": str(word.get("pinyin") or "")[:700],
+                        "options": options, "answer_index": order.index(word["zh"])}}))
+        ids.append(item_id)
+    return tasks, ids
+
+
 def compile_contents(root: Path, *, seed_loader=None):
     from scripts.gen_course_v3_from_seed import load_seed_lesson, segment_zh
     from app.services.course_v3_parts import total_parts
@@ -238,8 +330,10 @@ def compile_contents(root: Path, *, seed_loader=None):
     outputs, materials, questions, chosen = {}, {}, {}, {}
     reasons = Counter()
     known = {"hsk20": set(), "hsk30": set()}
+    probe_parts = 0
     for level in LEVELS:
         track = "hsk30" if level.startswith("nhsk") else "hsk20"
+        pool, pooled = [], set()  # earlier words of this level, for probe distractors
         for order in range(1, total_parts(level) + 1):
             path = root / f"app/static/course_v3_data/{level}/lesson_{order:02d}.json"
             raw = path.read_bytes(); original = json.loads(raw)
@@ -275,12 +369,16 @@ def compile_contents(root: Path, *, seed_loader=None):
                     continue
                 tasks = [build_task(row, lines, refs, source_sha, lang, family)
                     for lang in LOCALES for family in ("scene", "mission")]
+                probes, probe_ids = build_probe_tasks(row["id"], probe_words(original, level), pool, source_sha)
+                tasks += probes
                 for lang in LOCALES:
                     payload = {"version": 2, "source_sha": source_sha, "review_sha": review_sha, "p3_sha": p3_sha,
                         "tasks": [task.model_dump(mode="json") for task in tasks if task.language == lang]}
                     payload["digest"] = content_digest(payload)
                     outputs[f"{level}/lesson_{order}_{lang}.json"] = payload
+                probe_parts += bool(probe_ids)
                 data.update(fallback_reason=None, available_task_ids=[row["id"] + ".scene", row["id"] + ".mission"],
+                    probe_task_ids=probe_ids,
                     can_do={"id": row["id"], "statement": row["statement"],
                     "scene": row["scene"], "task_ids": [row["id"] + ".mission"], "required_teaching_refs": required,
                     "response_mode": tasks[0].response_mode, "rubric_version": tasks[0].rubric_version,
@@ -292,6 +390,10 @@ def compile_contents(root: Path, *, seed_loader=None):
                 reasons[data["fallback_reason"]] += 1
             materials[(level, order)] = data
             known[track].update(words)
+            for _, word in probe_words(original, level):
+                if word["zh"] not in pooled:
+                    pooled.add(word["zh"])
+                    pool.append(word)
     for (level, order), data in materials.items():
         nxt = materials.get((level, order + 1))
         if nxt and nxt.get("can_do"):
@@ -302,7 +404,7 @@ def compile_contents(root: Path, *, seed_loader=None):
         outputs[f"{level}/lesson_{order}_sidecar.json"] = {
             "content": body, "digest": content_digest(body), "review_sha": review_sha, "p3_sha": p3_sha}
     manifest = {"version": 1, "parts": len(materials), "reviewed_objectives": sum(map(len, reviews.values())),
-        "available_parts": len(chosen), "fallback_parts": dict(sorted(reasons.items())),
+        "available_parts": len(chosen), "probe_parts": probe_parts, "fallback_parts": dict(sorted(reasons.items())),
         "review_sha": review_sha, "p3_sha": p3_sha,
         "files": {path: content_digest(value) for path, value in sorted(outputs.items())}}
     outputs["manifest.json"] = manifest

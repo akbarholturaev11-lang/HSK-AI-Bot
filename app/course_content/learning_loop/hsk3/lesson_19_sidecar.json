@@ -13,11 +13,12 @@
     },
     "next_source_sha": "af48ae698c9a43065930757df9163c4302e91f289619cd60b6c3c46d01050200",
     "next_task_id": "hsk3.describe_person_qualities.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "3856a70a56d19dea941bdd97fc4bf68412bd9670f31b556493fd9d7a273ef9fc",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "de7628028aca509481e00df8e600a474e477f72cfedb9f02bb1d833db632c3b0",
+  "digest": "4596bb6552dae5948dcde73aac019910a882e850a0a6e24d039ce93f4e010b4c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

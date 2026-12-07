@@ -51,11 +51,16 @@
     },
     "next_source_sha": "a1c68fc918ddda27ffcb8c715fa0319c147147845899e1f45a0cd94fdd7f57b9",
     "next_task_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2"
+    ],
     "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "625c34deb0081f4b0725261606f2280a0672f8c405773716d60280403b4dc6c9",
+  "digest": "2de503ff9bffb18b75cd1959b83fa648aa79e58cef08d04f6f1e025ecfa7ee31",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -428,6 +428,18 @@ class LessonViewModel(
     private var loopStarted: Deferred<Boolean>? = null
     /** The anchor was the last card: Continue finishes the lesson. */
     private var loopFinishAfter = false
+    /*
+     * The common probe (4.1), the same in both arms, after its teaching card.
+     * A treatment placed after it is asked for only once the probe has
+     * started: the server keeps one unstarted item per learner, and the lease
+     * holds one pending request.
+     */
+    private var probeItem: LearningLoopPlanItem? = null
+    private var probeAnchor = -1
+    private var probeTicket: LearningLoopLease.Ticket? = null
+    private var probeReceipt: LoopReceiptDto? = null
+    private var probeDone = false
+    private var loopAfterProbe = false
     private val loopVoice = mutableMapOf<String, Deferred<ByteArray?>>()
     private var loopAudioJob: Job? = null
 
@@ -1080,23 +1092,81 @@ class LessonViewModel(
         if (learningLoopRepository == null) return
         val current = _state.value
         val lesson = current.lesson ?: return
-        val item = lesson.learningLoop ?: return
         if (!current.completionAllowed || current.isStale) return
         if (language.backendCode !in LOOP_LANGUAGES || eventId.isBlank()) return
-        val anchor = lesson.cards.indexOfFirst { it.materialRef == item.anchorRef }
-        if (anchor < 0 || anchor < current.cardIndex) return
+        val probe = lesson.learningLoopProbe
+        val item = lesson.learningLoop
+        fun at(ref: String) = lesson.cards.indexOfFirst { it.materialRef == ref }
+        val probeAt = probe?.let { at(it.anchorRef) } ?: -1
+        // A resume past the anchor adds nothing.
+        val probeOk = probe != null && probeAt >= 0 && probeAt >= current.cardIndex
+        val afterProbe = item != null && probe != null && item.anchorRef == probe.ref
+        val itemAt = when {
+            item == null -> -1
+            afterProbe -> probeAt
+            else -> at(item.anchorRef)
+        }
+        val itemOk = item != null && itemAt >= 0 && itemAt >= current.cardIndex && (!afterProbe || probeOk)
+        if (!probeOk && !itemOk) return
         loopLease.setContext("$eventId|${lesson.level.ifBlank { level }}|$lessonOrder")
-        loopItem = item
-        loopAnchor = anchor
+        if (probeOk) {
+            probeItem = probe
+            probeAnchor = probeAt
+        }
+        if (itemOk) {
+            loopItem = item
+            loopAnchor = itemAt
+            loopAfterProbe = afterProbe
+        }
         prepareLearningLoop()
     }
 
-    /** One receipt, requested while the anchor card is on screen. */
+    /** One receipt at a time, requested while its anchor card is on screen. */
     private fun prepareLearningLoop() {
+        val probe = probeItem
+        if (probe != null && probeTicket == null && !probeDone && _state.value.cardIndex == probeAnchor) {
+            issueProbe(probe)
+            return
+        }
+        if (!loopAfterProbe) issueLearningLoop(atAnchor = true)
+    }
+
+    private fun issueProbe(probe: LearningLoopPlanItem) {
+        val repo = learningLoopRepository ?: return
+        val probeLevel = probe.level
+        val probeOrder = probe.lessonOrder
+        val ticket = if (probeLevel != null && probeOrder != null) loopLease.begin() else null
+        if (ticket == null || probeLevel == null || probeOrder == null) {
+            probeDone = true
+            return
+        }
+        val token = loopToken
+        probeTicket = ticket
+        viewModelScope.launch {
+            val receipt = repo.issue(ticket.requestId, probeLevel, probeOrder, language.backendCode, probe.itemId, probe.purpose)
+            if (token != loopToken || probeTicket !== ticket) return@launch
+            val bound = loopLease.bind(ticket, receipt)
+            if (bound != null && bound.isDrawableFor(probe.family, probe.purpose)) {
+                probeReceipt = bound
+            } else {
+                // Not delivered: the treatment after it keeps its own place.
+                loopLease.invalidate()
+                probeDone = true
+                if (loopAfterProbe) issueLearningLoop(atAnchor = false)
+            }
+        }
+    }
+
+    /**
+     * The scene or mission receipt. [atAnchor]: asked for while its anchor
+     * card is on screen; otherwise it follows the probe, which has started
+     * or was not delivered.
+     */
+    private fun issueLearningLoop(atAnchor: Boolean) {
         val repo = learningLoopRepository ?: return
         val item = loopItem ?: return
         val state = _state.value
-        if (loopTicket != null || loopDone || state.cardIndex != loopAnchor) return
+        if (loopTicket != null || loopDone || atAnchor && state.cardIndex != loopAnchor) return
         // The lease clock starts here, before the request is sent.
         val ticket = loopLease.begin() ?: return
         val token = loopToken
@@ -1122,7 +1192,30 @@ class LessonViewModel(
      * checked immediately before the first display: a late or foreign receipt
      * is never shown, and the item is not offered again.
      */
-    private fun showLearningLoop(next: Int): LearningLoopCardState? {
+    private fun showLearningLoop(next: Int): LearningLoopCardState? = showProbe(next) ?: showLoopItem(next)
+
+    /** The common probe; once it has started, the treatment after it is asked for. */
+    private fun showProbe(next: Int): LearningLoopCardState? {
+        val probe = probeItem ?: return null
+        val repo = learningLoopRepository ?: return null
+        if (probeDone || probeAnchor < 0 || next <= probeAnchor) return null
+        probeDone = true
+        val receipt = probeReceipt
+        val ticket = probeTicket
+        if (receipt == null || ticket == null || !loopLease.start(ticket, receipt.id)) {
+            loopLease.invalidate()
+            return null
+        }
+        val token = loopToken
+        loopStarted = viewModelScope.async {
+            val started = repo.start(receipt.id, probe.purpose)
+            if (started && token == loopToken && loopAfterProbe) issueLearningLoop(atAnchor = false)
+            started
+        }
+        return LearningLoopCardState(receipt = receipt, family = probe.family, purpose = probe.purpose)
+    }
+
+    private fun showLoopItem(next: Int): LearningLoopCardState? {
         val item = loopItem ?: return null
         val repo = learningLoopRepository ?: return null
         if (loopDone || loopAnchor < 0 || next <= loopAnchor) return null
@@ -1226,7 +1319,11 @@ class LessonViewModel(
         val loop = _state.value.learningLoop ?: return
         if (!loop.answered || loop.checking) return
         stopLoopAudio()
-        _state.update { it.copy(learningLoop = null) }
+        // A treatment placed after the probe comes up in the same place.
+        val index = _state.value.cardIndex
+        val follow = if (loop.isProbe) showLoopItem(if (loopFinishAfter) index + 1 else index) else null
+        _state.update { it.copy(learningLoop = follow) }
+        if (follow != null) return
         if (loopFinishAfter) {
             loopFinishAfter = false
             finish()
@@ -1307,6 +1404,12 @@ class LessonViewModel(
         loopDone = false
         loopStarted = null
         loopFinishAfter = false
+        probeItem = null
+        probeAnchor = -1
+        probeTicket = null
+        probeReceipt = null
+        probeDone = false
+        loopAfterProbe = false
         loopVoice.values.forEach { it.cancel() }
         loopVoice.clear()
         stopLoopAudio()

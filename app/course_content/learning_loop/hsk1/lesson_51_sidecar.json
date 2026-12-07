@@ -56,11 +56,17 @@
     },
     "next_source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
     "next_task_id": "hsk1.state_reading_now.v1.mission",
+    "probe_task_ids": [
+      "hsk1.state_reading_now.v1.probe.0",
+      "hsk1.state_reading_now.v1.probe.1",
+      "hsk1.state_reading_now.v1.probe.2",
+      "hsk1.state_reading_now.v1.probe.3"
+    ],
     "source_sha": "ed27c87c7b1372a261a3c2abec60baeed9536aedad29d1288191a705f0f8bd35",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "2e190fe22d69082e61a5fba70a791a96c8b635cc0b0bafb0298a38485319631c",
+  "digest": "39d7a067f23a087ac882457f882c121b1c4ba4ca4bd416528d7869f5b6ee9ffc",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

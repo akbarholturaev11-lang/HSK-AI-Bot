@@ -55,11 +55,17 @@
     },
     "next_source_sha": "8b44e19ce883c905a7d832837fee18c8247959b7d6b087e00200e26804625fbe",
     "next_task_id": "hsk2.identify_watch_owner.v1.mission",
+    "probe_task_ids": [
+      "hsk2.identify_watch_owner.v1.probe.0",
+      "hsk2.identify_watch_owner.v1.probe.1",
+      "hsk2.identify_watch_owner.v1.probe.2",
+      "hsk2.identify_watch_owner.v1.probe.3"
+    ],
     "source_sha": "369a89deb4e8bd5e1d3a4add149e71114bfbd70573b0fd3715175ac8bb2b75e9",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "469a79aac8322858b7fc08aae0b74144f6b6c125509b80468bc748911e024700",
+  "digest": "6a9ca0f290bec47f464557f5e3a5de5cc5b5e2c1a1f4720154760d0ef4fe4a9f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -51,11 +51,16 @@
     },
     "next_source_sha": "2225c046a35545986accd064c79b0a59f99a83a713a986cab143a89f1c4cce33",
     "next_task_id": "hsk1.state_workplace.v1.mission",
+    "probe_task_ids": [
+      "hsk1.state_workplace.v1.probe.0",
+      "hsk1.state_workplace.v1.probe.1",
+      "hsk1.state_workplace.v1.probe.2"
+    ],
     "source_sha": "c830118252f6b302148bd3980096f33848761ea0edf365a8f097709e92716995",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "5d0772950c4ea91f54e4d6edec587a97ae5ad1dc3c38f48f99eda6a4a9f24cac",
+  "digest": "840fc17dafda6db256b4bc48c4a3bac43d37c787521f763928001ea5d15eca8a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

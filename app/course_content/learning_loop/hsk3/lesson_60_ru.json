@@ -1,5 +1,5 @@
 {
-  "digest": "c1f3b4cd00c4d40cab53b9f296791ac9d86d84f17c286e9576a3569a7e0e3f73",
+  "digest": "2bf0b706b7779c693d04e1d7027e5f384be08c022d96b762ff9e926e6c652e89",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
@@ -138,6 +138,254 @@
       "source_refs": [
         "dialogues.0.dialogue.2",
         "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "возвращать",
+          "библиотека",
+          "электронная почта",
+          "лампа, свет"
+        ],
+        "pinyin": "túshūguǎn",
+        "prompt": "图书馆",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "возвращать",
+          "библиотека",
+          "электронная почта",
+          "лампа, свет"
+        ],
+        "pinyin": "túshūguǎn",
+        "prompt": "图书馆",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "брать в долг, одалживать",
+          "электронная почта",
+          "заканчиваться",
+          "метро"
+        ],
+        "pinyin": "jiè",
+        "prompt": "借",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "брать в долг, одалживать",
+          "электронная почта",
+          "заканчиваться",
+          "метро"
+        ],
+        "pinyin": "jiè",
+        "prompt": "借",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "собрание, совещание",
+          "словарь",
+          "метро",
+          "пиво"
+        ],
+        "pinyin": "cídiǎn",
+        "prompt": "词典",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "собрание, совещание",
+          "словарь",
+          "метро",
+          "пиво"
+        ],
+        "pinyin": "cídiǎn",
+        "prompt": "词典",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "лампа, свет",
+          "палочки для еды",
+          "брать в долг, одалживать",
+          "возвращать"
+        ],
+        "pinyin": "huán",
+        "prompt": "还",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.request_dictionary_return.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.request_dictionary_return.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "лампа, свет",
+          "палочки для еды",
+          "брать в долг, одалживать",
+          "возвращать"
+        ],
+        "pinyin": "huán",
+        "prompt": "还",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
       "version": 1

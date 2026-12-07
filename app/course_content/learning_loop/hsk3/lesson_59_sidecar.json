@@ -51,11 +51,16 @@
     },
     "next_source_sha": "51e3a49884da36117ee7dee3d301ff8a7f31a90a228cd272706bdc5386bb0cf6",
     "next_task_id": "hsk3.request_dictionary_return.v1.mission",
+    "probe_task_ids": [
+      "hsk3.request_dictionary_return.v1.probe.0",
+      "hsk3.request_dictionary_return.v1.probe.1",
+      "hsk3.request_dictionary_return.v1.probe.2"
+    ],
     "source_sha": "8c13ac76b6ca8b98d37770826b731c521c3ffdf02e3e366603095e02f9279b6b",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "e325501a284c981a74742e143ef2008a7a1625565994aad7b534e043a29da4e8",
+  "digest": "870725aac1f9c0f897fcd600ae7c267675b10fe72bff8653511c327a65f3a167",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

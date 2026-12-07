@@ -1,5 +1,5 @@
 {
-  "digest": "179c574cfc7a87cb76f93483d711e77f9945bb389b2b170929ca54c251b6753d",
+  "digest": "588d7476486687d1e8a38013fbc7c1d7384869a8acb6b60cc88dd705befee0d0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "470d3c9be1990141d6a38954f98ebd9ed5ab6bc37ce79efac362564ed3b54cf7",
@@ -138,6 +138,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "470d3c9be1990141d6a38954f98ebd9ed5ab6bc37ce79efac362564ed3b54cf7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kitob",
+          "tartib son belgisi",
+          "u; o‘sha",
+          "o‘qimoq; o‘rganmoq"
+        ],
+        "pinyin": "shū",
+        "prompt": "书",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "470d3c9be1990141d6a38954f98ebd9ed5ab6bc37ce79efac362564ed3b54cf7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kitob",
+          "tartib son belgisi",
+          "u; o‘sha",
+          "o‘qimoq; o‘rganmoq"
+        ],
+        "pinyin": "shū",
+        "prompt": "书",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "470d3c9be1990141d6a38954f98ebd9ed5ab6bc37ce79efac362564ed3b54cf7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "tartib son belgisi",
+          "o‘qimoq; o‘rganmoq",
+          "u; o‘sha",
+          "kitob"
+        ],
+        "pinyin": "nà",
+        "prompt": "那",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "470d3c9be1990141d6a38954f98ebd9ed5ab6bc37ce79efac362564ed3b54cf7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "tartib son belgisi",
+          "o‘qimoq; o‘rganmoq",
+          "u; o‘sha",
+          "kitob"
+        ],
+        "pinyin": "nà",
+        "prompt": "那",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "470d3c9be1990141d6a38954f98ebd9ed5ab6bc37ce79efac362564ed3b54cf7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o‘qimoq; o‘rganmoq",
+          "kitob",
+          "u; o‘sha",
+          "tartib son belgisi"
+        ],
+        "pinyin": "dì",
+        "prompt": "第",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "470d3c9be1990141d6a38954f98ebd9ed5ab6bc37ce79efac362564ed3b54cf7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o‘qimoq; o‘rganmoq",
+          "kitob",
+          "u; o‘sha",
+          "tartib son belgisi"
+        ],
+        "pinyin": "dì",
+        "prompt": "第",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "470d3c9be1990141d6a38954f98ebd9ed5ab6bc37ce79efac362564ed3b54cf7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kitob",
+          "tartib son belgisi",
+          "u; o‘sha",
+          "o‘qimoq; o‘rganmoq"
+        ],
+        "pinyin": "xuéxí",
+        "prompt": "学习",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "470d3c9be1990141d6a38954f98ebd9ed5ab6bc37ce79efac362564ed3b54cf7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.suggest_evening_cinema.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.suggest_evening_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "kitob",
+          "tartib son belgisi",
+          "u; o‘sha",
+          "o‘qimoq; o‘rganmoq"
+        ],
+        "pinyin": "xuéxí",
+        "prompt": "学习",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "470d3c9be1990141d6a38954f98ebd9ed5ab6bc37ce79efac362564ed3b54cf7",
       "version": 1

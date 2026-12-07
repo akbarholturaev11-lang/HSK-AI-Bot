@@ -117,6 +117,39 @@ private fun missionReceipt(request: LoopIssueRequestDto) = LoopReceiptDto(
     ),
 )
 
+private const val PROBE_ID = "hsk1.l1.p1.probe.2"
+
+/** The common probe (4.1) after [ANCHOR]; [family] is the treatment after it, null for control. */
+private fun probePlan(family: String? = "mission", purpose: String = "probe_immediate") =
+    """{"version":1,"omit":[],"learning_loop":{"version":1,"items":""" +
+        (if (family == null) "[]" else """[{"item_id":"hsk1.l1.$family.1","family":"$family"}],"anchor":{"after_ref":"probe:$PROBE_ID"}""") +
+        ""","probe":{"item_id":"$PROBE_ID","purpose":"$purpose","level":"hsk1","lesson_order":1,"ref":"probe:$PROBE_ID",""" +
+        """"policy":"learning_loop_probe_v1","anchor":{"after_ref":"$ANCHOR"}}}}"""
+
+/** A probe's public receipt: the word and its options, no key, no scene. */
+private fun probeReceipt(request: LoopIssueRequestDto) = LoopReceiptDto(
+    id = "receipt-p",
+    requestId = request.requestId,
+    purpose = request.purpose,
+    keyExposed = false,
+    question = LoopQuestionDto(prompt = "茶", pinyin = "chá", options = listOf("choy", "suv", "non", "guruch")),
+)
+
+private fun byPurpose(request: LoopIssueRequestDto): LoopReceiptDto? = when (request.purpose) {
+    "probe_immediate", "probe_delayed" -> probeReceipt(request)
+    "mission" -> missionReceipt(request)
+    else -> sceneReceipt(request)
+}
+
+private val probeVerdict: (LoopAnswerRequestDto) -> LoopAnswerResponseDto = {
+    if (it.purpose.startsWith("probe")) {
+        LoopAnswerResponseDto(ok = true, correct = it.selectedIndex == 0, verified = true, feedback = LoopFeedbackDto(correctIndex = 0))
+    } else {
+        LoopAnswerResponseDto(ok = true, correct = it.selectedIndex == 0, feedback = LoopFeedbackDto(correctIndex = 0, correctAnswer = "我要茶。"),
+            presentation = LoopRevealDto(model = LoopTurnDto("B", "我要茶。", "wǒ yào chá.", "Choy olaman.")))
+    }
+}
+
 private val reveal = LoopRevealDto(
     model = LoopTurnDto("B", "我很好。", "wǒ hěn hǎo.", "Yaxshiman."),
     continuation = listOf(LoopTurnDto("A", "太好了！", "tài hǎo le!", "Juda yaxshi!")),
@@ -504,6 +537,133 @@ class LessonLearningLoopTest {
         advanceUntilIdle()
         finishDeck(again) { again.answerLearningLoop(selectedIndex = 0) }
         assertNull((again.state.value.outcome as LessonOutcome.Completed).learningLoop)
+    }
+
+    /* ---------- The common probe (task 4.1) ---------- */
+
+    @Test
+    fun `the common probe is neutral until the server verdict and the treatment follows it once started`() = runTest(dispatcher) {
+        val loopApi = FakeLoopApi(onIssue = { byPurpose(it) }, onAnswer = probeVerdict)
+        val api = LoopLessonApi(plan = probePlan("mission"))
+        val model = viewModel(api, loopApi)
+        advanceUntilIdle()
+
+        // Only the probe is asked for at its anchor: one unstarted item at a time.
+        val issue = loopApi.issues.single()
+        assertEquals(LoopIssueRequestDto(issue.requestId, "hsk1", 1, "uz", PROBE_ID, "probe_immediate"), issue)
+
+        val before = model.state.value.loopOfficial()
+        model.advance()
+        val probe = model.state.value.learningLoop!!
+        assertTrue(probe.isProbe)
+        assertEquals("receipt-p", probe.receipt.id)
+        assertNull("no key on the phone", probe.receipt.question.answerIndex)
+        assertNull(probe.receipt.presentation)
+        assertEquals(1, loopApi.issues.size)
+        advanceUntilIdle()
+        assertEquals(LoopOwnedRequestDto("receipt-p", "probe_immediate"), loopApi.starts.first())
+        assertTrue("a probe is not a scene: no shown event", loopApi.shown.isEmpty())
+        // Started: now the treatment after it is asked for.
+        assertEquals(listOf(PROBE_ID, "hsk1.l1.mission.1"), loopApi.issues.map { it.itemId })
+        assertTrue(loopApi.issues[0].requestId != loopApi.issues[1].requestId)
+
+        model.answerLearningLoop(selectedIndex = 2)
+        val pending = model.state.value.learningLoop!!
+        assertTrue(pending.checking)
+        assertNull("neutral until the verdict", pending.correct)
+        assertNull(pending.correctIndex)
+        model.answerLearningLoop(selectedIndex = 0)
+        advanceUntilIdle()
+        val judged = model.state.value.learningLoop!!
+        assertEquals(listOf(2), loopApi.answers.map { it.selectedIndex })
+        assertEquals("probe_immediate", loopApi.answers.single().purpose)
+        assertEquals(false, judged.correct)
+        assertEquals(0, judged.correctIndex)
+        assertNull("no model or talk after a probe", judged.model)
+        assertTrue(judged.continuation.isEmpty())
+
+        model.continueLearningLoop()
+        val mission = model.state.value.learningLoop!!
+        assertEquals("the treatment comes up in the same place", "receipt-m", mission.receipt.id)
+        assertEquals(1, model.state.value.cardIndex)
+        advanceUntilIdle()
+        assertEquals(listOf("receipt-p", "receipt-m"), loopApi.starts.map { it.receiptId })
+        assertEquals(listOf("receipt-m"), loopApi.shown.map { it.receiptId })
+        model.answerLearningLoop(selectedIndex = 0)
+        advanceUntilIdle()
+        model.continueLearningLoop()
+        assertNull(model.state.value.learningLoop)
+        assertEquals("nothing official moved", before.copy(index = 1), model.state.value.loopOfficial())
+
+        finishDeck(model) { error("each item is shown once") }
+        assertTrue(model.state.value.outcome is LessonOutcome.Completed)
+        assertEquals(2, loopApi.issues.size)
+    }
+
+    @Test
+    fun `control gets only the probe and completes exactly as without it`() = runTest(dispatcher) {
+        val plain = LoopLessonApi(plan = null)
+        val without = viewModel(plain, loop = null)
+        advanceUntilIdle()
+        finishDeck(without)
+
+        val loopApi = FakeLoopApi(onIssue = { byPurpose(it) }, onAnswer = probeVerdict)
+        val control = LoopLessonApi(plan = probePlan(family = null, purpose = "probe_delayed"))
+        val model = viewModel(control, loopApi)
+        advanceUntilIdle()
+        assertEquals("probe_delayed", loopApi.issues.single().purpose)
+        val seen = mutableListOf<String>()
+        finishDeck(model) { seen += it.receipt.id; model.answerLearningLoop(selectedIndex = 0) }
+        assertEquals(listOf("receipt-p"), seen)
+        assertEquals(1, loopApi.issues.size)
+        assertEquals(plain.completions.single(), control.completions.single())
+    }
+
+    @Test
+    fun `a probe the server declines or sends with a key leaves the treatment in its place`() = runTest(dispatcher) {
+        for (probe in listOf<(LoopIssueRequestDto) -> LoopReceiptDto?>(
+            { null },
+            { probeReceipt(it).copy(question = probeReceipt(it).question.copy(answerIndex = 0)) },
+            { probeReceipt(it).copy(keyExposed = true) },
+            { probeReceipt(it).copy(presentation = missionReceipt(it).presentation) },
+        )) {
+            val loopApi = FakeLoopApi(onIssue = { if (it.purpose.startsWith("probe")) probe(it) else missionReceipt(it) }, onAnswer = probeVerdict)
+            val model = viewModel(LoopLessonApi(plan = probePlan("mission")), loopApi)
+            advanceUntilIdle()
+            assertEquals(listOf(PROBE_ID, "hsk1.l1.mission.1"), loopApi.issues.map { it.itemId })
+            model.advance()
+            assertEquals("receipt-m", model.state.value.learningLoop?.receipt?.id)
+            advanceUntilIdle()
+            assertEquals(listOf("receipt-m"), loopApi.starts.map { it.receiptId })
+        }
+    }
+
+    @Test
+    fun `a probe whose start is refused stays unchecked and asks for no treatment`() = runTest(dispatcher) {
+        val loopApi = FakeLoopApi(onIssue = { byPurpose(it) }, startOk = false, onAnswer = probeVerdict)
+        val model = viewModel(LoopLessonApi(plan = probePlan("mission")), loopApi)
+        advanceUntilIdle()
+        model.advance()
+        advanceUntilIdle()
+        assertEquals(1, loopApi.issues.size)
+        model.answerLearningLoop(selectedIndex = 0)
+        advanceUntilIdle()
+        val probe = model.state.value.learningLoop!!
+        assertTrue(probe.unchecked)
+        assertNull(probe.correct)
+        assertTrue(loopApi.answers.isEmpty())
+        model.continueLearningLoop()
+        assertNull(model.state.value.learningLoop)
+        assertEquals(1, model.state.value.cardIndex)
+    }
+
+    @Test
+    fun `a lesson resumed past the probe anchor asks for neither`() = runTest(dispatcher) {
+        val loopApi = FakeLoopApi(onIssue = { byPurpose(it) })
+        val model = viewModel(LoopLessonApi(plan = probePlan("mission")), loopApi, resumeStore = ResumeAt(2))
+        advanceUntilIdle()
+        finishDeck(model) { error("nothing is offered past the anchor") }
+        assertTrue(loopApi.issues.isEmpty())
     }
 }
 

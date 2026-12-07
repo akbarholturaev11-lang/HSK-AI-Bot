@@ -1,5 +1,5 @@
 {
-  "digest": "d8d267c0eccd137010870621a9f1b01e0c06997840dcc904191b31411ae886b9",
+  "digest": "e6abbee9365405d9817a6d5b7553171e4c649037f6d67800712552be62b0d73d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
@@ -106,6 +106,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ним рӯз; муддати зиёд",
+          "дар паҳлӯ; наздик",
+          "даҳон",
+          "гирифтан; қабул кардан"
+        ],
+        "pinyin": "zuǐ",
+        "prompt": "嘴",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ним рӯз; муддати зиёд",
+          "дар паҳлӯ; наздик",
+          "даҳон",
+          "гирифтан; қабул кардан"
+        ],
+        "pinyin": "zuǐ",
+        "prompt": "嘴",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "даҳон",
+          "ним рӯз; муддати зиёд",
+          "дар паҳлӯ; наздик",
+          "асп"
+        ],
+        "pinyin": "shēnbiān",
+        "prompt": "身边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "даҳон",
+          "ним рӯз; муддати зиёд",
+          "дар паҳлӯ; наздик",
+          "асп"
+        ],
+        "pinyin": "shēnbiān",
+        "prompt": "身边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "даҳон",
+          "дар паҳлӯ; наздик",
+          "ним рӯз; муддати зиёд",
+          "ифлос"
+        ],
+        "pinyin": "bàntiān",
+        "prompt": "半天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "даҳон",
+          "дар паҳлӯ; наздик",
+          "ним рӯз; муддати зиёд",
+          "ифлос"
+        ],
+        "pinyin": "bàntiān",
+        "prompt": "半天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
       "version": 1

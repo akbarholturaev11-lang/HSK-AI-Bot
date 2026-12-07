@@ -1,5 +1,5 @@
 {
-  "digest": "41d16126b323547d210436c5cbb695d4ac3d0e2a8a06bfe7dd2f96748a6154b1",
+  "digest": "5cab38407bb12958b0feefd692a26647cd8ae2acbaca53c8cafd22da0f58249c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
@@ -118,6 +118,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иероглиф, буква, знак",
+          "делать, готовить",
+          "мочь, уметь (через обучение)",
+          "говорить, сказать"
+        ],
+        "pinyin": "huì",
+        "prompt": "会",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иероглиф, буква, знак",
+          "делать, готовить",
+          "мочь, уметь (через обучение)",
+          "говорить, сказать"
+        ],
+        "pinyin": "huì",
+        "prompt": "会",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иероглиф, буква, знак",
+          "делать, готовить",
+          "говорить, сказать",
+          "вкусный, аппетитный"
+        ],
+        "pinyin": "shuō",
+        "prompt": "说",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иероглиф, буква, знак",
+          "делать, готовить",
+          "говорить, сказать",
+          "вкусный, аппетитный"
+        ],
+        "pinyin": "shuō",
+        "prompt": "说",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "как, каким образом",
+          "мама",
+          "писать",
+          "вкусный, аппетитный"
+        ],
+        "pinyin": "māma",
+        "prompt": "妈妈",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "как, каким образом",
+          "мама",
+          "писать",
+          "вкусный, аппетитный"
+        ],
+        "pinyin": "māma",
+        "prompt": "妈妈",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мочь, уметь (через обучение)",
+          "мама",
+          "китайские иероглифы",
+          "блюдо, овощ"
+        ],
+        "pinyin": "cài",
+        "prompt": "菜",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_ability.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.state_ability.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "мочь, уметь (через обучение)",
+          "мама",
+          "китайские иероглифы",
+          "блюдо, овощ"
+        ],
+        "pinyin": "cài",
+        "prompt": "菜",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "52ad286a0e985baffde445243e922bf6c774a1e01c5f8ce59ca208116ea9a9d6",
       "version": 1

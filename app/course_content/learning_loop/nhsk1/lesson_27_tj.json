@@ -1,5 +1,5 @@
 {
-  "digest": "135d1fd77333c97c4fcdb964dd24e2dbd6568867150f808114205e65b4346f44",
+  "digest": "d1e7879a5eea856942e33ca0c98f7079189029a0bf68ef5f5ba85536c98bef30",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
@@ -106,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истироҳат кардан",
+          "якшанбе",
+          "кӯдак; фарзанд",
+          "ҳафта"
+        ],
+        "pinyin": "xīngqī",
+        "prompt": "星期",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истироҳат кардан",
+          "якшанбе",
+          "кӯдак; фарзанд",
+          "ҳафта"
+        ],
+        "pinyin": "xīngqī",
+        "prompt": "星期",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истироҳат кардан",
+          "якшанбе",
+          "апа; хоҳари калонӣ",
+          "ҳафта"
+        ],
+        "pinyin": "Xīngqīrì",
+        "prompt": "星期日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "истироҳат кардан",
+          "якшанбе",
+          "апа; хоҳари калонӣ",
+          "ҳафта"
+        ],
+        "pinyin": "Xīngqīrì",
+        "prompt": "星期日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хеле",
+          "ҳафта",
+          "истироҳат кардан",
+          "якшанбе"
+        ],
+        "pinyin": "Xīngqītiān",
+        "prompt": "星期天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хеле",
+          "ҳафта",
+          "истироҳат кардан",
+          "якшанбе"
+        ],
+        "pinyin": "Xīngqītiān",
+        "prompt": "星期天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳафта",
+          "истироҳат кардан",
+          "якшанбе",
+          "чӣ; кадом"
+        ],
+        "pinyin": "xiūxi",
+        "prompt": "休息",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳафта",
+          "истироҳат кардан",
+          "якшанбе",
+          "чӣ; кадом"
+        ],
+        "pinyin": "xiūxi",
+        "prompt": "休息",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "962ea40ce2f88cff95b7680765d94b93fd72052a638ec4fc203c0b953418139a",
       "version": 1

@@ -1,5 +1,5 @@
 {
-  "digest": "e9cbf29f7632bb90fd22403b2d03b9f4c9f73251728bdf3f5a805559d7d3f1c4",
+  "digest": "5493713d918f1747885c6655789ec5ff4575096bcd76e4d6d32ff4ad0d9edb1a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
@@ -114,6 +114,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Китай",
+          "что, какой",
+          "человек, люди",
+          "Америка, США"
+        ],
+        "pinyin": "rén",
+        "prompt": "人",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Китай",
+          "что, какой",
+          "человек, люди",
+          "Америка, США"
+        ],
+        "pinyin": "rén",
+        "prompt": "人",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Китай",
+          "пожалуйста, не за что",
+          "человек, люди",
+          "Америка, США"
+        ],
+        "pinyin": "Zhōngguó",
+        "prompt": "中国",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "Китай",
+          "пожалуйста, не за что",
+          "человек, люди",
+          "Америка, США"
+        ],
+        "pinyin": "Zhōngguó",
+        "prompt": "中国",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "я, меня",
+          "человек, люди",
+          "Китай",
+          "Америка, США"
+        ],
+        "pinyin": "Měiguó",
+        "prompt": "美国",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_name.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_name.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "я, меня",
+          "человек, люди",
+          "Китай",
+          "Америка, США"
+        ],
+        "pinyin": "Měiguó",
+        "prompt": "美国",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "604df3eaac41f29970f9826d0960a80a13b88d845ed961921515543c76a68441",
       "version": 1

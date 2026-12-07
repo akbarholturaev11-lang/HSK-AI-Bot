@@ -1,5 +1,5 @@
 {
-  "digest": "9295cfe93588f6130a3ed02469946cb6a02faa1f86505352ace80760d9ec52cb",
+  "digest": "49aa8084480ed849f1fd164a09ea219ecfbb39c7950fd4c68ebe282d363595f5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
@@ -142,6 +142,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иҷозат додан; дастур додан",
+          "интизор мондан",
+          "боз, баъд, дубора (барои оянда)",
+          "гуфтан, хабар додан"
+        ],
+        "pinyin": "zài",
+        "prompt": "再",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иҷозат додан; дастур додан",
+          "интизор мондан",
+          "боз, баъд, дубора (барои оянда)",
+          "гуфтан, хабар додан"
+        ],
+        "pinyin": "zài",
+        "prompt": "再",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "интизор мондан",
+          "боз, баъд, дубора (барои оянда)",
+          "иҷозат додан; дастур додан",
+          "гуфтан, хабар додан"
+        ],
+        "pinyin": "ràng",
+        "prompt": "让",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "интизор мондан",
+          "боз, баъд, дубора (барои оянда)",
+          "иҷозат додан; дастур додан",
+          "гуфтан, хабар додан"
+        ],
+        "pinyin": "ràng",
+        "prompt": "让",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иҷозат додан; дастур додан",
+          "боз, баъд, дубора (барои оянда)",
+          "гуфтан, хабар додан",
+          "интизор мондан"
+        ],
+        "pinyin": "gàosu",
+        "prompt": "告诉",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иҷозат додан; дастур додан",
+          "боз, баъд, дубора (барои оянда)",
+          "гуфтан, хабар додан",
+          "интизор мондан"
+        ],
+        "pinyin": "gàosu",
+        "prompt": "告诉",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иҷозат додан; дастур додан",
+          "гуфтан, хабар додан",
+          "боз, баъд, дубора (барои оянда)",
+          "интизор мондан"
+        ],
+        "pinyin": "děng",
+        "prompt": "等",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "иҷозат додан; дастур додан",
+          "гуфтан, хабар додан",
+          "боз, баъд, дубора (барои оянда)",
+          "интизор мондан"
+        ],
+        "pinyin": "děng",
+        "prompt": "等",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "1acd13d360110655b351e76a431b1a3c84135f581757903d27738271e2f2b5fb",
       "version": 1
