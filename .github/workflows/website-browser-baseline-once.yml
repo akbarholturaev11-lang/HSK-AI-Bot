@@ -1,55 +1,36 @@
-name: Public keyword suggestions and sitemap evidence (one-time)
+name: Public sitemap category audit (one-time)
 on:
   push:
     branches: [audit/website-browser-baseline-20261207]
 permissions:
   contents: read
 jobs:
-  public-evidence:
+  sitemap-evidence:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - name: Read public suggestions and sitemap inventories
+      - name: Inspect bounded sitemap inventories and categories
         run: |
           python3 - <<'PY'
-          import json, urllib.request as u, urllib.parse as p, urllib.error as e
+          import json, urllib.request as u, urllib.parse as p
           import xml.etree.ElementTree as ET
+          from collections import Counter
           from concurrent.futures import ThreadPoolExecutor
-          seeds = [('ru','ru','китайский язык с нуля'),('ru','ru','HSK 1'),('ru','ru','приложение для изучения китайского'),('uz','uz','xitoy tilini'),('uz','uz','HSK 1'),('uz','uz','хитой тилини'),('tg','tj','забони чинӣ'),('tg','tj','HSK'),('ru','tj','китайский язык')]
-          def read(url,limit=1000000):
-              req=u.Request(url,headers={'User-Agent':'HSKAI-Public-SEO-Audit/1.0','Accept':'*/*'})
-              with u.urlopen(req, timeout=12) as resp:
-                  data=resp.read(limit+1)
-                  if len(data)>limit: raise ValueError('size limit')
-                  return resp.status,resp.geturl(),data
-          def suggest(s):
-              hl,gl,seed=s
+          targets=['https://jiao.uz/sitemap.xml','https://zitou.uz/sitemap.xml','https://zitou.uz/sitemap-words.xml','https://zitou.uz/news/sitemap.xml','https://laoshi.ru/sitemap.xml','https://hskai.app/sitemap.xml']
+          def audit(url):
               try:
-                  url='https://suggestqueries.google.com/complete/search?'+p.urlencode({'client':'firefox','hl':hl,'gl':gl,'q':seed})
-                  status,_,raw=read(url,100000)
-                  data=json.loads(raw)
-                  return {'kind':'suggestions','hl':hl,'gl':gl,'seed':seed,'http':status,'suggestions':[x for x in data[1] if isinstance(x,str)][:15]}
-              except Exception as err:
-                  return {'kind':'suggestions','hl':hl,'gl':gl,'seed':seed,'error':type(err).__name__,'detail':str(err)[:180]}
-          def sitemap(domain):
-              try:
-                  status,_,raw=read('https://'+domain+'/robots.txt',100000)
-                  declared=[x.split(':',1)[1].strip() for x in raw.decode('utf-8','replace').splitlines() if x.lower().startswith('sitemap:')]
-                  if not declared: return {'kind':'sitemap','domain':domain,'robots_status':status,'declared':[]}
-                  output=[]
-                  for url in declared[:3]:
-                      if p.urlsplit(url).hostname not in (domain,'www.'+domain) or p.urlsplit(url).scheme!='https':
-                          output.append({'url':url,'skipped':'not same host HTTPS'}); continue
-                      try:
-                          st,actual,data=read(url)
-                          root=ET.fromstring(data)
-                          tag=root.tag.split('}')[-1]
-                          locs=[x.text for x in root.iter() if x.tag.split('}')[-1]=='loc' and x.text]
-                          output.append({'url':url,'http':st,'type':tag,'entries':len(locs),'sample_paths':[p.urlsplit(x).path for x in locs[:5]]})
-                      except Exception as err: output.append({'url':url,'error':type(err).__name__,'detail':str(err)[:180]})
-                  return {'kind':'sitemap','domain':domain,'robots_status':status,'declared':len(declared),'inspected':output}
-              except Exception as err: return {'kind':'sitemap','domain':domain,'error':type(err).__name__,'detail':str(err)[:180]}
+                  req=u.Request(url,headers={'User-Agent':'HSKAI-Public-SEO-Audit/1.0','Accept':'application/xml,text/xml,*/*'})
+                  with u.urlopen(req, timeout=20) as resp:
+                      raw=resp.read(8000001)
+                      if len(raw)>8000000: raise ValueError('8 MB size limit')
+                      if p.urlsplit(resp.geturl()).hostname!=p.urlsplit(url).hostname: raise ValueError('redirect changed host')
+                      root=ET.fromstring(raw)
+                      kind=root.tag.split('}')[-1]
+                      locs=[x.text.strip() for x in root.iter() if x.tag.split('}')[-1]=='loc' and x.text]
+                      paths=[p.urlsplit(x).path for x in locs]
+                      counts=Counter('/'+path.strip('/').split('/')[0] if path.strip('/') else '/' for path in paths)
+                      return {'url':url,'http':resp.status,'bytes':len(raw),'kind':kind,'entries':len(locs),'distinct':len(set(locs)),'hosts':dict(Counter(p.urlsplit(x).hostname for x in locs)),'path_families':counts.most_common(20),'remaining_families':max(0,len(counts)-20),'sample':paths[:8]}
+              except Exception as err: return {'url':url,'error':type(err).__name__,'detail':str(err)[:160]}
           with ThreadPoolExecutor(max_workers=3) as pool:
-              for item in pool.map(suggest,seeds): print('EVIDENCE',json.dumps(item,ensure_ascii=False),flush=True)
-              for item in pool.map(sitemap,['hskai.app','zitou.uz','jiao.uz','laoshi.ru','kongzi.tj']): print('EVIDENCE',json.dumps(item,ensure_ascii=False),flush=True)
+              for item in pool.map(audit,targets): print('SITEMAP_EVIDENCE',json.dumps(item,ensure_ascii=False),flush=True)
           PY
