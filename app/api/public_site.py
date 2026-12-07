@@ -309,7 +309,7 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
 
     @router.get("/llms.txt")
     async def llms_information():
-        release_links = "\\n".join(f"- {page[\"title\"]}: {origin}{path}" for path, page in REFERENCE_PAGES.items() if path != "/knowledge/" and not page.get("noindex"))
+        release_links = "\n".join(f"- {page['title']}: {origin}{path}" for path, page in REFERENCE_PAGES.items() if path != "/knowledge/" and not page.get("noindex"))
         # A public, concise, text-only directory; no private user data or invented claims.
         body = f"""# HSK AI — официальный сайт приложения для изучения китайского языка
 

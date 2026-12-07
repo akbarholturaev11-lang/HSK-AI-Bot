@@ -370,18 +370,20 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(allowed(robots, agent, path + "private"))
         self.assertIn(path, (await self.client.get("/llms.txt")).text)
 
-    async def test_empty_news_and_release_notes_are_public_but_not_indexed(self):
-        from app.public_site.content import NEWS_PATHS
+    async def test_news_and_release_notes_index_only_populated_pages(self):
+        from app.public_site.content import NEWS_PATHS, REFERENCE_PAGES
         robots = (await self.client.get("/robots.txt")).text
         sitemap = (await self.client.get("/sitemap.xml")).text
         for lang, path in NEWS_PATHS.items():
             response = await self.client.get(path)
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.headers["content-language"], lang)
-            self.assertEqual(Tags(response.text).find("meta", name="robots")[0]["content"], "noindex,follow")
+            noindex = REFERENCE_PAGES[path]["noindex"]
+            self.assertEqual(Tags(response.text).find("meta", name="robots")[0]["content"],
+                             "noindex,follow" if noindex else "index,follow")
             self.assertEqual(Tags(response.text).find("link", rel="canonical")[0]["href"], ORIGIN + path)
-            self.assertNotIn(path, SITEMAP_PATHS)
-            self.assertNotIn(ORIGIN + path, sitemap)
+            self.assertEqual(path in SITEMAP_PATHS, not noindex)
+            self.assertEqual(ORIGIN + path + "</loc>" in sitemap, not noindex)
             self.assertTrue(allowed(robots, "Googlebot", path))
             self.assertFalse(allowed(robots, "Googlebot", path + "private"))
             self.assertEqual((await self.client.get(path + "private")).status_code, 404)
