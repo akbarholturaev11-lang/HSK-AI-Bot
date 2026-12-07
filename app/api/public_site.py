@@ -182,7 +182,8 @@ def create_public_site_router(*, settings_obj, session_factory=None):
     for path in PAGES:
         router.add_api_route(path, landing, methods=["GET", "HEAD"], name="public_" + path.replace("/", "_"))
 
-    @router.api_route("/privacy", methods=["GET", "HEAD"])
+    @router.get("/privacy")
+    @router.head("/privacy")
     async def privacy_policy(request: Request):
         redirect = legacy_public_site_redirect(request, origin)
         if redirect is not None:
@@ -237,7 +238,8 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
             "X-Content-Type-Options": "nosniff",
         })
 
-    @router.api_route("/account-deletion", methods=["GET", "HEAD"])
+    @router.get("/account-deletion")
+    @router.head("/account-deletion")
     async def account_deletion(request: Request):
         redirect = legacy_public_site_redirect(request, origin)
         if redirect is not None:
@@ -249,7 +251,8 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
             "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         })
 
-    @router.api_route("/terms", methods=["GET", "HEAD"])
+    @router.get("/terms")
+    @router.head("/terms")
     async def terms_of_use(request: Request):
         redirect = legacy_public_site_redirect(request, origin)
         if redirect is not None:
