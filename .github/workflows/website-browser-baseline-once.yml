@@ -1,29 +1,67 @@
-name: Public live course availability evidence (one-time)
+name: Public free keyword checker trial (one-time)
 on:
   push:
     branches: [audit/website-browser-baseline-20261207]
 permissions:
   contents: read
 jobs:
-  availability:
+  keyword-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
-      - name: Read documented public onboarding metadata only
+      - run: python -m pip install playwright && python -m playwright install chromium
+      - name: Read public keyword tool using ordinary visible controls
         run: |
-          python3 - <<'PY'
-          import json, urllib.request as u
-          url='https://hskai.app/api/v3/android/course/onboarding/preview'
-          req=u.Request(url,headers={'User-Agent':'HSKAI-Public-SEO-Audit/1.0','Accept':'application/json'})
-          try:
-              with u.urlopen(req,timeout=15) as resp:
-                  raw=resp.read(16001)
-                  if len(raw)>16000 or resp.geturl()!=url: raise ValueError('unexpected response')
-                  data=json.loads(raw)
-                  info=data.get('hsk30') or {}
-                  result={'status':resp.status,'ok':data.get('ok'),'li_enabled':data.get('li_enabled'),'hsk30_enabled':info.get('enabled'),'live_levels':info.get('live_levels'),'allowed':info.get('allowed'),'cache_control':resp.headers.get('Cache-Control')}
-                  print('AVAILABILITY_EVIDENCE',json.dumps(result),flush=True)
-          except Exception as e:
-              print('AVAILABILITY_ERROR',type(e).__name__,str(e)[:160],flush=True)
-              raise
+          python - <<'PY'
+          import json
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(headless=True)
+              ctx=browser.new_context()
+              page=ctx.new_page()
+              url='https://keywordseverywhere.com/tools/search-volume-checker/'
+              try:
+                  resp=page.goto(url,wait_until='domcontentloaded',timeout=25000)
+                  print('PUBLIC_CHECK_HTTP',resp.status,flush=True)
+                  if resp.status!=200: raise RuntimeError('public page unavailable')
+                  page.wait_for_timeout(1500)
+                  text=page.locator('body').inner_text()
+                  if any(x in text.lower() for x in ['verify you are human','checking your browser','access denied','just a moment...']):
+                      raise RuntimeError('access challenge, stop without bypass')
+                  for label in ['Reject All','Reject all','Only necessary','Necessary only']:
+                      loc=page.get_by_role('button',name=label,exact=True)
+                      if loc.count() and loc.first.is_visible(): loc.first.click(); break
+                  info=page.locator('select').evaluate_all("""els=>els.filter(e=>e.getClientRects().length).map(e=>({id:e.id,name:e.name,options:[...e.options].map(o=>({label:o.textContent.trim(),value:o.value}))}))""")
+                  print('PUBLIC_CHECK_SELECTS',json.dumps([{**s,'options':[o for o in s['options'] if any(x in o['label'].lower() for x in ('uzbekistan','tajikistan','russia','united states','global','usd','google'))],'total_options':len(s['options'])} for s in info],ensure_ascii=False),flush=True)
+                  visible=page.locator('textarea:visible')
+                  button=page.get_by_role('button',name='Check Volume',exact=True)
+                  if visible.count()!=1 or button.count()!=1: raise RuntimeError('unexpected form; no guesses or hidden API calls')
+                  def choose(country):
+                      for s in info:
+                          matches=[o for o in s['options'] if o['label'].casefold()==country.casefold()]
+                          if len(matches)==1 and s['id']:
+                              page.locator('select[id='+json.dumps(s['id'])+']').select_option(value=matches[0]['value'])
+                              return True
+                      return False
+                  for country,words in [('Uzbekistan',["xitoy tilini o'rganish","хитой тилини урганиш","HSK 1"]),('Tajikistan',['забони чинӣ','китайский язык с нуля','HSK 1']),('Russia',['китайский язык с нуля','hsk 1 слова','приложение для изучения китайского языка'])]:
+                      if not choose(country):
+                          print('PUBLIC_CHECK_UNAVAILABLE',country,'country absent or selector unverified',flush=True)
+                          continue
+                      visible.fill('\n'.join(words))
+                      if not button.is_enabled(): raise RuntimeError('submit disabled')
+                      button.click(timeout=5000)
+                      page.wait_for_timeout(3500)
+                      for _ in range(4):
+                          body=page.locator('body').inner_text()
+                          if any(x in body.lower() for x in ['daily limit reached','rate limit exceeded','verify you are human','captcha required','sign in to continue','insufficient credits','too many requests']):
+                              raise RuntimeError('limit/access control, stop')
+                          rows=page.locator('table:visible tr').all_inner_texts()
+                          if len(rows)>1: break
+                          page.wait_for_timeout(2000)
+                      print('PUBLIC_CHECK_RESULT',json.dumps({'country':country,'queries':words,'rows':rows[:12],'visible_status':body[:2400]},ensure_ascii=False),flush=True)
+                      if len(rows)<=1: break
+              except Exception as e:
+                  print('PUBLIC_CHECK_STOP',type(e).__name__,str(e)[:250],flush=True)
+              finally:
+                  browser.close()
           PY
