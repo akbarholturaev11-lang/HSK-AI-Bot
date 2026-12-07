@@ -5,7 +5,8 @@ HSK AI has little organic discovery (14 Google clicks and 103 impressions in the
 
 ## What Changes
 - Verify and repair actual public SEO defects, preserving valuable URLs.
-- Simplify the public acquisition site and consolidate useful search/AI content in one human-readable architecture.
+- Simplify the RU/UZ/TJ acquisition site and consolidate extended reference material into one English knowledge section, using the same public HTML for humans and crawlers.
+- Publish verified major news in RU/UZ/TJ and a single English release-notes stream; connect the existing authorized static-news agent to published website evidence.
 - Measure and improve acquisition using existing analytics and a weekly read-only reporting loop.
 
 ## Capabilities

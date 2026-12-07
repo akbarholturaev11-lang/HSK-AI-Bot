@@ -467,7 +467,7 @@ Priority:
 
 ## Public website SEO/GEO invariant
 
-Keep one canonical public origin and shared localized content/rendering inventory; audit actual production and search evidence before edits. Consolidate overlapping SEO/GEO tasks and reuse existing routes, content, analytics and CI; avoid parallel infrastructure and AI-only duplicate pages. Preserve legal/download and private app/service contracts; verify scoped changes, truthful attribution and mandatory CI. See the active OpenSpec website acquisition change for implementation details.
+Keep one canonical public origin and shared content/rendering inventory; RU/UZ/TJ acquisition and essential paths, single English extended reference and release notes, verified major news in RU/UZ/TJ with website-first authorized social distribution after rollout; audit actual production and search evidence before edits. Consolidate overlapping SEO/GEO tasks and reuse existing routes, content, analytics and CI; avoid parallel infrastructure and AI-only duplicate pages. Preserve legal/download and private app/service contracts; verify scoped changes, truthful attribution and mandatory CI. See the active OpenSpec website acquisition change for implementation details.
 
 ## Web loyiha rejimi
 

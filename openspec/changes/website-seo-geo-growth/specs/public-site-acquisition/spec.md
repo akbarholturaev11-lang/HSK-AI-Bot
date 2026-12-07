@@ -23,6 +23,27 @@ Public pages SHALL provide distinct, accurate, accessible human-readable content
 - **WHEN** a user selects a supported download or PWA entry
 - **THEN** the existing platform-specific destination and permitted language handoff remain functional
 
+### Requirement: Language scope and reference content
+Acquisition and essential user paths SHALL remain available in RU, UZ and TJ. Extended reference content SHALL use a single English public knowledge section without altering existing legal or account-language obligations.
+#### Scenario: Visitor opens reference information
+- **WHEN** a visitor or crawler follows a reference link
+- **THEN** the same readable English content and links to the relevant product are available
+#### Scenario: Existing localized URL has distinct purpose
+- **WHEN** localized content is assessed for consolidation
+- **THEN** distinct acquisition or essential help remains localized and equivalent retired URLs redirect to the matching resource with consistent index signals
+
+### Requirement: Verified public release communication
+Major user-facing news SHALL be published in RU, UZ and TJ and minor user-facing release notes in one English stream, with stable dated release identities and verified availability. Existing authorized social news SHALL reference the published official article after rollout.
+#### Scenario: Release is not live
+- **WHEN** a commit is merged but the feature or store release is not verified available
+- **THEN** it is not announced as released
+#### Scenario: Verified major release
+- **WHEN** a qualifying release is publicly available
+- **THEN** its dated localized news is readable and the existing authorized social agent can reference its verified URL without duplicate per-account posts
+#### Scenario: Minor user-facing change
+- **WHEN** a verified change is minor
+- **THEN** its English release note records the change without duplicating a major news article or exposing private internals
+
 ### Requirement: Truthful acquisition measurement
 Acquisition reporting SHALL distinguish source visits, CTA actions, registrations and verified payments using supported attribution, and explicitly identify unavailable metrics.
 #### Scenario: Attribution cannot be verified
