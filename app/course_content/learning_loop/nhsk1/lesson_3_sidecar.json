@@ -51,13 +51,13 @@
       "tj": "Бо устод боэҳтиром чӣ тавр салом мекунед?",
       "uz": "Ustoz bilan hurmat bilan qanday salomlashasiz?"
     },
-    "next_source_sha": "c04f50610c4d270acaad2594fd3ebfe3d9607c78f7f32ce7331df5ddda51633c",
+    "next_source_sha": "b22c40ca8ce7a0df29a62b305444e28311f0f202eb3cf517ac625e00cfbf4e0b",
     "next_task_id": "nhsk1.greet_teacher_politely.v1.mission",
     "source_sha": "1dd0f9f3d30c8d4d260ef89efcc2be8a11dfe7ff3857e194d8e5152f32f66aab",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "1656422a5840f96456adbffd006ea469b37074a9ba44eb3109ddc23487bba83c",
+  "digest": "0a4911cef7c7fb6427bc48622428f969f12c0fb12d5176bedc6c4c9a62202709",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }
