@@ -6,6 +6,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import pytest
@@ -37,6 +38,17 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802 - stdlib handler contract
         path = urlsplit(self.path).path
+        # Exercise the real shared renderer with isolated local assets. The
+        # public-site ASGI tests separately verify routing and response headers.
+        from app.public_site.content import REFERENCE_PAGES
+        from app.public_site.render import render_reference_page
+
+        if path in REFERENCE_PAGES:
+            html = render_reference_page(
+                path, SimpleNamespace(PUBLIC_SITE_URL="https://hskai.app")
+            )
+            self._send_bytes(html.encode("utf-8"), content_type="text/html; charset=utf-8")
+            return
         if path == "/api/v3/apps/public-status":
             origin = f"http://127.0.0.1:{self.server.server_port}"
             payload = {
@@ -83,6 +95,7 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
         # Production FastAPI maps these public aliases, so the static browser
         # fixture must serve them too (otherwise mobile header CSS is absent).
         aliases = {
+            "/public-assets/site.css": "/public-site.css",
             "/public-assets/navigation.css": "/public-site-navigation.css",
             "/public-assets/language.js": "/public-site-language.js",
             "/public-assets/logo.png": "/assets/hsk-ai-logo-256.png",
@@ -523,6 +536,57 @@ def test_official_tajik_social_links_remain_correct_and_visible(
             playwright.expect(link).to_have_count(1)
             playwright.expect(link).to_be_visible()
             playwright.expect(link).to_have_attribute("href", expected)
+        assert not errors, errors
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("width", (390, 1280))
+@pytest.mark.parametrize("javascript_enabled", (True, False))
+def test_reference_and_news_browser_contract(
+    desktop_download_url, browser, width, javascript_enabled
+):
+    """The shared reference/news renderer stays readable in all supported locales."""
+    from app.public_site.content import NEWS_PATHS, REFERENCE_PAGES
+
+    context, page, errors = _page(
+        browser, viewport={"width": width, "height": 844},
+        java_script_enabled=javascript_enabled,
+    )
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    # No real external navigation or tracking from this isolated browser.
+    context.route("**/*", lambda route: route.continue_()
+                  if route.request.url.startswith(origin + "/") else route.abort())
+    try:
+        for path in ("/knowledge/", *NEWS_PATHS.values()):
+            expected = REFERENCE_PAGES[path]
+            response = page.goto(origin + path, wait_until="load")
+            assert response is not None and response.status == 200
+            playwright.expect(page.locator("html")).to_have_attribute("lang", expected["lang"])
+            heading = page.get_by_role("heading", level=1)
+            playwright.expect(heading).to_have_count(1)
+            playwright.expect(heading).to_be_visible()
+            playwright.expect(heading).to_have_text(expected["h1"])
+            playwright.expect(page.locator("main .intro")).to_be_visible()
+            assert page.locator('link[rel="canonical"]').get_attribute("href") == "https://hskai.app" + path
+            assert page.locator('meta[name="robots"]').get_attribute("content") == (
+                "noindex,follow" if expected.get("noindex") else "index,follow"
+            )
+            for lang, target in expected.get("alternates", {}).items():
+                assert page.locator(f'link[rel="alternate"][hreflang="{lang}"]').get_attribute("href") == (
+                    "https://hskai.app" + target
+                )
+            if path == "/knowledge/":
+                for section in ("product", "learning", "platforms", "facts"):
+                    playwright.expect(page.locator("#" + section)).to_be_visible()
+                playwright.expect(page.locator('main a[href="/download"]')).to_be_visible()
+            elif expected.get("noindex"):
+                # Empty release catalog: neutral text, no fake release/date/source.
+                assert page.locator("main time").count() == 0
+                assert page.locator("main .intro").inner_text() == expected["intro"]
+            for href in ("/ru/", "/uz/", "/tj/", "/privacy", "/terms"):
+                playwright.expect(page.locator(f'footer a[href="{href}"]')).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
         assert not errors, errors
     finally:
         context.close()
