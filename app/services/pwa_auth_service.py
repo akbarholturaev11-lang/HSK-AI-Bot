@@ -186,6 +186,9 @@ class PwaAuthService:
         ):
             raise PwaAuthError("pwa_telegram_proof_invalid")
         if (_aware(row.expires_at) or _now()) <= _now():
+            if row.signup_declared_source is not None:
+                row.signup_declared_source = None
+                await self.session.commit()
             raise PwaAuthError("pwa_telegram_expired", status_code=410)
         if row.status == "pending" and row.consumed_at is None:
             return "pending", None

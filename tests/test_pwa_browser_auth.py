@@ -625,6 +625,37 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNone((await db.get(DesktopLinkRequest, link_id)).signup_declared_source)
                 self.assertIsNone(owner.referred_by_telegram_id)
 
+    async def test_signup_source_is_discarded_on_telegram_cancel_and_expiry(self):
+        from app.services.public_site_analytics_service import issue_signup_source_context
+        self.settings.PWA_SIGNUP_SOURCE_ENABLED = True
+        for outcome in ("cancelled", "expired"):
+            self.client.cookies.clear()
+            started = await self.client.post(
+                "/api/v3/pwa-auth/telegram/start", headers={"Origin": ORIGIN},
+                json={"language": "uz", "signup_source_consent": True,
+                      "signup_source_context": issue_signup_source_context(self.settings, "instagram")},
+            )
+            self.assertEqual(started.status_code, 200, started.text)
+            rid = started.json()["link_request_id"]
+            async with self.sessions() as db:
+                row = await db.get(DesktopLinkRequest, rid)
+                self.assertEqual(row.signup_declared_source, "instagram")
+                if outcome == "cancelled":
+                    service = DesktopAuthService(db, self.settings)
+                    await service.cancel_link_request(
+                        link_request_id=rid, telegram_id=1001, platform="pwa")
+                else:
+                    row.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+                    await db.commit()
+            claim = await self.client.post("/api/v3/pwa-auth/telegram/claim",
+                headers={"Origin": ORIGIN}, json={"link_request_id": rid})
+            self.assertEqual(claim.status_code, 401 if outcome == "cancelled" else 410, claim.text)
+            self.assertNotIn(PWA_SESSION_COOKIE, claim.cookies)
+            async with self.sessions() as db:
+                row = await db.get(DesktopLinkRequest, rid)
+                self.assertIsNone(row.signup_declared_source)
+                self.assertIsNone(row.approved_user_id)
+
     async def test_pwa_course_goal_is_saved_to_verified_canonical_profile(self):
         from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 

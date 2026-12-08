@@ -279,6 +279,7 @@ class NativeOAuthService:
                 expires_at = expires_at.replace(tzinfo=timezone.utc)
             if expires_at <= _utcnow():
                 row.status = "expired"
+                row.signup_declared_source = None
                 await self.session.commit()
                 raise NativeOAuthError("desktop_link_expired", status_code=410)
         return row

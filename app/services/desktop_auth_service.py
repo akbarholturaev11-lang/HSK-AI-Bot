@@ -693,6 +693,7 @@ class DesktopAuthService:
             raise DesktopAuthError("desktop_link_invalid", status_code=403)
         if (_as_utc(link_request.expires_at) or now) <= now:
             link_request.status = "expired"
+            link_request.signup_declared_source = None
             await self.session.commit()
             raise DesktopAuthError("desktop_link_expired", status_code=410)
         if link_request.status != "pending" or link_request.consumed_at is not None:
@@ -730,6 +731,7 @@ class DesktopAuthService:
             raise DesktopAuthError("desktop_link_invalid", status_code=403)
         if (_as_utc(link_request.expires_at) or now) <= now:
             link_request.status = "expired"
+            link_request.signup_declared_source = None
             await self.session.commit()
             raise DesktopAuthError("desktop_link_expired", status_code=410)
         if link_request.status == "approved":
@@ -847,6 +849,7 @@ class DesktopAuthService:
         self._require_telegram_signin(link_request)
         if (_as_utc(link_request.expires_at) or now) <= now:
             link_request.status = "expired"
+            link_request.signup_declared_source = None
             await self.session.commit()
             raise DesktopAuthError("desktop_link_expired", status_code=410)
         if link_request.status == "approved":
@@ -992,6 +995,7 @@ class DesktopAuthService:
         self._require_telegram_signin(link_request)
         if (_as_utc(link_request.expires_at) or now) <= now:
             link_request.status = "expired"
+            link_request.signup_declared_source = None
             await self.session.commit()
             raise DesktopAuthError("desktop_link_expired", status_code=410)
         if link_request.status != "pending" or link_request.consumed_at is not None:
@@ -1003,6 +1007,7 @@ class DesktopAuthService:
         ):
             raise DesktopAuthError("desktop_link_invalid", status_code=403)
         link_request.status = "cancelled"
+        link_request.signup_declared_source = None
         await self.session.commit()
         return {"ok": True}
 
@@ -1039,6 +1044,7 @@ class DesktopAuthService:
             raise DesktopAuthError("desktop_link_invalid", status_code=409)
         if (_as_utc(link_request.expires_at) or now) <= now:
             link_request.status = "expired"
+            link_request.signup_declared_source = None
             await self.session.commit()
             raise DesktopAuthError("desktop_link_expired", status_code=410)
         if link_request.consumed_at is not None or link_request.status == "consumed":
