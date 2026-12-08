@@ -90,6 +90,17 @@ class Nhsk1LearningContractTests(unittest.TestCase):
                         r"[А-Яа-яЁёҚқҒғҲҳҶҷӢӣӮӯЎў]", card["explanation"]["uz"],
                     ), "Uzbek teaching text must stay Latin-script")
 
+    def test_russian_teacher_greeting_tiles_accept_the_source_order(self):
+        path = Path("app/static/course_v3_data/nhsk1/lesson_04.json")
+        lesson = json.loads(path.read_text(encoding="utf-8"))
+        card = next(section for section in lesson["sections"] if section["section_no"] == 1)["cards"][4]
+        self.assertEqual(card["type"], "reverse_builder")
+        self.assertEqual(card["zh"], "老师，您好！")
+        self.assertEqual(card["answer_tokens"]["ru"], ["Преподаватель,", "здравствуйте!"])
+        self.assertEqual(card["translation"]["ru"], "Преподаватель, здравствуйте!")
+        self.assertCountEqual(card["tokens"]["ru"], ["AI", "здравствуйте!", "Сяоюй", "Преподаватель,"])
+        self.assertIn("Здравствуйте, преподаватель!", card["explanation"]["ru"])
+
     def test_n1_overlay_fails_on_reordered_cards(self):
         from scripts.hsk30.apply_learning_overlays import apply_nhsk1_pilot_feedback
         path = Path("app/static/course_v3_data/nhsk1/lesson_01.json")
