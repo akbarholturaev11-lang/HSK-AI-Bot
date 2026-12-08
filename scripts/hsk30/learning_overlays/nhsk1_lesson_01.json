@@ -274,9 +274,13 @@
       "card_no": 5,
       "type": "reverse_builder",
       "expected_answer": "老师，您好！",
+      "ru_reverse_builder": {
+        "expected_answer_tokens": ["Здравствуйте", "преподаватель"],
+        "answer_tokens": ["Преподаватель,", "здравствуйте!"]
+      },
       "explanation": {
         "uz": "老师，您好！(Lǎoshī, nín hǎo!) — o'qituvchiga hurmatli salom. 老师 murojaati va 您 hurmat shakliga e'tibor bering.",
-        "ru": "老师，您好！(Lǎoshī, nín hǎo!) — приветствие учителя. 老师 — обращение, 您 — вежливое «Вы».",
+        "ru": "Здесь сначала обращение 老师 («преподаватель»), затем вежливое приветствие 您好. В обычной русской речи «Здравствуйте, преподаватель!» тоже верно.",
         "tj": "老师，您好！(Lǎoshī, nín hǎo!) — салом ба устод. 老师 — муроҷиат, 您 — «Шумо»-и эҳтиромӣ."
       }
     },

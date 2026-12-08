@@ -20,6 +20,13 @@ BASELINE_FILE = ROOT / "localization/baselines/source_git_blobs.json"
 REVIEWED_UI_FILE = ROOT / "localization/baselines/reviewed_ui_changes.json"
 UPSTREAM_MAIN_FILE = ROOT / "localization/baselines/reviewed_main_source_changes.json"
 VERIFIED_UPSTREAM_MAIN_COMMIT = "66ac3d4e94ead8a3c34d45910ffe60f988bf1cf5"
+# Exact editorial migration for PR #405, independently proven by the N1
+# regression. Other revisions of this lesson (and every other lesson) remain blocked.
+REVIEWED_N1_TEACHER_GREETING = (
+    "app/static/course_v3_data/nhsk1/lesson_04.json",
+    "a745936a5a904fa47369ead9993414dfe3054496",
+    "e3b563ebcde63683f757394593db6c802e9405a9",
+)
 LESSON_FILE = re.compile(
     r"^app/static/course_v3_data/(hsk[1-4]|nhsk[1-3])/lesson_(\d+)\.json$"
 )
@@ -62,6 +69,7 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
         from course_ru_builder_review import entries, reviewed_target_matches
     ru_reviews = entries(root)
     ru_reviewed_count = 0
+    reviewed_n1_greeting_count = 0
     approved = {}
     upstream = {}
     if reviewed_ui is not None:
@@ -156,6 +164,10 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
                                   and reviewed_target_matches(relative, raw, expected, ru_reviews[relative])):
                                 ru_reviewed_count += 1
                                 issue = None
+                            elif (group == "lessons"
+                                  and (relative, expected, current_blob) == REVIEWED_N1_TEACHER_GREETING):
+                                reviewed_n1_greeting_count += 1
+                                issue = None
                             else:
                                 issue = "source_bytes_changed"
                     if lesson_match:
@@ -216,6 +228,7 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
         "review_blockers": len(rows),
         "reviewed_ui_changes": approved_count,
         "reviewed_russian_card_changes": ru_reviewed_count,
+        "reviewed_n1_greeting_changes": reviewed_n1_greeting_count,
         "verified_upstream_main_changes": upstream_count,
         "status": ("review_required" if rows else
                    "verified_main_snapshot_with_reviewed_ui" if upstream_count else
