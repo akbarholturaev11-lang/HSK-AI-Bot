@@ -54,13 +54,13 @@
       "tj": "Чӣ тавр мегӯед, ки ҳоло чӣ кор мекунед?",
       "uz": "Hozir nima qilayotganingizni qanday aytasiz?"
     },
-    "next_source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+    "next_source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
     "next_task_id": "hsk1.state_reading_now.v1.mission",
     "source_sha": "ed27c87c7b1372a261a3c2abec60baeed9536aedad29d1288191a705f0f8bd35",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "2e190fe22d69082e61a5fba70a791a96c8b635cc0b0bafb0298a38485319631c",
+  "digest": "ba59bc7f6cc2e1bc06e59f6dced991b9a0564aa8145abb5835a87091d3003239",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
 }

@@ -55,6 +55,13 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
     rows = []
     approved_count = 0
     upstream_count = 0
+    # Exact editorial patch proof; this is not a blanket hash refresh.
+    if __package__:
+        from .course_ru_builder_review import entries, reviewed_target_matches
+    else:
+        from course_ru_builder_review import entries, reviewed_target_matches
+    ru_reviews = entries(root)
+    ru_reviewed_count = 0
     approved = {}
     upstream = {}
     if reviewed_ui is not None:
@@ -145,6 +152,10 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
                                     and upstream_note["upstream_main_sha1"] == current_blob):
                                 upstream_count += 1
                                 issue = None
+                            elif (group == "lessons" and relative in ru_reviews
+                                  and reviewed_target_matches(relative, raw, expected, ru_reviews[relative])):
+                                ru_reviewed_count += 1
+                                issue = None
                             else:
                                 issue = "source_bytes_changed"
                     if lesson_match:
@@ -166,6 +177,8 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
             if issue:
                 rows.append({"path": relative, "group": group, "issue": issue})
 
+    if set(ru_reviews) - seen:
+        raise ValueError("reviewed Russian lesson contains unknown frozen source")
     if set(approved) - seen:
         raise ValueError("reviewed UI migration contains unknown frozen source")
     if set(upstream) - seen:
@@ -202,6 +215,7 @@ def check_baseline(root: Path, baseline: dict, reviewed_ui: dict | None = None,
         "lesson_tracks": dict(sorted(lesson_tracks.items())),
         "review_blockers": len(rows),
         "reviewed_ui_changes": approved_count,
+        "reviewed_russian_card_changes": ru_reviewed_count,
         "verified_upstream_main_changes": upstream_count,
         "status": ("review_required" if rows else
                    "verified_main_snapshot_with_reviewed_ui" if upstream_count else
