@@ -10,6 +10,9 @@ Scope: existing RU/UZ/TJ localized public pages. Evidence only; no copy or runti
 | ru/tj | 3 | 3 | 30 | 30 |
 | ru/uz | 2 | 2 | 20 | 20 |
 
+## Owner-confirmed local search behavior — 2026-12-09
+The owner confirms from personal firsthand experience that Tajik learners also search using everyday/non-diacritic spellings rather than consistently using standard literary Tajik. This is qualitative owner testimony, corroborated by the 2026-12-08 autocomplete sample (e.g. `забони хитои`, `омузиши забони хитои`, `лугати забони хитои`, `алифбои забони хитои`). It is not representative population data, proof of individual frequency, or measured monthly volume/KD. Use natural standard Tajik and legitimate variants such as `забони чинӣ` and `забони хитоӣ` on the same existing intent URL; preserve exact informal variants in research and subsequent visible GSC query analysis, without mechanically inserting misspellings or creating duplicate pages. Apply the analogous Latin/Cyrillic grouping for Uzbek. Compare finalized query and landing-page data after rollout; rare/withheld rows and unmeasured demand remain UNKNOWN. The owner has accepted the approach and authorized continuation, not a main merge or an unsupported product claim.
+
 ## Actual own Google query evidence
 | Query | Clicks | Impressions | Average position |
 |---|---:|---:|---:|
