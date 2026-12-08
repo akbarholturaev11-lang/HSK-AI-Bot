@@ -131,7 +131,7 @@ PAGES = {
             ("HSK 2: аз калима ба ҷумла", "Пеш аз маводи нав санҷед, ки оё бе нигоҳ кардан ба тарҷума ҷумлаи сода сохта метавонед. Барои машқ як хабарро ба савол табдил диҳед, шахс ё вақтро иваз кунед ва фарқи маъноро шарҳ диҳед."),
             ("HSK 3: матнро бо маъно хонед", "Ҳангоми хондани гуфтугӯ аввал мавзӯъро фаҳмед, баъд калимаҳои ношиносро ҷудо кунед. Ҳар ҷумларо калима ба калима тарҷума накунед. Дар охир мазмунро бо чанд ҷумлаи кӯтоҳи худ бозгӯ кунед."),
             ("HSK 4: истифодаи дақиқтар", "Дар маводи HSK 4 ба интихоби калима ва робитаи ҷумлаҳо диққат диҳед. Ду ҷумлаи монандро муқоиса кунед: чаро дар яке ин калима муносиб аст? Барои ҷавоб аз мисолҳои дарс ва шарҳи AI истифода баред, сипас худатон мисол нависед."),
-            ("Реҷаи такрор", "Пешниҳод: аввал маводи дирӯзаро бе ҷавоб бинед, баъд як қисми дарсро гузаред ва дар охир хатоҳоро таҳлил кунед. Дар HSK AI тестҳо, луғат, пешрафт ва такрори хатоҳо мавҷуданд. Суръатро ба фаҳмиши худ мувофиқ кунед."),
+            ("Санҷиши дарсӣ ва муайян кардани сатҳи HSK", "Аввал маводи дирӯзаро аз хотир такрор кунед, баъд дарсро гузаред ва хатоҳоро таҳлил кунед. Санҷиши муайян кардани сатҳ барои интихоби оғози омӯзиш кумак мекунад. Санҷиши дарсӣ ва муайян кардани сатҳ ҷойи имтиҳони расмии озмоишии HSK-ро намегиранд. Шартҳои дастрасиро дар барнома санҷед."),
             ("Курсро дар куҷо кушоем?", "Барномаи HSK AI-ро барои Android, macOS ё Windows аз саҳифаи боргирӣ гиред ё тавассути Telegram Mini App омӯзед. HSK AI тоҷикӣ, русӣ ва ӯзбекиро дастгирӣ мекунад. Шартҳои дастрасӣ дар барнома нишон дода мешаванд."),
         ],
     },
@@ -141,7 +141,7 @@ PAGES = {
         "h1": "Забони чиниро аз сифр чӣ гуна омӯзем?",
         "intro": "Дар оғоз се чизро якҷо омӯзед: садо, шакли иероглиф ва маъно. HSK AI — платформаи AI барои омӯзандагони тоҷикзабон — барои ин кор курсҳои HSK 1–4 ва машқҳоро дар Android, desktop ва Telegram Mini App пешниҳод мекунад.",
         "sections": [
-            ("Пинйинро ҳамчун роҳнамои садо истифода баред", "Пинйин навишти талаффуз бо ҳарфҳои лотинӣ аст. Он тарҷума нест ва талаффузаш ҳамеша ба хондани ҳарфи лотинӣ дар тоҷикӣ монанд нест. Намунаи овозиро гӯш кунед ва баъд аз рӯйи пинйин такрор намоед."),
+            ("Алифбои забони хитоӣ: пинйин ва иероглиф", "Навишти чинӣ аз алифбои одии ҳарфӣ иборат нест: дар он иероглифҳо истифода мешаванд. Пинйин навишти талаффуз бо ҳарфҳои лотинӣ аст. Он тарҷума нест ва талаффузаш ҳамеша ба хондани ҳарфи лотинӣ дар тоҷикӣ монанд нест. Намунаи овозиро гӯш кунед ва баъд аз рӯйи пинйин такрор намоед."),
             ("Оҳанг ҷузъи калима аст", "Дар чинии мандарин чор оҳанги асосӣ ва оҳанги бетараф ҳаст. Масалан, 妈 — mā — модар; 马 — mǎ — асп. Аломати болои садонокро нодида нагиред. Аввал ҳар калимаро ҷудо, баъд дар ҷумла гӯш кунед."),
             ("Иероглиф, пинйин ва маъно", "Барои ҳар калима се сутун созед: иероглиф, пинйин, маънои тоҷикӣ. Як сутунро пӯшонда, аз хотир ҷавоб диҳед. Агар танҳо пинйинро хонед, шинохтани худи иероглифро алоҳида машқ кунед."),
             ("Ҷумлаи аввалро тағйир диҳед", "Намуна: 我学中文。 — Wǒ xué Zhōngwén. — Ман забони чинӣ меомӯзам. Барои савол зарраи 吗 — ma-ро дар охир илова кунед: 你学中文吗？ — Nǐ xué Zhōngwén ma? — Оё ту забони чинӣ меомӯзӣ? Санҷиш: барои «Ман забони чинӣ меомӯзам» кадом ҷонишин лозим аст — 我 (wǒ) ё 你 (nǐ)? Ҷавоб: 我 (wǒ) — ман; 你 (nǐ) — ту."),
@@ -189,7 +189,7 @@ PAGES.update({
             ("HSK 2: gap tuzishni mashq qiling", "Tanish so‘zlarni yangi vaziyatda ishlating. Gapdagi shaxs yoki vaqtni almashtirib, ma’no qanday o‘zgarishini tekshiring."),
             ("HSK 3: matnni mazmuni bilan o‘qing", "Avval dialogning umumiy mazmunini tushuning, so‘ng notanish so‘zlarni ajrating. Oxirida fikrni o‘z so‘zlaringiz bilan qayta ayting."),
             ("HSK 4: aniqroq ifoda qiling", "O‘xshash so‘z va gaplarni dars misollari bilan taqqoslang. AI izohidan yordam sifatida foydalaning va o‘zingiz yangi misol tuzing."),
-            ("Dars va takrorni bog‘lang", "Mini App’da darslarni ketma-ket o‘ting, testlarni bajaring va xatolarga qayting. Mavjud darajalar hamda kirish shartlari ilovaning o‘zida ko‘rsatiladi."),
+            ("HSK dars testlari va darajani aniqlash", "Darslarni ketma-ket o‘ting, dars testlarini bajaring va xatolarga qayting. Darajani aniqlash testi o‘qishni qayerdan boshlashni tanlashga yordam beradi. Dars testlari va daraja testi rasmiy HSK sinov imtihonining o‘rnini bosmaydi. Mavjud darajalar hamda kirish shartlari ilovaning o‘zida ko‘rsatiladi."),
         ],
     ),
     "/ru/hsk/": _page(
@@ -203,7 +203,7 @@ PAGES.update({
             ("HSK 2: практикуйте построение фраз", "Используйте знакомую лексику в новой ситуации. Меняйте в предложении человека или время и проверяйте, как меняется смысл."),
             ("HSK 3: читайте, понимая содержание", "Сначала уловите общий смысл диалога, затем разберите незнакомые слова. В конце перескажите содержание своими словами."),
             ("HSK 4: выражайте мысли точнее", "Сравнивайте похожие слова и предложения на примерах из урока. Используйте объяснение AI как подсказку и составьте собственный пример."),
-            ("Связывайте урок и повторение", "Проходите уроки в Mini App по порядку, выполняйте тесты и возвращайтесь к ошибкам. Доступные уровни и условия доступа показаны в приложении."),
+            ("Учебные тесты HSK и определение уровня", "Проходите уроки по порядку, выполняйте учебные тесты и возвращайтесь к ошибкам. Тест определения уровня помогает выбрать начало обучения. Учебные тесты и проверка уровня не заменяют официальный пробный экзамен HSK. Доступные уровни и условия доступа показаны в приложении."),
         ],
     ),
     "/uz/learn-chinese/": _page(
@@ -213,7 +213,7 @@ PAGES.update({
         "Xitoy tilini noldan qanday o‘rganish kerak?",
         "Boshida tovush, ieroglif va ma’noni birga o‘rganing. HSK AI darslari xitoy tilini HSK 1–4 bosqichlari bo‘yicha o‘rganish va mashq qilishga yordam beradi.",
         [
-            ("Pinyin talaffuzga yo‘l ko‘rsatadi", "Pinyin xitoycha tovushlarni lotin harflarida ko‘rsatadi; u tarjima emas. Harfni o‘qish bilan cheklanmay, audio namunani tinglang va takrorlang."),
+            ("Xitoy tili alifbosi: pinyin va iyeroglif", "Xitoy yozuvida oddiy harfli alifbo emas, iyerogliflar ishlatiladi. Pinyin xitoycha tovushlarni lotin harflarida ko‘rsatadi; u tarjima emas. Harfni o‘qish bilan cheklanmay, audio namunani tinglang va takrorlang."),
             ("Ohangni ham eshiting", "Mandarin tilida to‘rtta asosiy ohang va neytral ohang bor. Masalan, 妈 — mā — ona; 马 — mǎ — ot. Birinchi ohang tekis, uchinchi ohang pastga tushib ko‘tariladi (alohida aytilganda)."),
             ("Iyeroglif, pinyin va tarjima", "Har bir yangi so‘zni uch tomondan eslab qoling: ieroglifini taning, pinyinini ayting va ma’nosini tushuntiring. Bir ustunni yopib, javobni xotiradan toping."),
             ("Birinchi gapni o‘zgartirib ko‘ring", "我学中文。 — Wǒ xué Zhōngwén. — Men xitoy tilini o‘rganyapman. Mashq: «Sen xitoy tilini o‘rganyapsanmi?» deb so‘rang. Javob: 你学中文吗？ — Nǐ xué Zhōngwén ma? 吗 (ma) darak gap oxirida ha/yo‘q savolini hosil qiladi."),
@@ -222,12 +222,12 @@ PAGES.update({
     ),
     "/ru/learn-chinese/": _page(
         "ru", "learn-chinese", "learn-chinese",
-        "Как начать учить китайский язык — HSK AI",
+        "Как учить китайский язык с нуля самостоятельно — HSK AI",
         "Начните с нуля: пиньинь, тоны, иероглифы и простые фразы. Практические советы и курсы HSK AI.",
         "Как учить китайский язык с нуля?",
         "С самого начала связывайте звучание, иероглиф и значение. Уроки HSK AI помогают изучать китайский по уровням HSK 1–4 и сразу переходить к практике.",
         [
-            ("Пиньинь помогает услышать произношение", "Пиньинь записывает китайские звуки латинскими буквами, но не является переводом. Слушайте аудиообразец и повторяйте, а не полагайтесь только на чтение."),
+            ("Китайский алфавит: иероглифы и пиньинь", "Китайское письмо использует иероглифы, а не обычный буквенный алфавит. Пиньинь записывает китайские звуки латинскими буквами, но не является переводом. Слушайте аудиообразец и повторяйте, а не полагайтесь только на чтение."),
             ("Слушайте тоны", "В мандаринском китайском четыре основных тона и нейтральный тон. Например, 妈 — mā — мама; 马 — mǎ — лошадь. Первый тон ровный, третий в изолированном произношении понижается и поднимается."),
             ("Иероглиф, пиньинь и перевод", "Запоминайте новое слово с трёх сторон: узнавайте иероглиф, произносите пиньинь и вспоминайте значение. Закройте один столбец и проверьте себя."),
             ("Измените первую фразу", "我学中文。 — Wǒ xué Zhōngwén. — Я учу китайский. Задание: спросите «Ты учишь китайский?». Ответ: 你学中文吗？ — Nǐ xué Zhōngwén ma? Частица 吗 (ma) в конце утвердительного предложения образует вопрос с ответом «да» или «нет»."),

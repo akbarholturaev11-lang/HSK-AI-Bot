@@ -55,7 +55,7 @@ Two Uzbek Cyrillic beginner phrases are the strongest first-party nonbrand fit; 
 | RU | Linglong | https://linglong-chinese.com/ | Language study, HSK and studying in China |
 
 ## Reviewed priority clusters
-P1 = strongest product fit + evidence, P2 = validate capability or useful original sample first, Defer/Exclude = no publishing from this sample. Ordinal editorial priority only, not volume, KD or performance. Relevant comparators: beginner Zitou/Jiao/MRB/ChineseLab; vocabulary Chinese+/Pandawed/Laowai/Hanzidashi; exam Tomyo/Hanzi Pass/HSKBoost/Triumph; AI Jiao/NestChinese/Master Wang. Preserve one URL per localized intent. The 195 raw phrases are a candidate corpus, not 195 approved keywords. Remaining raw candidates not listed in this table are unreviewed and must not automatically drive copy.
+P1 = strongest product fit + evidence, P2 = validate capability or useful original sample first, Defer/Exclude = no publishing from this sample. Ordinal editorial priority only, not volume, KD or performance. Relevant comparators: beginner Zitou/Jiao/MRB/ChineseLab; vocabulary Chinese+/Pandawed/Laowai/Hanzidashi; exam Tomyo/Hanzi Pass/HSKBoost/Triumph; AI Jiao/NestChinese/Master Wang. Preserve one URL per localized intent. The 195 raw phrases are a candidate corpus, not 195 approved keywords. The subsequent complete candidate review below assigns every distinct returned phrase a disposition; no automatic copy insertion.
 
 |Content locale | Market parameter | Exact phrases | Evidence | Intent | Existing target | Priority | Action|
 |---|---|---|---|---|---|---|---|
@@ -127,3 +127,208 @@ Source and exact seed market preserved. Each row is the returned ordered list, n
 
 ## Next gate
 Review selected phrases against existing content and verified product capabilities (including placement and actual exam exercise boundaries), then update shared localized content naturally. No separate city pages, unsupported full mock exams, unauthorized textbook PDFs, answer keys, fabricated search volume/KD, or bulk dictionary pages. Existing evidence from Dec 7 remains separate; no claim that every phrase is newly discovered. Weekly measurement and further legitimate external data remain open.
+
+## Complete candidate review — 2026-12-08
+
+195 distinct normalized phrases, exactly one disposition per phrase: 68 use (natural intent, not exact keyword stuffing), 77 conditional, 17 defer, 33 exclude. Market parameters are source metadata; they do not prove language of a phrase or geographic ranking. English HSK terms in UZ/TJ samples map to local learner content, not new English acquisition pages. 'Use' means appropriate for existing intent, not an instruction to insert every phrase. All monthly volume/KD remain unknown. Conditional phrases require truthful product/official-source verification; use existing examples where they already satisfy intent, otherwise leave deferred. Competitor comparators and original evidence above apply by cluster; no unsupported page-level rank claims.
+
+| Exact phrase | Observed hl/gl | Disposition | Existing route | Reason |
+|---|---|---|---|---|
+| hsk 2 | ru/ru, uz/uz | use | /ru/hsk/, /uz/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 2 учебник | ru/ru | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 2 пробный тест | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk 2 3.0 учебник | ru/ru | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 2 3.0 | ru/ru | use | /ru/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 2 workbook ответы | ru/ru | exclude | — | file/answer key or named external text |
+| hsk 2 слова | ru/ru | use | /ru/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 2 3.0 учебник скачать | ru/ru | exclude | — | file/answer key or named external text |
+| hsk 2 standard course | ru/ru | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 2 аудио к рабочей тетради | ru/ru | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 3 | ru/ru | use | /ru/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 3.0 | ru/ru | use | /ru/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 3 учебник | ru/ru | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 3.0 учебник | ru/ru | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 3 пробный тест | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk 3 standard course | ru/ru, uz/uz | conditional | /ru/hsk/, /uz/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 3 это какой уровень | ru/ru | use | /ru/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 3 3.0 учебник | ru/ru | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 3.0 сколько слов | ru/ru | conditional | /ru/hsk/ | edition/official syllabus or unsupported N4; no current claims |
+| hsk 3 3.0 | ru/ru | use | /ru/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 4 | ru/ru, tg/tj | use | /ru/hsk/, /tj/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 4 3.0 учебник | ru/ru | conditional | /ru/hsk/ | edition/official syllabus or unsupported N4; no current claims |
+| hsk 4 учебник | ru/ru | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 4 это какой уровень | ru/ru | use | /ru/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 4 3.0 | ru/ru, uz/uz, tg/tj | conditional | /ru/hsk/, /uz/hsk/, /tj/hsk/ | edition/official syllabus or unsupported N4; no current claims |
+| hsk 4 пробный тест | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk 4 standard course pdf | ru/ru | exclude | — | file/answer key or named external text |
+| hsk 4 workbook answers | ru/ru, tg/tj | exclude | — | file/answer key or named external text |
+| hsk 4 3.0 слова | ru/ru | conditional | /ru/hsk/ | edition/official syllabus or unsupported N4; no current claims |
+| hsk 4 standard course | ru/ru | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 3.0 учебник скачать | ru/ru | exclude | — | file/answer key or named external text |
+| hsk 3.0 список слов | ru/ru | conditional | /ru/hsk/ | edition/official syllabus or unsupported N4; no current claims |
+| hsk 3.0 учебник pdf | ru/ru | exclude | — | file/answer key or named external text |
+| hsk 3.0 пробный тест | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk 3.0 vocabulary list | ru/ru | conditional | /ru/hsk/ | edition/official syllabus or unsupported N4; no current claims |
+| hsk 3.0 слова | ru/ru | conditional | /ru/hsk/ | edition/official syllabus or unsupported N4; no current claims |
+| hsk 3.0 тесты | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| китайский язык самостоятельно | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык самостоятельное изучение | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| учить китайский язык самостоятельно с нуля | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| учить китайский язык самостоятельно | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| учить китайский язык самостоятельно с нуля бесплатно | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык с нуля самостоятельно учебник | ru/ru | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| как начать изучать китайский язык самостоятельно | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| как начать учить китайский язык самостоятельно | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| сложно ли учить китайский язык самостоятельно | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык для начинающих | ru/ru, ru/tj | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык для начинающих pdf | ru/ru, ru/tj | exclude | — | file/answer key or named external text |
+| китайский язык для начинающих с нуля самоучитель | ru/ru, ru/tj | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| китайский язык для начинающих с иллюстрациями | ru/ru, ru/tj | conditional | /ru/learn-chinese/ | specific content format not verified; no promise |
+| китайский язык для начинающих урок 1 | ru/ru, ru/tj | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык для начинающих учебник | ru/ru, ru/tj | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| китайский язык для начинающих видео уроки | ru/ru, ru/tj | conditional | /ru/learn-chinese/ | specific content format not verified; no promise |
+| китайский язык для начинающих курсы | ru/ru, ru/tj | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык для начинающих книга | ru/ru, ru/tj | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| китайский язык для начинающих спб | ru/ru, ru/tj | defer | — | local service/other audience or external exam administration |
+| китайский словарь | ru/ru | conditional | /ru/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| китайский словарь онлайн | ru/ru | conditional | /ru/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| китайский словарь с произношением | ru/ru | conditional | /ru/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| китайский словарь с написанием иероглифов | ru/ru | conditional | /ru/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| китайский словарь с переводом на русский | ru/ru | conditional | /ru/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| китайский словарь по ключам | ru/ru | conditional | /ru/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| китайский словарь с рукописным вводом | ru/ru | conditional | /ru/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| китайский словарь иероглифов | ru/ru | conditional | /ru/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| китайский словарь с переводом | ru/ru | conditional | /ru/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| китайский словарь для начинающих | ru/ru | conditional | /ru/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| китайский язык грамматика | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык грамматика для начинающих | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык грамматика для начинающих москаленко | ru/ru | exclude | — | file/answer key or named external text |
+| китайский язык грамматика для продолжающих | ru/ru | conditional | /ru/learn-chinese/ | specific content format not verified; no promise |
+| китайский язык грамматика для начинающих pdf | ru/ru | exclude | — | file/answer key or named external text |
+| китайский язык грамматика с упражнениями | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык грамматика для начинающих скачать | ru/ru | exclude | — | file/answer key or named external text |
+| москаленко китайский язык грамматика для продолжающих | ru/ru | exclude | — | file/answer key or named external text |
+| китайский язык полная грамматика в схемах и таблицах | ru/ru | conditional | /ru/learn-chinese/ | specific content format not verified; no promise |
+| китайский язык полная грамматика в схемах и таблицах pdf | ru/ru | exclude | — | file/answer key or named external text |
+| китайский язык произношение | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык цифры произношение | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| пиньинь китайский язык произношение | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык с русским произношением | ru/ru | conditional | /ru/learn-chinese/ | specific content format not verified; no promise |
+| тест на уровень китайского | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| тест на уровень китайского онлайн | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| тест на уровень китайского а1 | ru/ru | conditional | /ru/hsk/ | edition/official syllabus or unsupported N4; no current claims |
+| тест на уровень китайского hsk | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| быстрый тест на уровень китайского | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| пройти тест на уровень китайского языка | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| тест на начальный уровень китайского языка | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| китайский язык с ии | ru/ru | use | /ru/ai-chinese-teacher/ | AI helper intent (seed echo only) |
+| xitoy tili alifbosi pdf | uz/uz | exclude | — | file/answer key or named external text |
+| xitoy tili alifbosi uzbek tilida | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tili vakansiya | uz/uz | defer | — | local service/other audience or external exam administration |
+| xitoy tili kirish ballari 2026 | uz/uz | defer | — | local service/other audience or external exam administration |
+| xitoy tilida raqamlar | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tili 0 dan | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tili kurslari narxlari | uz/uz | conditional | /uz/guide/subscription/ | price intent; only existing verified subscription page |
+| xitoy tilida kalitlar | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tili kurslari toshkent | uz/uz | defer | — | local service/other audience or external exam administration |
+| xitoy tili kurslari | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tili darslari | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tili grammatikasi | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tili grammatikasi pdf | uz/uz | exclude | — | file/answer key or named external text |
+| xitoy tili alifbosi | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tili alifbosi rasmi | uz/uz | conditional | /uz/learn-chinese/ | specific content format not verified; no promise |
+| xitoy tili alifbosi nechta | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tili alifbosi nechta harf bor | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tili alifbosida nechta harf bor | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| hsk 2 mock test pdf | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 2 new version pdf | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 2 student book | uz/uz | conditional | /uz/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 2 vocabulary | uz/uz | use | /uz/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 2 mock test | uz/uz | conditional | /uz/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk 2 test | uz/uz | conditional | /uz/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk 2 vocabulary pdf | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 2 new | uz/uz | use | /uz/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 2 book | uz/uz | conditional | /uz/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 3 book pdf | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 3 mock test | uz/uz | conditional | /uz/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk 3 vocabulary pdf | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 3 new version | uz/uz | use | /uz/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 3 words | uz/uz | use | /uz/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 3 new workbook answers | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 3.0 textbook | uz/uz | conditional | /uz/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 3 new version pdf | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 3 workbook audio answers | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 4 book | uz/uz, tg/tj | conditional | /uz/hsk/, /tj/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 4 pdf | uz/uz, tg/tj | exclude | — | file/answer key or named external text |
+| hsk 4 mock test pdf | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 4 shang workbook answers | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 4 xia workbook answers | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 4 xia | uz/uz | conditional | /uz/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 4 book pdf | uz/uz | exclude | — | file/answer key or named external text |
+| hsk 4 shang workbook audio | uz/uz | conditional | /uz/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 4 workbook pdf | uz/uz, tg/tj | exclude | — | file/answer key or named external text |
+| hsk imtihoni | uz/uz | use | /uz/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk imtihoni haqida | uz/uz | use | /uz/hsk/ | level/vocabulary/edition overview within verified coverage |
+| хитойча лугат | uz/uz | conditional | /uz/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| хитойча узбекча лугат | uz/uz | conditional | /uz/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| забони хитои | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| омузиши забони хитои | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| омухтани забони хитои | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| алифбои забони хитои | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| иловаги забони хитои | tg/tj | defer | — | ambiguous Tajik phrase; native review |
+| лугати забони хитои | tg/tj | conditional | /tj/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| курси забони хитои | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| омузиши забони хитои дар душанбе | tg/tj | defer | — | local service/other audience or external exam administration |
+| курси забони хитои дар душанбе | tg/tj | defer | — | local service/other audience or external exam administration |
+| салом бо забони хитои | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| забони чини | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| омузиши забони чини | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| маркази омузиши забони хитои дар душанбе | tg/tj | defer | — | local service/other audience or external exam administration |
+| маркази омузиши забони хитои | tg/tj | defer | — | local service/other audience or external exam administration |
+| hsk 1 workbook | tg/tj | conditional | /tj/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 1 3.0 book pdf | tg/tj | exclude | — | file/answer key or named external text |
+| hsk 1 | tg/tj | use | /tj/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 1 book | tg/tj | conditional | /tj/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 1 vocabulary | tg/tj | use | /tj/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 1 textbook | tg/tj | conditional | /tj/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| hsk 1 test | tg/tj | conditional | /tj/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk 1 vocabulary pdf | tg/tj | exclude | — | file/answer key or named external text |
+| hsk 1 book pdf | tg/tj | exclude | — | file/answer key or named external text |
+| hsk 1 3.0 | tg/tj | use | /tj/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 4 vocabulary | tg/tj | use | /tj/hsk/ | level/vocabulary/edition overview within verified coverage |
+| hsk 4 mock test | tg/tj | conditional | /tj/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk 4 textbook pdf | tg/tj | exclude | — | file/answer key or named external text |
+| hsk 4 test | tg/tj | conditional | /tj/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| китайский язык онлайн | ru/tj | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык онлайн школа | ru/tj | defer | — | local service/other audience or external exam administration |
+| китайский язык онлайн для детей | ru/tj | defer | — | local service/other audience or external exam administration |
+| китайский язык онлайн курсы | ru/tj | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык онлайн уроки бесплатно | ru/tj | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык онлайн репетитор | ru/tj | defer | — | local service/other audience or external exam administration |
+| китайский язык онлайн курсы для детей | ru/tj | defer | — | local service/other audience or external exam administration |
+| китайский язык онлайн обучение | ru/tj | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык онлайн занятия | ru/tj | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык онлайн уроки | ru/tj | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| hsk тест | ru/tj, ru/uz | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk тест онлайн | ru/tj, ru/uz | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk тест цена | ru/tj, ru/uz | defer | — | local service/other audience or external exam administration |
+| hsk тест результаты | ru/tj, ru/uz | defer | — | local service/other audience or external exam administration |
+| hsk тест в алматы | ru/tj, ru/uz | defer | — | local service/other audience or external exam administration |
+| hsk тест это | ru/tj, ru/uz | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk тест пробный | ru/tj, ru/uz | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk тест 1 | ru/tj, ru/uz | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk test | ru/tj, ru/uz | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| hsk test online | ru/tj, ru/uz | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
+| китайский язык с нуля для детей | ru/uz | defer | — | local service/other audience or external exam administration |
+| китайский язык с нуля | ru/uz | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык с нуля бесплатно | ru/uz | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык с нуля для взрослых | ru/uz | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык с нуля алфавит | ru/uz | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык с нуля онлайн бесплатно | ru/uz | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык с нуля самостоятельно | ru/uz | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык с нуля учебник | ru/uz | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| китайский язык с нуля книги | ru/uz | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
+| китайский язык с нуля pdf | ru/uz | exclude | — | file/answer key or named external text |
+
+### Applied first copy pass
+Keep existing layout, route, sections and shared renderer. Extend first beginner section in each locale to answer alphabet/Hanzi/pinyin questions and clarify Mandarin pronunciation. Expand HSK practice descriptions to distinguish course quizzes/placement from official mock examinations; mention current access conditions without new entitlement figures. Russian title now reflects independent beginner intent; UZ title/heading already cover beginner intent; Tajik natural copy uses both чинӣ and хитоӣ without misspelled keyword stuffing. All six pages keep existing HSK coverage and worked examples. No new routes, media, tracking or paid queries. Existing related-link inventory and legal/download routes preserved. New focused public HTML test covers localized markers; runtime CI pending. Further conditional opportunities (full dictionary/exam simulation, exact edition word totals, book provenance) require separate proof and are not promised.

@@ -324,6 +324,20 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
             for value in ("我学中文。", "Wǒ xué Zhōngwén."):
                 self.assertIn(value, ai)
 
+    async def test_search_intent_copy_is_localized_and_preserves_exam_boundary(self):
+        for lang, alphabet, boundary in (
+            ("ru", "Китайский алфавит: иероглифы и пиньинь", "не заменяют официальный пробный экзамен HSK"),
+            ("uz", "Xitoy tili alifbosi: pinyin va iyeroglif", "rasmiy HSK sinov imtihonining o‘rnini bosmaydi"),
+            ("tj", "Алифбои забони хитоӣ: пинйин ва иероглиф", "ҷойи имтиҳони расмии озмоишии HSK-ро намегиранд"),
+        ):
+            beginner = await self.client.get(f"/{lang}/learn-chinese/")
+            hsk = await self.client.get(f"/{lang}/hsk/")
+            self.assertEqual(beginner.status_code, 200)
+            self.assertEqual(hsk.status_code, 200)
+            self.assertIn(alphabet, beginner.text)
+            self.assertIn(boundary, hsk.text)
+            self.assertIn("N1–N3", hsk.text)
+
     def test_shared_course_projection_does_not_expose_extra_fields(self):
         from app.services.course_sales_preview import sales_value_projection
         raw = json.loads(Path("app/static/course_v3_data/hsk1/lesson_03.json").read_text(encoding="utf-8"))
