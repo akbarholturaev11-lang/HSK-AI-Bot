@@ -101,6 +101,21 @@ class Nhsk1LearningContractTests(unittest.TestCase):
         self.assertCountEqual(card["tokens"]["ru"], ["AI", "здравствуйте!", "Сяоюй", "Преподаватель,"])
         self.assertIn("Здравствуйте, преподаватель!", card["explanation"]["ru"])
 
+    def test_russian_teacher_greeting_is_the_only_frozen_content_edit(self):
+        from scripts.i18n_baseline_guard import REVIEWED_N1_TEACHER_GREETING, git_blob_sha1
+        filename, baseline_sha, reviewed_sha = REVIEWED_N1_TEACHER_GREETING
+        raw = Path(filename).read_bytes()
+        self.assertEqual(git_blob_sha1(raw), reviewed_sha)
+        lesson = json.loads(raw)
+        card = next(section for section in lesson["sections"] if section["section_no"] == 1)["cards"][4]
+        self.assertEqual((card["type"], card["zh"]), ("reverse_builder", "老师，您好！"))
+        card["translation"]["ru"] = "Здравствуйте, преподаватель!"
+        card["tokens"]["ru"] = ["AI", "Здравствуйте", "Сяоюй", "преподаватель"]
+        card["answer_tokens"]["ru"] = ["Здравствуйте", "преподаватель"]
+        card["explanation"]["ru"] = "老师，您好！(Lǎoshī, nín hǎo!) — приветствие учителя. 老师 — обращение, 您 — вежливое «Вы»."
+        restored = (json.dumps(lesson, ensure_ascii=False, indent=2) + "\n").encode()
+        self.assertEqual(git_blob_sha1(restored), baseline_sha)
+
     def test_n1_overlay_fails_on_reordered_cards(self):
         from scripts.hsk30.apply_learning_overlays import apply_nhsk1_pilot_feedback
         path = Path("app/static/course_v3_data/nhsk1/lesson_01.json")
