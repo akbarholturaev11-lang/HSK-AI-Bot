@@ -6,6 +6,9 @@ from sqlalchemy import Float, String, and_, case, cast, func, literal, or_, sele
 from app.admin_api.pwa_analytics import _known
 from app.admin_api.pwa_metrics import _window
 from app.db.models.ai_usage import AIUsageEvent as Usage
+from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
+from app.services.admin_analytics_identity import analytics_user_join
+from app.services.public_site_analytics_service import SIGNUP_DECLARED_SOURCES
 from app.db.models.lava import LavaInvoice
 from app.db.models.payment import Payment
 from app.db.models.portfolio import PortfolioTransaction as Ledger
@@ -206,6 +209,66 @@ async def platform_sources_metrics(db, *, platform, since, now):
     return result
 
 
+async def declared_signup_cohort(db, *, since, now):
+    """Mature signup cohorts only; declared campaign labels are not visit attribution.
+
+    Reuse the canonical ownership and approved subscription-payment definitions.
+    Each account gets the same half-open seven-day observation window, across
+    clients. Starts, retries, pending receipts and HSK3 unlocks do not count.
+    No per-account results, raw labels or unique-visitor denominator leave SQL.
+    """
+    end = now - timedelta(days=7)
+    start = end - (now - since) if since is not None else None
+    source = User.signup_declared_source
+    eligible = (
+        source.in_(tuple(sorted(SIGNUP_DECLARED_SOURCES))),
+        User.created_at <= end,
+        *([User.created_at > start] if start is not None else []),
+    )
+    # Match existing learning analytics' server-written completion evidence.
+    # Exclude legacy unowned rows without a positive Telegram identity.
+    lesson_owner = and_(analytics_user_join(Event),
+                        or_(Event.user_id.is_not(None), Event.telegram_id > 0))
+    payment_at = func.coalesce(Payment.reviewed_at, Payment.submitted_at)
+    first_paid = select(func.min(payment_at)).where(
+        _payment_user_join(), Payment.payment_status == "approved",
+        Payment.plan_type != HSK30_UNLOCK_PLAN_TYPE, payment_at <= now,
+    ).correlate(User).scalar_subquery()
+
+    def within_first_week(at):
+        if db.get_bind().dialect.name == "postgresql":
+            return and_(at >= User.created_at, at < User.created_at + timedelta(days=7))
+        return and_(func.julianday(at) >= func.julianday(User.created_at),
+                    func.julianday(at) < func.julianday(User.created_at) + 7)
+
+    completed = select(Event.id).where(
+        lesson_owner, Event.event_name.in_(("lesson_completed", "book_lesson_completed")),
+        within_first_week(Event.created_at),
+    ).correlate(User).exists()
+    paid = within_first_week(first_paid)
+    rows = (await db.execute(select(
+        source, func.count(User.id), func.count(User.id).filter(completed),
+        func.count(User.id).filter(paid),
+    ).where(*eligible).group_by(source))).all()
+    result = {
+        "state": "available" if rows else "unavailable",
+        "reason": None if rows else "no_mature_declared_accounts",
+        "basis": "consented declared PWA signup campaign; not verified traffic attribution",
+        "cohort_since_exclusive": start.isoformat() if start else None,
+        "cohort_through_inclusive": end.isoformat(),
+        "observation_days": 7,
+        "rows": [],
+    }
+    for label, accounts, lessons, payments in sorted(rows):
+        result["rows"].append({
+            "source": label, "registered_accounts": int(accounts),
+            "lesson_completed_accounts": int(lessons), "first_approved_pro_accounts": int(payments),
+            "lesson_completion_percent": round(100 * lessons / accounts, 2),
+            "first_approved_pro_percent": round(100 * payments / accounts, 2),
+        })
+    return result
+
+
 async def sources_metrics(db, *, since, now):
     # Collapse unknown/custom source text before it crosses the aggregate boundary.
     source=source_group(Entry.source)
@@ -251,4 +314,5 @@ async def sources_metrics(db, *, since, now):
             'attributed_first_lesson_completions': {'state':'unavailable','reason':'not_instrumented'},
             'attributed_first_paid_accounts': {'state':'unavailable','reason':'not_instrumented'},
             'visitor_to_paid_conversion': {'state':'unavailable','reason':'no_joined_cohort'},
+            'declared_signup_cohort': await declared_signup_cohort(db, since=since, now=now),
         }}

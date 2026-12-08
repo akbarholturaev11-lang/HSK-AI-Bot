@@ -400,6 +400,78 @@ class AnalyticsDefinitionTests(AnalyticsProjectionTests):
         self.assertFalse(allow&set(CLIENT_COURSE_MINIAPP_EVENT_NAMES))
         self.assertFalse(allow&{APP_TELEGRAM_FEEDBACK_RESERVATION,'voice_started','voice_completed','card_seen'})
 
+    async def test_declared_signup_cohort_maturity_ownership_and_first_pro(self):
+        from app.admin_api.pwa_analytics_finance import sources_metrics
+        from app.services.hsk30_unlock_service import HSK30_UNLOCK_PLAN_TYPE
+
+        async with self.sessions() as db:
+            # Mature weekly registrations are in (NOW-14d, NOW-7d].
+            first = await db.get(User, 1)
+            first.created_at = NOW - timedelta(days=10)
+            first.signup_declared_source = "google"
+            second = await db.get(User, 2)
+            second.created_at = NOW - timedelta(days=8)
+            second.signup_declared_source = "google"
+            admin = await db.get(User, 101)
+            admin.signup_declared_source = "PRIVATE arbitrary text"
+            for uid, label, age in ((3, "chatgpt", 7), (4, "chatgpt", 6),
+                                    (5, "google", 14), (6, None, 9),
+                                    (7, "instagram", 9)):
+                db.add(User(id=uid, signup_declared_source=label,
+                            created_at=NOW-timedelta(days=age)))
+            await db.flush()
+            for uid, tid, name, age in (
+                (1, 2002, "lesson_completed", 9),  # canonical owner wins
+                (1, None, "book_lesson_completed", 8),  # duplicate account
+                (2, None, "lesson_started", 7),  # not completion
+                (2, None, "lesson_completed", 9),  # before signup
+                (2, None, "lesson_completed", 1),  # exactly at 7d: excluded
+                (3, None, "lesson_completed", 6),
+                (4, None, "lesson_completed", 5),  # immature
+                (6, None, "lesson_completed", 8),  # unknown source
+            ):
+                db.add(Event(user_id=uid, telegram_id=tid, event_name=name,
+                             created_at=NOW-timedelta(days=age), source="course_miniapp"))
+            for uid, tid, plan, status, age in (
+                (1, 2002, "1_month", "approved", 9),
+                (1, None, "1_month", "approved", 8),  # renewal not new payer
+                (2, None, "1_month", "pending", 7),
+                (2, None, HSK30_UNLOCK_PLAN_TYPE, "approved", 7),
+                (2, None, "1_month", "approved", 1),  # outside first week
+                (3, None, "1_month", "approved", 0),  # exact deadline
+                (7, None, "1_month", "approved", 10),  # prior history
+                (7, None, "1_month", "approved", 8),
+            ):
+                at = NOW-timedelta(days=age)
+                db.add(Payment(user_id=uid, user_telegram_id=tid, plan_type=plan,
+                               payment_status=status, amount=10, currency="USD",
+                               submitted_at=at, reviewed_at=at))
+            await db.commit()
+            result = await sources_metrics(db, since=NOW-timedelta(days=7), now=NOW)
+            empty = await sources_metrics(db, since=NOW-timedelta(days=7),
+                                          now=NOW-timedelta(days=100))
+        coverage = result["website_acquisition_coverage"]
+        cohort = coverage["declared_signup_cohort"]
+        self.assertEqual(cohort["state"], "available")
+        self.assertEqual(cohort["observation_days"], 7)
+        self.assertEqual(cohort["cohort_since_exclusive"], (NOW-timedelta(days=14)).isoformat())
+        rows = {row["source"]: row for row in cohort["rows"]}
+        self.assertEqual(set(rows), {"google", "chatgpt", "instagram"})
+        self.assertEqual(rows["google"], {"source": "google", "registered_accounts": 2,
+            "lesson_completed_accounts": 1, "first_approved_pro_accounts": 1,
+            "lesson_completion_percent": 50.0, "first_approved_pro_percent": 50.0})
+        self.assertEqual(rows["chatgpt"]["registered_accounts"], 1)
+        self.assertEqual(rows["chatgpt"]["lesson_completed_accounts"], 1)
+        self.assertEqual(rows["chatgpt"]["first_approved_pro_accounts"], 0)
+        self.assertEqual(rows["instagram"]["first_approved_pro_accounts"], 0)
+        self.assertEqual(coverage["visitor_to_paid_conversion"],
+                         {"state": "unavailable", "reason": "no_joined_cohort"})
+        self.assertNotIn("PRIVATE", json.dumps(cohort))
+        self.assertNotIn("user_id", json.dumps(cohort))
+        self.assertEqual(empty["website_acquisition_coverage"]["declared_signup_cohort"]["state"],
+                         "unavailable")
+        self.assertEqual(empty["website_acquisition_coverage"]["declared_signup_cohort"]["rows"], [])
+
     async def test_finance_uses_full_prior_canonical_history_and_unknown_currency_is_not_priced(self):
         from app.admin_api.pwa_analytics_finance import money_metrics, sources_metrics, Entry
         await self.seed_analytics()
@@ -495,6 +567,7 @@ class AnalyticsPostgresTests(fixtures.PaymentFixtures,unittest.IsolatedAsyncioTe
     test_retention_maturity_and_exact_window_boundaries=AnalyticsDefinitionTests.test_retention_maturity_and_exact_window_boundaries
     test_return_retention_counts_verified_returns_once_and_excludes_passive_rows=AnalyticsDefinitionTests.test_return_retention_counts_verified_returns_once_and_excludes_passive_rows
     test_return_retention_dates_a_voice_return_by_its_turn=AnalyticsDefinitionTests.test_return_retention_dates_a_voice_return_by_its_turn
+    test_declared_signup_cohort_maturity_ownership_and_first_pro=AnalyticsDefinitionTests.test_declared_signup_cohort_maturity_ownership_and_first_pro
     test_finance_uses_full_prior_canonical_history_and_unknown_currency_is_not_priced=AnalyticsDefinitionTests.test_finance_uses_full_prior_canonical_history_and_unknown_currency_is_not_priced
     test_finance_averages_exclude_unpriced_payments_and_payers=AnalyticsDefinitionTests.test_finance_averages_exclude_unpriced_payments_and_payers
     test_lazy_experiments_empty_and_mature_recovery_have_no_private_payload=AnalyticsDefinitionTests.test_lazy_experiments_empty_and_mature_recovery_have_no_private_payload
