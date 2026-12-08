@@ -31,6 +31,43 @@ def reporter_for(sessions):
 @unittest.skipUnless(PG_URL.startswith("postgresql+asyncpg://"),
                      "set MONITORING_TEST_DATABASE_URL or ANALYTICS_TEST_DATABASE_URL")
 class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
+    async def test_pwa_signin_unexpected_failures_reach_inbox_without_private_data(self):
+        import tests.test_pwa_browser_auth as pwa
+        from app.api.pwa_auth import create_pwa_auth_router
+        from app.services.pwa_auth_service import PwaAuthService
+
+        async with pg_sessions(PG_URL) as sessions:
+            settings = pwa.settings(MONITORING_MODE="all", admin_id_list=[])
+            reporter = reporter_for(sessions)
+            app = FastAPI()
+            app.include_router(create_pwa_auth_router(session_factory=sessions, settings_obj=settings))
+            for path, method, body, site in (
+                ("/api/v3/pwa-auth/start", "start", {"provider": "google"},
+                 "v3_pwa_auth_start"),
+                ("/api/v3/pwa-auth/telegram/start", "start_telegram", {},
+                 "v3_pwa_auth_telegram_start"),
+            ):
+                with self.subTest(path=path):
+                    async def fail_start():
+                        async with AsyncClient(transport=ASGITransport(app=app), base_url=pwa.ORIGIN) as client:
+                            with patch.object(PwaAuthService, method, new_callable=AsyncMock,
+                                              side_effect=RuntimeError("private source and token")) as mocked:
+                                denied = await client.post(path, headers={"Origin": "https://invalid.test"}, json=body)
+                                self.assertEqual(denied.status_code, 403)
+                                mocked.assert_not_called()
+                                response = await client.post(path, headers={"Origin": pwa.ORIGIN}, json=body)
+                                self.assertEqual(response.status_code, 503)
+                                self.assertNotIn("private source", response.text)
+                                self.assertNotIn("token", response.text)
+                                self.assertNotIn("set-cookie", response.headers)
+                                mocked.assert_awaited_once()
+
+                    with patch.object(backend, "reporter", reporter):
+                        await assert_monitoring_chain(
+                            self, platform="server", feature="auth_session",
+                            failure="server_exception", site=site, sessions=sessions,
+                            reporter=reporter, trigger=fail_start, inbox_route="/api/admin/v1/inbox/list")
+
     async def test_learning_loop_result_failure_sites_reach_inbox_without_private_content(self):
         from app.services import course_learning_loop_result_service as results
         from app.services.course_exercise_receipt_service import LearningLoopModeCache

@@ -62,7 +62,36 @@ class StandaloneQAInitializerTests(unittest.TestCase):
                          [mod.EXPECTED_HEAD])
         self.assertEqual(mod.EXPECTED_BASELINE, "0102_payment_review_preview")
         # This is an explicit reviewed upgrade, not an arbitrary accepted head.
-        self.assertEqual(mod.EXPECTED_HEAD, "0165_feedback_submitted_platform")
+        self.assertEqual(mod.EXPECTED_HEAD, "0166_pwa_signup_source")
+
+    def test_signup_source_migration_preserves_existing_accounts_and_is_reentrant(self):
+        import sqlalchemy as sa
+        from alembic.migration import MigrationContext
+        from alembic.operations import Operations
+
+        path = SCRIPT.parents[1] / "alembic/versions/0166_pwa_signup_source.py"
+        migration_spec = importlib.util.spec_from_file_location("qa_signup_source_migration", path)
+        migration = importlib.util.module_from_spec(migration_spec)
+        migration_spec.loader.exec_module(migration)
+        engine = sa.create_engine("sqlite://")
+        with engine.begin() as connection:
+            for table in ("users", "desktop_link_requests"):
+                connection.execute(sa.text(f"CREATE TABLE {table} (id INTEGER PRIMARY KEY)"))
+                connection.execute(sa.text(f"INSERT INTO {table} (id) VALUES (1)"))
+            with patch.object(migration, "op", Operations(MigrationContext.configure(connection))):
+                migration.upgrade()
+                migration.upgrade()
+                for table in ("users", "desktop_link_requests"):
+                    cols = {col["name"]: col for col in sa.inspect(connection).get_columns(table)}
+                    self.assertTrue(cols["signup_declared_source"]["nullable"])
+                    self.assertIsNone(connection.execute(sa.text(
+                        f"SELECT signup_declared_source FROM {table} WHERE id=1")).scalar_one())
+                migration.downgrade()
+                for table in ("users", "desktop_link_requests"):
+                    self.assertEqual(connection.execute(sa.text(f"SELECT id FROM {table}")).scalar_one(), 1)
+                    self.assertNotIn("signup_declared_source", {
+                        col["name"] for col in sa.inspect(connection).get_columns(table)})
+        engine.dispose()
 
     def test_new_or_multiple_heads_stop_before_any_schema_creation_or_stamp(self):
         for heads in ([], ["0110_unreviewed"], [mod.EXPECTED_HEAD, "other_head"]):

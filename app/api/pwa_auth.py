@@ -25,6 +25,7 @@ from fastapi.responses import JSONResponse, FileResponse, RedirectResponse, Resp
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 
 from app.services.native_oauth_service import NativeOAuthError, available_providers
+from app.services.monitoring.backend import report_server_failure
 from app.services.identity_link_service import IdentityLinkError
 from app.services.desktop_auth_service import DesktopAuthError
 from app.services.pwa_auth_service import (
@@ -2320,6 +2321,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 getattr(exc, "code", "pwa_telegram_unavailable"),
                 status_code=getattr(exc, "status_code", 503),
             ))
+        except Exception:
+            report_server_failure("auth_session", "server_exception", "v3_pwa_auth_telegram_start")
+            return _error(PwaAuthError("pwa_telegram_unavailable", status_code=503))
 
     @router.post("/api/v3/pwa-auth/telegram/claim")
     async def telegram_claim(request: Request):
@@ -2511,6 +2515,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 status_code=503 if getattr(exc, "status_code", 503) == 503 else 422,
             ))
         except Exception:
+            report_server_failure("auth_session", "server_exception", "v3_pwa_auth_start")
             return _error(PwaAuthError("pwa_signin_unavailable", status_code=503))
 
     @router.get("/api/v3/pwa-auth/session")
