@@ -1,8 +1,8 @@
 {
-  "digest": "d244cbdeee4e2503339d711a17faabfce6df3a239e374cb6d687e3478af4282c",
+  "digest": "ad9d2a6c2d3ad6346462faca4f857017b9e5de3f17a4c1057d90b584e84e5d16",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
-  "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+  "source_sha": "43cf4728ee15621f2e1d915ea150063f8760cd0f8a3e672c8a4b3c75112dbc37",
   "tasks": [
     {
       "exposure_id": "nhsk1.greet_teacher_politely.v1",
@@ -56,7 +56,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+      "source_sha": "43cf4728ee15621f2e1d915ea150063f8760cd0f8a3e672c8a4b3c75112dbc37",
       "version": 1
     },
     {
@@ -111,7 +111,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "4da3675ea6d2a6aca054d3007995fe177d4f2071ab2764c5a972f0ab1e205dfb",
+      "source_sha": "43cf4728ee15621f2e1d915ea150063f8760cd0f8a3e672c8a4b3c75112dbc37",
       "version": 1
     }
   ],
