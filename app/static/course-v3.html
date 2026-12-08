@@ -6643,7 +6643,7 @@ function loopObsFlush(beacon){
     loopObsFlush.busy=false;
   },function(){loopObsFlush.busy=false});
 }
-window.addEventListener("pagehide",function(){try{if(Loop.card)loopCardObserve(Loop.card,"exit","app_closed",true)}catch(e){}});
+if(window.addEventListener)window.addEventListener("pagehide",function(){try{if(Loop.card)loopCardObserve(Loop.card,"exit","app_closed",true)}catch(e){}});
 function loopReset(){
   if(Loop.card)loopCardObserve(Loop.card,"exit","lesson_closed");
   Loop.token++;

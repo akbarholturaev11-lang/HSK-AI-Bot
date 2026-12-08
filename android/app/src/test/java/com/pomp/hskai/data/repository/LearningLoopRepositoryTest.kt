@@ -147,7 +147,7 @@ class LearningLoopRepositoryTest {
 
     @Test
     fun `a dead process loses nothing and the next one sends it`() = runTest {
-        val prefs = MemoryPrefs()
+        val prefs = memoryPrefs()
         val api = Api()
         var now = 50_000L
         LearningLoopRepository(api, { ApiResult.Success("t") }, observations = PrefsLoopObservationStore(prefs), clock = { now })
@@ -162,7 +162,7 @@ class LearningLoopRepositoryTest {
 
     @Test
     fun `refused, expired and unreadable observations are dropped, never retried forever`() = runTest {
-        val prefs = MemoryPrefs()
+        val prefs = memoryPrefs()
         val api = Api()
         var now = 10L
         val repo = LearningLoopRepository(api, { ApiResult.Success("t") }, observations = PrefsLoopObservationStore(prefs), clock = { now })
@@ -190,34 +190,48 @@ class LearningLoopRepositoryTest {
     }
 }
 
-/** Plain in-memory preferences for JVM tests. */
-private class MemoryPrefs : android.content.SharedPreferences {
-    private val values = mutableMapOf<String, Any?>()
-    override fun getAll(): MutableMap<String, *> = values.toMutableMap()
-    override fun getString(key: String, defValue: String?) = values[key] as? String ?: defValue
-    override fun getStringSet(key: String, defValues: MutableSet<String>?) = defValues
-    override fun getInt(key: String, defValue: Int) = values[key] as? Int ?: defValue
-    override fun getLong(key: String, defValue: Long) = values[key] as? Long ?: defValue
-    override fun getFloat(key: String, defValue: Float) = values[key] as? Float ?: defValue
-    override fun getBoolean(key: String, defValue: Boolean) = values[key] as? Boolean ?: defValue
-    override fun contains(key: String) = key in values
-    override fun registerOnSharedPreferenceChangeListener(listener: android.content.SharedPreferences.OnSharedPreferenceChangeListener?) = Unit
-    override fun unregisterOnSharedPreferenceChangeListener(listener: android.content.SharedPreferences.OnSharedPreferenceChangeListener?) = Unit
-    override fun edit(): android.content.SharedPreferences.Editor = object : android.content.SharedPreferences.Editor {
+/**
+ * Plain in-memory preferences for JVM tests. Built as a proxy so no test helper
+ * declares `contains`: tools/check_named_arguments.py matches calls to
+ * declarations by name, and `String.contains(..., ignoreCase = true)` elsewhere
+ * would be checked against it.
+ */
+private fun memoryPrefs(): android.content.SharedPreferences {
+    val values = mutableMapOf<String, Any?>()
+    fun <T> proxy(type: Class<T>, handle: (Any, String, Array<out Any?>) -> Any?): T =
+        type.cast(java.lang.reflect.Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { self, method, args ->
+            when (method.name) {
+                "hashCode" -> System.identityHashCode(self)
+                "equals" -> self === args?.get(0)
+                "toString" -> type.simpleName
+                else -> handle(self, method.name, args ?: emptyArray())
+            }
+        })
+    fun editor(): android.content.SharedPreferences.Editor {
         val pending = mutableMapOf<String, Any?>()
         val removed = mutableSetOf<String>()
-        override fun putString(key: String, value: String?) = apply { pending[key] = value }
-        override fun putStringSet(key: String, values: MutableSet<String>?) = apply { pending[key] = values }
-        override fun putInt(key: String, value: Int) = apply { pending[key] = value }
-        override fun putLong(key: String, value: Long) = apply { pending[key] = value }
-        override fun putFloat(key: String, value: Float) = apply { pending[key] = value }
-        override fun putBoolean(key: String, value: Boolean) = apply { pending[key] = value }
-        override fun remove(key: String) = apply { removed += key }
-        override fun clear() = apply { removed += values.keys }
-        override fun commit(): Boolean { apply(); return true }
-        override fun apply() {
+        fun commit() {
             removed.forEach { values.remove(it) }
             values.putAll(pending)
+        }
+        return proxy(android.content.SharedPreferences.Editor::class.java) { self, name, args ->
+            when {
+                name.startsWith("put") -> self.also { pending[args[0] as String] = args[1] }
+                name == "remove" -> self.also { removed += args[0] as String }
+                name == "clear" -> self.also { removed += values.keys }
+                name == "commit" -> true.also { commit() }
+                name == "apply" -> commit()
+                else -> throw UnsupportedOperationException(name)
+            }
+        }
+    }
+    return proxy(android.content.SharedPreferences::class.java) { _, name, args ->
+        when (name) {
+            "getString" -> values[args[0]] as? String ?: args[1]
+            "getAll" -> values.toMutableMap()
+            "contains" -> args[0] in values
+            "edit" -> editor()
+            else -> throw UnsupportedOperationException(name)
         }
     }
 }
