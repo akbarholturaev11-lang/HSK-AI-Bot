@@ -40,9 +40,15 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         # Exercise the real shared renderer with isolated local assets. The
         # public-site ASGI tests separately verify routing and response headers.
-        from app.public_site.content import REFERENCE_PAGES
-        from app.public_site.render import render_reference_page
+        from app.public_site.content import PAGES, REFERENCE_PAGES
+        from app.public_site.render import render_page, render_reference_page
 
+        if path in PAGES:
+            html = render_page(
+                path, SimpleNamespace(PUBLIC_SITE_URL="https://hskai.app")
+            )
+            self._send_bytes(html.encode("utf-8"), content_type="text/html; charset=utf-8")
+            return
         if path in REFERENCE_PAGES:
             html = render_reference_page(
                 path, SimpleNamespace(PUBLIC_SITE_URL="https://hskai.app")
@@ -587,6 +593,76 @@ def test_reference_and_news_browser_contract(
             for href in ("/ru/", "/uz/", "/tj/", "/privacy", "/terms"):
                 playwright.expect(page.locator(f'footer a[href="{href}"]')).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
+        assert not errors, errors
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("width", (390, 1280))
+@pytest.mark.parametrize("javascript_enabled", (True, False))
+def test_localized_search_intent_pilot_browser_contract(
+    desktop_download_url, browser, width, javascript_enabled
+):
+    """Nine existing localized acquisition pages retain useful content and usable links."""
+    from app.public_site.content import PAGES, PAGE_TRANSLATIONS
+
+    markers = {
+        "ru": ("Китайский алфавит: иероглифы и пиньинь", "не заменяют официальный пробный экзамен HSK"),
+        "uz": ("Xitoy tili alifbosi: pinyin va iyeroglif", "rasmiy HSK sinov imtihonining o‘rnini bosmaydi"),
+        "tj": ("Алифбои забони хитоӣ: пинйин ва иероглиф", "ҷойи имтиҳони расмии озмоишии HSK-ро намегиранд"),
+    }
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    context, page, errors = _page(
+        browser, viewport={"width": width, "height": 844},
+        java_script_enabled=javascript_enabled,
+    )
+    context.route("**/*", lambda route: route.continue_()
+                  if route.request.url.startswith(origin + "/") else route.abort())
+    try:
+        for locale, (alphabet, exam_boundary) in markers.items():
+            for slug in ("learn-chinese", "hsk", "ai-chinese-teacher"):
+                path = f"/{locale}/{slug}/"
+                expected = PAGES[path]
+                response = page.goto(origin + path, wait_until="load")
+                assert response is not None and response.status == 200
+                playwright.expect(page.locator("html")).to_have_attribute("lang", expected["lang"])
+                heading = page.get_by_role("heading", level=1)
+                playwright.expect(heading).to_have_count(1)
+                playwright.expect(heading).to_be_visible()
+                playwright.expect(heading).to_have_text(expected["h1"])
+                assert page.title() == expected["title"]
+                assert page.locator('meta[name="description"]').get_attribute("content") == expected["description"]
+                assert page.locator('link[rel="canonical"]').get_attribute("href") == "https://hskai.app" + path
+                assert page.locator('meta[name="robots"]').get_attribute("content") == "index,follow"
+                alternates = PAGE_TRANSLATIONS[expected["translation_group"]]
+                for lang, target in alternates.items():
+                    assert page.locator(f'link[rel="alternate"][hreflang="{lang}"]').get_attribute("href") == (
+                        "https://hskai.app" + target
+                    )
+                article = page.locator("article.content-grid")
+                if slug == "learn-chinese":
+                    playwright.expect(article.get_by_role("heading", name=alphabet, exact=True)).to_be_visible()
+                elif slug == "hsk":
+                    playwright.expect(article.get_by_text(exam_boundary, exact=False)).to_be_visible()
+                    playwright.expect(page.locator(".intro")).to_contain_text("N1–N3")
+                    sample = article.locator("#hsk1 span[lang='zh-Hans']")
+                    playwright.expect(sample).to_have_count(3)
+                    for index in range(3):
+                        playwright.expect(sample.nth(index)).to_be_visible()
+                else:
+                    # Each AI page contains a worked Chinese sentence, not a live response.
+                    playwright.expect(article.get_by_text("我学中文。", exact=False).first).to_be_visible()
+                download = page.locator("main a.secondary-cta")
+                playwright.expect(download).to_be_visible()
+                playwright.expect(download).to_have_attribute("href", f"/download?lang={locale}")
+                cards = page.locator("main .topic-card")
+                assert cards.count() > 0
+                for index in range(cards.count()):
+                    link = cards.nth(index)
+                    playwright.expect(link).to_be_visible()
+                    target = link.get_attribute("href")
+                    assert target in PAGES and target.startswith(f"/{locale}/"), (path, target)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
         assert not errors, errors
     finally:
         context.close()
