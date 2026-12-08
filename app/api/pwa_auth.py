@@ -333,11 +333,15 @@ class PwaLoginStart(BaseModel):
     model_config = ConfigDict(extra="forbid")
     provider: Literal["google", "apple"]
     language: Literal["uz", "ru", "tj"] | None = None
+    signup_source_context: str | None = Field(default=None, max_length=160)
+    signup_source_consent: StrictBool = False
 
 
 class PwaTelegramStart(BaseModel):
     model_config = ConfigDict(extra="forbid")
     language: Literal["uz", "ru", "tj"] | None = None
+    signup_source_context: str | None = Field(default=None, max_length=160)
+    signup_source_consent: StrictBool = False
 
 
 class PwaTelegramClaim(BaseModel):
@@ -2298,6 +2302,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             async with session_factory() as db:
                 link_id, url, proof = await PwaAuthService(db, settings_obj).start_telegram(
                     language=payload.language,
+                    **({"signup_source_context": payload.signup_source_context,
+                        "signup_source_consent": True}
+                       if payload.signup_source_consent and payload.signup_source_context else {}),
                 )
             response = JSONResponse(
                 {"ok": True, "link_request_id": link_id, "authorize_url": url},
@@ -2481,6 +2488,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 url, proof = await PwaAuthService(db, settings_obj).start(
                     provider=payload.provider, language=payload.language,
                     replace_cookie=request.cookies.get(PWA_SESSION_COOKIE),
+                    **({"signup_source_context": payload.signup_source_context,
+                        "signup_source_consent": True}
+                       if payload.signup_source_consent and payload.signup_source_context else {}),
                 )
             response = JSONResponse(
                 {"ok": True, "authorize_url": url},

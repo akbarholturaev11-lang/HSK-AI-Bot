@@ -567,6 +567,64 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
                 params={"state": state, "code": "auth-code"},
             )
 
+    async def test_signup_source_only_for_consented_new_provider_account(self):
+        from app.services.public_site_analytics_service import issue_signup_source_context
+        from app.services import google_auth
+
+        for subject, source, consent, expected in (
+            ("source-new", "google", True, "google"),
+            ("source-new", "chatgpt", True, "google"),
+            ("existing-sub", "chatgpt", True, None),
+            ("source-optout", "instagram", False, None),
+            ("source-disabled", "instagram", True, None),
+        ):
+            self.client.cookies.clear()
+            self.settings.PWA_SIGNUP_SOURCE_ENABLED = True
+            token = issue_signup_source_context(self.settings, source)
+            if subject == "source-disabled":
+                self.settings.PWA_SIGNUP_SOURCE_ENABLED = False
+            started = await self.client.post("/api/v3/pwa-auth/start",
+                headers={"Origin": ORIGIN}, json={"provider": "google", "language": "uz",
+                    "signup_source_context": token, "signup_source_consent": consent})
+            self.assertEqual(started.status_code, 200, started.text)
+            state = parse_qs(urlparse(started.json()["authorize_url"]).query)["state"][0]
+            verified = VerifiedIdentity(provider="google", subject=subject,
+                email="source-test@example.test", email_verified=True, display_name="Source test",
+                audience="222-desktop.apps.googleusercontent.com")
+            with patch.object(google_auth, "exchange_code", return_value="google-id-token"), patch.object(
+                google_auth, "verify_desktop_id_token", return_value=verified,
+            ):
+                done = await self.client.get("/api/v3/native-auth/oauth/callback/google",
+                    params={"state": state, "code": "auth-code"})
+            self.assertEqual(done.status_code, 303, done.text)
+            actor = (await self.client.get("/api/v3/pwa-auth/session")).json()
+            async with self.sessions() as db:
+                owner = await db.get(User, actor["user_id"])
+                self.assertEqual(owner.signup_declared_source, expected)
+                self.assertIsNone((await db.get(DesktopLinkRequest, state.split(".")[0])).signup_declared_source)
+                self.assertIsNone(owner.referred_by_telegram_id)
+
+    async def test_signup_source_telegram_new_account_and_returning_account(self):
+        from app.services.public_site_analytics_service import issue_signup_source_context
+        self.settings.PWA_SIGNUP_SOURCE_ENABLED = True
+        for tid, source, expected in ((1001, "google", None), (9002, "chatgpt", "chatgpt"),
+                                      (9002, "youtube", "chatgpt")):
+            self.client.cookies.clear()
+            started = await self.client.post("/api/v3/pwa-auth/telegram/start",
+                headers={"Origin": ORIGIN}, json={"language": "uz",
+                    "signup_source_context": issue_signup_source_context(self.settings, source),
+                    "signup_source_consent": True})
+            self.assertEqual(started.status_code, 200, started.text)
+            link_id = started.json()["link_request_id"]
+            async with self.sessions() as db:
+                service = DesktopAuthService(db, self.settings)
+                await service.link_request_confirmation(link_request_id=link_id, telegram_id=tid, platform="pwa")
+                await service.approve_link_request(link_request_id=link_id, telegram_id=tid, platform="pwa")
+                owner = (await db.scalars(select(User).where(User.telegram_id == tid))).one()
+                self.assertEqual(owner.signup_declared_source, expected)
+                self.assertIsNone((await db.get(DesktopLinkRequest, link_id)).signup_declared_source)
+                self.assertIsNone(owner.referred_by_telegram_id)
+
     async def test_pwa_course_goal_is_saved_to_verified_canonical_profile(self):
         from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 

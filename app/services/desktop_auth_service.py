@@ -20,6 +20,7 @@ from app.services.course_miniapp_analytics_service import (
     CourseMiniAppAnalyticsService,
 )
 from app.services.desktop_update_service import parse_desktop_semver
+from app.services.public_site_analytics_service import allowed_signup_source
 from app.services.user_access_state_service import UserAccessStateService
 
 
@@ -261,6 +262,11 @@ class DesktopAuthService:
 
         cleanup_now = _as_utc(now) or _utcnow()
         cutoff = cleanup_now - self._record_retention()
+        # Expired campaign context is not needed for the retained auth audit row.
+        await self.session.execute(update(DesktopLinkRequest).where(
+            DesktopLinkRequest.expires_at <= cleanup_now,
+            DesktopLinkRequest.signup_declared_source.is_not(None),
+        ).values(signup_declared_source=None))
         link_result = await self.session.execute(
             delete(DesktopLinkRequest).where(
                 DesktopLinkRequest.expires_at <= cutoff,
@@ -365,6 +371,7 @@ class DesktopAuthService:
         language: str | None = None,
         bind_session_id: str | None = None,
         referral_code: str | None = None,
+        signup_declared_source: str | None = None,
     ) -> dict[str, Any]:
         self._signing_secret()
         if platform not in NATIVE_PLATFORMS | LINK_ONLY_PLATFORMS | PWA_OAUTH_PLATFORMS:
@@ -462,6 +469,8 @@ class DesktopAuthService:
             language=language if language in {"uz", "ru", "tj"} else None,
             bind_session_id=bind_session_id,
             referral_code=referral_code.strip() if referral_code else None,
+            signup_declared_source=(allowed_signup_source(self.settings, signup_declared_source)
+                                    if platform in PWA_OAUTH_PLATFORMS and intent == SIGNIN_INTENT else None),
             status="pending",
             expires_at=now + timedelta(seconds=self._link_ttl()),
         )
@@ -873,6 +882,9 @@ class DesktopAuthService:
                         language=link_request.language or "tj",
                         learning_mode="course",
                     )
+                    if link_request.platform in PWA_OAUTH_PLATFORMS:
+                        user.signup_declared_source = allowed_signup_source(
+                            self.settings, getattr(link_request, "signup_declared_source", None))
                     created_user = True
             except IntegrityError:
                 user = await UserRepository(self.session).get_by_telegram_id_for_update(telegram_id)
@@ -885,6 +897,7 @@ class DesktopAuthService:
             await ReferralService(self.session).attach_referral_if_needed(
                 user, link_request.referral_code, commit=False,
             )
+        link_request.signup_declared_source = None
         link_request.status = "approved"
         link_request.approved_user_id = user.id
         link_request.approved_telegram_id = user.telegram_id

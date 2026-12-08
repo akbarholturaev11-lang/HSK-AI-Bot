@@ -37,6 +37,7 @@ from app.services.desktop_auth_service import (
     DesktopAuthService,
 )
 from app.services.identity_link_service import IdentityLinkError, IdentityLinkService
+from app.services.public_site_analytics_service import allowed_signup_source
 from app.services.oidc_verifier import OidcVerificationError, VerifiedIdentity
 
 
@@ -174,6 +175,7 @@ class NativeOAuthService:
         language: str | None = None,
         bind_session_id: str | None = None,
         referral_code: str | None = None,
+        signup_declared_source: str | None = None,
     ) -> OAuthStart:
         if provider not in PROVIDERS:
             raise NativeOAuthError("oauth_provider_unsupported", status_code=422)
@@ -223,6 +225,7 @@ class NativeOAuthService:
             language=language,
             bind_session_id=bind_session_id,
             referral_code=referral_code,
+            **({"signup_declared_source": signup_declared_source} if signup_declared_source else {}),
         )
         link_request_id = started["link_request_id"]
         nonce = self.nonce(link_request_id, mode=mode)
@@ -288,6 +291,7 @@ class NativeOAuthService:
         attempt counter is needed.
         """
 
+        row.signup_declared_source = None
         row.status = FAILED_STATUS
         row.link_failure_code = code[:48]
         await self.session.commit()
@@ -309,9 +313,12 @@ class NativeOAuthService:
             await self.session.commit()
             return {"ok": True, "status": LINKED_STATUS, "provider": verified.provider}
 
+        source = (allowed_signup_source(self.settings, getattr(row, "signup_declared_source", None))
+                  if row.platform == "pwa" else None)
         user_id = await self.identities.resolve_signin(
             verified, installation_key_hash=row.installation_key_hash,
             allow_create=True, language=row.language, referral_code=getattr(row, "referral_code", None),
+            **({"signup_declared_source": source} if source else {}),
         )
         user = await self.session.get(User, user_id)
         if user is None:
@@ -319,6 +326,7 @@ class NativeOAuthService:
             raise NativeOAuthError(
                 "oauth_telegram_account_required", status_code=409
             )
+        row.signup_declared_source = None
         row.status = "approved"
         row.approved_user_id = user_id
         row.approved_telegram_id = user.telegram_id

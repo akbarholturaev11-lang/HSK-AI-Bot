@@ -72,6 +72,8 @@ class Settings(BaseSettings):
     MINI_APP_BASE_URL: str = "https://telegram-chinese-bot-production.up.railway.app/course-v3.html"
     # Dedicated learner browser OAuth; launch only after iPhone/login security QA.
     PWA_AUTH_ENABLED: bool = False
+    # Do not enable before consent, privacy/retention and official handoff acceptance.
+    PWA_SIGNUP_SOURCE_ENABLED: bool = False
     # Disabled by default until iPhone Safari, OAuth and analytics release gates pass.
     # When enabled, only anonymous /iphone-pwa navigation enters the public Li shell.
     PWA_LI_ONBOARDING_ENTRY_ENABLED: bool = False

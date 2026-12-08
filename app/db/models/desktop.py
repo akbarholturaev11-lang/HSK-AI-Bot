@@ -31,6 +31,8 @@ class DesktopLinkRequest(Base):
     app_version: Mapped[str] = mapped_column(String(40), nullable=False)
     language: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
     referral_code: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    # Bounded context for PWA signin, cleared on approval or cleanup.
+    signup_declared_source: Mapped[Optional[str]] = mapped_column(String(24), nullable=True)
     # Proof snapshots are deliberately not FKs: identity removal must not
     # lock pending request rows in reverse order. Consumers revalidate them.
     bind_session_id: Mapped[Optional[str]] = mapped_column(String(36), nullable=True)

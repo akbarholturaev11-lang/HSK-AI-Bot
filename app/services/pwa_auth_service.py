@@ -23,6 +23,7 @@ from app.services.desktop_auth_service import (
     MINIAPP_HANDOFF_FLOW, DesktopAuthError, DesktopAuthService,
 )
 from app.services.native_oauth_service import NativeOAuthService, redirect_base_url
+from app.services.public_site_analytics_service import read_signup_source_context
 from app.services.user_access_state_service import UserAccessState, UserAccessStateService
 
 PWA_PLATFORM = "pwa"
@@ -103,6 +104,7 @@ class PwaAuthService:
     async def start(
         self, *, provider: str, language: str | None = None,
         replace_cookie: str | None = None,
+        signup_source_context: str | None = None, signup_source_consent: bool = False,
     ) -> tuple[str, str]:
         require_pwa_enabled(self.settings)
         if provider not in {"google", "apple"}:
@@ -124,13 +126,18 @@ class PwaAuthService:
             app_version="1.0.0", installation_key=proof,
             language=language if language in {"uz", "ru", "tj"} else None,
             bind_session_id=previous_session_id,
+            **({"signup_declared_source": source} if (source := read_signup_source_context(
+                self.settings, signup_source_context, consent=signup_source_consent
+            )) else {}),
         )
         if not started.authorize_url:
             raise PwaAuthError("pwa_auth_unavailable", status_code=503)
         # The native polling secret never leaves the server in the PWA flow.
         return started.authorize_url, proof
 
-    async def start_telegram(self, *, language: str | None = None) -> tuple[str, str, str]:
+    async def start_telegram(self, *, language: str | None = None,
+                             signup_source_context: str | None = None,
+                             signup_source_consent: bool = False) -> tuple[str, str, str]:
         """Browser proof is HttpOnly; bot sees only a one-use UUID deep link."""
         require_pwa_enabled(self.settings)
         proof = secrets.token_urlsafe(32)
@@ -138,6 +145,9 @@ class PwaAuthService:
             platform=PWA_PLATFORM, app_version="1.0.0",
             installation_key=proof, flow="telegram", intent="signin",
             language=language if language in {"uz", "ru", "tj"} else None,
+            **({"signup_declared_source": source} if (source := read_signup_source_context(
+                self.settings, signup_source_context, consent=signup_source_consent
+            )) else {}),
         )
         url = str(started.get("bot_deep_link") or "")
         if not url.startswith("https://t.me/"):
