@@ -68,6 +68,54 @@ class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
                             failure="server_exception", site=site, sessions=sessions,
                             reporter=reporter, trigger=fail_start, inbox_route="/api/admin/v1/inbox/list")
 
+    async def test_pwa_distribution_handoff_failures_reach_inbox(self):
+        import tests.test_pwa_browser_auth as pwa
+        from app.api.pwa_auth import create_pwa_auth_router
+        from app.services.pwa_auth_service import PwaAuthService, PwaAuthError
+        from app.db.models.desktop import DesktopLinkRequest, DesktopSession
+        from app.db.models.course_miniapp_event import CourseMiniAppEvent
+        from sqlalchemy import func, select
+
+        async with pg_sessions(PG_URL) as sessions:
+            settings = pwa.settings(MONITORING_MODE="all", admin_id_list=[])
+            reporter = reporter_for(sessions)
+            app = FastAPI()
+            app.include_router(create_pwa_auth_router(session_factory=sessions, settings_obj=settings))
+            app.add_middleware(DiagnosticMiddleware, reporter_obj=reporter)
+            for path, method, headers, body, site in (
+                ("/api/v3/pwa-auth/handoff/start", "issue_handoff",
+                 {"X-Telegram-Init-Data": signed(settings.BOT_TOKEN)}, {"language": "uz"},
+                 "v3_pwa_auth_handoff_start"),
+                ("/api/v3/pwa-auth/handoff/redeem", "redeem_handoff",
+                 {"Origin": pwa.ORIGIN}, {"token": "synthetic-secret-" + "x" * 40},
+                 "v3_pwa_auth_handoff_redeem"),
+            ):
+                with self.subTest(path=path):
+                    async def fail_handoff():
+                        async with AsyncClient(transport=ASGITransport(app=app), base_url=pwa.ORIGIN) as client:
+                            with patch.object(PwaAuthService, method, new_callable=AsyncMock,
+                                              side_effect=PwaAuthError("pwa_handoff_unavailable", status_code=403)):
+                                expected = await client.post(path, headers=headers, json=body)
+                                self.assertEqual(expected.status_code, 403)
+                            with patch.object(PwaAuthService, method, new_callable=AsyncMock,
+                                              side_effect=RuntimeError("private source and token")) as mocked:
+                                response = await client.post(path, headers=headers, json=body)
+                                self.assertEqual(response.status_code, 503)
+                                self.assertEqual(response.json()["error"], "pwa_handoff_unavailable")
+                                self.assertNotIn("private source", response.text)
+                                self.assertNotIn("token", response.text)
+                                self.assertNotIn("set-cookie", response.headers)
+                                mocked.assert_awaited_once()
+                        async with sessions() as db:
+                            for model in (DesktopLinkRequest, DesktopSession, CourseMiniAppEvent):
+                                self.assertEqual(await db.scalar(select(func.count()).select_from(model)), 0)
+
+                    with patch.object(backend, "reporter", reporter):
+                        await assert_monitoring_chain(
+                            self, platform="server", feature="distribution_handoff",
+                            failure="server_exception", site=site, sessions=sessions,
+                            reporter=reporter, trigger=fail_handoff, inbox_route="/api/admin/v1/inbox/list")
+
     async def test_learning_loop_result_failure_sites_reach_inbox_without_private_content(self):
         from app.services import course_learning_loop_result_service as results
         from app.services.course_exercise_receipt_service import LearningLoopModeCache

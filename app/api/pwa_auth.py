@@ -2417,6 +2417,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             )
         except PwaAuthError as exc:
             return _error(exc)
+        except Exception:
+            report_server_failure("distribution_handoff", "server_exception", "v3_pwa_auth_handoff_start")
+            return _error(PwaAuthError("pwa_handoff_unavailable", status_code=503))
 
     @router.post("/api/v3/pwa-auth/handoff/redeem")
     async def handoff_redeem(request: Request):
@@ -2449,6 +2452,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             return response
         except PwaAuthError as exc:
             return _error(exc)
+        except Exception:
+            report_server_failure("distribution_handoff", "server_exception", "v3_pwa_auth_handoff_redeem")
+            return _error(PwaAuthError("pwa_handoff_unavailable", status_code=503))
 
     @router.get("/iphone-pwa/handoff")
     async def handoff_page(request: Request):
