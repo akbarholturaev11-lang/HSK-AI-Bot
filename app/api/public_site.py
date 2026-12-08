@@ -309,7 +309,13 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
 
     @router.get("/llms.txt")
     async def llms_information():
-        release_links = "\n".join(f"- {page['title']}: {origin}{path}" for path, page in REFERENCE_PAGES.items() if path != "/knowledge/" and not page.get("noindex"))
+        # Use the existing localized canonical catalog rather than a Russian-only
+        # hand-maintained directory that can omit new useful public content.
+        page_links = "\n".join(f"- {page['title']}: {origin}{path}" for path, page in PAGES.items())
+        reference_links = "\n".join(
+            f"- {page['title']}: {origin}{path}"
+            for path, page in REFERENCE_PAGES.items() if not page.get("noindex")
+        )
         # A public, concise, text-only directory; no private user data or invented claims.
         body = f"""# HSK AI — официальный сайт приложения для изучения китайского языка
 
@@ -338,15 +344,7 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
 Эти цифры — проверенный стандарт на 7 ноября 2026, а не приблизительные оценки. Позднее администратор может изменить цены, скидки и лимиты. Для конкретного платежа приоритет имеют конечная цена и валюта в авторизованном checkout; персональные остатки лимитов определяются сервером.
 
 ## Официальные страницы
-- Главная (русский по умолчанию): {origin}/
-- Русский: {origin}/ru/
-- Тоҷикӣ: {origin}/tj/
-- O‘zbekcha: {origin}/uz/
-- Курсы HSK: {origin}/ru/hsk/
-- Возможности: {origin}/ru/guide/features/
-- Частые вопросы: {origin}/ru/guide/faq/
-- Руководство: {origin}/ru/guide/
-- Подписка и Pro через браузер: {origin}/ru/guide/subscription/
+{page_links}
 - Браузерная HSK AI PWA: {origin}/iphone-pwa
 - Скачать официальные приложения: {origin}/download
 - Политика конфиденциальности: {origin}/privacy
@@ -354,8 +352,7 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
 - Удаление аккаунта: {origin}/account-deletion
 - Конфиденциальность входа через Google: {origin}/privacy/google-sign-in/
 - Условия использования: {origin}/terms
-- English product and learning reference: {origin}/knowledge/
-{release_links}
+{reference_links}
 - Sitemap: {origin}/sitemap.xml
 
 ## Проверенные официальные каналы

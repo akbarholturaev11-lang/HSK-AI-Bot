@@ -15,7 +15,7 @@ from app.api.public_site import (
     create_public_site_router,
     indexnow_payload,
 )
-from app.public_site.content import DOWNLOAD_PATH, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGE_TRANSLATIONS, PAGES
+from app.public_site.content import DOWNLOAD_PATH, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGE_TRANSLATIONS, PAGES, REFERENCE_PAGES
 from app.public_site.render import (
     GOOGLE_SIGNIN_RU_ALIAS, GOOGLE_SIGNIN_RU_CANONICAL, attribution, public_origin,
 )
@@ -754,6 +754,25 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("все прочие квоты действий Trial безлимитны", index.text)
         for price in standard_prices:
             self.assertIn(price, index.text)
+
+    async def test_llms_directory_matches_localized_public_catalog(self):
+        response = await self.client.get("/llms.txt")
+        self.assertEqual(response.status_code, 200)
+        lines = response.text.splitlines()
+        for path, page in {**PAGES, **REFERENCE_PAGES}.items():
+            with self.subTest(path=path):
+                entry = f"- {page['title']}: {ORIGIN}{path}"
+                if page.get("noindex"):
+                    self.assertNotIn(entry, lines)
+                    self.assertFalse(any(line.endswith(f": {ORIGIN}{path}") for line in lines))
+                else:
+                    self.assertEqual(lines.count(entry), 1)
+                    self.assertIn(path, SITEMAP_PATHS)
+        for lang in ("ru", "uz", "tj"):
+            for suffix in ("hsk/", "learn-chinese/", "ai-chinese-teacher/"):
+                self.assertTrue(any(line.endswith(f": {ORIGIN}/{lang}/{suffix}") for line in lines))
+        for private_path in ("/course-v3.html", "/admin.html", "/api/admin/"):
+            self.assertNotIn(ORIGIN + private_path, response.text)
 
     async def test_play_pro_help_prefers_browser_pwa_without_reinstall(self):
         # The user-facing guidance and the AI-readable source must agree.
