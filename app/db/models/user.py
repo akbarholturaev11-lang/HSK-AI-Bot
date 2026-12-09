@@ -96,8 +96,6 @@ class User(Base):
     subscription_churn_reason: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
 
     referrer_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    # Consented campaign label at genuine creation, never a referral reward.
-    signup_declared_source: Mapped[Optional[str]] = mapped_column(String(24), nullable=True)
 
     course_promo_sent: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 

@@ -48,8 +48,7 @@ SINCE = {"weekly": "2026-11-05T12:00:00+00:00", "monthly": "2026-10-13T12:00:00+
 # platform predicate. Every other cell must stay byte-identical to the golden.
 # Keys added beside unchanged legacy series (task 4.1); pinned in their own tests.
 ADDED_METRICS = {"funnel": frozenset({"pwa_pro_attempt_funnel", "android_pro_attempt_funnel"}), "course": frozenset({"return_retention"}),
-                 "report": frozenset({"platform_freshness"}), "experiments": frozenset({"learning_loop"}),
-                 "sources": frozenset({"website_acquisition_coverage"})}
+                 "report": frozenset({"platform_freshness"}), "experiments": frozenset({"learning_loop"})}
 # Audit #34 (a main defect): averages divided USD revenue by payments and payers
 # that have no USD price. Only these two keys of the Overall money cell change;
 # every other key stays byte-identical. Values: revenue / priced payments and
@@ -366,15 +365,6 @@ class AdminPwaV10RegressionTests(unittest.IsolatedAsyncioTestCase):
                         "result_evidence": {"demonstration_facts": 0, "demonstrated_accounts": 0,
                                             "baseline_facts": 0},
                     })
-                if case[:2] == ("sources", "overall"):
-                    coverage = response["metrics"]["website_acquisition_coverage"]
-                    self.assertEqual(coverage["tagged_entry_visits"]["unit"], "visits")
-                    self.assertEqual(coverage["tagged_entry_visits"]["state"], "available")
-                    self.assertEqual(coverage["attributed_registrations"],
-                                     {"state": "unavailable", "reason": "not_instrumented"})
-                    self.assertEqual(coverage["visitor_to_paid_conversion"],
-                                     {"state": "unavailable", "reason": "no_joined_cohort"})
-                    self.assertFalse(any("value" in item for item in coverage.values()))
                 if isinstance(legacy.get("metrics"), dict) and case[0] in ADDED_METRICS:
                     # New series beside the legacy ones; their values are pinned elsewhere.
                     legacy["metrics"] = {key: value for key, value in legacy["metrics"].items()

@@ -1,10 +1,6 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
-import hashlib
-import hmac
-import re
-import time
 
 from sqlalchemy import case, func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -34,59 +30,6 @@ def normalize_public_site_source(source: str | None) -> str | None:
     if value in {"youtube", "you_tube", "yt"}:
         return "youtube"
     return "other"
-
-
-# Explicit campaign labels, not proof of organic search, AI citations or
-# unique visitors. Historical daily traffic buckets stay unchanged.
-SIGNUP_DECLARED_SOURCES = frozenset({
-    "google", "bing", "chatgpt", "perplexity", "gemini", "claude",
-    "instagram", "tiktok", "youtube", "facebook", "threads", "telegram",
-})
-SIGNUP_SOURCE_CONTEXT_TTL = 1800
-
-
-def allowed_signup_source(settings_obj, source):
-    if (getattr(settings_obj, "PWA_SIGNUP_SOURCE_ENABLED", False)
-            and isinstance(source, str) and source in SIGNUP_DECLARED_SOURCES):
-        return source
-    return None
-
-
-def _source_context_mac(settings_obj, body):
-    secret = str(getattr(settings_obj, "DESKTOP_AUTH_SIGNING_SECRET", "") or "").encode()
-    if len(secret) < 32:
-        return None
-    return hmac.new(secret, ("pwa-signup-source-v1:" + body).encode(),
-                    hashlib.sha256).hexdigest()
-
-
-def issue_signup_source_context(settings_obj, source, *, now=None):
-    """Server-only helper for the future consented website handoff.
-
-    No account or visitor identifier, identity proof, reward or access grant.
-    Do not expose a public issuer until the privacy/consent handoff is approved.
-    """
-    source = allowed_signup_source(settings_obj, source)
-    if source is None:
-        return None
-    body = f"{source}.{int(time.time() if now is None else now)}"
-    mac = _source_context_mac(settings_obj, body)
-    return f"{body}.{mac}" if mac else None
-
-
-def read_signup_source_context(settings_obj, token, *, consent=False, now=None):
-    if consent is not True or not getattr(settings_obj, "PWA_SIGNUP_SOURCE_ENABLED", False):
-        return None
-    if not isinstance(token, str) or not re.fullmatch(r"[a-z]{2,20}\.[0-9]{1,12}\.[0-9a-f]{64}", token):
-        return None
-    source, issued, mac = token.split(".")
-    if allowed_signup_source(settings_obj, source) is None:
-        return None
-    age = int(time.time() if now is None else now) - int(issued)
-    if not 0 <= age <= SIGNUP_SOURCE_CONTEXT_TTL:
-        return None
-    expected = _source_context_mac(settings_obj, f"{source}.{issued}")
-    return source if expected and hmac.compare_digest(expected, mac) else None
 
 
 class PublicSiteAnalyticsService:

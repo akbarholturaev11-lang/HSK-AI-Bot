@@ -42,7 +42,6 @@ from app.db.models.user import User
 from app.db.models.user_identity import UserIdentity
 from app.repositories.user_repo import UserRepository
 from app.services.desktop_auth_service import DesktopAuthService
-from app.services.public_site_analytics_service import allowed_signup_source
 from app.services.oidc_verifier import VerifiedIdentity
 from app.services.user_access_state_service import (
     UserAccessState,
@@ -121,7 +120,6 @@ class IdentityLinkService:
         allow_create: bool = False,
         language: str | None = None,
         referral_code: str | None = None,
-        signup_declared_source: str | None = None,
     ) -> int:
         """Return the internal user id this provider identity may sign in as.
 
@@ -151,7 +149,6 @@ class IdentityLinkService:
                     user = await UserRepository(self.session).create_provider_account(
                         full_name=verified.display_name, language=language)
                     identity = await self.link_to_user(verified, user_id=user.id)
-                    user.signup_declared_source = allowed_signup_source(self.settings, signup_declared_source)
                     if referral_code:
                         from app.services.referral_service import ReferralService
                         await ReferralService(self.session).attach_referral_if_needed(

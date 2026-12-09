@@ -45,7 +45,7 @@ Major user-facing news SHALL be published in RU, UZ and TJ and minor user-facing
 - **THEN** its English release note records the change without duplicating a major news article or exposing private internals
 
 ### Requirement: Truthful acquisition measurement
-Acquisition reporting SHALL distinguish source visits, CTA actions, registrations and verified payments using supported attribution, and explicitly identify unavailable metrics.
+Acquisition reporting SHALL reuse existing search and Admin aggregate metrics, keep request/registration/payment units separate, and identify unavailable attribution without introducing new account-linked tracking.
 #### Scenario: Attribution cannot be verified
 - **WHEN** a public visit cannot be legitimately linked to a registration or payment
 - **THEN** reporting does not count that visit as a conversion and identifies the attribution limitation

@@ -50,25 +50,6 @@ class PublicSiteAnalyticsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(normalize_public_site_source("newsletter"), "other")
         self.assertIsNone(normalize_public_site_source("  "))
 
-    def test_signed_signup_context_is_optional_bounded_and_expiring(self):
-        from app.services.public_site_analytics_service import (
-            issue_signup_source_context, read_signup_source_context,
-        )
-        settings = SimpleNamespace(PWA_SIGNUP_SOURCE_ENABLED=True,
-                                   DESKTOP_AUTH_SIGNING_SECRET="test-secret-" + "x" * 40)
-        token = issue_signup_source_context(settings, "google", now=1000)
-        self.assertEqual(read_signup_source_context(settings, token, consent=True, now=1001), "google")
-        for invalid, consent, now in (
-            (token, False, 1001), (token, "true", 1001), (token, True, 999),
-            (token, True, 2801), (token.replace("google.", "chatgpt."), True, 1001),
-            ("bad", True, 1001), (None, True, 1001),
-        ):
-            self.assertIsNone(read_signup_source_context(settings, invalid, consent=consent, now=now))
-        self.assertIsNone(issue_signup_source_context(settings, "https://private.test/path", now=1000))
-        settings.PWA_SIGNUP_SOURCE_ENABLED = False
-        self.assertIsNone(issue_signup_source_context(settings, "google", now=1000))
-        self.assertIsNone(read_signup_source_context(settings, token, consent=True, now=1001))
-
     async def test_record_source_visit_upserts_daily_source_count(self):
         session = RecordingSession()
 

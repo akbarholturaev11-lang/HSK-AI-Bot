@@ -311,35 +311,6 @@ class ForceCacheTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(StatisticsUnavailable):
             await reader.refresh_approved_section(query, section="sources")
 
-    async def test_sources_v3_coverage_survives_refresh_and_private_cache(self):
-        query = StatisticsRequest(platform="overall", period="weekly")
-        async def scoped(db, req):
-            self.calls += 1
-            return {
-                "platform": req.platform, "period": req.period, "available": True,
-                "scope": {"section": "sources"},
-                "source": "first-party stored aggregate projections",
-                "generated_at": datetime.fromtimestamp(self.clock, timezone.utc).isoformat(),
-                "metrics": {"website_acquisition_coverage": {
-                    "attributed_registrations": {"state": "unavailable", "reason": "not_instrumented"}}},
-                "metric_states": {},
-            }
-        reader = AdminPwaStatisticsReader(
-            settings_obj=self.settings, session_factory=self.sessions,
-            loader=scoped, clock=lambda: self.clock, r2_store=self.store,
-            cache_scope="analytics_sources_v3")
-        reader._redis_url = ""
-        result = await reader.refresh_approved_section(query, section="sources")
-        self.assertEqual(result["section"], "sources")
-        data = await reader(query)
-        self.assertEqual(data["metrics"]["website_acquisition_coverage"]["attributed_registrations"],
-                         {"state": "unavailable", "reason": "not_instrumented"})
-        self.assertEqual(data["metric_states"], {})
-        self.assertTrue(reader._overview_local_revalidate)
-        self.assertEqual(self.calls, 1)
-        with self.assertRaises(StatisticsUnavailable):
-            await reader.refresh_approved_section(query, section="money")
-
     async def test_scoped_refresh_owns_each_platform_snapshot_and_the_report(self):
         # Audit #44: a platform filter's 24-hour snapshot refreshes on its own,
         # under its own cooldown, and the Report is refreshable too.

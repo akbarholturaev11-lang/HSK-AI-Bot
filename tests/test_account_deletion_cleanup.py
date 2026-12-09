@@ -268,64 +268,6 @@ class AccountDeletionCleanupTests(unittest.IsolatedAsyncioTestCase):
             await session.commit()
             await self._assert_account_cleanup(session)
 
-    async def test_account_purge_removes_declared_signup_source_from_fresh_cohort(self):
-        from app.admin_api.pwa_analytics_finance import declared_signup_cohort
-
-        await self._seed_accounts(telegramless=True)
-        now = datetime.now(timezone.utc)
-        signed_up = now - timedelta(days=10)
-        completed = signed_up + timedelta(days=1)
-        async with self.sessions() as session:
-            for uid, source in ((1, "google"), (2, "instagram")):
-                user = await session.get(User, uid)
-                user.created_at = signed_up
-                user.signup_declared_source = source
-                # Deliberately seed an owned request carrying a stale label:
-                # account purge must remove it even if normal auth scrub failed.
-                link = await session.get(DesktopLinkRequest, f"link-{uid}")
-                link.signup_declared_source = source
-                session.add(CourseMiniAppEvent(
-                    id=10 + uid, user_id=uid, telegram_id=None,
-                    event_name="lesson_completed", created_at=completed,
-                ))
-                session.add(Payment(
-                    id=10 + uid, user_id=uid, user_telegram_id=None,
-                    plan_type="1_month", amount=95, payment_status="approved",
-                    submitted_at=completed, reviewed_at=completed,
-                ))
-            await session.commit()
-
-        async def cohort_rows(session):
-            result = await declared_signup_cohort(session, since=None, now=now)
-            self.assertEqual(result["state"], "available")
-            return {
-                r["source"]: (
-                    r["registered_accounts"], r["lesson_completed_accounts"],
-                    r["first_approved_pro_accounts"],
-                ) for r in result["rows"]
-            }
-
-        async with self.sessions() as session:
-            self.assertEqual(await cohort_rows(session), {
-                "google": (1, 1, 1), "instagram": (1, 1, 1),
-            })
-            self.assertTrue(await UserRepository(session).delete_by_user_id(1))
-            await session.commit()
-
-        # Fresh session and fresh SQL projection, not a pre-deletion cache.
-        async with self.sessions() as session:
-            self.assertIsNone(await session.get(User, 1))
-            self.assertIsNone(await session.get(DesktopLinkRequest, "link-1"))
-            self.assertIsNone(await session.get(CourseMiniAppEvent, 11))
-            self.assertEqual((await session.get(User, 2)).signup_declared_source, "instagram")
-            self.assertEqual((await session.get(DesktopLinkRequest, "link-2")).signup_declared_source, "instagram")
-            self.assertIsNotNone(await session.get(DesktopLinkRequest, "unowned-link"))
-            retained = await session.get(Payment, 11)
-            self.assertEqual((retained.user_id, retained.user_telegram_id,
-                              retained.payment_status, retained.amount),
-                             (None, -1, "approved", 95))
-            self.assertEqual(await cohort_rows(session), {"instagram": (1, 1, 1)})
-
     async def test_native_payment_purge_anonymizes_approved_facts_and_keeps_other_null_owners(self):
         await self._seed_accounts(telegramless=True)
         async with self.sessions() as session:

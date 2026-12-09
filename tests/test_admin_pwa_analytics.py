@@ -400,148 +400,6 @@ class AnalyticsDefinitionTests(AnalyticsProjectionTests):
         self.assertFalse(allow&set(CLIENT_COURSE_MINIAPP_EVENT_NAMES))
         self.assertFalse(allow&{APP_TELEGRAM_FEEDBACK_RESERVATION,'voice_started','voice_completed','card_seen'})
 
-    async def test_declared_signup_cohort_maturity_ownership_and_first_pro(self):
-        from unittest.mock import patch
-        from app.admin_api.pwa_analytics_finance import declared_signup_cohort, sources_metrics
-        from app.services.hsk30_unlock_service import HSK30_UNLOCK_PLAN_TYPE
-
-        async with self.sessions() as db:
-            # Mature weekly registrations are in (NOW-14d, NOW-7d].
-            first = await db.get(User, 1)
-            first.created_at = NOW - timedelta(days=10)
-            first.signup_declared_source = "google"
-            second = await db.get(User, 2)
-            second.created_at = NOW - timedelta(days=8)
-            second.signup_declared_source = "google"
-            admin = await db.get(User, 101)
-            admin.signup_declared_source = "PRIVATE arbitrary text"
-            for uid, label, age in ((3, "chatgpt", 7), (4, "chatgpt", 6),
-                                    (5, "google", 14), (6, None, 9),
-                                    (7, "instagram", 9)):
-                db.add(User(id=uid, signup_declared_source=label,
-                            created_at=NOW-timedelta(days=age)))
-            await db.flush()
-            for uid, tid, name, age in (
-                (1, 2002, "lesson_completed", 9),  # canonical owner wins
-                (1, None, "book_lesson_completed", 8),  # duplicate account
-                (2, None, "lesson_started", 7),  # not completion
-                (2, None, "lesson_completed", 9),  # before signup
-                (2, None, "lesson_completed", 1),  # exactly at 7d: excluded
-                (3, None, "lesson_completed", 6),
-                (4, None, "lesson_completed", 5),  # immature
-                (6, None, "lesson_completed", 8),  # unknown source
-            ):
-                db.add(Event(user_id=uid, telegram_id=tid, event_name=name,
-                             created_at=NOW-timedelta(days=age), source="course_miniapp"))
-            for uid, tid, plan, status, age in (
-                (1, 2002, "1_month", "approved", 9),
-                (1, None, "1_month", "approved", 8),  # renewal not new payer
-                (2, None, "1_month", "pending", 7),
-                (2, None, HSK30_UNLOCK_PLAN_TYPE, "approved", 7),
-                (2, None, "1_month", "approved", 1),  # outside first week
-                (3, None, "1_month", "approved", 0),  # exact deadline
-                (7, None, "1_month", "approved", 10),  # prior history
-                (7, None, "1_month", "approved", 8),
-            ):
-                at = NOW-timedelta(days=age)
-                db.add(Payment(user_id=uid, user_telegram_id=tid, plan_type=plan,
-                               payment_status=status, amount=10, currency="USD",
-                               submitted_at=at, reviewed_at=at))
-            await db.commit()
-            cohort = await declared_signup_cohort(db, since=NOW-timedelta(days=7), now=NOW)
-            empty = await declared_signup_cohort(db, since=NOW-timedelta(days=7),
-                                                now=NOW-timedelta(days=100))
-            # The durable report must not run or expose this internal projection.
-            with patch("app.admin_api.pwa_analytics_finance.declared_signup_cohort",
-                       side_effect=AssertionError("cohort query before privacy acceptance")):
-                result = await sources_metrics(db, since=NOW-timedelta(days=7), now=NOW)
-        coverage = result["website_acquisition_coverage"]
-        self.assertEqual(coverage["declared_signup_cohort"],
-                         {"state": "unavailable", "reason": "privacy_acceptance_pending", "rows": []})
-        self.assertEqual(cohort["state"], "available")
-        self.assertEqual(cohort["observation_days"], 7)
-        self.assertEqual(cohort["cohort_since_exclusive"], (NOW-timedelta(days=14)).isoformat())
-        rows = {row["source"]: row for row in cohort["rows"]}
-        self.assertEqual(set(rows), {"google", "chatgpt", "instagram"})
-        self.assertEqual(rows["google"], {"source": "google", "registered_accounts": 2,
-            "lesson_completed_accounts": 1, "first_approved_pro_accounts": 1,
-            "lesson_completion_percent": 50.0, "first_approved_pro_percent": 50.0})
-        self.assertEqual(rows["chatgpt"]["registered_accounts"], 1)
-        self.assertEqual(rows["chatgpt"]["lesson_completed_accounts"], 1)
-        self.assertEqual(rows["chatgpt"]["first_approved_pro_accounts"], 0)
-        self.assertEqual(rows["instagram"]["first_approved_pro_accounts"], 0)
-        self.assertEqual(coverage["visitor_to_paid_conversion"],
-                         {"state": "unavailable", "reason": "no_joined_cohort"})
-        self.assertNotIn("PRIVATE", json.dumps(cohort))
-        self.assertNotIn("user_id", json.dumps(cohort))
-        self.assertEqual(empty["state"], "unavailable")
-        self.assertEqual(empty["rows"], [])
-
-    async def test_sources_r2_privacy_gate_does_not_restore_v3_counts(self):
-        from unittest.mock import patch
-        from app.admin_api.pwa_analytics_cache import (
-            AdminPwaAnalyticsReader, AnalyticsRequest, section_projection,
-        )
-        from app.admin_api.pwa_statistics_cache import AdminPwaStatisticsReader
-        from tests.test_admin_pwa_daily_r2_cache import DailyAggregateFixtures
-
-        fixture = DailyAggregateFixtures()
-        fixture.setUp()
-        fixture.clock = NOW.timestamp()
-        await self.seed_analytics()
-        async with self.sessions() as db:
-            user = await db.get(User, 2)
-            user.signup_declared_source = "chatgpt"
-            await db.commit()
-
-        class FixedDatetime:
-            @staticmethod
-            def now(*args):
-                return NOW
-
-        args = dict(settings_obj=fixture.settings, session_factory=self.sessions,
-                    clock=lambda: fixture.clock, r2_store=fixture.r2)
-        async def old_projection(db, query):
-            data = await section_projection(db, query, section="sources")
-            data["metrics"]["website_acquisition_coverage"]["declared_signup_cohort"] = {
-                "state": "available", "reason": None,
-                "rows": [{"source": "chatgpt", "registered_accounts": 1}],
-            }
-            return data
-
-        legacy = AdminPwaStatisticsReader(**args, loader=old_projection,
-                                         cache_scope="analytics_sources_v3")
-        reader_args = dict(settings_obj=fixture.settings, session_factory=self.sessions,
-                           reader_options={"clock": lambda: fixture.clock, "r2_store": fixture.r2})
-        current = AdminPwaAnalyticsReader(**reader_args)
-        restarted = AdminPwaAnalyticsReader(**reader_args)
-        query = AnalyticsRequest(section="sources", period="all_time", platform="overall")
-        expected = {"state": "unavailable", "reason": "privacy_acceptance_pending", "rows": []}
-        def cohort(data):
-            return data["metrics"]["website_acquisition_coverage"]["declared_signup_cohort"]
-        try:
-            from app.admin_api.pwa_read import StatisticsRequest
-            with patch("app.admin_api.pwa_analytics_cache.datetime", FixedDatetime):
-                old = await legacy(StatisticsRequest(period="all_time", platform="overall"))
-                self.assertEqual(cohort(old)["rows"][0]["registered_accounts"], 1)
-                with patch("app.admin_api.pwa_analytics_finance.declared_signup_cohort",
-                           side_effect=AssertionError("private query must not run")):
-                    fresh = await current(query)
-                    self.assertEqual(cohort(fresh), expected)
-                    self.assertEqual(cohort(await restarted(query)), expected)
-            new_reader = current._readers["sources"]
-            self.assertTrue(new_reader.prefix.endswith(":analytics_sources_v4"))
-            self.assertNotEqual(new_reader._r2_namespace, legacy._r2_namespace)
-            old_key = ("statistics", legacy._r2_namespace, "overall_all_time")
-            new_key = ("statistics", new_reader._r2_namespace, "overall_all_time")
-            self.assertEqual(cohort(json.loads(fixture.r2.items[new_key])["data"]), expected)
-            self.assertEqual(cohort(json.loads(fixture.r2.items[old_key])["data"])["state"], "available")
-            self.assertEqual(fixture.r2.puts, 2)
-        finally:
-            await legacy.aclose()
-            await current.aclose()
-            await restarted.aclose()
-
     async def test_finance_uses_full_prior_canonical_history_and_unknown_currency_is_not_priced(self):
         from app.admin_api.pwa_analytics_finance import money_metrics, sources_metrics, Entry
         await self.seed_analytics()
@@ -637,7 +495,6 @@ class AnalyticsPostgresTests(fixtures.PaymentFixtures,unittest.IsolatedAsyncioTe
     test_retention_maturity_and_exact_window_boundaries=AnalyticsDefinitionTests.test_retention_maturity_and_exact_window_boundaries
     test_return_retention_counts_verified_returns_once_and_excludes_passive_rows=AnalyticsDefinitionTests.test_return_retention_counts_verified_returns_once_and_excludes_passive_rows
     test_return_retention_dates_a_voice_return_by_its_turn=AnalyticsDefinitionTests.test_return_retention_dates_a_voice_return_by_its_turn
-    test_declared_signup_cohort_maturity_ownership_and_first_pro=AnalyticsDefinitionTests.test_declared_signup_cohort_maturity_ownership_and_first_pro
     test_finance_uses_full_prior_canonical_history_and_unknown_currency_is_not_priced=AnalyticsDefinitionTests.test_finance_uses_full_prior_canonical_history_and_unknown_currency_is_not_priced
     test_finance_averages_exclude_unpriced_payments_and_payers=AnalyticsDefinitionTests.test_finance_averages_exclude_unpriced_payments_and_payers
     test_lazy_experiments_empty_and_mature_recovery_have_no_private_payload=AnalyticsDefinitionTests.test_lazy_experiments_empty_and_mature_recovery_have_no_private_payload
@@ -682,13 +539,3 @@ class AnalyticsTrafficCalendarTests(AnalyticsProjectionTests):
         self.assertEqual(result['traffic'],[{'source':'youtube','visits':7}])
         self.assertEqual(result['traffic_since'],'2026-10-20')
         self.assertEqual(result['traffic_timezone'],'UTC')
-        coverage = result['website_acquisition_coverage']
-        self.assertEqual(coverage['tagged_entry_visits']['state'], 'available')
-        self.assertEqual(coverage['tagged_entry_visits']['unit'], 'visits')
-        for metric in ('organic_search_visits', 'ai_referral_visits', 'unique_visitors',
-                       'all_cta_clicks', 'attributed_registrations',
-                       'attributed_first_lesson_completions', 'attributed_first_paid_accounts'):
-            self.assertEqual(coverage[metric], {'state': 'unavailable', 'reason': 'not_instrumented'})
-        self.assertEqual(coverage['visitor_to_paid_conversion'],
-                         {'state': 'unavailable', 'reason': 'no_joined_cohort'})
-        self.assertFalse(any('value' in row for row in coverage.values()))
