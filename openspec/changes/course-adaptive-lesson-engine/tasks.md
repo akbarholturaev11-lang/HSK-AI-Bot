@@ -1,5 +1,7 @@
 # Tasks
 
+**Status (2026-12-09): IMPLEMENTED / ACTIVE — owner confirmed production activation and working behavior. NXT-003 closed.** Do not reimplement or treat the historical default-OFF setting as proof of the current production setting. Detailed test/rollout evidence not independently re-run in this documentation update.
+
 ## 1. Backend contract and state
 
 - [x] 1.1 Migration `0158_course_adaptive_lessons`: `course_mistake_targets.adaptive_state_json`, `adaptive_due_on` + index; table `course_adaptive_plans`; QA bootstrap head/deferred table list
@@ -20,5 +22,5 @@
 - [x] 3.3 Regression: lesson completion, Xatolarim, word mastery, i18n, analytics/monitoring guards, asset tokens
 - [x] 3.4 ON/OFF equivalence: identical completion payload/counters for identical base answers (PWA flow test and Android ViewModel test)
 - [x] 3.5 Android unit tests and compile for play and direct flavours
-- [ ] 3.6 Device QA still required before rollout: Safari + Home Screen PWA, Android Play and Direct, HSK 2.0/3.0, UZ/RU/TJ
-- [ ] 3.7 Rollout: shadow → allowlist → percentage; owner approved the `main` push on 2026-11-17 with the flag off; turning the production flag on still needs owner approval
+- [x] 3.6 Owner functional acceptance: owner confirmed the live feature works on 2026-12-09. Historical detailed Safari/Home Screen PWA, Android Play/Direct, HSK 2.0/3.0 and UZ/RU/TJ device matrix was not independently reverified.
+- [x] 3.7 Production activation: owner confirmed active and working on 2026-12-09, superseding the 2026-11-17 flag-off approval. Historical shadow → allowlist → percentage sequence and exact live flag values were not independently verified.
