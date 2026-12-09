@@ -58,11 +58,11 @@
       "hsk1.state_reading_now.v1.probe.0",
       "hsk1.state_reading_now.v1.probe.1"
     ],
-    "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+    "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "cd8df12231c4e8015fb45563d3a304ff4b868862a4b24a37e66d4ef1bab02e79",
+  "digest": "345a24fe07c1954150de1839b249c958df452e29a86a82e8435e6371ce81c025",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -1,8 +1,8 @@
 {
-  "digest": "621769cb760aaa3936a2cddb660d6240887167bcd7ec98ddabf56c45d9bf92ab",
+  "digest": "510946e13e613a04d9d18d2dcedd13013eab35d748b1083eddeef6d2f8ad1f5e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
   "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
-  "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+  "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
   "tasks": [
     {
       "exposure_id": "hsk1.state_reading_now.v1",
@@ -62,7 +62,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
       "version": 1
     },
     {
@@ -123,7 +123,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
       "version": 1
     },
     {
@@ -154,7 +154,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
       "version": 1
     },
     {
@@ -185,7 +185,7 @@
       "source_refs": [
         "active_words.0"
       ],
-      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
       "version": 1
     },
     {
@@ -216,7 +216,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
       "version": 1
     },
     {
@@ -247,7 +247,7 @@
       "source_refs": [
         "active_words.1"
       ],
-      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
       "version": 1
     }
   ],
