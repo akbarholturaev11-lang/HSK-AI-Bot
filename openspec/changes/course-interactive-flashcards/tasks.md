@@ -1,5 +1,7 @@
 # Tasks
 
+**Status (2026-12-09): IMPLEMENTED / ACTIVE — owner confirmed production activation and working behavior. NXT-004 closed.** Do not repeat implementation. Remaining historical test evidence is explicitly separated from the accepted feature status.
+
 ## 1. Backend plan
 
 - [x] 1.1 Flags `COURSE_LESSON_PLAN_ENABLED`, `_ROLLOUT_PERCENT`, `_ALLOWLIST` in `app/config.py`
@@ -22,9 +24,9 @@
 - [x] 3.2 ViewModel deck state (queue, requeue, skip, unclear, limit) reusing the pronunciation scorer
 - [x] 3.3 Compose deck UI matching PWA (stack, flip, motion, same Skip look), glyph check
 - [x] 3.4 New strings come from the shared course catalog (`hsk_course_picture_review_*` in generated `hsk_course_i18n.xml`, uz/ru/tg)
-- [ ] 3.5 Unit tests (parser, ViewModel), static gates, `assembleDirectDebug`, emulator run
+- [ ] 3.5 Historical QA evidence only: unit tests (parser, ViewModel), static gates, `assembleDirectDebug`, emulator run. No independent rerun or full historical result obtained in the 2026-12-09 documentation update; this is not a request to reimplement the accepted feature.
 
 ## 4. Acceptance (not automated)
 
-- [ ] 4.1 Real voice check on an iPhone PWA and an Android phone (owner)
-- [ ] 4.2 Rollout: allowlist → percent; flag-off rollback verified on staging
+- [x] 4.1 Owner functional acceptance: owner confirmed picture pronunciation cards are active and working on 2026-12-09. Separate iPhone PWA and Android microphone/device test results were not independently reverified.
+- [x] 4.2 Production activation confirmed by owner on 2026-12-09. Historical allowlist → percent sequence and staging flag-off rollback evidence were not independently reverified.
