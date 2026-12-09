@@ -7,7 +7,7 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 ## Agentlar uchun qoidalar
 
 1. Har yangi ish sessiyasida `AGENTS.md`, `AI_RULES.md` va `PROJECT_MEMORY.md` bilan birga ushbu faylni o‘qing.
-2. Egasi yangi topshiriqni aniq bermagan bo‘lsa, ochiq vazifalarni qisqacha aytib, qaysisini boshlashni taklif qiling. Joriy topshiriq aniq bo‘lsa, uni bo‘lmang; faqat tegishli yozuvlarni kontekst sifatida ishlating.
+2. Egasi yangi topshiriqni aniq bermagan bo‘lsa, ochiq vazifalarni quyidagi egasi tasdiqlagan ustuvorlik tartibida qisqacha aytib, qaysisini boshlashni taklif qiling. Joriy topshiriq aniq bo‘lsa, uni bo‘lmang; faqat tegishli yozuvlarni kontekst sifatida ishlating.
 3. Yangi g‘oyani faqat egasining aniq «saqlab qo‘y» yoki boshqa tasdig‘idan keyin yozing. Qisqa maqsad, scope, asosiy xavf va qabul mezonini qayd eting; takror yozuv yaratmang.
 4. Taklif va qayd **implementatsiyaga ruxsat emas**. Egasi ruxsat bermasa, ishni boshlamang.
 5. Vazifa boshqa agentga topshirilganda uni o‘chirmang: `IN_PROGRESS` holatiga o‘tkazing. Natija tayyor bo‘lgach `VERIFY` ga o‘tkazing. Tekshiruv muvaffaqiyatli va egasi yopishga rozi bo‘lgach, yozuvni faol ro‘yxatdan olib tashlang. Git tarixi qaydni saqlaydi.
@@ -18,6 +18,32 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 - `PLANNED` — tasdiqlangan, hali boshlanmagan.
 - `IN_PROGRESS` — egasi ruxsat bergan, amalga oshirilmoqda.
 - `VERIFY` — bajarilgan, tekshiruv/yakuniy tasdiq kutilmoqda.
+
+## Egasi tasdiqlagan bajarish ustuvorligi (2026-12-09)
+
+Quyidagi tartib barcha 17 faol vazifa uchun canonical navbat: P0 — barqarorlik va yakuniy tekshiruv, P1 — daromad va biznes o‘sishi, P2 — mahsulot sifati, P3 — yangi biznes yo‘nalishi. Eski alohida `Priority:` yozuvlari tarixiy kontekst bo‘lib qoladi; navbatni ushbu jadval belgilaydi. Tartib vazifani avtomatik boshlashga ruxsat emas. Egasi aniq topshiriq bersa, shu topshiriq ustun; mavjud xavfsizlik, dependency, W0, CI va acceptance gate'lari saqlanadi.
+
+| Navbat | Ustuvorlik | ID | Vazifa |
+| ---: | --- | --- | --- |
+| 1 | P0 | NXT-017 | PostgreSQL / Backend timeout ildiz sababi |
+| 2 | P0 | NXT-001 | Optimizatsiyani yakuniy tekshirish |
+| 3 | P0 | NXT-011 | JavaScript monitoringini tasdiqlash |
+| 4 | P0 | NXT-013 | Android HTTP 422 production tekshiruvi |
+| 5 | P0 | NXT-016 | Smart Reminder yetkazish ishonchliligi |
+| 6 | P1 | NXT-020 | Admin PWA va moliyaviy nazorat |
+| 7 | P1 | NXT-021 | Pro sotuvlari, konversiya va retention |
+| 8 | P1 | NXT-005 | Checkout exit-offer 20% |
+| 9 | P1 | NXT-019 | Telegram Mini App / PWA funksional parity |
+| 10 | P1 | NXT-015 | Creator Program / blogerlar |
+| 11 | P2 | NXT-002 | AI Voice sifatini yaxshilash |
+| 12 | P2 | NXT-007 | Smart Dictionary va Saved sync |
+| 13 | P2 | NXT-006 | Android XP / Streak ekranlari |
+| 14 | P2 | NXT-009 | Android profilini ixchamlashtirish |
+| 15 | P2 | NXT-014 | Launch animation va Pro Panda |
+| 16 | P2 | NXT-010 | Ortiqcha ikonka fonlarini tozalash |
+| 17 | P3 | NXT-018 | HSK AI Shop pilot |
+
+**Parallel ishlar:** NXT-021 Phase A arzon JTBD research va read-only data auditi texnik barqarorlik ishlari bilan parallel, egasining alohida ruxsati asosida boshlanishi mumkin. NXT-018 fizik assortiment va talabga tayyorgarlik dasturiy integratsiyani kutmasligi mumkin; pilot/kod/xarajat alohida tasdiqlanadi. Reklama budjetini kengaytirishdan oldin moliyaviy nazorat, konversiya dalillari va barqarorlik tekshirilsin. VERIFY bandlari uchun mavjud kod qayta yozilmasin.
 
 ## Kelgusi vazifalar
 
