@@ -401,7 +401,7 @@ class AnalyticsDefinitionTests(AnalyticsProjectionTests):
         self.assertFalse(allow&{APP_TELEGRAM_FEEDBACK_RESERVATION,'voice_started','voice_completed','card_seen'})
 
     async def test_declared_signup_cohort_maturity_ownership_and_first_pro(self):
-        from app.admin_api.pwa_analytics_finance import sources_metrics
+        from app.admin_api.pwa_analytics_finance import declared_signup_cohort, sources_metrics
         from app.services.hsk30_unlock_service import HSK30_UNLOCK_PLAN_TYPE
 
         async with self.sessions() as db:
@@ -447,11 +447,16 @@ class AnalyticsDefinitionTests(AnalyticsProjectionTests):
                                payment_status=status, amount=10, currency="USD",
                                submitted_at=at, reviewed_at=at))
             await db.commit()
-            result = await sources_metrics(db, since=NOW-timedelta(days=7), now=NOW)
-            empty = await sources_metrics(db, since=NOW-timedelta(days=7),
-                                          now=NOW-timedelta(days=100))
+            cohort = await declared_signup_cohort(db, since=NOW-timedelta(days=7), now=NOW)
+            empty = await declared_signup_cohort(db, since=NOW-timedelta(days=7),
+                                                now=NOW-timedelta(days=100))
+            # The durable report must not run or expose this internal projection.
+            with patch("app.admin_api.pwa_analytics_finance.declared_signup_cohort",
+                       side_effect=AssertionError("cohort query before privacy acceptance")):
+                result = await sources_metrics(db, since=NOW-timedelta(days=7), now=NOW)
         coverage = result["website_acquisition_coverage"]
-        cohort = coverage["declared_signup_cohort"]
+        self.assertEqual(coverage["declared_signup_cohort"],
+                         {"state": "unavailable", "reason": "privacy_acceptance_pending", "rows": []})
         self.assertEqual(cohort["state"], "available")
         self.assertEqual(cohort["observation_days"], 7)
         self.assertEqual(cohort["cohort_since_exclusive"], (NOW-timedelta(days=14)).isoformat())
@@ -468,9 +473,8 @@ class AnalyticsDefinitionTests(AnalyticsProjectionTests):
                          {"state": "unavailable", "reason": "no_joined_cohort"})
         self.assertNotIn("PRIVATE", json.dumps(cohort))
         self.assertNotIn("user_id", json.dumps(cohort))
-        self.assertEqual(empty["website_acquisition_coverage"]["declared_signup_cohort"]["state"],
-                         "unavailable")
-        self.assertEqual(empty["website_acquisition_coverage"]["declared_signup_cohort"]["rows"], [])
+        self.assertEqual(empty["state"], "unavailable")
+        self.assertEqual(empty["rows"], [])
 
     async def test_finance_uses_full_prior_canonical_history_and_unknown_currency_is_not_priced(self):
         from app.admin_api.pwa_analytics_finance import money_metrics, sources_metrics, Entry

@@ -314,5 +314,9 @@ async def sources_metrics(db, *, since, now):
             'attributed_first_lesson_completions': {'state':'unavailable','reason':'not_instrumented'},
             'attributed_first_paid_accounts': {'state':'unavailable','reason':'not_instrumented'},
             'visitor_to_paid_conversion': {'state':'unavailable','reason':'no_joined_cohort'},
-            'declared_signup_cohort': await declared_signup_cohort(db, since=since, now=now),
+            # The daily cache and R2 store retain snapshots after account erasure.
+            # Keep exact cohort counts inside the SQL acceptance helper until
+            # disclosure, retention and small-cohort protection are approved.
+            'declared_signup_cohort': {'state':'unavailable',
+                'reason':'privacy_acceptance_pending','rows':[]},
         }}
