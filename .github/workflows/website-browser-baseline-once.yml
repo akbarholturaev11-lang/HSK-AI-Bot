@@ -1,4 +1,4 @@
-name: Expanded public autocomplete evidence (one-time, read-only)
+name: Technical SEO live read-only audit
 on:
   push:
     branches: [audit/website-browser-baseline-20261207]
@@ -9,44 +9,67 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Sample explicit language and country autocomplete
+      - name: Validate published sitemap, canonical and legacy redirects
         run: |
           python3 - <<'PY'
-          import json, urllib.request as u, urllib.parse as p, unicodedata
+          import json, urllib.request as u, urllib.parse as p
+          from urllib.error import HTTPError
+          from html.parser import HTMLParser
+          from xml.etree import ElementTree as ET
           from concurrent.futures import ThreadPoolExecutor
-          seeds = [
-              ('ru','ru','HSK 2'),('ru','ru','HSK 3'),('ru','ru','HSK 4'),
-              ('ru','ru','HSK 3.0'),('ru','ru','китайский язык самостоятельно'),
-              ('ru','ru','китайский язык для начинающих'),('ru','ru','китайский словарь'),
-              ('ru','ru','китайский язык грамматика'),('ru','ru','китайский язык произношение'),
-              ('ru','ru','тест на уровень китайского'),('ru','ru','китайский язык для поступления'),
-              ('ru','ru','китайский язык с ии'),
-              ('uz','uz','xitoy tili'),('uz','uz','xitoycha lugat'),('uz','uz','xitoy tili darslari'),
-              ('uz','uz','xitoy tili grammatikasi'),('uz','uz','xitoy tili alifbosi'),
-              ('uz','uz','xitoy tilini noldan'),('uz','uz','HSK 2'),('uz','uz','HSK 3'),
-              ('uz','uz','HSK 4'),('uz','uz','HSK imtihoni'),('uz','uz','хитой тили дарслари'),
-              ('uz','uz','хитойча лугат'),
-              ('tg','tj','забони хитои'),('tg','tj','забони чини'),('tg','tj','омузиши забони хитои'),
-              ('tg','tj','луғати чинӣ'),('tg','tj','дарсхои забони хитои'),
-              ('tg','tj','HSK 1'),('tg','tj','HSK 4'),('ru','tj','китайский язык онлайн'),
-              ('ru','tj','китайский язык для начинающих'),('ru','tj','HSK тест'),
-              ('ru','uz','китайский язык с нуля'),('ru','uz','HSK тест'),
-          ]
-          def suggest(s):
-              hl,gl,seed=s
+          official='https://hskai.app'
+          legacy='https://telegram-chinese-bot-production.up.railway.app'
+          class NoRedirect(u.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=u.build_opener(NoRedirect())
+          def fetch(url,method='GET'):
+              req=u.Request(url,method=method,headers={'User-Agent':'HSKAI-Technical-SEO-Audit/1.0'})
+              try: res=opener.open(req,timeout=12)
+              except HTTPError as exc: res=exc
+              with res:
+                  body=res.read(1000001) if method=='GET' else b''
+                  if len(body)>1000000: raise ValueError('response size')
+                  return res.code,res.headers.get('Location'),body
+          class Meta(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.canon=[]; self.alts={}; self.h1=0
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='h1': self.h1+=1
+                  if tag=='link' and a.get('rel')=='canonical': self.canon.append(a.get('href'))
+                  if tag=='link' and a.get('rel')=='alternate' and a.get('hreflang'): self.alts[a['hreflang']]=a.get('href')
+          code,_,body=fetch(official+'/sitemap.xml')
+          assert code==200
+          urls=[x.text for x in ET.fromstring(body).findall('{*}url/{*}loc')]
+          assert urls and len(urls)==len(set(urls))
+          assert all(p.urlsplit(url).netloc=='hskai.app' and p.urlsplit(url).scheme=='https' for url in urls)
+          paths=[p.urlsplit(url).path for url in urls]
+          paths+=['/apps','/desktop-download','/desktop-download.html']
+          def check(path):
               try:
-                  url='https://suggestqueries.google.com/complete/search?'+p.urlencode({'client':'firefox','hl':hl,'gl':gl,'q':seed})
-                  req=u.Request(url,headers={'User-Agent':'HSKAI-Public-SEO-Audit/1.0','Accept':'*/*'})
-                  with u.urlopen(req,timeout=12) as res:
-                      raw=res.read(100001)
-                      if len(raw)>100000: raise ValueError('size limit')
-                      d=json.loads(raw)
-                      return {'hl':hl,'gl':gl,'seed':seed,'http':res.status,'suggestions':[v for v in d[1] if isinstance(v,str)][:15]}
-              except Exception as exc:
-                  return {'hl':hl,'gl':gl,'seed':seed,'error':type(exc).__name__,'detail':str(exc)[:160]}
-          with ThreadPoolExecutor(max_workers=2) as pool:
-              rows=list(pool.map(suggest,seeds))
-          for row in rows: print('SUGGEST',json.dumps(row,ensure_ascii=False),flush=True)
-          def norm(s): return unicodedata.normalize('NFKC',s).casefold().strip()
-          print('SUMMARY',json.dumps({'requests':len(rows),'http200':sum(r.get('http')==200 for r in rows),'nonempty':sum(bool(r.get('suggestions')) for r in rows),'raw_count':sum(len(r.get('suggestions',[])) for r in rows),'distinct_phrases':len({norm(v) for r in rows for v in r.get('suggestions',[])})},ensure_ascii=False))
+                  status,_,body=fetch(official+path)
+                  parser=Meta(); parser.feed(body.decode('utf-8','replace'))
+                  head,_,_=fetch(official+path,'HEAD')
+                  old,loc,_=fetch(legacy+path)
+                  oldhead,headloc,_=fetch(legacy+path,'HEAD')
+                  expected=official+('/download' if path in ('/apps','/desktop-download','/desktop-download.html') else path)
+                  ok=status==200 and parser.canon==[expected] and parser.h1==1 and old==301 and loc==official+path
+                  return dict(path=path,status=status,head=head,legacy=old,location=loc,legacy_head=oldhead,head_location=headloc,canonical=parser.canon,h1=parser.h1,alternates=parser.alts,ok=ok,head_ok=head==200 and oldhead==301 and headloc==official+path)
+              except Exception as exc: return dict(path=path,error=type(exc).__name__,detail=str(exc)[:160],ok=False,head_ok=False)
+          with ThreadPoolExecutor(max_workers=2) as pool: rows=list(pool.map(check,paths))
+          for row in rows: print('ROUTE',json.dumps(row,ensure_ascii=False),flush=True)
+          by_url={official+r['path']:r for r in rows}
+          reciprocal=[]
+          for r in rows:
+              for lang,dest in r.get('alternates',{}).items():
+                  target=by_url.get(dest)
+                  if target is None or official+r['path'] not in target.get('alternates',{}).values():
+                      reciprocal.append((r['path'],lang,dest))
+          for path in ('/robots.txt','/llms.txt','/google4575dc78c69e5824.html'):
+              for origin in (official,legacy):
+                  status,loc,_=fetch(origin+path)
+                  print('DISCOVERY',json.dumps(dict(origin=origin,path=path,status=status,location=loc)))
+          print('SUMMARY',json.dumps(dict(sitemap_count=len(urls),routes=len(rows),get_ok=sum(r['ok'] for r in rows),head_ok=sum(r['head_ok'] for r in rows),reciprocity_exceptions=reciprocal)),flush=True)
+          assert all(r['ok'] for r in rows), 'GET/canonical/redirect issue'
+          assert all(r['head_ok'] or r['path'] in ('/privacy','/terms','/account-deletion') for r in rows), 'unexpected HEAD issue'
           PY
