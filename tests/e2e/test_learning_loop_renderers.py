@@ -285,6 +285,12 @@ class PwaHost(LearningPage):
         if loop:
             assert route.request.headers.get("x-hsk-pwa-csrf") == "test-csrf"
             return self.server.handle(route, loop[1])
+        # Profile also loads authenticated metadata independently of the words.
+        # An ownerless 200 from the fixture's generic API fallback is treated
+        # as an account switch, and its sign-in navigation can cancel WebKit fetches.
+        if path == "/api/v3/pwa/profile":
+            return route.fulfill(json={"ok": True, "stats": {}},
+                                 headers={"X-HSK-PWA-User-ID": str(self.owner_id)})
         if path == "/api/v3/pwa/lesson/content/hsk1/1":
             self.content_headers.append(route.request.headers)
             return route.fulfill(json=lesson_payload(self.plan),
@@ -848,9 +854,21 @@ def test_profile_words_block_reads_once_on_profile_and_hides_when_off(engine, ho
         try:
             page = fixture.open(context, lang)
             errors = watch_errors(page)
+            sign_in_requests = []
+
+            def record_sign_in(request):
+                if request.is_navigation_request() and urlsplit(request.url).path == "/iphone-pwa":
+                    sign_in_requests.append(request.url)
+
+            if host == "pwa":
+                page.on("request", record_sign_in)
             page.evaluate("App.exitFlow()")
             assert "collection" not in server.actions(), "no read before Profile is on screen"
             page.evaluate("App.show('profile')")
+            if host == "pwa":
+                page.wait_for_function("PROFILE_DETAIL_SETTLED && !PROFILE_DETAIL_PENDING")
+                assert not sign_in_requests, "Profile must not redirect a verified learner to sign-in"
+                assert page.evaluate("Boolean(PROFILE_DETAIL && PROFILE_DETAIL.ok)")
             wait_for(page, lambda: "collection" in server.actions(), "collection was not read")
             assert server.calls[-1]["body"] == {"limit": 50}
             root = page.locator("#loop-words-root")
@@ -886,6 +904,7 @@ def test_profile_words_block_reads_once_on_profile_and_hides_when_off(engine, ho
                 page.locator("#loop-words-root .loop-words-refresh").click()
                 wait_for(page, lambda: server.actions().count("collection") == 2, "refresh did not read again")
                 expect(page.locator("#loop-words-root .loop-words")).to_be_visible()
+            assert not sign_in_requests
             assert errors == []
         finally:
             browser.close()
