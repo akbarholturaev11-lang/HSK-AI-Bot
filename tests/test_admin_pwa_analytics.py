@@ -401,6 +401,7 @@ class AnalyticsDefinitionTests(AnalyticsProjectionTests):
         self.assertFalse(allow&{APP_TELEGRAM_FEEDBACK_RESERVATION,'voice_started','voice_completed','card_seen'})
 
     async def test_declared_signup_cohort_maturity_ownership_and_first_pro(self):
+        from unittest.mock import patch
         from app.admin_api.pwa_analytics_finance import declared_signup_cohort, sources_metrics
         from app.services.hsk30_unlock_service import HSK30_UNLOCK_PLAN_TYPE
 
@@ -475,6 +476,71 @@ class AnalyticsDefinitionTests(AnalyticsProjectionTests):
         self.assertNotIn("user_id", json.dumps(cohort))
         self.assertEqual(empty["state"], "unavailable")
         self.assertEqual(empty["rows"], [])
+
+    async def test_sources_r2_privacy_gate_does_not_restore_v3_counts(self):
+        from unittest.mock import patch
+        from app.admin_api.pwa_analytics_cache import (
+            AdminPwaAnalyticsReader, AnalyticsRequest, section_projection,
+        )
+        from app.admin_api.pwa_statistics_cache import AdminPwaStatisticsReader
+        from tests.test_admin_pwa_daily_r2_cache import DailyAggregateFixtures
+
+        fixture = DailyAggregateFixtures()
+        fixture.setUp()
+        fixture.clock = NOW.timestamp()
+        await self.seed_analytics()
+        async with self.sessions() as db:
+            user = await db.get(User, 2)
+            user.signup_declared_source = "chatgpt"
+            await db.commit()
+
+        class FixedDatetime:
+            @staticmethod
+            def now(*args):
+                return NOW
+
+        args = dict(settings_obj=fixture.settings, session_factory=self.sessions,
+                    clock=lambda: fixture.clock, r2_store=fixture.r2)
+        async def old_projection(db, query):
+            data = await section_projection(db, query, section="sources")
+            data["metrics"]["website_acquisition_coverage"]["declared_signup_cohort"] = {
+                "state": "available", "reason": None,
+                "rows": [{"source": "chatgpt", "registered_accounts": 1}],
+            }
+            return data
+
+        legacy = AdminPwaStatisticsReader(**args, loader=old_projection,
+                                         cache_scope="analytics_sources_v3")
+        reader_args = dict(settings_obj=fixture.settings, session_factory=self.sessions,
+                           reader_options={"clock": lambda: fixture.clock, "r2_store": fixture.r2})
+        current = AdminPwaAnalyticsReader(**reader_args)
+        restarted = AdminPwaAnalyticsReader(**reader_args)
+        query = AnalyticsRequest(section="sources", period="all_time", platform="overall")
+        expected = {"state": "unavailable", "reason": "privacy_acceptance_pending", "rows": []}
+        def cohort(data):
+            return data["metrics"]["website_acquisition_coverage"]["declared_signup_cohort"]
+        try:
+            from app.admin_api.pwa_read import StatisticsRequest
+            with patch("app.admin_api.pwa_analytics_cache.datetime", FixedDatetime):
+                old = await legacy(StatisticsRequest(period="all_time", platform="overall"))
+                self.assertEqual(cohort(old)["rows"][0]["registered_accounts"], 1)
+                with patch("app.admin_api.pwa_analytics_finance.declared_signup_cohort",
+                           side_effect=AssertionError("private query must not run")):
+                    fresh = await current(query)
+                    self.assertEqual(cohort(fresh), expected)
+                    self.assertEqual(cohort(await restarted(query)), expected)
+            new_reader = current._readers["sources"]
+            self.assertTrue(new_reader.prefix.endswith(":analytics_sources_v4"))
+            self.assertNotEqual(new_reader._r2_namespace, legacy._r2_namespace)
+            old_key = ("statistics", legacy._r2_namespace, "overall_all_time")
+            new_key = ("statistics", new_reader._r2_namespace, "overall_all_time")
+            self.assertEqual(cohort(json.loads(fixture.r2.items[new_key])["data"]), expected)
+            self.assertEqual(cohort(json.loads(fixture.r2.items[old_key])["data"])["state"], "available")
+            self.assertEqual(fixture.r2.puts, 2)
+        finally:
+            await legacy.aclose()
+            await current.aclose()
+            await restarted.aclose()
 
     async def test_finance_uses_full_prior_canonical_history_and_unknown_currency_is_not_priced(self):
         from app.admin_api.pwa_analytics_finance import money_metrics, sources_metrics, Entry
