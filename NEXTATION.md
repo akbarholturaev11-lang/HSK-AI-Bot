@@ -7,7 +7,7 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 ## Agentlar uchun qoidalar
 
 1. Har yangi ish sessiyasida `AGENTS.md`, `AI_RULES.md` va `PROJECT_MEMORY.md` bilan birga ushbu faylni o‘qing.
-2. Egasi yangi topshiriqni aniq bermagan bo‘lsa, ochiq vazifalarni qisqacha aytib, qaysisini boshlashni taklif qiling. Joriy topshiriq aniq bo‘lsa, uni bo‘lmang; faqat tegishli yozuvlarni kontekst sifatida ishlating.
+2. Egasi yangi topshiriqni aniq bermagan bo‘lsa, ochiq vazifalarni quyidagi egasi tasdiqlagan ustuvorlik tartibida qisqacha aytib, qaysisini boshlashni taklif qiling. Joriy topshiriq aniq bo‘lsa, uni bo‘lmang; faqat tegishli yozuvlarni kontekst sifatida ishlating.
 3. Yangi g‘oyani faqat egasining aniq «saqlab qo‘y» yoki boshqa tasdig‘idan keyin yozing. Qisqa maqsad, scope, asosiy xavf va qabul mezonini qayd eting; takror yozuv yaratmang.
 4. Taklif va qayd **implementatsiyaga ruxsat emas**. Egasi ruxsat bermasa, ishni boshlamang.
 5. Vazifa boshqa agentga topshirilganda uni o‘chirmang: `IN_PROGRESS` holatiga o‘tkazing. Natija tayyor bo‘lgach `VERIFY` ga o‘tkazing. Tekshiruv muvaffaqiyatli va egasi yopishga rozi bo‘lgach, yozuvni faol ro‘yxatdan olib tashlang. Git tarixi qaydni saqlaydi.
@@ -19,7 +19,36 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 - `IN_PROGRESS` — egasi ruxsat bergan, amalga oshirilmoqda.
 - `VERIFY` — bajarilgan, tekshiruv/yakuniy tasdiq kutilmoqda.
 
+## Egasi tasdiqlagan bajarish ustuvorligi (2026-12-09)
+
+Quyidagi tartib barcha 18 faol vazifa uchun canonical navbat: P0 — barqarorlik va yakuniy tekshiruv, P1 — daromad va biznes o‘sishi, P2 — mahsulot sifati, P3 — yangi biznes yo‘nalishi. Har vazifa uchun canonical reja yoki tekshirilgan manba havolasi berilgan. Alohida OpenSpec hali yaratilmagan vazifada NEXTATION yozuvining o‘zi scope va acceptance manbasi; bog‘langan kod — reja emas. Ish boshida main va ochiq PR tekshirilsin; yakunlangan bandlar takrorlanmasin. Eski alohida `Priority:` yozuvlari tarixiy kontekst bo‘lib qoladi; navbatni ushbu jadval belgilaydi. Tartib vazifani avtomatik boshlashga ruxsat emas. Egasi aniq topshiriq bersa, shu topshiriq ustun; mavjud xavfsizlik, dependency, W0, CI va acceptance gate'lari saqlanadi.
+
+| Navbat | Ustuvorlik | ID | Vazifa | Reja / manba |
+| ---: | --- | --- | --- | --- |
+| 1 | P0 | NXT-017 | PostgreSQL / Backend timeout ildiz sababi | [Root-cause audit](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/392), [old timeout fix](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/commit/449abb84) |
+| 2 | P0 | NXT-001 | Optimizatsiyani yakuniy tekshirish | [OpenSpec checklist](openspec/changes/perf-pwa-android-backend/tasks.md), [PR #398](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/398) |
+| 3 | P0 | NXT-011 | JavaScript monitoringini tasdiqlash | [Monitoring contract](docs/monitoring/MONITORING_CONTEXT.md) |
+| 4 | P0 | NXT-013 | Android HTTP 422 production tekshiruvi | [API source](app/api/android_events.py), [PR #351](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/351) |
+| 5 | P0 | NXT-016 | Smart Reminder yetkazish ishonchliligi | [Smart Reminder master plan](docs/smart-reminders/SMART_REMINDER_MASTER_PLAN.md) |
+| 6 | P1 | NXT-022 | Learning Loop Experiment — davom etayotgan o‘quv/retention ishi | [Learning Loop OpenSpec](openspec/changes/unified-learning-loop-experiment/tasks.md), [PR #404](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/404) |
+| 7 | P1 | NXT-020 | Admin PWA va moliyaviy nazorat | [Unified Admin checklist](openspec/changes/unified-admin-control-center/tasks.md), [PR #390](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/390) |
+| 8 | P1 | NXT-021 | Pro sotuvlari, konversiya va retention | [Growth scope audit PR #407](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/407), [Conversion source](app/services/conversion_funnel_service.py), [Admin plan](openspec/changes/unified-admin-control-center/tasks.md) |
+| 9 | P1 | NXT-005 | Checkout exit-offer 20% | [UI/UX plan — UIUX-012](HSK_AI_UI_UX_IMPROVEMENTS.md) |
+| 10 | P1 | NXT-019 | Telegram Mini App / PWA funksional parity | [Shared web product rules](AGENTS.md), [feature source](app/static/course-v3.html) |
+| 11 | P1 | NXT-015 | Creator Program / blogerlar | [Referral source](app/services/referral_service.py) |
+| 12 | P2 | NXT-002 | AI Voice sifatini yaxshilash | [Live Voice source](app/services/android_live_voice_service.py), [web client](app/static/voice-live.js) |
+| 13 | P2 | NXT-007 | Smart Dictionary va Saved sync | [UI/UX plan — UIUX-003](HSK_AI_UI_UX_IMPROVEMENTS.md) |
+| 14 | P2 | NXT-006 | Android XP / Streak ekranlari | [UI/UX plan — UIUX-002](HSK_AI_UI_UX_IMPROVEMENTS.md) |
+| 15 | P2 | NXT-009 | Android profilini ixchamlashtirish | [UI/UX plan — UIUX-005](HSK_AI_UI_UX_IMPROVEMENTS.md), [PR #404](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/404) (current profile redesign) |
+| 16 | P2 | NXT-014 | Launch animation va Pro Panda | [Design / wiring guide](docs/design/LAUNCH_MARK_AND_PRO_PANDA.md), [PR #348](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/348) |
+| 17 | P2 | NXT-010 | Ortiqcha ikonka fonlarini tozalash | [UI/UX plan — UIUX-009](HSK_AI_UI_UX_IMPROVEMENTS.md) |
+| 18 | P3 | NXT-018 | HSK AI Shop pilot | [Unified Admin Shop 7.1–7.3](openspec/changes/unified-admin-control-center/tasks.md), [existing ad service](app/services/course_ad_service.py) |
+
+**Parallel ishlar:** NXT-022 Learning Loop allaqachon IN_PROGRESS; egasi topshirgan mavjud PR #404 ishini P0 bilan parallel davom ettirish mumkin, P0/CI/rollout xavfsizlik gate'larini chetlab o‘tmasdan. NXT-021 Phase A arzon JTBD research va read-only data auditi texnik barqarorlik ishlari bilan parallel, egasining alohida ruxsati asosida boshlanishi mumkin. NXT-018 fizik assortiment va talabga tayyorgarlik dasturiy integratsiyani kutmasligi mumkin; pilot/kod/xarajat alohida tasdiqlanadi. Reklama budjetini kengaytirishdan oldin moliyaviy nazorat, konversiya dalillari va barqarorlik tekshirilsin. VERIFY bandlari uchun mavjud kod qayta yozilmasin.
+
 ## Kelgusi vazifalar
+
+2026-12-09 status auditi: joriy main (`2afc22ba`, PR #407 merge) dagi kod, regression test manbalari va canonical checklistlar o‘qildi. `VERIFY` — kod bosqichi bajarilgan, faqat qolgan tekshiruv/rollout dalillari; noldan implementatsiya qilinmaydi. Test manbasi o‘qilishi test qayta ishga tushirilganini yoki production flag/delivery tasdiqlanganini bildirmaydi. Ushbu read-only code auditda real qurilma, production traffic, pilot va yangi CI natijasi qayta o‘lchanmadi. Eski tarixiy qaydlar saqlanadi; quyidagi sanali audit ularning joriy statusini aniqlashtiradi.
 
 ### NXT-017 — Shoshilinch: PostgreSQL ulanish va Smart Reminder timeout'larining ildiz sababini bartaraf etish
 - Status: PLANNED
@@ -30,9 +59,10 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 - Scope: Avval production’da faqat read-only dalil: vaqt va deploy bo‘yicha pool checkout/hold, endpoint va worker parallelizmi, uzoq tranzaksiya, lock, so‘rov rejasi va commit vaqtini solishtiring. Gemini kesh yangilanishi bir paytda takrorlanishi, mavjud sessiya ichida yana ulanish olish, tashqi API kutayotgan paytda tranzaksiya ochiq qolishi, shuningdek Smart Reminder’ning ko‘p bosqichli capture/rollback yo‘lini alohida tekshiring. Yetarli dalil bo‘lmasa sababni `unknown` deb belgilang; zarur bo‘lsa shaxsiy ma'lumotsiz o‘lchov uchun PR taklif qiling. NXT-001 va NXT-016 dagi mavjud mexanizmlarni qayta ishlating; NXT-016 yetkazish siyosatini bu ishda o‘zgartirmang. Pool/timeout’ni ko‘r-ko‘rona oshirmang, yangi servis yoki to‘liq qayta yozish faqat zarurat isbotlansa baholansin.
 - Acceptance: Har bir timeout uchun sabab va tasdiqlovchi dalil; tuzatishdan oldin/keyin bir xil staging yukida pool kutishi, uzoq tranzaksiya, commit va timeout’lar taqqoslansin. Majburiy CI, PostgreSQL integratsiya va dars, kirish, Pro/to‘lov hamda eslatma regressiyalari o‘tsin. Tasdiqlangan deploydan keyin bir xil 72 soatlik oynada takrorlanish va Smart Reminder qamrovi solishtirilsin; o‘lchanmaganini muvaffaqiyat deb yozmang.
 - Implementation: Faqat kelgusi ish sifatida qayd. Kod, deploy, production sozlamalari yoki alohida xarajat uchun ruxsat emas.
+- Code status audit (2026-12-09): 449abb84 (`fix: reduce Smart analytics timeout work`) 2026-12-01 dagi oldingi tuzatish; 017 da qayd etilgan 4-dekabr pool/commit timeout uchun 72 soatlik yangi production dalili tekshirilmadi. PLANNED saqlanadi.
 
 ### NXT-001 — HSK AI optimizatsiyasi (PWA + Android + Backend)
-- Status: IN_PROGRESS
+- Status: VERIFY (BAJARILDI — kod bosqichi; production o‘lchovi va owner device QA ochiq)
 - Added: 2026-11-18
 - Priority: current
 - Goal: HSK AI ilovasining tezligi va ishlash samaradorligini yaxshilash.
@@ -41,6 +71,7 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 - Acceptance: Tegishli performance talablari, platformalararo regression testlari va real o‘lchovlar tekshirilgach `VERIFY` bosqichiga o‘tkaziladi.
 - Implementation: Reja — [OpenSpec perf-pwa-android-backend](openspec/changes/perf-pwa-android-backend/tasks.md) (2026-11-22 da to‘liq audit bilan qayta yozildi; tartib PWA → Android → Backend). Bajarildi: PWA chetdan svayp 2 bo‘lim orqaga qaytishi va lug‘at so‘z sahifasi shaffofligi (2.1–2.2), Android lug‘at scroll joyi (3.1), doimiy guard Android va svayp regressiyasini qamraydi (6.1), takrorlanadigan PWA lab profili (1.1, PR #347). Reja 2026-11-22 da egasining qarorlari bilan to‘ldirildi: root-tab jonli peek (a), panda faqat sessiya boshlanishi 300 ms dan sekin bo‘lsa, Test/Xatolar markazlari skeleton bilan. 2026-11-30: PWA o‘lchovlari (1.2–1.4) va PWA guruhi (2.3–2.16) bajarildi, 2.13 shartlar matritsasi bilan tekshirildi; 2.9, 2.13, 2.14 va 2.15 PR #366 orqali main'ga qo‘shilgan, qolganlari main'da. Keyingisi: Android 3.2, 3.5, 3.7; Backend 4.1–4.3, 4.5–4.6; real qurilma QA 5.1. 2026-11-22 da egasining yana 3 talabi qo‘shildi: Lug‘at/Iboralarda yuklanish matni yo‘q, faqat skeleton (2.4); PWA ochilishi tez, sekin bo‘lsa skeleton (2.9); pastga tortib yangilashda aniq masofa, aylanuvchi 🔄 halqa va skeleton bo‘limlar (2.10). 2026-11-23: dars ichidagi shaxsiy takror va Xatolarim javobi serverni kutmaydi — qurilmada baholanadi, keyin yoziladi (2.11; Xatolarim ham darsdek qurilmada — egasi (a), 2026-11-23); Pro/trial/limit oynalari tez va silliq ochiladi (2.12).
 - Main audit (2026-12-02): PR #366 main'da (`543c4c4a`); [joriy checklist](openspec/changes/perf-pwa-android-backend/tasks.md) bo‘yicha PWA 1.1–1.4/2.1–2.16 bajarilgan, Android 3.1/3.3/3.4/3.6 va Backend 4.4 belgilangan; qolgan bandlar ochiq. Butun optimizatsiya hali tugamagan.
+- Code status audit (2026-12-09): [Canonical checklist](openspec/changes/perf-pwa-android-backend/tasks.md) da 34/36 band yopiq, 3.2/3.5/3.7 va 4.1–4.5 ham belgilangan. 4.6 kodi va [SQL regression testi](tests/test_inbox_smart_feed.py) main'da (testda 1–2 statement assertion); #398 deployidan keyingi real traffic o‘lchovi va 5.1 owner physical QA ochiq. Kod bosqichi bajarilgan, VERIFY; qolgan ikki bandni implementatsiya deb qayta boshlamang.
 
 ### NXT-002 — AI Voice: ustozdek tabiiy gapirish va uzilishlarni kamaytirish
 - Status: PLANNED
@@ -53,35 +84,12 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 - Owner qo‘shimchasi (2026-12-04): Arzon, tabiiy real-time voice API muqobillarini benchmark qiling: birinchi nomzod Alibaba Qwen Omni Flash Realtime, keyin Google Gemini Live va OpenAI Realtime Mini; GPT-Live sifat benchmarki, amaldagi provider esa baseline bo‘lsin. Ish boshlanishida haqiqiy model ID, API mavjudligi, region va rasmiy amaldagi tariflarni tekshiring. Bir xil HSK 3–4 xitoycha dialoglarda (tonlar, talaffuz/grammatika xatolarini tuzatish, darajaga mos javob, barge-in, turn-taking, latency, audio uzilish/reconnect) real qurilmada sifatni solishtiring. 5/10/30 daqiqalik sessiyalarda kirish/chiqish audio, qayta hisoblanadigan kontekst, cache, idle va boshqa billable usage bilan haqiqiy tannarxni o‘lchang; Pro marjasi, kvota/abuse himoyasi, timeout/fallback, maxfiylik va mavjud PWA/Android voice arxitekturasiga mosligini baholang. Natijada dalilli provider tavsiyasi va xarajat limiti bering; GPT-Live darajasidagi sifat yoki oldingi taxminiy narxlar isbotlangan deb qabul qilinmasin. Model migratsiyasi yoki yangi pullik infratuzilma faqat egasi keyin tasdiqlasa boshlansin.
 - Implementation: Hozircha faqat rejalashtirilgan; kod o‘zgartirilmagan.
 - Main audit (2026-12-02): Mavjud Live Voice kodi bor (`app/static/voice-live.js`, `app/services/android_live_voice_service.py`); bu NXT-002 dagi sifat, uzilish, latency va model/xarajat solishtiruvi yakunlanganini isbotlamaydi. PLANNED saqlansin.
+- Code status audit (2026-12-09): [Android Live Voice](app/services/android_live_voice_service.py) da `connect_gemini_live` va mavjud [web client](app/static/voice-live.js) bor. Muqobil provider, narx va haqiqiy latency/sifat benchmarki tasdiqlanmadi; PLANNED.
 
 ## UI/UX rejadagi tugallanmagan ishlar (2026-11-18 main auditi)
 
 Manba: [HSK_AI_UI_UX_IMPROVEMENTS.md](HSK_AI_UI_UX_IMPROVEMENTS.md); kod ko‘rilgan `main` HEAD: `5bbbf707ad5874284d1a509561abb54ceee48055`.
 Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval hozirgi `main`, tegishli OpenSpec va loyiha qoidalarini qayta tekshiring. `VERIFY` — asosan amalga oshirilgan, ammo real qurilma/rollout tekshiruvi tugamagan; `PLANNED` — kelishilgan yakuniy UX hali bajarilmagan (qisman mavjud kod qayta ishlatiladi).
-
-### NXT-003 — UIUX-007: Adaptive Learning'ni qurilmada tasdiqlash va rollout
-- Status: VERIFY (BAJARILDI — kod main'da; device QA/rollout ochiq)
-- Added: 2026-11-18
-- Priority: UI/UX rejadagi 1
-- Goal: Oddiy dars ichida avvalgi xatolar bo‘yicha shaxsiy tekshiruvlarni xavfsiz ishga tushirish.
-- Implemented: Server, PWA va Android oqimlari `main`ga PR #325 orqali qo‘shilgan; `openspec/changes/course-adaptive-lesson-engine/tasks.md` dagi 1–3.5 bandlari bajarilgan deb qayd etilgan.
-- Remaining: Shu checklistdagi **3.6** — Safari/Home Screen PWA, Android Play/Direct, HSK 2.0/3.0, UZ/RU/TJ real qurilma QA; **3.7** — shadow → allowlist → percent rollout va egasining production flag yoqish qarori.
-- Risks / open questions: Feature flag default OFF; XP, oddiy dars natijasi, xatolar va progressga aralashmasin. Real qurilma va production yoqilishi tekshirilmagan.
-- Acceptance: Device QA natijalari, regressiya va xavfsiz rollback isboti; egasi tasdig‘idan keyin yopilsin.
-- Implementation: [OpenSpec tasks](openspec/changes/course-adaptive-lesson-engine/tasks.md), PR #325.
-- Main audit (2026-12-02): PR #325 merged; `app/api/course_adaptive.py`, `app/services/course_adaptive_lesson_service.py` va Android `LessonAdaptiveReview.kt` main'da; checklist 3.6–3.7 ochiq.
-
-### NXT-004 — UIUX-008: Rasmli talaffuz kartochkalarini tasdiqlash va rollout
-- Status: VERIFY (BAJARILDI — PWA/Android/Backend implementatsiyasi main'da, egasi bajarilgan deb tasdiqladi)
-- Added: 2026-11-18
-- Priority: UI/UX rejadagi 2
-- Goal: O‘tilgan xitoycha so‘zni aniq rasm/emoji orqali aytib tekshiradigan kartochkalarni ishonchli ishlatish.
-- Implemented: Server reja, PWA/Android deck va kuratsiya qilingan mapping `main`ga PR #326 va #328 orqali qo‘shilgan. `lesson_picture_words.json`ni qayta yaratish shart emas.
-- Historical QA / rollout checklist (yangi implementatsiya emas; mustaqil tekshiruv dalili yo‘q): `openspec/changes/course-interactive-flashcards/tasks.md` **3.5** — Android parser/ViewModel unit test, static gates, Direct debug build va emulator; **4.1** — iPhone PWA + Android real ovoz sinovi; **4.2** — allowlist → percent rollout va staging'da flag-off rollback. O‘rganilgan so‘zlar, aniq tasvir semantikasi va HSK darajalari qamrovi ham real darslarda tekshirilsin.
-- Risks / open questions: Noto‘g‘ri emoji/so‘z ma'nosi, mikrofondagi aniqlash xatosi, Android emoji glyph va mavjud talaffuz kvotasi; tugallanmagan device acceptance.
-- Acceptance: Checklistdagi ochiq bandlar sinov dalili bilan yopilib, egasi tasdiqlasin.
-- Implementation: [OpenSpec tasks](openspec/changes/course-interactive-flashcards/tasks.md), PR #326 / #328.
-- Main audit (2026-12-02): Egasi 2026-12-02 da bajarilgan deb tasdiqladi. PR #326/#328 merged; `app/static/course-v3.html` (picture_review/cardPictureReview), Android `data/lesson/LessonPlan.kt` (PictureReviewCard) va backend plan checklist 1–3.4 mavjud. 3.5/4.1/4.2 hali checklistda ochiq; production QA/rollout bajarilgan deb uydirmang. Qayta implementatsiya qilmang.
 
 ### NXT-005 — UIUX-012: Checkout'dan chiqishda aniq 20% taklif UX'ni yakunlash
 - Status: PLANNED (qisman bajarilgan; yakuniy UX/eligibility ochiq)
@@ -94,6 +102,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Acceptance: [UIUX-012](HSK_AI_UI_UX_IMPROVEMENTS.md) dagi 1–8 qabul ssenariysi va server-paid tasdiqlari o‘tsin.
 - Implementation: Mavjud checkout/offer kodi; yangi to‘liq UX hali tasdiqlanmagan.
 - Main audit (2026-12-02): `app/static/course_v3_data/iphone-pwa-inline-pro.js` requestDismiss/claimExit mavjud; X exit holatida butun oynani yopadi, server `pwa_exit_offer_service.py` 24 soatlik/consumed modeli saqlangan. To‘liq talab bajarilgan emas.
+- Code status audit (2026-12-09): [Web dismissal](app/static/course_v3_data/iphone-pwa-inline-pro.js#L734-L750) da exit offer X butun oynani yopadi; [server](app/services/pwa_exit_offer_service.py#L52-L73) da 24 soatlik consumed contract saqlangan. Talab qisman bajarilgan; PLANNED.
 
 ### NXT-006 — UIUX-002: Alohida XP va Streak ekranlari
 - Status: IN_PROGRESS (PWA BAJARILDI; Android qolgan)
@@ -106,6 +115,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Acceptance: [UIUX-002](HSK_AI_UI_UX_IMPROVEMENTS.md) 1–6 mezonlari UZ/RU/TJ va real PWA/Android'da o‘tsin.
 - Implementation: PWA bajarilgan (egasi tasdiqladi); Android qolgan.
 - Main audit (2026-12-02): PWA `app/static/course-v3.html:4246–4247`, `app/static/course_v3_data/iphone-pwa-progress.js`; Android `CourseScreen.kt:936–965` StatChip hali faqat ko‘rsatkich, click action yo‘q.
+- Code status audit (2026-12-09): [Web](app/static/course-v3.html#L4246-L4247) XP/Streak tugmalari alohida ekranni ochadi; [Android StatChip](android/app/src/main/java/com/pomp/hskai/feature/course/CourseScreen.kt#L962-L1005) click callback ishlatmaydi. PWA bajarilgan, Android hali ochiq; IN_PROGRESS.
 
 ### NXT-007 — UIUX-003: Smart Dictionary filter va akkauntga bog‘langan saqlangan so‘zlar
 - Status: PLANNED
@@ -118,6 +128,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Acceptance: [UIUX-003](HSK_AI_UI_UX_IMPROVEMENTS.md) bo‘yicha qayta login, ikki qurilma, HSK switch, qidiruv va empty/error tekshiruvi.
 - Implementation: Yakuniy UX hali kodda yo‘q.
 - Main audit (2026-12-02): `app/static/hsk-lugat.html:1182–1187` alohida version/level filtrlarini render qiladi; Android `DictionaryScreen.kt` versionFilter/levelFilter ishlatadi. Kelishilgan yagona filter va account Saved sync yakunlanganiga dalil yo‘q.
+- Code status audit (2026-12-09): [Web dictionary](app/static/hsk-lugat.html#L1182-L1206) va [Android dictionary](android/app/src/main/java/com/pomp/hskai/feature/dictionary/DictionaryScreen.kt#L201-L306) hali alohida version/level filter ishlatadi. Yagona filter va account Saved parity bajarilgani tasdiqlanmadi; PLANNED.
 
 ### NXT-009 — UIUX-005: Profilni ixchamlashtirish, dublikat bloklarni olib tashlash
 - Status: IN_PROGRESS (PWA asosiy cleanup bajarilgan; Android va yakuniy QA qolgan)
@@ -130,6 +141,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Acceptance: [UIUX-005](HSK_AI_UI_UX_IMPROVEMENTS.md) profil acceptance va client parity, barcha access state'lar tekshirilsin.
 - Implementation: PWA asosiy qismlari main'da; Android parity hali to‘liq emas.
 - Main audit (2026-12-02): `app/static/course-v3.html:8226–8265` PWA shartlari; Android `ProfileScreen.kt:275–296` alohida CTA va streak achievement. PWA'ni noldan takrorlamang.
+- Code status audit (2026-12-09): [Android profile](android/app/src/main/java/com/pomp/hskai/feature/profile/ProfileScreen.kt#L281-L309) friends/accuracy/streak calendar bilan birga Achievements(streak) va promo carousel saqlaydi. Web cleanup bajarilgan, Android yakuniy scope va QA ochiq; IN_PROGRESS.
 
 ### NXT-010 — UIUX-009: Ikkinchi darajali ikonkalarning ortiqcha fonlarini tozalash
 - Status: PLANNED
@@ -142,6 +154,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Acceptance: Katta ekranlarda izchil dizayn, mos contrast/press/focus/safe area sinovlari.
 - Implementation: Vizual QA talab qilinadi; avtomatik universal CSS almashtirish emas.
 - Main audit (2026-12-02): Ayrim ekranlarda cleanup bor; barcha lesson/course/practice/profile utility ikonkalari bo‘yicha to‘liq kod/visual acceptance tasdiqlanmadi. PLANNED saqlansin.
+- Code status audit (2026-12-09): [Web profile CSS](app/static/course-v3.html#L575-L592) da qisman dekor cleanup mavjud; butun ilova bo‘yicha UIUX-009 vizual inventar/acceptance tekshirilmagan. PLANNED; universal cleanup bajarildi deb bo‘lmaydi.
 
 ### NXT-011 — PWA JavaScript incident'larini aniqroq guruhlash (monitoring collision)
 - Status: VERIFY (BAJARILDI — kod main'da; production tekshiruvi ochiq)
@@ -154,6 +167,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Acceptance: (1) Bitta PWA route'dagi ikki alohida, allowlist orqali ishonchli ajratiladigan JS exception ikkita incident hosil qiladi; (2) bir xil xato qayta kelganda bitta incident va to‘g‘ri occurrence count; (3) metadata yetishmaganda xavfsiz va ochiq `unknown` holat; (4) resolved/reopened, old-version compatibility, retry/dedup, Admin detail va Apple Push spam cheklovlari buzilmaydi; (5) WebKit/Chromium + backend integration/CI testlari, production'ga chiqishdan oldin staging/device acceptance.
 - Implementation: 2026-11-22 — server fingerprint'iga JS xatolari uchun allowlist'dagi `error_name` + `reason_code` + asosiy `asset_id` qo‘shildi (line/version yo‘q), reporter coalescing kaliti ham shunga moslandi, Admin qatorida xato nomi/fayl yoki «Номаълум» ko‘rinadi; migratsiya yo‘q. Tafsilot: [MONITORING_CONTEXT](docs/monitoring/MONITORING_CONTEXT.md) «Incident identity». Qolgani: staging va real iPhone/Telegram qurilmada tekshiruv, production receipt'larini ko‘rish, egasining yopish tasdig‘i.
 - Main audit (2026-12-02): `app/services/monitoring/intake.py:144–164` js_identity va `app/static/course_v3_data/hsk-diagnostics.js:413–417` coalescing mos; production receipt va real qurilma dalili alohida.
+- Code status audit (2026-12-09): [Backend intake](app/services/monitoring/intake.py#L144-L164) da js_identity/fingerprint ishlatiladi; [monitoring contract](docs/monitoring/MONITORING_CONTEXT.md) mos. Kod bajarilgan, VERIFY; real staging/device va production receipt tekshiruvi ochiq.
 
 ### NXT-013 — Android Widget Events: takrorlanuvchi HTTP 422 va telemetriya navbati bloklanishi
 - Status: VERIFY (BAJARILDI — PR #351 main'da; production trend ochiq)
@@ -167,6 +181,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Acceptance: (1) `daily_prompt_viewed` qat'iy auth/owner-bound API orqali **200** va DB'da to‘g‘ri event yozadi; (2) unauthorized/forged/unknown event va ortiqcha field'lar rad etilishda davom etadi; (3) valid qayta yuborish bitta yozuv sifatida dedupe bo‘ladi; (4) oldingi invalid item boshqa valid event'ni abadiy bloklamaydi, navbat tiklanadi va transient xatolar yo‘qotilmaydi; (5) backend `tests/test_android_events_api.py`, Android widget queue/coordinator unit testlari, analitika contract va Android CI + production release kuzatuvlari bilan tasdiqlansin. 4xx/422 trendi oldin/keyin bir xil oynada solishtirilsin.
 - Implementation: PR #351 (egasi 2026-11-22 da ruxsat berdi). Backend nomni allowlist, `COURSE_MINIAPP_EVENT_NAMES` va coverage registry'ga qo‘shdi; event passiv (`last_active_at` yangilanmaydi). Android `flushEvents()` faqat `desktop_request_invalid`/`desktop_request_too_large` javobini olgan event'ni navbatdan olib tashlaydi, qolgan xatolar qayta yuboriladi. Qolgan tekshiruv: deploydan keyin `/api/v3/android/events` 4xx ulushini oldingi 24 soat bilan solishtirish.
 - Main audit (2026-12-02): PR #351 merged (`48fbaf87`); `app/api/android_events.py:30` va `app/db/models/course_miniapp_event.py:119` allowlist; `WidgetCoordinator.kt:98–115` permanent rejectni acknowledge/continue qiladi. Production 422 trendi qayta o‘lchanmagan.
+- Code status audit (2026-12-09): [Android event API](app/api/android_events.py#L30) allowlist va [regression test](tests/test_android_events_api.py#L79-L113) daily prompt event va unknown rejection holatlarini qamraydi. Kod main'da; VERIFY; queue va 4xx/422 production trendini bu auditda qayta ishlatib tekshirish imkoni bo‘lmadi.
 
 ### NXT-014 — Ochilish effekti va Pro panda komponentlarini mavjud joylarga ulash
 - Status: IN_PROGRESS (komponentlar va Android limit panda qismi main'da; to‘liq ulash qolgan)
@@ -178,6 +193,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Acceptance: PWA (Chromium + WebKit) va Android'da real ekran screenshotlari, reduced-motion holati, `tests/test_launch_mark_pro_panda_contract.py` "not wired" tekshiruvi ulangan holatga moslab yangilanadi, Pro/Trial e2e va Android CI o‘tadi; `Analytics Impact` / `Monitoring Impact` bahosi.
 - Implementation: Komponentlar va ulash yo‘riqnomasi — `docs/design/LAUNCH_MARK_AND_PRO_PANDA.md`, PR #348.
 - Main audit (2026-12-02): PR #348 merged; Android `SectionLimitOverlay.kt:75` ProPanda va ProColors ishlatadi. PWA `iphone-pwa-inline-pro.js:104,174` eski pandaSvg ishlatadi; Android `LiOnboardingChoices.kt:131` OnboardingPandaMascot. Launch mark to‘liq ulanganiga dalil yo‘q. `tests/test_launch_mark_pro_panda_contract.py:82–91` hali ProPanda ulanmagan bo‘lishini talab qiladi — joriy kodga zid, keyingi QA'da tekshirilsin.
+- Code status audit (2026-12-09): [Contract test](tests/test_launch_mark_pro_panda_contract.py#L82-L98) launch mark ataylab ulanmaganini assert qiladi; [design doc](docs/design/LAUNCH_MARK_AND_PRO_PANDA.md) ham buni ko‘rsatadi. Komponentlar bor, barcha ekranlarga wiring bajarilmagan; IN_PROGRESS.
 
 ### NXT-015 — HSK AI Creator Program: blogerlar bilan hamkorlik piloti
 - Status: PLANNED
@@ -189,7 +205,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Acceptance: 30 kunlik pilotda tasdiqlangan hamkorlar, real postlar, unique referral click, yangi canonical account, first lesson, D7 retention va tasdiqlangan to'lov/refund ko'rsatkichlari o'lchansin; bepul Pro, komissiya (agar tasdiqlansa) va operatsion xarajatlar bilan CAC/marja baholansin. Attribution yo'q bo'lsa unknown deb qayd etilsin. Masshtablash faqat natija va egasi tasdig'i asosida.
 - Owner-approved business economics (2026-12-06): NXT-020 dagi yagona CAC/LTV kontraktiga ulansin. Har kanal/bloger uchun haqiqiy reklama, komissiya, kontent va operatsion xarajatlar, tasdiqlangan yangi to‘lovchi canonical account, refund va contribution margin alohida o‘lchansin; bepul Pro nominal narxi cash expense emas, real incremental tannarx alohida. Paid va organic CAC ajratilsin; attribution yoki xarajat yetishmasa unknown, nol emas. Pilot budget/stop mezoni va masshtablash qarori NXT-020 bo‘yicha egasi tasdig‘idan keyin; click/install sotuv emas.
 - Implementation: Faqat kelgusi ish sifatida qayd etildi; kod, Pro grant, outreach yoki payment siyosati o'zgartirilmagan.
-
+- Code status audit (2026-12-09): [ReferralService](app/services/referral_service.py) mavjud. Creator pilot bo‘yicha tasdiqlangan real post, 30 kunlik acquisition/retention/payment natijalari tekshirilmadi; mavjud referral kodi pilot tugaganini isbotlamaydi. PLANNED.
 
 ### NXT-016 — Smart Reminder: kundalik eslatmalarni soddalashtirish va yetkazish ishonchliligini yaxshilash
 - Status: PLANNED
@@ -201,6 +217,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Risks / open questions: Explicit OFF, OS/push consent, blocked/deletion, auth/session/device isolation, quiet/pause, tugallangan kunlik maqsad/reja, account/local-day dedupe, noma'lum external attempt'ni qayta yubormaslik, eski client double-send fencing, access/Pro va maxfiylik saqlansin. D1 tajribasi va rollout/drain himoyasini dalilsiz bekor qilmang; o‘zgarishlarni asoslang. Analytics timeout fix/checkpoint/retention va amaldagi 72 soatlik validation'ni buzmaslik. Provider accepted/Android posted — real ekranda ko‘rildi degani emas.
 - Acceptance: (1) 1/2/3+ kunlik avvalgi o‘qish intervaliga ega, bugun maqsadini bajarmagan eligible learner'lar uchun mos mahalliy vaqtda kundalik eslatma; (2) yangi/sparse/katta history, locked lesson, timezone va capability expiry holatlari xavfsiz natija yoki aniq reason code beradi; (3) maqsad bajarilgan, OFF/quiet/pause, bloklangan yoki o‘chirilayotgan akkauntlarda tegishli yuborish yo‘q; (4) bitta akkaunt/kun uchun barcha platformalarda dublikat yo‘q, noaniq attempt replay qilinmaydi; (5) PostgreSQL/integration/CI va haqiqiy Telegram/Android/iPhone PWA qurilma sinovlari; (6) oldin/keyin funnel, suppress sabablar, yuborish/return va opt-out trendi, API/worker latency va analytics yaxlitligi bir xil vaqt oynalarida solishtirilsin. O‘lchanmagan natija unavailable deb belgilanadi.
 - Implementation: Hozircha faqat egasi tasdiqlagan kelgusi vazifa. Boshlashdan oldin current main, [Smart Reminder Master Plan](docs/smart-reminders/SMART_REMINDER_MASTER_PLAN.md), tegishli OpenSpec va loyiha qoidalarini o‘qing; yangi OpenSpec delta, Analytics Impact va Monitoring Impact bilan rejalashtiring. Kod yoki production sozlamalari o‘zgartirilmagan.
+- Code status audit (2026-12-09): [Cadence](app/services/smart_reminder_cadence.py) va [policy context](app/services/smart_reminder_policy_context.py) mavjud; [master plan](docs/smart-reminders/SMART_REMINDER_MASTER_PLAN.md) D32 kundalik maqsadni qayd etadi, lekin yangi NXT-016 delivery/funnel acceptance to‘liq isbotlanmagan. PLANNED.
 
 ### NXT-018 — HSK AI Shop: kontekstli o‘quv mahsulotlari tavsiyasi (pilot)
 - Status: PLANNED
@@ -220,6 +237,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Risks / open questions: Xarid hududi va LakLak attribution/API mavjudligi tasdiqlanmagan; stock/narx eskirishi, cross-device cap race, Pro/no-ads va platforma siyosati, dars yakuni latency, reklama charchog‘i, noto‘g‘ri attribution. Click sotuv degani emas; tasdiqlangan sotuv bo‘lmasa conversion/revenue unknown, qo‘lda aggregate reconciliation alohida belgilansin. Pilot oldidan kichik talab testi; flag default OFF, kill switch, dars oqimi reklamadan mustaqil.
 - Acceptance: PWA va Android Play/Direct'da eligible/ineligible hudud, HSK darajasi, stock, 48h/3d/7d limitlari, parallel qurilma, Free/Pro, ad OFF, timeout va eski client regressiyalari; admin yaratish/tahrirlash/stop, scope/proof va haqiqiy link. Canonical unique impression/click, verified purchase (mavjud bo‘lsa), net margin hamda control cohort bilan lesson completion, D7 retention va Pro conversion solishtirilsin; threshold'lar pilotdan avval belgilanadi, o‘lchanmagan natija unknown. Analytics Impact va Monitoring Impact, mavjud performance va localization contract, focused tests va majburiy CI. Shop uchun Desktop yoki bot-only yangi ish ochilmasin; mavjud client kontraktlari buzilmasin.
 - Implementation: Faqat egasi tasdiqlagan kelgusi ish. Admin PR #390 reja darajasida D27 bilan moslashtiriladi; kod, deploy, reklama aktivatsiyasi yoki xarajat uchun ruxsat berilmagan. Boshlashdan oldin current main asosida lean OpenSpec va admin rejasiga moslik auditi.
+- Code status audit (2026-12-09): [Ad service](app/services/course_ad_service.py) va [placement service](app/services/ad_placement_service.py) qayta ishlatiladigan bazadir; [Admin checklist](openspec/changes/unified-admin-control-center/tasks.md) 7.1–7.3 Shop implementatsiya/pilot bandlari ochiq. PLANNED.
 
 ### NXT-019 — Telegram Mini App va PWA: yagona web funksional/UI parity
 - Status: PLANNED
@@ -231,6 +249,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Risks: Telegram SDK va cookie/CSRF aralashuvi, account/data leak, double XP/Trial/receipt/payment, ad overfrequency, promo/feedback double-send, stale cache, iOS/Telegram WebView permission/nav farqlari va event attribution. Mavjud PWA/Telegram ishlayotgan yo‘llar saqlansin. Platforma istisnolari sababli yashirilgan funksiya o‘rniga imkonga mos ekvivalent; unsupported capability'ni ishlaydi deb ko‘rsatmang.
 - Acceptance: Joriy to‘liq feature matrix (shared, platform exception, missing, partial, unverified); shared web UI/flow bir koddan ikkala hostda, auth/onboarding va platforma istisnolari to‘g‘ri; ad platform ON/OFF/targeting/statistika va global caps, server-owned analytics & payment attribution; existing Telegram duel/reward/referral/chat, PWA and Android regressions, UZ/RU/TJ, focused mandatory CI, real Telegram iOS/Android/Desktop WebView va Safari/Home Screen QA where applicable, low-network/error/back/payment tests and rollback. Future shared-web parity uchun existing CI'ni targeted testlar bilan mustahkamlang, yangi CI pipeline yoki speculative framework yaratmasdan. Analytics Impact va Monitoring Impact. Desktop reuse/compatibility evidence, not desktop implementation.
 - Implementation: PLANNED; faqat backlog va doimiy rule yangilanishi. Kod, deploy, production flag yoki Desktop feature ishlari uchun alohida ruxsat kerak.
+- Code status audit (2026-12-09): [Shared course](app/static/course-v3.html#L4246-L4247) da XP/Streak PWA_COURSE_HOST shartiga bog‘langan: umumiy web parity hali to‘liq emas. Feature matrix va real WebView acceptance ochiq; PLANNED.
 
 ### NXT-020 — Yagona Admin PWA: biznes iqtisodiyoti va moliyaviy nazorat (HSK AI + Shop)
 - Status: PLANNED
@@ -242,6 +261,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Data quality: Mavjud overall/platform money analytics, canonical approved/refunded payment events, provider settlement, actual invoices va owner expense recordsni reconcile qiling. Stored AI USD estimate provider invoice emas; manual/actual/estimate/unknown, original currency, conversion rate/date, date range, source freshness/coverage va incomplete costs ochiq ko‘rsatilsin. Zero expense export barcha xarajatlar nol degani emas; gross revenue, net revenue, contribution, cash profit va economic profitni aralashtirmang. Shared cost allocation uchun egasi tasdiqlagan rule va reconciliation, HSK AI/Shop alohida + deduplicated consolidated view; verified attribution bo‘lmasa unknown. Maxfiy aggregated values only, no raw buyer data. Existing bounded cache/read/export; no new recurring spend.
 - Acceptance: Haqiqiy receipt/invoice/settlement va expense/lot dalillari bilan reconciliation; mixed currencies, fee/refund, pending payout, partial period, duplicate transaction/cross-platform payer, zero/unknown denominator, negative margin, missing costs, inventory unsold, QR/promo cross-business allocation, time cost and zero vs unknown fixtures. Period/channel/cohort filters, source/date and actual/estimate labels; Admin scope/proof and read-only views regression. NXT-015/018 pilot budget, stop va scale criteria egasi tasdiqlaydi, no unsupported return claim. Analytics Impact/Monitoring Impact, D26 necessity and bounded resource evidence, focused tests and mandatory CI; owner acceptance before rollout.
 - Implementation: Faqat kelgusi ish; current main'dagi real source va mavjud analytics auditidan keyin canonical Admin execution checklist'ga zarur minimal delta kiritsin. Kod, to‘lov siyosati, reklama, deploy yoki xarajat aktivatsiyasi uchun ruxsat emas.
+- Code status audit (2026-12-09): [Finance reader](app/admin_api/pwa_analytics_finance.py) da money/source/Lava metrics mavjud; [Admin checklist](openspec/changes/unified-admin-control-center/tasks.md) W0/finance/analytics/Shop bandlari ochiq. To‘liq NXT-020 metric/reconciliation acceptance tasdiqlanmadi; PLANNED.
 
 ### NXT-021 — JTBD va Pro Growth: o‘quvchi ehtiyoji, sotuv konversiyasi, retention va rentabellik
 - Status: PLANNED
@@ -264,6 +284,27 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Integration / risks: Unified Admin Control Center V9.4 D26/W0 minimal artifact review and W3 4.6 analytics + existing feedback UI; NXT-019 shared PWA/Telegram Mini App and Android contract; no Desktop expansion. Reuse existing data/services before new fields; document exact necessity, resource/privacy/retention and rollback. Existing signed admin role/scope, audit, payment/entitlement, auth and analytics/monitoring integrity preserved. Nonresponse, selection bias, small cohorts, multi-goal overlap, stale goals, missing attribution and changed checkout access explicitly handled.
 - Acceptance: Research findings with anonymized evidence and sample/date limits; current source/metric coverage inventory; tests for explicit vs default/unknown goal, multi-goal overlap, matured retention denominators, source loss, cross-device dedupe, actual payment/refund, voluntary skip, duplicate/disabled prompt and privacy. Baseline vs pilot guardrails, source-backed goal cohort metrics and attributed/unknown acquisition; independent current code and actual runtime evidence, focused tests/mandatory CI, Analytics Impact/Monitoring Impact, owner review before rollout/scale. No unavailable metric reported as zero, no small-sample causal or price claim.
 - Implementation: Faqat egasi tasdiqlagan kelgusi ish; NXT-020 bilan bog‘liq, ammo research Phase A mustaqil va arzon boshlanishi mumkin (alohida owner start). Kod, outreach, analytics migration, content policy, production deployment yoki xarajat hozir o‘zgartirilmaydi.
+- Code status audit (2026-12-09): [Onboarding goal](app/services/onboarding_goal_selection.py), [conversion funnel](app/services/conversion_funnel_service.py), [sales experiment](app/services/course_sales_experiment_service.py) mavjud. #407 scope ni birlashtirdi, Phase A–E pilot/research/acceptance bajarilganini tasdiqlamaydi; PLANNED.
+
+### NXT-022 — Learning Loop Experiment: shaxsiy o‘quv sikli, yangi mashqlar va A/B natija tahlili
+- Status: IN_PROGRESS
+- Added: 2026-12-09 (egasi mavjud ishni faol NEXTATION ro‘yxatiga qo‘shishni tasdiqladi)
+- Priority: P1 (allaqachon davom etayotgan ish; P0 bilan parallel, mavjud owner/CI/rollout gate'lari saqlanadi)
+- Goal: O‘quvchi ehtiyojiga mos source-bound scene/mission, retrieval, so‘zlar kolleksiyasi, haqiqiy o‘rganish natijasi va retention/Pro conversion ta’sirini birlashtirilgan xavfsiz tajriba orqali o‘lchash.
+- Canonical plan: [tasks.md](openspec/changes/unified-learning-loop-experiment/tasks.md) · [proposal.md](openspec/changes/unified-learning-loop-experiment/proposal.md) · [design.md](openspec/changes/unified-learning-loop-experiment/design.md) · [evidence.md](openspec/changes/unified-learning-loop-experiment/evidence.md). Alohida parallel OpenSpec yoki qayta implementatsiya yo‘q.
+- Current implementation (2026-12-09 main audit): 21 banddan 8 tasi main checklist'da yopilgan (1.1–1.4, 2.1–2.2, 3.1–3.2); 13 tasi ochiq. [PR #359](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/359), [PR #381](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/381), [PR #383](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/383), [PR #384](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/384), [PR #385](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/385), [PR #389](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/389), [PR #391](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/391) merged. [PR #385](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/385) 2.3 server TTS qismini bajargan, butun client/media bandini emas.
+- Active PR: [PR #404](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/404) ochiq; 2.3, 3.3, 3.4, 4.1, 4.2 (role audio, shared web/Android renderers, common probes, observability). PR local dalili bor, main checklist bu bandlarni hali yopmagan. CI va main merge tasdiqlanmaguncha 13/21 deb hisoblanmasin. Merge bo‘lsa joriy checklist qayta o‘qilsin, 5 band avtomatik yopilgan deb taxmin qilinmasin.
+- Remaining: 4.3 outcome report, 4.4 preregistration, 5.1–5.3 joint integration / real phone / stop-performance acceptance, 6.1–6.3 production shadow/calibration, safe experiment and fixed-horizon report; PR #404 bandlari ham merge/acceptance daliliga qarab yopiladi. Real qurilma, actual A/B treatment va efficacy hali tasdiqlanmagan.
+- Scope / integration: PWA + Telegram Mini App + Android Direct/Play; existing shared learning state and server-owned entitlement, lesson, XP/progress authority preserved. NXT-001 performance contract, NXT-019 shared-web parity va NXT-021 growth measurement bilan bog‘liq, duplicate pipeline yo‘q. NXT-009 profile cleanup boshlanishida PR #404 owner-approved My words / promo redesign'ni latest main bilan reconcile qiling; eski accuracy rings'ni ko‘r-ko‘rona qaytarmang.
+- Acceptance: faqat canonical OpenSpec checklist va uning dalillari; mandatory CI, real device, access/payment/progress regression, control/OFF equivalence, rollback and performance, privacy, analytics/monitoring, owner rollout approval. Default OFF production rejimini bu hujjat o‘zgartirmaydi.
+- Implementation: Mavjud ishni [PR #404](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/404) orqali davom ettirish; NEXTATION faqat indeks/status, batafsil bandlar OpenSpec'da yuritiladi.
+
+## Yopilgan vazifalar — egasi tasdiqlagan
+
+- **NXT-003 / UIUX-007 — BAJARILDI (2026-12-09).** PR #325 main'da; egasi Adaptive Learning production'da faollashtirilgan va ishlayotganini tasdiqladi. [OpenSpec](openspec/changes/course-adaptive-lesson-engine/tasks.md). Faol ro‘yxatdan chiqarildi; alohida to‘liq device/locale matritsasi va staged rollout tarixini agent mustaqil qayta tekshirmagan.
+- **NXT-004 / UIUX-008 — BAJARILDI (2026-12-09).** PR #326/#328 main'da; egasi rasmli talaffuz kartochkalari faollashtirilgan va ishlayotganini tasdiqladi. [OpenSpec](openspec/changes/course-interactive-flashcards/tasks.md). Faol ro‘yxatdan chiqarildi; alohida Android build/emulator, device/locale va staging rollback dalillari agent tomonidan qayta tasdiqlanmagan.
+
+To‘liq tarixiy talablar Git tarixida va tegishli OpenSpec hujjatlarida saqlanadi. Qayta implementatsiya qilinmasin.
 
 <!-- Yozuv namunasi (vazifa emas):
 
