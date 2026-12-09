@@ -29,36 +29,38 @@ Two Uzbek Cyrillic beginner phrases are the strongest first-party nonbrand fit; 
 ## Competitor and search-alternative inventory
 25 distinct websites found in public web discovery 2026-12-08; locale column is the observed content language, not geographic search position. Topics are website self-description, not independent feature verification. No inference of rankings, traffic, user counts, backlinks or conversion. App-store listings additionally observed: [HSK тоҷикӣ](https://apps.apple.com/tj/app/id1249135285), [Adisoft Uzbek Chinese](https://play.google.com/store/apps/details?id=com.adisoft.uzchineeselearning), [Xitoy Tili Chinese Uzbek HSK](https://play.google.com/store/apps/details?id=uz.kf.chinese.uzbek.yao.jiu.hsk). They are separate product evidence, not counted among 25 domains.
 
-|Locale | Domain/product | Observed URL | Content/intent|
-|---|---|---|---|
-| UZ | Zitou | https://zitou.uz/ | Native-language dictionary, HSK course, practice and editorial guides |
-| UZ | Jiao | https://jiao.uz/learn | Level-specific public lessons, vocabulary and speaking practice |
-| UZ | MRB Chinese | https://mrbchinese.com/ | Textbook-level lessons, teacher-led groups, public sample and test offer |
-| UZ | My Chinese | https://mychinese.uz/ | Beginner and HSK courses; trial lesson and online option |
-| TJ | Triumph | https://triumph.tj/tj/tests/ | Public level test in Tajik; course lead generation |
-| TJ | Confucius Institute | https://kongzi.tj/ | Local classroom and exam-oriented course intent; historical admission announcement |
-| RU | Master Wang | https://masterwang.app/ru/ | Beginner, exam and textbook-adjacent app; web install |
-| RU | KanChinese | https://www.kanchinese.app/ru/ | Short video lessons, HSK words and practical dialogues |
-| RU | NestChinese | https://nestchinese.com/ru | HSK 3.0 exam prep and AI practice |
-| RU | Chinese+ | https://chineseplus.club/ | Public level vocabulary, grammar, texts and practice tests |
-| RU | HSKBoost | https://hskboost.com/ru/ | Exam simulation, searchable vocabulary and grammar |
-| RU | Pandawed | https://pandawed.ru/hsk | Vocabulary decks and textbook-linked word lists |
-| RU | Твой Китай | https://www.yourchinese.ru/index.php?id=24 | Textbook and HSK 3.0 learning materials |
-| RU | SayMei | https://www.saymei.app/ru/guides/free-hsk-practice-tests | Guide comparing exam practice resources |
-| RU | Tomyo | https://tomyo.app/hsk/test-urovnya | Public placement test as conversion entry |
-| RU | TalkHSK | https://talkhsk.com/ru/hsk-resources | Exam vocabulary and HSKK study resources |
-| RU | Lernica | https://lernica.ru/testy/kitajskij | Small practice tests by skill |
-| RU | Hanzi Pass | https://hanzipass.com/ru | Exam practice, scoring and explanations |
-| RU | Falou | https://falou.com/ru/chinese-level-test | Online level assessment |
-| RU | ChinaChild | https://chinachild.ru/chinese/hsk-test | HSK level test, classroom audience overlap |
-| RU | HaoHSK | https://haohsk.com/ru | Study by level, grammar and reading |
-| RU | Hanzidashi | https://www.hanzidashi.ru/ | Character writing and topical practice |
-| RU | Laowai | https://laowaiapp.com/ru/ | Dictionary, vocabulary levels and grammar |
-| RU | ChineseLab | https://chineselab.ru/beginner_chinese | Beginner online courses and admission-related intent |
-| RU | Linglong | https://linglong-chinese.com/ | Language study, HSK and studying in China |
+|Locale | Domain/product | Observed URL | Content/intent | Primary competitive overlap|
+|---|---|---|---|---|
+| UZ | Zitou | https://zitou.uz/ | Native-language dictionary, HSK course, practice and editorial guides | Direct/mixed |
+| UZ | Jiao | https://jiao.uz/learn | Level-specific public lessons, vocabulary and speaking practice | Direct/mixed |
+| UZ | MRB Chinese | https://mrbchinese.com/kurslar | Advertises free interactive HSK 1–4 courses tied to textbooks; vocabulary/audio, grammar and tests, alongside teacher-led center | Direct/mixed |
+| UZ | My Chinese | https://mychinese.uz/ | Beginner and HSK courses; trial lesson and online option | Teacher-led |
+| TJ | Triumph | https://triumph.tj/tj/tests/ | Public level test in Tajik; course lead generation | Teacher-led |
+| TJ | Confucius Institute | https://kongzi.tj/ | Local classroom and exam-oriented course intent; historical admission announcement | Teacher-led |
+| RU | Master Wang | https://masterwang.app/ru/ | Beginner, exam and textbook-adjacent app; web install | Direct/mixed |
+| RU | KanChinese | https://www.kanchinese.app/ru/ | Short video lessons, HSK words and practical dialogues | Direct/mixed |
+| RU | NestChinese | https://nestchinese.com/ru | HSK 3.0 exam prep and AI practice | Direct/mixed |
+| RU | Chinese+ | https://chineseplus.club/ | Public level vocabulary, grammar, texts and practice tests | Specialized |
+| RU | HSKBoost | https://hskboost.com/ru/ | Exam simulation, searchable vocabulary and grammar | Specialized |
+| RU | Pandawed | https://pandawed.ru/hsk | Vocabulary decks and textbook-linked word lists | Specialized |
+| RU | Твой Китай | https://www.yourchinese.ru/index.php?id=24 | Textbook and HSK 3.0 learning materials | Specialized |
+| RU | SayMei | https://www.saymei.app/ | Advertises AI conversation tutoring, structured lessons and free learning tools; Russian editorial/resources pages | Direct/mixed |
+| RU | Tomyo | https://tomyo.app/hsk/test-urovnya | Public placement test as conversion entry | Direct/mixed |
+| RU | TalkHSK | https://talkhsk.com/ru/hsk-resources | Exam vocabulary and HSKK study resources | Specialized |
+| RU | Lernica | https://lernica.ru/testy/kitajskij | Small practice tests by skill | Specialized |
+| RU | Hanzi Pass | https://hanzipass.com/ru | Exam practice, scoring and explanations | Specialized |
+| RU | Falou | https://falou.com/ru/chinese-level-test | Online level assessment | Direct/mixed |
+| RU | ChinaChild | https://chinachild.ru/chinese/hsk-test | HSK level test, classroom audience overlap | Teacher-led |
+| RU | HaoHSK | https://haohsk.com/ru | Study by level, grammar and reading | Specialized |
+| RU | Hanzidashi | https://www.hanzidashi.ru/ | Character writing and topical practice | Specialized |
+| RU | Laowai | https://laowaiapp.com/ru/ | Dictionary, vocabulary levels and grammar | Specialized |
+| RU | ChineseLab | https://chineselab.ru/beginner_chinese | Beginner online courses and admission-related intent | Teacher-led |
+| RU | Linglong | https://linglong-chinese.com/ | Language study, HSK and studying in China | Teacher-led |
+
+**Retrospective audit 2/6 (2026-12-09):** 25 unique domains, by primary overlap: 9 direct/mixed self-study products, 10 specialized learning/search substitutes, 6 teacher-led education substitutes; categories are editorial classifications, not market share. Earlier indexed evidence and source URLs remain historical discovery evidence, not proof of a fully tested product. Fresh source checks confirm [MRB course catalog](https://mrbchinese.com/kurslar) advertises free HSK 1–4 interactive lessons, with [HSK 1 curriculum](https://mrbchinese.com/darslar); [SayMei product](https://www.saymei.app/) advertises real-time AI tutoring and structured lessons, with [Russian learning tools](https://www.saymei.app/ru/resources) and [AI lesson description](https://www.saymei.app/ru/guides/how-to-learn-chinese). Both are direct/mixed overlaps, not just school or editorial resource. Prior SayMei exam-guide evidence remains at https://www.saymei.app/ru/guides/free-hsk-practice-tests. [Zitou](https://zitou.uz/), [Jiao lesson catalog](https://jiao.uz/learn), [Master Wang](https://masterwang.app/ru/) and [NestChinese](https://nestchinese.com/ru) also rechecked against their public descriptions. Actual lesson completion, speech accuracy, textbook licensing, paying users, local SERP ranks, traffic, revenue and conversion unverified. Tajik website subset has two teacher-led substitutes; separate Tajik app listing above is additional evidence, not proof of an empty market. Decisions: make the existing Uzbek pages useful with original textbook-aligned worked examples; keep natural Tajik and Russian localization, accurate HSK scope and one clear next step; demonstrate only real AI capabilities, not build competitors' feature lists. No new routes, competitor claims in public copy, pricing changes, tracking, paid research or automatic publishing. Market volume/KD and traffic deferred by owner. [Audit findings](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/403#issuecomment-7546440272).
 
 ## Reviewed priority clusters
-P1 = strongest product fit + evidence, P2 = validate capability or useful original sample first, Defer/Exclude = no publishing from this sample. Ordinal editorial priority only, not volume, KD or performance. Relevant comparators: beginner Zitou/Jiao/MRB/ChineseLab; vocabulary Chinese+/Pandawed/Laowai/Hanzidashi; exam Tomyo/Hanzi Pass/HSKBoost/Triumph; AI Jiao/NestChinese/Master Wang. Preserve one URL per localized intent. The 195 raw phrases are a candidate corpus, not 195 approved keywords. The subsequent complete candidate review below assigns every distinct returned phrase a disposition; no automatic copy insertion.
+P1 = strongest product fit + evidence, P2 = validate capability or useful original sample first, Defer/Exclude = no publishing from this sample. Ordinal editorial priority only, not volume, KD or performance. Relevant comparators: beginner Zitou/Jiao/MRB/ChineseLab; vocabulary Chinese+/Pandawed/Laowai/Hanzidashi; exam Tomyo/Hanzi Pass/HSKBoost/Triumph; AI Jiao/NestChinese/Master Wang/SayMei. Preserve one URL per localized intent. The 195 raw phrases are a candidate corpus, not 195 approved keywords. The subsequent complete candidate review below assigns every distinct returned phrase a disposition; no automatic copy insertion.
 
 |Content locale | Market parameter | Exact phrases | Evidence | Intent | Existing target | Priority | Action|
 |---|---|---|---|---|---|---|---|
