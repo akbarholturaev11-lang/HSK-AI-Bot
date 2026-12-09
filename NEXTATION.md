@@ -64,32 +64,6 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 Manba: [HSK_AI_UI_UX_IMPROVEMENTS.md](HSK_AI_UI_UX_IMPROVEMENTS.md); kod ko‘rilgan `main` HEAD: `5bbbf707ad5874284d1a509561abb54ceee48055`.
 Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval hozirgi `main`, tegishli OpenSpec va loyiha qoidalarini qayta tekshiring. `VERIFY` — asosan amalga oshirilgan, ammo real qurilma/rollout tekshiruvi tugamagan; `PLANNED` — kelishilgan yakuniy UX hali bajarilmagan (qisman mavjud kod qayta ishlatiladi).
 
-### NXT-003 — UIUX-007: Adaptive Learning'ni qurilmada tasdiqlash va rollout
-- Status: VERIFY (BAJARILDI — kod main'da; device QA/rollout ochiq)
-- Added: 2026-11-18
-- Priority: UI/UX rejadagi 1
-- Goal: Oddiy dars ichida avvalgi xatolar bo‘yicha shaxsiy tekshiruvlarni xavfsiz ishga tushirish.
-- Implemented: Server, PWA va Android oqimlari `main`ga PR #325 orqali qo‘shilgan; `openspec/changes/course-adaptive-lesson-engine/tasks.md` dagi 1–3.5 bandlari bajarilgan deb qayd etilgan.
-- Remaining: Shu checklistdagi **3.6** — Safari/Home Screen PWA, Android Play/Direct, HSK 2.0/3.0, UZ/RU/TJ real qurilma QA; **3.7** — shadow → allowlist → percent rollout va egasining production flag yoqish qarori.
-- Risks / open questions: Feature flag default OFF; XP, oddiy dars natijasi, xatolar va progressga aralashmasin. Real qurilma va production yoqilishi tekshirilmagan.
-- Acceptance: Device QA natijalari, regressiya va xavfsiz rollback isboti; egasi tasdig‘idan keyin yopilsin.
-- Implementation: [OpenSpec tasks](openspec/changes/course-adaptive-lesson-engine/tasks.md), PR #325.
-- Main audit (2026-12-02): PR #325 merged; `app/api/course_adaptive.py`, `app/services/course_adaptive_lesson_service.py` va Android `LessonAdaptiveReview.kt` main'da; checklist 3.6–3.7 ochiq.
-- Code status audit (2026-12-09): [API](app/api/course_adaptive.py), [web renderer](app/static/course-v3.html) va [checklist](openspec/changes/course-adaptive-lesson-engine/tasks.md) 1–3.5 kod bosqichini tasdiqlaydi. `app/config.py` da default flag OFF; 3.6–3.7 real device/rollout ochiq. Kod bajarilgan, VERIFY; production ishlashi tasdiqlanmagan.
-
-### NXT-004 — UIUX-008: Rasmli talaffuz kartochkalarini tasdiqlash va rollout
-- Status: VERIFY (BAJARILDI — PWA/Android/Backend implementatsiyasi main'da, egasi bajarilgan deb tasdiqladi)
-- Added: 2026-11-18
-- Priority: UI/UX rejadagi 2
-- Goal: O‘tilgan xitoycha so‘zni aniq rasm/emoji orqali aytib tekshiradigan kartochkalarni ishonchli ishlatish.
-- Implemented: Server reja, PWA/Android deck va kuratsiya qilingan mapping `main`ga PR #326 va #328 orqali qo‘shilgan. `lesson_picture_words.json`ni qayta yaratish shart emas.
-- Historical QA / rollout checklist (yangi implementatsiya emas; mustaqil tekshiruv dalili yo‘q): `openspec/changes/course-interactive-flashcards/tasks.md` **3.5** — Android parser/ViewModel unit test, static gates, Direct debug build va emulator; **4.1** — iPhone PWA + Android real ovoz sinovi; **4.2** — allowlist → percent rollout va staging'da flag-off rollback. O‘rganilgan so‘zlar, aniq tasvir semantikasi va HSK darajalari qamrovi ham real darslarda tekshirilsin.
-- Risks / open questions: Noto‘g‘ri emoji/so‘z ma'nosi, mikrofondagi aniqlash xatosi, Android emoji glyph va mavjud talaffuz kvotasi; tugallanmagan device acceptance.
-- Acceptance: Checklistdagi ochiq bandlar sinov dalili bilan yopilib, egasi tasdiqlasin.
-- Implementation: [OpenSpec tasks](openspec/changes/course-interactive-flashcards/tasks.md), PR #326 / #328.
-- Main audit (2026-12-02): Egasi 2026-12-02 da bajarilgan deb tasdiqladi. PR #326/#328 merged; `app/static/course-v3.html` (picture_review/cardPictureReview), Android `data/lesson/LessonPlan.kt` (PictureReviewCard) va backend plan checklist 1–3.4 mavjud. 3.5/4.1/4.2 hali checklistda ochiq; production QA/rollout bajarilgan deb uydirmang. Qayta implementatsiya qilmang.
-- Code status audit (2026-12-09): [Backend plan](app/services/course_lesson_plan_service.py), [web renderer](app/static/course-v3.html) va [Android parser](android/app/src/main/java/com/pomp/hskai/data/lesson/LessonPlan.kt) da picture review bor. [Checklist](openspec/changes/course-interactive-flashcards/tasks.md) 3.5/4.1/4.2 ochiq, default flag OFF. Kod bajarilgan, VERIFY; tests/device/rollout isboti yetishmaydi.
-
 ### NXT-005 — UIUX-012: Checkout'dan chiqishda aniq 20% taklif UX'ni yakunlash
 - Status: PLANNED (qisman bajarilgan; yakuniy UX/eligibility ochiq)
 - Added: 2026-11-18
@@ -284,6 +258,13 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Acceptance: Research findings with anonymized evidence and sample/date limits; current source/metric coverage inventory; tests for explicit vs default/unknown goal, multi-goal overlap, matured retention denominators, source loss, cross-device dedupe, actual payment/refund, voluntary skip, duplicate/disabled prompt and privacy. Baseline vs pilot guardrails, source-backed goal cohort metrics and attributed/unknown acquisition; independent current code and actual runtime evidence, focused tests/mandatory CI, Analytics Impact/Monitoring Impact, owner review before rollout/scale. No unavailable metric reported as zero, no small-sample causal or price claim.
 - Implementation: Faqat egasi tasdiqlagan kelgusi ish; NXT-020 bilan bog‘liq, ammo research Phase A mustaqil va arzon boshlanishi mumkin (alohida owner start). Kod, outreach, analytics migration, content policy, production deployment yoki xarajat hozir o‘zgartirilmaydi.
 - Code status audit (2026-12-09): [Onboarding goal](app/services/onboarding_goal_selection.py), [conversion funnel](app/services/conversion_funnel_service.py), [sales experiment](app/services/course_sales_experiment_service.py) mavjud. #407 scope ni birlashtirdi, Phase A–E pilot/research/acceptance bajarilganini tasdiqlamaydi; PLANNED.
+
+## Yopilgan vazifalar — egasi tasdiqlagan
+
+- **NXT-003 / UIUX-007 — BAJARILDI (2026-12-09).** PR #325 main'da; egasi Adaptive Learning production'da faollashtirilgan va ishlayotganini tasdiqladi. [OpenSpec](openspec/changes/course-adaptive-lesson-engine/tasks.md). Faol ro‘yxatdan chiqarildi; alohida to‘liq device/locale matritsasi va staged rollout tarixini agent mustaqil qayta tekshirmagan.
+- **NXT-004 / UIUX-008 — BAJARILDI (2026-12-09).** PR #326/#328 main'da; egasi rasmli talaffuz kartochkalari faollashtirilgan va ishlayotganini tasdiqladi. [OpenSpec](openspec/changes/course-interactive-flashcards/tasks.md). Faol ro‘yxatdan chiqarildi; alohida Android build/emulator, device/locale va staging rollback dalillari agent tomonidan qayta tasdiqlanmagan.
+
+To‘liq tarixiy talablar Git tarixida va tegishli OpenSpec hujjatlarida saqlanadi. Qayta implementatsiya qilinmasin.
 
 <!-- Yozuv namunasi (vazifa emas):
 
