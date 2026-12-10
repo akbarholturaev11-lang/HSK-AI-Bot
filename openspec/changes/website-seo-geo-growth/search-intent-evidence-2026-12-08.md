@@ -671,5 +671,51 @@ Public source check on 2026-12-10: five relevant providers, 19 distinct source U
 
 30 topics (21 P1, 9 P2), 90 new local SEO hypotheses and 60 simulated AI rewrites, 150 distinct normalized query additions against all 658 prior records. Cumulative 808 records: 504 direct/SEO (195 observed autocomplete + 309 editorial/owner hypotheses), 304 GEO hypotheses. Seven first-party GSC rows remain separate. Existing public route mappings are candidate destinations only, not proof of actual topic coverage. Use answer-first editorial acceptance, prioritize relevance over count, do not create mass pages or new analytics. Stage 4 remains open.
 
+### Stage 4 — consolidated intent clusters and answer coverage (2026-12-10)
+
+Owner accepted stopping keyword expansion at 808 records and moving to prioritization. Re-read all six corpus components on prior exact head `41205b2b1bc073b4aa2f74d873f0a304c659771f`. Each normalized query appears once in one **primary** semantic group; no new query, no duplicate page requirement. Overlapping secondary intents are intentionally not counted twice. Mapping uses existing autocomplete reason, local intent, GEO intent and concrete topic labels; the grouped topic lists below preserve auditable mapping. Counts measure editorial inventory, not search demand. Keep existing 195 observed autocomplete dispositions (67 use, 80 conditional, 15 defer, 33 exclude), seven separate GSC rows and source evidence intact.
+
+| Primary cluster | Autocomplete | Local hypotheses | Product GEO | Learning topics | Competitor pass 1 | Competitor pass 2 | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A: Beginner / local language / learning habits | 52 | 42 | 30 | 0 | 0 | 0 | 124 |
+| B: Product / devices / alternatives / official download | 2 | 24 | 42 | 0 | 0 | 0 | 68 |
+| C: Course levels / textbook / exam and assessment | 76 | 0 | 18 | 5 | 0 | 10 | 109 |
+| D: Free access / price / subscription | 1 | 11 | 22 | 0 | 0 | 0 | 34 |
+| E: Vocabulary / translation / confused words | 13 | 4 | 12 | 30 | 45 | 55 | 159 |
+| F: Grammar / sentence structure / error correction | 0 | 0 | 6 | 35 | 65 | 40 | 146 |
+| G: Characters / pronunciation / listening | 1 | 0 | 16 | 25 | 0 | 0 | 42 |
+| H: Practical phrases / daily communication / numbers | 2 | 0 | 6 | 25 | 0 | 45 | 78 |
+| X: Out of scope / file downloads / physical services | 48 | 0 | 0 | 0 | 0 | 0 | 48 |
+| Total | 195 | 81 | 152 | 120 | 110 | 150 | 808 |
+
+**Grouping rationale:** broad beginner/autocomplete cluster stays with beginner even if some include pronunciation; specific topic examples assigned to the primary teaching problem. Autocomplete reason groups map to C (level/vocabulary edition, textbook, assessment, syllabus), A (beginner, specific format, approved online course), E (dictionary), H (numbers), G (radicals), B (AI/app), D (price), X (file/answer keys, local services). Local hypothesis intents: A beginner/local language/study, B app/mobile, D free/access, E dictionary. Five owner hypotheses: three app/mobile, two beginner/local language. Product GEO: A: beginner, locale, local, study, language barrier, time; B: app, mobile, ios, ai, account, compare, brand, telegram, alternative, trusted download; C: textbook, assessment, resume learning; D: free, price, budget, try first; E: vocab, retention; F: grammar; G: voice, literacy, listening; H: trade. Concrete learning topics below each represent 3 direct + 2 simulated AI queries.
+
+- **E (26 topics):** Word meaning; Translation into Chinese; Translation from Chinese; Similar words; Similar grammar; Measure words; 又 / 再; 刚 / 刚才; 不 / 没; 二 / 两; 想 / 要; 还 / 也; 去 / 走 / 离开; 半 / 一半 / 一个半; 砍价; 知道 / 认识; 觉得 / 认为 / 以为; 懂 / 明白 / 了解; 穿 / 戴; 找 / 找到; 做 / 作; 变 / 成为 / 当; 吃 / 喝; 借 / 还; 中文 / 汉语 / 普通话; 有点儿 / 一点儿.
+- **F (28 topics):** Grammar pattern; Passive construction; Aspect and time; Word order; Question formation; Correct my sentence; Practice request; 就 / 才; 只要…就 / 只有…才; 的 / 地 / 得; 比; 跟…一样 / 没有…那么; 越来越 / 越…越; 在 / 正在; Time and place order; Location words; 一点儿 placement; 尽管…但是; 而; 于是; 是…的; 不是…而是; Adjectives without 是; Separable verbs; 看看 / 看一下; 给 three roles; Question words 谁 什么 哪儿; 一方面…另一方面.
+- **G (5 topics):** Tones; Reading characters; Polyphonic characters; Character writing; Radicals.
+- **H (14 topics):** Numbers and money; Dates and time; Daily speech; Situation in China; Natural versus literal; 花 time and money; Multiples 倍; Spoken versus formal Chinese; Ordering food; Asking for bill; Asking directions; Public transport; Hotel check-in; Expressing agreement.
+- **C (3 topics):** Level and difficulty; HSK vs HSKK; Vocabulary edition changes.
+
+**Existing public-copy audit (source readback, not a fresh device test):** reviewed canonical localized content and current topic examples. Home/beginner/HSK/AI/features/subscription/download/reference already provide generic product and course information, not complete answers to all mapped search intents. Existing locale pages show a beginner statement/question, tones example, apology response and editorial AI sentence-analysis example. For the 76 specific topics (380 records), 5 have related sample/method evidence only (Word order; Question formation; Tones; Daily speech; Correct my sentence); remaining 71 exact topic answers not verified. None is promoted to fully verified by this grouping. Related page mapping alone is not answer coverage. Price/Free eligibility, textbook provenance, exact syllabus edition and platform-specific availability remain conditional as before. No index or conversion claim.
+
+**First proposed review batch (12 topics, not a new page plan):** select five existing partial samples for evidence-first review, then seven foundational comparison/grammar gaps useful across locales. Editorial priority is beginner usefulness, existing lesson fit, small review effort and source accuracy; not measured demand. Verify course source and author original short examples, Hanzi/pinyin/meaning and natural Uzbek/Tajik/Russian. Do not create a giant article per generic route or keyword list. If existing page cannot answer naturally within approved scope, record the gap for owner-approved content planning. No mass article implementation or changes to visual design.
+
+| Order | Topic | Current state | Acceptance target |
+|---:|---|---|---|
+| 1 | Word order | Related sample/method | Existing AI editorial example identifies subject/verb/object in 我学中文; check explicit basic rule and three translations. |
+| 2 | Question formation | Related sample/method | Existing beginner pages give 吗 example; check explicit rule and self-check in each locale. |
+| 3 | Tones | Related sample/method | Existing beginner pages give 妈/马 contrast; check tone descriptions and localized meanings. |
+| 4 | Daily speech | Related sample/method | Existing HSK pages give apology response 没关系; check context and exact translations. |
+| 5 | Correct my sentence | Related sample/method | Existing AI pages show a different sentence analysis; exact 我很喜欢中国菜 answer is missing from verified example. |
+| 6 | Similar words | Unverified exact answer | Add reviewed contrast of 还是 and 或者 if within existing answer-first content scope. |
+| 7 | Similar grammar | Unverified exact answer | Review 会/能/可以 contrast; choose distinct examples without overstating interchangeable usage. |
+| 8 | Aspect and time | Unverified exact answer | Review 了 distinction between completed-event aspect and sentence-final change, not simply past tense. |
+| 9 | 不 / 没 | Unverified exact answer | Review negative patterns with contrasting examples; not a blanket tense rule. |
+| 10 | 二 / 两 | Unverified exact answer | Review cardinal number vs classifier contexts and exceptions. |
+| 11 | 的 / 地 / 得 | Unverified exact answer | Review structural particles with one clear example per use. |
+| 12 | 就 / 才 | Unverified exact answer | Review timing/context contrast; avoid reducing all meanings to early/late. |
+
+**CI blocker from prior head:** [dictionary-performance run 48501162543](https://github.com/akbarholturaev11-lang/HSK-AI-Bot/actions/runs/48501162543), job 148995540074, failed at step 5 Install browser test runner on Ubuntu 26.04, apt exit 100, missing fonts-unifont, xfonts-cyrillic and other fonts. Browser performance test did not execute; this is a confirmed environment/dependency failure, not evidence of a content regression or a passing test. Keep mandatory CI gate, require successful rerun on exact final head; no skip or workflow change in this documentation step. No main/deploy.
+
 ### Applied first copy pass
 Keep existing layout, route, sections and shared renderer. Extend first beginner section in each locale to answer alphabet/Hanzi/pinyin questions and clarify Mandarin pronunciation. Expand HSK practice descriptions to distinguish course quizzes/placement from official mock examinations; mention current access conditions without new entitlement figures. Russian title now reflects independent beginner intent; UZ title/heading already cover beginner intent; Tajik natural copy uses both чинӣ and хитоӣ without misspelled keyword stuffing. All six pages keep existing HSK coverage and worked examples. No new routes, media, tracking or paid queries. Existing related-link inventory and legal/download routes preserved. New focused public HTML test covers localized markers; runtime CI pending. Further conditional opportunities (full dictionary/exam simulation, exact edition word totals, book provenance) require separate proof and are not promised.
