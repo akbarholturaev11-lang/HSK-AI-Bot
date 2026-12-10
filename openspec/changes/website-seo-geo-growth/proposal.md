@@ -5,7 +5,7 @@ HSK AI has little organic discovery (14 Google clicks and 103 impressions in the
 
 ## What Changes
 - Verify and repair actual public SEO defects, preserving valuable URLs.
-- Simplify the RU/UZ/TJ homepage to a concise HSK AI explanation, Android/iPhone download actions, and genuine interface/lesson footage right of the text on wide desktop and below actions on mobile. Below-fold sections await separate owner decision. Keep relevant existing inner pages and one English knowledge section, using the same public HTML for humans and crawlers; query research does not require mass content or new pages.
+- Simplify the RU/UZ/TJ homepage into the owner-approved six-section sequence: product-first hero with Android/iPhone actions and genuine preview right on desktop/below on mobile, structured course proof, real lesson process, AI help, final identical download pair, compact footer. Keep relevant existing inner pages and one English knowledge section, using the same public HTML for humans and crawlers; query research does not require mass content or new pages.
 - Publish verified major news in RU/UZ/TJ and a single English release-notes stream; connect the existing authorized static-news agent to published website evidence.
 - Use existing Search Console and Admin aggregates in a short weekly read-only report; no new attribution or tracking infrastructure. Advanced AI reports and account-linked conversion are deferred.
 
