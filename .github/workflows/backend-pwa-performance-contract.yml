@@ -140,7 +140,9 @@ jobs:
   backend-course-cache-regression:
     needs: policy-and-tests
     if: needs.policy-and-tests.outputs.backend_changed == 'true'
-    runs-on: ubuntu-latest
+    # The production-renderer browser checks below require Playwright's
+    # supported image plus the backend dependencies installed by this job.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -158,3 +160,11 @@ jobs:
           tests.test_course_today_service
           tests.test_pwa_learning_parity
           tests.test_android_foundation_api
+      - name: Install browsers for production-rendered course delivery
+        run: |
+          python -m pip install "pytest==8.4.2" "playwright==1.56.0"
+          python -m playwright install --with-deps chromium webkit
+      - name: Verify cached course code and recoverable loading in both web engines
+        run: |
+          python -m pytest -q tests/e2e/test_pwa_course_runtime_delivery.py
+          PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_pwa_course_runtime_delivery.py
