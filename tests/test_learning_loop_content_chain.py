@@ -233,6 +233,16 @@ class CompiledLearningLoopChainTests(unittest.IsolatedAsyncioTestCase):
             args["now"] = now + timedelta(seconds=1)
             context = await learning_loop_plan_context(db, **args)
             self.assertEqual(len(context.shown_families), 24)
+            # A large newer probe diagnostic stream must not displace any of
+            # the 24 relevant treatment history facts at the SQL boundary.
+            for index in range(40):
+                db.add(Event(user_id=2,event_name="learning_loop_receipt_shown",source=EXPERIMENT_ID,
+                    session_id=newest_session,dedupe_key="probe-history:"+str(index),
+                    created_at=now+timedelta(microseconds=100+index),
+                    payload_json=json.dumps({**base,"purpose":"probe_immediate","family":"probe"},separators=(",",":"))))
+            await db.commit()
+            context=await learning_loop_plan_context(db,**args)
+            self.assertEqual(len(context.shown_families),24)
 
     async def test_invalid_compiled_model_uses_existing_sanitized_failure_and_base_fallback(self):
         auth = [self.telegram_headers(), await self.pwa_headers(), await self.android_headers()]

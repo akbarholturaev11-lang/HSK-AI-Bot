@@ -611,7 +611,7 @@ class LessonLearningLoopTest {
         assertEquals(1, loopApi.issues.size)
         advanceUntilIdle()
         assertEquals(LoopOwnedRequestDto("receipt-p", "probe_immediate"), loopApi.starts.first())
-        assertTrue("a probe is not a scene: no shown event", loopApi.shown.isEmpty())
+        assertEquals(LoopShownRequestDto("receipt-p", "probe_immediate", SESSION), loopApi.shown.single())
         // Started: now the treatment after it is asked for.
         assertEquals(listOf(PROBE_ID, "hsk1.l1.mission.1"), loopApi.issues.map { it.itemId })
         assertTrue(loopApi.issues[0].requestId != loopApi.issues[1].requestId)
@@ -637,7 +637,7 @@ class LessonLearningLoopTest {
         assertEquals(1, model.state.value.cardIndex)
         advanceUntilIdle()
         assertEquals(listOf("receipt-p", "receipt-m"), loopApi.starts.map { it.receiptId })
-        assertEquals(listOf("receipt-m"), loopApi.shown.map { it.receiptId })
+        assertEquals(listOf("receipt-p", "receipt-m"), loopApi.shown.map { it.receiptId })
         model.answerLearningLoop(selectedIndex = 0)
         advanceUntilIdle()
         model.continueLearningLoop()

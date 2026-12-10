@@ -251,6 +251,12 @@ async def browser_checks(output, *, learning_loop_only=False):
             studied=enrolled+timedelta(hours=25)
             db.add(CourseXpEvent(user_id=1,activity_type='lesson',activity_ref='loop-browser-study',xp=1,
                 activity_date=studied.date(),week_start=studied.date(),created_at=studied))
+            for stage in ('issued','shown','answered'):
+                payload=dict(version=1,purpose='probe_immediate',probe_unit='1'*64,probe_window='immediate',
+                    probe_anchor_us=int(enrolled.timestamp()*1000000),response_mode='recognition_choice')
+                if stage=='answered':payload.update(correct=True,unaided=True,verified=True)
+                db.add(CourseMiniAppEvent(user_id=1,event_name='learning_loop_receipt_'+stage,source=EXPERIMENT_ID,
+                    dedupe_key='loop-browser-probe:'+stage,payload_json=json.dumps(payload,separators=(',',':')),created_at=studied))
             await db.commit()
     settings=fixture.settings
     settings.ADMIN_PWA_MCP_ENABLED=True
@@ -354,6 +360,13 @@ async def browser_checks(output, *, learning_loop_only=False):
                     row=loop.locator('tbody tr',has_text=labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'])
                     await expect(row.locator('td')).to_have_text([labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'],'1','1'])
                     await expect(loop.locator('tbody tr td:nth-child(3)',has_text='—')).to_have_count(3)
+                    probes=page.locator('#advancedAnalyticsBody .analytics-panel').nth(1)
+                    await expect(probes.locator('h2')).to_have_text(labels['analyticsLoopProbes'])
+                    await expect(probes.locator('tbody tr')).to_have_count(1)
+                    await expect(probes.locator('tbody tr td').nth(1)).to_have_text('1')
+                    await expect(probes.locator('tbody tr td').nth(2)).to_have_text('1')
+                    await expect(probes.locator('tbody tr td').nth(4)).to_have_text('1')
+                    await expect(probes.locator('tbody tr td').nth(5)).to_have_text('100% … 100%')
                     await page.screenshot(path=str(output/f'loop-days-{language}-{width}.png'),full_page=True)
                     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert not errors,errors

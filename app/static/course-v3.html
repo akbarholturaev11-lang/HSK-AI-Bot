@@ -6743,7 +6743,9 @@ function probeShow(){
   Loop.card=card;
   card.started=loopPost("receipts/start",{receipt_id:receipt.id,purpose:card.purpose}).then(function(d){
     if(!d||d.ok!==true||d.started!==true)throw new Error("loop_start");
-    card.isStarted=true;return true;
+    card.isStarted=true;
+    if(Loop.card===card)loopPost("receipts/shown",{receipt_id:receipt.id,purpose:card.purpose,session_id:COURSE_SESSION_ID}).catch(function(){});
+    return true;
   });
   /* Server bir vaqtda bitta boshlanmagan elementga ruxsat beradi: keyingisi start'dan keyin. */
   card.started.then(function(){if(card.token===Loop.token&&Loop.afterProbe)loopIssue()},function(){loopObserve(receipt,card.purpose,"fallback","start_failed")});

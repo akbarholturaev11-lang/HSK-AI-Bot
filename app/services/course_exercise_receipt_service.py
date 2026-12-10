@@ -277,13 +277,27 @@ class CourseExerciseReceiptService:
 
     async def _fact(self, row, stage, stamp, *, session_id=None, **verdict):
         snapshot = self._snapshot(row)
+        probe = {}
+        if row.purpose in PROBE_PURPOSES:
+            if stage == "issued":
+                probe = await probe_evidence(self.session, row.user_id, snapshot,
+                    level=row.level, lesson_order=row.lesson_order, stamp=_utc(row.created_at))
+            else:
+                # Freeze phase/anchor at issue, including across source edits or
+                # private-anchor expiry. Never reconstruct it from today's data.
+                raw = await self.session.scalar(select(Event.payload_json).where(Event.user_id == row.user_id,
+                    Event.event_name == "learning_loop_receipt_issued",
+                    Event.dedupe_key == f"{EXPERIMENT_ID}:receipt:{row.id}:issued").limit(1))
+                stored = json.loads(raw) if raw else {}
+                probe = {key: stored[key] for key in PROBE_EVIDENCE_KEYS if key in stored}
         await self.loop._fact(row.user_id, "learning_loop_receipt_" + stage,
             snapshot.exposure_key(row.level, row.lesson_order) if stage == "key_exposed" else f"{EXPERIMENT_ID}:receipt:{row.id}:{stage}", {
                 "version": 1, "purpose": row.purpose, "client": row.client,
                 "objective_id": snapshot.objective_id, "response_mode": snapshot.response_mode,
                 "rubric_version": snapshot.rubric_version, "source_sha": snapshot.source_sha,
                 "snapshot_digest": row.snapshot_digest, "key_exposed": row.key_exposed,
-                **verdict}, stamp, session_id=session_id)
+                **probe, **verdict}, stamp, session_id=session_id,
+            level=row.level, lesson_order=row.lesson_order)
 
     async def _exposed(self, snapshot, user_id, level, lesson_order):
         return await self.session.scalar(select(Event.id).where(Event.user_id == user_id,
@@ -411,17 +425,19 @@ class CourseExerciseReceiptService:
         if row.started_at is None:
             raise ReceiptError("learning_loop_not_started")
         snapshot = self._snapshot(row)
-        if snapshot.presentation is None:
+        is_probe = row.purpose in PROBE_PURPOSES
+        if snapshot.presentation is None and not is_probe:
             return {"ok": True, "shown": False}
         first = await self.session.scalar(select(Event.id).where(Event.user_id == row.user_id,
             Event.event_name == "learning_loop_receipt_shown",
             Event.dedupe_key == f"{EXPERIMENT_ID}:receipt:{row.id}:shown").limit(1))
-        if first is None:
+        if first is None and not is_probe:
             from app.services.course_learning_loop_result_service import record_result_baseline
             await record_result_baseline(self.session, owner, row, session_id=str(session_id),
                 mode_cache=self.mode_cache, stamp=_utc(self.now()))
         await self._fact(row, "shown", _utc(self.now()), session_id=str(session_id),
-            family=snapshot.presentation.family, level=row.level, lesson_order=row.lesson_order)
+            family="probe" if is_probe else snapshot.presentation.family,
+            level=row.level, lesson_order=row.lesson_order)
         return {"ok": True, "shown": True}
 
     async def reveal(self, user, *, receipt_id, purpose, client):
@@ -577,6 +593,34 @@ def probe_policy_items(seed, content):
     if len(ids) < PROBE_ITEMS or _probe_draw(seed, "sample") % PROBE_SHARE:
         return ()
     return tuple(sorted(ids, key=lambda item: (_probe_draw(seed, item), item))[:PROBE_ITEMS])
+
+
+PROBE_EVIDENCE_KEYS = ("probe_unit", "probe_window", "probe_anchor_us")
+
+
+def _epoch_us(stamp):
+    return (_utc(stamp) - datetime(1970, 1, 1, tzinfo=timezone.utc)) // timedelta(microseconds=1)
+
+
+async def probe_evidence(session, user_id, snapshot, *, level, lesson_order, stamp):
+    """Answer-free unit identity and server-time window, frozen before grading.
+
+    Multiple issue attempts/locales for the same policy item share one unit.
+    No source prompt, answer, translation or word identity enters the metadata.
+    """
+    anchor = await _probe_anchor(session, user_id, level, lesson_order)
+    if snapshot.purpose == "probe_immediate":
+        window = "immediate"
+        anchor = anchor or stamp
+    elif _window_open(anchor, 1, stamp):
+        window = "next_day"
+    elif _window_open(anchor, 2, stamp):
+        window = "next_week"
+    else:
+        return {}  # Legacy/synthetic evidence is unknown, never guessed.
+    unit = _digest(_json(["learning_loop_probe_v1", level, lesson_order, snapshot.objective_id,
+        snapshot.source_sha, snapshot.rubric_version, snapshot.response_mode, window]))
+    return {"probe_unit": unit, "probe_window": window, "probe_anchor_us": _epoch_us(anchor)}
 
 
 async def _probe_anchor(session, user_id, level, lesson_order):
@@ -760,6 +804,14 @@ async def record_plan_observation(session, user_id, context, plan, *, client, le
         probe = context.probe.item_id if context.probe is not None else "-"
         key = EXPERIMENT_ID + ":plan:" + _digest(_json([level, int(lesson_order), probe]))[:32]
         stamp = _utc(now or datetime.now(timezone.utc))
+        if context.probe is not None:
+            item = context.probe
+            snapshot = load_receipt_snapshot(level=item.level, lesson_order=item.lesson_order,
+                language=context.language, item_id=item.item_id, purpose=item.purpose)
+            if snapshot is not None:
+                payload.update(await probe_evidence(session, int(user_id), snapshot,
+                    level=item.level, lesson_order=item.lesson_order, stamp=stamp))
+                payload["response_mode"] = snapshot.response_mode
         await CourseLearningLoopService(session)._fact(int(user_id), PLAN_EVENT, key, payload, stamp,
             level=level, lesson_order=int(lesson_order))
         await session.commit()

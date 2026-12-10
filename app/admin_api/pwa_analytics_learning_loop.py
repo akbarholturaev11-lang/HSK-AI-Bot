@@ -4,7 +4,7 @@ Read-only and descriptive. No raw identities leave this reader. Enrollment is
 validated in bounded keyset pages; XP is reduced in SQL, never truncated at the
 legacy experiment reader's 5,000 rows or rolling 30-day detail limit.
 """
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 from pydantic import ValidationError
 from sqlalchemy import DateTime, Integer, cast, func, literal, select, union_all
@@ -31,6 +31,7 @@ def _moments():
 
 def _group():
     return {"assigned": 0, "primary": _moments(), "week_2": _moments(),
+            "probes": _probe_group(),
             **{name: {"matured": 0, "returned": 0} for name in ("d1", "d7", "d14")}}
 
 
@@ -80,7 +81,7 @@ async def qualified_day_report(db, *, since, now):
     if since is not None:
         base += (Event.created_at >= _utc(since),)
     high_water = await db.scalar(select(func.max(Event.id)).where(*base)) or 0
-    cursor = invalid = rows_read = 0
+    cursor = invalid = rows_read = unknown_probe_facts = 0
     while cursor < high_water:
         rows = (await db.execute(select(Event.id, Event.user_id, Event.dedupe_key,
             func.substr(Event.payload_json, 1, 4097), Event.created_at).join(User, User.id == Event.user_id)
@@ -107,6 +108,12 @@ async def qualified_day_report(db, *, since, now):
         if not members:
             continue
         buckets = await _buckets(db, members, now=now)
+        probe_rows, unknown = await _probe_page(db, assignments, now=now)
+        unknown_probe_facts += unknown
+        for row in probe_rows:
+            target = groups[row["arm"]][row["cohort"]]["probes"][row["phase"]][row["mode"]]
+            for key in target:
+                target[key] += int(row[key])
         for uid, assignment in assignments:
             group = groups[assignment.arm][assignment.cohort]
             group["assigned"] += 1
@@ -121,8 +128,24 @@ async def qualified_day_report(db, *, since, now):
                 if age >= timedelta(hours=hours):
                     group[name]["matured"] += 1
                     group[name]["returned"] += int(bucket in days)
+    for cohorts in groups.values():
+        for group in cohorts.values():
+            for modes in group["probes"].values():
+                for probe in modes.values():
+                    total, scored, correct = probe["eligible"], probe["scored"], probe["correct"]
+                    probe["unscored"] = total - scored
+                    probe["responder_accuracy"] = correct / scored if scored else None
+                    probe["missing_bounds"] = {"worst": correct / total if total else None,
+                        "best": (correct + total - scored) / total if total else None}
+                    probe["all_assigned_demonstrated_lower_bound"] = (probe["demonstrated_accounts"] / group["assigned"]
+                        if group["assigned"] else None)
     return {"version": 1, "status": "descriptive_uncalibrated", "groups": groups,
             "assignment_rows": rows_read, "invalid_assignments": invalid,
+            "unknown_probe_facts": unknown_probe_facts,
+            "probe_coverage": "observed eligible units; missing legacy metadata unavailable; nonreturn is not forgetting",
+            "probe_policy": "learning_loop_probe_v1",
+            "probe_response_windows": {"immediate": "first unaided application; no response-time inference",
+                                       "next_day": [24,48], "next_week": [144,192]},
             "time_basis": "server_accepted_elapsed_24h", "since": _utc(since).isoformat() if since else None,
             "coverage": "retained_canonical_assignments; purged membership unavailable",
             "qualified_sources": list(QUALIFYING_TYPES),
@@ -130,4 +153,107 @@ async def qualified_day_report(db, *, since, now):
             "week_2_window_hours": [192, 360],
             "analysis": None, "purchase_conversion": None,
             "unavailable": ["preregistered_calibration", "frozen_first_purchase_eligibility",
-                            "application_recall_report", "safety_report", "sales_arm_balance"]}
+                            "safety_report", "sales_arm_balance"]}
+
+
+PROBE_WINDOWS = {"immediate": None, "next_day": (24, 48), "next_week": (144, 192)}
+PROBE_MODES = ("recognition_choice", "listening_choice", "tiles")
+PROBE_STAGES = tuple("learning_loop_receipt_" + stage for stage in ("issued", "shown", "revealed", "answered"))
+
+
+def _probe_group():
+    return {phase: {mode: dict(eligible=0, offered=0, issued=0, shown=0, responded=0,
+        helped=0, scored=0, correct=0, out_of_window=0, unknown_anchor=0,
+        closed=0, demonstrated_accounts=0) for mode in PROBE_MODES} for phase in PROBE_WINDOWS}
+
+
+def _evidence_value(db, name, kind="text"):
+    """Closed server fields only; malformed legacy JSON never reaches a cast."""
+    from sqlalchemy import BigInteger, case
+    if db.get_bind().dialect.name == "postgresql":
+        pattern = (f'"{name}":([0-9]{{1,18}})([,}}])' if kind == "integer" else
+                   f'"{name}":(true|false)([,}}])' if kind == "boolean" else
+                   f'"{name}":"([a-z0-9_]{{1,64}})"')
+        value = func.substring(Event.payload_json, literal(pattern))
+        return cast(value, BigInteger) if kind == "integer" else value
+    value = func.json_extract(Event.payload_json, f"$.{name}")
+    expected = ("integer",) if kind == "integer" else ("true", "false") if kind == "boolean" else ("text",)
+    return case((func.json_valid(Event.payload_json) == 1,
+        case((func.json_type(Event.payload_json, f"$.{name}").in_(expected), value))))
+
+
+async def _probe_page(db, assignments, *, now):
+    """Full SQL unit reduction for one bounded canonical owner page.
+
+    Issuing again or changing locale never creates another objective unit.
+    Plans are offers; issue/start/answer never stand in for a shown ack. Helped
+    or missing responses remain unknown in the worst/best bounds, not wrong.
+    """
+    from sqlalchemy import BigInteger, and_, case, or_
+    from app.services.course_learning_loop_service import PLAN_EVENT
+    members = union_all(*(select(literal(uid).label("owner"), literal(a.arm).label("arm"),
+        literal(a.cohort).label("cohort"), literal(a.ab_enrolled_at, type_=DateTime(timezone=True)).label("enrolled"))
+        for uid, a in assignments)).cte("probe_members")
+    unit, phase, mode = (_evidence_value(db, key) for key in ("probe_unit", "probe_window", "response_mode"))
+    anchor = _evidence_value(db, "probe_anchor_us", "integer")
+    purpose, plan_probe = (_evidence_value(db, key) for key in ("purpose", "probe"))
+    is_plan = Event.event_name == PLAN_EVENT
+    is_issued = Event.event_name == "learning_loop_receipt_issued"
+    is_answer = Event.event_name == "learning_loop_receipt_answered"
+    relevant = or_(and_(is_plan, plan_probe.in_(("placed", "not_placed"))),
+                   and_(Event.event_name.in_(PROBE_STAGES), purpose.in_(("probe_immediate", "probe_delayed"))))
+    base = (Event.source == EXPERIMENT_ID, relevant,
+            Event.created_at >= members.c.enrolled, Event.created_at <= now)
+    valid = and_(func.length(unit) == 64, phase.in_(tuple(PROBE_WINDOWS)), mode.in_(PROBE_MODES))
+    # The digest is server-written; reject non-hex values rather than pooling
+    # corrupt/legacy units. Regex replacement is portable through length.
+    if db.get_bind().dialect.name == "postgresql":
+        valid = and_(valid, unit.op("~")("^[0-9a-f]{64}$"))
+        accepted_us = cast(func.extract("epoch", Event.created_at) * 1000000, BigInteger)
+        truth = literal("true")
+    else:
+        valid = and_(valid, ~unit.op("GLOB")("*[^0-9a-f]*"))
+        accepted_us = cast(func.round((func.julianday(Event.created_at) - 2440587.5) * 86400000000, -3), BigInteger)
+        truth = literal(1)
+    in_window = or_(phase == "immediate", *(
+        and_(phase == name, anchor.is_not(None), accepted_us >= anchor + low * 3600000000,
+             accepted_us < anchor + high * 3600000000)
+        for name, window in PROBE_WINDOWS.items() if window is not None for low, high in (window,)))
+    unaided = _evidence_value(db, "unaided", "boolean")
+    correct = _evidence_value(db, "correct", "boolean")
+    verified = _evidence_value(db, "verified", "boolean")
+    def seen(condition):
+        return func.max(case((condition, 1), else_=0))
+    assessed = and_(is_answer, unaided == truth, in_window)
+    units = (select(members.c.owner, members.c.arm, members.c.cohort, unit.label("unit"),
+        phase.label("phase"), mode.label("mode"),
+        seen(or_(is_plan, is_issued)).label("eligible"),
+        seen(and_(is_plan, plan_probe == "placed")).label("offered"),
+        seen(is_issued).label("issued"),
+        seen(Event.event_name == "learning_loop_receipt_shown").label("shown"),
+        seen(is_answer).label("responded"),
+        seen(or_(Event.event_name == "learning_loop_receipt_revealed", and_(is_answer, unaided != truth))).label("helped"),
+        seen(and_(assessed, correct == truth, verified == truth)).label("success"),
+        seen(and_(assessed, correct != truth, verified != truth)).label("failure"),
+        seen(and_(is_answer, ~in_window)).label("out_of_window"),
+        func.min(case((is_issued, anchor))).label("anchor"))
+        .select_from(Event).join(members, members.c.owner == Event.user_id)
+        .where(*base, valid).group_by(members.c.owner, members.c.arm, members.c.cohort, unit, phase, mode)).cte("probe_units")
+    u = units.c
+    # A partial/corrupt lifecycle with no eligibility/issue is never a denominator.
+    known = u.success + u.failure == 1
+    success = and_(u.success == 1, u.failure == 0)
+    now_us = (_utc(now) - datetime(1970, 1, 1, tzinfo=timezone.utc)) // timedelta(microseconds=1)
+    closed = or_(*(and_(u.phase == name, u.anchor.is_not(None), now_us >= u.anchor + high * 3600000000)
+                   for name, window in PROBE_WINDOWS.items() if window is not None for _, high in (window,)))
+    sums = [func.sum(u[key]).label(key) for key in ("eligible", "offered", "issued", "shown", "responded", "helped", "out_of_window")]
+    rows = (await db.execute(select(u.arm, u.cohort, u.phase, u.mode, *sums,
+        func.sum(case((known, 1), else_=0)).label("scored"),
+        func.sum(case((success, 1), else_=0)).label("correct"),
+        func.sum(case((u.anchor.is_(None), 1), else_=0)).label("unknown_anchor"),
+        func.sum(case((closed, 1), else_=0)).label("closed"),
+        func.count(func.distinct(case((success, u.owner)))).label("demonstrated_accounts"))
+        .where(u.eligible == 1).group_by(u.arm, u.cohort, u.phase, u.mode))).mappings().all()
+    unknown = await db.scalar(select(func.count()).select_from(Event).join(members, members.c.owner == Event.user_id)
+        .where(*base, or_(~valid, unit.is_(None), phase.is_(None), mode.is_(None))))
+    return rows, int(unknown or 0)

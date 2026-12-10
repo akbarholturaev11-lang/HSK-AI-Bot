@@ -71,12 +71,16 @@ class ReceiptAdapterTests(unittest.IsolatedAsyncioTestCase):
                     Event.event_name == "learning_loop_receipt_issued")), 1)
             owned = dict(receipt_id=rid, purpose="probe_immediate")
             self.assertEqual((await self.call(prefix, "start", auth, owned)).status_code, 200)
+            shown_body={**owned,"session_id":str(uuid4())}
+            shown=await self.call(prefix,"shown",auth,shown_body)
+            self.assertTrue(shown.json()["shown"],shown.text)
+            self.assertEqual((await self.call(prefix,"shown",auth,shown_body)).json(),shown.json())
             answered = await self.call(prefix, "answer", auth, {**owned, "selected_index": 0})
             self.assertTrue(answered.json()["verified"], answered.text)
             retry = await self.call(prefix, "answer", auth, {**owned, "selected_index": 0})
             self.assertEqual(answered.json(), retry.json())
         report = await self.admin_read("overall", section="experiments")
-        self.assertEqual(report["metrics"]["learning_loop"]["receipts"], dict(issued=3, started=3, shown=0, revealed=0, answered=3))
+        self.assertEqual(report["metrics"]["learning_loop"]["receipts"], dict(issued=3, started=3, shown=3, revealed=0, answered=3))
         self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"]["analysis"])
         for private in ("greeting", "Salom", "receipt_private_explanation", "source_refs", "selected_index", "1001"):
             self.assertNotIn(private, json.dumps(report))
@@ -155,7 +159,7 @@ class ReceiptAdapterTests(unittest.IsolatedAsyncioTestCase):
             probe = PlannedProbe("hsk1.greeting.probe.1", "probe_immediate", "hsk1", 1)
             for uid, treatment in ((1, True), (2, False)):
                 self.assertTrue(await receipts.record_plan_observation(db, uid,
-                    SimpleNamespace(probe=probe, treatment=treatment),
+                    SimpleNamespace(probe=probe, treatment=treatment, language="uz"),
                     {"learning_loop": {"probe": {"item_id": probe.item_id}, "items": [], "non_delivery": "reserved_slots"}},
                     client="android", level="hsk1", lesson_order=1))
         report = await self.admin_read("overall", section="experiments")

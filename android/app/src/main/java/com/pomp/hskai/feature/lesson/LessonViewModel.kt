@@ -1218,11 +1218,15 @@ class LessonViewModel(
             return null
         }
         val token = loopToken
+        val sessionId = eventId
         loopStarted = viewModelScope.async {
             val started = repo.start(receipt.id, probe.purpose)
             if (started) loopStartedReceipt = receipt.id
             else observeLoop(receipt.id, probe.purpose, OBSERVE_FALLBACK, "start_failed")
-            if (started && token == loopToken && loopAfterProbe) issueLearningLoop(atAnchor = false)
+            if (started && token == loopToken) {
+                viewModelScope.launch { repo.shown(receipt.id, probe.purpose, sessionId) }
+                if (loopAfterProbe) issueLearningLoop(atAnchor = false)
+            }
             started
         }
         return LearningLoopCardState(receipt = receipt, family = probe.family, purpose = probe.purpose)

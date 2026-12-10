@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any, Iterable, TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.services.course_v3_parts import total_parts
@@ -257,13 +257,17 @@ async def learning_loop_plan_context(session, *, user_id, receipt_id, content, s
     if authorized is not True:
         return None  # OFF/control callers never touch history SQL.
     from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
-    from app.services.course_learning_loop_service import EXPERIMENT_ID
+    from app.services.course_learning_loop_service import EXPERIMENT_ID, _payload_word
+    purpose = _payload_word(session.get_bind().dialect.name, "purpose")
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
         raise ValueError("aware planning time required")
     rows = (await session.execute(select(Event.event_name, Event.session_id, Event.payload_json)
         .where(Event.user_id == user_id, Event.source == EXPERIMENT_ID,
             Event.event_name.in_(("learning_loop_receipt_shown", "learning_loop_receipt_answered")),
+            # Probe diagnostics cannot evict scene/mission history before the
+            # bounded read. Missing legacy purpose still gets Python validation.
+            or_(purpose.is_(None), purpose.notin_(("probe_immediate", "probe_delayed"))),
             Event.created_at >= now - timedelta(days=30), Event.created_at <= now)
         .order_by(Event.created_at.desc(), Event.id.desc()).limit(24))).all()
     history, sessions, weak = [], set(), set()

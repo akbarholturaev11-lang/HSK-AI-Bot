@@ -567,8 +567,8 @@ def test_common_probe_is_neutral_until_the_server_verdict_and_the_treatment_foll
             wait_for(page, lambda: "receipts/start" in server.actions(), "probe was not started")
             if arm == "treatment":
                 wait_for(page, lambda: server.actions().count("receipts/issue") == 2, "treatment was not requested")
-                assert server.actions()[:3] == ["receipts/issue", "receipts/start", "receipts/issue"]
-                assert server.calls[2]["body"]["purpose"] == "mission"
+                assert [action for action in server.actions() if action != "receipts/shown"][:3] == ["receipts/issue", "receipts/start", "receipts/issue"]
+                assert [call for call in server.calls if call["action"] == "receipts/issue"][1]["body"]["purpose"] == "mission"
             card.locator('.opt[data-k="1"]').click()
             # Pending is neutral: no mark, colour, bar or second answer before the server decides.
             expect(card.locator("#lp-status")).to_have_text(text["learningLoop.checking"])
@@ -596,7 +596,8 @@ def test_common_probe_is_neutral_until_the_server_verdict_and_the_treatment_foll
             expect(card.locator('.opt[data-k="0"]')).to_have_class(re.compile(r"\bsel\b"))
             expect(card.locator('.opt[data-k="1"]')).to_have_class(re.compile(r"\bbad\b"))
             assert server.actions().count("receipts/answer") == 1
-            assert "receipts/shown" not in server.actions()
+            wait_for(page, lambda: any(c["action"] == "receipts/shown" and c["body"].get("receipt_id") == "rcpt-probe-1"
+                                      for c in server.calls), "probe was not acknowledged after rendering")
             box = page.locator("#f-barbtn").bounding_box()
             assert box["height"] >= 44 and box["x"] + box["width"] <= width + 1
             assert page.evaluate("document.documentElement.scrollWidth") <= width

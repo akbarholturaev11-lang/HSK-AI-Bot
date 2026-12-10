@@ -139,6 +139,27 @@ class ReceiptTests(unittest.IsolatedAsyncioTestCase):
             await db.commit()
             return result
 
+    async def test_probe_shown_is_deduped_frozen_answer_free_and_not_treatment_history(self):
+        receipt=(await self.issue())["receipt"]["id"]
+        with self.assertRaises(receipts.ReceiptError):
+            await self.act("shown",receipt,session_id=str(uuid4()))
+        await self.act("start",receipt)
+        with patch.object(receipts,"probe_evidence",side_effect=AssertionError("must reuse the frozen issue")):
+            self.assertEqual(await self.act("shown",receipt,session_id=str(uuid4())),{"ok":True,"shown":True})
+            self.assertEqual(await self.act("shown",receipt,session_id=str(uuid4())),{"ok":True,"shown":True})
+        async with self.sessions() as db:
+            facts=(await db.scalars(select(Event).where(Event.event_name=="learning_loop_receipt_shown"))).all()
+            self.assertEqual(len(facts),1)
+            payload=json.loads(facts[0].payload_json)
+            self.assertEqual(payload["family"],"probe")
+            self.assertEqual(payload["probe_window"],"immediate")
+            self.assertEqual(payload["probe_anchor_us"],int(STAMP.timestamp()*1000000))
+            self.assertEqual(len(payload["probe_unit"]),64)
+            for forbidden in ("你好","nǐ hǎo","Salom","receipt_private_explanation"):
+                self.assertNotIn(forbidden,facts[0].payload_json)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(CourseXpEvent)),0)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(Event).where(Event.event_name=="learning_loop_result_baseline")),0)
+
     async def test_server_preallocated_planner_seed_is_the_immutable_receipt_id(self):
         request, opaque = str(uuid4()), uuid4()
         issued = await self.issue(request_id=request, preallocated_id=opaque)
