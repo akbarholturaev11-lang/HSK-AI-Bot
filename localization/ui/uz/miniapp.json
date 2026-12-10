@@ -1490,7 +1490,9 @@
     "ui.admin_pwa.analyticsLoopSalesnon_ab": "Sotuv · A/B emas",
     "ui.admin_pwa.analyticsLoopSalesunknown": "Sotuv · noma’lum",
     "ui.admin_pwa.analyticsLoopUnownedPayments": "Egasi aniqlanmagan to‘lovlar",
-    "ui.admin_pwa.analyticsLoopUnownedGrants": "Egasi aniqlanmagan Pro ruxsatlari"
+    "ui.admin_pwa.analyticsLoopUnownedGrants": "Egasi aniqlanmagan Pro ruxsatlari",
+    "ui.admin_pwa.analyticsLoopExport": "Learning Loop hisobotini yuklash",
+    "ui.admin_pwa.analyticsLoopExportNote": "Tanlangan qo‘shilish davrining yig‘ma hisoboti. Shaxsiy ma’lumot va javoblar kiritilmaydi. Kalibrlash yakunlanmagan."
   },
   "maps": {
     "ui.course_v3.copy.copy1": {

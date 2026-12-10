@@ -384,6 +384,28 @@ async def browser_checks(output, *, learning_loop_only=False):
                     frozen=balance.locator('tbody tr',has_text=labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'])
                     await expect(frozen.locator('td')).to_have_text([labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'],
                         '0','1','0','0','0','1','0','0'])
+                    for export_format in ('json','csv'):
+                        trigger=page.locator('[data-menu-toggle=learningLoopExportMenu]')
+                        await expect(trigger).to_be_enabled()
+                        await trigger.click()
+                        async with page.expect_download() as pending:
+                            await page.locator(f'[data-loop-export={export_format}]').click()
+                        download=await pending.value
+                        assert download.suggested_filename==f'hskai-learning-loop-all_time.{export_format}'
+                        destination=output/f'loop-export-{language}-{width}.{export_format}'
+                        await download.save_as(destination)
+                        raw=destination.read_bytes()
+                        assert 0<len(raw)<=128*1024
+                        assert b'user_id' not in raw and b'<img' not in raw
+                        if export_format=='json':
+                            exported=json.loads(raw)
+                            assert exported['dataset']=='hskai_learning_loop'
+                            assert exported['groups'][loop_arm]['existing']['business']['purchase']['verified_first_paid']==1
+                            assert exported['analysis'] is None
+                        else:
+                            exported=list(csv.DictReader(io.StringIO(raw.decode())))
+                            assert next(row['value'] for row in exported if row['metric']=='dataset')=='hskai_learning_loop'
+                    await expect(page.locator('[data-menu-toggle=learningLoopExportMenu]')).to_be_enabled()
                     await page.screenshot(path=str(output/f'loop-days-{language}-{width}.png'),full_page=True)
                     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert not errors,errors
@@ -593,10 +615,13 @@ async def browser_checks(output, *, learning_loop_only=False):
         # must remain lazy and issue exactly one *additional* read when expanded.
         assert course_experiment_reads==1
         await page.locator('[data-advanced-analytics] summary').click()
-        await expect(page.locator('#advancedAnalyticsBody table')).to_have_count(3)
+        await expect(page.locator('#advancedAnalyticsBody table')).to_have_count(5)
         loop=page.locator('#advancedAnalyticsBody .analytics-panel').first
         await expect(loop.locator('tbody tr')).to_have_count(4)
         await expect(loop.locator('tbody tr td:nth-child(3)')).to_have_text(['—']*4)
+        business=page.locator('#advancedAnalyticsBody .analytics-panel').nth(2)
+        await expect(business.locator('tbody tr td:nth-child(7)')).to_have_text(['—']*4)
+        await expect(page.locator('[data-menu-toggle=learningLoopExportMenu]')).to_have_count(1)
         assert sum(body.get('section')=='experiments' for path,method,body in calls if path=='/api/admin/v1/analytics' and body)==course_experiment_reads+1
         await page.screenshot(path=str(output/'v10-advanced-uz-390.png'),full_page=True)
 

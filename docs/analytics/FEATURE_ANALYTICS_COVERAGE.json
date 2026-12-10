@@ -1853,6 +1853,8 @@
   "critical_paths": [
     {"path": "app/admin_api/pwa_analytics_learning_loop.py", "flows": ["lessons"]},
     {"path": "app/admin_api/pwa_analytics_learning_loop_business.py", "flows": ["lessons"]},
+    {"path": "app/admin_api/pwa_learning_loop_export.py", "flows": ["lessons"]},
+    {"path": "app/admin_api/pwa_analytics_transport.py", "flows": ["lessons"]},
     {"path": "app/services/course_learning_loop_business_service.py", "flows": ["lessons"]},
     {"path": "app/services/course_knowledge_collection_service.py", "flows": ["lessons"]},
     {"path": "app/services/course_word_mastery_service.py", "flows": ["lessons"]},
@@ -2133,6 +2135,14 @@
     {"path": "app/services/course_learning_loop_result_service.py", "flows": ["lessons"]}
   ],
   "exemptions": [
+    {
+      "path": "app/admin_api/pwa_learning_loop_export.py",
+      "reason": "Learning Loop 4.3: fixed-path numeric-or-null JSON/CSV serializer over the existing experiments snapshot. Unknown source fields/identities/answers are never copied. Original snapshot dates, mature/unknown denominators, missing bounds and uncalibrated status survive; output is capped at 128 KiB. No SQL, writer, event, metric, grant, rollout or external MCP capability. tests/test_learning_loop_export.py and the real SQL/Admin browser downloads cover privacy, invalid data, bounds and parity."
+    },
+    {
+      "path": "app/admin_api/pwa_analytics_transport.py",
+      "reason": "Learning Loop 4.3 adds a first-party experiments-only Overall export through the same WebAuthn read unit, shared daily reader and before/after-cache actor checks. Strict existing Origin/body/cookie guards remain. The original analytics JSON response and basic statistics export retain their contracts. It writes no event/KPI or activity; no learner route or transport authority changes. Actual SQL warm-cache JSON/CSV, revocation, private-field and original export regressions cover it."
+    },
     {
       "path": "app/admin_api/pwa_analytics_learning_loop_business.py",
       "reason": "Learning Loop 4.3: read-only full SQL reduction of retained canonical financial facts by validated assignment pages. First paid Pro uses frozen baseline eligibility and original approval plus verified grant, never submission, restoration or attempt correlation. Mature/immature/unknown outcomes, prior-paid, renewals, refunds/chargebacks, trial and pre-existing sales balance remain separate. Only fixed aggregate fields leave the reader; no writer, event, learner route, payment/access mutation or efficacy claim. SQLite/real PostgreSQL business tests and authenticated PWA/Android provider-ledger-to-Admin chains cover it."
@@ -2498,6 +2508,7 @@
       "voice_practice:server"
     ],
     "exemptions": [
+      {"target": "/api/admin/v1/analytics/export", "reason": "Learning Loop 4.3: read-only first-party aggregate file through the existing guarded analytics reader. Requires current WebAuthn before and after cache IO, preserves generic unavailable errors, and adds no learner call, provider action, event, incident category or rollout. Guard/revocation/warm-cache and real browser download tests cover it; no wider monitoring coverage is claimed."},
       {"target": "/api/v3/clientlog", "reason": "Learning Loop 4.2 privacy (2026-12-07): the existing diagnostics route drops context keys that could carry learner text, answers, URLs or tokens (heard, text, transcript, answer, phrase, url, href, token, initdata, init_data, authorization, case-insensitive) before logging. The route, its response, the bounded event/msg fields and every other context field are unchanged; no event, metric or incident behavior changes and app_shell server monitoring remains partial. tests/test_course_learning_loop_observations.py ClientLogPrivacyTests covers it."},
       {"target": "/api/v3/pwa/account-notices", "reason": "Pure extraction of the same owned, bounded read-only account/payment projection into learner_inbox_service.py. PWA auth, response fields, query limits, privacy, exception path and delivery state are unchanged. Existing PWA account-notice/payment-action regressions pass; Android new route and the shared projection have notifications/server coverage. This does not claim broader legacy PWA app-shell coverage."},
       {"target": "android/app/src/main/java/com/pomp/hskai/feature/rating", "reason": "Rating bell moves into the general Profile inbox; a deduplicated challenge-only read reuses the same bearer challenge endpoint and existing respond/start operations. No XP, reward writer, scoring or new learning-rewards diagnostic behavior. InboxViewModelTest protects lazy challenge reads/retry and RatingNavigationTest protects the removed bell and existing leaderboard routes."},

@@ -1490,7 +1490,9 @@
     "ui.admin_pwa.analyticsLoopSalesnon_ab": "Фурӯш · ғайри A/B",
     "ui.admin_pwa.analyticsLoopSalesunknown": "Фурӯш · номаълум",
     "ui.admin_pwa.analyticsLoopUnownedPayments": "Пардохтҳои соҳиби номаълум",
-    "ui.admin_pwa.analyticsLoopUnownedGrants": "Дастрасиҳои соҳиби номаълум"
+    "ui.admin_pwa.analyticsLoopUnownedGrants": "Дастрасиҳои соҳиби номаълум",
+    "ui.admin_pwa.analyticsLoopExport": "Боргирии ҳисоботи Learning Loop",
+    "ui.admin_pwa.analyticsLoopExportNote": "Ҳисоботи ҷамъбастии давраи интихобшудаи дохилшавӣ. Бе маълумоти шахсӣ ва ҷавобҳо. Калибркунӣ анҷом наёфтааст."
   },
   "maps": {
     "ui.course_v3.copy.copy1": {

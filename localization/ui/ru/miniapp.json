@@ -1490,7 +1490,9 @@
     "ui.admin_pwa.analyticsLoopSalesnon_ab": "Продажи · не A/B",
     "ui.admin_pwa.analyticsLoopSalesunknown": "Продажи · неизвестно",
     "ui.admin_pwa.analyticsLoopUnownedPayments": "Платежи без установленного владельца",
-    "ui.admin_pwa.analyticsLoopUnownedGrants": "Выдачи доступа без установленного владельца"
+    "ui.admin_pwa.analyticsLoopUnownedGrants": "Выдачи доступа без установленного владельца",
+    "ui.admin_pwa.analyticsLoopExport": "Скачать отчёт Learning Loop",
+    "ui.admin_pwa.analyticsLoopExportNote": "Сводный отчёт по выбранному периоду включения. Без личных данных и ответов. Калибровка не завершена."
   },
   "maps": {
     "ui.course_v3.copy.copy1": {

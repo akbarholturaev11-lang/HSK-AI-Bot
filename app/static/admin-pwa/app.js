@@ -193,9 +193,9 @@ function actionMenu(id,items,label='moreActions',download=false){
   return `<div class="action-disclosure"><button type="button" class="btn action-menu-trigger ${download?'download-trigger':'icon-only'}" data-menu-toggle="${id}" aria-controls="${id}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t(label))}" ${download&&statisticsDownload?'disabled aria-busy="true"':''}>${icon(download?'download':'more')}${download?`<span>${esc(t(label))}</span>`:''}</button><div class="action-menu" id="${id}" role="menu" aria-label="${esc(t(label))}" hidden>${items}</div></div>`;
 }
 function exportMenu(dataset){
-  const attribute=dataset==='feedback'?'data-feedback-export':'data-export-format';
+  const attribute=dataset==='feedback'?'data-feedback-export':dataset==='learning_loop'?'data-loop-export':'data-export-format';
   const items=['json','csv'].map(format=>`<button type="button" role="menuitem" tabindex="-1" ${attribute}="${format}" ${statisticsDownload?'disabled':''}>${esc(t(format==='json'?'exportJson':'exportCsv'))}</button>`).join('');
-  return actionMenu(dataset==='feedback'?'feedbackExportMenu':'statisticsExportMenu',items,'download',true);
+  return actionMenu(dataset==='feedback'?'feedbackExportMenu':dataset==='learning_loop'?'learningLoopExportMenu':'statisticsExportMenu',items,'download',true);
 }
 function closeActionMenus(restoreFocus=false){
   let trigger;
@@ -376,7 +376,7 @@ function advancedAnalyticsView(){
     'analyticsLoopTrialUnknown',...['control','treatment','unassigned','non_ab','unknown'].map(key=>'analyticsLoopSales'+key)],balanceRows):statePanel('unavailable');
   const ownership=l?.purchase_conversion?.unresolved_owners;
   const ownershipRows=ownership?analyticRows([['analyticsLoopUnownedPayments',number(ownership.payments)],['analyticsLoopUnownedGrants',number(ownership.ledger_grants)]]):'';
-  return analyticPanel('analyticsLearningLoop',loop,'analyticsLoopNote')+analyticPanel('analyticsLoopProbes',probes+gaps,'analyticsLoopProbeNote')+analyticPanel('analyticsLoopPro',business+ownershipRows,'analyticsLoopProNote')+analyticPanel('analyticsLoopBalance',balance,'analyticsLoopBalanceNote')+analyticPanel('analyticsSalesExperiment',arms(s,true)+(s?analyticRows([['analyticsUplift',s.matured?number(s.uplift_pp):'—'],['analyticsCi',s.ci_95_pp?.low_pp!==null&&s.ci_95_pp?.low_pp!==undefined?[s.ci_95_pp.low_pp,s.ci_95_pp.high_pp].map(number).join(' … '):'—'],['analyticsSrm',s.srm?.checked?number(s.srm.p_value):'—']]):''),'analyticsExperimentNote')+analyticPanel('analyticsRecoveryExperiment',arms(r), 'analyticsRecoveryNote')+analyticPanel('analyticsReminder',n?analyticRows([['analyticsMatured',number(n.sent)],['analyticsOpened',number(n.opened_after)],['analyticsPercent',n.sent?percent(n.open_rate):'—']]):statePanel('unavailable'),'analyticsReminderNote')+analyticsFooter(advancedAnalytics.data);
+  return analyticPanel('analyticsLearningLoop',loop,'analyticsLoopNote')+analyticPanel('analyticsLoopProbes',probes+gaps,'analyticsLoopProbeNote')+analyticPanel('analyticsLoopPro',business+ownershipRows,'analyticsLoopProNote')+analyticPanel('analyticsLoopBalance',balance,'analyticsLoopBalanceNote')+(l?analyticPanel('analyticsLoopExport',`<div class="statistics-export">${exportMenu('learning_loop')}</div>`,'analyticsLoopExportNote'):'')+analyticPanel('analyticsSalesExperiment',arms(s,true)+(s?analyticRows([['analyticsUplift',s.matured?number(s.uplift_pp):'—'],['analyticsCi',s.ci_95_pp?.low_pp!==null&&s.ci_95_pp?.low_pp!==undefined?[s.ci_95_pp.low_pp,s.ci_95_pp.high_pp].map(number).join(' … '):'—'],['analyticsSrm',s.srm?.checked?number(s.srm.p_value):'—']]):''),'analyticsExperimentNote')+analyticPanel('analyticsRecoveryExperiment',arms(r), 'analyticsRecoveryNote')+analyticPanel('analyticsReminder',n?analyticRows([['analyticsMatured',number(n.sent)],['analyticsOpened',number(n.opened_after)],['analyticsPercent',n.sent?percent(n.open_rate):'—']]):statePanel('unavailable'),'analyticsReminderNote')+analyticsFooter(advancedAnalytics.data);
 }
 function advancedAnalyticsDisclosure(){return `<details class="stat-details" data-advanced-analytics><summary>${esc(t('analyticsAdvanced'))}</summary><div id="advancedAnalyticsBody">${advancedAnalyticsView()}</div></details>`;}
 async function loadAdvancedAnalytics(){
@@ -461,23 +461,23 @@ function cancelStatisticsDownload(){
   if(!download)return;
   download.control.abort();clearTimeout(download.timer);
   if(download.url)URL.revokeObjectURL(download.url);
-  document.querySelectorAll('[data-export-format],[data-feedback-export],.download-trigger').forEach(button=>{button.disabled=false;button.removeAttribute('aria-busy');});
+  document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],.download-trigger').forEach(button=>{button.disabled=false;button.removeAttribute('aria-busy');});
   if(document.activeElement===document.body&&download.focusTarget?.isConnected)download.focusTarget.focus();
 }
 async function exportStatistics(format,dataset='statistics'){
-  if(!state.actor||state.phase!=='ready'||state.route!=='stats'||!['json','csv'].includes(format)||statisticsDownload||(dataset==='feedback'&&!feedbackStats.data))return;
+  if(!state.actor||state.phase!=='ready'||state.route!=='stats'||!['json','csv'].includes(format)||!['statistics','feedback','learning_loop'].includes(dataset)||statisticsDownload||(dataset==='feedback'&&!feedbackStats.data)||(dataset==='learning_loop'&&!advancedAnalytics?.data))return;
   const current=view,at=epoch,language=locale,control=new AbortController();
   const download={control,url:null,timer:null};statisticsDownload=download;
   const active=()=>statisticsDownload===download&&current===view&&at===epoch&&language===locale&&!!state.actor;
   closeActionMenus(true);
   download.focusTarget=document.activeElement?.matches('.download-trigger')?document.activeElement:null;
-  const buttons=[...document.querySelectorAll('[data-export-format],[data-feedback-export],.download-trigger')];
+  const buttons=[...document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],.download-trigger')];
   buttons.forEach(button=>{button.disabled=true;button.setAttribute('aria-busy','true');});
-  const timer=setTimeout(()=>control.abort(),15000),platform=state.platform;
+  const timer=setTimeout(()=>control.abort(),15000),platform=dataset==='learning_loop'?'overall':state.platform;
   const source=feedbackStats.source,period=dataset==='feedback'?feedbackStats.period:state.period,feedbackId=feedbackLoadId;
   try{
-    const endpoint=dataset==='feedback'?'/api/admin/v1/feedback/categories/export':'/api/admin/v1/statistics/export';
-    const body=dataset==='feedback'?{source,period,format}:{platform,period,format};
+    const endpoint=dataset==='feedback'?'/api/admin/v1/feedback/categories/export':dataset==='learning_loop'?'/api/admin/v1/analytics/export':'/api/admin/v1/statistics/export';
+    const body=dataset==='feedback'?{source,period,format}:dataset==='learning_loop'?{section:'experiments',platform,period,format}:{platform,period,format};
     const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
       headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:control.signal});
     if(!active())return;
@@ -497,7 +497,7 @@ async function exportStatistics(format,dataset='statistics'){
     if(!size)throw Error('empty_export');
     download.url=URL.createObjectURL(new Blob(chunks,{type:mime}));
     const link=document.createElement('a');link.href=download.url;
-    link.download=dataset==='feedback'?`hskai-feedback-categories-${source}-${period}.${format}`:`hskai-statistics-${platform}-${period}.${format}`;
+    link.download=dataset==='feedback'?`hskai-feedback-categories-${source}-${period}.${format}`:dataset==='learning_loop'?`hskai-learning-loop-${period}.${format}`:`hskai-statistics-${platform}-${period}.${format}`;
     link.hidden=true;document.body.append(link);link.click();link.remove();
     // Give the browser time to consume the explicit download, then release it.
     download.timer=setTimeout(()=>{if(statisticsDownload===download)cancelStatisticsDownload();},1000);
@@ -3772,6 +3772,7 @@ document.addEventListener('click',event=>{
     else if(button.dataset.platform){state.platform=button.dataset.platform;if(state.route==='stats'&&state.platform!=='overall')state.statsTab='platform';await load();}
     else if(button.dataset.exportFormat){await exportStatistics(button.dataset.exportFormat);}
     else if(button.dataset.feedbackExport){await exportStatistics(button.dataset.feedbackExport,'feedback');}
+    else if(button.dataset.loopExport){await exportStatistics(button.dataset.loopExport,'learning_loop');}
     else if(button.dataset.feedbackPeriod||button.dataset.feedbackSource||button.dataset.feedbackRetry){
       cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
       if(button.dataset.feedbackPeriod)feedbackStats.period=button.dataset.feedbackPeriod;
