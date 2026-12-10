@@ -229,6 +229,37 @@ Existing PWA/Android attempt funnels diagnose opened → selected → invoice �
 - **Commercial inference.** Include first-purchase baseline/coverage and a separate conversion MDE in the preflight; the learning-days power calculation does not establish payment power. Report absolute conversion difference with CI, mature eligible account denominators and pre-existing trial/sales-arm balance. The commercial outcome is prespecified secondary, not another primary or a new experiment. Sparse purchases mean inconclusive, never a lift claim from more Pro clicks or study days.
 - **Decision.** Benefit needs a meaningful primary gain with its CI, application/recall non-inferior with adequate coverage, and no guardrail breach. Missing, biased or underpowered data means inconclusive. Report learning success and commercial success separately; the combined owner goal requires evidence for both. Conversion uplift cannot compensate for worse learning/access or a refund/chargeback breach, and learning benefit alone does not establish a Pro conversion win.
 
+**Offline protocol rehearsal (4.4):** `audit/calibration.py` has no database or network access. Run from the repository root:
+
+```sh
+python3 openspec/changes/unified-learning-loop-experiment/audit/calibration.py \
+  --trials 1000 --output .claude/private/learning-loop-aa.json
+```
+
+Without `--baseline`, all accounts are synthetic. Optional private input has
+exactly `schema_version: 1` and `accounts`; each anonymous row contains only
+`cohort` (`new|existing`), `x` (integer 0–28 prior qualified days), `y` (integer
+0–7 fully observed subsequent qualified days), `eligible` (boolean/null) and
+`purchased` (0/1/null, null when eligibility is not true). Extraction must use
+one canonical account and a fixed historical anchor per row, complete retained
+windows and the frozen D10 financial definition; the script cannot certify
+provenance or deduplicate anonymous rows. Do not export identities or use
+overlapping population snapshots as accounts.
+
+Seeded Bernoulli 50/50 A/A keeps each account's baseline/outcome pair together,
+reports normal-statistic alpha exceedances and Monte Carlo uncertainty by
+cohort/overall, and reuses the actual SRM implementation with injected failures.
+CUPED slopes are calibration candidates only; sensitivity assumes no gain.
+Sparse/constant/empty samples and unknown purchase outcomes do not manufacture
+precision. Hypothetical sample sizes are not capable arrivals or a horizon.
+Every output stays `UNCALIBRATED`, contains no shipping decision and is written
+exclusively under ignored `.claude/private/` without replacing earlier evidence.
+The private protocol draft is `.claude/private/learning-loop-preregistration-2026-12-11.md`;
+baseline-based validation, meaningful effects, harm margins, final inference and
+operational acceptance remain open. The [CUPED paper](https://exp-platform.com/cuped/)
+motivates the covariance adjustment; [NIST's interval guidance](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)
+explains why sparse binomial data must not receive ordinary normal precision.
+
 ### D12. Healthy competition — next priority, equal in this experiment
 
 Facts: rankings use weekly XP; league labels use lifetime XP thresholds, not a proved historical promotion ladder. Async ten-question duels use each player's completed plus current part, have 6/24/12 XP for complete/win/tie, 15-minute challenger cooldown and bot notifications; wrong answers enter Mistakes. Mini App and Android support them, PWA hides actions. Challenge rows persist status, participants, winner and timestamps; XP writers provide completion/reward facts. Dedicated impression/invite-seen/result-seen metrics and a competition report are missing. Low traffic alone proves neither failure nor a simultaneous-matchmaking bottleneck for asynchronous play.
