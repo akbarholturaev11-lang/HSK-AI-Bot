@@ -48,6 +48,32 @@ characters and report truncation. Cursors are source-specific IDs, not offsets.
   has not yet been audited. Both return `available=false`, `metrics=null` and a
   machine reason; neither gets fabricated zeros or all-platform counts.
 
+## Learning Loop business outcomes
+
+The existing advanced experiment disclosure reports descriptive first-Pro
+conversion in `[0,168)` server hours from immutable enrollment. Version-2
+assignments freeze eligibility from retained canonical financial history, prior
+trial use and the existing sales arm as of enrollment under the User lock.
+Approved, refunded and charged-back prior subscriptions exclude first-purchase
+eligibility. Inconsistent history stays unknown; version-1 assignments remain
+valid and unknown without backfill. This ledger policy covers the retained
+canonical account, not purchases outside it; production reconciliation remains
+an activation condition.
+
+Manual approval is atomic with Pro activation. Lava additionally needs its
+owned linked payment and verified grant. Original approval dates define the
+window; submission and chargeback-restoration dates cannot replace them.
+Renewals, trials, grants and one-time course unlocks are not new Pro purchases.
+A missing inline attempt does not erase a verified account purchase.
+
+Bounded assignment pages and SQL financial reduction have no 5,000-row/30-day
+cutoff. Mature eligible denominators, incomplete windows, unknown outcomes,
+missing bounds and current refund/chargeback states are separate. Unresolved
+owners are calendar-span coverage counts at their own financial-row/ledger-row
+grains, never assigned to an arm or added together as account denominators.
+Only fixed aggregates leave the reader. These counts establish neither causal
+learning benefit nor commercial uplift; calibration and safety gates stay open.
+
 ## Feedback identity and history
 
 BotFeedback's stored canonical user ID takes precedence; an orphan never falls

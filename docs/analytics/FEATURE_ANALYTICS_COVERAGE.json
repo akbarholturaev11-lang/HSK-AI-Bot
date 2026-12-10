@@ -1852,6 +1852,8 @@
   ],
   "critical_paths": [
     {"path": "app/admin_api/pwa_analytics_learning_loop.py", "flows": ["lessons"]},
+    {"path": "app/admin_api/pwa_analytics_learning_loop_business.py", "flows": ["lessons"]},
+    {"path": "app/services/course_learning_loop_business_service.py", "flows": ["lessons"]},
     {"path": "app/services/course_knowledge_collection_service.py", "flows": ["lessons"]},
     {"path": "app/services/course_word_mastery_service.py", "flows": ["lessons"]},
     {"path": "app/services/course_v3_vocab.py", "flows": ["lessons"]},
@@ -2131,6 +2133,14 @@
     {"path": "app/services/course_learning_loop_result_service.py", "flows": ["lessons"]}
   ],
   "exemptions": [
+    {
+      "path": "app/admin_api/pwa_analytics_learning_loop_business.py",
+      "reason": "Learning Loop 4.3: read-only full SQL reduction of retained canonical financial facts by validated assignment pages. First paid Pro uses frozen baseline eligibility and original approval plus verified grant, never submission, restoration or attempt correlation. Mature/immature/unknown outcomes, prior-paid, renewals, refunds/chargebacks, trial and pre-existing sales balance remain separate. Only fixed aggregate fields leave the reader; no writer, event, learner route, payment/access mutation or efficacy claim. SQLite/real PostgreSQL business tests and authenticated PWA/Android provider-ledger-to-Admin chains cover it."
+    },
+    {
+      "path": "app/services/course_learning_loop_business_service.py",
+      "reason": "Learning Loop 4.3: read-only retained-ledger and existing sales-assignment joins, called only at first capable A/B enrollment under the existing User lock. The existing learning_loop_assigned event freezes version-2 business metadata; legacy version-1 bytes remain unknown and are never backfilled. No new event name, checkout, grant, entitlement or sales allocator. Missing ownership, approval or ledger linkage stays explicitly unknown. Failure uses the existing allocation fallback/lessons monitoring; OFF/shadow/retries do not run this reader. Business, allocation, PostgreSQL contention and original payment-flow regressions cover the boundary."
+    },
     {"path": "app/services/learner_inbox_service.py", "reason": "Read-only extraction of the existing PWA account-notice/payment-history projection, reused by native inbox. No event writer, delivery acknowledgement, attribution, payment/access mutation or KPI changes. tests/test_android_inbox.py and existing PWA account-notice tests verify owner isolation and unchanged transport state. Inbox reads are not notification delivery/open/learning conversion evidence."},
     {"path":"android/app/src/direct/java/com/pomp/hskai/feature/subscription/ProCheckoutTelemetry.kt","reason":"CI-only compatibility follow-up: rename the local proof helper to proEventSessionSnapshot so the conservative flavour identifier scanner does not mistake it for a shared declaration. Same session reader/call order, account generation, optional queue, event IDs, endpoint, storage and KPI behavior. Direct/Play builds, unchanged flavour guard and ProCheckoutReporterTest (including same-generation bearer refresh and account replacement) verify this non-behavioral change; no new measurement is introduced."},
     {"path":"app/services/activity_feedback_service.py","reason":"PR #357: the ordinary feedback prepare response adds two localized presentation fields only (reward_hint and dismiss_label); canonical eligibility, reservation, cooldown, prompt attempts, completion, reward, discount, BotFeedback rows and analytics are unchanged. Existing partial platform coverage remains partial. tests/test_android_activity_feedback.py verifies unchanged reward/owner behavior."},

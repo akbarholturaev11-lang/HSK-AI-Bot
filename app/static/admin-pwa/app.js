@@ -358,7 +358,25 @@ function advancedAnalyticsView(){
   }
   const probes=probeRows.length?analyticTable(['analyticsArm','analyticsLoopEligible','analyticsLoopShown','analyticsLoopResponded','analyticsLoopCorrect','analyticsLoopBounds'],probeRows):statePanel('unavailable');
   const gaps=l&&(l.invalid_assignments||l.unknown_probe_facts)?analyticRows([['analyticsLoopUnknownFacts',number((l.invalid_assignments||0)+(l.unknown_probe_facts||0))]]):'';
-  return analyticPanel('analyticsLearningLoop',loop,'analyticsLoopNote')+analyticPanel('analyticsLoopProbes',probes+gaps,'analyticsLoopProbeNote')+analyticPanel('analyticsSalesExperiment',arms(s,true)+(s?analyticRows([['analyticsUplift',s.matured?number(s.uplift_pp):'—'],['analyticsCi',s.ci_95_pp?.low_pp!==null&&s.ci_95_pp?.low_pp!==undefined?[s.ci_95_pp.low_pp,s.ci_95_pp.high_pp].map(number).join(' … '):'—'],['analyticsSrm',s.srm?.checked?number(s.srm.p_value):'—']]):''),'analyticsExperimentNote')+analyticPanel('analyticsRecoveryExperiment',arms(r), 'analyticsRecoveryNote')+analyticPanel('analyticsReminder',n?analyticRows([['analyticsMatured',number(n.sent)],['analyticsOpened',number(n.opened_after)],['analyticsPercent',n.sent?percent(n.open_rate):'—']]):statePanel('unavailable'),'analyticsReminderNote')+analyticsFooter(advancedAnalytics.data);
+  const businessRows=[],balanceRows=[];
+  if(l&&!l.invalid_assignments)for(const arm of ['control','treatment'])for(const cohort of ['new','existing']){
+    const b=l.groups[arm][cohort].business;if(!b)continue;
+    const label=t('analyticsArm'+arm)+' · '+t('analyticsLoopCohort'+cohort),p=b.purchase;
+    businessRows.push([label,number(p.eligible_assigned),number(p.matured),number(p.verified_first_paid),
+      number(b.eligibility.unknown),number(p.unknown_outcome),p.conversion_rate!==null?percent(p.conversion_rate*100):'—',
+      p.missing_bounds.worst!==null?[p.missing_bounds.worst,p.missing_bounds.best].map(v=>percent(v*100)).join(' … '):'—',
+      number(p.refunded),[p.chargeback_open,p.chargeback_won,p.chargeback_lost].map(number).join(' / ')]);
+    balanceRows.push([label,...['used','unused','unknown'].map(key=>number(b.trial_balance[key])),
+      ...['control','treatment','unassigned','non_ab','unknown'].map(key=>number(b.sales_balance[key]))]);
+  }
+  const business=businessRows.length?analyticTable(['analyticsArm','analyticsLoopPurchaseEligible','analyticsMatured',
+    'analyticsLoopFirstPaid','analyticsLoopUnknownEligibility','analyticsLoopUnknownOutcome','analyticsLoopConversion','analyticsLoopPurchaseBounds',
+    'analyticsLoopRefunds','analyticsLoopChargebacks'],businessRows):statePanel('unavailable');
+  const balance=balanceRows.length?analyticTable(['analyticsArm','analyticsLoopTrialUsed','analyticsLoopTrialUnused',
+    'analyticsLoopTrialUnknown',...['control','treatment','unassigned','non_ab','unknown'].map(key=>'analyticsLoopSales'+key)],balanceRows):statePanel('unavailable');
+  const ownership=l?.purchase_conversion?.unresolved_owners;
+  const ownershipRows=ownership?analyticRows([['analyticsLoopUnownedPayments',number(ownership.payments)],['analyticsLoopUnownedGrants',number(ownership.ledger_grants)]]):'';
+  return analyticPanel('analyticsLearningLoop',loop,'analyticsLoopNote')+analyticPanel('analyticsLoopProbes',probes+gaps,'analyticsLoopProbeNote')+analyticPanel('analyticsLoopPro',business+ownershipRows,'analyticsLoopProNote')+analyticPanel('analyticsLoopBalance',balance,'analyticsLoopBalanceNote')+analyticPanel('analyticsSalesExperiment',arms(s,true)+(s?analyticRows([['analyticsUplift',s.matured?number(s.uplift_pp):'—'],['analyticsCi',s.ci_95_pp?.low_pp!==null&&s.ci_95_pp?.low_pp!==undefined?[s.ci_95_pp.low_pp,s.ci_95_pp.high_pp].map(number).join(' … '):'—'],['analyticsSrm',s.srm?.checked?number(s.srm.p_value):'—']]):''),'analyticsExperimentNote')+analyticPanel('analyticsRecoveryExperiment',arms(r), 'analyticsRecoveryNote')+analyticPanel('analyticsReminder',n?analyticRows([['analyticsMatured',number(n.sent)],['analyticsOpened',number(n.opened_after)],['analyticsPercent',n.sent?percent(n.open_rate):'—']]):statePanel('unavailable'),'analyticsReminderNote')+analyticsFooter(advancedAnalytics.data);
 }
 function advancedAnalyticsDisclosure(){return `<details class="stat-details" data-advanced-analytics><summary>${esc(t('analyticsAdvanced'))}</summary><div id="advancedAnalyticsBody">${advancedAnalyticsView()}</div></details>`;}
 async function loadAdvancedAnalytics(){

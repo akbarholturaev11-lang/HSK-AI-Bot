@@ -146,7 +146,8 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(row.user_id, 2)
         self.assertIsNone(row.telegram_id)
         self.assertEqual(json.loads(row.payload_json)["client"], "iphone_pwa")
-        self.assertEqual(json.loads(row.payload_json)["purchase_eligibility"], "unknown")
+        self.assertEqual(json.loads(row.payload_json)["purchase_eligibility"], "eligible")
+        self.assertEqual(json.loads(row.payload_json)["business"]["history"], "retained_ledger")
 
     async def test_capability_gate_is_symmetric_and_cohort_uses_t0(self):
         await self.mode("ab")
@@ -193,7 +194,7 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(await self.resolve())
         self.assertEqual(json.loads((await self.facts())[0].payload_json), broken)
         for broken_payload in ({k:v for k,v in original.items() if k != "seed"},
-                               {**original, "bucket": str(original["bucket"])}, {**original, "version": 2}):
+                               {**original, "bucket": str(original["bucket"])}, {**original, "version": 3}):
             async with self.sessions() as db:
                 row = await db.scalar(select(Event).where(Event.event_name == ASSIGNED_EVENT))
                 row.payload_json = json.dumps(broken_payload)

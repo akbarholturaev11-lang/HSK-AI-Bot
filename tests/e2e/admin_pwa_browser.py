@@ -238,14 +238,21 @@ async def browser_checks(output, *, learning_loop_only=False):
     await complete_telegram_lesson_through_route(fixture.sessions)
     if learning_loop_only:
         from app.db.models.course_xp_event import CourseXpEvent
-        from app.services.course_learning_loop_service import Assignment, assignment_bucket, ASSIGNMENT_KEY, EXPERIMENT_ID
+        from app.services.course_learning_loop_service import Assignment, BusinessBaseline, assignment_bucket, ASSIGNMENT_KEY, EXPERIMENT_ID
         from app.db.models.course_miniapp_event import CourseMiniAppEvent
         enrolled=datetime.now(timezone.utc)-timedelta(days=9)
         bucket=assignment_bucket(1)
         loop_arm='treatment' if bucket<50 else 'control'
         assignment=Assignment(arm=loop_arm,bucket=bucket,cohort='existing',ab_enrolled_at=enrolled,
-            activated_at=enrolled,client='android',access_state='free')
+            activated_at=enrolled,client='android',access_state='free',version=2,purchase_eligibility='eligible',
+            business=BusinessBaseline(history='retained_ledger',trial_used=False,sales_arm='unassigned'))
         async with fixture.sessions() as db:
+            # Existing synthetic approvals are after this cohort's 7-day window.
+            # Add one verified manual approval inside it, using its original time.
+            await db.execute(update(Payment).where(Payment.user_id==1,Payment.payment_status=='approved')
+                .values(reviewed_at=datetime.now(timezone.utc)))
+            db.add(Payment(user_id=1,plan_type='1_month',amount=20,currency='USD',payment_status='approved',
+                submitted_at=enrolled,reviewed_at=enrolled+timedelta(hours=1)))
             db.add(CourseMiniAppEvent(user_id=1,event_name='learning_loop_assigned',source=EXPERIMENT_ID,
                 dedupe_key=ASSIGNMENT_KEY,payload_json=assignment.model_dump_json(),created_at=enrolled))
             studied=enrolled+timedelta(hours=25)
@@ -367,6 +374,16 @@ async def browser_checks(output, *, learning_loop_only=False):
                     await expect(probes.locator('tbody tr td').nth(2)).to_have_text('1')
                     await expect(probes.locator('tbody tr td').nth(4)).to_have_text('1')
                     await expect(probes.locator('tbody tr td').nth(5)).to_have_text('100% … 100%')
+                    business=page.locator('#advancedAnalyticsBody .analytics-panel').nth(2)
+                    await expect(business.locator('h2')).to_have_text(labels['analyticsLoopPro'])
+                    paid=business.locator('tbody tr',has_text=labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'])
+                    await expect(paid.locator('td')).to_have_text([labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'],
+                        '1','1','1','0','0','100%','100% … 100%','0','0 / 0 / 0'])
+                    balance=page.locator('#advancedAnalyticsBody .analytics-panel').nth(3)
+                    await expect(balance.locator('h2')).to_have_text(labels['analyticsLoopBalance'])
+                    frozen=balance.locator('tbody tr',has_text=labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'])
+                    await expect(frozen.locator('td')).to_have_text([labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'],
+                        '0','1','0','0','0','1','0','0'])
                     await page.screenshot(path=str(output/f'loop-days-{language}-{width}.png'),full_page=True)
                     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert not errors,errors

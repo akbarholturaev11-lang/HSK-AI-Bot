@@ -12,6 +12,10 @@ from sqlalchemy import DateTime, Integer, cast, func, literal, select, union_all
 from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
 from app.db.models.course_xp_event import CourseXpEvent as XP
 from app.db.models.user import User
+from app.admin_api.pwa_analytics_learning_loop_business import (
+    add_business, business_group, business_page, finish_business,
+)
+from app.services.course_learning_loop_business_service import ownership_coverage
 from app.services.course_learning_loop_service import (
     ASSIGNED_EVENT, ASSIGNMENT_KEY, EXPERIMENT_ID, Assignment, _utc, assignment_bucket,
 )
@@ -31,6 +35,7 @@ def _moments():
 
 def _group():
     return {"assigned": 0, "primary": _moments(), "week_2": _moments(),
+            "business": business_group(),
             "probes": _probe_group(),
             **{name: {"matured": 0, "returned": 0} for name in ("d1", "d7", "d14")}}
 
@@ -82,6 +87,7 @@ async def qualified_day_report(db, *, since, now):
         base += (Event.created_at >= _utc(since),)
     high_water = await db.scalar(select(func.max(Event.id)).where(*base)) or 0
     cursor = invalid = rows_read = unknown_probe_facts = 0
+    earliest = None
     while cursor < high_water:
         rows = (await db.execute(select(Event.id, Event.user_id, Event.dedupe_key,
             func.substr(Event.payload_json, 1, 4097), Event.created_at).join(User, User.id == Event.user_id)
@@ -96,7 +102,7 @@ async def qualified_day_report(db, *, since, now):
             try:
                 assignment = Assignment.model_validate_json(payload)
                 if (len(payload) > 4096 or key != ASSIGNMENT_KEY
-                        or assignment.model_fields_set != set(Assignment.model_fields)
+                        or not assignment.complete()
                         or assignment.bucket != assignment_bucket(uid)
                         or assignment.ab_enrolled_at != _utc(created)):
                     raise ValueError("invalid_assignment")
@@ -105,9 +111,11 @@ async def qualified_day_report(db, *, since, now):
                 continue
             members.append((uid, assignment.ab_enrolled_at))
             assignments.append((uid, assignment))
+            earliest = min(earliest, assignment.ab_enrolled_at) if earliest else assignment.ab_enrolled_at
         if not members:
             continue
         buckets = await _buckets(db, members, now=now)
+        payments = await business_page(db, assignments, now=now)
         probe_rows, unknown = await _probe_page(db, assignments, now=now)
         unknown_probe_facts += unknown
         for row in probe_rows:
@@ -117,6 +125,7 @@ async def qualified_day_report(db, *, since, now):
         for uid, assignment in assignments:
             group = groups[assignment.arm][assignment.cohort]
             group["assigned"] += 1
+            add_business(group["business"], assignment, payments.get(uid, {}), now=now)
             age = now - assignment.ab_enrolled_at
             days = buckets[uid]
             baseline = sum(-28 <= day < 0 for day in days)
@@ -130,6 +139,7 @@ async def qualified_day_report(db, *, since, now):
                     group[name]["returned"] += int(bucket in days)
     for cohorts in groups.values():
         for group in cohorts.values():
+            finish_business(group["business"])
             for modes in group["probes"].values():
                 for probe in modes.values():
                     total, scored, correct = probe["eligible"], probe["scored"], probe["correct"]
@@ -151,9 +161,16 @@ async def qualified_day_report(db, *, since, now):
             "qualified_sources": list(QUALIFYING_TYPES),
             "primary_window_hours": [24, 192], "baseline_window_days": [-28, 0],
             "week_2_window_hours": [192, 360],
-            "analysis": None, "purchase_conversion": None,
-            "unavailable": ["preregistered_calibration", "frozen_first_purchase_eligibility",
-                            "safety_report", "sales_arm_balance"]}
+            "analysis": None,
+            "purchase_conversion": {"status": "descriptive_uncalibrated", "window_hours": [0, 168],
+                "denominator": "mature baseline-eligible canonical accounts; attempts remain separate",
+                "eligibility_policy": "retained financial ledger frozen at enrollment; legacy unknown",
+                "approval_time": "original verified approval and Pro grant; never submission or restoration",
+                "reversals": "current ledger state; original purchase remains visible",
+                "unresolved_owners": await ownership_coverage(db, since=earliest, now=now),
+                "owner_coverage_scope": "unowned financial facts in enrollment calendar span; separate grains, not arm denominators",
+                "history_coverage": "retained canonical account; production reconciliation required"},
+            "unavailable": ["preregistered_calibration", "safety_report"]}
 
 
 PROBE_WINDOWS = {"immediate": None, "next_day": (24, 48), "next_week": (144, 192)}

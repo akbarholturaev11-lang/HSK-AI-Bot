@@ -53,7 +53,8 @@ class QualifiedDayTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(group["week_2"]["days"], 2)
             for name in ("d1", "d7", "d14"):
                 self.assertEqual(group[name], {"matured": 1, "returned": 1})
-            self.assertIsNone(report["purchase_conversion"])
+            self.assertEqual(report["purchase_conversion"]["window_hours"], [0, 168])
+            self.assertEqual(group["business"]["eligibility"]["unknown"], 1)
             self.assertIsNone(report["analysis"])
 
     async def test_mature_zero_study_and_immature_are_separate_and_reads_do_not_write(self):
@@ -81,7 +82,7 @@ class QualifiedDayTests(unittest.IsolatedAsyncioTestCase):
             report = await qualified_day_report(db, since=None, now=STAMP + timedelta(days=16))
             self.assertEqual(report["invalid_assignments"], 1)
             self.assertEqual(report["assignment_rows"], 2)
-            self.assertIn("frozen_first_purchase_eligibility", report["unavailable"])
+            self.assertEqual(sum(g["business"]["history_unknown"] for arm in report["groups"].values() for g in arm.values()), 1)
             for private in ("secret-sentinel", '"user_id"', '"telegram_id"', "Synthetic learner", '"payload_json"'):
                 self.assertNotIn(private, json.dumps(report))
 

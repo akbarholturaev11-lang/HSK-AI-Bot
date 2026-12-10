@@ -362,7 +362,7 @@ class AdminPwaV10RegressionTests(unittest.IsolatedAsyncioTestCase):
                     loop=response["metrics"]["learning_loop"]
                     self.assertEqual(loop["outcomes"]["assignment_rows"],0)
                     self.assertIsNone(loop["outcomes"]["analysis"])
-                    self.assertIsNone(loop["outcomes"]["purchase_conversion"])
+                    self.assertEqual(loop["outcomes"]["purchase_conversion"]["window_hours"], [0, 168])
                     self.assertEqual({key:value for key,value in loop.items() if key != "outcomes"}, {
                         "assignment_facts": 0, "assigned_accounts": 0, "shadow_observations": 0,
                         "fallback_facts": 0, "treatment_delivery": EMPTY_DELIVERY,

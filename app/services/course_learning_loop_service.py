@@ -104,9 +104,15 @@ class LearningLoopSettings(ModeUpdate):
             return None
 
 
+class BusinessBaseline(_Strict):
+    history: Literal["retained_ledger", "unknown"]
+    trial_used: bool
+    sales_arm: Literal["control", "treatment", "unassigned", "non_ab", "unknown"]
+
+
 class Assignment(_Strict):
     experiment_id: Literal["learning_loop_v1"] = EXPERIMENT_ID
-    version: Annotated[int, Field(ge=1, le=1)] = 1
+    version: Annotated[int, Field(ge=1, le=2)] = 1
     seed: Literal["learning_loop_v1:allocation:1"] = ALLOCATION_SEED
     baseline_revision: Literal[BASELINE_REVISION] = BASELINE_REVISION
     content_version: Literal[CONTENT_VERSION] = CONTENT_VERSION
@@ -117,9 +123,8 @@ class Assignment(_Strict):
     activated_at: AwareDatetime
     client: Client
     access_state: Literal["paid", "temporary_trial", "trial", "free", "expired"]
-    # Current access cannot establish first-ever purchase eligibility. Keep
-    # this frozen unknown until the reviewed history join is implemented.
-    purchase_eligibility: Literal["unknown"] = "unknown"
+    purchase_eligibility: Literal["unknown", "eligible", "prior_paid"] = "unknown"
+    business: BusinessBaseline | None = None
 
     @model_validator(mode="after")
     def coherent(self):
@@ -127,7 +132,20 @@ class Assignment(_Strict):
             raise ValueError("learning_loop_before_activation")
         if self.arm != ("treatment" if self.bucket < 50 else "control"):
             raise ValueError("learning_loop_arm_conflict")
+        if self.version == 1 and (self.business is not None or self.purchase_eligibility != "unknown"):
+            raise ValueError("learning_loop_legacy_business")
+        if self.version == 2 and (self.business is None
+                or self.business.model_fields_set != set(BusinessBaseline.model_fields)
+                or (self.purchase_eligibility == "eligible" and self.business.history != "retained_ledger")):
+            raise ValueError("learning_loop_incomplete_business")
         return self
+
+    def complete(self):
+        # Original v1 bytes have no business field. Never rewrite or infer a
+        # baseline for them; explicit null from v1 serializers is also valid.
+        fields = set(type(self).model_fields)
+        return (self.model_fields_set == fields or
+                (self.version == 1 and self.model_fields_set == fields - {"business"}))
 
 
 def assignment_bucket(user_id: int, *, shadow: bool = False) -> int:
@@ -172,7 +190,7 @@ class CourseLearningLoopService:
         try:
             data = Assignment.model_validate_json(row.payload_json or "")
             valid = (len(rows) == 1 and row.source == EXPERIMENT_ID
-                     and data.model_fields_set == set(Assignment.model_fields)
+                     and data.complete()
                      and row.dedupe_key == ASSIGNMENT_KEY
                      and row.user_id == user_id
                      and data.bucket == assignment_bucket(user_id)
@@ -260,7 +278,10 @@ class CourseLearningLoopService:
                     or not user.created_at or _utc(user.created_at) > stamp):
                 return None
             bucket = assignment_bucket(user.id)
+            from app.services.course_learning_loop_business_service import business_baseline
+            eligibility, business = await business_baseline(self.session, user, now=stamp)
             candidate = Assignment(arm="treatment" if bucket < 50 else "control", bucket=bucket,
+                version=2, purchase_eligibility=eligibility, business=BusinessBaseline(**business),
                 cohort="new" if _utc(user.created_at) >= config.activated_at else "existing",
                 ab_enrolled_at=stamp, activated_at=config.activated_at, client=client,
                 access_state=UserAccessStateService.classify(user, now=stamp))
