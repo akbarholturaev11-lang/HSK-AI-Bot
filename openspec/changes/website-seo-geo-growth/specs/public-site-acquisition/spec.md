@@ -25,6 +25,9 @@ Public pages SHALL provide distinct, accurate, accessible human-readable content
 #### Scenario: Visitor opens a localized marketing or SEO page
 - **WHEN** a visitor opens an existing HSK, beginner, AI tutor or features page in RU/UZ/TJ
 - **THEN** the approved shared lightweight template provides a concise localized introduction, distinct useful page-specific content and verified examples where relevant, one primary existing download link, relevant internal links and essential help/legal access; no generic repeated marketing hero, mandatory video, invented capability or new route is required
+#### Scenario: Visitor chooses Trial or Pro
+- **WHEN** a visitor follows the approved Trial or Pro action
+- **THEN** the existing authenticated subscription flow SHALL be reached for the verified same account after any required login/onboarding, preserving only a fixed validated intent; server-owned eligibility, current terms and explicit activation/payment confirmation remain authoritative, no arbitrary redirect or automatic purchase/activation
 #### Scenario: Existing download page
 - **WHEN** the approved homepage redesign is implemented
 - **THEN** the current download interface and existing platform-selection/installation behavior SHALL be retained; the homepage uses existing verified handoff routes without requiring a download UI redesign
