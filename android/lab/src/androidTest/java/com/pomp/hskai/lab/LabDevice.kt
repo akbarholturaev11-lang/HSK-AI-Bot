@@ -13,6 +13,7 @@ import androidx.test.uiautomator.Until
 import java.util.regex.Pattern
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 
 /**
  * The installed HSK AI QA build, driven from outside its process.
@@ -24,6 +25,18 @@ class LabDevice {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     val device: UiDevice = UiDevice.getInstance(instrumentation)
     val target: String = InstrumentationRegistry.getArguments().getString("targetPackage") ?: DEFAULT_TARGET
+
+    /**
+     * Timing runs need an account prepared for them (seeded mistakes, or a
+     * spent free allowance), so they are skipped unless asked for with
+     * `-e timing 1`.
+     */
+    fun requireTimingRun() {
+        assumeTrue(
+            "a timing run: am instrument -e timing 1 (android/README.md, Lab)",
+            InstrumentationRegistry.getArguments().getString("timing") == "1",
+        )
+    }
 
     fun shell(command: String): String = device.executeShellCommand(command).trim()
 
@@ -76,6 +89,22 @@ class LabDevice {
         device.waitForIdle()
     }
 
+    /**
+     * [tap] for a target below the fold on a small screen (the low-end
+     * profile is 360×640 dp): scrolls the screen up a little at a time until
+     * the target shows.
+     */
+    fun tapScrolling(selector: BySelector, what: String) {
+        repeat(MAX_SCROLLS) {
+            if (find(selector, SCROLL_LOOK_MS) != null) return tap(selector, what)
+            val width = device.displayWidth
+            val height = device.displayHeight
+            device.swipe(width / 2, height * 7 / 10, width / 2, height * 4 / 10, SWIPE_STEPS)
+            device.waitForIdle()
+        }
+        tap(selector, what)
+    }
+
     /** Every text and description on screen, for failure messages. */
     fun screenText(): String {
         repeat(3) {
@@ -117,6 +146,9 @@ class LabDevice {
         const val LAUNCH_TIMEOUT_MS = 15_000L
         const val KILL_TIMEOUT_MS = 10_000L
         const val SCREEN_TIMEOUT_MS = 25_000L
+        const val MAX_SCROLLS = 6
+        const val SCROLL_LOOK_MS = 2_000L
+        const val SWIPE_STEPS = 20
 
         // Uzbek interface strings of the screens the lab walks through.
         val COURSE_TAB: BySelector = By.text("Kurs")

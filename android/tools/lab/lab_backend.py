@@ -4,8 +4,9 @@ Three commands, all run from the repository root with the project virtualenv:
 
     serve     The real app.main routes over TLS for an emulator, without bot
               polling or schedulers, with a random unusable bot token and no
-              payment, AI or push credentials. Logs one ``REQ`` line per
-              answered request and one ``BYTES`` line with its payload size.
+              payment, AI or push credentials. Logs one ``START`` line when
+              a request arrives, one ``REQ`` line when it is answered and one
+              ``BYTES`` line with its payload size.
               ``--adaptive`` turns on the in-lesson personal review.
               ``--hold-file F``: while F exists, a request whose path starts
               with one of F's lines waits until F is removed (at most 60 s),
@@ -83,6 +84,8 @@ def serve(args: argparse.Namespace) -> None:
 
     @app.middleware("http")
     async def count_requests(request, call_next):
+        # Arrival time, so a timing can tell server time from client time.
+        log.info("START %s %s", request.method, request.url.path)
         await _held(args.hold_file, request.url.path, log)
         response = await call_next(request)
         key = f"{request.method} {request.url.path} {response.status_code}"
@@ -227,7 +230,8 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     serve_args = commands.add_parser("serve")
     serve_args.add_argument("--tls-dir", type=Path, required=True, help="holds server.pem and server.key")
-    serve_args.add_argument("--host", default="0.0.0.0")
+    # The emulator reaches the host loopback as 10.0.2.2; nothing else needs it.
+    serve_args.add_argument("--host", default="127.0.0.1")
     serve_args.add_argument("--port", type=int, default=8443)
     serve_args.add_argument("--adaptive", action="store_true", help="turn on the in-lesson personal review")
     serve_args.add_argument("--hold-file", type=Path, help="hold requests whose path starts with a line of it")

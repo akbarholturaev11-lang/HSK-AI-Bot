@@ -1,0 +1,700 @@
+{
+  "schema_version": 1,
+  "files": {
+    "app/static/course_v3_data/nhsk1/lesson_02.json": {
+      "baseline_git_blob_sha1": "eee02eb46ae413a10b5abe7298020c10d2b4a1c8",
+      "level": "nhsk1",
+      "lesson": 2,
+      "section": 2,
+      "card": 3,
+      "zh": "老师，您好！",
+      "reason": "The source puts the address first; the previous two unpunctuated tiles allowed two valid Russian greetings.",
+      "before": {
+        "translation": "Здравствуйте, преподаватель!",
+        "tokens": [
+          "Здравствуйте",
+          "преподаватель"
+        ],
+        "answer_tokens": [
+          "Здравствуйте",
+          "преподаватель"
+        ]
+      },
+      "after": {
+        "translation": "Преподаватель, здравствуйте!",
+        "tokens": [
+          "сегодня",
+          "здравствуйте!",
+          "вчера",
+          "Преподаватель,"
+        ],
+        "answer_tokens": [
+          "Преподаватель,",
+          "здравствуйте!"
+        ]
+      }
+    },
+    "app/static/course_v3_data/nhsk1/lesson_03.json": {
+      "baseline_git_blob_sha1": "9cf42c56c3df8a00ec37a6ba35748472eebe5708",
+      "level": "nhsk1",
+      "lesson": 3,
+      "section": 2,
+      "card": 1,
+      "zh": "同学们，再见！",
+      "reason": "Both vocative positions read correctly without punctuation; keep the source order with punctuated tiles.",
+      "before": {
+        "translation": "Студенты, до свидания!",
+        "tokens": [
+          "Спасибо",
+          "Не",
+          "свидания",
+          "до",
+          "Студенты"
+        ],
+        "answer_tokens": [
+          "Студенты",
+          "до",
+          "свидания"
+        ]
+      },
+      "after": {
+        "translation": "Студенты, до свидания!",
+        "tokens": [
+          "свидания!",
+          "до",
+          "Спасибо",
+          "Не",
+          "Студенты,"
+        ],
+        "answer_tokens": [
+          "Студенты,",
+          "до",
+          "свидания!"
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk1/lesson_39.json": {
+      "baseline_git_blob_sha1": "220473747b3ee817fc791074b8ffacb53a6f73b0",
+      "level": "hsk1",
+      "lesson": 39,
+      "section": 3,
+      "card": 2,
+      "zh": "请坐。",
+      "reason": "Both placements of пожалуйста are grammatical; mark the intended ordering with punctuation.",
+      "before": {
+        "translation": "Пожалуйста, садитесь.",
+        "tokens": [
+          "зовут",
+          "садитесь",
+          "Её",
+          "Пожалуйста"
+        ],
+        "answer_tokens": [
+          "Пожалуйста",
+          "садитесь"
+        ]
+      },
+      "after": {
+        "translation": "Садитесь, пожалуйста.",
+        "tokens": [
+          "Её",
+          "зовут",
+          "пожалуйста.",
+          "Садитесь,"
+        ],
+        "answer_tokens": [
+          "Садитесь,",
+          "пожалуйста."
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk1/lesson_52.json": {
+      "baseline_git_blob_sha1": "4ab8c078ad930c1ff42e9c31d56bffff8b48288e",
+      "level": "hsk1",
+      "lesson": 52,
+      "section": 3,
+      "card": 3,
+      "zh": "请坐吧。",
+      "reason": "Duplicate polite request with an ambiguous order in the token bank.",
+      "before": {
+        "translation": "Пожалуйста, садитесь.",
+        "tokens": [
+          "садитесь",
+          "Пожалуйста",
+          "тоже",
+          "Дэвид"
+        ],
+        "answer_tokens": [
+          "Пожалуйста",
+          "садитесь"
+        ]
+      },
+      "after": {
+        "translation": "Садитесь, пожалуйста.",
+        "tokens": [
+          "Дэвид",
+          "пожалуйста.",
+          "Садитесь,",
+          "тоже"
+        ],
+        "answer_tokens": [
+          "Садитесь,",
+          "пожалуйста."
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk1/lesson_05.json": {
+      "baseline_git_blob_sha1": "7278e858c51d8bd97f09a6ed70acce8c57aa32d1",
+      "level": "hsk1",
+      "lesson": 5,
+      "section": 1,
+      "card": 3,
+      "zh": "不谢",
+      "reason": "Literal-meaning editorial notes were required as if part of the spoken answer.",
+      "before": {
+        "translation": "пожалуйста (дословно: не благодари)",
+        "tokens": [
+          "Пожалуйста",
+          "Спасибо",
+          "не",
+          "дословно",
+          "пожалуйста",
+          "благодари"
+        ],
+        "answer_tokens": [
+          "пожалуйста",
+          "дословно",
+          "не",
+          "благодари"
+        ]
+      },
+      "after": {
+        "translation": "Не за что!",
+        "tokens": [
+          "что!",
+          "Не",
+          "Пожалуйста",
+          "Спасибо",
+          "за"
+        ],
+        "answer_tokens": [
+          "Не",
+          "за",
+          "что!"
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk1/lesson_15.json": {
+      "baseline_git_blob_sha1": "40cbba79becb2a83d0a5a7edf0b4e58367b82685",
+      "level": "hsk1",
+      "lesson": 15,
+      "section": 3,
+      "card": 1,
+      "zh": "她女儿几岁了？",
+      "reason": "The label ребёнок is not spoken and must not be a required tile.",
+      "before": {
+        "translation": "Сколько лет её дочери? (ребёнок)",
+        "tokens": [
+          "дочери",
+          "человек",
+          "Сколько",
+          "её",
+          "лет",
+          "ребёнок",
+          "в"
+        ],
+        "answer_tokens": [
+          "Сколько",
+          "лет",
+          "её",
+          "дочери",
+          "ребёнок"
+        ]
+      },
+      "after": {
+        "translation": "Сколько лет её дочери?",
+        "tokens": [
+          "человек",
+          "дочери?",
+          "её",
+          "в",
+          "лет",
+          "Сколько"
+        ],
+        "answer_tokens": [
+          "Сколько",
+          "лет",
+          "её",
+          "дочери?"
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk1/lesson_16.json": {
+      "baseline_git_blob_sha1": "3477d92ea115d31241212ffc0c871e623f5ede01",
+      "level": "hsk1",
+      "lesson": 16,
+      "section": 3,
+      "card": 2,
+      "zh": "你多大了？",
+      "reason": "The label взрослые is not spoken and must not be a required tile.",
+      "before": {
+        "translation": "Сколько вам лет? (взрослые)",
+        "tokens": [
+          "вам",
+          "В",
+          "этом",
+          "взрослые",
+          "лет",
+          "Сколько"
+        ],
+        "answer_tokens": [
+          "Сколько",
+          "вам",
+          "лет",
+          "взрослые"
+        ]
+      },
+      "after": {
+        "translation": "Сколько вам лет?",
+        "tokens": [
+          "лет?",
+          "В",
+          "этом",
+          "вам",
+          "Сколько"
+        ],
+        "answer_tokens": [
+          "Сколько",
+          "вам",
+          "лет?"
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk2/lesson_55.json": {
+      "baseline_git_blob_sha1": "c4c4eeacc1e0c5a9af46067e889ad1519a36b4a8",
+      "level": "hsk2",
+      "lesson": 55,
+      "section": 3,
+      "card": 1,
+      "zh": "是啊，你穿得太少了，我们进房间吧。",
+      "reason": "The generator exposed a broken grammatical placeholder надел(а.",
+      "before": {
+        "translation": "Да, ты слишком мало надел(а), давай зайдём в комнату.",
+        "tokens": [
+          "Ты",
+          "ты",
+          "слишком",
+          "надел(а",
+          "Да",
+          "давай",
+          "комнату",
+          "зайдём",
+          "в",
+          "мало"
+        ],
+        "answer_tokens": [
+          "Да",
+          "ты",
+          "слишком",
+          "мало",
+          "надел(а",
+          "давай",
+          "зайдём",
+          "в",
+          "комнату"
+        ]
+      },
+      "after": {
+        "translation": "Да, на тебе слишком мало одежды, зайдём в комнату.",
+        "tokens": [
+          "комнату.",
+          "одежды,",
+          "на",
+          "в",
+          "Да,",
+          "мало",
+          "зайдём",
+          "вчера",
+          "Ты",
+          "тебе",
+          "слишком"
+        ],
+        "answer_tokens": [
+          "Да,",
+          "на",
+          "тебе",
+          "слишком",
+          "мало",
+          "одежды,",
+          "зайдём",
+          "в",
+          "комнату."
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk2/lesson_56.json": {
+      "baseline_git_blob_sha1": "ce1c1072da2c2a5ae3f8ed9555204e2140749ad8",
+      "level": "hsk2",
+      "lesson": 56,
+      "section": 3,
+      "card": 1,
+      "zh": "她弟弟走进来了。",
+      "reason": "The directional complement 进来 supports сюда, so use it as actual Russian wording without editorial parentheses.",
+      "before": {
+        "translation": "Её младший брат вошёл (сюда).",
+        "tokens": [
+          "младший",
+          "Её",
+          "брат",
+          "Да",
+          "вошёл",
+          "он",
+          "сюда"
+        ],
+        "answer_tokens": [
+          "Её",
+          "младший",
+          "брат",
+          "вошёл",
+          "сюда"
+        ]
+      },
+      "after": {
+        "translation": "Её младший брат вошёл сюда.",
+        "tokens": [
+          "младший",
+          "Да",
+          "вошёл",
+          "сюда.",
+          "брат",
+          "Её",
+          "он"
+        ],
+        "answer_tokens": [
+          "Её",
+          "младший",
+          "брат",
+          "вошёл",
+          "сюда."
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk2/lesson_57.json": {
+      "baseline_git_blob_sha1": "c954f81b972fb33407faecb384c27ffd63993652",
+      "level": "hsk2",
+      "lesson": 57,
+      "section": 3,
+      "card": 3,
+      "zh": "是啊，你穿得太少了，我们进房间吧。",
+      "reason": "Repeated broken grammatical placeholder надел(а.",
+      "before": {
+        "translation": "Да, ты слишком мало надел(а), давай зайдём в комнату.",
+        "tokens": [
+          "в",
+          "Да",
+          "комнату",
+          "слишком",
+          "Ты",
+          "давай",
+          "мало",
+          "ты",
+          "зайдём",
+          "надел(а"
+        ],
+        "answer_tokens": [
+          "Да",
+          "ты",
+          "слишком",
+          "мало",
+          "надел(а",
+          "давай",
+          "зайдём",
+          "в",
+          "комнату"
+        ]
+      },
+      "after": {
+        "translation": "Да, на тебе слишком мало одежды, зайдём в комнату.",
+        "tokens": [
+          "Ты",
+          "комнату.",
+          "тебе",
+          "вчера",
+          "одежды,",
+          "зайдём",
+          "в",
+          "Да,",
+          "слишком",
+          "на",
+          "мало"
+        ],
+        "answer_tokens": [
+          "Да,",
+          "на",
+          "тебе",
+          "слишком",
+          "мало",
+          "одежды,",
+          "зайдём",
+          "в",
+          "комнату."
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk2/lesson_63.json": {
+      "baseline_git_blob_sha1": "4e2aba93a3de37b816af7cafa929ecd1d7c1a0a7",
+      "level": "hsk2",
+      "lesson": 63,
+      "section": 3,
+      "card": 2,
+      "zh": "我去过中国好几次。",
+      "reason": "Replace broken бывал(а with complete, gender-neutral wording preserving repeated experience.",
+      "before": {
+        "translation": "Я бывал(а) в Китае несколько раз.",
+        "tokens": [
+          "Можно",
+          "раз",
+          "но",
+          "Китае",
+          "бывал(а",
+          "Я",
+          "в",
+          "несколько"
+        ],
+        "answer_tokens": [
+          "Я",
+          "бывал(а",
+          "в",
+          "Китае",
+          "несколько",
+          "раз"
+        ]
+      },
+      "after": {
+        "translation": "Мне доводилось бывать в Китае несколько раз.",
+        "tokens": [
+          "раз.",
+          "в",
+          "несколько",
+          "Можно",
+          "Китае",
+          "бывать",
+          "Мне",
+          "но",
+          "доводилось"
+        ],
+        "answer_tokens": [
+          "Мне",
+          "доводилось",
+          "бывать",
+          "в",
+          "Китае",
+          "несколько",
+          "раз."
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk2/lesson_65.json": {
+      "baseline_git_blob_sha1": "82a36d1764e97c66da2bde3949fdc7e08fdbe6f8",
+      "level": "hsk2",
+      "lesson": 65,
+      "section": 3,
+      "card": 2,
+      "zh": "可以，但是你自己去吧，我还有很多事情要做。",
+      "reason": "Replace broken сам(а with executable, natural gender-neutral wording.",
+      "before": {
+        "translation": "Можно, но иди сам(а), у меня ещё много дел.",
+        "tokens": [
+          "ещё",
+          "дел",
+          "меня",
+          "у",
+          "сам(а",
+          "но",
+          "иди",
+          "много",
+          "Можно"
+        ],
+        "answer_tokens": [
+          "Можно",
+          "но",
+          "иди",
+          "сам(а",
+          "у",
+          "меня",
+          "ещё",
+          "много",
+          "дел"
+        ]
+      },
+      "after": {
+        "translation": "Можно, но иди без меня, у меня много дел.",
+        "tokens": [
+          "иди",
+          "без",
+          "вчера",
+          "сегодня",
+          "много",
+          "дел.",
+          "меня,",
+          "но",
+          "у",
+          "меня",
+          "Можно,"
+        ],
+        "answer_tokens": [
+          "Можно,",
+          "но",
+          "иди",
+          "без",
+          "меня,",
+          "у",
+          "меня",
+          "много",
+          "дел."
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk2/lesson_66.json": {
+      "baseline_git_blob_sha1": "a7213d9a27fe59e5391af38739a8f1e8b94fdce1",
+      "level": "hsk2",
+      "lesson": 66,
+      "section": 2,
+      "card": 1,
+      "zh": "你在这个商店买过东西没有？",
+      "reason": "Replace broken покупал(а with natural wording for a past experience.",
+      "before": {
+        "translation": "Ты когда-нибудь покупал(а) что-то в этом магазине?",
+        "tokens": [
+          "когда-нибудь",
+          "что-то",
+          "покупал(а",
+          "магазине",
+          "в",
+          "Ты",
+          "этом"
+        ],
+        "answer_tokens": [
+          "Ты",
+          "когда-нибудь",
+          "покупал(а",
+          "что-то",
+          "в",
+          "этом",
+          "магазине"
+        ]
+      },
+      "after": {
+        "translation": "Тебе доводилось что-нибудь покупать в этом магазине?",
+        "tokens": [
+          "доводилось",
+          "магазине?",
+          "Тебе",
+          "покупать",
+          "сегодня",
+          "этом",
+          "в",
+          "что-нибудь",
+          "вчера"
+        ],
+        "answer_tokens": [
+          "Тебе",
+          "доводилось",
+          "что-нибудь",
+          "покупать",
+          "в",
+          "этом",
+          "магазине?"
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk2/lesson_67.json": {
+      "baseline_git_blob_sha1": "4e2d57f973feb8c6fe3bccc153d2ff2cfdb3471a",
+      "level": "hsk2",
+      "lesson": 67,
+      "section": 1,
+      "card": 5,
+      "zh": "你看过那个电影没有？",
+      "reason": "Replace broken смотрел(а with natural wording for a past experience.",
+      "before": {
+        "translation": "Ты смотрел(а) тот фильм?",
+        "tokens": [
+          "тот",
+          "Не",
+          "говорят",
+          "фильм",
+          "Ты",
+          "смотрел(а"
+        ],
+        "answer_tokens": [
+          "Ты",
+          "смотрел(а",
+          "тот",
+          "фильм"
+        ]
+      },
+      "after": {
+        "translation": "Тебе доводилось смотреть тот фильм?",
+        "tokens": [
+          "тот",
+          "Не",
+          "говорят",
+          "доводилось",
+          "Тебе",
+          "фильм?",
+          "смотреть"
+        ],
+        "answer_tokens": [
+          "Тебе",
+          "доводилось",
+          "смотреть",
+          "тот",
+          "фильм?"
+        ]
+      }
+    },
+    "app/static/course_v3_data/hsk2/lesson_68.json": {
+      "baseline_git_blob_sha1": "2ad4f6e47a967cc019ed7a937868c6d83447f722",
+      "level": "hsk2",
+      "lesson": 68,
+      "section": 3,
+      "card": 1,
+      "zh": "你买票了吗？",
+      "reason": "Replace broken купил(а with one complete grammatical tile form.",
+      "before": {
+        "translation": "Ты уже купил(а) билет?",
+        "tokens": [
+          "20",
+          "уже",
+          "купил(а",
+          "Сегодня",
+          "билет",
+          "Ты"
+        ],
+        "answer_tokens": [
+          "Ты",
+          "уже",
+          "купил(а",
+          "билет"
+        ]
+      },
+      "after": {
+        "translation": "Ты уже купил билет?",
+        "tokens": [
+          "уже",
+          "Сегодня",
+          "Ты",
+          "купил",
+          "билет?",
+          "20"
+        ],
+        "answer_tokens": [
+          "Ты",
+          "уже",
+          "купил",
+          "билет?"
+        ]
+      }
+    }
+  }
+}

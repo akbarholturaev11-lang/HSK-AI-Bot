@@ -82,11 +82,16 @@ self.addEventListener("install", function () {
 });
 
 self.addEventListener("activate", function (event) {
-  event.waitUntil(caches.keys().then(function (names) {
+  // Start the server-verified HTML read while a suspended iPhone worker
+  // wakes up. This never stores HTML or makes a cached session authoritative.
+  var preload = Promise.resolve().then(function () {
+    if (self.registration.navigationPreload) return self.registration.navigationPreload.enable();
+  }).catch(function () {});
+  event.waitUntil(Promise.all([preload, caches.keys().then(function (names) {
     return Promise.all(names.filter(function (name) {
       return name.indexOf(STATIC_PREFIX) === 0 && name !== STATIC_CACHE;
     }).map(function (name) { return caches.delete(name); }));
-  }).catch(function () {}).then(function () {
+  }).catch(function () {})]).then(function () {
     return self.clients.claim();
   }));
 });
@@ -96,6 +101,14 @@ self.addEventListener("fetch", function (event) {
   if (request.method !== "GET" || request.headers.has("range")) return;
   var url;
   try { url = new URL(request.url); } catch (_) { return; }
+  if (request.mode === "navigate" && url.origin === self.location.origin &&
+      url.pathname.indexOf("/iphone-pwa/") === 0) {
+    // Reuse even redirects/denials/errors from the original authenticated
+    // request. Only absent/failed preload needs a normal network read.
+    event.respondWith(Promise.resolve(event.preloadResponse).catch(function () {})
+      .then(function (response) { return response || fetch(request); }));
+    return;
+  }
   if (!isVersionedAsset(url)) return;
   event.respondWith(cacheFirst(request));
 });

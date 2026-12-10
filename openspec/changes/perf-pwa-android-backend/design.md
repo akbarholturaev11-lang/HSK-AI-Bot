@@ -69,8 +69,9 @@ requirements. The audit was run on main `50231bee` on 2026-11-22.
   - Gemini (primary AI) uses `AI_PRIMARY_TIMEOUT_SECONDS`. The OpenAI fallback
     client is built with no timeout, so the SDK default applies (600 s, 2
     retries) (`app/services/ai_provider.py`).
-  - TTS has bounded timeouts (9 s, 35 s with 5 s connect, 5 s). Push, currency
-    and OIDC calls use 5–6 s.
+  - TTS has bounded timeouts (9 s, 35 s with 5 s connect, 5 s). Push uses 6 s
+    (Android) and 8 s (web), currency 5 s, Google and Apple sign-in 8 s, and
+    Lava 10 s (values checked in 4.5).
   - No learner endpoint streams AI output today.
 - **Backend.**
   - `_v3_complete_lesson_for_canonical_actor` (`app/main.py`) calls
@@ -859,6 +860,64 @@ The draft was challenged item by item:
   - Payload sizes join 4.4.
 - **Kept:** every item that maps to a spec scenario and has code or
   measurement evidence.
+
+### Home Screen launch follow-up (2026-12-10)
+
+The owner reports the installed iPhone PWA still opens slowly. Existing
+service-scoped launch beacons for December 3–10 show 24 worker-controlled
+Home Screen launches: course-ready p50 3917 ms/p75 5094 ms; first-byte p50
+1447 ms (excluding WebKit's zero entries). Seven Home Screen launches
+without a worker have course-ready p50 2602 ms. These are small, unmatched
+groups, so they identify a lead rather than prove causation. The course
+still transfers its large inline application code on a full HTML response.
+
+First remove the worker/network serialization with the existing
+`ServiceWorkerRegistration.navigationPreload` capability. Activation enables
+it where available, without preventing activation if enable fails. For a
+same-origin GET navigation, use `event.preloadResponse`, otherwise the
+original `fetch(request)`. The response, status, cookie and redirect remain
+server-owned; navigation never reads or writes Cache Storage. Other requests
+retain the version-pinned static allowlist. No new framework, cache, storage,
+dependency, endpoint, copy or telemetry is introduced.
+
+Reference: [MDN navigation preload](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers#service_worker_navigation_preload).
+Real-browser tests must demonstrate overlapping network/worker work and
+one request per navigation, including expired-session redirects. Stubbed
+worker tests cover unsupported/rejected preload and Push. The fixed lab
+records comparable cold/takeover/warm timing before and after; it cannot
+certify physical Home Screen process startup. Reassess the large inline
+payload only if the resulting readings still identify it as the top cost.
+Rollback must disable navigation preload on activation before restoring a
+worker that does not consume preload responses, to avoid discarded reads.
+The owner report leaves physical acceptance 5.1 open.
+
+The ordinary two-pair launch lab showed no material preload improvement:
+it keeps the worker process alive and revalidates warm HTML as 304. A
+separate `--course-html-200` profile models the installed-iPhone full HTML
+responses observed in existing beacons. Before code extraction, repeat
+launches transfer 271.2 KB and become ready in 2357 ms (Chromium) / 2004 ms
+(WebKit), at 390 px/slow 4G; Chromium uses 4x CPU.
+
+Extract only the uniquely anchored main classic-script block from the
+canonical `course-v3.html` at response-build time. Cache one compilation by
+source path/mtime/size, replace the block at its original parser position,
+and serve its exact bytes at `/course_v3_data/hsk-course-runtime.js?v=SHA256`.
+Only the exact current digest gets public immutable caching; unknown or
+duplicate versions return no-store 404. This is public application code,
+already present in the shared public shell, with no learner/lesson response
+data. There is no generated duplicate, filesystem write or new dependency.
+Unexpected source anchors retain the working inline form. HTML remains
+private and session-revalidated; the existing static worker/browser cache
+owns only the versioned script. The source and Mini App script bytes stay
+unchanged. Existing page-level JS diagnostics retain their course mapping.
+
+The small inline loader reuses the existing course error-card geometry and
+canonical UZ/RU/TJ `courseLoadError.*` catalog entries on asset failure or
+a ten-second stall. Retry reloads through the normal server session gate.
+Verify exact bytes/order/hash rotation, current/unknown versions, bounded
+cache, all locales, real browser full-HTML repeat cache reuse, failure/retry
+and the unchanged private/expired-session gates. Rollback of the extraction
+alone restores the inline script; it needs no data migration or cache purge.
 
 ## Risks / Trade-offs
 

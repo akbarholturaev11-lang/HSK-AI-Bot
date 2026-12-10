@@ -12,6 +12,7 @@ from app.services.activity_feedback_service import (
 )
 
 import hashlib
+import json
 import logging
 import os
 import re
@@ -169,6 +170,70 @@ _PWA_SUBSCRIPTION_CATALOG_TAG = re.compile(
     rb'<script src="/course_v3_data/hsk-miniapp-i18n\.js(?:\?[^"<>]*)?"></script>'
 )
 
+# Derive public application code from the canonical shared page. Keep no
+# generated source copy and never place account/API/lesson responses here.
+_PWA_RUNTIME_ANCHOR = b'<script>\n/* ---------- i18n (default RU) ---------- */'
+_PWA_RUNTIME_URL = "/course_v3_data/hsk-course-runtime.js"
+_PWA_RUNTIME_CACHE: dict[tuple, tuple[bytes, bytes, str] | None] = {}
+_PWA_RUNTIME_RECOVERY = b'''<script>
+window.hskCourseRuntimeFailed=function(){
+  if(window.hskCourseRuntimeBroken)return;window.hskCourseRuntimeBroken=true;
+  clearTimeout(window.hskCourseRuntimeTimer);
+  var root=document.getElementById("s-course"),all=window.HSKAI_COURSE_I18N;
+  if(!root||!all)return;
+  var lang=new URLSearchParams(location.search).get("lang")||document.documentElement.lang||"ru";
+  var copy=all[lang==="tg"?"tj":lang]||all.ru;
+  root.innerHTML='<div class="htop"><h1 class="section-title">HSK AI</h1></div><div class="rt-invite" style="margin-top:42px" role="alert"><span class="han">&#23398;</span><p style="font-weight:600;color:var(--ink);margin-bottom:6px"></p><p></p><button type="button"></button></div>';
+  var rows=root.querySelectorAll(".rt-invite p"),retry=root.querySelector(".rt-invite button");
+  rows[0].textContent=copy["courseLoadError.title"];rows[1].textContent=copy["courseLoadError.body"];
+  retry.textContent=copy["courseLoadError.btn"];retry.onclick=function(){location.reload()};
+};
+window.hskCourseRuntimeTimer=setTimeout(window.hskCourseRuntimeFailed,10000);
+</script>'''
+
+
+def _pwa_course_runtime() -> tuple[bytes, bytes, str] | None:
+    stat = os.stat(_PWA_COURSE_HTML)
+    key = (_PWA_COURSE_HTML, stat.st_mtime_ns, stat.st_size)
+    if key not in _PWA_RUNTIME_CACHE:
+        with open(_PWA_COURSE_HTML, "rb") as handle:
+            source = handle.read()
+        result = None
+        if source.count(_PWA_RUNTIME_ANCHOR) == 1:
+            start = source.index(_PWA_RUNTIME_ANCHOR)
+            end = source.find(b"</script>", start)
+            if end > start:
+                block = source[start:end + len(b"</script>")]
+                script = block[len(b"<script>"):-len(b"</script>")]
+                result = block, script, hashlib.sha256(script).hexdigest()
+        if result is None:
+            logging.getLogger(__name__).warning("pwa_course_runtime_anchor_changed")
+        _PWA_RUNTIME_CACHE.clear()
+        _PWA_RUNTIME_CACHE[key] = result
+    return _PWA_RUNTIME_CACHE[key]
+
+
+def _pwa_course_runtime_response(request: Request) -> Response:
+    runtime = _pwa_course_runtime()
+    if runtime is None or request.query_params.getlist("v") != [runtime[2]]:
+        return JSONResponse({"error": "not_found"}, status_code=404, headers=_NO_STORE)
+    return Response(runtime[1], media_type="application/javascript", headers={
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
+def _pwa_runtime_followups(document: bytes, runtime_tag: bytes) -> bytes:
+    before, _, after = document.partition(runtime_tag)
+    # A failed main script cannot initialize its dependent modules. Parser-time
+    # insertion preserves the original classic/defer order and inline scope;
+    # every inserted tag is literal first-party source, never request data.
+    def gate(match):
+        literal = json.dumps(match.group(0).decode("utf-8"), ensure_ascii=True).replace("</", "<\\/")
+        return ('<script>if(!window.hskCourseRuntimeBroken)document.write('
+                + literal + ');</script>').encode()
+    return before + runtime_tag + re.sub(rb'<script\b[^>]*>.*?</script>', gate, after, flags=re.S)
+
 
 def _static_version(url: str) -> str:
     with open("app/static" + url, "rb") as handle:
@@ -195,6 +260,7 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
         key += tuple((item.st_mtime_ns, item.st_size) for item in guide)
     cached = _PWA_INLINE_CACHE.get(key)
     if cached is None:
+        runtime_tag = None
         with open(path, "rb") as handle:
             source = handle.read()
         if source.count(b"</body>") != 1:
@@ -212,6 +278,14 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
             # only for independent Rating/Friends/Profile loading boundaries.
             source = source.replace(b"</head>", _PWA_PROGRESSIVE_SECTIONS_CSS + b"</head>", 1)
             source = source.replace(b"</body>", _pwa_install_guide_html() + b"</body>", 1)
+            runtime = _pwa_course_runtime()
+            if runtime is not None and source.count(runtime[0]) == 1:
+                tag = (f'<script src="{_PWA_RUNTIME_URL}?v={runtime[2]}" '
+                       'fetchpriority="low" '
+                       'onload="clearTimeout(window.hskCourseRuntimeTimer);window.hskCourseRuntimeBroken=false" '
+                       'onerror="clearTimeout(window.hskCourseRuntimeTimer);hskCourseRuntimeFailed()"></script>').encode()
+                source = source.replace(runtime[0], _PWA_RUNTIME_RECOVERY + tag, 1)
+                runtime_tag = tag
         # Inline checkout uses canonical regional labels. Pin that dependency
         # with its own content URL even when a shared page has an older tag;
         # an old cached catalog must not turn More/country labels into blanks.
@@ -234,6 +308,8 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
                 document = document.replace(_PWA_TELEGRAM_SDK_SCRIPT, b"", 1)
             else:
                 logging.getLogger(__name__).warning("pwa_telegram_sdk_tag_changed")
+        if runtime_tag is not None:
+            document = _pwa_runtime_followups(document, runtime_tag)
         etag = 'W/"' + hashlib.sha256(document).hexdigest()[:32] + '"'
         cached = document, etag
         if len(_PWA_INLINE_CACHE) >= 12:
@@ -626,6 +702,11 @@ def _clear_cookie(response: JSONResponse, name: str) -> None:
 
 def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runtime_getter=None) -> APIRouter:
     router = APIRouter(tags=["pwa-auth"])
+
+    @router.get("/course_v3_data/hsk-course-runtime.js")
+    async def course_runtime_asset(request: Request):
+        # Public code already present in course-v3.html; never private state.
+        return _pwa_course_runtime_response(request)
 
     @router.get("/iphone-pwa/sw.js")
     async def iphone_pwa_service_worker():

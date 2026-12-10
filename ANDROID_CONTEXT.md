@@ -124,27 +124,28 @@ va push ruxsatlari, APK tarqatish va barcha tafsilotlar
   ammo teng code bilan boshqa artifact’ni alohida bloklamaydi; shu sabab yangi
   release oldidan published manifest bilan qo‘lda solishtiring.
 
-## 4. NXT-001 3-guruh (perf-pwa-android-backend): holat, 2026-11-30
+## 4. NXT-001 3-guruh (perf-pwa-android-backend): holat, 2026-12-06
 
 Lab: lokal backend (`android/tools/lab/lab_backend.py`), lab CA'ga ishonadigan
 QA release build va `android/lab/` UiAutomator testlari — `android/README.md`,
 "Lab". Hammasi shu kompyuterda; hisoblar sintetik (990000000–990000999).
 
 **Bajarilgan:**
-- 3.2 (qisman): `reportFullyDrawn` Course'ning birinchi foydali kadrida bir
-  marta (`CourseReportFullyDrawnTest`).
+- 3.2: `reportFullyDrawn` Course'ning birinchi foydali kadrida bir marta
+  (`CourseReportFullyDrawnTest`). O'lchovlar quyida.
 - 3.3: Course birinchi ochilishi va Tayyor iboralar skeletonlari
   (`CourseFirstOpenSkeletonTest`, `ReadyPhrasesSkeletonTest`).
 - 3.4: back/scroll auditi (`PracticeBackStateTest`, `RatingBackStateTest`,
   `ProfileLoadingLayoutTest`).
-- 3.5 (qisman), dublikat so'rovlar: cold start + bitta Course ochilishi
-  11 → 8 so'rov (lab server logi; ilovada OkHttp event log yo'q, shuning
-  uchun server sanaydi). Ilova oldinga qaytganda va Kurs tabi ko'rsatilganda
-  xarita ViewModel'ning o'z yuklashi ustidan yana so'ralar edi. Endi
-  `CourseViewModel.refreshOnShow()` ketayotgan o'qishga qo'shiladi va 3 s
-  ichida kelgan yangi xaritani qayta so'ramaydi; `foregroundReturnObserver`
-  birinchi `ON_RESUME`ni qaytish deb sanamaydi. Testlar: `CourseRefreshQueueTest`
-  (3 ta yangi), `ForegroundReturnsTest`.
+- 3.5, dublikat so'rovlar: cold start + bitta Course ochilishi
+  13 → 8 so'rov direct'da, 11 → 8 play'da (lab server logi; ilovada OkHttp
+  event log yo'q, shuning uchun server sanaydi). Ilova oldinga qaytganda va
+  Kurs tabi ko'rsatilganda xarita ViewModel'ning o'z yuklashi ustidan yana
+  so'ralar edi. Endi `CourseViewModel.refreshOnShow()` ketayotgan o'qishga
+  qo'shiladi va 3 s ichida kelgan yangi xaritani qayta so'ramaydi;
+  `foregroundReturnObserver` birinchi `ON_RESUME`ni qaytish deb sanamaydi.
+  Testlar: `CourseRefreshQueueTest` (3 ta yangi), `ForegroundReturnsTest`.
+  gfxinfo quyida. ANR/crash production'dan o'qildi (quyida).
 - 3.6: uch test, `android/lab/` (ikki marta ketma-ket o'tdi, Pixel_8, direct
   QA release): `ProcessDeathTest` (Course va dars ichida Home → `am kill` →
   launcher; dars o'sha qadamda davom etadi), `AccountSwitchTest` (qurilmani
@@ -157,44 +158,201 @@ QA release build va `android/lab/` UiAutomator testlari — `android/README.md`,
   uchun qayta urinmaydi. `NetworkHandover.kt` default tarmoq o'zgarganda
   bo'sh ulanishlarni yopadi (`NetworkHandoverTest`). Burilish (rotation)
   qo'llanilmaydi: `MainActivity` `configChanges` e'lon qiladi.
-- 3.7 (qisman): mahalliy baholash, Pro/trial/limit tuzilmasi va ushlab
-  turilgan javob testi tayyor.
+- 3.7: mahalliy baholash, Pro/trial/limit tuzilmasi, ushlab turilgan javob
+  testi; oldin/keyin vaqtlari quyida.
+- Ishga tushish splash'i 1 s (egasi, 2026-12-06: "1 s yetarli, 3 s kerak
+  emas"). Cold start Golden Logo animatsiyasi tugaguncha ushlanadi, u
+  2,92 s edi. Mini App'ning 2 920 ms vaqt shkalasi (tugun, sarlavha, oltin
+  yaltirash) o'zgarmaydi; Compose uni `LAUNCH_PLAY_MS` = 1000 ms ichida
+  o'ynaydi (`HskBrandLoader.kt`), ikki tebranish 195 va 654 ms'da.
+  Jiringlash (2,8 s) kesilmaydi: oxirigacha chalinadi va o'zini bo'shatadi
+  (`HskLaunchFeedback`). Testlar: `HskLaunchTimelineTest` (unit),
+  `HskLaunchSplashTimingTest` (androidTest), `tests/test_launch_feedback_contract.py`.
+  PWA/Telegram Mini App 2,92 s qoladi. Muqobil: ulanmagan 1 150 ms
+  `HskLaunchMark` ("Knot Thread"). `MainActivity.kt` izohidagi "2,920ms"
+  eskirdi; fayl monitoring kuzatuvida bo'lgani uchun tegilmadi.
 
-**§4 oqimlari → testlar (3.6):**
+**O'lchovlar (2026-12-06).** Usul:
+- Qurilma: Pixel_8 AVD (API 36, 2 GB, 4 yadro, `-gpu host`). Host 8 yadro,
+  16 GB, boshqa sessiyalar bilan umumiy (load 8–12). Raqamlar emulyatorniki:
+  solishtirish uchun, mutlaq qiymat emas.
+- Build: QA release (`-PPOMP_QA_RELEASE=1`, 1.7.29-qa), lab backend TLS bilan
+  (`https://10.0.2.2:8443`), Lab A (990000001). "Oldin" = 5442cfa0 +
+  `ReportDrawnWhen` o'lchov ilgagi; "keyin" = 62917566 (#371).
+- Har qator 10 ishga tushirish, ABBA tartibda (oldin→keyin, keyin→oldin,
+  5 tadan); median (p90), ms.
+- Cold: `am force-stop` + `am start -W`. TotalTime = birinchi kadr; fully
+  drawn = logcat "Fully drawn"; PSS = `dumpsys meminfo` 8 s'dan keyin;
+  so'rov va baytlar lab serverda sanaldi.
+- Warm: API 36 emulyatorda shell'dan warm start yaratib bo'lmaydi
+  (`always_finish_activities` e'tiborsiz, `MainActivity` singleTask,
+  `am stack remove` jarayonni o'ldiradi). O'rniga HOT (Home → `am start`).
+- Animatsiya: emulyatorda uchala animation scale 0 edi; bunda splash darhol
+  tugaydi. Oldin/keyin jadvallari scale 0 da (splash ta'sirisiz), splash va
+  gfxinfo scale 1 da (foydalanuvchi ko'radigan holat). Keyin 0 ga qaytarildi.
 
-| Oqim | Test |
-|---|---|
-| Offline ochilish, bosib qayta urinish | `OfflineModeTest` (androidTest) |
-| Tarmoq qaytganda o'zi tiklanish | `AutomaticReconnectTest` (lab) |
-| Deep link | `DeepLinkRouterTest` (unit) |
-| OAuth kirish | `AuthRepositoryOauthTest` (unit), `ExternalAuthLaunchTest` (androidTest) |
-| Majburiy yangilanish | `MandatoryUpdateStatesTest` (androidTestDirect), `PlayUpdateMigrationTest` (androidTest) |
-| Chiqishda kesh tozalanishi | `CourseRepositoryTest` (unit) |
-| Hisob almashishi, qayta ishga tushirmasdan | `AccountSwitchTest` (lab) |
-| Jarayon o'limi va tiklanish | `ProcessDeathTest` (lab) |
-| Burilish | qo'llanilmaydi (`configChanges`) |
+3.2, Pixel_8, oldin → keyin:
 
-**Qolgan (to'xtatilgan, egasining buyrug'i bilan):**
-- 3.2: startup o'lchovlari (10× cold/warm `am start -W`, fully drawn, PSS,
-  so'rov/bayt, sekin tarmoq, baseline profile qarori) Pixel_8 va past
-  profilda. 2026-11-30 da raqamlar yozilmadi: host (8 yadro) boshqa ishlar
-  bilan load 20–40 da edi, Pixel_8 emulyatori (2 GB RAM) swap'ga tushdi va
-  cold start ~2 s o'rniga 6–17 s chiqdi. O'lchashdan oldin Chrome'dagi
-  sign-in tablarini yoping va guest `/proc/loadavg` < 4 ni kuting.
-  Oldingi o'lchov uchun origin/main + faqat QA CA bloki + `ReportDrawnWhen`
-  o'lchov ilgagi bilan build qilinadi. Egasining telefoni: berilmagan.
-- 3.5: Course va Lug'at scroll gfxinfo; ANR/crash. Play vitals berilmagan.
-  Exit reason'lar production *log*ga emas, `diagnostic_incidents` /
-  `diagnostic_receipts` jadvallariga yoziladi (`/api/v3/android/diagnostics`);
-  o'qish uchun `railway connect Postgres` (CLI sessiyasi 2026-11-30 da
-  eskirgan edi, `railway login` kerak).
-- 3.7: 1.3-uslubidagi oldin/keyin (javob bosish → feedback, server ushlab
-  turilgan; limit/Pro oynasi). Lab tayyor: `serve --adaptive --hold-file`,
-  `seed-mistakes`. Shaxsiy takror faqat oldingi darsning xatolarini so'raydi.
-- Past profil AVD: `HSK_LowEnd_API36_20261130` (API 36, 2 GB, 2 yadro,
-  720×1280), hali lab hisobi bilan kirilmagan.
+| Flavour | Cold TotalTime | Cold fully drawn | Hot TotalTime | So'rov | Yuklab olingan | PSS |
+|---|---|---|---|---|---|---|
+| direct | 1072 (1482) → 1286 (2019) | 2972 (3402) → 3222 (4541) | 363 (491) → 540 (820) | 13 → 8 | 15,6 → 8,8 KB | 56,5 → 55,8 MB |
+| play | 1192 (1438) → 1252 (1700) | 3255 (3623) → 3110 (3555) | 348 (550) → 440 (619) | 11 → 8 | 14,8 → 8,8 KB | 56,0 → 55,5 MB |
+
+Cold farqlari tasodifdan ajralmaydi (permutatsiya testi p = 0,46–0,70). Hot:
+direct p = 0,04, play p = 0,12; 6 ta solishtirishga tuzatilgach ahamiyatsiz.
+Har o'rnatishdan keyin blok ichida isinish trendi bor (kompilyatsiya holati
+`verify`). "Oldin"dagi dublikatlar: `course/map`, `profile`, `trial/status`
+ikki martadan; "keyin"da dublikat yo'q.
+
+Splash, Pixel_8, cold, 10 run, main (bc66c73c) → main + 1 s splash:
+- scale 1: fully drawn direct 4933 (5398) → 3510 (3880), play 4892 (5965) →
+  3522 (4037); −1,4 s, ikki taqsimot ustma-ust tushmaydi. TotalTime
+  o'zgarmagan (~1,3 s).
+- scale 0: farq yo'q (splash baribir sakraydi).
+
+Sekin 4G, Pixel_8, direct, scale 0. Emulyatorning `network delay/speed`
+buyrug'i bu API 36 obrazida TCP vaqtini o'zgartirmadi (Wi-Fi'da ham, eth0'da
+ham; `nc -z` bilan tekshirildi). Shuning uchun PWA lab'ining slow 4G'si
+(RTT 150 ms, 1,6 Mbps pastga, 750 kbps yuqoriga) host'da, lab serveri
+oldidagi TCP proxy bilan berildi (TLS ulanishi 0,04 → 0,36 s).
+- Matritsa, 2 raund (ABBA va BAAB), har build 20 run: TotalTime 1059 (1456)
+  → 1359 (3258), fully drawn 3447 (3915) → 4170 (6157); so'rov 10 → 9,
+  yuklab olingan 14,1 → 8,9 KB. Farq bloklar bo'yicha barqaror emas
+  (birinchi juftlikda "keyin" tezroq), host load o'lchov davomida 18 → 8.
+- Tekshiruv, har build 8 run (4 talik ABBA), qurilma va server voqealari bitta
+  vaqt o'qida: birinchi kadr 1170 → 1112, onboarding javobi 3461 → 3408,
+  fully drawn 3567 → 3501. Regressiya yo'q.
+- Vaqt qayerga ketadi (median, `am start`dan): birinchi kadr ~1,1 s;
+  refresh serverga ~2,4 s yetadi (TCP + TLS + so'rov); keyin refresh →
+  bootstrap → assistant/status → course/map + onboarding ketma-ket, har biri
+  bitta RTT; onboarding javobi ~3,4 s; fully drawn ~3,5 s.
+
+Baseline profile qarori (3.2 qoidasi: cold warm'dan 40% dan ko'p uzun
+bo'lsa va trace JIT/class loading ustunligini ko'rsatsa). Bir xil "keyin"
+APK, cold, 10 run, scale 0: `verify` (sideload qilingan APK holati) →
+`speed` (hammasi AOT, baseline profile yetishi mumkin bo'lgan shift):
+TotalTime 1294 (1452) → 1086 (1534), −16%; fully drawn 3453 (3919) → 2719
+(3487), −21%; PSS 59 → 87 MB. Cold HOT'dan ~2,4 barobar uzun, lekin JIT
+ulushi birinchi kadrning ~1/6 qismi, ustun emas: profile qo'shilmadi.
+Direct APK (bot orqali) cloud profile olmaydi; ~0,2 s keyingi imkoniyat
+sifatida qoladi.
+
+3.5 gfxinfo, Pixel_8, direct, scale 1. Har o'tishda 6 marta pastga/yuqoriga
+fling, 10 o'tish (ABBA); median, ms:
+
+| Ekran | Kadrlar | Janky % | p50 | p90 | p95 | p99 |
+|---|---|---|---|---|---|---|
+| Course, oldin | 462 | 52,6 | 57 | 101 | 131 | 175 |
+| Course, keyin | 463 | 51,7 | 57 | 99 | 121 | 150 |
+| Lug'at, oldin | 424 | 29,1 | 39 | 65 | 81 | 115 |
+| Lug'at, keyin | 374 | 31,8 | 40 | 69 | 83 | 150 |
+
+Oldin va keyin bir xil: 3-guruh aylantirish kodiga tegmagan. Mutlaq
+qiymatlar ortiqcha yuklangan host'dagi emulyator GPU yo'liniki (host load
+~10, swap 11 GB); haqiqiy telefon raqami emas.
+
+3.7, Pixel_8, direct, Xatolarim takrori, 12 savol, median "Tekshirish" →
+verdict:
+
+| Holat | Oldin | Keyin |
+|---|---|---|
+| Oddiy | 225 ms | 170 ms |
+| Javob so'rovi 3 s ushlangan | 3245 ms | 168 ms |
+
+Bosishning o'zi ~70–100 ms. Limit oynasi (bepul hisob, limit tugagan,
+`/api/v3/android/subscription/` so'rovlari 3 s ushlangan, 2 run har build):
+sarlavha 1,6–3,9 s (`review/start` 403 javobidan keyin chiziladi, obuna
+so'rovlarini kutmaydi), narxlar 7,2–8,4 s, "yuklanmoqda" matni hech bir
+runda yo'q. Bu oynaning kodi 3-guruhda o'zgarmagan.
+
+Past profil, `HSK_LowEnd_API36_20261130` (API 36, 2 GB, 2 yadro, 720×1280,
+320 dpi), xuddi shu usul, oldin → keyin:
+
+| Flavour | Cold TotalTime | Cold fully drawn | Hot TotalTime | So'rov | Yuklab olingan | PSS |
+|---|---|---|---|---|---|---|
+| direct | 990 (1148) → 902 (1322) | 2513 (3118) → 2800 (3397) | 265 (337) → 272 (357) | 12 → 8 | 15,8 → 8,9 KB | 55,1 → 54,6 MB |
+| play | 1008 (1863) → 876 (1020) | 2636 (3758) → 2675 (2937) | 254 (323) → 278 (380) | 11 → 8 | 14,9 → 8,9 KB | 54,7 → 54,0 MB |
+
+Farqlar tasodifdan ajralmaydi (p = 0,20–0,86). Bu AVD raqamlari Pixel_8'dan
+past chiqdi: u host yengilroq paytda (load ~6) o'lchandi va GPU host'niki;
+"past profil" bu yerda faqat RAM va yadrolar soni.
+
+Splash, past profil, direct, scale 1, cold, 10 run, main → main + 1 s
+splash: fully drawn 5096 (5329) → 3622 (5966), −1,47 s; TotalTime 1298 →
+1308.
+
+gfxinfo, past profil, direct, scale 1, 6 o'tish (ABBA, 3 tadan); median:
+
+| Ekran | Kadrlar | Janky % | p50 | p90 | p95 | p99 |
+|---|---|---|---|---|---|---|
+| Course, oldin | 475 | 41,6 | 47 | 89 | 107 | 150 |
+| Course, keyin | 464 | 43,1 | 48 | 89 | 105 | 150 |
+| Lug'at, oldin | 428 | 23,5 | 32 | 57 | 69 | 133 |
+| Lug'at, keyin | 420 | 29,5 | 35 | 63 | 69 | 103 |
+
+Lug'atdagi farq tasodifdan ajralmaydi (p = 0,11; 1-blokda 21,6 va 23,6%),
+Pixel_8'da ham yo'q. Bu AVD host swap ~10 GB bo'lganda ikki marta qotdi
+("Process system isn't responding"); jadval qayta yuklangandan keyingi toza
+run'dan.
+
+3.7, past profil, direct, 12 savol, median "Tekshirish" → verdict: oddiy
+228 → 142 ms; javob so'rovi 3 s ushlangan 3237 → 158 ms. Limit oynasi
+faqat Pixel_8'da o'lchandi (bepul, limiti tugagan hisob kerak; Lab A'da
+trial bor).
+
+Egasining telefoni: berilmagan.
+
+ANR/crash (3.5), production, 2026-12-07 (egasi ruxsat berdi; faqat-o'qish
+tranzaksiyasi, `railway connect Postgres`, faqat sonlar, user id chiqmadi).
+Play vitals berilmagan. Intake rejimi `MONITORING_MODE=all`.
+- `diagnostic_incidents`da Android `crash_uncaught` / `crash_native` / `anr`:
+  0 ta. Android bo'yicha butun jadvalda bitta incident: `voice_practice`
+  `live_session_failed` / `live_connection_lost`, 1 marta, 1.7.35, 2026-12-03.
+  Taqqoslash uchun iphone_pwa 7 incident (19), server 5 (16).
+- Qamrov kichik, shuning uchun "crash yo'q" degan xulosa chiqarib bo'lmaydi.
+  Hisobotchi (`AndroidDiagnostics.reportExitReasons()`) main'ga 2026-11-13 da
+  kirdi (e7e6641a). R2 direct APK oxirgi marta 2026-11-05 da nashr qilingan:
+  1.7.29 (60), 503730e5, hisobotchisiz. 2026-11-27/28 dagi release run'lari
+  ham 1.7.29 (60) edi va APK nashr qilmadi. `desktop_devices` (revoke
+  qilinmagan, Android): oxirgi 7 kunda 24 qurilma — 18 tasi 1.7.29, 1 tasi
+  1.7.21 (ikkalasi hisobotchisiz), 3 tasi 1.7.35, 2 tasi 1.7.32 (ikkalasi
+  hisobotchili; `qa/play-direct-apk-1.7.32-63` va `-1.7.35-66` QA
+  branchlaridan, main'da emas); 30 kunda 1.7.29 da 47 ta. Hisobot yuborishi
+  mumkin bo'lganlar ~5 qurilma, 4–5 kun.
+- Exit reason'larning birinchi ishga tushishi faqat belgini qo'yadi
+  (`ExitReasons.report`), shuning uchun yangilanishdan oldingi ANR/crash'lar
+  kelmaydi.
+- Xulosa: tuzatiladigan "top offender" topilmadi; 3.5 bo'yicha kod
+  o'zgarmadi. Haqiqiy signal hisobotchi bor build ko'pchilikka yetgach
+  (keyingi direct/Play release) yoki Play vitals bilan keladi — o'shanda shu
+  so'rovni qayta o'qish kerak (so'rov: incidentlar `platform='android'` va
+  `failure_code IN ('crash_uncaught','crash_native','anr')`, receipt'lar
+  versiya/kanal bo'yicha, qurilmalar `desktop_devices` versiya bo'yicha).
 
 **Ko'rilgan, tuzatilmagan:**
+- Cold start'da splash'dan keyingi to'siq — auth zanjiri.
+  `authRepository.bootstrap()` birinchi kadrdan keyin `LaunchedEffect`da
+  boshlanadi; refresh serverga birinchi kadrdan ~0,75 s keyin yetadi
+  (Keystore shifri, OkHttp/TLS init), keyin bootstrap, xarita va onboarding.
+  Pixel_8, scale 0: birinchi kadr 0,97 s, auth 1,82 s, fully drawn 2,40 s.
+  Sekin 4G'da zanjir (refresh → bootstrap → assistant/status → xarita va
+  onboarding) har qadamda bitta RTT qo'shadi: birinchi kadrdan fully drawn
+  gacha ~2,4 s.
+  Taklif (auth oqimi, egasining roziligi kerak): bootstrap'ni `onCreate`da
+  boshlash va/yoki keshdagi hisob va xarita bilan Course'ni darhol ko'rsatish.
+- Limit oynasida narxlar ikki ketma-ket so'rovni kutadi: `lava/overview`,
+  keyin `checkout/overview`.
+- Refresh token aylanishi: server refresh'da tokenni almashtiradi va oldingi
+  token qayta kelsa sessiyani butunlay bekor qiladi
+  (`desktop_auth_service.py`, `desktop_refresh_reuse_detected`). Javob
+  klientga yetmasa yoki yangi token saqlanmasdan jarayon o'lsa (low-end'da
+  refresh 200 dan 170 ms keyin force-stop), keyingi ishga tushish eski token
+  bilan 401 oladi va foydalanuvchi hisobdan chiqadi. Real hayotda: tarmoq
+  uzilishi yoki ilova yopilishi aynan shu oynaga tushsa. Variantlar (xavfsizlik
+  siyosati, egasining qarori): oldingi tokenga bir martalik qisqa imtiyoz
+  oynasi yoki yangi tokenni klientda so'rovdan oldin saqlash.
+- Emulyator lab'i: host swap ~11 GB bo'lganda emulyator vaqti-vaqti bilan
+  qotadi va adb "offline" beradi; o'lchov skriptlari kutib qayta urinadi.
 - Tarmoq qaytgach ikkinchi so'rovlar to'plami (course/map, profile, trial,
   smart-reminder ×2): `LaunchedEffect(offline)` qayta yuklashi VM
   yuklashlari ustidan — 3.5 nomzodi.

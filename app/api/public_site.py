@@ -71,6 +71,12 @@ def legacy_public_site_redirect(request: Request, official_origin: str):
 
 
 
+def _legal_canonical(body: str, origin: str, path: str) -> str:
+    """Use the configured public origin, never the incoming Host or query."""
+    link = f'<link rel="canonical" href="{html_escape(origin + path, quote=True)}">'
+    return body.replace("</head>", link + "</head>", 1)
+
+
 def indexnow_key(settings_obj):
     key = getattr(settings_obj, "INDEXNOW_KEY", "").strip()
     if key and not re.fullmatch(r"[A-Za-z0-9-]{8,128}", key):
@@ -225,7 +231,7 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
 <nav class="legal-links" aria-label="HSK AI legal and support links"><a href="/">HSK AI</a><a href="/privacy">Privacy Policy</a><a href="/privacy#security">Security</a><a href="/account-deletion">Account Deletion</a><a href="/privacy/google-sign-in/">Google Sign-In Privacy</a><a href="/terms">Terms of Use</a><a href="https://t.me/hskai_support_bot">Support</a></nav>
 </main></body></html>"""
         body = body.replace("__AUTOMATIC_DIAGNOSTICS_DISCLOSURE__", html_escape(AUTOMATIC_DIAGNOSTICS_DISCLOSURE))
-        return HTMLResponse(body, headers={
+        return HTMLResponse(_legal_canonical(body, origin, "/privacy"), headers={
             "Cache-Control": "public, max-age=300",
             "Referrer-Policy": "no-referrer",
             "X-Content-Type-Options": "nosniff",
@@ -236,7 +242,7 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
         redirect = legacy_public_site_redirect(request, origin)
         if redirect is not None:
             return redirect
-        return HTMLResponse(render_account_deletion(), headers={
+        return HTMLResponse(_legal_canonical(render_account_deletion(), origin, "/account-deletion"), headers={
             "Cache-Control": "no-store",
             "Referrer-Policy": "no-referrer",
             "X-Content-Type-Options": "nosniff",
@@ -272,7 +278,7 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
 <nav class="legal-links" aria-label="HSK AI legal and support links"><a href="/">HSK AI</a><a href="/privacy">Privacy Policy</a><a href="/privacy#security">Security</a><a href="/account-deletion">Account Deletion</a><a href="/privacy/google-sign-in/">Google Sign-In Privacy</a><a href="https://t.me/hskai_support_bot">Support</a></nav>
 </body></html>"""
         return HTMLResponse(
-            body,
+            _legal_canonical(body, origin, "/terms"),
             headers={
                 "Cache-Control": "public, max-age=300",
                 "Referrer-Policy": "no-referrer",

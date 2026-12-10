@@ -15,38 +15,58 @@ mos bo‘lishi kerak; haqiqiy kontraktni kod va tegishli testlardan tekshir.
 
 ---
 
-## Hozirgi mahsulot ustuvorligi: PWA + Android (owner decision, 2026-11-10)
+## Hozirgi mahsulot ustuvorligi: umumiy Web (PWA + Telegram Mini App) va Android (owner decision, 2026-12-05)
 
-**Barcha keyingi agentlar uchun doimiy scope qoidasi.** Asosiy mahsulot —
-foydalanuvchi PWA'si (iPhone/iOS va browser) hamda Android (Play/direct).
-Backend, auth, kurs, obuna/to‘lov, Admin PWA, public sayt va infratuzilmaga
-faqat shu ikki asosiy client'ni ishlatish, qo‘llab-quvvatlash yoki ularga
-foydalanuvchi olib kelish uchun kerakli miqyosda vaqt/token ajrat.
+**Barcha keyingi agentlar uchun doimiy scope qoidasi.** Learner PWA
+(iPhone/iOS va browser) va Telegram Mini App — bitta umumiy web-mahsulot;
+Android (Play/direct) ham faol client. Backend, auth, kurs, obuna/to‘lov,
+Admin PWA, public sayt va infratuzilma shu faol client'larni qo‘llab-quvvatlaydi.
+2026-11-10 dagi PWA/Android-only ustuvorlik ushbu qaror bilan almashtirildi.
 
-- **macOS/Windows Desktop — hozircha development freeze.** Desktop'ga xos
-  yangi funksiya, UI/UX, bugfix, DMG/EXE packaging, parity sinxronlash,
-  alohida test/CI, refactor yoki kelajak uchun oldindan kod yozma.
-  PWA/Android task'ini Desktop'ni rivojlantirish uchun bahona qilma.
-- Shared backend/API/domain o‘zgarishida mavjud umumiy kontraktlarni
-  imkon qadar barqaror, platformadan mustaqil va keyinchalik Desktop ulanishi
-  oson bo‘ladigan qilib saqla. **Bu faqat arxitektura ehtiyot chorasi:**
-  Desktop uchun yangi adapter, shim, stub, endpoint, scaffolding, test yoki
-  funksiyani oldindan yaratish talab qilinmaydi.
-- Mavjud Desktop kodini o‘chirma, ataylab sindirma. PWA/Android uchun
-  zarur shared o‘zgarish Desktop'ga muqarrar jiddiy regression tug‘dirsa,
-  faqat eng kichik compatibility fix'ni ko‘rib chiq yoki konfliktni aniq
-  hisobot qil; butun Desktop feature/parity ishini boshlama.
-- **Telegram botning kelajakdagi roli** — foydalanuvchini PWA yoki
-  Android'ga yo‘naltirish, botning o‘zida dars bermaslik. **Bu kelajak
-  strategiyasi, hozirgi migratsiya topshirig‘i emas.** Hozir bot/Mini App'ning
-  ishlayotgan dars, login, referral, to‘lov, Pro va progress oqimlarini
-  o‘chirib yoki o‘zgartirib yuborma. Yangi bot-only ta’lim funksiyalariga
-  default holatda investitsiya qilma; keyingi migratsiya uchun alohida
-  scope, xavfsiz account/entitlement/progress handoff va release talab qilinadi.
-- Noaniq task'da PWA/Android foydasiga eng tor scope'ni tanla. Faqat egasi
-  Desktop'ni aniq qayta ustuvor qilsa, shu task doirasida Desktop ishini och.
-  Pastdagi Desktop-specific qoidalar **faqat shunday ruxsatlangan task** uchun
-  amal qiladi; bu ustuvorlikni bekor qilmaydi.
+- **Web parity by default:** har yangi yoki o‘zgargan umumiy learner feature,
+  bugfix, UI/UX, animatsiya, loading/performance va biznes qoidasi PWA va
+  Telegram Mini App uchun bir xil task'da umumiy komponent va service orqali
+  amalga oshirilsin. Mavjud `course-v3.html`, modullar va canonical backend
+  qayta ishlatilsin; platforma uchun nusxa yaratish, alohida feature fork,
+  keraksiz servis, jadval yoki abstraksiya taqiqlanadi. UI parity — bir xil
+  maqsad, komponent va xulq, majburiy native chrome/viewport farqlariga mos.
+- **Faqat asoslangan platforma chegaralari:** account registration/login/link
+  va onboarding transporti; bot chat orqali xabar/reminder va feedback
+  (PWA inbox/Push va in-app feedback); profile carousel kontenti/tartibi;
+  reklama targeting, placement, ON/OFF va statistikasi; analytics/monitoring
+  client attribution; checkout auth, provider return/receipt delivery;
+  referral link/share/deep link; native SDK/Back/Close/Haptic, OS permission,
+  install/standalone va qurilma capability'lari. Bu alohida tizimlar emas:
+  umumiy policy, canonical account, entitlement, payment ledger, referral,
+  lesson/progress, ad engine, dedupe/caps va Admin boshqaruvi saqlansin.
+  Platforma farqi xavfsizlik, OS, store policy yoki egasi tasdiqlagan real
+  product istisnosi bilan asoslanadi; odatiy feature'ni PWA-only qilish mumkin emas.
+- UI capability, runtime host, identity/auth va analytics client'ni bir
+  boolean (`PWA_COURSE_HOST`) bilan aralashtirmang. Telegram signed initData
+  va PWA cookie/CSRF boundary'larini o‘zgartirmasdan umumiy feature'larni
+  mavjud transport adapterlari bilan ulang. Server-verified owner, access,
+  result va payment authority saqlansin. Telegram botdagi mavjud darslar,
+  duel, chat, login, referral, Pro, checkout va progress buzilmasin; bot-only
+  yangi ta’lim feature'lari va majburiy app migratsiyasi scope emas.
+- Har task boshida affected-client matrix (PWA, Telegram Mini App, Android,
+  Desktop compatibility) yozing; umumiy web o‘zgarishida ikkala web runtime
+  uchun focused regression/CI, zarur real WebView/Safari QA va Analytics/
+  Monitoring Impact bo‘lsin. Istisno yoki no-impact sababini yozing.
+  Mavjud farqlarni tiklash alohida kelgusi vazifa (NEXTATION NXT-019);
+  bu qoida uni avtomatik implementatsiyaga ruxsat bermaydi.
+- **macOS/Windows Desktop — development freeze saqlanadi.** Har shared
+  feature/API/domain o‘zgarishida mavjud contracts, data shapes, service
+  boundaries, localization/content va UI komponentlarining keyinchalik
+  macOS hamda Windows'ga ulanishini baholang; platformaga bog‘liq qismlar
+  tor adapterlar/capability orqali ajralsin. Qayta ishlatilishi mumkin bo‘lgan
+  shared logic'ni iOS/Telegram/Android ichiga qamab qo‘ymang. Desktop uchun
+  hozir speculative adapter, shim, stub, endpoint, scaffolding, test,
+  packaging yoki feature yozmang. Mavjud Desktop kodini saqlang; muqarrar
+  shared regression bo‘lsa minimal compatibility fix yoki aniq konflikt
+  hisoboti. Desktop qayta faollashtirilganda DMG/EXE juftlik parity qoidasi
+  amal qiladi; alohida owner scope talab qilinadi.
+- Noaniq task'da eng tor shared yechimni tanlang; maxsus Admin, public site,
+  Android yoki Desktop qoidalarini web parity bahonasida o‘zgartirmang.
 
 ---
 
@@ -286,7 +306,7 @@ Analytics rule above. Canonical context:
 [`docs/monitoring/MONITORING_CONTEXT.md`](docs/monitoring/MONITORING_CONTEXT.md);
 plan: `openspec/changes/unified-error-monitoring/`.
 
-For every new or materially changed **PWA, Android or Backend feature**, state the
+For every new or materially changed **PWA, Telegram Mini App, Android or Backend feature**, state the
 **Monitoring Impact** in the same task: failure signals; `feature_code` (an Analytics
 flow ID) and catalog failure codes (`app/services/monitoring/catalog.py`); the
 authenticated intake used; the incident mapping; the Admin Inbox consumer; and the
@@ -367,7 +387,7 @@ available**:
 
 1. Before coding, map affected entry points, callers, imports, data/event
    flows and likely blast radius from the **current branch**, including PWA,
-   Android and relevant shared backend/Admin consumers.
+   Telegram Mini App, Android, Desktop compatibility and relevant shared backend/Admin consumers.
 2. After implementation, refresh/recheck the graph against the actual diff;
    inspect impacted call paths, contracts and potentially overlooked consumers.
    Validate every material Graphify finding in real source; prioritize
@@ -378,7 +398,7 @@ available**:
 **Graphify is supplementary, not proof of runtime correctness**: its graph
 cannot replace code review, PostgreSQL/API tests, CI, browser tests or
 real-device verification where relevant. Do not treat inferred edges as
-confirmed defects. Keep scope on active PWA/Android and necessary shared
+confirmed defects. Keep scope on active PWA/Telegram Mini App/Android and necessary shared
 systems; do not activate Desktop work.
 
 **Do not require Graphify for** isolated small fixes, copy/CSS, routine
@@ -444,6 +464,10 @@ Priority:
 - subscription logic
 
 ---
+
+## Public website SEO/GEO invariant
+
+Keep one canonical public origin and shared localized content/rendering inventory; audit actual production and search evidence before edits. Consolidate overlapping SEO/GEO tasks and reuse existing routes, content, analytics and CI; avoid parallel infrastructure and AI-only duplicate pages. Preserve legal/download and private app/service contracts; verify scoped changes, truthful attribution and mandatory CI. See the active OpenSpec website acquisition change for implementation details.
 
 ## Web loyiha rejimi
 
@@ -515,14 +539,14 @@ UI o‘zgarishini xavfiga qarab tekshir:
 
 **The only repository-level routing rule for UI/UX work:** for **every design task** (planning, auditing, adding or changing a screen, navigation, typography, spacing, components, feedback, states or visual QA), start with [`.agents/skills/hsk-ai-ui/SKILL.md`](.agents/skills/hsk-ai-ui/SKILL.md) and follow its [design reference index](.agents/skills/hsk-ai-ui/references/README.md) and task-relevant guidelines **before** proposing or implementing a visual decision. Do not maintain a second UI style/quiz-presentation rulebook in `AGENTS.md`, `AI_RULES.md`, `CLAUDE.md` or generic project context files. The existing skill, not incidental old screen styling, is the visual/UI/UX source of truth.
 
-- Primary product scope is learner iPhone PWA and native Android. For an explicitly requested Mini App, Admin PWA, website or desktop change, consult the same skill for generally applicable design principles, but respect that surface's actual behavior, native platform constraints and separately binding contracts. **Admin PWA** additionally follows [its browser UI contract](docs/admin-pwa/BROWSER_UI_CONTRACT.md); this does not authorize a learner-screen redesign of Admin or dormant desktop work.
+- Primary product scope is learner PWA + Telegram Mini App (one shared web product) and native Android. Apply shared web UI changes to both web hosts by default under the root scope rule. For Admin PWA, website or an authorized desktop change, respect actual surface constraints and separately binding contracts. **Admin PWA** additionally follows [its browser UI contract](docs/admin-pwa/BROWSER_UI_CONTRACT.md); this does not authorize a learner-screen redesign of Admin or dormant desktop work.
 - Root product, data, pedagogy, security, performance, localization, Git and CI policies remain in force; UI guidelines cannot override server-side entitlement/results, real pricing, safe authentication, actual lesson/quiz semantics, existing course data or owner-approved feature scope. A design reference or roadmap entry is not proof a feature is already shipped.
 - Keep the skill references readable and prefer targeted existing component/layout guidance. Do not add duplicate visual rules here. Use `frontend-design`, `webapp-testing` and Playwright when relevant to implementation/testing, subordinate to the HSK AI skill and the repository's technical policies.
 - The transferred 44 professional Markdown reference drafts include source-derived material with **unverified upstream reuse rights**. Do not treat their availability in Git as permission for commercial redistribution or vendor artwork/font reuse; verify rights or independently re-author them before publication/reuse outside internal review.
 
 ## Testing
 
-Mini App, Telegram integration, UI yoki learning-flow o‘zgarishidan keyin ta’sirlangan yo‘lga mos smoke checklarni bajargin:
+PWA/Mini App, Telegram integration, UI yoki learning-flow o‘zgarishidan keyin ta’sirlangan yo‘lga mos smoke checklarni bajargin. Umumiy web feature uchun ikkala runtime regressiyasini tekshir:
 - layout yoki route o‘zgarsa, ilova mobile viewport’da ochiladi
 - Telegram SDK/auth o‘zgarsa, ilova Telegram tashqarisida ham qulamaydi
 - quiz/practice o‘zgarsa, natija yuboriladi
