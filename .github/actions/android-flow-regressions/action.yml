@@ -24,6 +24,9 @@ runs:
         arch: x86_64
         profile: pixel_7
         disable-animations: true
+        # Retain GLES while investigating emulator loss during real refresh
+        # gestures in runs 48586714353/48655523250; do not skip or retry tests.
+        emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -feature -Vulkan
         working-directory: android
         script: |
           # Real screen composition, synthetic credentials / API fixtures.

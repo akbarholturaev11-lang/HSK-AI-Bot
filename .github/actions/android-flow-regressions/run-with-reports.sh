@@ -7,6 +7,28 @@ shift
 case "$distribution" in direct|play) ;; *) exit 64 ;; esac
 if [[ $# -eq 0 ]]; then exit 64; fi
 
+capture_host_diagnostics() {
+    local destination="$1"
+    # Synthetic CI host/device state only: no environment dump, app logcat,
+    # learner content or provider credentials. This must not replace a failure.
+    {
+        printf 'Host kernel\n'
+        uname -sr
+        if [[ -f /proc/meminfo ]]; then
+            printf '\nHost memory\n'
+            awk '/^(MemTotal|MemAvailable|SwapTotal|SwapFree):/' /proc/meminfo
+            printf '\nEmulator process memory\n'
+            ps -eo pid,stat,rss,vsz,comm | awk 'NR==1 || /qemu|emulator/'
+            printf '\nKernel emulator/OOM diagnostics\n'
+            sudo -n dmesg --color=never 2>/dev/null | grep -Ei 'qemu|emulator|out of memory|oom-kill|killed process|segfault' | tail -40 || true
+        fi
+        printf '\nADB devices\n'
+        timeout 5s adb devices -l || true
+        printf '\nADB state\n'
+        timeout 5s adb get-state || true
+    } > "$destination/host-diagnostics.txt" 2>&1 || true
+}
+
 capture_reports() {
     local test_status=$?
     trap - EXIT
@@ -15,6 +37,9 @@ capture_reports() {
     mkdir -p "$destination" || capture_status=$?
     if [[ $capture_status -eq 0 ]]; then
         adb pull "/sdcard/Pictures/hsk-inbox-qa/$distribution/." "$destination/" || capture_status=$?
+    fi
+    if [[ $test_status -ne 0 || $capture_status -ne 0 ]]; then
+        capture_host_diagnostics "$destination" || true
     fi
     if [[ $test_status -ne 0 ]]; then exit "$test_status"; fi
     exit "$capture_status"

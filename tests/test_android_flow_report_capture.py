@@ -20,16 +20,17 @@ class AndroidFlowReportCaptureTests(unittest.TestCase):
                 cwd=root, env={**os.environ, "PATH": str(root) + os.pathsep + os.environ["PATH"]},
                 capture_output=True,
             )
-            return result.returncode, (root / "capture-called").exists()
+            diagnostics = root / "app/build/reports/androidTests/inbox-direct/host-diagnostics.txt"
+            return result.returncode, (root / "capture-called").exists(), diagnostics.exists()
 
     def test_success_keeps_screenshots(self):
-        self.assertEqual(self.run_capture(0, 0), (0, True))
+        self.assertEqual(self.run_capture(0, 0), (0, True, False))
 
     def test_failed_test_still_collects_evidence_and_stays_failed(self):
-        self.assertEqual(self.run_capture(7, 0), (7, True))
+        self.assertEqual(self.run_capture(7, 0), (7, True, True))
 
     def test_capture_cannot_mask_the_original_failure(self):
-        self.assertEqual(self.run_capture(7, 4), (7, True))
+        self.assertEqual(self.run_capture(7, 4), (7, True, True))
 
     def test_missing_screenshots_are_not_a_successful_visual_check(self):
-        self.assertEqual(self.run_capture(0, 4), (4, True))
+        self.assertEqual(self.run_capture(0, 4), (4, True, True))

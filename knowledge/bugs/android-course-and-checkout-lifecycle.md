@@ -66,6 +66,28 @@ loss separate from an assertion failure and require fresh x86 CI evidence.
 - Keep Foundation, HSK 3.0 entitlement, daily allowance and normal lesson-order checks. Skip-preview is quiz material, not permission to open or complete a lesson.
 - Bind a course mutation to the course where its attempt began. UI generation checks alone cannot protect a server request already sent before navigation.
 
+## CI emulator disappearance during refresh
+
+- **Sabab:** PR #404 runs `48586714353` and `48655523250` lost the emulator
+  during the real leaderboard pull-to-refresh case. The latter completed all
+  170 Direct cases, then lost the device during the 125-case Play suite. The
+  failed case has no app assertion message, and the runner could no longer
+  reach emulator port 5554. A passing run (`48592274301`) used the same
+  Ubuntu 26.04 image and emulator 37.3.10 build 16970787, so neither version
+  drift nor a specific host exit cause is established by the old logs.
+- **Fix:** retain GLES rendering with `-feature -Vulkan`, following the
+  [Android emulator troubleshooting guidance](https://developer.android.com/studio/run/emulator-troubleshooting#vulkan),
+  and capture best-effort host memory, emulator process, filtered kernel and
+  bounded ADB diagnostics on failure. Preserve the original test/capture exit
+  status and all Direct/Play test classes; no automatic retry.
+- **Risk:** guest Vulkan rendering is excluded from this headless regression
+  job. This is a CI mitigation, not a physical-device or rendering acceptance
+  claim. Local API 35 ARM uses emulator 37.1.11, unlike CI's x86 build.
+- **Prevention:** report-capture regressions verify diagnostics on failure
+  without masking it (4 passed). With the GLES option, actual rating/refresh
+  input tests passed 8/8 in Direct and 8/8 in Play locally. Keep full-suite CI
+  and its diagnostics authoritative for the pushed candidate.
+
 ## Automatic prevention and release order
 
 `.github/actions/android-flow-regressions/action.yml` runs actual Compose course,
