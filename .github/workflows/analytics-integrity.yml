@@ -86,6 +86,7 @@ jobs:
           tests/test_course_learning_loop_business.py
           tests/test_course_learning_loop_safety.py
           tests/test_learning_loop_export.py
+          tests/test_learning_loop_analysis.py
           tests/test_course_learning_loop_postgres.py
           tests/test_course_learning_loop_adapters.py
           tests/test_course_exercise_receipts.py

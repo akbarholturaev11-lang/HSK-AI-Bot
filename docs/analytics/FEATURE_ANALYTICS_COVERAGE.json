@@ -1855,6 +1855,7 @@
     {"path": "app/admin_api/pwa_analytics_learning_loop_business.py", "flows": ["lessons"]},
     {"path": "app/admin_api/pwa_analytics_learning_loop_safety.py", "flows": ["lessons"]},
     {"path": "app/admin_api/pwa_learning_loop_export.py", "flows": ["lessons"]},
+    {"path": "app/admin_api/pwa_learning_loop_analysis.py", "flows": ["lessons"]},
     {"path": "app/admin_api/pwa_analytics_transport.py", "flows": ["lessons"]},
     {"path": "app/services/course_learning_loop_business_service.py", "flows": ["lessons"]},
     {"path": "app/services/course_knowledge_collection_service.py", "flows": ["lessons"]},
@@ -2136,6 +2137,10 @@
     {"path": "app/services/course_learning_loop_result_service.py", "flows": ["lessons"]}
   ],
   "exemptions": [
+    {
+      "path": "app/admin_api/pwa_learning_loop_analysis.py",
+      "reason": "Learning Loop D11: pure retained-assignment SRM diagnostics, expected 50/50 and two-sided binomial threshold p<.001, overall and by enrollment cohort. All valid assigned accounts, including immature ones, remain in the denominator; no exposure/response subset. Empty samples stay unchecked and invalid metadata requires investigation. Log-scaled tails avoid false exact-zero underflow and mark conservative bounds. Efficacy, commercial uplift and shipping decisions remain null/UNCALIBRATED. No SQL, recorder, event, runtime mode or entitlement change. Independent integer-combination fixtures, strict export projection and the real SQL/Admin browser chain cover the diagnostic."
+    },
     {
       "path": "app/admin_api/pwa_analytics_learning_loop_safety.py",
       "reason": "Learning Loop 4.3: read-only full SQL reduction over mature retained canonical assignments in [0,192) server hours. Accepted original XP refs stay separate by kind; legacy Mini App assistant error context and existing closed loop fallback facts are observed diagnostics, never full cross-platform failure/save rates. Finite priced stored AI usage estimates keep unpriced/invalid/absent coverage explicit and exclude any claim about TTS/media or infrastructure bills. No message content, model text, identity or arbitrary reason leaves the reader. No recorder, event, progress, reward or entitlement writer changes. Latency, satisfaction, complete cost and runtime contract equivalence remain unavailable. SQLite/PostgreSQL safety and existing export/browser chains cover it."

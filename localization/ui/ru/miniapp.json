@@ -1500,7 +1500,12 @@
     "ui.admin_pwa.analyticsLoopFallbackFacts": "Записи резервного сценария",
     "ui.admin_pwa.analyticsLoopUsageCost": "Оценка записанных расходов AI · USD",
     "ui.admin_pwa.analyticsLoopUnpricedUsage": "Записи без известной цены",
-    "ui.admin_pwa.analyticsLoopUsageAccounts": "Аккаунты с записью расходов AI"
+    "ui.admin_pwa.analyticsLoopUsageAccounts": "Аккаунты с записью расходов AI",
+    "ui.admin_pwa.analyticsLoopAllocation": "Learning Loop · баланс назначений",
+    "ui.admin_pwa.analyticsLoopAllocationNote": "Только сохранённые проверенные назначения; распределение 50/50. p < 0.001 или некорректные данные требуют проверки. Совпадение пропорций не доказывает эффективность или рост продаж. Калибровка и итоговое решение отсутствуют.",
+    "ui.admin_pwa.analyticsLoopIntegrityState": "Статус",
+    "ui.admin_pwa.analyticsLoopInvestigate": "Проверить",
+    "ui.admin_pwa.analyticsLoopUncalibrated": "Не откалибровано"
   },
   "maps": {
     "ui.course_v3.copy.copy1": {

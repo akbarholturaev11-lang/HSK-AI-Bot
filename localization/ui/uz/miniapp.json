@@ -1500,7 +1500,12 @@
     "ui.admin_pwa.analyticsLoopFallbackFacts": "Zaxira yo‘l qaydlari",
     "ui.admin_pwa.analyticsLoopUsageCost": "Yozilgan AI sarfi bahosi · USD",
     "ui.admin_pwa.analyticsLoopUnpricedUsage": "Narxi noma’lum qaydlar",
-    "ui.admin_pwa.analyticsLoopUsageAccounts": "AI sarfi qayd etilgan hisoblar"
+    "ui.admin_pwa.analyticsLoopUsageAccounts": "AI sarfi qayd etilgan hisoblar",
+    "ui.admin_pwa.analyticsLoopAllocation": "Learning Loop · tayinlashlar balansi",
+    "ui.admin_pwa.analyticsLoopAllocationNote": "Faqat saqlangan, tekshirilgan tayinlashlar; 50/50 taqsimot. p < 0.001 yoki yaroqsiz ma’lumot tekshiriladi. Mos nisbat samaradorlik yoki sotuv o‘sishini isbotlamaydi. Kalibrlash va yakuniy qaror hali yo‘q.",
+    "ui.admin_pwa.analyticsLoopIntegrityState": "Holat",
+    "ui.admin_pwa.analyticsLoopInvestigate": "Tekshirilsin",
+    "ui.admin_pwa.analyticsLoopUncalibrated": "Kalibrlanmagan"
   },
   "maps": {
     "ui.course_v3.copy.copy1": {

@@ -10,6 +10,7 @@ from fastapi.responses import Response
 from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS
 from app.admin_api.pwa_statistics_export import MAX_EXPORT_BYTES, _date
 from app.admin_api.pwa_analytics_learning_loop_safety import PROGRESSION_TYPES, FALLBACK_REASONS
+from app.admin_api.pwa_learning_loop_analysis import SRM_THRESHOLD
 
 ARMS = ("control", "treatment")
 COHORTS = ("new", "existing")
@@ -53,6 +54,43 @@ def _safety(data):
         "progression_events":_counts(data["progression_events"],PROGRESSION_TYPES),
         "fallback_facts":_counts(data["fallback_facts"],FALLBACK_REASONS),
         "recorded_usage_estimate_usd":_number(data["recorded_usage_estimate_usd"],amount=True,nullable=True)}
+
+
+def _flag(value):
+    if type(value) is not bool:
+        raise ValueError("Invalid allocation flag")
+    return value
+
+
+def _srm(data):
+    result = {**_counts(data,("control","treatment","assigned")),
+        **{key:_flag(data[key]) for key in ("checked","mismatch","p_value_is_upper_bound")},
+        "p_value":_number(data["p_value"],ratio=True,nullable=True)}
+    if (result['assigned']!=result['control']+result['treatment']
+            or result['checked']!=bool(result['assigned'])
+            or (result['checked'] and (result['p_value'] is None or result['p_value']<=0
+                                      or result['mismatch']!=(result['p_value']<SRM_THRESHOLD)))
+            or (not result['checked'] and (result['p_value'] is not None or result['mismatch']
+                                          or result['p_value_is_upper_bound']))):
+        raise ValueError("Invalid allocation check")
+    return result
+
+
+def _integrity(data):
+    if (data['status']!='UNCALIBRATED' or data['method']!='two_sided_binomial_50_50'
+            or data['threshold']!=SRM_THRESHOLD
+            or any(data[key] is not None for key in ('efficacy','commercial_uplift','shipping_decision'))):
+        raise ValueError("Unreviewed allocation analysis")
+    result = {'status':'UNCALIBRATED','method':'two_sided_binomial_50_50','threshold':SRM_THRESHOLD,
+        'overall':_srm(data['overall']),'cohorts':{key:_srm(data['cohorts'][key]) for key in COHORTS},
+        'invalid_assignments':_number(data['invalid_assignments']),'investigate':_flag(data['investigate']),
+        'scope':'retained validated enrollment; purged/invalid membership is not reconstructed',
+        'efficacy':None,'commercial_uplift':None,'shipping_decision':None}
+    if (any(result['overall'][arm]!=sum(c[arm] for c in result['cohorts'].values()) for arm in ARMS)
+            or result['investigate']!=bool(result['invalid_assignments'] or result['overall']['mismatch']
+                or any(c['mismatch'] for c in result['cohorts'].values()))):
+        raise ValueError("Invalid allocation coverage")
+    return result
 
 
 def learning_loop_export(data, query):
@@ -105,6 +143,7 @@ def learning_loop_export(data, query):
         "platform":"overall","period":query.period,"since":since.isoformat() if since else None,
         "generated_at":generated.isoformat(),"expires_at":expires.isoformat(),
         "status":"descriptive_uncalibrated","analysis":None,
+        "allocation_integrity":_integrity(source["allocation_integrity"]),
         "scope":"retained canonical enrollment; purged membership and outside-ledger history unavailable",
         "primary_window_hours":[24,192],"purchase_window_hours":[0,168],
         "safety_window_hours":[0,192],

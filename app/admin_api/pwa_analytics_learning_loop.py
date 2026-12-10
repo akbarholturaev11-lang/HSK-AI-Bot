@@ -19,6 +19,7 @@ from app.services.course_learning_loop_business_service import ownership_coverag
 from app.admin_api.pwa_analytics_learning_loop_safety import (
     add_safety, finish_safety, safety_group, safety_page,
 )
+from app.admin_api.pwa_learning_loop_analysis import allocation_integrity
 from app.services.course_learning_loop_service import (
     ASSIGNED_EVENT, ASSIGNMENT_KEY, EXPERIMENT_ID, Assignment, _utc, assignment_bucket,
 )
@@ -176,6 +177,7 @@ async def qualified_day_report(db, *, since, now):
                 "latency": None, "satisfaction": None, "save_failure_rate": None,
                 "runtime_source_score_access_reward_equivalence": None, "total_cost": None},
             "analysis": None,
+            "allocation_integrity": allocation_integrity(groups,invalid_assignments=invalid),
             "purchase_conversion": {"status": "descriptive_uncalibrated", "window_hours": [0, 168],
                 "denominator": "mature baseline-eligible canonical accounts; attempts remain separate",
                 "eligibility_policy": "retained financial ledger frozen at enrollment; legacy unknown",

@@ -92,6 +92,18 @@ equal satisfaction prompt denominators, complete cost and runtime source/score/
 access/reward equivalence remain null. Recorded zero error facts never certify
 absence of harm. The same fixed fields and limitations are in JSON/CSV.
 
+## Learning Loop allocation integrity
+
+All retained validated assignments, including immature accounts, enter the
+expected 50/50 two-sided binomial check. Overall and new/existing enrollment
+cohorts stay separate: a balanced total cannot hide opposing cohort imbalances.
+Empty samples remain unchecked; invalid assignment metadata or p < .001 requires
+investigation. Tiny tails use log-scaled summation, with a conservative positive
+upper bound when the final probability is below machine range. The fixed fields
+also pass through the allowlisted JSON/CSV export. This is allocation diagnostics;
+primary/CUPED, commercial inference and shipping decisions remain unavailable
+and `UNCALIBRATED` until the preregistered calibration.
+
 ## Learning Loop files
 
 `POST /api/admin/v1/analytics/export` accepts only `section=experiments`,

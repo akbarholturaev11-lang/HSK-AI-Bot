@@ -1500,7 +1500,12 @@
     "ui.admin_pwa.analyticsLoopFallbackFacts": "Сабтҳои роҳи эҳтиётӣ",
     "ui.admin_pwa.analyticsLoopUsageCost": "Арзёбии хароҷоти сабтшудаи AI · USD",
     "ui.admin_pwa.analyticsLoopUnpricedUsage": "Сабтҳои нархи номаълум",
-    "ui.admin_pwa.analyticsLoopUsageAccounts": "Ҳисобҳои дорои сабти хароҷоти AI"
+    "ui.admin_pwa.analyticsLoopUsageAccounts": "Ҳисобҳои дорои сабти хароҷоти AI",
+    "ui.admin_pwa.analyticsLoopAllocation": "Learning Loop · тавозуни таъйинот",
+    "ui.admin_pwa.analyticsLoopAllocationNote": "Танҳо таъйиноти нигоҳдошта ва санҷидашуда; тақсимоти 50/50. p < 0.001 ё маълумоти нодуруст бояд санҷида шаванд. Мувофиқати нисбат самаранокӣ ё афзоиши фурӯшро исбот намекунад. Калибркунӣ ва қарори ниҳоӣ ҳанӯз нестанд.",
+    "ui.admin_pwa.analyticsLoopIntegrityState": "Ҳолат",
+    "ui.admin_pwa.analyticsLoopInvestigate": "Санҷида шавад",
+    "ui.admin_pwa.analyticsLoopUncalibrated": "Калибр нашудааст"
   },
   "maps": {
     "ui.course_v3.copy.copy1": {

@@ -110,6 +110,19 @@ class LearningLoopExportTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             render_learning_loop_export(data,self.query("html"))
 
+    async def test_integrity_has_no_shipping_claim_and_rejects_inconsistent_counts(self):
+        original=await self.snapshot()
+        self.assertIsNone(learning_loop_export(original,self.query())['allocation_integrity']['shipping_decision'])
+        for field,value in (('shipping_decision','ship'),('investigate',True)):
+            bad=copy.deepcopy(original)
+            bad['metrics']['learning_loop']['outcomes']['allocation_integrity'][field]=value
+            with self.assertRaises(ValueError):
+                learning_loop_export(bad,self.query())
+        bad=copy.deepcopy(original)
+        bad['metrics']['learning_loop']['outcomes']['allocation_integrity']['overall']['assigned']+=1
+        with self.assertRaises(ValueError):
+            learning_loop_export(bad,self.query())
+
 
 class LearningLoopExportTransportTests(auth_fixtures.PaymentFixtures,unittest.IsolatedAsyncioTestCase):
     asyncSetUp = auth_fixtures.AdminPwaPaymentReviewTests.asyncSetUp
