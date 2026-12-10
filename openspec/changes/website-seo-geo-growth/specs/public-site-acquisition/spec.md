@@ -30,7 +30,7 @@ Public pages SHALL provide distinct, accurate, accessible human-readable content
 - **THEN** the existing authenticated subscription flow SHALL be reached for the verified same account after any required login/onboarding, preserving only a fixed validated intent; server-owned eligibility, current terms and explicit activation/payment confirmation remain authoritative, no arbitrary redirect or automatic purchase/activation
 #### Scenario: Existing download page
 - **WHEN** the approved homepage redesign is implemented
-- **THEN** the current download interface and existing platform-selection/installation behavior SHALL be retained; the homepage uses existing verified handoff routes without requiring a download UI redesign
+- **THEN** the existing first viewport and platform-selection/download behavior SHALL be retained; below-fold installation guidance and the existing post-download quick-guide dialog SHALL use the approved minimalistic layout with clear platform-specific steps, essential security information and accessible close/fallback states. Existing iPhone PWA guide and non-binary open behavior remain distinct; no new installer, false transfer status or distribution mechanism is required
 #### Scenario: User selects a platform
 - **WHEN** a user selects a supported download or PWA entry
 - **THEN** the existing platform-specific destination and permitted language handoff remain functional, including actual Android availability and iPhone browser PWA without a false native App Store claim
