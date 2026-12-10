@@ -88,7 +88,7 @@ class CompiledLearningLoopChainTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(accepted, 0)
         report = await self.admin_read("overall", section="experiments")
         self.assertEqual(report["metrics"]["learning_loop"]["receipts"]["answered"], accepted)
-        self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"])
+        self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"]["analysis"])
         for private in ("没关系", "Méi guānxi", "answer_index", "selected_index", "payload_json"):
             self.assertNotIn(private, json.dumps(report))
 
@@ -179,7 +179,7 @@ class CompiledLearningLoopChainTests(unittest.IsolatedAsyncioTestCase):
         report = await self.admin_read("overall", section="experiments")
         self.assertEqual(report["metrics"]["learning_loop"]["receipts"]["answered"], answered)
         self.assertEqual(report["metrics"]["learning_loop"]["receipts"]["shown"], answered // 3)
-        self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"])
+        self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"]["analysis"])
         for private in ("ishlayman", "answer_tokens", "display_overrides", "original_digest", "qa_note"):
             self.assertNotIn(private, json.dumps(report))
         self.assertEqual(source.read_bytes(), frozen)

@@ -359,9 +359,13 @@ class AdminPwaV10RegressionTests(unittest.IsolatedAsyncioTestCase):
                     # Positive canonical counts are pinned by the authenticated
                     # PostgreSQL map -> Admin chain in test_course_learning_loop_adapters.
                     # Result evidence is pinned by test_course_learning_loop_result_adapters.
-                    self.assertEqual(response["metrics"]["learning_loop"], {
+                    loop=response["metrics"]["learning_loop"]
+                    self.assertEqual(loop["outcomes"]["assignment_rows"],0)
+                    self.assertIsNone(loop["outcomes"]["analysis"])
+                    self.assertIsNone(loop["outcomes"]["purchase_conversion"])
+                    self.assertEqual({key:value for key,value in loop.items() if key != "outcomes"}, {
                         "assignment_facts": 0, "assigned_accounts": 0, "shadow_observations": 0,
-                        "fallback_facts": 0, "outcomes": None, "treatment_delivery": EMPTY_DELIVERY,
+                        "fallback_facts": 0, "treatment_delivery": EMPTY_DELIVERY,
                         "receipts": {"issued": 0, "started": 0, "shown": 0, "revealed": 0, "answered": 0},
                         "result_evidence": {"demonstration_facts": 0, "demonstrated_accounts": 0,
                                             "baseline_facts": 0},
