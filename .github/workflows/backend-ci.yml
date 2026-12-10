@@ -126,6 +126,8 @@ on:
       - "app/services/course_gamification_service.py"
       - "tests/test_lesson_complete_rank_window.py"
       - "tests/test_voice_practice_ai_transaction.py"
+      - "app/services/smart_reminder_messages.py"
+      - "tests/test_inbox_smart_feed.py"
       - "app/services/ai_provider.py"
       - "tests/test_ai_provider.py"
       - "tests/test_course_lesson_completion_proof.py"
@@ -221,7 +223,7 @@ jobs:
           python scripts/i18n_build_bot_catalogs.py --check
           python scripts/i18n_build_notification_catalogs.py --check
           python scripts/i18n_build_public_site_catalog.py --check
-          python -m unittest tests.test_bot_catalog_runtime tests.test_notification_catalog_runtime tests.test_course_notification_language tests.test_motivation_reminder_service tests.test_public_site
+          python -m unittest tests.test_bot_catalog_runtime tests.test_notification_catalog_runtime tests.test_course_notification_language tests.test_inbox_smart_feed tests.test_motivation_reminder_service tests.test_public_site
       - name: Test canonical Google Apple Telegram native sign-in and identity linking
         run: |
           python -m unittest \
@@ -451,6 +453,7 @@ jobs:
             tests/test_miniapp_course_map_concurrency.py \
             tests/test_lesson_complete_rank_window.py::PostgreSQLRankWindowTests \
             tests/test_voice_practice_ai_transaction.py::PostgreSQLVoiceAITransactionTests \
+            tests/test_inbox_smart_feed.py::PostgreSQLInboxSmartFeedTests \
             tests/test_limit_hit_deferred_analytics.py::LessonStartLimitHitPostgreSQLTests \
             tests/test_native_course_lesson_locking.py \
             tests/test_native_oauth_lifecycle.py::NativeOAuthConcurrencyTests \

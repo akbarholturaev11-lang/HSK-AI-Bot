@@ -3,8 +3,8 @@
 Runtime JSON is generated from textbook seeds. Keep editorial feedback in a
 separate, reproducible layer so rerunning the generator cannot erase it.
 
-Only explanations are modified: never mutate prompts, answers, card order,
-section IDs or the position-based material_ref contract.
+Explanations and explicitly guarded localized wording overrides are applied.
+Card order, section IDs, and material_ref positions remain unchanged.
 """
 from __future__ import annotations
 
@@ -31,10 +31,10 @@ def _answer(card: dict) -> str:
 
 
 def apply_nhsk1_pilot_feedback(payload: dict, path: Path = PILOT_PATH) -> dict:
-    """Return a copy with a validated set of localized explanations applied.
+    """Return a copy with validated localized teaching edits applied.
 
     Strict match protects against silently attaching an old hint to a new
-    exercise after generated card order changes. No other content changes.
+    exercise after generated card order changes.
     """
     if payload.get("level") != "nhsk1" or payload.get("source_lesson") != 1:
         return payload
@@ -85,6 +85,25 @@ def apply_nhsk1_pilot_feedback(payload: dict, path: Path = PILOT_PATH) -> dict:
         ):
             raise ValueError(f"N1 feedback overlay translation missing: {key}")
         updated = output_sections[sn][cn - 1]
+        if "ru_reverse_builder" in item:
+            if card["type"] != "reverse_builder":
+                raise ValueError(f"N1 Russian reverse builder target changed: {key}")
+            override = item["ru_reverse_builder"]
+            previous = override["expected_answer_tokens"]
+            answer = override["answer_tokens"]
+            current = card["answer_tokens"]["ru"]
+            bank = card["tokens"]["ru"]
+            by_word = {token.rstrip(",.!?").casefold(): token for token in answer}
+            if (len(previous) != len(answer) or len(answer) != len(by_word)
+                    or {token.casefold() for token in previous} != set(by_word)
+                    or current not in (previous, answer)
+                    or any(bank.count(token) != 1 for token in current)):
+                raise ValueError(f"N1 Russian reverse builder target changed: {key}")
+            # Keep bank positions and distractors; the amended tiles carry punctuation.
+            replacement = {token: by_word[token.casefold()] for token in previous} if current == previous else {}
+            updated["tokens"]["ru"] = [replacement.get(token, token) for token in bank]
+            updated["answer_tokens"]["ru"] = list(answer)
+            updated["translation"]["ru"] = " ".join(answer)
         updated["explanation"] = dict(translations)
         updated["learning_feedback"] = overlay["feedback_version"]
         applied += 1

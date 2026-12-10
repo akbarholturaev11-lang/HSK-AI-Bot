@@ -6,6 +6,9 @@ on:
     paths:
       - ".github/workflows/hsk30-nhsk1-quality.yml"
       - "scripts/hsk30/verify_nhsk1_learning_contract.py"
+      - "scripts/course_ru_builder_review.py"
+      - "localization/baselines/reviewed_ru_reverse_builders.json"
+      - "tests/test_course_ru_builder_review.py"
       - "scripts/hsk30/apply_learning_overlays.py"
       - "scripts/hsk30/build_nhsk1_source_assessment.py"
       - "scripts/hsk30/test_nhsk1_miniapp_retry.cjs"
@@ -23,6 +26,9 @@ on:
     paths:
       - ".github/workflows/hsk30-nhsk1-quality.yml"
       - "scripts/hsk30/verify_nhsk1_learning_contract.py"
+      - "scripts/course_ru_builder_review.py"
+      - "localization/baselines/reviewed_ru_reverse_builders.json"
+      - "tests/test_course_ru_builder_review.py"
       - "scripts/hsk30/apply_learning_overlays.py"
       - "scripts/hsk30/build_nhsk1_source_assessment.py"
       - "scripts/hsk30/test_nhsk1_miniapp_retry.cjs"
@@ -53,12 +59,15 @@ jobs:
       - name: Python syntax
         run: python -m py_compile scripts/hsk30/verify_nhsk1_learning_contract.py tests/test_nhsk1_learning_contract.py
       - name: Learning contract unit tests
-        run: python -m unittest discover -s tests -p test_nhsk1_learning_contract.py -v
+        run: |
+          python -m unittest discover -s tests -p test_nhsk1_learning_contract.py -v
+          python -m unittest discover -s tests -p test_course_ru_builder_review.py -v
       - name: Validate original N1 textbook source
         run: python scripts/hsk30/verify_nhsk1_source.py
       - name: Verify every N1 source checkpoint survives regeneration
         run: |
           python scripts/gen_course_v3_from_seed.py --track hsk30 --level nhsk1 --no-maps
+          python scripts/course_ru_builder_review.py --apply --level nhsk1
           git diff --exit-code -- app/static/course_v3_data/nhsk1/
       - name: Check Mini App JavaScript syntax
         run: |

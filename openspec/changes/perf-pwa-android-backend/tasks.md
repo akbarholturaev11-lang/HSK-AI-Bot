@@ -673,13 +673,55 @@ identity.
   - Lab: a repeat open is ready in 28–34 ms (was 180–197) with no
     placeholder frame; the first open is unchanged.
 
+- [x] 2.17 Home Screen launch follow-up (owner report, 2026-12-10).
+  - Existing launch beacons still show slow installed-iPhone starts. Trace
+    the worker/navigation boundary using the fixed launch lab and current
+    production timing; preserve the real shell and every session check.
+  - Enable capability-checked navigation preload in the existing worker;
+    consume the original navigation response without caching HTML, API data
+    or credentials. Unsupported/failed preload falls back to one ordinary
+    network read. Preserve Push, badge, click and versioned-static caching.
+  - Verify real Chromium/WebKit worker navigation, one network request,
+    authenticated redirects, failure/unsupported paths, existing Push tests,
+    shell/loading/auth regressions and comparable launch readings.
+  - PWA transport only; shared Mini App source/SDK, Android, Desktop and
+    access/payment/progress decisions have no behavior change. Record lab
+    limits separately from the owner's actual Home Screen acceptance (5.1).
+  - Verified: actual Chromium/WebKit preload overlaps network/worker work,
+    one original navigation request, cookie replacement/expired redirect,
+    unsupported/rejected preload fallback, Push and cache isolation. The
+    ordinary lab keeps a live worker and showed no material timing win;
+    do not claim a physical worker-start improvement from it.
+
+- [x] 2.18 Cache the course application code independently of its HTML.
+  - The canonical course is 918964 bytes (259732 gzip); its main inline
+    script alone is 708677 bytes (215956 gzip). Observed installed launches
+    receive full 200 HTML responses even on repeat opens. The ordinary lab
+    models warm HTML as 304, so add an explicit full-HTML repeat profile.
+  - Derive an immutable versioned script directly from the unchanged shared
+    source, at the same classic-script position. No generated source copy,
+    new dependency, private cache, auth bypass or business logic change.
+  - Preserve exact script bytes/order and shell geometry. Unknown versions
+    must not cache mismatched code. Keep a recoverable localized load error.
+  - Verify cold/full-HTML repeat launch, UZ/RU/TJ, error/retry, source/hash
+    invalidation, private HTML/auth guards, monitoring and both web runtimes.
+  - Verified: repeat full-HTML launch on the fixed 390px/slow-4G profile:
+    Chromium 2357 → 899.5 ms; WebKit 2004 → 793 ms; 271.2 → 61 KB.
+    The final low-priority script also improves WebKit cold first paint in
+    an inline/extracted/extracted/inline comparison: 2066.5 → 1563.5 ms,
+    course ready 3793 → 3573 ms. This is lab evidence, not physical iPhone
+    acceptance; the 1500 ms cold-shell goal is still not established.
+  - Source/hash/cache/auth tests, three-locale real browser repeat reads,
+    failed/stalled load → existing error → explicit retry, dependency order
+    and no new page exceptions pass. See the contract doc for method/limits.
+
 ## 3. Native Android (same initiative, after group 2)
 
 - [x] 3.1 The dictionary list keeps its scroll when returning from a word
   (`DictionaryScreen.kt`). Verified by `DictionaryScrollRestoreTest` (Pixel_8,
   direct flavour; it fails on the old code) and by `testPlayDebugUnitTest`.
   Merged in PR #346.
-- [ ] 3.2 Startup baseline and first-drawn report.
+- [x] 3.2 Startup baseline and first-drawn report.
   - Call `reportFullyDrawn()` once when the first useful Course frame (cached
     map or skeleton) is shown.
   - Measure cold and warm start for the play and direct release builds with
@@ -706,13 +748,34 @@ identity.
   owner's phone rows are filled in if one was provided; otherwise they are
   marked "not provided".
 
-  Status (2026-11-30): partial; the measurements are paused by the owner.
-  `ReportDrawnWhen` reports once at the first Course frame (cached map or
-  skeleton), verified by `CourseReportFullyDrawnTest`. The lab, before/after
-  QA builds and the run script are ready (`android/README.md`, "Lab"). No
-  startup numbers are recorded: on 2026-11-30 the shared host ran at load
-  20–40 and the Pixel_8 emulator swapped, so cold starts read 6–17 s instead
-  of ~2 s. Owner's phone: not provided. Remaining work: `ANDROID_CONTEXT.md` §4.
+  Status (2026-12-06): done. `ReportDrawnWhen` reports once at the first
+  Course frame (cached map or skeleton), verified by
+  `CourseReportFullyDrawnTest`. Before (5442cfa0 plus the measurement hook)
+  and after (62917566) were measured on Pixel_8 and on the low-end profile:
+  10 cold and 10 hot starts per build and flavour in ABBA order, plus the
+  slow 4G profile (150 ms, 1.6 Mbps) on direct. The numbers, method and
+  limits are in `ANDROID_CONTEXT.md` §4.
+  - Cold start differences between before and after are within noise on
+    both profiles and on slow 4G. A cold start plus one Course open sends 8
+    requests instead of 13 or 12 (direct) and 11 (play), and downloads
+    8.9 KB instead of about 15 KB.
+  - Warm start cannot be produced from the shell on the API 36 emulator, so
+    hot start is recorded instead.
+  - Requests and bytes were counted at the lab server; the app has no OkHttp
+    event log.
+  - The emulator's `network delay/speed` did not change TCP timing on this
+    image, so slow 4G was applied by a host-side TCP proxy in front of the
+    lab server.
+  - Baseline profile: not added. Cold is about 2.4 times hot, but compiling
+    the whole app ahead of time (`speed`, the most a profile can give)
+    shortens the first frame by 16% (1294 → 1086 ms) and fully drawn by 21%,
+    at +28 MB PSS. JIT and class loading do not dominate.
+  - The launch splash is now one second (owner, 2026-12-06): fully drawn
+    with animations on falls by 1.4 s on Pixel_8 and 1.5 s on the low-end
+    profile. `HskLaunchTimelineTest`, `HskLaunchSplashTimingTest`.
+  - The next startup cost is the serial auth chain (refresh, bootstrap,
+    assistant status, then map and onboarding); recorded, not changed.
+  - Owner's phone: not provided.
   Analytics Impact: none (no event or property changes).
   Monitoring Impact: none (no diagnostic code changes).
 - [x] 3.3 Replace the two full-screen loaders with `HskSkeleton` compositions
@@ -756,7 +819,7 @@ identity.
   All pass on Pixel_8 (direct).
   Analytics Impact: none (no event or property changes).
   Monitoring Impact: none (no diagnostic code changes).
-- [ ] 3.5 Jank, ANR and duplicate requests.
+- [x] 3.5 Jank, ANR and duplicate requests.
   - Record frame stats (`adb shell dumpsys gfxinfo`) for Course and Dictionary
     scrolling on Pixel_8 and the low-end profile.
   - Read ANR and crash data:
@@ -768,17 +831,31 @@ identity.
 
   Verify: before/after frame stats are recorded in `ANDROID_CONTEXT.md`.
 
-  Status (2026-11-30): partial; paused by the owner.
-  - Duplicate requests: a cold start plus one Course open sent 11 requests
-    and now sends 8 (counted at the lab server). Course is no longer
-    reloaded on top of its own load when the app returns to the foreground
-    or the Course tab is shown: `CourseViewModel.refreshOnShow()` and
-    `foregroundReturnObserver`, tested by `CourseRefreshQueueTest` and
-    `ForegroundReturnsTest`.
-  - Not done: gfxinfo for Course and Dictionary scrolling, and the ANR and
-    crash read. No Play vitals were provided; the exit reasons are in the
-    production `diagnostic_incidents` table, not in the logs, and were not
-    read (the Railway CLI session had expired).
+  Status (2026-12-07): done.
+  - Duplicate requests: a cold start plus one Course open sent 13 (direct)
+    or 11 (play) requests and now sends 8 (counted at the lab server).
+    Course is no longer reloaded on top of its own load when the app returns
+    to the foreground or the Course tab is shown:
+    `CourseViewModel.refreshOnShow()` and `foregroundReturnObserver`, tested
+    by `CourseRefreshQueueTest` and `ForegroundReturnsTest`.
+  - Frame stats for Course and Dictionary scrolling, before and after, are
+    in `ANDROID_CONTEXT.md` §4. Before and after are the same: group 3 did
+    not change scrolling code. Course on Pixel_8: 52.6% → 51.7% janky
+    frames, p90 101 → 99 ms; low-end: 41.6% → 43.1%, p90 89 ms both. The
+    absolute values are emulator values on a loaded host.
+  - ANR and crash read (2026-12-07, with the owner's permission, a
+    read-only transaction, counts only). No Play vitals were provided.
+    Production `diagnostic_incidents` has no Android `crash_uncaught`,
+    `crash_native` or `anr` incident; the only Android incident is one
+    `voice_practice` / `live_session_failed` on 1.7.35. Intake mode is
+    `all`. So no top offender was found and no code changed for it.
+  - Coverage is small, so this is not evidence of "no crashes". The
+    reporter reached `main` on 2026-11-13, after the last published direct
+    APK, 1.7.29 (60) of 2026-11-05. Of 24 Android devices seen in the last
+    7 days, 18 run 1.7.29 and 1 runs 1.7.21 (no reporter); only 5 run
+    1.7.32 or 1.7.35 (QA branches, with the reporter), for 4–5 days. Repeat
+    the read (query in `ANDROID_CONTEXT.md` §4) once a release with the
+    reporter reaches most users, or when Play vitals are provided.
   Analytics Impact: none (no event or property changes).
   Monitoring Impact: none (no diagnostic code changes).
 - [x] 3.6 Reliability flows (design decision 11).
@@ -813,7 +890,7 @@ identity.
   mapping is in `ANDROID_CONTEXT.md` §4.
   Analytics Impact: none (no event or property changes).
   Monitoring Impact: none (no diagnostic code changes).
-- [ ] 3.7 Android: the same rules as 2.11 and 2.12 (design decisions 15
+- [x] 3.7 Android: the same rules as 2.11 and 2.12 (design decisions 15
   and 16).
   - `LessonAdaptiveReview` and the Mistakes review screens grade with the
     key and record in the background, using the existing in-memory outbox.
@@ -826,17 +903,23 @@ identity.
   waiting), and the 1.3-style before/after on Pixel_8 and the low-end
   profile.
 
-  Status (2026-11-30): partial; paused by the owner. Local grading in both
-  review screens with background recording, the Pro, trial and limit
-  structure, the parity and held-answer tests are done. The 1.3-style
-  before/after timings are not recorded; the lab can hold the answer
-  request (`serve --hold-file`) and seed mistakes (`seed-mistakes`).
+  Status (2026-12-06): done. Local grading in both review screens
+  with background recording, the Pro, trial and limit structure, and the
+  parity and held-answer tests were done earlier. The 1.3-style before and
+  after, median time from the Tekshirish tap to the verdict in Mistakes
+  review (12 questions):
+  - Pixel_8: 225 → 170 ms; with the answer request held 3 s, 3245 → 168 ms.
+  - Low-end profile: 228 → 142 ms; held, 3237 → 158 ms.
+  The limit sheet draws its title without waiting for the held subscription
+  requests and shows no loading text (Pixel_8; it needs a free account
+  whose allowance is spent). Lab tests: `ReviewFeedbackTimingTest`
+  and `LimitSheetTimingTest` (`android/lab/`, run with `-e timing 1`).
   Analytics Impact: none (no event or property changes).
   Monitoring Impact: none (no diagnostic code changes).
 
 ## 4. Backend (after group 3)
 
-- [ ] 4.1 `POST /api/v3/lesson/complete`.
+- [x] 4.1 `POST /api/v3/lesson/complete`.
   - In a real-Postgres test, record the statement count and the time of each
     step: rank before, award, rank after, analytics, mistakes.
   - If the leaderboard dominates, replace both calls with one bounded query
@@ -875,7 +958,18 @@ identity.
   Android `CourseRepositoryTest` is left to the Android owner; the JSON is
   unchanged. Contract doc, "Lesson completion: the rank window, not the
   whole league (task 4.1)".
-- [ ] 4.2 `POST /api/v3/lesson/start` p90 ≈400 ms against p50 ≈62 ms. Find the
+
+  Status (2026-12-06): the production reading is recorded. After the
+  2026-12-01 deploy the daily p50 is 179–260 ms and p95 273–873 ms, the same
+  as before within noise; the production league is small. Only the Android
+  `CourseRepositoryTest` is left, for the Android owner.
+
+  Status (2026-12-07): done. The Android `CourseRepositoryTest` passes on
+  main `cf738a34`, which holds the 4.1 code (#367): 40 tests, 0 failures
+  (`testPlayDebugUnitTest`). It also passed in the full Android unit run and
+  the Android CI of #399. The completion JSON is unchanged, so the Android
+  client needed no change.
+- [x] 4.2 `POST /api/v3/lesson/start` p90 ≈400 ms against p50 ≈62 ms. Find the
   slow mode (content load, cache miss or lock) from `railway logs --http` and a
   cold/warm timing test. Fix only if the cause is in the app. Verify:
   production p90 after deploy, or a recorded external cause.
@@ -890,7 +984,13 @@ identity.
   is `tests/test_limit_hit_deferred_analytics.py`, in the CI PostgreSQL step.
   Contract doc, "Lesson start: a denied start no longer waits 350 ms
   (task 4.2)".
-- [ ] 4.3 `GET /api/v3/pwa/profile` p99 spike of 3.4 s. Find the slow call in
+
+  Status (2026-12-06): verified in production. Denied starts went from a
+  daily p50 of 398–399 ms to 57–119 ms. The route p90 went from 247–409 ms
+  to 77–151 ms, except 692 ms on 12-05. That day's p90 is one of four rare
+  slow allowed starts (692–865 ms in three days). The same tail was there
+  before the fix, and it is not the lock. Its cause is not identified.
+- [x] 4.3 `GET /api/v3/pwa/profile` p99 spike of 3.4 s. Find the slow call in
   the HTTP logs. Fix it, or record that the cause is external. Verify: the
   existing profile tests pass, and production p99 after deploy.
 
@@ -907,6 +1007,14 @@ identity.
   tests pass, 194 of 195; the one failure is a live-voice timing test that
   passes alone. Contract doc, "Profile: the 3.3 s spike and slow first opens
   (task 4.3)".
+
+  Status (2026-12-06): no spike since. The daily p50 is 67–141 ms and the
+  highest p95 365 ms, at 2–7 opens a day. The box stays open for the
+  owner's decision on stored totals.
+
+  Status (2026-12-07): closed by the owner's decision. The cause stays as
+  recorded and there is no code change: no stored answer totals. Look at it
+  again if the daily p95 of `GET /api/v3/pwa/profile` goes over 1 s.
 - [x] 4.4 Network gap and payload sizes.
   - With 7 days of 1.4 beacons, compare client TTFB p75 to server p95 per
     platform.
@@ -930,7 +1038,7 @@ identity.
   gzip sizes: session 0.1 KB, course map 4.9–12.4 KB, profile 0.8 KB. No
   answer is near 20% of the 720 KB cold launch, so there is no follow-up.
   Contract doc, "Network gap and launch payload sizes (task 4.4)".
-- [ ] 4.5 External calls and AI responsiveness (design decision 10).
+- [x] 4.5 External calls and AI responsiveness (design decision 10).
   - From `railway logs --http`, record p50/p95 for the learner AI endpoints
     named in design decision 10 (voice message, pronounce, Android
     assistant messages, live-socket connect), and the fallback-path share.
@@ -964,7 +1072,25 @@ identity.
   - Not done: the production p50/p95 and fallback share, the check of the
     other external bounds, and the time to first useful response. Nothing
     is recorded in the contract doc yet.
-- [ ] 4.6 Inbox feed after Smart reminders (#349). Each Smart row now
+
+  Status (2026-12-06): done, recorded in the contract doc, "External calls
+  and AI responsiveness (task 4.5)".
+  - Pronunciation is the only learner AI wait with traffic. Its p50 was
+    1.3–2.1 s until 12-02. From 12-03 to 12-05 it was 1.6–5.7 s, and p95
+    up to 14.4 s on Android. Gemini `503` "high demand" errors clustered in
+    the same days, which points to the provider. The speech-to-text time is
+    not logged, so this is not proven.
+  - Voice message turns had one call in 7 days. The Android assistant POST
+    takes 39–54 ms because the answer runs in the background; the answer
+    time is not logged. Live connect time is not in the HTTP metrics.
+  - Fallback share: 8 of about 490 calls, under 2%. One was the Gemini
+    free-tier limit of 15 requests a minute; the fallback answered.
+  - Every other external call on a learner path is bounded: TTS 9 s, 35 s
+    and 5 s; push 6 s and 8 s; currency 5 s; Google and Apple sign-in 8 s;
+    Lava 10 s.
+  - For pronunciation the score is the first useful response, so streaming
+    would show nothing earlier. Nothing is built.
+- [x] 4.6 Inbox feed after Smart reminders (#349). Each Smart row now
   resolves its template with its own `notification_templates` query, up to
   20 per page.
   - Record the feed route's production p50/p95 and SQL statement count for
@@ -975,6 +1101,36 @@ identity.
 
   Verify: a real-Postgres test counts statements for a 20-row Smart page
   and shows the same texts in UZ, RU and TJ.
+
+  Status (2026-12-06): the code and test are done; the production reading
+  after deploy is pending. The cost appears only when a row's stored
+  language differs from the reader's, after a language switch. Every route
+  asks for the default 8-row page; 20 is the cap. Read in another language,
+  the 8-row page issued 9 statements and the 20-row page 21. On local
+  PostgreSQL it took 15.6–19.2 ms against 3.0–3.6 ms for a page with no
+  Smart rows, far over 10%. The feed now reads each template once per page:
+  2 statements and 3.1 ms at either size, with the same texts in UZ, RU and
+  TJ for library, custom and disabled templates. The D33 library is unchanged.
+  `tests/test_inbox_smart_feed.py` runs on SQLite and real PostgreSQL and
+  fails on the old code. Production before the change:
+  `/api/v3/pwa/notifications` p50 21–39 ms at 1–3 calls a day;
+  `/api/v3/android/notifications` p50 43 ms. Contract doc, "Inbox feed: one
+  template read per page (task 4.6)".
+
+  Status (2026-12-07): still pending. #398 went live on 2026-12-06 at
+  07:29 UTC. By 16:43 UTC neither feed route had a call after the deploy
+  (Railway HTTP metrics: the last `/api/v3/pwa/notifications` call was on
+  2026-12-04, the last `/api/v3/android/notifications` call on 2026-12-03).
+  Read the routes again after about a week of traffic.
+
+  Status (2026-12-10): post-deploy reading complete. Railway service-scoped
+  HTTP logs from 2026-12-06 07:29 UTC through 2026-12-10 show 2 PWA calls
+  (20, 28 ms; p50 24 ms, nearest-rank p95 28 ms) and 6 Android calls
+  (24–40 ms; p50 31.5 ms, p95 40 ms), all 200. This is a small sample and
+  carries no page-language/Smart-row dimension: it establishes no observed
+  route regression, not a population-wide latency improvement. The isolated
+  local PostgreSQL/SQLite regression passes again (8 tests, 48 subtests),
+  including 8/20 rows, UZ/RU/TJ, custom/disabled templates and query counts.
 
 ## 5. Owner acceptance
 
@@ -994,6 +1150,10 @@ identity.
   wrong at once, and the Pro, trial and limit windows open at once. The
   Android dictionary returns to the same row.
   Record the result in the contract doc.
+  - Owner report (2026-12-10): installed iPhone launch is still slow on the
+    preceding release. Tasks 2.17/2.18 repair the measured delivery costs;
+    record actual post-deploy Home Screen results before closing this gate.
+    The physical Android check and the WebKit cold-shell goal remain open.
 - [x] 5.2 Record the owner's decisions in design.md before 2.5 starts:
   - root-tab drag (a);
   - panda only at a session start, with skeletons for the hubs;

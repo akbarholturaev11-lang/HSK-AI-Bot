@@ -10,7 +10,10 @@ import android.os.VibratorManager
 import android.provider.Settings
 import com.pomp.hskai.R
 
-/** Short, local launch-only chime. Never holds up app loading or requests permissions. */
+/**
+ * Short, local launch-only chime. Never holds up app loading or requests
+ * permissions. The player releases itself when the chime ends or fails.
+ */
 internal class HskLaunchFeedback(private val context: Context) {
     private var player: MediaPlayer? = null
 
@@ -21,6 +24,8 @@ internal class HskLaunchFeedback(private val context: Context) {
             if (manager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0) return
             player = MediaPlayer.create(context, R.raw.hsk_launch_gold)?.apply {
                 setVolume(0.4f, 0.4f)
+                setOnCompletionListener { this@HskLaunchFeedback.release() }
+                setOnErrorListener { _, _, _ -> this@HskLaunchFeedback.release(); true }
                 start()
             }
         } catch (_: Exception) {

@@ -1822,8 +1822,14 @@ was added.
 
 **Production baseline** (Railway HTTP metrics, 7 days to 2026-11-30):
 `/api/v3/lesson/complete` daily p50 194–247 ms, p95 217–1098 ms;
-`/api/v3/pwa/lesson/complete` p50 164–339 ms. The after-deploy p50/p95 is
-still to be read.
+`/api/v3/pwa/lesson/complete` p50 164–339 ms.
+
+**After deploy** (#367, live 2026-12-01; Railway HTTP metrics to
+2026-12-05): `/api/v3/lesson/complete` daily p50 179–260 ms, p95
+273–873 ms, at 9–16 completions a day. `/api/v3/pwa/lesson/complete` p50
+161–204 ms. That is the same as before, within day-to-day noise. The
+production league is small, so the bounded read saves little there today.
+The gain measured above appears at hundreds of learners.
 
 **Tests** (2026-11-30):
 - `tests/test_lesson_complete_rank_window.py`, on SQLite and, with
@@ -1921,7 +1927,21 @@ Those that commit after the denial can take the same flag. The legacy
 lesson-flow service returns without a commit, so it must keep the
 second-connection write.
 
-**Production** p90 after deploy is still to be read.
+**Production after deploy** (#367, live 2026-12-01; Railway HTTP
+metrics):
+- Denied starts (`403`) on `/api/v3/lesson/start`: daily p50 398–399 ms on
+  2026-11-29 and 11-30, then 57–119 ms from 12-02 to 12-05. On the PWA
+  route: 387 ms before, 47 ms after.
+- Allowed starts (`200`) are unchanged: p50 49–67 ms.
+- Route p90, all answers: 247–409 ms before. After: 77–151 ms from 12-01 to
+  12-04, and 692 ms on 12-05.
+
+The 12-05 figure is not the lock. With 13 starts that day, the p90 is the
+second slowest one. From 12-04 to 12-06 four allowed starts took
+692–865 ms; the others took 39–60 ms. Two of the four came from one
+learner. This tail was there before the fix too: allowed p95 385–586 ms and
+p99 459–748 ms on 11-29 and 11-30. Its cause is not identified, and it is
+not the mode this task fixed.
 
 ## Profile: the 3.3 s spike and slow first opens (task 4.3)
 
@@ -2002,6 +2022,15 @@ Neither is built here.
 a live-voice timing test. It does not call the profile, and it passes when
 run alone.
 
+**After 2026-12-01** (Railway HTTP metrics to 12-04): no spike recurred.
+`GET /api/v3/pwa/profile` daily p50 67–141 ms, highest p95 365 ms, at 2–7
+opens a day. That is too little traffic to say the cause is gone, so the
+stored-totals decision stays with the owner.
+
+**Decision** (owner, 2026-12-07): close 4.3 without stored totals. The cause
+above stays the record. Look at it again if the daily p95 of
+`GET /api/v3/pwa/profile` goes over 1 s.
+
 ## Network gap and launch payload sizes (task 4.4)
 
 No code change and no infrastructure change. These are readings.
@@ -2063,6 +2092,210 @@ comes near 20% of it, so none becomes a follow-up. The largest single
 launch answer is the course HTML itself, 246 KB compressed. Every Home
 Screen worker launch downloads it in full (1.4: `kb` p50 297, never a
 `304`). That is already 1.4's open owner decision, not a new one.
+
+## External calls and AI responsiveness (task 4.5)
+
+**Code changes** (#367, live 2026-12-01):
+- Voice upload turns, pronunciation scoring and Live turn evaluation
+  commit before every AI call. Before, they held an open transaction through
+  it. An upload turn also held the AI budget row and a key lock on the user
+  row through the reply call. Both usage rows are now written after both
+  calls. `tests/test_voice_practice_ai_transaction.py` checks this on SQLite
+  and PostgreSQL, and fails on the old code.
+- The OpenAI fallback client uses the primary's timeout
+  (`AI_PRIMARY_TIMEOUT_SECONDS`, 30 s) and 2 retries. Before, the SDK
+  default applied: 600 s per attempt. `tests/test_ai_provider.py` checks the
+  configured values.
+
+**AI endpoints** (Railway HTTP metrics, `200` answers, 2026-11-29 to
+12-05). Pronunciation scoring is the only learner AI wait with real traffic.
+
+| Route | Calls, 11-29 to 12-05 | p50, 11-29 to 12-02 | p50, 12-03 to 12-05 | p95, 12-03 to 12-05 |
+|---|---|---|---|---|
+| `/api/voice-practice/pronounce` (Telegram) | 312 | 1.4–2.0 s | 1.6–3.2 s | 8.8–9.3 s |
+| `/api/v3/android/voice/pronounce` | 130 | 1.6–2.1 s | 4.1–5.7 s | 11.3–14.4 s |
+| `/api/v3/pwa/voice/pronounce` | 47 | 1.3–2.0 s | 1.9–2.4 s | 2.3–4.0 s |
+
+- Before 12-03 the p95 was 1.8–5.7 s on every platform. The slowdown starts
+  two days after the deploy. Database-only routes did not slow down in the
+  same days. Seven of the week's eight fallbacks (below) came from Gemini
+  between 12-03 and 12-05, which points to the provider. The app does not
+  log how long the speech-to-text step takes, so this is not proven.
+  Android grew the most; an Android client change in the same days is not
+  ruled out.
+- Voice message turns: one call in 7 days (`/api/voice-practice/message`).
+  The PWA and Android message routes had none.
+- Android assistant: `POST …/assistant/conversations/{id}/messages` answers
+  in 39–54 ms. It only queues the request; the answer runs in the
+  background, and the client polls `…/assistant/requests/{id}`. The time to
+  the answer is not logged (`assistant_completed` is not in the Railway
+  logs), so it cannot be read.
+- Live voice: two socket connects in the week. The HTTP metrics carry no
+  duration for a WebSocket upgrade, so connect time cannot be read.
+
+**Fallback share.** Eight fallback warnings from 11-29 to 12-06, against
+about 490 pronunciation calls alone, so under 2%:
+- six speech-to-text fallbacks on Gemini `503` "high demand" (one on 11-29,
+  five from 12-03 to 12-05);
+- one chat fallback on `503` (12-05);
+- one chat fallback on `429` (12-04). The Gemini project hit its free-tier
+  limit of 15 requests a minute for `gemini-3.5-flash-lite`. The fallback
+  answered, so the learner was not affected.
+
+**Other external calls on learner paths** all have an explicit bound:
+
+| Call | Bound | Source |
+|---|---|---|
+| TTS | 9 s; 35 s with 5 s connect; 5 s with 3 s connect | `app/services/tts_service.py` |
+| Android push (FCM) | 6 s | `app/services/android_push_service.py` |
+| Web push | 8 s | `app/services/webpush_transport.py` |
+| Currency rates | 5 s | `app/services/subscription_currency_service.py` |
+| Google and Apple sign-in | 8 s | `app/services/google_auth.py`, `app/services/apple_auth.py` |
+| Lava checkout | 10 s, 5 s connect | `app/services/lava/client.py` |
+
+The design's earlier "push, currency and OIDC use 5–6 s" was not exact; the
+table has the real values.
+
+**Time to the first useful response.** For pronunciation the useful answer
+is the score, and the score needs the whole AI answer, so streaming would not
+show anything earlier. Reply turns, which could stream, have almost no
+traffic. So there is no streaming evidence to write, and nothing is built.
+
+**For the owner:**
+- If pronunciation stays slow, a timing line for the speech-to-text and
+  reply steps (durations only, no learner data) would show whether the
+  provider is the cause. This is a proposal; nothing is added.
+- The Gemini free-tier limit (15 a minute per model) was reached once. More
+  learners at once would send more calls to the paid fallback. Moving the
+  Gemini project to a paid tier is a billing decision.
+
+**Tests** (2026-12-01): the 23 voice and AI test modules pass, 422 tests.
+
+## Installed iPhone repeat launch: cache code separately (tasks 2.17–2.18)
+
+Existing December 3–10 launch beacons still show slow Home Screen opens:
+24 worker-controlled launches have course-ready p50 3917 ms/p75 5094 ms.
+Seven without a worker have p50 2602 ms. These small, unmatched groups are
+a lead, not causal proof. Installed launches frequently redownload the
+entire HTML as 200; an ordinary warm lab 304 did not model that cost.
+
+The main classic-script block is now derived byte-for-byte from the
+unchanged canonical shared HTML and addressed by its SHA-256. Only that
+public code can be immutable; HTML still passes the server's session gate
+and stays `private, no-cache`, and APIs remain private. Unknown script
+versions are no-store 404. One bounded compilation cache uses source file
+metadata. No generated source copy, database migration or dependency.
+The current HTML is 45047 gzip bytes, versus 259732 bytes for the shared
+inline source; the runtime itself is unchanged. Its fetch priority is low
+so first-viewport render assets take precedence on a cold open.
+
+Run the existing lab with the observed full-HTML repeat behavior:
+
+```bash
+.venv/bin/python scripts/measure_pwa_lab.py --parts launch --widths 390 --runs 2 --course-html-200 --out lab.json
+```
+
+The flag changes only course conditional-GET handling in the synthetic
+fixture; compression, network shaping, static caching, service worker,
+auth-shaped fixture and HTML cache headers retain the documented profile.
+Before: canonical inline application code plus task 2.17's preload.
+After: the identical code in the versioned script. Two cold/warm pairs per
+engine, 390 px, 150 ms/1.6 Mbps, Chromium 4x CPU, WebKit unthrottled:
+
+| Repeat full-HTML open | Before | After |
+|---|---:|---:|
+| Chromium course ready | 2357 ms | 899.5 ms |
+| WebKit course ready | 2004 ms | 793 ms |
+| Transferred bytes, either engine | 271.2 KB | 61.0 KB |
+| Chromium CLS | 0 | 0 |
+| Page exceptions | 0 | 0 |
+
+A final WebKit cold comparison alternated inline/extracted/extracted/inline
+on the same harness: median first paint 2066.5 → 1563.5 ms, course ready
+3793 → 3573 ms. The low-priority runtime avoids competing with the shell's
+critical assets. This is better than the inline baseline but does **not**
+establish the 1500 ms cold-shell goal or real Home Screen process startup.
+Physical acceptance remains task 5.1; do not archive the whole initiative.
+
+Navigation preload starts the authenticated network read during worker
+startup where supported, consumes its original status/redirect and never
+caches a document. Unsupported/failed preload uses the original fetch.
+Real-browser delayed-dispatch tests prove overlap and one request. The
+ordinary live-worker/304 lab showed no material timing win from preload
+alone. Disable preload before reverting to a worker that cannot consume it.
+
+Failed or ten-second stalled runtime loading shows the existing course
+error card with canonical UZ/RU/TJ `courseLoadError.*` and explicit reload
+retry. Dependent scripts retain their original parser order/scope and are
+not initialized after a missing runtime. Tests cover exact source bytes,
+hash rotation/unknown versions, bounded cache, private/authenticated HTML,
+three-locale browser repeat caching, failure/stall/retry, Push and cookie
+replacement/expiry on Chromium and WebKit. Shared Mini App source and SDK,
+Android/API/payment/grade contracts, and frozen Desktop code are unchanged.
+Analytics Impact: existing readiness beacon/events are unchanged; failed
+pre-runtime launches have no readiness beacon. Monitoring Impact: existing
+page-level course diagnostics and private intake remain unchanged.
+
+## Inbox feed: one template read per page (task 4.6)
+
+**Where.** `CourseNotificationService.list_for_user` builds the Inbox feed
+for `/api/v3/pwa/notifications`, `/api/v3/android/notifications`, the
+course map (`/api/v3/map` and `/api/v3/pwa/map`) and the desktop course.
+Every caller asks for the default page of 8 rows (`MAX_FEED_ITEMS`); 20 is
+the cap.
+
+**When it costs.** A row keeps the text it was sent with. If the learner
+now reads in another language, rows with an Admin template are rebuilt in
+that language. Since #349 each Smart row read `notification_templates`
+again for this. Other template keys were already read once per page. A row
+in the reader's own language needs no read.
+
+**Before** (local PostgreSQL 15, `list_for_user`, median of 400 runs):
+
+| Page | Statements | p50 |
+|---|---|---|
+| 8 rows, no Smart rows | 1 | 3.0 ms |
+| 8 Smart rows, same language | 1 | 2.3 ms |
+| 8 Smart rows, another language | 9 | 19.2 ms (+548%) |
+| 20 rows, no Smart rows | 1 | 3.6 ms |
+| 20 Smart rows, another language | 21 | 15.6 ms (+335%) |
+
+That is far over the 10% threshold, so the template is now read once per
+key per page. `feed_variant` (`app/services/smart_reminder_messages.py`)
+applies each row's stored variant to the template that was already read.
+The D33 text library is unchanged. `resolve_for_feed`, which the push copy
+uses for one row, behaves as before.
+
+**After:** 2 statements at either page size. A Smart page read in another
+language takes p50 3.1 ms for 8 and for 20 rows, against 2.3–2.6 ms for a
+page with no Smart rows in the same run. What is left is the one template
+read. The machine was under heavy load during both runs, so compare rows
+within a run, not across runs.
+
+**Production** before the change (Railway HTTP metrics, 7 days to
+2026-12-05): `/api/v3/pwa/notifications` daily p50 21–39 ms, 1–3 calls a
+day; `/api/v3/android/notifications` p50 43 ms, p95 45 ms, 6 calls on one
+day. A cross-language Smart page is rare, so the route p50 will barely
+move.
+
+**Post-deploy reading (2026-12-10).** Service-scoped Railway HTTP logs from
+the #398 deploy (2026-12-06 07:29 UTC) through December 10 contain two PWA
+reads (20 and 28 ms, median 24 ms, nearest-rank p95 28 ms) and six Android
+reads (24–40 ms, median 31.5 ms, p95 40 ms). All return 200. This small
+sample shows no observed route regression; it cannot establish a typical
+cross-language Smart-page improvement because logs do not identify that
+page composition. On December 10, the isolated PostgreSQL and SQLite
+regression passes again: 8 tests and 48 UZ/RU/TJ/page/template subtests.
+
+**Test.** `tests/test_inbox_smart_feed.py`, on SQLite and, with
+`PWA_PARITY_TEST_DATABASE_URL`, on real PostgreSQL. It reads an 8-row and a
+20-row Smart page in UZ, RU and TJ. It checks that the page equals the
+per-row build from #349, and that the RU and TJ pages show the library
+variant in that language. It runs this with no template row, with a custom
+RU text, and with the template disabled. A page read in another language
+issues 2 statements, one of them the template read. A same-language or
+non-Smart page issues 1. The test fails on the old code (9 and 21
+statements).
 
 ## Backend course-map template cache
 

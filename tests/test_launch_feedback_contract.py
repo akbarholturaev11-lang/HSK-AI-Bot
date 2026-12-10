@@ -41,9 +41,11 @@ class LaunchFeedbackContractTests(unittest.TestCase):
         self.assertIn("LaunchedEffect(launch)", BRAND)
         self.assertIn("if (!launch) return@LaunchedEffect", BRAND)
         self.assertIn("feedback.play()", BRAND)
-        self.assertIn("delay(570)", BRAND)
-        self.assertIn("delay(1340)", BRAND)
-        self.assertIn("feedback.release()", BRAND)
+        # The haptics land on the 570/1910 ms beats of the one-second launch.
+        self.assertIn("delay(launchRealMillis(570f))", BRAND)
+        self.assertIn("delay(launchRealMillis(1910f) - launchRealMillis(570f))", BRAND)
+        # The chime outlasts the launch: it releases itself instead of being cut.
+        self.assertIn("setOnCompletionListener { this@HskLaunchFeedback.release() }", FEEDBACK)
         self.assertIn("R.raw.hsk_launch_gold", FEEDBACK)
         self.assertIn("AudioManager.RINGER_MODE_NORMAL", FEEDBACK)
         self.assertIn("Settings.System.HAPTIC_FEEDBACK_ENABLED", FEEDBACK)
@@ -51,8 +53,12 @@ class LaunchFeedbackContractTests(unittest.TestCase):
 
     def test_android_launch_uses_mini_app_frame_accurate_timeline(self):
         # A single absolute clock means no device-dependent chained spring delays.
-        self.assertIn("elapsedMs.animateTo(2920f", BRAND)
-        self.assertIn("tween(2920, easing = LinearEasing)", BRAND)
+        # Android plays the Mini App's 2,920 ms timeline in one second (owner,
+        # 2026-12-06): every beat keeps its place, the whole launch is faster.
+        self.assertIn("internal const val LAUNCH_TIMELINE_MS = 2920f", BRAND)
+        self.assertIn("internal const val LAUNCH_PLAY_MS = 1000", BRAND)
+        self.assertIn("elapsedMs.animateTo(LAUNCH_TIMELINE_MS", BRAND)
+        self.assertIn("tween(LAUNCH_PLAY_MS, easing = LinearEasing)", BRAND)
         self.assertNotIn("spring(", BRAND)
         for marker in (
             "launchPhase(elapsedMs, 0f, 520f",
@@ -87,8 +93,8 @@ class LaunchFeedbackContractTests(unittest.TestCase):
         self.assertIn("HskBrandLoader(launch = true, holdLaunchFrame = true)", activity)
         self.assertNotIn("SplashScreen()", activity)
         self.assertIn("holdLaunchFrame: Boolean = false", BRAND)
-        self.assertIn("Animatable(if (launch && holdLaunchFrame) 2920f else 0f)", BRAND)
-        self.assertIn("elapsedMs.snapTo(2920f)", BRAND)
+        self.assertIn("Animatable(if (launch && holdLaunchFrame) LAUNCH_TIMELINE_MS else 0f)", BRAND)
+        self.assertIn("elapsedMs.snapTo(LAUNCH_TIMELINE_MS)", BRAND)
         self.assertIn("if (holdLaunchFrame) return@LaunchedEffect", BRAND)
         self.assertIn("feedback.pulse(strong = false)", BRAND)
         self.assertIn("feedback.pulse(strong = true)", BRAND)

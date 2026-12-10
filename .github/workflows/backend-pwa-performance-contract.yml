@@ -65,6 +65,10 @@ jobs:
         run: python -m unittest -v tests.test_measure_pwa_lab
       - name: Keep every learner icon in the PWA icon subset
         run: python scripts/build_pwa_icon_subset.py --check
+      - name: Protect navigation preload and Push worker contracts
+        run: |
+          node tests/test_pwa_navigation_preload.js
+          node tests/test_pwa_push_worker.js
       - name: Detect code paths for behavior regressions
         id: scope
         shell: bash
@@ -124,6 +128,7 @@ jobs:
           tests/e2e/test_pwa_screen_alignment.py
           tests/e2e/test_pwa_swipe_back.py
           tests/e2e/test_pwa_launch_timing.py
+          tests/e2e/test_pwa_navigation_preload.py
           tests/e2e/test_pwa_inbox_states.py
           tests/e2e/test_pwa_layer_cover.py
           tests/e2e/test_pwa_practice_entry.py
@@ -135,7 +140,9 @@ jobs:
   backend-course-cache-regression:
     needs: policy-and-tests
     if: needs.policy-and-tests.outputs.backend_changed == 'true'
-    runs-on: ubuntu-latest
+    # The production-renderer browser checks below require Playwright's
+    # supported image plus the backend dependencies installed by this job.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -149,6 +156,15 @@ jobs:
         run: >-
           python -m unittest -v
           tests.test_course_map_template_cache
+          tests.test_pwa_course_runtime
           tests.test_course_today_service
           tests.test_pwa_learning_parity
           tests.test_android_foundation_api
+      - name: Install browsers for production-rendered course delivery
+        run: |
+          python -m pip install "pytest==8.4.2" "playwright==1.56.0"
+          python -m playwright install --with-deps chromium webkit
+      - name: Verify cached course code and recoverable loading in both web engines
+        run: |
+          python -m pytest -q tests/e2e/test_pwa_course_runtime_delivery.py
+          PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_pwa_course_runtime_delivery.py
