@@ -171,12 +171,11 @@ class LiOnboardingChoicesTest {
             }
         }
         compose.waitForIdle()
-        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        // Dispatch the OS Back action after native window events settle;
-        // keyboard injection can be accepted without reaching the focused sheet.
-        automation.waitForIdle(100L, 5_000L)
-        assertTrue("Android must accept system Back", automation.performGlobalAction(
-            android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
+        // Select this fixture's Activity before injecting the real Back key;
+        // a global accessibility action does not bind its target window.
+        androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isRoot())
+            .inRoot(androidx.test.espresso.matcher.RootMatchers.withDecorView(org.hamcrest.Matchers.sameInstance(compose.activity.window.decorView)))
+            .perform(androidx.test.espresso.action.ViewActions.pressBack())
         compose.waitUntil(5_000) { calls == 1 }
         compose.onNodeWithText(context.getString(R.string.li_copy_askgoal)).assertIsDisplayed()
         compose.runOnIdle { assertEquals(1, calls) }

@@ -386,12 +386,11 @@ class SubscriptionCheckoutHostTest {
         // The modal owns focus. Dispatch Android Back to that window instead
         // of asking Espresso to focus the underlying checkout activity.
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        // Dispatch the OS Back action after native window events settle;
-        // keyboard injection can be accepted without reaching the focused sheet.
-        automation.waitForIdle(100L, 5_000L)
-        assertTrue("Android must accept system Back", automation.performGlobalAction(
-            android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
+        // Select the native window explicitly: the default Espresso root can
+        // be the obscured Activity while a dialog owns keyboard focus.
+        androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isRoot())
+            .inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog())
+            .perform(androidx.test.espresso.action.ViewActions.pressBack())
         compose.waitUntil(5_000) {
             compose.onAllNodesWithText(copy.getString(R.string.sub_help_title)).fetchSemanticsNodes().isEmpty()
         }

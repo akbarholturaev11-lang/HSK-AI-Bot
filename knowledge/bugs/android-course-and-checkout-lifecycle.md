@@ -23,21 +23,18 @@ Audit: 2026-10-08, based on `codex/local-ai` after the HSK 3.0 checkout repair.
 | Reopen a personalized lesson after its picture deck or optional-card plan changes | A rendered numeric index points at different material, skipping an unshown pronunciation/teaching card | Persist the existing `material_ref` beside the original-deck index atomically. Resolve legacy indices through the original served order; an omitted optional card falls forward to retained material. `LessonPictureReviewTest` covers removed plans, old APK positions, omitted cards and the same synthetic deck; `PictureReviewDeckTest` verifies real DataStore write/clear compatibility. |
 | Replace or clear an account while an old lesson save/completion is pending | Global per-level resume keys could carry the old learner's position to the next account | Clear resume positions at both auth lifecycle boundaries and bind each lesson's existing store to that local generation. Check the generation inside DataStore edits, including completion clears. The native DataStore regression proves a late old write/clear cannot affect the new login. |
 | Checkout instrumentation starts the real application | The app can fall through to auth or network setup beyond the fixture; a script-line export is lost because the emulator runner starts each line in a fresh shell | Set the invalid HTTPS QA origin in the runner step's `env`, inherited by every Gradle command, with the separate QA app identity. The native DataStore test fails closed unless the package is `.qa`. Stub both checkout transports and assert current fake request ownership. Keep the unchanged Direct/Play signature guard. |
-| Press Back while a native settings sheet owns focus on headless API 35 | Espresso can wait for an obscured Activity; injected keyboard Back can be accepted without reaching the focused modal | Wait for native accessibility events to settle, then use `UiAutomation.performGlobalAction(GLOBAL_ACTION_BACK)` and assert that Android accepted it. This targets the OS, not a directly invoked Compose callback. Keep the original five-second post-action waits, sheet dismissal, visible lesson, zero-exit and subsequent confirmation assertions. The lesson fixture also waits for modal focus; the checkout fixture waits for asynchronous OS dismissal before reading the underlying draft. Raw key injection and `Instrumentation.sendKeyDownUpSync` both failed intermittently on the original Google API 35 image; local AOSP/API 36 passes alone do not prove that image. Do not remove the Back case or extend its original timeout to mask a failure. |
+| Press Back while a native settings sheet owns focus on headless API 35 | A global accessibility Back can be accepted without reaching the fixture's window; default Espresso matching can wait for the obscured Activity | Use the existing Espresso Back key action with an explicit native root: `RootMatchers.isDialog()` for lesson/checkout modals, or the fixture Activity's exact decor view for onboarding. Keep the original five-second post-action waits, sheet dismissal, visible lesson, zero-exit and subsequent confirmation assertions. The lesson fixture also waits for modal focus. This still injects input through Android; it does not call a Compose callback or dispatcher directly. |
 
-The normalized Back event and Activity-focus wait do not eliminate every
-headless Google API 35 input failure. With Android sources, instrumentation,
-catalogs and the flow workflow identical to green main `b62fa7a6`, one run
-failed five Back assertions; the next passed all five and timed out after
-the Profile account Close tap instead. That Profile case passed four times
-unchanged on the isolated API 36 QA emulator. The exact CI trigger remains
-unproven: a local pass does not certify the Google image, and a timeout alone
-does not identify a product regression. Inspect the JUnit assertion and native
-window/focus/IME settlement before changing code; retain real input, original
-timeouts, dismissal and ownership assertions. Require the exact candidate's
-full original-image run before promotion, and disclose failed attempts.
-
-The system-action fixture uses the platform's [global Back API](https://developer.android.com/reference/android/app/UiAutomation#performGlobalAction(int)) after bounded accessibility-idle synchronization. It retains OS/window dispatch and all navigation/ownership assertions. Its local and original-image full CI results must be verified before promotion; the underlying keyboard-delivery trigger is still unproven.
+The earlier accessibility-idle/global-action workaround did not eliminate
+headless Google API 35 input failures: PR #404 run `48272488701` accepted all
+five Back actions but timed out waiting for their effects. Explicit Espresso
+window matching retains the actual input and all ownership assertions. On a
+fresh Google API 35 ARM emulator the five failing Direct cases pass together;
+Direct/Play JVM totals remain 877/796, zero failures. The original CI x86 image
+must still pass on the pushed candidate before claiming CI repair. A first-boot
+emulator startup ANR before any test is not a Back result: inspect exit-info,
+wait for initial system setup to settle, and rerun the unchanged assertions.
+Do not remove the Back case or extend its original timeout to mask a failure.
 
 ## Rules for future changes
 
