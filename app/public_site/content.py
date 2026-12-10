@@ -77,7 +77,7 @@ PAGES = {
         "lang": "ru", "title": "HSK AI — официальный сайт приложения для изучения китайского языка",
         "description": "HSK AI — официальный сайт приложения: уроки китайского языка HSK 1–4, AI-репетитор, словарь, тесты и упражнения. Android, Windows, macOS, Telegram и PWA.",
         "h1": "HSK AI — изучайте китайский язык с курсами и AI",
-        "intro": "HSK AI — приложение и учебная платформа для изучения китайского языка: уроки HSK 1–4, упражнения, словарь, тесты и ответы AI. Русский — язык сайта по умолчанию; доступны также таджикский и узбекский. Официальный адрес — hskai.app.",
+        "intro": "Китайский по уровням HSK 1–4 с объяснениями на русском, узбекском и таджикском. Откройте страницу загрузки и начните первый доступный урок.",
         "sections": [
             ("Изучайте китайский с HSK AI", "Обучение организовано по уровням HSK 1–4: лексика, грамматика, диалоги и проверочные упражнения. Прогресс сохраняется в едином аккаунте HSK AI."),
             ("Словарь, тесты и AI-помощник", "Повторяйте слова, тренируйте произношение, задавайте вопросы AI и проверяйте понимание китайских предложений. Ответы AI могут содержать ошибки."),
@@ -89,36 +89,36 @@ PAGES = {
         "lang": "tg", "title": "HSK AI — омӯзиши забони чинӣ ба тоҷикӣ",
         "description": "HSK AI — платформаи омӯзиши чинӣ ба тоҷикӣ: HSK 1–4, луғат, тестҳо, AI ва барномаҳои Android, macOS, Windows ё Telegram Mini App.",
         "h1": "HSK AI — забони чиниро ба тоҷикӣ омӯзед",
-        "intro": "HSK AI — платформаи омӯзиши забони чинӣ бо ёрии AI барои омӯзандагони тоҷикзабон. Дарсро хонед, маъноро ба тоҷикӣ фаҳмед ва баъд бо ҷумлаи худ машқ кунед. Русӣ ва ӯзбекӣ низ дастгирӣ мешаванд.",
+        "intro": "Забони чиниро аз рӯйи сатҳҳои HSK бо шарҳи тоҷикӣ, ӯзбекӣ ё русӣ омӯзед. Саҳифаи боргириро кушоед ва дарси аввали дастрасро оғоз кунед.",
         "sections": [
             ("Курсҳои HSK 1–4", "Курсҳо калима, грамматика ва гуфтугӯро бо машқ мепайванданд. Дар HSK 1 аз ибораҳои сода оғоз кунед; барои идомаи омӯзиш маводи HSK 2, HSK 3 ва HSK 4 мавҷуд аст. Пешрафти дарсҳо дар барнома нишон дода мешавад."),
             ("AI барои фаҳмидани дарс", "Дар саволу ҷавоб аз AI шарҳи калима ё ҷумла пурсед. Барои талаффуз намунаи овозиро гӯш кунед ва такрор намоед; дар машқи овозӣ гуфтугӯ кунед. AI метавонад хато кунад: ҷавоби шубҳанокро бо маводи дарс ё омӯзгор санҷед."),
             ("Санҷиш ва такрор", "Тестҳо, луғат ва бахши хатоҳо барои мустаҳкам кардани мавод ҳастанд. Танҳо тарҷумаро аз ёд накунед: калимаро дар ҷумла истифода баред ва рӯзи дигар бе нигоҳ кардан ба ҷавоб такрор кунед."),
-            ("Чӣ тавр оғоз кардан мумкин аст?", "Барномаи HSK AI-ро гиред ё Telegram Mini App-ро кушоед, забон ва курси дастрасро интихоб кунед. Дастрасии ройгон маҳдудиятҳои рӯзона дорад; шартҳои ҷорӣ дар барнома нишон дода мешаванд."),
+            ("Чӣ тавр оғоз кардан мумкин аст?", "Аз саҳифаи боргирӣ Android, macOS, Windows ё PWA барои iPhone-ро интихоб кунед. Бо роҳи дастрас ворид шуда, дарси аввали дастрасро кушоед. Telegram Mini App низ дастрас аст. Шартҳои истифодаи ройгон дар барнома нишон дода мешаванд."),
         ],
     },
     "/ru/": {
         "lang": "ru", "title": "HSK AI — китайский язык и курсы HSK",
         "description": "Изучайте китайский по курсам HSK 1–4 с AI и повторением слов. HSK AI поддерживает русский, таджикский и узбекский в Android, desktop и Telegram Mini App.",
         "h1": "HSK AI — учите китайский шаг за шагом",
-        "intro": "HSK AI объединяет последовательный курс китайского языка, практику лексики и ответы AI в Android, desktop и Telegram Mini App. Выберите объяснения на русском, таджикском или узбекском.",
+        "intro": "Изучайте китайский по уровням HSK с объяснениями на русском, узбекском и таджикском. Откройте страницу загрузки и начните первый доступный урок.",
         "sections": [
             ("Курсы HSK 1–4", "Последовательные уроки HSK 1–4 объединяют лексику, грамматику, диалоги и задания. Результаты обучения сохраняются в аккаунте HSK AI."),
             ("Читайте объяснения на своём языке", "Выберите русский, таджикский или узбекский. Иероглиф, пиньинь и перевод помогают прочитать новое слово, услышать его и проверить значение."),
             ("Практикуйтесь с AI и аудио", "Задавайте конкретные вопросы о словах и предложениях, слушайте образец произношения и сверяйте ответы с уроком."),
-            ("Выберите способ обучения", "Скачайте приложение для Android, macOS или Windows со страницы загрузки. Войдите через Google, Apple или Telegram, если этот способ предложен. Также доступен Telegram Mini App."),
+            ("Выберите способ обучения", "На странице загрузки выберите Android, macOS, Windows или веб-приложение PWA для iPhone. Войдите доступным способом и откройте первый доступный урок. Telegram Mini App — ещё один вариант."),
         ],
     },
     "/uz/": {
         "lang": "uz", "title": "HSK AI — xitoy tili va HSK kurslari",
         "description": "HSK AI — xitoy tilini HSK 1–4 kurslari bilan o‘rganish, AI yordamchida mashq qilish va so‘zlarni takrorlash ilovasi. O‘zbek, rus va tojik tillarida.",
         "h1": "HSK AI — xitoy tilini bosqichma-bosqich o‘rganing",
-        "intro": "HSK AI xitoy tili kursi, lug‘at mashqlari va AI savol-javobini Android, desktop va Telegram Mini App’da birlashtiradi. O‘zbekcha, ruscha yoki tojikcha izohlarni tanlang.",
+        "intro": "Xitoy tilini HSK darajalari bo‘yicha o‘zbekcha, ruscha yoki tojikcha izohlar bilan o‘rganing. Yuklab olish sahifasini ochib, birinchi mavjud darsni boshlang.",
         "sections": [
             ("HSK 1–4 kurslari", "Bosqichma-bosqich HSK 1–4 darslari lug‘at, grammatika, dialog va mashqlarni birlashtiradi. O‘quv natijalari HSK AI hisobida saqlanadi."),
             ("Izohlarni o‘z tilingizda o‘qing", "O‘zbek, rus yoki tojik tilini tanlang. Iyeroglif, pinyin va tarjima yangi so‘zni o‘qish, tinglash va ma’nosini tekshirishga yordam beradi."),
             ("AI va audio bilan mashq qiling", "So‘z yoki gap haqida aniq savol bering, talaffuz namunasini tinglang va javobni dars bilan solishtiring."),
-            ("O‘rganish usulini tanlang", "Yuklab olish sahifasidan Android, macOS yoki Windows ilovasini oling. Ilovada taklif qilingan Google, Apple yoki Telegram orqali kiring. Telegram Mini App’dan ham foydalanish mumkin."),
+            ("O‘rganish usulini tanlang", "Yuklab olish sahifasidan Android, macOS, Windows yoki iPhone uchun PWA’ni tanlang. Mavjud usul bilan kirib, birinchi darsni oching. Telegram Mini App’dan ham foydalanish mumkin."),
         ],
     },
     "/tj/hsk/": {
@@ -209,13 +209,13 @@ PAGES.update({
     "/uz/learn-chinese/": _page(
         "uz", "learn-chinese", "learn-chinese",
         "Xitoy tilini noldan o‘rganish — HSK AI",
-        "Xitoy tilini noldan boshlang: pinyin, ohanglar, ierogliflar va sodda gaplar. O‘zbek tilidagi tavsiyalar va HSK AI kurslari.",
+        "Xitoy tilini noldan boshlang: pinyin, ohanglar, iyerogliflar va sodda gaplar. O‘zbek tilidagi tavsiyalar va HSK AI kurslari.",
         "Xitoy tilini noldan qanday o‘rganish kerak?",
-        "Boshida tovush, ieroglif va ma’noni birga o‘rganing. HSK AI darslari xitoy tilini HSK 1–4 bosqichlari bo‘yicha o‘rganish va mashq qilishga yordam beradi.",
+        "Boshida tovush, iyeroglif va ma’noni birga o‘rganing. HSK AI darslari xitoy tilini HSK 1–4 bosqichlari bo‘yicha o‘rganish va mashq qilishga yordam beradi.",
         [
             ("Xitoy tili alifbosi: pinyin va iyeroglif", "Xitoy yozuvida oddiy harfli alifbo emas, iyerogliflar ishlatiladi. Pinyin xitoycha tovushlarni lotin harflarida ko‘rsatadi; u tarjima emas. Harfni o‘qish bilan cheklanmay, audio namunani tinglang va takrorlang."),
             ("Ohangni ham eshiting", "Mandarin tilida to‘rtta asosiy ohang va neytral ohang bor. Masalan, 妈 — mā — ona; 马 — mǎ — ot. Birinchi ohang tekis, uchinchi ohang pastga tushib ko‘tariladi (alohida aytilganda)."),
-            ("Iyeroglif, pinyin va tarjima", "Har bir yangi so‘zni uch tomondan eslab qoling: ieroglifini taning, pinyinini ayting va ma’nosini tushuntiring. Bir ustunni yopib, javobni xotiradan toping."),
+            ("Iyeroglif, pinyin va tarjima", "Har bir yangi so‘zni uch tomondan eslab qoling: iyeroglifini taning, pinyinini ayting va ma’nosini tushuntiring. Bir ustunni yopib, javobni xotiradan toping."),
             ("Birinchi gapni o‘zgartirib ko‘ring", "我学中文。 — Wǒ xué Zhōngwén. — Men xitoy tilini o‘rganyapman. Mashq: «Sen xitoy tilini o‘rganyapsanmi?» deb so‘rang. Javob: 你学中文吗？ — Nǐ xué Zhōngwén ma? 吗 (ma) darak gap oxirida ha/yo‘q savolini hosil qiladi."),
             ("Qisqa mashqni odat qiling", "Bir darsni o‘ting, bir necha so‘zni takrorlang va mustaqil gap tuzing. HSK AI’da kurs, lug‘at, testlar va talaffuz mashqlari mavjud; kirish shartlari ilovada ko‘rsatiladi."),
         ],
@@ -237,7 +237,7 @@ PAGES.update({
     "/uz/ai-chinese-teacher/": _page(
         "uz", "ai-teacher", "ai-teacher",
         "Xitoy tilini o‘rganishda AI yordamchi — HSK AI",
-        "Xitoycha so‘z va gaplarni AI yordamchiga qanday tushuntirish mumkin? Namuna savollar, ovozli mashq va javobni tekshirish bo‘yicha yo‘riqnoma.",
+        "AI yordamchidan xitoycha so‘z va gaplarni qanday tushuntirib berishni so‘rash mumkin? Namuna savollar, ovozli mashq va javobni tekshirish bo‘yicha yo‘riqnoma.",
         "AI yordamchi bilan xitoy tilini tushuning va mashq qiling",
         "HSK AI kurs darslarini AI savol-javobi bilan birlashtiradi. Yordamchidan aniq so‘z, gap yoki xato haqida so‘rang; AI javobini dars bilan tekshirib boring.",
         [
@@ -271,7 +271,7 @@ PAGES.update({
         [
             ("Оғоз ва омӯзиш", "Дар iPhone/iPad аз саҳифаи «Боргирӣ» HSK AI PWA-ро дар Safari кушоед: «Мубодила» → «Ба экрани асосӣ» → «Илова кардан». Барои Android ва desktop барномаи мувофиқро гиред; Telegram Mini App низ дастрас аст. Бо ҳисоби HSK AI-и пешина ворид шавед."),
             ("Курс ва функсияҳо", "Дарсҳо луғат, грамматика ва машқро мепайванданд. Тестҳоро анҷом диҳед, талаффузро машқ кунед ва ба хатоҳо баргардед."),
-            ("Обуна ва пардохт", "Муддатро интихоб кунед, нархи дар экрани пардохт нишон додашударо бинед ва танҳо бо реквизитҳои ҳамон экран пардохт кунед. Расиди пардохт барои санҷиш фиристода мешавад."),
+            ("Обуна ва пардохт", "Муддатро интихоб кунед, нархи дар экрани пардохт нишон додашударо бинед ва танҳо бо реквизитҳои ҳамон экран пардохт кунед. Ҳангоми пардохти дастӣ, агар экран талаб кунад, расидро фиристед. Барои пардохти худкор расид лозим нест."),
         ],
     ),
     "/ru/guide/": _page(
@@ -283,7 +283,7 @@ PAGES.update({
         [
             ("Начало обучения", "На iPhone/iPad откройте HSK AI PWA со страницы «Скачать» в Safari, затем «Поделиться» → «На экран «Домой»» → «Добавить». Для Android и desktop скачайте соответствующее приложение; Telegram Mini App остаётся дополнительным способом. Для сохранения прогресса войдите в прежний аккаунт HSK AI."),
             ("Курс и функции", "Уроки объединяют лексику, грамматику и практику. Выполняйте тесты, тренируйте произношение и возвращайтесь к ошибкам."),
-            ("Подписка и оплата", "Выберите срок, проверьте цену на экране оплаты и используйте только показанные там реквизиты. Для проверки потребуется отправить подтверждение платежа."),
+            ("Подписка и оплата", "Выберите срок, проверьте цену на экране оплаты и используйте только показанные там реквизиты. При ручной оплате отправьте подтверждение, если это требуется на экране. При автоматической оплате чек не нужен."),
         ],
     ),
     "/uz/guide/": _page(
@@ -295,7 +295,7 @@ PAGES.update({
         [
             ("O‘qishni boshlash", "iPhone/iPad’da «Yuklab olish» sahifasidan HSK AI PWA’ni Safari’da oching: «Ulashish» → «Bosh ekranga qo‘shish» → «Qo‘shish». Android va desktop uchun mos ilovani yuklang; Telegram Mini App ham alohida variant. Progressni saqlash uchun avvalgi HSK AI hisobingizga kiring."),
             ("Kurs va funksiyalar", "Darslarda lug‘at, grammatika va mashqlar birlashadi. Testlarni bajaring, talaffuzni mashq qiling va xatolaringizga qayting."),
-            ("Obuna va to‘lov", "Muddatni tanlang, to‘lov oynasidagi narxni tekshiring va faqat o‘sha yerda ko‘rsatilgan rekvizitlardan foydalaning. To‘lovni tekshirish uchun chek rasmi yuboriladi."),
+            ("Obuna va to‘lov", "Muddatni tanlang, to‘lov oynasidagi narxni tekshiring va faqat o‘sha yerda ko‘rsatilgan rekvizitlardan foydalaning. Qo‘lda to‘lovda ekranda so‘ralsa, chek yuboring. Avtomatik to‘lovda chek kerak emas."),
         ],
     ),
     "/tj/guide/features/": _page(
@@ -306,7 +306,7 @@ PAGES.update({
         "HSK AI барои пайвастани дарс ва машқи мустақилона сохта шудааст. Функсияҳои дастрас ба ҳисоб ва шартҳои ҷорӣ вобастаанд; онҳоро дар барнома бинед.",
         [
             ("Дарсҳои HSK 1–4", "Аз курси дастрас оғоз кунед ва дарсҳоро пайдарпай гузаред. Дар мавод калимаҳо, грамматика, гуфтугӯ ва супоришҳо ҳастанд."),
-            ("Калимаро бо се ҷузъ омӯзед", "Иероглифро бинед, пинйинро гӯш кунед ва маъниро ба тоҷикӣ, русӣ ё ӯзбекӣ фаҳмед. Баъд тарҷумаро пӯшонда, калимаро аз хотир ба ёд оред."),
+            ("Калимаро бо се ҷузъ омӯзед", "Иероглифро бинед, талаффузро гӯш кунед ва маъниро ба тоҷикӣ, русӣ ё ӯзбекӣ фаҳмед. Баъд тарҷумаро пӯшонда, калимаро аз хотир ба ёд оред."),
             ("Машқ ва тест", "Супоришро дар дохили дарс иҷро кунед ва натиҷаро фиристед. Агар хато кунед, тест ё дарси мувофиқро такрор кунед."),
             ("Аз AI шарҳ пурсед", "AI-ро дар бораи калима, сохти ҷумла ё хатои худ пурсед. Саволи мушаххас диҳед; ҷавоби шубҳанокро бо дарс ё омӯзгор санҷед."),
             ("Талаффуз ва пешрафт", "Намунаи овозиро гӯш кунед ва такрор намоед. Пешрафт ва бахши хатоҳо барои дидани мавзӯъҳои гузашта кӯмак мекунанд; мавҷудияти баъзе функсияҳо метавонад аз дастрасии ҳисоб вобаста бошад."),
@@ -320,7 +320,7 @@ PAGES.update({
         "HSK AI помогает связывать урок с самостоятельной практикой. Доступные функции зависят от аккаунта и текущих условий; проверьте их в приложении.",
         [
             ("Курсы HSK 1–4", "Начните с доступного курса и проходите уроки последовательно. В материалах есть лексика, грамматика, диалоги и задания."),
-            ("Учите слово в трёх формах", "Посмотрите на иероглиф, прослушайте пиньинь и разберите перевод на таджикском, русском или узбекском. Затем закройте перевод и вспомните значение."),
+            ("Учите слово в трёх формах", "Посмотрите на иероглиф, прочитайте пиньинь, послушайте произношение и разберите перевод на таджикском, русском или узбекском. Затем закройте перевод и вспомните значение."),
             ("Упражнения и тесты", "Выполните задание в уроке и отправьте результат. Если ошиблись, повторите тест или соответствующий урок."),
             ("Попросите AI объяснить", "Задавайте вопросы о слове, порядке слов или собственной ошибке. Чем конкретнее вопрос, тем полезнее ответ; сомнительное объяснение сверьте с уроком или преподавателем."),
             ("Произношение и прогресс", "Слушайте образец и повторяйте. Прогресс и раздел ошибок помогают вернуться к пройденному; доступность отдельных функций может зависеть от аккаунта."),
@@ -334,7 +334,7 @@ PAGES.update({
         "HSK AI darsni mustaqil mashq bilan bog‘lashga yordam beradi. Hisobingiz uchun ochiq funksiyalar va joriy shartlarni ilovada tekshiring.",
         [
             ("HSK 1–4 kurslari", "Siz uchun ochiq kursdan boshlang va darslarni ketma-ket o‘ting. Materiallarda so‘zlar, grammatika, dialoglar va topshiriqlar bor."),
-            ("So‘zni uch tomondan o‘rganing", "Iyeroglifni ko‘ring, pinyinini tinglang va o‘zbekcha, ruscha yoki tojikcha ma’nosini tushuning. Keyin tarjimani yopib, ma’noni xotiradan eslang."),
+            ("So‘zni uch tomondan o‘rganing", "Iyeroglifni ko‘ring, pinyinni o‘qing, talaffuzni tinglang va o‘zbekcha, ruscha yoki tojikcha ma’nosini tushuning. Keyin tarjimani yopib, ma’noni xotiradan eslang."),
             ("Mashqlar va testlar", "Dars ichidagi topshiriqni bajaring va natijani yuboring. Xato qilsangiz, testni yoki shu mavzudagi darsni qayta ko‘ring."),
             ("AI’dan izoh so‘rang", "So‘z, gap tartibi yoki o‘zingiz qilgan xato haqida savol bering. Savol qanchalik aniq bo‘lsa, javob shunchalik foydali; shubhali izohni dars yoki o‘qituvchi bilan tekshiring."),
             ("Talaffuz va o‘zlashtirish", "Audio namunani tinglab takrorlang. O‘zlashtirish holati va xatolar bo‘limi o‘tilgan mavzularni qayta ko‘rishga yordam beradi; ayrim funksiyalar hisobdagi kirish shartlariga bog‘liq bo‘lishi mumkin."),
@@ -351,8 +351,8 @@ PAGES.update({
             ("Обуна ва муҳлатро кушоед", "Ба ҳисоби лозимаи HSK AI ворид шавед ва бахши обунаро дар PWA ё канали дигари дорои харид кушоед. Муҳлати дастрасро аз экрани обуна интихоб кунед. Telegram барои ҳисоби Google лозим нест."),
             ("Нарх ва роҳи пардохтро бинед", "Нарх мувофиқи танзимоти ҷорӣ ва кишвари пардохт нишон дода мешавад. Барои корт ё Alipay/WeChat танҳо маълумот ва QR-и дохили экрани пардохтро истифода баред; имконот аз минтақа вобастаанд."),
             ("Ду роҳи обуна", "Агар дар экрани пардохт саволи «Бо корти Visa пардохт мекунед?» бошад, ду роҳ ҳаст. «Ҳа» — обунаи худкор бо корти Visa ё Mastercard (1, 3, 6 ё 12 моҳ): пардохт дар саҳифаи lava.top, пас аз тасдиқ Pro худаш фаъол мешавад, чек лозим нест. «Не, корти маҳаллӣ» — роҳи оддӣ: пардохт бо реквизит ё QR ва фиристодани чек."),
-            ("Расиди пардохтро фиристед", "Пас аз пардохт акси расидро дар ҳамин раванд бор кунед. То ҳалли дархости интизорӣ пардохти нав нафиристед; система метавонад дар як вақт пардохти дигари интизориро қабул накунад."),
-            ("Тасдиқро интизор шавед", "Расид аз тарафи админ дастӣ санҷида мешавад. Пас аз тасдиқ обуна барои ҳамин ҳисоби HSK AI фаъол мегардад; ҳолатро дар барнома бинед."),
+            ("Расиди пардохтро фиристед", "Танҳо ҳангоми пардохти дастӣ, агар талаб шавад, акси расидро дар ҳамин раванд бор кунед. То ҳалли дархости интизорӣ пардохти нав нафиристед; система метавонад дар як вақт пардохти дигари интизориро қабул накунад."),
+            ("Тасдиқро интизор шавед", "Ҳангоми пардохти дастӣ админ расидро месанҷад; ҳангоми пардохти худкор тасдиқ аз хизматрасонии пардохт меояд. Пас аз тасдиқ Pro барои ҳамин ҳисоби HSK AI фаъол мешавад."),
             ("Оё обуна худкор тамдид мешавад?", "Дар пардохти оддӣ бо чек — не: муҳлати навро аз нав интихоб карда, алоҳида пардохт мекунед. Дар обунаи худкор бо корт — ҳа, пас аз анҷоми муҳлати интихобшуда пул худкор гирифта мешавад. Тамдиди худкорро дар бахши обуна ҳар вақт хомӯш кардан мумкин; мӯҳлати пардохтшудаи Pro боқӣ мемонад."),
             ("Тамдид ва кушодани HSK 3.0", "Агар обунаи пулакӣ ҳоло фаъол бошад, муҳлати нав ба охири муҳлати мавҷуда илова мешавад. Якбор кушодани HSK 3.0 маҳсулоти алоҳида аст ва бо обуна омехта намешавад."),
         ],
@@ -368,8 +368,8 @@ PAGES.update({
             ("Откройте подписку и выберите срок", "Войдите в нужный аккаунт HSK AI и откройте подписку в PWA или другом канале с покупками. Выберите доступный срок на экране оплаты. Для входа через Google Telegram не требуется."),
             ("Проверьте цену и способ оплаты", "Цена рассчитывается по текущим настройкам и стране оплаты. Для карты или Alipay/WeChat используйте только реквизиты и QR-код, показанные на экране оплаты; доступность зависит от региона."),
             ("Два способа оформить подписку", "Если на экране оплаты есть вопрос «Будете оплачивать картой Visa?», способов два. «Да» — автоподписка картой Visa или Mastercard (1, 3, 6 или 12 месяцев): оплата на странице lava.top, после подтверждения Pro включается сам, чек не нужен. «Нет, местная карта» — обычный способ: оплата по реквизитам или QR и отправка чека."),
-            ("Отправьте подтверждение платежа", "После оплаты загрузите фотографию чека в том же процессе. Не отправляйте новый платёж, пока предыдущий запрос ожидает проверки: система может не принять второй ожидающий платёж."),
-            ("Дождитесь проверки", "Администратор проверит чек вручную. После подтверждения подписка активируется для того же аккаунта HSK AI; статус показан в приложении."),
+            ("Отправьте подтверждение платежа", "Только при ручной оплате загрузите фотографию чека в том же процессе, если это требуется. Не отправляйте новый платёж, пока предыдущий запрос ожидает проверки: система может не принять второй ожидающий платёж."),
+            ("Дождитесь проверки", "При ручной оплате администратор проверяет чек; при автоматической — подтверждение поступает от платёжного сервиса. После подтверждения Pro активируется для того же аккаунта HSK AI."),
             ("Подписка продлевается автоматически?", "При обычной оплате с чеком — нет: новый срок выбирается и оплачивается отдельно. При автоподписке картой — да, по окончании выбранного срока списание происходит автоматически. Автопродление можно отключить в разделе подписки в любой момент; оплаченный срок Pro сохраняется."),
             ("Продление и HSK 3.0", "Если платная подписка ещё действует, новый срок добавляется к её текущей дате окончания. Разовая разблокировка HSK 3.0 оформляется отдельно и не является подпиской."),
         ],
@@ -385,8 +385,8 @@ PAGES.update({
             ("Obunani ochib, muddatni tanlang", "O‘sha HSK AI akkauntingizda PWA yoki to‘lov mavjud boshqa versiyaning obuna bo‘limini oching. Mavjud muddatni to‘lov oynasidan tanlang. Google orqali kirish uchun Telegram talab qilinmaydi."),
             ("Narx va to‘lov usulini tekshiring", "Narx joriy sozlamalar va to‘lov mamlakatiga qarab ko‘rsatiladi. Karta yoki Alipay/WeChat uchun faqat to‘lov oynasidagi rekvizit va QR’dan foydalaning; usullar hududga qarab farq qiladi."),
             ("Obunaning ikki yo‘li", "To‘lov oynasida «Visa karta orqali to‘laysizmi?» savoli chiqsa, ikki yo‘l bor. «Ha» — Visa yoki Mastercard bilan avtomatik obuna (1, 3, 6 yoki 12 oy): to‘lov lava.top sahifasida qilinadi, tasdiqlangach Pro o‘zi yoqiladi, chek kerak emas. «Yo‘q, mahalliy karta» — oddiy yo‘l: rekvizit yoki QR orqali to‘lab, chek yuborasiz."),
-            ("To‘lov chekini yuboring", "To‘lovdan so‘ng chek rasmini shu jarayonda yuklang. Oldingi so‘rov tekshirilayotgan paytda yana to‘lov yubormang: tizim bir vaqtda ikkinchi kutilayotgan to‘lovni qabul qilmasligi mumkin."),
-            ("Tekshiruv yakunini kuting", "Chekni admin qo‘lda tekshiradi. Tasdiqlangach obuna aynan shu HSK AI hisobi uchun faollashadi; holatni ilovada ko‘ring."),
+            ("To‘lov chekini yuboring", "Faqat qo‘lda to‘lovda, talab qilinsa, chek rasmini shu jarayonda yuklang. Oldingi so‘rov tekshirilayotgan paytda yana to‘lov yubormang: tizim bir vaqtda ikkinchi kutilayotgan to‘lovni qabul qilmasligi mumkin."),
+            ("Tekshiruv yakunini kuting", "Qo‘lda to‘lovda chekni admin tekshiradi, avtomatik to‘lovda tasdiq to‘lov xizmatidan keladi. Tasdiqlangach Pro shu HSK AI hisobida faollashadi."),
             ("Obuna avtomatik uzayadimi?", "Oddiy (chek bilan) to‘lovda — yo‘q: yangi muddatni qayta tanlab to‘laysiz. Karta orqali avtomatik obunada — ha, tanlangan muddat tugaganda kartadan yechiladi. Avtomatik yangilashni obuna bo‘limida istalgan vaqtda o‘chirish mumkin; to‘langan muddat oxirigacha Pro ishlayveradi."),
             ("Uzaytirish va HSK 3.0", "Agar pulli obunangiz hali faol bo‘lsa, yangi muddat amaldagi tugash sanasiga qo‘shiladi. HSK 3.0’ni bir marta ochish alohida mahsulot, obunaning bir qismi emas."),
         ],

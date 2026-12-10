@@ -324,6 +324,25 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
             for value in ("我学中文。", "Wǒ xué Zhōngwén."):
                 self.assertIn(value, ai)
 
+    async def test_localized_home_and_payment_copy_is_consistent(self):
+        for path, first, device, manual, auto in (
+            ("/ru/", "первый доступный урок", "PWA для iPhone", "Только при ручной оплате", "при автоматической"),
+            ("/uz/", "birinchi mavjud dars", "iPhone uchun PWA", "Faqat qo‘lda to‘lovda", "avtomatik to‘lovda"),
+            ("/tj/", "дарси аввали дастрас", "PWA барои iPhone", "Танҳо ҳангоми пардохти дастӣ", "ҳангоми пардохти худкор"),
+        ):
+            home = await self.client.get(path)
+            self.assertEqual(home.status_code, 200)
+            self.assertIn(first, home.text)
+            self.assertIn(device, home.text)
+            locale = path.strip("/")
+            self.assertTrue(Tags(home.text).find("a", href="/download?lang=" + locale))
+            subscription = await self.client.get(path + "guide/subscription/")
+            self.assertEqual(subscription.status_code, 200)
+            self.assertIn(manual, subscription.text)
+            self.assertIn(auto, subscription.text)
+        root = await self.client.get("/")
+        self.assertIn("первый доступный урок", root.text)
+
     async def test_search_intent_copy_is_localized_and_preserves_exam_boundary(self):
         for lang, alphabet, boundary in (
             ("ru", "Китайский алфавит: иероглифы и пиньинь", "не заменяют официальный пробный экзамен HSK"),
