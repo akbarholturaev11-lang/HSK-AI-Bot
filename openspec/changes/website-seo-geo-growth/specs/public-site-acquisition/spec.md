@@ -49,6 +49,9 @@ Public Trial/Pro links SHALL preserve the requested subscription purpose through
 
 ### Requirement: Language scope and reference content
 Acquisition and essential user paths SHALL remain available in RU, UZ and TJ. Extended reference content SHALL use a single English public knowledge section without altering existing legal or account-language obligations.
+#### Scenario: Visitor opens an informational, help or legal page
+- **WHEN** a visitor opens an existing guide, FAQ, Knowledge, news, release-note or legal page
+- **THEN** the approved shared readable article/list family SHALL preserve distinct accurate content, meaningful headings, real support/navigation links and existing legal/account protections; essential safety, legal, account and payment information remains visible, and any optional disclosure is accessible; no additional promotional hero, animation or new route is required
 #### Scenario: Visitor opens reference information
 - **WHEN** a visitor or crawler follows a reference link
 - **THEN** the same readable English content and links to the relevant product are available
