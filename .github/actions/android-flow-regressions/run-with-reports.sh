@@ -14,6 +14,8 @@ capture_host_diagnostics() {
     {
         printf 'Host kernel\n'
         uname -sr
+        printf '\nHost filesystem space\n'
+        df -h "$destination" || true
         if [[ -f /proc/meminfo ]]; then
             printf '\nHost memory\n'
             awk '/^(MemTotal|MemAvailable|SwapTotal|SwapFree):/' /proc/meminfo
@@ -21,6 +23,10 @@ capture_host_diagnostics() {
             ps -eo pid,stat,rss,vsz,comm | awk 'NR==1 || /qemu|emulator/'
             printf '\nKernel emulator/OOM diagnostics\n'
             sudo -n dmesg --color=never 2>/dev/null | grep -Ei 'qemu|emulator|out of memory|oom-kill|killed process|segfault' | tail -40 || true
+            if command -v coredumpctl >/dev/null 2>&1; then
+                printf '\nEmulator crash index\n'
+                timeout 5s coredumpctl list --no-pager --no-legend 2>/dev/null | grep -Ei 'qemu|emulator' | tail -10 || true
+            fi
         fi
         printf '\nADB devices\n'
         timeout 5s adb devices -l || true

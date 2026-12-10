@@ -90,6 +90,22 @@ loss separate from an assertion failure and require fresh x86 CI evidence.
 
 ## Automatic prevention and release order
 
+Run `48668611459` confirmed that disabling guest Vulkan alone was insufficient:
+Direct 170 passed, then the emulator disappeared in Play's leaderboard profile
+case (76/125 received). Host diagnostics found no emulator process, roughly
+9.9 GB available RAM and no matching kernel OOM/segfault record. This proves
+host-device loss, not an app assertion or a specific graphics crash cause.
+The legacy `swiftshader_indirect` backend is deprecated in current
+[Android graphics guidance](https://developer.android.com/studio/run/emulator-acceleration).
+The shared regression action now uses supported `-gpu software` and a distinct
+fresh AVD/process for each distribution. Every original class/assertion remains;
+Direct failure still stops the action, with no retry. Failure-only diagnostics
+also retain host disk space and a bounded emulator coredump index when available.
+Supported software rendering boots on the local API 35 ARM fixture and its
+actual rating/input cases pass 8/8 per flavor. GitHub x86 must validate this
+mitigation; local ARM and prior GLES results do not establish that result or
+physical-device acceptance.
+
 `.github/actions/android-flow-regressions/action.yml` runs actual Compose course,
 skip-offer, Voice and payment-monitor regressions for Direct and Play, plus the
 Direct checkout cases. Both `android-ci.yml` and `android-release.yml` call it;
