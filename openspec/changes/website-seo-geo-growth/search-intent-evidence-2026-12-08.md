@@ -359,5 +359,88 @@ The owner explicitly prioritizes simple everyday Central Asian search language o
 
 Prioritize app, beginner, mobile, local-language explanations, vocabulary, online course and price/access intent ahead of generic English HSK textbook searches when editing localized acquisition copy. Retain exact colloquial Cyrillic, Latin and mixed-language spellings in research, use simple natural locally understandable wording in public copy, and preserve correct educational terminology. Verify actual relevance through existing GSC data after rollout; unknown stays unknown. No new tracking, paid research, keyword stuffing, forced translation, or claims that the local population predominantly uses any phrase. Stage 4 copy review must check these five intents are understandable on the assigned existing pages; no separate feature implementation.
 
+### Local-first learner simulation — editorial candidates (2026-12-10)
+
+Owner requested additional realistic queries from the perspective of an ordinary learner, including learners who do not know HSK, phone-first users and students planning study in China. These are 76 new **editorial hypotheses**, not observed Google searches or independently verified demand. Exact informal spellings, Russian loanwords, Uzbek Cyrillic/Latin and everyday Tajik phrasing are intentionally retained for research. Deduplicated against the 195 autocomplete rows, existing evidence table first-column phrases and five owner-confirmed hypotheses, with normalized spelling/apostrophe handling; related expressions remain intentional intent variants. Distribution: UZ 30, TJ 32, RU 14. Existing URLs only. Use = plausible existing product intent to assess for natural content, not a claim of proven demand; conditional = requires verification of access terms or fit, no guarantee of university entry, travel, fluency or free unlimited usage. For game-like query intent, do not claim a standalone game; only existing exercises if relevant. Local-language wording in public content must remain natural and correct; do not publish a keyword list or repeat variants for SEO. Prioritize acquisition relevance over total phrase count, compare actual existing GSC query data after rollout. No paid research, new tracking, route or runtime implementation.
+
+| Locale | Exact hypothetical query | Intent | Existing route | Proposed disposition |
+|---|---|---|---|---|
+| UZ | хитой тилини кандай урганса булади | Beginner / everyday problem | /uz/learn-chinese/ | use |
+| UZ | хитой тилини каердан бошлаш керак | Beginner / everyday problem | /uz/learn-chinese/ | use |
+| UZ | хитой тилини уйда урганиш | Beginner / everyday problem | /uz/learn-chinese/ | use |
+| UZ | хитой тилини мустакил урганиш | Beginner / everyday problem | /uz/learn-chinese/ | use |
+| UZ | xitoy tilini qanday o‘rgansa bo‘ladi | Beginner / everyday problem | /uz/learn-chinese/ | use |
+| UZ | xitoy tilini uyda o‘rganish | Beginner / everyday problem | /uz/learn-chinese/ | use |
+| UZ | xitoy tilini oson o‘rganish | Beginner / everyday problem | /uz/learn-chinese/ | use |
+| UZ | хитой тили учун илова | App / mobile | /uz/learn-chinese/ | use |
+| UZ | хитой тили ургатадиган программа | App / mobile | /uz/learn-chinese/ | use |
+| UZ | хитой тили урганиш приложение | App / mobile | /uz/learn-chinese/ | use |
+| UZ | хитой тилини урганиш учун уйин | App / mobile | /uz/learn-chinese/ | use |
+| UZ | xitoy tili o‘rganish ilovasi | App / mobile | /uz/learn-chinese/ | use |
+| UZ | xitoy tili uchun programma | App / mobile | /uz/learn-chinese/ | use |
+| UZ | xitoy tilini telefonda o‘rganish | App / mobile | /uz/learn-chinese/ | use |
+| UZ | xitoy tili o‘rgatadigan dastur | App / mobile | /uz/learn-chinese/ | use |
+| UZ | хитой тили узбек тилида | Local language / lessons / words | /uz/learn-chinese/ | use |
+| UZ | хитой тили дарслари узбекча | Local language / lessons / words | /uz/learn-chinese/ | use |
+| UZ | хитойча гапиришни урганиш | Local language / lessons / words | /uz/learn-chinese/ | use |
+| UZ | хитойча сузларни ёдлаш | Local language / lessons / words | /uz/learn-chinese/ | use |
+| UZ | xitoy tilini o‘zbek tilida o‘rganish | Local language / lessons / words | /uz/learn-chinese/ | use |
+| UZ | xitoycha gapirishni o‘rganish | Local language / lessons / words | /uz/learn-chinese/ | use |
+| UZ | xitoy tilida salomlashish | Local language / lessons / words | /uz/learn-chinese/ | use |
+| UZ | хитой тилини бепул урганиш | Free/access | /uz/guide/subscription/ | conditional |
+| UZ | хитой тили урганиш программа бепул | Free/access | /uz/guide/subscription/ | conditional |
+| UZ | хитой тили онлайн курс нархи | Free/access | /uz/guide/subscription/ | conditional |
+| UZ | xitoy tilini bepul o‘rganish | Free/access | /uz/guide/subscription/ | conditional |
+| UZ | xitoy tili onlayn kurs narxi | Free/access | /uz/guide/subscription/ | conditional |
+| UZ | хитойга укишга бориш учун хитой тили | Study goal | /uz/learn-chinese/ | conditional |
+| UZ | хитойга кетишдан олдин хитой тилини урганиш | Study goal | /uz/learn-chinese/ | conditional |
+| UZ | xitoyga o‘qishga borish uchun xitoy tili | Study goal | /uz/learn-chinese/ | conditional |
+| TJ | чхел забони хитоира ёд гирем | Beginner / everyday problem | /tj/learn-chinese/ | use |
+| TJ | чхел забони хитои ёд гирем | Beginner / everyday problem | /tj/learn-chinese/ | use |
+| TJ | забони хитоира аз кучо сар кунем | Beginner / everyday problem | /tj/learn-chinese/ | use |
+| TJ | забони хитои дар хона омухтан | Beginner / everyday problem | /tj/learn-chinese/ | use |
+| TJ | забони хитои барои навомузон | Beginner / everyday problem | /tj/learn-chinese/ | use |
+| TJ | омухтани забони хитои аз нол | Beginner / everyday problem | /tj/learn-chinese/ | use |
+| TJ | забони хитоира мустакил ёд гирифтан | Beginner / everyday problem | /tj/learn-chinese/ | use |
+| TJ | программа барои забони хитои | App / mobile | /tj/learn-chinese/ | use |
+| TJ | программа забони хитои ба точики | App / mobile | /tj/learn-chinese/ | use |
+| TJ | приложение барои забони хитои | App / mobile | /tj/learn-chinese/ | use |
+| TJ | барнома барои забони хитои | App / mobile | /tj/learn-chinese/ | use |
+| TJ | забони хитои бо телефон | App / mobile | /tj/learn-chinese/ | use |
+| TJ | забони хитои дар телефон | App / mobile | /tj/learn-chinese/ | use |
+| TJ | скачать программа забони хитои | App / mobile | /tj/learn-chinese/ | use |
+| TJ | дарси забони хитои бо точики | Local language / lessons / words | /tj/learn-chinese/ | use |
+| TJ | забони хитои ба забони точики | Local language / lessons / words | /tj/learn-chinese/ | use |
+| TJ | забони хитои гап задан | Local language / lessons / words | /tj/learn-chinese/ | use |
+| TJ | чхел хитои гап занем | Local language / lessons / words | /tj/learn-chinese/ | use |
+| TJ | калимахои забони хитои бо точики | Local language / lessons / words | /tj/learn-chinese/ | use |
+| TJ | забони хитои барои точикон | Local language / lessons / words | /tj/learn-chinese/ | use |
+| TJ | дарсхои забони хитои | Local language / lessons / words | /tj/learn-chinese/ | use |
+| TJ | лугати хитои точики | Dictionary / vocabulary | /tj/hsk/ | use |
+| TJ | словарь китайский таджикский | Dictionary / vocabulary | /tj/hsk/ | use |
+| TJ | лугати хитои бо талаффуз | Dictionary / vocabulary | /tj/hsk/ | use |
+| TJ | калимахои хитои бо тарчума | Dictionary / vocabulary | /tj/hsk/ | use |
+| TJ | забони хитои бесплатно | Free/access | /tj/guide/subscription/ | conditional |
+| TJ | курси забони хитои онлайн нарх | Free/access | /tj/guide/subscription/ | conditional |
+| TJ | программа забони хитои бесплатно | Free/access | /tj/guide/subscription/ | conditional |
+| TJ | забони хитои ройгон омухтан | Free/access | /tj/guide/subscription/ | conditional |
+| TJ | забони хитои барои хондан дар хитой | Study goal | /tj/learn-chinese/ | conditional |
+| TJ | забони хитои барои студентон | Study goal | /tj/learn-chinese/ | conditional |
+| TJ | барои ба хитой рафтан забони хитои | Study goal | /tj/learn-chinese/ | conditional |
+| RU | приложение для изучения китайского с нуля | App / mobile / beginner | /ru/learn-chinese/ | use |
+| RU | китайский язык в телефоне | App / mobile / beginner | /ru/learn-chinese/ | use |
+| RU | как учить китайский дома без учителя | App / mobile / beginner | /ru/learn-chinese/ | use |
+| RU | программа для изучения китайского | App / mobile / beginner | /ru/learn-chinese/ | use |
+| RU | как выучить китайский с нуля самому | App / mobile / beginner | /ru/learn-chinese/ | use |
+| RU | приложение учить китайские слова | App / mobile / beginner | /ru/learn-chinese/ | use |
+| RU | китайский язык на узбекском | Central Asian local-language intent | /ru/learn-chinese/ | use |
+| RU | китайский язык на таджикском | Central Asian local-language intent | /ru/learn-chinese/ | use |
+| RU | китайский для узбеков | Central Asian local-language intent | /ru/learn-chinese/ | use |
+| RU | китайский для таджиков | Central Asian local-language intent | /ru/learn-chinese/ | use |
+| RU | китайский язык для студентов из таджикистана | Central Asian local-language intent | /ru/learn-chinese/ | use |
+| RU | сколько стоит приложение для китайского языка | Access / study goal | /ru/guide/subscription/ | conditional |
+| RU | приложение для изучения китайского бесплатно | Access / study goal | /ru/guide/subscription/ | conditional |
+| RU | как учить китайский перед поездкой на учебу в китай | Study goal | /ru/learn-chinese/ | conditional |
+
 ### Applied first copy pass
 Keep existing layout, route, sections and shared renderer. Extend first beginner section in each locale to answer alphabet/Hanzi/pinyin questions and clarify Mandarin pronunciation. Expand HSK practice descriptions to distinguish course quizzes/placement from official mock examinations; mention current access conditions without new entitlement figures. Russian title now reflects independent beginner intent; UZ title/heading already cover beginner intent; Tajik natural copy uses both чинӣ and хитоӣ without misspelled keyword stuffing. All six pages keep existing HSK coverage and worked examples. No new routes, media, tracking or paid queries. Existing related-link inventory and legal/download routes preserved. New focused public HTML test covers localized markers; runtime CI pending. Further conditional opportunities (full dictionary/exam simulation, exact edition word totals, book provenance) require separate proof and are not promised.
