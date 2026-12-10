@@ -23,7 +23,7 @@ Audit: 2026-10-08, based on `codex/local-ai` after the HSK 3.0 checkout repair.
 | Reopen a personalized lesson after its picture deck or optional-card plan changes | A rendered numeric index points at different material, skipping an unshown pronunciation/teaching card | Persist the existing `material_ref` beside the original-deck index atomically. Resolve legacy indices through the original served order; an omitted optional card falls forward to retained material. `LessonPictureReviewTest` covers removed plans, old APK positions, omitted cards and the same synthetic deck; `PictureReviewDeckTest` verifies real DataStore write/clear compatibility. |
 | Replace or clear an account while an old lesson save/completion is pending | Global per-level resume keys could carry the old learner's position to the next account | Clear resume positions at both auth lifecycle boundaries and bind each lesson's existing store to that local generation. Check the generation inside DataStore edits, including completion clears. The native DataStore regression proves a late old write/clear cannot affect the new login. |
 | Checkout instrumentation starts the real application | The app can fall through to auth or network setup beyond the fixture; a script-line export is lost because the emulator runner starts each line in a fresh shell | Set the invalid HTTPS QA origin in the runner step's `env`, inherited by every Gradle command, with the separate QA app identity. The native DataStore test fails closed unless the package is `.qa`. Stub both checkout transports and assert current fake request ownership. Keep the unchanged Direct/Play signature guard. |
-| Press Back while a native settings sheet owns focus on headless API 35 | A global accessibility Back can be accepted without reaching the fixture's window; default Espresso matching can wait for the obscured Activity | Use the existing Espresso Back key action with an explicit native root: `RootMatchers.isDialog()` for lesson/checkout modals, or the fixture Activity's exact decor view for onboarding. Keep the original five-second post-action waits, sheet dismissal, visible lesson, zero-exit and subsequent confirmation assertions. The lesson fixture also waits for modal focus. This still injects input through Android; it does not call a Compose callback or dispatcher directly. |
+| Press Back while a native settings sheet owns focus on headless API 35 | A global accessibility Back can miss the fixture; default Espresso can select the obscured Activity, and `isDialog()` alone can select an obscured parent dialog | Use the existing Espresso Back action with `focusedDialogRoot()` for lesson/checkout modals, or the fixture Activity's exact decor view for onboarding. The shared matcher requires both dialog identity and current window focus, so nested support cannot choose the still-visible checkout. Keep the original five-second waits, dismissal, visible lesson, zero-exit and subsequent confirmation assertions. This injects Android input; it does not call a Compose callback or dispatcher directly. |
 
 The earlier accessibility-idle/global-action workaround did not eliminate
 headless Google API 35 input failures: PR #404 run `48272488701` accepted all
@@ -35,6 +35,13 @@ must still pass on the pushed candidate before claiming CI repair. A first-boot
 emulator startup ANR before any test is not a Back result: inspect exit-info,
 wait for initial system setup to settle, and rerun the unchanged assertions.
 Do not remove the Back case or extend its original timeout to mask a failure.
+
+Run `48586714353` exposed the nested variant: plain `isDialog()` chose the
+visible checkout under support (`has-window-focus=false`). The shared focused
+dialog matcher now passes all 39 Direct checkout/lesson/rating cases and 18
+Play lesson/rating cases on API 35 ARM. That CI run also lost its emulator
+mid-rating with an empty failure and incomplete instrumentation; keep device
+loss separate from an assertion failure and require fresh x86 CI evidence.
 
 ## Rules for future changes
 

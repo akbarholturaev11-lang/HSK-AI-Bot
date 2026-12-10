@@ -383,13 +383,10 @@ class SubscriptionCheckoutHostTest {
         compose.onNodeWithTag("checkout-support").performClick()
         compose.onNodeWithText(copy.getString(R.string.sub_help_title)).assertIsDisplayed()
         auditScreenshot("checkout-manual-support")
-        // The modal owns focus. Dispatch Android Back to that window instead
-        // of asking Espresso to focus the underlying checkout activity.
+        // The support dialog owns focus above the still-visible checkout.
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        // Select the native window explicitly: the default Espresso root can
-        // be the obscured Activity while a dialog owns keyboard focus.
         androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isRoot())
-            .inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog())
+            .inRoot(com.pomp.hskai.core.testing.focusedDialogRoot())
             .perform(androidx.test.espresso.action.ViewActions.pressBack())
         compose.waitUntil(5_000) {
             compose.onAllNodesWithText(copy.getString(R.string.sub_help_title)).fetchSemanticsNodes().isEmpty()

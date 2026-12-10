@@ -222,10 +222,9 @@ class PictureReviewDeckTest {
             InstrumentationRegistry.getInstrumentation().runOnMainSync { activityFocused = base.hasWindowFocus() }
             !activityFocused
         }
-        // Select the native window explicitly: the default Espresso root can
-        // be the obscured Activity while a dialog owns keyboard focus.
+        // Match the focused dialog, including when another modal is beneath it.
         androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isRoot())
-            .inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog())
+            .inRoot(com.pomp.hskai.core.testing.focusedDialogRoot())
             .perform(androidx.test.espresso.action.ViewActions.pressBack())
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText(exit).fetchSemanticsNodes().isEmpty()
