@@ -73,6 +73,9 @@ Major user-facing news SHALL be published in RU, UZ and TJ and minor user-facing
 
 ### Requirement: Truthful acquisition measurement
 Acquisition reporting SHALL reuse existing search and Admin aggregate metrics, keep request/registration/payment units separate, and identify unavailable attribution without introducing new account-linked tracking.
+#### Scenario: Visitor follows an approved short social acquisition link
+- **WHEN** a visitor follows an allowlisted first-party platform URL with default RU or explicit TJ/UZ and an applicable Professional /pro suffix
+- **THEN** the fixed existing download handoff SHALL retain the declared platform, selected language and bounded campaign/account-group metadata without accepting arbitrary destinations, changing entitlement, double-counting the redirect, or breaking old campaign links; existing aggregate reporting remains truthful about unavailable breakdowns and HEAD is not counted. Kantent shall adopt verified live URLs only within existing authorized link-generation and publication contracts
 #### Scenario: Attribution cannot be verified
 - **WHEN** a public visit cannot be legitimately linked to a registration or payment
 - **THEN** reporting does not count that visit as a conversion and identifies the attribution limitation
