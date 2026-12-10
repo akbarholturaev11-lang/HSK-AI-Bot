@@ -74,8 +74,8 @@ P1 = strongest product fit + evidence, P2 = validate capability or useful origin
 | UZ | uz/uz | hsk 2 test; hsk 3 mock test | Autocomplete | exam practice | /uz/hsk/ | P2 | Describe actual quiz capability; no full mock exam promise |
 | TJ | tg/tj | забони хитои; омузиши забони хитои; омухтани забони хитои; омузиши забони чини | Autocomplete | beginner | /tj/learn-chinese/ | P1 | Natural standard Tajik plus reviewed common variant, same URL |
 | TJ | tg/tj | алифбои забони хитои; салом бо забони хитои | Autocomplete | beginner basics | /tj/learn-chinese/ | P1 | Original pinyin/tones and greeting example |
-| TJ | tg/tj | лугати забони хитои | Autocomplete | dictionary | /tj/hsk/ | P2 | Reviewed dictionary sample only; no public full dictionary claim |
-| TJ | tg/tj | иловаги забони хитои | Autocomplete | ambiguous app intent | No assigned route | Defer | Linguistic review before targeting |
+| TJ | tg/tj | лугати забони хитои | Autocomplete | dictionary | /tj/hsk/ | P1 | Real in-app dictionary and public vocabulary sample; no public full dictionary claim |
+| TJ | tg/tj | иловаги забони хитои | Autocomplete | local app intent (owner interpretation; ambiguous) | /tj/learn-chinese/ | P1 | Describe actual app in natural Tajik |
 | TJ | tg/tj | hsk 1 vocabulary; hsk 4 vocabulary | Autocomplete | HSK vocabulary | /tj/hsk/ | P1 | Language of phrase is English, country parameter TJ; show verified level examples |
 | TJ | tg/tj | hsk 1 test; hsk 4 test | Autocomplete | assessment | /tj/hsk/ | P2 | Verify actual practice scope; no official mock claim |
 | RU | ru/ru | учить китайский язык самостоятельно с нуля бесплатно; как начать изучать китайский язык самостоятельно | Autocomplete | beginner | /ru/learn-chinese/ | P1 | Free start with disclosed limits and practical first steps |
@@ -88,7 +88,8 @@ P1 = strongest product fit + evidence, P2 = validate capability or useful origin
 | RU | ru/ru | китайский язык грамматика с упражнениями; китайский словарь с произношением | Autocomplete | grammar/dictionary | /ru/learn-chinese/ and /ru/hsk/ | P2 | Original short examples, assess separate URL only after evidence |
 | RU | ru/ru | китайский язык с ии | Autocomplete (only seed echoed) | AI | /ru/ai-chinese-teacher/ | P2 | Weak evidence; real example and limits |
 | ALL | multiple | workbook answers / textbook pdf / скачать учебник | Autocomplete | book files/answer keys | No new page | Exclude | No unauthorized copies or answer leaks; legitimate textbook study differs |
-| ALL | multiple | курси забони хитои дар душанбе; xitoy tili kurslari toshkent; hsk тест в алматы | Autocomplete | physical local service/exam | No local city landing | Defer | No false physical presence or exam registration services; no action in current scope |
+| TJ | tg/tj | курси забони хитои дар душанбе | Autocomplete | local course / online alternative | /tj/learn-chinese/ | P1 | Explicit online option for Dushanbe, no classroom or office claim |
+| ALL | multiple | xitoy tili kurslari toshkent; hsk тест в алматы | Autocomplete | physical local service/exam | No local city landing | Defer | No false physical presence or exam registration services; no action in current scope |
 | ALL | multiple | xitoy tili vakansiya; xitoy tili kirish ballari 2026; китайский язык онлайн для детей | Autocomplete | employment/admissions/children | No new page | Defer | Not present product intent or current verified support |
 
 ## Full raw autocomplete inventory
@@ -138,7 +139,7 @@ Review selected phrases against existing content and verified product capabiliti
 
 ## Complete candidate review — 2026-12-08
 
-195 distinct normalized phrases, exactly one disposition per phrase: 64 use (natural intent, not exact keyword stuffing), 81 conditional, 17 defer, 33 exclude. Market parameters are source metadata; they do not prove language of a phrase or geographic ranking. English HSK terms in UZ/TJ samples map to local learner content, not new English acquisition pages. 'Use' means appropriate for existing intent, not an instruction to insert every phrase. All monthly volume/KD remain unknown. Conditional phrases require truthful product/official-source verification; use existing examples where they already satisfy intent, otherwise leave deferred. Competitor comparators and original evidence above apply by cluster; no unsupported page-level rank claims.
+195 distinct normalized phrases, exactly one disposition per phrase: 67 use (natural intent, not exact keyword stuffing), 80 conditional, 15 defer, 33 exclude. Market parameters are source metadata; they do not prove language of a phrase or geographic ranking. English HSK terms in UZ/TJ samples map to local learner content, not new English acquisition pages. 'Use' means appropriate for existing intent, not an instruction to insert every phrase. All monthly volume/KD remain unknown. Conditional phrases require truthful product/official-source verification; use existing examples where they already satisfy intent, otherwise leave deferred. Competitor comparators and original evidence above apply by cluster; no unsupported page-level rank claims.
 
 | Exact phrase | Observed hl/gl | Disposition | Existing route | Reason |
 |---|---|---|---|---|
@@ -283,11 +284,11 @@ Review selected phrases against existing content and verified product capabiliti
 | омузиши забони хитои | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
 | омухтани забони хитои | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
 | алифбои забони хитои | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
-| иловаги забони хитои | tg/tj | defer | — | ambiguous Tajik phrase; native review |
-| лугати забони хитои | tg/tj | conditional | /tj/hsk/ | dictionary intent; app vocabulary/sample only, no public full dictionary claim |
+| иловаги забони хитои | tg/tj | use | /tj/learn-chinese/ | owner-approved local app-search interpretation; ambiguity retained; describe actual app, not literal misspelling |
+| лугати забони хитои | tg/tj | use | /tj/hsk/ | owner-approved dictionary intent; real in-app dictionary and public vocabulary sample, not a full web dictionary |
 | курси забони хитои | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
 | омузиши забони хитои дар душанбе | tg/tj | defer | — | local service/other audience or external exam administration |
-| курси забони хитои дар душанбе | tg/tj | defer | — | local service/other audience or external exam administration |
+| курси забони хитои дар душанбе | tg/tj | use | /tj/learn-chinese/ | owner-approved online alternative for Dushanbe learners; explicitly online, no local classroom/address claim |
 | салом бо забони хитои | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
 | забони чини | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
 | омузиши забони чини | tg/tj | use | /tj/learn-chinese/ | beginner self-study, pronunciation or course intent |
@@ -341,6 +342,8 @@ Review selected phrases against existing content and verified product capabiliti
 ## Sequential retrospective audit 3/6 — 2026-12-10
 
 Re-read original Google autocomplete job 147521209703, run 48078891935, rather than resampling. All 36 requests HTTP 200, 30 nonempty, 231 raw suggestions and 195 normalized unique phrases. Exact phrase set, all observed hl/gl memberships, and per-phrase uniqueness match 195 review rows (zero missing, extra, duplicate or market mismatch). The seven historical first-party GSC rows are a separate evidence set; the two relevant Uzbek Cyrillic phrases are not counted as autocomplete additions. Reviewed all dispositions and reconciled four overly confident use rows with conditional evidence: AI seed echo; Uzbek numbers and radicals; Russian number pronunciation. Also aligned cluster-level test, textbook, exact syllabus count, ambiguous Tajik app and local-service recommendations with individual dispositions. Final 64 use / 81 conditional / 17 defer / 33 exclude = 195. Conditional target means an existing related URL for possible truthful content, not permission to publish unverified claims or create a new page. Defer/exclude have no assigned route and no publishing action. Existing locale mapping uses ru for Russian across markets, uz for Uzbek and tj for Tajik; English terms do not create an English acquisition locale. The original 68/77 split in older dated checkpoints is historical and superseded. No new search, paid metrics, copy, page, tracking or design. Quantitative demand and rank remain unknown. Actual page usefulness is separately audited in stage 4, not assumed from this list.
+
+**Owner decision 2026-12-10 (local Tajik search):** promote the three existing, source-confirmed queries `лугати забони хитои`, `иловаги забони хитои`, `курси забони хитои дар душанбе` to use; current totals 67 use / 80 conditional / 15 defer / 33 exclude = 195. This supersedes the historical 64/81/17/33 review, not its raw source data. The second phrase is ambiguous; treat app intent as owner interpretation, not proven linguistic meaning. Target the existing Tajik HSK and beginner pages with natural `луғати забони хитоӣ`, `барнома`/`илова` and explicit online-course wording for Dushanbe. Do not claim a full public dictionary, physical teaching center or verified ranking/volume. No new city pages.
 
 ### Applied first copy pass
 Keep existing layout, route, sections and shared renderer. Extend first beginner section in each locale to answer alphabet/Hanzi/pinyin questions and clarify Mandarin pronunciation. Expand HSK practice descriptions to distinguish course quizzes/placement from official mock examinations; mention current access conditions without new entitlement figures. Russian title now reflects independent beginner intent; UZ title/heading already cover beginner intent; Tajik natural copy uses both чинӣ and хитоӣ without misspelled keyword stuffing. All six pages keep existing HSK coverage and worked examples. No new routes, media, tracking or paid queries. Existing related-link inventory and legal/download routes preserved. New focused public HTML test covers localized markers; runtime CI pending. Further conditional opportunities (full dictionary/exam simulation, exact edition word totals, book provenance) require separate proof and are not promised.

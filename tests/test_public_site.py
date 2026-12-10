@@ -343,6 +343,18 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         root = await self.client.get("/")
         self.assertIn("первый доступный урок", root.text)
 
+    async def test_tajik_local_search_copy_is_truthful(self):
+        hsk = await self.client.get("/tj/hsk/")
+        beginner = await self.client.get("/tj/learn-chinese/")
+        self.assertEqual(hsk.status_code, 200)
+        self.assertEqual(beginner.status_code, 200)
+        self.assertIn("Луғати забони хитоӣ ба тоҷикӣ", hsk.text)
+        self.assertIn("你好", hsk.text)
+        self.assertIn("Барнома барои омӯзиши забони хитоӣ", beginner.text)
+        self.assertIn("Курси забони хитоӣ дар Душанбе — онлайн", beginner.text)
+        self.assertIn("на маркази дарсҳои ҳузурӣ дар Душанбе", beginner.text)
+        self.assertTrue(Tags(beginner.text).find("a", href="/download?lang=tj"))
+
     async def test_search_intent_copy_is_localized_and_preserves_exam_boundary(self):
         for lang, alphabet, boundary in (
             ("ru", "Китайский алфавит: иероглифы и пиньинь", "не заменяют официальный пробный экзамен HSK"),
