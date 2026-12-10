@@ -345,5 +345,19 @@ Re-read original Google autocomplete job 147521209703, run 48078891935, rather t
 
 **Owner decision 2026-12-10 (local Tajik search):** promote the three existing, source-confirmed queries `лугати забони хитои`, `иловаги забони хитои`, `курси забони хитои дар душанбе` to use; current totals 67 use / 80 conditional / 15 defer / 33 exclude = 195. This supersedes the historical 64/81/17/33 review, not its raw source data. The second phrase is ambiguous; treat app intent as owner interpretation, not proven linguistic meaning. Target the existing Tajik HSK and beginner pages with natural `луғати забони хитоӣ`, `барнома`/`илова` and explicit online-course wording for Dushanbe. Do not claim a full public dictionary, physical teaching center or verified ranking/volume. No new city pages.
 
+### Owner-confirmed local-language priorities (2026-12-10)
+
+The owner explicitly prioritizes simple everyday Central Asian search language over a large HSK/English keyword inventory. The following five assistant-proposed phrases are approved by the owner as relevant qualitative hypotheses, based on local experience, not independently measured queries. Keep them separate from the 195 Google autocomplete phrases and seven GSC rows; no volume, ranking or frequency claim. Reuse existing pages; no duplicate script or city pages.
+
+| Exact local phrase | Evidence | Intent | Existing URL | Natural public copy direction |
+|---|---|---|---|---|
+| хитой тилини урганиш учун программа | Owner qualitative approval; unmeasured | App to learn Chinese | /uz/learn-chinese/ | Xitoy tilini o‘rganish uchun dastur |
+| хитой тилини телефонда урганиш | Owner qualitative approval; unmeasured | Mobile learning | /uz/learn-chinese/ | Xitoy tilini telefonda o‘rganish |
+| программа барои омузиши забони хитои | Owner qualitative approval; unmeasured | App to learn Chinese | /tj/learn-chinese/ | Барнома барои омӯзиши забони хитоӣ |
+| забони хитои аз нол | Owner qualitative approval; unmeasured | Absolute beginner | /tj/learn-chinese/ | Забони хитоӣ аз сифр |
+| забони хитои бо точики | Owner qualitative approval; unmeasured | Tajik explanations | /tj/learn-chinese/ | Забони хитоӣ бо шарҳи тоҷикӣ |
+
+Prioritize app, beginner, mobile, local-language explanations, vocabulary, online course and price/access intent ahead of generic English HSK textbook searches when editing localized acquisition copy. Retain exact colloquial Cyrillic, Latin and mixed-language spellings in research, use simple natural locally understandable wording in public copy, and preserve correct educational terminology. Verify actual relevance through existing GSC data after rollout; unknown stays unknown. No new tracking, paid research, keyword stuffing, forced translation, or claims that the local population predominantly uses any phrase. Stage 4 copy review must check these five intents are understandable on the assigned existing pages; no separate feature implementation.
+
 ### Applied first copy pass
 Keep existing layout, route, sections and shared renderer. Extend first beginner section in each locale to answer alphabet/Hanzi/pinyin questions and clarify Mandarin pronunciation. Expand HSK practice descriptions to distinguish course quizzes/placement from official mock examinations; mention current access conditions without new entitlement figures. Russian title now reflects independent beginner intent; UZ title/heading already cover beginner intent; Tajik natural copy uses both чинӣ and хитоӣ without misspelled keyword stuffing. All six pages keep existing HSK coverage and worked examples. No new routes, media, tracking or paid queries. Existing related-link inventory and legal/download routes preserved. New focused public HTML test covers localized markers; runtime CI pending. Further conditional opportunities (full dictionary/exam simulation, exact edition word totals, book provenance) require separate proof and are not promised.
