@@ -74,18 +74,21 @@ P1 = strongest product fit + evidence, P2 = validate capability or useful origin
 | UZ | uz/uz | hsk 2 test; hsk 3 mock test | Autocomplete | exam practice | /uz/hsk/ | P2 | Describe actual quiz capability; no full mock exam promise |
 | TJ | tg/tj | забони хитои; омузиши забони хитои; омухтани забони хитои; омузиши забони чини | Autocomplete | beginner | /tj/learn-chinese/ | P1 | Natural standard Tajik plus reviewed common variant, same URL |
 | TJ | tg/tj | алифбои забони хитои; салом бо забони хитои | Autocomplete | beginner basics | /tj/learn-chinese/ | P1 | Original pinyin/tones and greeting example |
-| TJ | tg/tj | лугати забони хитои; иловаги забони хитои | Autocomplete | dictionary/app | /tj/hsk/ and /tj/ | P2 | Dictionary sample or actual app CTA; ambiguous 'иловаги' needs linguistic review |
-| TJ | tg/tj | hsk 1 vocabulary; hsk 4 vocabulary; hsk 1 test; hsk 4 test | Autocomplete | HSK | /tj/hsk/ | P1 | Language of phrase is English, country parameter TJ; show verified level examples |
+| TJ | tg/tj | лугати забони хитои | Autocomplete | dictionary | /tj/hsk/ | P2 | Reviewed dictionary sample only; no public full dictionary claim |
+| TJ | tg/tj | иловаги забони хитои | Autocomplete | ambiguous app intent | No assigned route | Defer | Linguistic review before targeting |
+| TJ | tg/tj | hsk 1 vocabulary; hsk 4 vocabulary | Autocomplete | HSK vocabulary | /tj/hsk/ | P1 | Language of phrase is English, country parameter TJ; show verified level examples |
+| TJ | tg/tj | hsk 1 test; hsk 4 test | Autocomplete | assessment | /tj/hsk/ | P2 | Verify actual practice scope; no official mock claim |
 | RU | ru/ru | учить китайский язык самостоятельно с нуля бесплатно; как начать изучать китайский язык самостоятельно | Autocomplete | beginner | /ru/learn-chinese/ | P1 | Free start with disclosed limits and practical first steps |
 | RU | ru/tj; ru/uz | китайский язык онлайн уроки бесплатно; китайский язык с нуля онлайн бесплатно | Autocomplete (different market contexts) | beginner | /ru/learn-chinese/ | P1 | Same Russian route; no duplicate country landing |
 | RU | ru/ru | китайский язык для начинающих урок 1; пиньинь китайский язык произношение | Autocomplete | beginner basics | /ru/learn-chinese/ | P1 | Original first lesson and pronunciation example |
-| RU | ru/ru | hsk 2 слова; hsk 3 это какой уровень; hsk 4 это какой уровень; hsk 3.0 сколько слов | Autocomplete | level and vocabulary | /ru/hsk/ | P1 | Verified edition-specific facts, no invented counts |
+| RU | ru/ru | hsk 2 слова; hsk 3 это какой уровень; hsk 4 это какой уровень | Autocomplete | level and vocabulary | /ru/hsk/ | P1 | Verified edition-specific facts |
+| RU | ru/ru | hsk 3.0 сколько слов | Autocomplete | official syllabus counts | /ru/hsk/ | P2 | Verify exact edition and official source before publishing totals |
 | RU | ru/ru | hsk 2 пробный тест; hsk 3 пробный тест; hsk 4 пробный тест; тест на уровень китайского онлайн | Autocomplete | assessment | /ru/hsk/ | P2 | Distinguish placement and actual practice from full mock tests |
-| RU | ru/ru | hsk 2 standard course; hsk 3 standard course; hsk 4 standard course | Autocomplete | textbook study | /ru/hsk/ | P1 | Verify exact textbook provenance; no unauthorized files |
+| RU | ru/ru | hsk 2 standard course; hsk 3 standard course; hsk 4 standard course | Autocomplete | textbook study | /ru/hsk/ | P2 | Verify exact textbook provenance; no unauthorized files |
 | RU | ru/ru | китайский язык грамматика с упражнениями; китайский словарь с произношением | Autocomplete | grammar/dictionary | /ru/learn-chinese/ and /ru/hsk/ | P2 | Original short examples, assess separate URL only after evidence |
 | RU | ru/ru | китайский язык с ии | Autocomplete (only seed echoed) | AI | /ru/ai-chinese-teacher/ | P2 | Weak evidence; real example and limits |
 | ALL | multiple | workbook answers / textbook pdf / скачать учебник | Autocomplete | book files/answer keys | No new page | Exclude | No unauthorized copies or answer leaks; legitimate textbook study differs |
-| ALL | multiple | курси забони хитои дар душанбе; xitoy tili kurslari toshkent; hsk тест в алматы | Autocomplete | physical local service/exam | No local city landing | Exclude | No false physical presence or exam registration services |
+| ALL | multiple | курси забони хитои дар душанбе; xitoy tili kurslari toshkent; hsk тест в алматы | Autocomplete | physical local service/exam | No local city landing | Defer | No false physical presence or exam registration services; no action in current scope |
 | ALL | multiple | xitoy tili vakansiya; xitoy tili kirish ballari 2026; китайский язык онлайн для детей | Autocomplete | employment/admissions/children | No new page | Defer | Not present product intent or current verified support |
 
 ## Full raw autocomplete inventory
@@ -135,7 +138,7 @@ Review selected phrases against existing content and verified product capabiliti
 
 ## Complete candidate review — 2026-12-08
 
-195 distinct normalized phrases, exactly one disposition per phrase: 68 use (natural intent, not exact keyword stuffing), 77 conditional, 17 defer, 33 exclude. Market parameters are source metadata; they do not prove language of a phrase or geographic ranking. English HSK terms in UZ/TJ samples map to local learner content, not new English acquisition pages. 'Use' means appropriate for existing intent, not an instruction to insert every phrase. All monthly volume/KD remain unknown. Conditional phrases require truthful product/official-source verification; use existing examples where they already satisfy intent, otherwise leave deferred. Competitor comparators and original evidence above apply by cluster; no unsupported page-level rank claims.
+195 distinct normalized phrases, exactly one disposition per phrase: 64 use (natural intent, not exact keyword stuffing), 81 conditional, 17 defer, 33 exclude. Market parameters are source metadata; they do not prove language of a phrase or geographic ranking. English HSK terms in UZ/TJ samples map to local learner content, not new English acquisition pages. 'Use' means appropriate for existing intent, not an instruction to insert every phrase. All monthly volume/KD remain unknown. Conditional phrases require truthful product/official-source verification; use existing examples where they already satisfy intent, otherwise leave deferred. Competitor comparators and original evidence above apply by cluster; no unsupported page-level rank claims.
 
 | Exact phrase | Observed hl/gl | Disposition | Existing route | Reason |
 |---|---|---|---|---|
@@ -216,7 +219,7 @@ Review selected phrases against existing content and verified product capabiliti
 | китайский язык полная грамматика в схемах и таблицах | ru/ru | conditional | /ru/learn-chinese/ | specific content format not verified; no promise |
 | китайский язык полная грамматика в схемах и таблицах pdf | ru/ru | exclude | — | file/answer key or named external text |
 | китайский язык произношение | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
-| китайский язык цифры произношение | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| китайский язык цифры произношение | ru/ru | conditional | /ru/learn-chinese/ | numbers/pronunciation-specific intent; require reviewed numbers with pinyin and translation |
 | пиньинь китайский язык произношение | ru/ru | use | /ru/learn-chinese/ | beginner self-study, pronunciation or course intent |
 | китайский язык с русским произношением | ru/ru | conditional | /ru/learn-chinese/ | specific content format not verified; no promise |
 | тест на уровень китайского | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
@@ -226,15 +229,15 @@ Review selected phrases against existing content and verified product capabiliti
 | быстрый тест на уровень китайского | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
 | пройти тест на уровень китайского языка | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
 | тест на начальный уровень китайского языка | ru/ru | conditional | /ru/hsk/ | assessment intent; distinguish practice/placement from official simulation |
-| китайский язык с ии | ru/ru | use | /ru/ai-chinese-teacher/ | AI helper intent (seed echo only) |
+| китайский язык с ии | ru/ru | conditional | /ru/ai-chinese-teacher/ | weak evidence: seed echo only; existing AI page remains valid; no demand claim or new AI feature |
 | xitoy tili alifbosi pdf | uz/uz | exclude | — | file/answer key or named external text |
 | xitoy tili alifbosi uzbek tilida | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
 | xitoy tili vakansiya | uz/uz | defer | — | local service/other audience or external exam administration |
 | xitoy tili kirish ballari 2026 | uz/uz | defer | — | local service/other audience or external exam administration |
-| xitoy tilida raqamlar | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tilida raqamlar | uz/uz | conditional | /uz/learn-chinese/ | numbers-specific intent; require a useful reviewed example, not generic beginner copy |
 | xitoy tili 0 dan | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
 | xitoy tili kurslari narxlari | uz/uz | conditional | /uz/guide/subscription/ | price intent; only existing verified subscription page |
-| xitoy tilida kalitlar | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
+| xitoy tilida kalitlar | uz/uz | conditional | /uz/learn-chinese/ | ambiguous radicals/components intent; require native-language review and original example |
 | xitoy tili kurslari toshkent | uz/uz | defer | — | local service/other audience or external exam administration |
 | xitoy tili kurslari | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
 | xitoy tili darslari | uz/uz | use | /uz/learn-chinese/ | beginner self-study, pronunciation or course intent |
@@ -334,6 +337,10 @@ Review selected phrases against existing content and verified product capabiliti
 | китайский язык с нуля учебник | ru/uz | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
 | китайский язык с нуля книги | ru/uz | conditional | /ru/hsk/ | textbook intent; course material only, no book files or exact alignment claim |
 | китайский язык с нуля pdf | ru/uz | exclude | — | file/answer key or named external text |
+
+## Sequential retrospective audit 3/6 — 2026-12-10
+
+Re-read original Google autocomplete job 147521209703, run 48078891935, rather than resampling. All 36 requests HTTP 200, 30 nonempty, 231 raw suggestions and 195 normalized unique phrases. Exact phrase set, all observed hl/gl memberships, and per-phrase uniqueness match 195 review rows (zero missing, extra, duplicate or market mismatch). The seven historical first-party GSC rows are a separate evidence set; the two relevant Uzbek Cyrillic phrases are not counted as autocomplete additions. Reviewed all dispositions and reconciled four overly confident use rows with conditional evidence: AI seed echo; Uzbek numbers and radicals; Russian number pronunciation. Also aligned cluster-level test, textbook, exact syllabus count, ambiguous Tajik app and local-service recommendations with individual dispositions. Final 64 use / 81 conditional / 17 defer / 33 exclude = 195. Conditional target means an existing related URL for possible truthful content, not permission to publish unverified claims or create a new page. Defer/exclude have no assigned route and no publishing action. Existing locale mapping uses ru for Russian across markets, uz for Uzbek and tj for Tajik; English terms do not create an English acquisition locale. The original 68/77 split in older dated checkpoints is historical and superseded. No new search, paid metrics, copy, page, tracking or design. Quantitative demand and rank remain unknown. Actual page usefulness is separately audited in stage 4, not assumed from this list.
 
 ### Applied first copy pass
 Keep existing layout, route, sections and shared renderer. Extend first beginner section in each locale to answer alphabet/Hanzi/pinyin questions and clarify Mandarin pronunciation. Expand HSK practice descriptions to distinguish course quizzes/placement from official mock examinations; mention current access conditions without new entitlement figures. Russian title now reflects independent beginner intent; UZ title/heading already cover beginner intent; Tajik natural copy uses both чинӣ and хитоӣ without misspelled keyword stuffing. All six pages keep existing HSK coverage and worked examples. No new routes, media, tracking or paid queries. Existing related-link inventory and legal/download routes preserved. New focused public HTML test covers localized markers; runtime CI pending. Further conditional opportunities (full dictionary/exam simulation, exact edition word totals, book provenance) require separate proof and are not promised.
