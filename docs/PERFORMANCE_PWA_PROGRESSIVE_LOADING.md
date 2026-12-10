@@ -2171,6 +2171,71 @@ traffic. So there is no streaming evidence to write, and nothing is built.
 
 **Tests** (2026-12-01): the 23 voice and AI test modules pass, 422 tests.
 
+## Installed iPhone repeat launch: cache code separately (tasks 2.17–2.18)
+
+Existing December 3–10 launch beacons still show slow Home Screen opens:
+24 worker-controlled launches have course-ready p50 3917 ms/p75 5094 ms.
+Seven without a worker have p50 2602 ms. These small, unmatched groups are
+a lead, not causal proof. Installed launches frequently redownload the
+entire HTML as 200; an ordinary warm lab 304 did not model that cost.
+
+The main classic-script block is now derived byte-for-byte from the
+unchanged canonical shared HTML and addressed by its SHA-256. Only that
+public code can be immutable; HTML still passes the server's session gate
+and stays `private, no-cache`, and APIs remain private. Unknown script
+versions are no-store 404. One bounded compilation cache uses source file
+metadata. No generated source copy, database migration or dependency.
+The current HTML is 45047 gzip bytes, versus 259732 bytes for the shared
+inline source; the runtime itself is unchanged. Its fetch priority is low
+so first-viewport render assets take precedence on a cold open.
+
+Run the existing lab with the observed full-HTML repeat behavior:
+
+```bash
+.venv/bin/python scripts/measure_pwa_lab.py --parts launch --widths 390 --runs 2 --course-html-200 --out lab.json
+```
+
+The flag changes only course conditional-GET handling in the synthetic
+fixture; compression, network shaping, static caching, service worker,
+auth-shaped fixture and HTML cache headers retain the documented profile.
+Before: canonical inline application code plus task 2.17's preload.
+After: the identical code in the versioned script. Two cold/warm pairs per
+engine, 390 px, 150 ms/1.6 Mbps, Chromium 4x CPU, WebKit unthrottled:
+
+| Repeat full-HTML open | Before | After |
+|---|---:|---:|
+| Chromium course ready | 2357 ms | 899.5 ms |
+| WebKit course ready | 2004 ms | 793 ms |
+| Transferred bytes, either engine | 271.2 KB | 61.0 KB |
+| Chromium CLS | 0 | 0 |
+| Page exceptions | 0 | 0 |
+
+A final WebKit cold comparison alternated inline/extracted/extracted/inline
+on the same harness: median first paint 2066.5 → 1563.5 ms, course ready
+3793 → 3573 ms. The low-priority runtime avoids competing with the shell's
+critical assets. This is better than the inline baseline but does **not**
+establish the 1500 ms cold-shell goal or real Home Screen process startup.
+Physical acceptance remains task 5.1; do not archive the whole initiative.
+
+Navigation preload starts the authenticated network read during worker
+startup where supported, consumes its original status/redirect and never
+caches a document. Unsupported/failed preload uses the original fetch.
+Real-browser delayed-dispatch tests prove overlap and one request. The
+ordinary live-worker/304 lab showed no material timing win from preload
+alone. Disable preload before reverting to a worker that cannot consume it.
+
+Failed or ten-second stalled runtime loading shows the existing course
+error card with canonical UZ/RU/TJ `courseLoadError.*` and explicit reload
+retry. Dependent scripts retain their original parser order/scope and are
+not initialized after a missing runtime. Tests cover exact source bytes,
+hash rotation/unknown versions, bounded cache, private/authenticated HTML,
+three-locale browser repeat caching, failure/stall/retry, Push and cookie
+replacement/expiry on Chromium and WebKit. Shared Mini App source and SDK,
+Android/API/payment/grade contracts, and frozen Desktop code are unchanged.
+Analytics Impact: existing readiness beacon/events are unchanged; failed
+pre-runtime launches have no readiness beacon. Monitoring Impact: existing
+page-level course diagnostics and private intake remain unchanged.
+
 ## Inbox feed: one template read per page (task 4.6)
 
 **Where.** `CourseNotificationService.list_for_user` builds the Inbox feed
@@ -2211,7 +2276,16 @@ within a run, not across runs.
 2026-12-05): `/api/v3/pwa/notifications` daily p50 21–39 ms, 1–3 calls a
 day; `/api/v3/android/notifications` p50 43 ms, p95 45 ms, 6 calls on one
 day. A cross-language Smart page is rare, so the route p50 will barely
-move. The after-deploy reading is still to be read.
+move.
+
+**Post-deploy reading (2026-12-10).** Service-scoped Railway HTTP logs from
+the #398 deploy (2026-12-06 07:29 UTC) through December 10 contain two PWA
+reads (20 and 28 ms, median 24 ms, nearest-rank p95 28 ms) and six Android
+reads (24–40 ms, median 31.5 ms, p95 40 ms). All return 200. This small
+sample shows no observed route regression; it cannot establish a typical
+cross-language Smart-page improvement because logs do not identify that
+page composition. On December 10, the isolated PostgreSQL and SQLite
+regression passes again: 8 tests and 48 UZ/RU/TJ/page/template subtests.
 
 **Test.** `tests/test_inbox_smart_feed.py`, on SQLite and, with
 `PWA_PARITY_TEST_DATABASE_URL`, on real PostgreSQL. It reads an 8-row and a
