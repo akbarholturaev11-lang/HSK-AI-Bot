@@ -324,6 +324,25 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
             for value in ("我学中文。", "Wǒ xué Zhōngwén."):
                 self.assertIn(value, ai)
 
+    async def test_existing_topic_examples_and_iphone_access_are_consistent(self):
+        for lang, device, tone, question, order in (
+            ("ru", "PWA для iPhone", "Первый тон ровный", "в конце утвердительного предложения", "сначала идёт подлежащее"),
+            ("uz", "iPhone uchun PWA", "Birinchi ohang tekis", "darak gap oxirida", "avval ega, keyin fe’l"),
+            ("tj", "PWA барои iPhone", "Оҳанги якум баланду ҳамвор", "дар охири ҷумлаи хабарӣ", "аввал мубтадо, баъд феъл"),
+        ):
+            hsk = await self.client.get(f"/{lang}/hsk/")
+            beginner = await self.client.get(f"/{lang}/learn-chinese/")
+            ai = await self.client.get(f"/{lang}/ai-chinese-teacher/")
+            for response in (hsk, beginner, ai):
+                self.assertEqual(response.status_code, 200)
+            for value in (device, "对不起", "duìbuqǐ", "没关系", "méi guānxi"):
+                self.assertIn(value, hsk.text)
+            for value in (tone, question, "妈", "马", "你学中文吗？"):
+                self.assertIn(value, beginner.text)
+            self.assertIn(order, ai.text)
+        for path in ("/tj/learn-chinese/", "/tj/ai-chinese-teacher/"):
+            self.assertIn("PWA барои iPhone", (await self.client.get(path)).text)
+
     async def test_localized_home_and_payment_copy_is_consistent(self):
         for path, first, device, manual, auto in (
             ("/ru/", "первый доступный урок", "PWA для iPhone", "Только при ручной оплате", "при автоматической"),
