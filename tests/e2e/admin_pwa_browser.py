@@ -165,7 +165,7 @@ async def complete_telegram_lesson_through_route(sessions):
     assert len(payloads)==1 and payloads[0].endswith('"client":"telegram"}'),payloads
 
 
-async def browser_checks(output):
+async def browser_checks(output, *, learning_loop_only=False):
     fixture=Fixture()
     fixture.engine=create_async_engine('sqlite+aiosqlite:///:memory:',poolclass=StaticPool)
     async with fixture.engine.begin() as conn:
@@ -236,6 +236,22 @@ async def browser_checks(output):
         await db.execute(update(AdminPwaSession).values(revoked_at=__import__('datetime').datetime.now(__import__('datetime').timezone.utc)))
         await db.commit()
     await complete_telegram_lesson_through_route(fixture.sessions)
+    if learning_loop_only:
+        from app.db.models.course_xp_event import CourseXpEvent
+        from app.services.course_learning_loop_service import Assignment, assignment_bucket, ASSIGNMENT_KEY, EXPERIMENT_ID
+        from app.db.models.course_miniapp_event import CourseMiniAppEvent
+        enrolled=datetime.now(timezone.utc)-timedelta(days=9)
+        bucket=assignment_bucket(1)
+        loop_arm='treatment' if bucket<50 else 'control'
+        assignment=Assignment(arm=loop_arm,bucket=bucket,cohort='existing',ab_enrolled_at=enrolled,
+            activated_at=enrolled,client='android',access_state='free')
+        async with fixture.sessions() as db:
+            db.add(CourseMiniAppEvent(user_id=1,event_name='learning_loop_assigned',source=EXPERIMENT_ID,
+                dedupe_key=ASSIGNMENT_KEY,payload_json=assignment.model_dump_json(),created_at=enrolled))
+            studied=enrolled+timedelta(hours=25)
+            db.add(CourseXpEvent(user_id=1,activity_type='lesson',activity_ref='loop-browser-study',xp=1,
+                activity_date=studied.date(),week_start=studied.date(),created_at=studied))
+            await db.commit()
     settings=fixture.settings
     settings.ADMIN_PWA_MCP_ENABLED=True
     settings.ADMIN_PWA_MCP_TRANSPORT_ENABLED=True
@@ -313,6 +329,38 @@ async def browser_checks(output):
         await authenticate_fresh_launch(page)
         assert not any(path.endswith('step-up/options') for path,_,_ in calls)
         await expect(page.locator('.sidebar')).to_be_visible(timeout=20000)
+        if learning_loop_only:
+            await expect(page.locator('.metric')).to_have_count(4)
+            await page.locator('[data-route=stats]').first.click()
+            await expect(page.locator('.stats-category-metrics .metric')).to_have_count(8)
+            await page.locator('[data-action=period]').click()
+            await page.locator('[data-period=all_time]').click()
+            await expect(page.locator('.stats-category-metrics .metric')).to_have_count(8)
+            await page.locator('[data-stats-tab=course]').click()
+            await expect(page.locator('.stats-category-metrics .metric')).to_have_count(11)
+            for width in (1440,390):
+                await page.set_viewport_size({'width':width,'height':1000})
+                for language in ('uz','ru','tj'):
+                    if width==390:
+                        await page.locator('[data-action=more]').click()
+                        await page.locator('#drawerLocale').select_option(language)
+                    else:
+                        await page.locator('#locale').select_option(language)
+                    await page.locator('[data-advanced-analytics] summary').click()
+                    labels=await page.evaluate(f"window.HSKAI_ADMIN_I18N.{language}")
+                    loop=page.locator('#advancedAnalyticsBody .analytics-panel').first
+                    await expect(loop.locator('h2')).to_have_text(labels['analyticsLearningLoop'])
+                    await expect(loop.locator('tbody tr')).to_have_count(4)
+                    row=loop.locator('tbody tr',has_text=labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'])
+                    await expect(row.locator('td')).to_have_text([labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'],'1','1'])
+                    await expect(loop.locator('tbody tr td:nth-child(3)',has_text='—')).to_have_count(3)
+                    await page.screenshot(path=str(output/f'loop-days-{language}-{width}.png'),full_page=True)
+                    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            assert not errors,errors
+            await browser.close()
+            await fixture.engine.dispose()
+            print('Learning Loop qualified-day disclosure: three locales, mobile/desktop, real SQL, no JS errors',flush=True)
+            return
         # Push flag defaults OFF: no button and no subscription/permission flow.
         await expect(page.locator('[data-action=pushSettings]')).to_have_count(0)
         assert not any('/push/' in path for path,_,_ in calls)
@@ -340,6 +388,10 @@ async def browser_checks(output):
         await page.locator('[data-action=platform]').click()
         await page.locator('[data-platform=iphone_pwa]').click()
         await expect(page.locator('#content .state-panel')).to_be_visible()
+        # The pending panel also matches .state-panel. Wait for the actual
+        # platform result before opening a menu that settlement would replace.
+        loading_label=await page.evaluate('window.HSKAI_ADMIN_I18N.uz.loading')
+        await expect(page.locator('#content .state-panel h2',has_text=loading_label)).to_have_count(0)
         await expect(page.locator('.metric')).to_have_count(0)
         await page.locator('[data-action=platform]').click()
         await page.locator('[data-platform=overall]').click()
@@ -511,7 +563,10 @@ async def browser_checks(output):
         # must remain lazy and issue exactly one *additional* read when expanded.
         assert course_experiment_reads==1
         await page.locator('[data-advanced-analytics] summary').click()
-        await expect(page.locator('#advancedAnalyticsBody table')).to_have_count(2)
+        await expect(page.locator('#advancedAnalyticsBody table')).to_have_count(3)
+        loop=page.locator('#advancedAnalyticsBody .analytics-panel').first
+        await expect(loop.locator('tbody tr')).to_have_count(4)
+        await expect(loop.locator('tbody tr td:nth-child(3)')).to_have_text(['—']*4)
         assert sum(body.get('section')=='experiments' for path,method,body in calls if path=='/api/admin/v1/analytics' and body)==course_experiment_reads+1
         await page.screenshot(path=str(output/'v10-advanced-uz-390.png'),full_page=True)
 

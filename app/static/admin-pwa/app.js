@@ -343,9 +343,13 @@ function cancelAdvancedAnalytics(){advancedController?.abort();advancedControlle
 function advancedAnalyticsView(){
   if(advancedAnalytics?.error)return statePanel('unavailable');
   if(!advancedAnalytics?.data)return statePanel('loading');
-  const m=advancedAnalytics.data.metrics,s=m.sales,r=m.recovery,n=m.notification;
+  const m=advancedAnalytics.data.metrics,s=m.sales,r=m.recovery,n=m.notification,l=m.learning_loop?.outcomes;
   const arms=(data,sales=false)=>data?analyticTable(['analyticsArm','analyticsAssigned','analyticsMatured',sales?'analyticsPaidOutcome':'analyticsCompletedOutcome'],['control','treatment'].map(key=>{const a=data.arms[key];return [t('analyticsArm'+key),number(a.assigned),number(a.matured),number(sales?a.approved_users:a.lesson_completed_48h)];})):statePanel('unavailable');
-  return analyticPanel('analyticsSalesExperiment',arms(s,true)+(s?analyticRows([['analyticsUplift',s.matured?number(s.uplift_pp):'—'],['analyticsCi',s.ci_95_pp?.low_pp!==null&&s.ci_95_pp?.low_pp!==undefined?[s.ci_95_pp.low_pp,s.ci_95_pp.high_pp].map(number).join(' … '):'—'],['analyticsSrm',s.srm?.checked?number(s.srm.p_value):'—']]):''),'analyticsExperimentNote')+analyticPanel('analyticsRecoveryExperiment',arms(r), 'analyticsRecoveryNote')+analyticPanel('analyticsReminder',n?analyticRows([['analyticsMatured',number(n.sent)],['analyticsOpened',number(n.opened_after)],['analyticsPercent',n.sent?percent(n.open_rate):'—']]):statePanel('unavailable'),'analyticsReminderNote')+analyticsFooter(advancedAnalytics.data);
+  const loop=l?analyticTable(['analyticsArm','analyticsMatured','analyticsLoopDays'],['control','treatment'].flatMap(arm=>['new','existing'].map(cohort=>{
+    const g=l.groups[arm][cohort],p=g.primary;
+    return [t('analyticsArm'+arm)+' · '+t('analyticsLoopCohort'+cohort),number(p.accounts),p.accounts?number(p.days/p.accounts):'—'];
+  }))):statePanel('unavailable');
+  return analyticPanel('analyticsLearningLoop',loop,'analyticsLoopNote')+analyticPanel('analyticsSalesExperiment',arms(s,true)+(s?analyticRows([['analyticsUplift',s.matured?number(s.uplift_pp):'—'],['analyticsCi',s.ci_95_pp?.low_pp!==null&&s.ci_95_pp?.low_pp!==undefined?[s.ci_95_pp.low_pp,s.ci_95_pp.high_pp].map(number).join(' … '):'—'],['analyticsSrm',s.srm?.checked?number(s.srm.p_value):'—']]):''),'analyticsExperimentNote')+analyticPanel('analyticsRecoveryExperiment',arms(r), 'analyticsRecoveryNote')+analyticPanel('analyticsReminder',n?analyticRows([['analyticsMatured',number(n.sent)],['analyticsOpened',number(n.opened_after)],['analyticsPercent',n.sent?percent(n.open_rate):'—']]):statePanel('unavailable'),'analyticsReminderNote')+analyticsFooter(advancedAnalytics.data);
 }
 function advancedAnalyticsDisclosure(){return `<details class="stat-details" data-advanced-analytics><summary>${esc(t('analyticsAdvanced'))}</summary><div id="advancedAnalyticsBody">${advancedAnalyticsView()}</div></details>`;}
 async function loadAdvancedAnalytics(){

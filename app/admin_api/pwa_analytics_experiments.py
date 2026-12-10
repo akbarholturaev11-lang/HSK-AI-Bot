@@ -13,6 +13,7 @@ from app.services.admin_miniapp_service import (
     _sales_value_experiment, SALES_VALUE_MEANINGFUL_EVENTS,
 )
 from app.services.course_learning_loop_service import allocation_counts
+from app.admin_api.pwa_analytics_learning_loop import qualified_day_report
 
 
 def numeric_tree(value):
@@ -26,8 +27,10 @@ def numeric_tree(value):
 
 
 async def experiment_metrics(db, *, since, now):
+    enrollment_since = since
     since=since or now-timedelta(days=30)
     learning_loop = await allocation_counts(db, since=since, now=now)
+    learning_loop["outcomes"] = await qualified_day_report(db, since=enrollment_since, now=now)
     columns=(Event.event_name,User.id,Event.source,Event.level,Event.lesson_id,Event.lesson_order,
         func.substr(Event.payload_json,1,PAYLOAD_LIMIT+1),Event.created_at)
     base=select(*columns).select_from(Event).join(User,owner(Event))
