@@ -19,9 +19,12 @@ Public pages SHALL provide distinct, accurate, accessible human-readable content
 #### Scenario: User or search crawler opens the site
 - **WHEN** the same public URL is requested with or without JavaScript
 - **THEN** the same essential content and navigation are readable, with accurate metadata and no misleading product claims
+#### Scenario: Visitor opens the main landing page
+- **WHEN** a visitor opens the homepage in any supported locale or viewport
+- **THEN** the promotional body provides a brief explanation of HSK AI, Android and iOS download actions, followed by genuine interface and lesson-process media with accessible fallback; no additional marketing, topic-list or pricing blocks are required, and essential navigation and legal/help links remain available
 #### Scenario: User selects a platform
 - **WHEN** a user selects a supported download or PWA entry
-- **THEN** the existing platform-specific destination and permitted language handoff remain functional
+- **THEN** the existing platform-specific destination and permitted language handoff remain functional, including actual Android availability and iPhone browser PWA without a false native App Store claim
 
 ### Requirement: Language scope and reference content
 Acquisition and essential user paths SHALL remain available in RU, UZ and TJ. Extended reference content SHALL use a single English public knowledge section without altering existing legal or account-language obligations.
