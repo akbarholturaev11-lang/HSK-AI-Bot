@@ -35,6 +35,18 @@ Public pages SHALL provide distinct, accurate, accessible human-readable content
 - **WHEN** a user selects a supported download or PWA entry
 - **THEN** the existing platform-specific destination and permitted language handoff remain functional, including actual Android availability and iPhone browser PWA without a false native App Store claim
 
+### Requirement: Subscription entry and account continuity
+Public Trial/Pro links SHALL preserve the requested subscription purpose through existing verified sign-in; permitted authenticated client entries SHALL resume the intended subscription flow for the same canonical source account without unnecessary reauthentication. Opening a link SHALL NOT activate Trial, purchase Pro, merge identities or silently switch a different authenticated browser account.
+#### Scenario: Anonymous or authenticated public visitor
+- **WHEN** a visitor follows a Trial or Pro link
+- **THEN** the existing verified PWA session is reused, or required sign-in/onboarding completes and the fixed allowlisted intent resumes the existing subscription flow
+#### Scenario: Authenticated Mini App or permitted Android client
+- **WHEN** a verified source account opens a supported subscription entry in a different browser context
+- **THEN** a server-authorized short-lived single-use transfer bound to that canonical account and subscription intent resumes the flow without a duplicate login; an existing different account requires explicit switch or cancel; ordinary public links cannot authenticate a user
+#### Scenario: Invalid transfer or restricted client
+- **WHEN** source authorization is invalid, revoked, expired, replayed or the client policy disallows an external checkout entry
+- **THEN** no unsafe session, entitlement or payment is created; use a safe supported fallback and preserve existing Google Play restrictions and ordinary course/install flows
+
 ### Requirement: Language scope and reference content
 Acquisition and essential user paths SHALL remain available in RU, UZ and TJ. Extended reference content SHALL use a single English public knowledge section without altering existing legal or account-language obligations.
 #### Scenario: Visitor opens reference information
