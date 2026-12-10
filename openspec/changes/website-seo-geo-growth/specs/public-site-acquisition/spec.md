@@ -21,7 +21,7 @@ Public pages SHALL provide distinct, accurate, accessible human-readable content
 - **THEN** the same essential content and navigation are readable, with accurate metadata and no misleading product claims
 #### Scenario: Visitor opens the main landing page
 - **WHEN** a visitor opens the homepage in any supported locale or viewport
-- **THEN** the promotional body provides a brief explanation of HSK AI, Android and iOS download actions, followed by genuine interface and lesson-process media with accessible fallback; no additional marketing, topic-list or pricing blocks are required, and essential navigation and legal/help links remain available
+- **THEN** the first viewport provides a brief explanation of HSK AI, exactly two Android/iPhone download actions and genuine interface/lesson media with accessible fallback; on wide desktop text/actions are left and media right, on narrow/mobile media follows actions below; no extra first-view marketing, topic-list or pricing blocks are required, and essential navigation and legal/help links remain available. Below-fold composition is subject to separate owner-approved design.
 #### Scenario: User selects a platform
 - **WHEN** a user selects a supported download or PWA entry
 - **THEN** the existing platform-specific destination and permitted language handoff remain functional, including actual Android availability and iPhone browser PWA without a false native App Store claim
