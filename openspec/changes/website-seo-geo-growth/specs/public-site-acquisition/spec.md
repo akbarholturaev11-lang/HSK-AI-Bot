@@ -22,6 +22,9 @@ Public pages SHALL provide distinct, accurate, accessible human-readable content
 #### Scenario: Visitor opens the main landing page
 - **WHEN** a visitor opens the homepage in any supported locale or viewport
 - **THEN** the first viewport provides a brief explanation of HSK AI, exactly two Android/iPhone download actions and genuine interface/lesson media with accessible fallback; on wide desktop text/actions are left and media right, on narrow/mobile media follows actions below; no extra first-view marketing, topic-list or pricing blocks are required, and essential navigation and legal/help links remain available. Below-fold composition SHALL follow the owner-approved sequence: structured learning path, lesson process, AI help, repeated identical Android/iPhone download pair, compact footer. The three proof sections alternate visual/text columns on desktop and stack text then proof on mobile. No extra promotional sections; preserve essential legal/help access.
+#### Scenario: Existing download page
+- **WHEN** the approved homepage redesign is implemented
+- **THEN** the current download interface and existing platform-selection/installation behavior SHALL be retained; the homepage uses existing verified handoff routes without requiring a download UI redesign
 #### Scenario: User selects a platform
 - **WHEN** a user selects a supported download or PWA entry
 - **THEN** the existing platform-specific destination and permitted language handoff remain functional, including actual Android availability and iPhone browser PWA without a false native App Store claim
