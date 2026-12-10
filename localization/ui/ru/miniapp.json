@@ -1492,7 +1492,15 @@
     "ui.admin_pwa.analyticsLoopUnownedPayments": "Платежи без установленного владельца",
     "ui.admin_pwa.analyticsLoopUnownedGrants": "Выдачи доступа без установленного владельца",
     "ui.admin_pwa.analyticsLoopExport": "Скачать отчёт Learning Loop",
-    "ui.admin_pwa.analyticsLoopExportNote": "Сводный отчёт по выбранному периоду включения. Без личных данных и ответов. Калибровка не завершена."
+    "ui.admin_pwa.analyticsLoopExportNote": "Сводный отчёт по выбранному периоду включения. Без личных данных и ответов. Калибровка не завершена.",
+    "ui.admin_pwa.analyticsLoopSafety": "Learning Loop · наблюдаемые записи",
+    "ui.admin_pwa.analyticsLoopSafetyNote": "Только записанные случаи, не подтверждение безопасности. Окно 0–192 часа. Прогресс означает прохождение, не доказанное знание. Ошибки Mini App не отражают частоту ошибок всех платформ. Оценка AI не включает озвучку/медиа и инфраструктуру; отсутствие записей не означает нулевые расходы. Скорость, удовлетворённость и общая стоимость не измерены.",
+    "ui.admin_pwa.analyticsLoopProgressed": "Аккаунты с прогрессом",
+    "ui.admin_pwa.analyticsLoopRecordedErrors": "Записи ошибок Mini App",
+    "ui.admin_pwa.analyticsLoopFallbackFacts": "Записи резервного сценария",
+    "ui.admin_pwa.analyticsLoopUsageCost": "Оценка записанных расходов AI · USD",
+    "ui.admin_pwa.analyticsLoopUnpricedUsage": "Записи без известной цены",
+    "ui.admin_pwa.analyticsLoopUsageAccounts": "Аккаунты с записью расходов AI"
   },
   "maps": {
     "ui.course_v3.copy.copy1": {

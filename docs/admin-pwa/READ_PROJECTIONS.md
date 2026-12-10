@@ -74,6 +74,24 @@ grains, never assigned to an arm or added together as account denominators.
 Only fixed aggregates leave the reader. These counts establish neither causal
 learning benefit nor commercial uplift; calibration and safety gates stay open.
 
+## Learning Loop observed guardrails
+
+The mature `[0,192)`-hour window includes the initial session. All assigned
+accounts remain the denominator; immature accounts are separate. Accepted
+canonical XP refs are counted by lesson/section/chapter/book-lesson kind, never
+pooled as a number of lessons or treated as mastery. Technical counters select
+only counts of retained legacy Mini App assistant error context and existing
+closed loop fallback facts; no message content is read. They do not measure
+complete cross-platform failure or save-error rates.
+
+AI figures are finite stored estimates for priced recorded usage, with the
+canonical-first positive-Telegram fallback. Observed usage accounts/rows expose
+coverage; absent usage has no cost estimate, and any unpriced/invalid row makes
+the group estimate unknown. TTS/media and infrastructure are unmeasured. Latency,
+equal satisfaction prompt denominators, complete cost and runtime source/score/
+access/reward equivalence remain null. Recorded zero error facts never certify
+absence of harm. The same fixed fields and limitations are in JSON/CSV.
+
 ## Learning Loop files
 
 `POST /api/admin/v1/analytics/export` accepts only `section=experiments`,
@@ -84,7 +102,7 @@ actor checks run before and after cache IO, without holding auth SQL while
 waiting. Basic `/statistics/export` and external MCP keep their old contracts.
 
 The `hskai_learning_loop` dataset selects only fixed arm/cohort/probe/business
-paths and finite nonnegative integer counts or bounded numeric/null ratios.
+paths and finite nonnegative counts, recorded USD estimates or bounded numeric/null ratios.
 JSON preserves its typed groups; CSV flattens only that already sanitized
 structure. Source labels, arbitrary keys, IDs, answers and private rows never
 enter a file. Original UTC snapshot/enrollment dates, unknown/maturity counters,

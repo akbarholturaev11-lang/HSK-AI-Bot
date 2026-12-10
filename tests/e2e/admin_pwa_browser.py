@@ -384,6 +384,11 @@ async def browser_checks(output, *, learning_loop_only=False):
                     frozen=balance.locator('tbody tr',has_text=labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'])
                     await expect(frozen.locator('td')).to_have_text([labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'],
                         '0','1','0','0','0','1','0','0'])
+                    safety=page.locator('#advancedAnalyticsBody .analytics-panel').nth(4)
+                    await expect(safety.locator('h2')).to_have_text(labels['analyticsLoopSafety'])
+                    observed=safety.locator('tbody tr',has_text=labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'])
+                    await expect(observed.locator('td')).to_have_text([labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'],
+                        '1','1','0','0','0','—','0'])
                     for export_format in ('json','csv'):
                         trigger=page.locator('[data-menu-toggle=learningLoopExportMenu]')
                         await expect(trigger).to_be_enabled()
@@ -402,6 +407,8 @@ async def browser_checks(output, *, learning_loop_only=False):
                             assert exported['dataset']=='hskai_learning_loop'
                             assert exported['groups'][loop_arm]['existing']['business']['purchase']['verified_first_paid']==1
                             assert exported['analysis'] is None
+                            assert exported['groups'][loop_arm]['existing']['safety']['progressed_accounts']==1
+                            assert exported['safety_coverage']['total_cost'] is None
                         else:
                             exported=list(csv.DictReader(io.StringIO(raw.decode())))
                             assert next(row['value'] for row in exported if row['metric']=='dataset')=='hskai_learning_loop'
@@ -615,7 +622,7 @@ async def browser_checks(output, *, learning_loop_only=False):
         # must remain lazy and issue exactly one *additional* read when expanded.
         assert course_experiment_reads==1
         await page.locator('[data-advanced-analytics] summary').click()
-        await expect(page.locator('#advancedAnalyticsBody table')).to_have_count(5)
+        await expect(page.locator('#advancedAnalyticsBody table')).to_have_count(6)
         loop=page.locator('#advancedAnalyticsBody .analytics-panel').first
         await expect(loop.locator('tbody tr')).to_have_count(4)
         await expect(loop.locator('tbody tr td:nth-child(3)')).to_have_text(['—']*4)

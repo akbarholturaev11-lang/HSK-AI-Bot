@@ -1,5 +1,7 @@
 """The section file is a strict projection, never a generic snapshot dump."""
 import copy
+import csv
+import io
 import json
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -53,8 +55,15 @@ class LearningLoopExportTests(unittest.IsolatedAsyncioTestCase):
             self.assertLess(len(response.body),128*1024)
             self.assertIn(f"hskai-learning-loop-all_time-",response.headers["content-disposition"])
             self.assertEqual(response.headers["cache-control"],"no-store")
-            for private in ("private-sentinel","private-formula","private.invalid","user_id","answer"):
+            for private in ("private-sentinel","private-formula","private.invalid","user_id"):
                 self.assertNotIn(private,response.body.decode())
+            if format=='json':
+                def keys(value):
+                    return {key for key,child in value.items()} | set().union(*(keys(child) for child in value.values() if isinstance(child,dict)))
+                names=keys(json.loads(response.body))
+            else:
+                names={part for row in csv.DictReader(io.StringIO(response.body.decode())) for part in row['metric'].split('.')}
+            self.assertTrue(names.isdisjoint({'answer','url','user_id','telegram_id','payment_id','payload_json'}))
         groups = [g for arm in result["groups"].values() for g in arm.values()]
         self.assertEqual(sum(g["business"]["purchase"]["matured"] for g in groups),1)
         self.assertEqual(sum(g["business"]["purchase"]["verified_first_paid"] for g in groups),0)

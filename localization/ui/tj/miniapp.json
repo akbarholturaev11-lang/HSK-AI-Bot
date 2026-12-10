@@ -1492,7 +1492,15 @@
     "ui.admin_pwa.analyticsLoopUnownedPayments": "Пардохтҳои соҳиби номаълум",
     "ui.admin_pwa.analyticsLoopUnownedGrants": "Дастрасиҳои соҳиби номаълум",
     "ui.admin_pwa.analyticsLoopExport": "Боргирии ҳисоботи Learning Loop",
-    "ui.admin_pwa.analyticsLoopExportNote": "Ҳисоботи ҷамъбастии давраи интихобшудаи дохилшавӣ. Бе маълумоти шахсӣ ва ҷавобҳо. Калибркунӣ анҷом наёфтааст."
+    "ui.admin_pwa.analyticsLoopExportNote": "Ҳисоботи ҷамъбастии давраи интихобшудаи дохилшавӣ. Бе маълумоти шахсӣ ва ҷавобҳо. Калибркунӣ анҷом наёфтааст.",
+    "ui.admin_pwa.analyticsLoopSafety": "Learning Loop · сабтҳои мушоҳидашуда",
+    "ui.admin_pwa.analyticsLoopSafetyNote": "Танҳо ҳолатҳои сабтшуда, на тасдиқи бехатарӣ. Давра 0–192 соат. Пешрафт маънои гузаштанро дорад, на дониши исботшударо. Хатоҳои Mini App сатҳи хатои ҳамаи платформҳоро нишон намедиҳанд. Ба баҳодиҳии AI садо/медиа ва инфрасохтор дохил намешаванд; набудани сабт маънои хароҷоти сифрро надорад. Суръат, қаноатмандӣ ва хароҷоти умумӣ чен нашудаанд.",
+    "ui.admin_pwa.analyticsLoopProgressed": "Ҳисобҳои дорои пешрафт",
+    "ui.admin_pwa.analyticsLoopRecordedErrors": "Сабтҳои хатои Mini App",
+    "ui.admin_pwa.analyticsLoopFallbackFacts": "Сабтҳои роҳи эҳтиётӣ",
+    "ui.admin_pwa.analyticsLoopUsageCost": "Арзёбии хароҷоти сабтшудаи AI · USD",
+    "ui.admin_pwa.analyticsLoopUnpricedUsage": "Сабтҳои нархи номаълум",
+    "ui.admin_pwa.analyticsLoopUsageAccounts": "Ҳисобҳои дорои сабти хароҷоти AI"
   },
   "maps": {
     "ui.course_v3.copy.copy1": {

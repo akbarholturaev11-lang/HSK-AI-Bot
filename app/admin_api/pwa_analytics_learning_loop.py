@@ -16,6 +16,9 @@ from app.admin_api.pwa_analytics_learning_loop_business import (
     add_business, business_group, business_page, finish_business,
 )
 from app.services.course_learning_loop_business_service import ownership_coverage
+from app.admin_api.pwa_analytics_learning_loop_safety import (
+    add_safety, finish_safety, safety_group, safety_page,
+)
 from app.services.course_learning_loop_service import (
     ASSIGNED_EVENT, ASSIGNMENT_KEY, EXPERIMENT_ID, Assignment, _utc, assignment_bucket,
 )
@@ -36,6 +39,7 @@ def _moments():
 def _group():
     return {"assigned": 0, "primary": _moments(), "week_2": _moments(),
             "business": business_group(),
+            "safety": safety_group(),
             "probes": _probe_group(),
             **{name: {"matured": 0, "returned": 0} for name in ("d1", "d7", "d14")}}
 
@@ -116,6 +120,7 @@ async def qualified_day_report(db, *, since, now):
             continue
         buckets = await _buckets(db, members, now=now)
         payments = await business_page(db, assignments, now=now)
+        safety = await safety_page(db, assignments, now=now)
         probe_rows, unknown = await _probe_page(db, assignments, now=now)
         unknown_probe_facts += unknown
         for row in probe_rows:
@@ -126,6 +131,7 @@ async def qualified_day_report(db, *, since, now):
             group = groups[assignment.arm][assignment.cohort]
             group["assigned"] += 1
             add_business(group["business"], assignment, payments.get(uid, {}), now=now)
+            add_safety(group["safety"], assignment, safety.get(uid, {}), now=now)
             age = now - assignment.ab_enrolled_at
             days = buckets[uid]
             baseline = sum(-28 <= day < 0 for day in days)
@@ -140,6 +146,7 @@ async def qualified_day_report(db, *, since, now):
     for cohorts in groups.values():
         for group in cohorts.values():
             finish_business(group["business"])
+            finish_safety(group["safety"])
             for modes in group["probes"].values():
                 for probe in modes.values():
                     total, scored, correct = probe["eligible"], probe["scored"], probe["correct"]
@@ -161,6 +168,13 @@ async def qualified_day_report(db, *, since, now):
             "qualified_sources": list(QUALIFYING_TYPES),
             "primary_window_hours": [24, 192], "baseline_window_days": [-28, 0],
             "week_2_window_hours": [192, 360],
+            "safety_window_hours": [0,192],
+            "safety_coverage": {
+                "progression": "accepted canonical XP refs by kind; completion is not mastery",
+                "technical": "observed retained legacy Mini App error context and loop fallbacks; no complete cross-platform error or save-error rate",
+                "cost": "stored priced AI usage estimates; absent or invalid/unpriced usage is unknown; TTS/media and infrastructure unmeasured",
+                "latency": None, "satisfaction": None, "save_failure_rate": None,
+                "runtime_source_score_access_reward_equivalence": None, "total_cost": None},
             "analysis": None,
             "purchase_conversion": {"status": "descriptive_uncalibrated", "window_hours": [0, 168],
                 "denominator": "mature baseline-eligible canonical accounts; attempts remain separate",
@@ -170,7 +184,7 @@ async def qualified_day_report(db, *, since, now):
                 "unresolved_owners": await ownership_coverage(db, since=earliest, now=now),
                 "owner_coverage_scope": "unowned financial facts in enrollment calendar span; separate grains, not arm denominators",
                 "history_coverage": "retained canonical account; production reconciliation required"},
-            "unavailable": ["preregistered_calibration", "safety_report"]}
+            "unavailable": ["preregistered_calibration", "complete_safety_assessment"]}
 
 
 PROBE_WINDOWS = {"immediate": None, "next_day": (24, 48), "next_week": (144, 192)}

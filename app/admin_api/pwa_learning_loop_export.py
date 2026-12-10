@@ -9,6 +9,7 @@ from fastapi.responses import Response
 
 from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS
 from app.admin_api.pwa_statistics_export import MAX_EXPORT_BYTES, _date
+from app.admin_api.pwa_analytics_learning_loop_safety import PROGRESSION_TYPES, FALLBACK_REASONS
 
 ARMS = ("control", "treatment")
 COHORTS = ("new", "existing")
@@ -22,10 +23,10 @@ PROBE = ("eligible", "offered", "issued", "shown", "responded", "helped", "score
          "out_of_window", "unknown_anchor", "closed", "demonstrated_accounts", "unscored")
 
 
-def _number(value, *, ratio=False, nullable=False):
+def _number(value, *, ratio=False, amount=False, nullable=False):
     if value is None and nullable:
         return None
-    if (type(value) not in ((int,float) if ratio else (int,)) or not math.isfinite(value)
+    if (type(value) not in ((int,float) if ratio or amount else (int,)) or not math.isfinite(value)
             or not 0 <= value <= (1 if ratio else 2**63-1)):
         raise ValueError("Invalid Learning Loop aggregate")
     return value
@@ -43,6 +44,15 @@ def _purchase(data):
     return {**_counts(data,PURCHASE),
             "conversion_rate": _number(data["conversion_rate"],ratio=True,nullable=True),
             "missing_bounds": _bounds(data["missing_bounds"])}
+
+
+def _safety(data):
+    return {**_counts(data,("matured","immature","progressed_accounts","observed_error_facts",
+        "observed_error_accounts","observed_fallback_accounts","unknown_fallback_facts",
+        "recorded_usage_rows","recorded_usage_accounts","unpriced_or_invalid_usage_rows")),
+        "progression_events":_counts(data["progression_events"],PROGRESSION_TYPES),
+        "fallback_facts":_counts(data["fallback_facts"],FALLBACK_REASONS),
+        "recorded_usage_estimate_usd":_number(data["recorded_usage_estimate_usd"],amount=True,nullable=True)}
 
 
 def learning_loop_export(data, query):
@@ -80,7 +90,7 @@ def learning_loop_export(data, query):
             groups[arm][cohort] = {"assigned":_number(g["assigned"]),
                 **{name:_counts(g[name],MOMENTS) for name in ("primary","week_2")},
                 **{name:_counts(g[name],("matured","returned")) for name in ("d1","d7","d14")},
-                "probes":probes,"business":{
+                "probes":probes,"safety":_safety(g["safety"]),"business":{
                     "eligibility":_counts(b["eligibility"],("eligible","prior_paid","unknown")),
                     "history_unknown":_number(b["history_unknown"]),
                     "trial_balance":_counts(b["trial_balance"],("used","unused","unknown")),
@@ -97,6 +107,13 @@ def learning_loop_export(data, query):
         "status":"descriptive_uncalibrated","analysis":None,
         "scope":"retained canonical enrollment; purged membership and outside-ledger history unavailable",
         "primary_window_hours":[24,192],"purchase_window_hours":[0,168],
+        "safety_window_hours":[0,192],
+        "safety_coverage":{
+            "technical":"retained legacy Mini App error context and loop fallbacks only; not complete cross-platform rates",
+            "progression":"accepted canonical XP refs by kind; completion is not mastery",
+            "cost":"stored priced AI usage estimates; TTS/media and infrastructure unmeasured; absent/unpriced/invalid is unknown",
+            "latency":None,"satisfaction":None,"save_failure_rate":None,
+            "runtime_source_score_access_reward_equivalence":None,"total_cost":None},
         "purchase_denominator":"mature frozen baseline-eligible accounts; attempts remain separate",
         "probe_missingness":"observed units; helped/missing/late recall unscored; nonreturn is not forgetting",
         "reversals":"current ledger state; original approval is not erased or restarted",

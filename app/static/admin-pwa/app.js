@@ -374,9 +374,20 @@ function advancedAnalyticsView(){
     'analyticsLoopRefunds','analyticsLoopChargebacks'],businessRows):statePanel('unavailable');
   const balance=balanceRows.length?analyticTable(['analyticsArm','analyticsLoopTrialUsed','analyticsLoopTrialUnused',
     'analyticsLoopTrialUnknown',...['control','treatment','unassigned','non_ab','unknown'].map(key=>'analyticsLoopSales'+key)],balanceRows):statePanel('unavailable');
+  const safetyRows=[];
+  if(l&&!l.invalid_assignments)for(const arm of ['control','treatment'])for(const cohort of ['new','existing']){
+    const s=l.groups[arm][cohort].safety;if(!s)continue;
+    safetyRows.push([t('analyticsArm'+arm)+' · '+t('analyticsLoopCohort'+cohort),number(s.matured),
+      s.matured?number(s.progressed_accounts):'—',s.matured?number(s.observed_error_facts):'—',
+      s.matured?number(Object.values(s.fallback_facts).reduce((a,b)=>a+b,0)+s.unknown_fallback_facts):'—',
+      s.matured?number(s.recorded_usage_accounts):'—',s.recorded_usage_estimate_usd!==null?number(s.recorded_usage_estimate_usd):'—',
+      s.matured?number(s.unpriced_or_invalid_usage_rows):'—']);
+  }
+  const safety=safetyRows.length?analyticTable(['analyticsArm','analyticsMatured','analyticsLoopProgressed',
+    'analyticsLoopRecordedErrors','analyticsLoopFallbackFacts','analyticsLoopUsageAccounts','analyticsLoopUsageCost','analyticsLoopUnpricedUsage'],safetyRows):statePanel('unavailable');
   const ownership=l?.purchase_conversion?.unresolved_owners;
   const ownershipRows=ownership?analyticRows([['analyticsLoopUnownedPayments',number(ownership.payments)],['analyticsLoopUnownedGrants',number(ownership.ledger_grants)]]):'';
-  return analyticPanel('analyticsLearningLoop',loop,'analyticsLoopNote')+analyticPanel('analyticsLoopProbes',probes+gaps,'analyticsLoopProbeNote')+analyticPanel('analyticsLoopPro',business+ownershipRows,'analyticsLoopProNote')+analyticPanel('analyticsLoopBalance',balance,'analyticsLoopBalanceNote')+(l?analyticPanel('analyticsLoopExport',`<div class="statistics-export">${exportMenu('learning_loop')}</div>`,'analyticsLoopExportNote'):'')+analyticPanel('analyticsSalesExperiment',arms(s,true)+(s?analyticRows([['analyticsUplift',s.matured?number(s.uplift_pp):'—'],['analyticsCi',s.ci_95_pp?.low_pp!==null&&s.ci_95_pp?.low_pp!==undefined?[s.ci_95_pp.low_pp,s.ci_95_pp.high_pp].map(number).join(' … '):'—'],['analyticsSrm',s.srm?.checked?number(s.srm.p_value):'—']]):''),'analyticsExperimentNote')+analyticPanel('analyticsRecoveryExperiment',arms(r), 'analyticsRecoveryNote')+analyticPanel('analyticsReminder',n?analyticRows([['analyticsMatured',number(n.sent)],['analyticsOpened',number(n.opened_after)],['analyticsPercent',n.sent?percent(n.open_rate):'—']]):statePanel('unavailable'),'analyticsReminderNote')+analyticsFooter(advancedAnalytics.data);
+  return analyticPanel('analyticsLearningLoop',loop,'analyticsLoopNote')+analyticPanel('analyticsLoopProbes',probes+gaps,'analyticsLoopProbeNote')+analyticPanel('analyticsLoopPro',business+ownershipRows,'analyticsLoopProNote')+analyticPanel('analyticsLoopBalance',balance,'analyticsLoopBalanceNote')+analyticPanel('analyticsLoopSafety',safety,'analyticsLoopSafetyNote')+(l?analyticPanel('analyticsLoopExport',`<div class="statistics-export">${exportMenu('learning_loop')}</div>`,'analyticsLoopExportNote'):'')+analyticPanel('analyticsSalesExperiment',arms(s,true)+(s?analyticRows([['analyticsUplift',s.matured?number(s.uplift_pp):'—'],['analyticsCi',s.ci_95_pp?.low_pp!==null&&s.ci_95_pp?.low_pp!==undefined?[s.ci_95_pp.low_pp,s.ci_95_pp.high_pp].map(number).join(' … '):'—'],['analyticsSrm',s.srm?.checked?number(s.srm.p_value):'—']]):''),'analyticsExperimentNote')+analyticPanel('analyticsRecoveryExperiment',arms(r), 'analyticsRecoveryNote')+analyticPanel('analyticsReminder',n?analyticRows([['analyticsMatured',number(n.sent)],['analyticsOpened',number(n.opened_after)],['analyticsPercent',n.sent?percent(n.open_rate):'—']]):statePanel('unavailable'),'analyticsReminderNote')+analyticsFooter(advancedAnalytics.data);
 }
 function advancedAnalyticsDisclosure(){return `<details class="stat-details" data-advanced-analytics><summary>${esc(t('analyticsAdvanced'))}</summary><div id="advancedAnalyticsBody">${advancedAnalyticsView()}</div></details>`;}
 async function loadAdvancedAnalytics(){

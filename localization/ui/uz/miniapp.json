@@ -1492,7 +1492,15 @@
     "ui.admin_pwa.analyticsLoopUnownedPayments": "Egasi aniqlanmagan to‘lovlar",
     "ui.admin_pwa.analyticsLoopUnownedGrants": "Egasi aniqlanmagan Pro ruxsatlari",
     "ui.admin_pwa.analyticsLoopExport": "Learning Loop hisobotini yuklash",
-    "ui.admin_pwa.analyticsLoopExportNote": "Tanlangan qo‘shilish davrining yig‘ma hisoboti. Shaxsiy ma’lumot va javoblar kiritilmaydi. Kalibrlash yakunlanmagan."
+    "ui.admin_pwa.analyticsLoopExportNote": "Tanlangan qo‘shilish davrining yig‘ma hisoboti. Shaxsiy ma’lumot va javoblar kiritilmaydi. Kalibrlash yakunlanmagan.",
+    "ui.admin_pwa.analyticsLoopSafety": "Learning Loop · kuzatilgan holatlar",
+    "ui.admin_pwa.analyticsLoopSafetyNote": "Faqat qayd etilgan holatlar; xavfsizlik tasdig‘i emas. Kuzatuv 0–192 soat. Progress — haqiqiy davom etish, bilim isboti emas. Mini App xato qaydlari barcha platformalarning xato darajasi emas. AI bahosiga ovoz/media va infratuzilma kirmaydi; yozuv yo‘qligi nol xarajat emas. Tezlik, qoniqish va umumiy xarajat o‘lchanmagan.",
+    "ui.admin_pwa.analyticsLoopProgressed": "Progress qilgan hisoblar",
+    "ui.admin_pwa.analyticsLoopRecordedErrors": "Mini App xato qaydlari",
+    "ui.admin_pwa.analyticsLoopFallbackFacts": "Zaxira yo‘l qaydlari",
+    "ui.admin_pwa.analyticsLoopUsageCost": "Yozilgan AI sarfi bahosi · USD",
+    "ui.admin_pwa.analyticsLoopUnpricedUsage": "Narxi noma’lum qaydlar",
+    "ui.admin_pwa.analyticsLoopUsageAccounts": "AI sarfi qayd etilgan hisoblar"
   },
   "maps": {
     "ui.course_v3.copy.copy1": {
