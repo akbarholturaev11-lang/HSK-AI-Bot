@@ -222,56 +222,63 @@ async def _probe_page(db, assignments, *, now):
     Plans are offers; issue/start/answer never stand in for a shown ack. Helped
     or missing responses remain unknown in the worst/best bounds, not wrong.
     """
-    from sqlalchemy import BigInteger, and_, case, or_
+    from sqlalchemy import BigInteger, and_, case, or_, true
     from app.services.course_learning_loop_service import PLAN_EVENT
     members = union_all(*(select(literal(uid).label("owner"), literal(a.arm).label("arm"),
         literal(a.cohort).label("cohort"), literal(a.ab_enrolled_at, type_=DateTime(timezone=True)).label("enrolled"))
         for uid, a in assignments)).cte("probe_members")
-    unit, phase, mode = (_evidence_value(db, key) for key in ("probe_unit", "probe_window", "response_mode"))
-    anchor = _evidence_value(db, "probe_anchor_us", "integer")
-    purpose, plan_probe = (_evidence_value(db, key) for key in ("purpose", "probe"))
-    is_plan = Event.event_name == PLAN_EVENT
-    is_issued = Event.event_name == "learning_loop_receipt_issued"
-    is_answer = Event.event_name == "learning_loop_receipt_answered"
+    # PostgreSQL otherwise inlines each regex at every aggregate/condition.
+    # Parse each owned candidate once and share it with the unknown counter.
+    fields = {**{key:"text" for key in ("probe_unit", "probe_window", "response_mode", "purpose", "probe")},
+              "probe_anchor_us":"integer", **{key:"boolean" for key in ("unaided", "correct", "verified")}}
+    evidence = (select(members.c.owner, members.c.arm, members.c.cohort,
+        Event.event_name.label("stage"), Event.created_at.label("accepted"),
+        *(_evidence_value(db, key, kind).label(key) for key, kind in fields.items()))
+        .select_from(Event).join(members, members.c.owner == Event.user_id)
+        .where(Event.source == EXPERIMENT_ID, Event.event_name.in_((PLAN_EVENT, *PROBE_STAGES)),
+               Event.created_at >= members.c.enrolled, Event.created_at <= now)
+        .cte("probe_evidence").prefix_with("MATERIALIZED", dialect="postgresql"))
+    e = evidence.c
+    unit, phase, mode = e.probe_unit, e.probe_window, e.response_mode
+    anchor, purpose, plan_probe = e.probe_anchor_us, e.purpose, e.probe
+    is_plan = e.stage == PLAN_EVENT
+    is_issued = e.stage == "learning_loop_receipt_issued"
+    is_answer = e.stage == "learning_loop_receipt_answered"
     relevant = or_(and_(is_plan, plan_probe.in_(("placed", "not_placed"))),
-                   and_(Event.event_name.in_(PROBE_STAGES), purpose.in_(("probe_immediate", "probe_delayed"))))
-    base = (Event.source == EXPERIMENT_ID, relevant,
-            Event.created_at >= members.c.enrolled, Event.created_at <= now)
+                   and_(e.stage.in_(PROBE_STAGES), purpose.in_(("probe_immediate", "probe_delayed"))))
     valid = and_(func.length(unit) == 64, phase.in_(tuple(PROBE_WINDOWS)), mode.in_(PROBE_MODES))
     # The digest is server-written; reject non-hex values rather than pooling
     # corrupt/legacy units. Regex replacement is portable through length.
     if db.get_bind().dialect.name == "postgresql":
         valid = and_(valid, unit.op("~")("^[0-9a-f]{64}$"))
-        accepted_us = cast(func.extract("epoch", Event.created_at) * 1000000, BigInteger)
+        accepted_us = cast(func.extract("epoch", e.accepted) * 1000000, BigInteger)
         truth = literal("true")
     else:
         valid = and_(valid, ~unit.op("GLOB")("*[^0-9a-f]*"))
-        accepted_us = cast(func.round((func.julianday(Event.created_at) - 2440587.5) * 86400000000, -3), BigInteger)
+        accepted_us = cast(func.round((func.julianday(e.accepted) - 2440587.5) * 86400000000, -3), BigInteger)
         truth = literal(1)
     in_window = or_(phase == "immediate", *(
         and_(phase == name, anchor.is_not(None), accepted_us >= anchor + low * 3600000000,
              accepted_us < anchor + high * 3600000000)
         for name, window in PROBE_WINDOWS.items() if window is not None for low, high in (window,)))
-    unaided = _evidence_value(db, "unaided", "boolean")
-    correct = _evidence_value(db, "correct", "boolean")
-    verified = _evidence_value(db, "verified", "boolean")
+    unaided, correct, verified = e.unaided, e.correct, e.verified
     def seen(condition):
         return func.max(case((condition, 1), else_=0))
     assessed = and_(is_answer, unaided == truth, in_window)
-    units = (select(members.c.owner, members.c.arm, members.c.cohort, unit.label("unit"),
+    units = (select(e.owner, e.arm, e.cohort, unit.label("unit"),
         phase.label("phase"), mode.label("mode"),
         seen(or_(is_plan, is_issued)).label("eligible"),
         seen(and_(is_plan, plan_probe == "placed")).label("offered"),
         seen(is_issued).label("issued"),
-        seen(Event.event_name == "learning_loop_receipt_shown").label("shown"),
+        seen(e.stage == "learning_loop_receipt_shown").label("shown"),
         seen(is_answer).label("responded"),
-        seen(or_(Event.event_name == "learning_loop_receipt_revealed", and_(is_answer, unaided != truth))).label("helped"),
+        seen(or_(e.stage == "learning_loop_receipt_revealed", and_(is_answer, unaided != truth))).label("helped"),
         seen(and_(assessed, correct == truth, verified == truth)).label("success"),
         seen(and_(assessed, correct != truth, verified != truth)).label("failure"),
         seen(and_(is_answer, ~in_window)).label("out_of_window"),
         func.min(case((is_issued, anchor))).label("anchor"))
-        .select_from(Event).join(members, members.c.owner == Event.user_id)
-        .where(*base, valid).group_by(members.c.owner, members.c.arm, members.c.cohort, unit, phase, mode)).cte("probe_units")
+        .select_from(evidence).where(relevant, valid)
+        .group_by(e.owner, e.arm, e.cohort, unit, phase, mode)).cte("probe_units")
     u = units.c
     # A partial/corrupt lifecycle with no eligibility/issue is never a denominator.
     known = u.success + u.failure == 1
@@ -280,13 +287,17 @@ async def _probe_page(db, assignments, *, now):
     closed = or_(*(and_(u.phase == name, u.anchor.is_not(None), now_us >= u.anchor + high * 3600000000)
                    for name, window in PROBE_WINDOWS.items() if window is not None for _, high in (window,)))
     sums = [func.sum(u[key]).label(key) for key in ("eligible", "offered", "issued", "shown", "responded", "helped", "out_of_window")]
-    rows = (await db.execute(select(u.arm, u.cohort, u.phase, u.mode, *sums,
+    summary = (select(u.arm, u.cohort, u.phase, u.mode, *sums,
         func.sum(case((known, 1), else_=0)).label("scored"),
         func.sum(case((success, 1), else_=0)).label("correct"),
         func.sum(case((u.anchor.is_(None), 1), else_=0)).label("unknown_anchor"),
         func.sum(case((closed, 1), else_=0)).label("closed"),
         func.count(func.distinct(case((success, u.owner)))).label("demonstrated_accounts"))
-        .where(u.eligible == 1).group_by(u.arm, u.cohort, u.phase, u.mode))).mappings().all()
-    unknown = await db.scalar(select(func.count()).select_from(Event).join(members, members.c.owner == Event.user_id)
-        .where(*base, or_(~valid, unit.is_(None), phase.is_(None), mode.is_(None))))
-    return rows, int(unknown or 0)
+        .where(u.eligible == 1).group_by(u.arm, u.cohort, u.phase, u.mode)).cte("probe_summary")
+    coverage = (select(func.count().label("unknown")).select_from(evidence)
+        .where(relevant, or_(~valid, unit.is_(None), phase.is_(None), mode.is_(None)))).cte("probe_coverage")
+    rows = (await db.execute(select(summary, coverage.c.unknown)
+        .select_from(coverage.outerjoin(summary, true())))).mappings().all()
+    # Coverage always supplies one row, even when every unit is invalid/absent.
+    return [{key:value for key, value in row.items() if key != "unknown"}
+            for row in rows if row["arm"] is not None], int(rows[0]["unknown"])

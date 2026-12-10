@@ -48,6 +48,11 @@ characters and report truncation. Cursors are source-specific IDs, not offsets.
   has not yet been audited. Both return `available=false`, `metrics=null` and a
   machine reason; neither gets fabricated zeros or all-platform counts.
 
+Probe metadata is parsed once per owned candidate in a PostgreSQL materialized
+CTE. Unit aggregates and unknown coverage share one SQL statement/snapshot;
+unknown-only and empty histories keep their coverage row. The >5,000-unit
+PostgreSQL regression retains its 10-second statement timeout.
+
 ## Learning Loop business outcomes
 
 The existing advanced experiment disclosure reports descriptive first-Pro

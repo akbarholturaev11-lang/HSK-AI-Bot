@@ -99,6 +99,21 @@ class ProbeReportTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(p['missing_bounds'],{'worst':1,'best':1})
             self.assertEqual(p['shown'],0)  # An accepted answer never fabricates a shown acknowledgement.
 
+    async def test_unrelated_owner_source_purpose_stage_and_time_never_enter_probe_coverage(self):
+        async with self.sessions() as db:
+            arm=await self.enroll(db,1)
+            rows=[self.fact('1'*64,'receipt_issued',uid=2),
+                  self.fact('2'*64,'receipt_issued',purpose='formative'),
+                  self.fact('3'*64,'receipt_audio'),
+                  self.fact('4'*64,'receipt_issued',hours=-1),
+                  self.fact('5'*64,'receipt_issued',hours=1000)]
+            foreign=self.fact('6'*64,'receipt_issued');foreign['source']='other'
+            await db.execute(insert(Event),[*rows,foreign]);await db.commit()
+            report,p=await self.report(db,arm)
+            self.assertEqual(report['unknown_probe_facts'],0)
+            self.assertEqual((p['eligible'],p['scored']),(0,0))
+            self.assertIsNone(p['responder_accuracy'])
+
 
 @unittest.skipUnless(pg.URL,'requires isolated local LEARNING_LOOP_TEST_DATABASE_URL')
 class ProbeReportPostgresTests(ProbeReportTests):
