@@ -66,8 +66,8 @@ Own observed GSC Uzbek Cyrillic beginner terms (previous verified phase-1 checkp
 ### Basic search registration (owner direction, 2026-12-10)
 
 - [x] Google: domain property `sc-domain:hskai.app` verified with owner access; the canonical homepage is indexed. Search Console has processed `https://hskai.app/sitemap.xml` with 33 submitted URLs and zero sitemap errors. This is not a count of indexed pages.
-- [ ] Bing Webmaster Tools: add only `https://hskai.app/` (import the existing Google property if already authorized and narrowly scoped, or use verified ownership); confirm the sitemap and inspect the homepage. Initial sign-in requires owner verification.
-- [ ] Yandex Webmaster: add the canonical host, verify ownership, submit the same sitemap, and check the homepage in the index. Do not expose authenticated pages or reuse an unrelated account.
+- [x] Bing: `https://hskai.app/` verified by domain DNS on 2026-12-10; Webmaster Tools accepted `https://hskai.app/sitemap.xml` and shows Processing. Index status still pending.
+- [x] Yandex: approved HSK AI identity created and canonical host verified by DNS on 2026-12-10; homepage reindex request shows In queue. Sitemap UI is temporarily read-only; the existing live robots.txt advertises the canonical sitemap as directed by Webmaster. Index status still pending.
 - [ ] AI search: no separate ChatGPT Search enrollment. The live robots file has an OAI-SearchBot policy; verify access to canonical public pages and distinguish crawl eligibility from an observed citation. Do not expand training-crawler permissions or create duplicate AI-only content.
 
 This request authorizes basic webmaster registration, not a paid integration, additional user tracking, a new visibility dashboard, or a partial merge to main.
