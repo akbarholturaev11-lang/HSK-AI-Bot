@@ -287,6 +287,7 @@ async def browser_checks(output, *, learning_loop_only=False):
     app.include_router(create_admin_pwa_receipt_router(**common,loader=AsyncMock(return_value=(png(),'image/png'))))
     calls=[];drop_review=False;fail_reads=False;fail_prepare=False;receipt_failure=False
     hold_boot_unread=False
+    srm_display_fixture=None
     unread_paused,release_unread=asyncio.Event(),asyncio.Event()
     async def serve(route):
         nonlocal drop_review,hold_boot_unread
@@ -316,6 +317,14 @@ async def browser_checks(output, *, learning_loop_only=False):
         if drop_review and path=='/api/admin/v1/payments/review':
             drop_review=False
             await route.abort();return
+        if srm_display_fixture is not None and path=='/api/admin/v1/analytics' and response.status_code==200:
+            payload=response.json()
+            loop=payload.get('metrics',{}).get('learning_loop',{}).get('outcomes')
+            if loop:
+                # Display-only response fixture; real SQL/auth ran above and
+                # the server snapshot and export endpoint remain untouched.
+                loop['allocation_integrity']['overall'].update(srm_display_fixture)
+                await route.fulfill(status=200,headers=headers,json=payload);return
         if response.status_code>=400 and '/auth/step-up/' in path:print('Step-up failure',response.status_code,response.text,flush=True)
         await route.fulfill(status=response.status_code,headers=headers,body=response.content)
     async with async_playwright() as pw:
@@ -421,6 +430,27 @@ async def browser_checks(output, *, learning_loop_only=False):
                             exported=list(csv.DictReader(io.StringIO(raw.decode())))
                             assert next(row['value'] for row in exported if row['metric']=='dataset')=='hskai_learning_loop'
                     await expect(page.locator('[data-menu-toggle=learningLoopExportMenu]')).to_be_enabled()
+                    async def reload_loop():
+                        for selected in ('funnel','course'):
+                            async with page.expect_response(lambda response,section=selected:
+                                response.url==ORIGIN+'/api/admin/v1/analytics'
+                                and (response.request.post_data_json or {}).get('section')==section):
+                                await page.locator(f'[data-stats-tab={selected}]').click()
+                        await expect(page.locator('.stats-category-metrics .metric')).to_have_count(11)
+                        await page.locator('[data-advanced-analytics] summary').click()
+                    # Check the real renderer through its response transport,
+                    # without exposing or rewriting private application state.
+                    probability=page.locator('#advancedAnalyticsBody .analytics-panel').nth(5).locator('tbody tr').first.locator('td').nth(3)
+                    srm_display_fixture={'p_value':.00123,'mismatch':False}
+                    await reload_loop()
+                    await expect(probability).to_be_visible()
+                    assert float((await probability.inner_text()).replace(',','.'))==.00123
+                    srm_display_fixture={'p_value':.000123,'mismatch':True}
+                    await reload_loop()
+                    await expect(probability).to_have_text('< 0.001')
+                    srm_display_fixture=None
+                    await reload_loop()
+                    await expect(probability).to_have_text('1')
                     await page.screenshot(path=str(output/f'loop-days-{language}-{width}.png'),full_page=True)
                     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert not errors,errors

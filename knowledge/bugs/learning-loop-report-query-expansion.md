@@ -24,3 +24,16 @@
 Analytics Impact: same read-only units, counts, unknowns and missing bounds;
 no new event or learner result writer. Monitoring Impact: same Admin read
 failure path and existing lessons mapping; no new intake or incident category.
+
+## SRM display precision
+
+- **Sabab:** the general two-decimal counter formatter displayed a valid
+  non-mismatching p-value such as 0.00123 as 0.
+- **Fix:** use three significant digits for Learning Loop allocation p-values;
+  retain the explicit `< 0.001` mismatch display and unchecked empty state.
+- **Risk:** display only; allocation counts, threshold, flags and exported
+  precision are unchanged. Existing general counter formatting is untouched.
+- **Prevention:** the actual Admin browser renderer checks near-threshold and
+  mismatch values in UZ/RU/TJ at mobile/desktop widths, restoring the real
+  SQL-backed snapshot before screenshot capture. Real exports remain verified
+  against the original data.

@@ -388,7 +388,7 @@ function advancedAnalyticsView(){
   const integrity=l?.allocation_integrity;
   const allocation=integrity?analyticTable(['analyticsArm','analyticsArmcontrol','analyticsArmtreatment','analyticsSrm','analyticsLoopIntegrityState'],
     [['all',integrity.overall],...['new','existing'].map(key=>['analyticsLoopCohort'+key,integrity.cohorts[key]])].map(([label,row],index)=>[
-      t(label),number(row.control),number(row.treatment),row.checked?(row.mismatch?'< 0.001':number(row.p_value)):'—',
+      t(label),number(row.control),number(row.treatment),row.checked?(row.mismatch?'< 0.001':new Intl.NumberFormat(locale==='tj'?'tg':locale,{maximumSignificantDigits:3}).format(row.p_value)):'—',
       (integrity.invalid_assignments||row.mismatch||(index===0&&integrity.investigate))?t('analyticsLoopInvestigate'):row.checked?t('analyticsLoopUncalibrated'):'—'
     ])):statePanel('unavailable');
   const ownership=l?.purchase_conversion?.unresolved_owners;
