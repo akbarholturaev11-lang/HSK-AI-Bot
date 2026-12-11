@@ -116,6 +116,29 @@ configuration passes the entire local API 35 ARM run on fresh processes:
 Direct 170 total (169 passed, one Play-only case skipped), Play 125 passed,
 zero failures. Release artifact safety checks pass 25 tests / 57 subtests.
 
+## Foreground input precondition
+
+- **Sabab:** run `48701657234` kept both emulator processes alive and completed
+  Direct 170 and Play 125. Four Play Back cases failed because neither their
+  Activity nor dialog had window focus. A resumed/displayed fixture was assumed
+  to own foreground input; the earlier snapshots do not identify which system
+  window owned focus at those failures.
+- **Fix:** bring only the fixture Activity's exact owned `AppTask` to the front
+  before opening lesson settings or injecting onboarding Back, then require
+  actual window focus within five seconds. Keep the focused-dialog/exact-decor
+  matchers, real Espresso Back injection and every original result assertion.
+  No callback, dispatcher, root focus flag or product behavior is overridden.
+- **Risk:** this is instrumentation setup, not an Android runtime or physical
+  device fix. Fresh complete x86 CI remains necessary. The new bounded,
+  allowlisted power/window summaries describe the post-run device state; they
+  cannot reconstruct an earlier focus owner.
+- **Prevention:** an additional onboarding case sends the fixture behind Home,
+  restores the same task and requires exactly one real Back callback with no
+  primary action. Merely waiting for focus fails this case; explicit task
+  restoration passes. Both affected classes pass all 25 cases in each flavor
+  on separate local API 35 ARM emulator processes. Five capture regressions
+  preserve test/capture exit status and exclude unrelated dumpsys fields.
+
 `.github/actions/android-flow-regressions/action.yml` runs actual Compose course,
 skip-offer, Voice and payment-monitor regressions for Direct and Play, plus the
 Direct checkout cases. Both `android-ci.yml` and `android-release.yml` call it;

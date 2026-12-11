@@ -36,6 +36,7 @@ import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.core.settings.PinyinVisibility
 import com.pomp.hskai.core.settings.LessonResumePoint
+import com.pomp.hskai.core.testing.bringActivityToForeground
 import com.pomp.hskai.domain.model.Lesson
 import com.pomp.hskai.domain.model.ChoiceCard
 import com.pomp.hskai.domain.model.ChoiceKind
@@ -182,6 +183,7 @@ class PictureReviewDeckTest {
         compose.waitUntil(timeoutMillis = 15_000) {
             compose.onAllNodesWithText(localized.getString(R.string.lesson_entry_title)).fetchSemanticsNodes().isEmpty()
         }
+        compose.bringActivityToForeground()
         compose.onAllNodesWithContentDescription(heading).assertCountEquals(1)
         compose.onAllNodesWithContentDescription(localized.getString(R.string.hsk_common_action_close)).assertCountEquals(0)
         if (picture) compose.onRoot().captureToImage().asAndroidBitmap().let { image ->

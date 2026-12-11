@@ -32,6 +32,10 @@ capture_host_diagnostics() {
         timeout 5s adb devices -l || true
         printf '\nADB state\n'
         timeout 5s adb get-state || true
+        printf '\nADB window focus\n'
+        timeout 5s adb shell dumpsys window displays | grep -E '^[[:space:]]*m(CurrentFocus|FocusedApp|TopFocusedDisplayId)=' | head -10 || true
+        printf '\nADB power state\n'
+        timeout 5s adb shell dumpsys power | grep -E '^[[:space:]]*m(Wakefulness|IsPowered|PlugType|StayOn|ScreenOffTimeoutSetting)=' | head -10 || true
     } > "$destination/host-diagnostics.txt" 2>&1 || true
 }
 

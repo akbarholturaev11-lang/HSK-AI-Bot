@@ -22,6 +22,7 @@ import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompTypography
 import com.pomp.hskai.core.design.pompColorScheme
+import com.pomp.hskai.core.testing.bringActivityToForeground
 import androidx.compose.material3.MaterialTheme
 import com.pomp.hskai.data.api.AndroidTrialDto
 import com.pomp.hskai.feature.profile.ProfileUiState
@@ -160,7 +161,12 @@ class LiOnboardingChoicesTest {
         compose.onNodeWithText(context.getString(R.string.li_trialoffer_activated)).assertIsDisplayed()
         capture("trial-confirmed")
     }
-    @Test fun systemBackMovesOneSceneAndDoesNotTriggerPrimaryAction() {
+    @Test fun systemBackMovesOneSceneAndDoesNotTriggerPrimaryAction() = verifySystemBack()
+
+    @Test fun systemBackFromRestoredTaskMovesOneSceneAndDoesNotTriggerPrimaryAction() =
+        verifySystemBack(backgroundFirst = true)
+
+    private fun verifySystemBack(backgroundFirst: Boolean = false) {
         var calls = 0
         var state by mutableStateOf(OnboardingUiState(liEnabled = true, step = LiOnboardingScene.Time.ordinal, selectedGoals = emptyList()))
         compose.setContent {
@@ -171,6 +177,19 @@ class LiOnboardingChoicesTest {
             }
         }
         compose.waitForIdle()
+        if (backgroundFirst) {
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            val host = compose.activity
+            assertTrue(instrumentation.uiAutomation.performGlobalAction(
+                android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME,
+            ))
+            compose.waitUntil(timeoutMillis = 5_000) {
+                var focused = true
+                instrumentation.runOnMainSync { focused = host.hasWindowFocus() }
+                !focused
+            }
+        }
+        compose.bringActivityToForeground()
         // Select this fixture's Activity before injecting the real Back key;
         // a global accessibility action does not bind its target window.
         androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isRoot())
