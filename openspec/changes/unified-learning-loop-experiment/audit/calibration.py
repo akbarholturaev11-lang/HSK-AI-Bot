@@ -15,7 +15,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
-from app.admin_api.pwa_learning_loop_analysis import _srm
+from app.admin_api.pwa_learning_loop_analysis import _srm, bounded_mean_difference
 
 COHORTS = ("new", "existing")
 Z = NormalDist().inv_cdf(.975)
@@ -63,6 +63,103 @@ def contrast(sample, labels, theta):
     se2 = sum(variance(v)/len(v) for v in values)
     # Constant/sparse data must not produce a zero-width safety/effect claim.
     return (fmean(values[1])-fmean(values[0]), se2) if se2 > 0 else None
+
+
+def _bounded_difference(values, labels, width, alpha):
+    """Two-arm Hoeffding union bound, using a fixed population range.
+
+    Conditional on Bernoulli arm counts, each arm is a uniform sample without
+    replacement. The bound also applies to independent population samples.
+    Never substitute the observed sample range for the population range.
+    """
+    if (len(values) != len(labels) or any(type(a) is not int or a not in (0, 1) for a in labels)
+            or any(not math.isfinite(v) for v in values)):
+        raise ValueError("Invalid bounded contrast")
+    arms = [[v for v, a in zip(values, labels) if a == arm] for arm in (0, 1)]
+    return bounded_mean_difference(len(arms[0]), math.fsum(arms[0]), len(arms[1]), math.fsum(arms[1]),
+                                   width=width, alpha=alpha)
+
+
+def bounded_contrast(sample, labels, theta=0.0, *, alpha=.05):
+    """Fixed-theta learning contrast; diagnostic only, never calibration admission.
+
+    Y is in [0,7], X in [0,28], hence the adjusted population range is at most
+    7+28*abs(theta). Theta must be frozen independently of the evaluated labels
+    and outcomes. Constant samples keep a positive uncertainty interval.
+    """
+    accounts({"schema_version": 1, "accounts": sample})
+    if type(theta) not in (int, float) or not math.isfinite(theta):
+        raise ValueError("Invalid fixed CUPED coefficient")
+    return _bounded_difference([r["y"]-theta*r["x"] for r in sample], labels, 7+28*abs(theta), alpha)
+
+
+def bounded_purchase_contrast(sample, labels, *, alpha=.05):
+    """Sparse binary purchases need no normal approximation or minimum successes.
+
+    Eligibility must be frozen before assignment and completely known; every
+    eligible outcome must be mature/reconciled. Missing evidence is unavailable.
+    """
+    accounts({"schema_version": 1, "accounts": sample})
+    # Validate labels/alpha even when missing eligibility prevents inference.
+    _bounded_difference([0.0]*len(sample), labels, 1.0, alpha)
+    if any(r["eligible"] is None or (r["eligible"] and r["purchased"] is None) for r in sample):
+        return None
+    observed = [(r["purchased"], arm) for r, arm in zip(sample, labels) if r["eligible"]]
+    return _bounded_difference([v for v, _ in observed], [a for _, a in observed], 1.0, alpha)
+
+
+def bounded_learning_intervals(rows, labels, theta, *, alpha=.05):
+    """Simultaneous cohort bounds and their fixed all-assigned weighted primary.
+
+    Splitting alpha across present cohorts makes the weighted overall interval
+    valid without assuming cohort independence. An empty arm in any present
+    cohort withholds the overall contrast rather than dropping that cohort.
+    """
+    accounts({"schema_version": 1, "accounts": rows})
+    _bounded_difference([0.0]*len(rows), labels, 1.0, alpha)
+    if set(theta) != set(COHORTS):
+        raise ValueError("Both fixed cohort coefficients are required")
+    present = [c for c in COHORTS if any(r["cohort"] == c for r in rows)]
+    groups = {}
+    weights = {}
+    for c in COHORTS:
+        selected = [(r, a) for r, a in zip(rows, labels) if r["cohort"] == c]
+        sample = [r for r, _ in selected]
+        groups[c] = bounded_contrast(sample, [a for _, a in selected], theta[c],
+                                     alpha=alpha/max(1, len(present)))
+        weights[c] = len(sample)/len(rows) if rows else 0.0
+    overall = None
+    if present and all(groups[c] is not None for c in present):
+        overall = {key: math.fsum(weights[c]*groups[c][key] for c in present)
+                   for key in ("effect", "lower", "upper")}
+    return {"overall": overall, "cohorts": groups, "all_assigned_cohort_weights": weights,
+            "family_alpha": alpha, "method": "fixed_range_hoeffding_cohort_union"}
+
+
+def bounded_aa_rehearsal(rows, *, trials, seed):
+    if type(trials) is not int or not 1 <= trials <= 10000:
+        raise ValueError("Invalid simulation count")
+    profile = baseline(rows)
+    methods = {}
+    for method in ("unadjusted", "cuped_candidate"):
+        rng = random.Random(seed)
+        counters = {c: {"available": 0, "unavailable": 0, "zero_excluded": 0}
+                    for c in ("overall", *COHORTS)}
+        theta = {c: (profile[c]["theta_candidate"] or 0.0) if method == "cuped_candidate" else 0.0
+                 for c in COHORTS}
+        for _ in range(trials):
+            intervals = bounded_learning_intervals(rows, [rng.randrange(2) for _ in rows], theta)
+            for scope, interval in {"overall": intervals["overall"], **intervals["cohorts"]}.items():
+                counter = counters[scope]
+                if interval is None:
+                    counter["unavailable"] += 1
+                else:
+                    counter["available"] += 1
+                    counter["zero_excluded"] += not interval["lower"] <= 0 <= interval["upper"]
+        methods[method] = counters
+    return {"trials": trials, "seed": seed, "family_alpha": .05,
+            "method": "fixed_range_hoeffding_cohort_union", "estimators": methods,
+            "limits": "finite-input A/A only; fixed-theta/random-assignment/full-outcome assumptions; not capable-population admission, power or shipping approval"}
 
 
 def aa_rehearsal(rows, *, trials, seed):
@@ -136,6 +233,7 @@ def report(payload=None, *, trials=1000, seed=20261211):
     rows = accounts(payload) if payload is not None else synthetic_accounts()
     return {"status": "UNCALIBRATED", "source": "supplied_private_baseline" if payload is not None else "synthetic_only",
         "baseline": baseline(rows), "aa": aa_rehearsal(rows, trials=trials, seed=seed),
+        "bounded_aa": bounded_aa_rehearsal(rows, trials=trials, seed=seed),
         "sensitivity": sensitivity(rows),
         "injected_srm": {"balanced": _srm(20, 20), "one_arm": _srm(40, 0),
             "opposing_new": _srm(20, 0), "opposing_existing": _srm(0, 20)},

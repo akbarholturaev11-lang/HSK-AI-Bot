@@ -327,7 +327,8 @@ class CourseExerciseReceiptService:
         if not has_capability(capability):
             return dict(BASE)
         sample = await self.mode_cache.get(self.session)
-        if not self.mode_cache.fresh(sample) or sample[2] is None or sample[2].mode != "ab" or sample[2].veto:
+        if (not self.mode_cache.fresh(sample) or sample[2] is None
+                or sample[2].for_time(_utc(self.now())).mode != "ab" or sample[2].veto):
             return dict(BASE)
         owner = await self._owner(user.id)
         fingerprint = _digest(_json([level, lesson_order, language, item_id, purpose, client, capability]))
@@ -709,7 +710,8 @@ async def learning_loop_lesson_context(session, user, *, level, lesson_order, ca
     try:
         cache = mode_cache or PLAN_MODE_CACHE
         sample = await cache.get(session)
-        if not cache.fresh(sample) or sample[2] is None or sample[2].mode != "ab" or sample[2].veto:
+        if (not cache.fresh(sample) or sample[2] is None
+                or sample[2].for_time(_utc(now or datetime.now(timezone.utc))).mode != "ab" or sample[2].veto):
             return None
         assignment, invalid = await CourseLearningLoopService(session)._assignment(user.id)
         if invalid or assignment is None or assignment.activated_at != sample[2].activated_at:

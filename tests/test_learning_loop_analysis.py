@@ -79,6 +79,30 @@ spec.loader.exec_module(calibration)
 
 
 class CalibrationRehearsalTests(unittest.TestCase):
+    def test_partial_identification_keeps_missing_accounts_and_original_cohort_weights(self):
+        from app.admin_api.pwa_learning_loop_analysis import cohort_bounded_comparison
+        groups = {"control": {"new": dict(n=2, sum=0, unknown=0), "existing": dict(n=6, sum=0, unknown=0)},
+                  "treatment": {"new": dict(n=6, sum=6, unknown=0), "existing": dict(n=2, sum=6, unknown=0)}}
+        result = cohort_bounded_comparison(groups, width=7)
+        self.assertEqual(result["cohort_weights"], {"new": .5, "existing": .5})
+        self.assertEqual(result["overall"]["effect"], 2)  # naive pooled difference would be 1.5
+        for arm in groups.values():
+            for g in arm.values(): g.update(sum=0, unknown=g["n"])
+        result = cohort_bounded_comparison(groups, width=1)
+        self.assertEqual(result["overall"], {"effect": None, "lower": -1, "upper": 1})
+        groups["control"]["new"].update(n=0, unknown=0)
+        self.assertIsNone(cohort_bounded_comparison(groups, width=1)["overall"])
+
+    def test_bounded_cohort_validation_refuses_unknown_counts_and_boolean_alpha(self):
+        from app.admin_api.pwa_learning_loop_analysis import cohort_bounded_comparison
+        groups = {a: {c: dict(n=2, sum=0, unknown=0) for c in ("new", "existing")}
+                  for a in ("control", "treatment")}
+        with self.assertRaises(ValueError):
+            cohort_bounded_comparison(groups, width=1, alpha=True)
+        groups["control"]["new"]["unknown"] = 3
+        with self.assertRaises(ValueError):
+            cohort_bounded_comparison(groups, width=1)
+
     def row(self, x=0, y=0, eligible=None, purchased=None):
         return dict(cohort="existing", x=x, y=y, eligible=eligible, purchased=purchased)
 
@@ -135,3 +159,82 @@ class CalibrationRehearsalTests(unittest.TestCase):
         self.assertEqual(process.returncode, 2)
         self.assertIn("Output must stay", process.stderr)
         self.assertNotIn("Traceback", process.stderr)
+
+    def test_fixed_population_range_keeps_constant_learning_and_zero_sales_uncertain(self):
+        rows = [self.row() for _ in range(200)]
+        labels = [0]*100+[1]*100
+        interval = calibration.bounded_contrast(rows, labels)
+        self.assertEqual(interval["effect"], 0)
+        self.assertLess(interval["lower"], 0)
+        self.assertGreater(interval["upper"], 0)
+        paid = [self.row(eligible=True, purchased=0) for _ in rows]
+        purchase = calibration.bounded_purchase_contrast(paid, labels)
+        self.assertLess(purchase["lower"], 0)
+        self.assertGreater(purchase["upper"], 0)
+        self.assertAlmostEqual(interval["upper"], 7*purchase["upper"])
+
+    def test_bounded_interval_uses_fixed_theta_and_not_the_observed_adjusted_range(self):
+        rows = [self.row(0, 0), self.row(2, 1)]
+        # Both adjusted observations are exactly zero, but their possible
+        # population range is 7 + .5*28 = 21, not the observed range of zero.
+        interval = calibration.bounded_contrast(rows, [0, 1], .5, alpha=4*math.exp(-2))
+        self.assertEqual(interval["population_range"], 21)
+        self.assertEqual(interval["effect"], 0)
+        self.assertAlmostEqual(interval["lower"], -42)
+        self.assertAlmostEqual(interval["upper"], 42)
+
+    def test_exact_randomization_coverage_includes_unobserved_rare_treatment_benefit(self):
+        # Twenty fixed potential-outcome pairs: control is always zero;
+        # treatment helps exactly one account by seven days (ATE = 7/20).
+        # Sum exact Bernoulli assignment masses via binomial multiplicities,
+        # rather than estimating coverage from a Monte Carlo sample.
+        covered = available = 0
+        for rare_arm in (0, 1):
+            for treated_others in range(20):
+                labels = [rare_arm]+[1]*treated_others+[0]*(19-treated_others)
+                rows = [self.row(y=7*rare_arm)]+[self.row() for _ in range(19)]
+                weight = math.comb(19, treated_others)
+                interval = calibration.bounded_contrast(rows, labels)
+                if 0 < sum(labels) < 20:
+                    self.assertIsNotNone(interval)
+                    available += weight
+                    covered += weight*(interval["lower"] <= .35 <= interval["upper"])
+                else:
+                    self.assertIsNone(interval)
+        self.assertEqual(available, 2**20-2)
+        self.assertGreaterEqual(covered/available, .95)
+
+    def test_simultaneous_cohort_primary_keeps_all_assigned_weights_and_missing_arms(self):
+        rows = [{**self.row(y=i % 2), "cohort": "new" if i < 2 else "existing"} for i in range(8)]
+        result = calibration.bounded_learning_intervals(rows, [0, 1]*4, dict(new=0, existing=0))
+        self.assertEqual(result["all_assigned_cohort_weights"], {"new": .25, "existing": .75})
+        self.assertEqual(result["cohorts"]["new"]["alpha"], .025)
+        self.assertEqual(result["overall"]["effect"], 1)
+        for key in ("lower", "upper"):
+            self.assertAlmostEqual(result["overall"][key], .25*result["cohorts"]["new"][key]+.75*result["cohorts"]["existing"][key])
+        result = calibration.bounded_learning_intervals(rows, [0, 0]+[0, 1]*3, dict(new=0, existing=0))
+        self.assertIsNone(result["overall"])
+        self.assertIsNotNone(result["cohorts"]["existing"])
+
+    def test_unknown_purchase_history_and_invalid_assignments_cannot_gain_precision(self):
+        for row in (self.row(eligible=None), self.row(eligible=True, purchased=None)):
+            self.assertIsNone(calibration.bounded_purchase_contrast([row, row], [0, 1]))
+        for labels in ([0], [False, 1], [0, 2]):
+            with self.assertRaises(ValueError):
+                calibration.bounded_contrast([self.row(), self.row()], labels)
+        for alpha in (0, 1, True, float("nan")):
+            with self.assertRaises(ValueError):
+                calibration.bounded_contrast([], [], alpha=alpha)
+        for theta in (True, float("inf"), float("nan")):
+            with self.assertRaises(ValueError):
+                calibration.bounded_contrast([], [], theta)
+
+    def test_bounded_rehearsal_preserves_unavailable_scopes_and_never_approves_activation(self):
+        rows = [self.row() for _ in range(20)]
+        result = calibration.report({"schema_version": 1, "accounts": rows}, trials=10, seed=7)
+        for estimator in result["bounded_aa"]["estimators"].values():
+            self.assertEqual(estimator["new"]["unavailable"], 10)
+            self.assertEqual(estimator["existing"]["zero_excluded"], 0)
+            self.assertEqual(estimator["overall"]["available"], 10)
+        self.assertEqual(result["status"], "UNCALIBRATED")
+        self.assertIsNone(result["shipping_decision"])

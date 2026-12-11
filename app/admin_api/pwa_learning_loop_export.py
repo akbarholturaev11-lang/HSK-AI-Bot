@@ -11,6 +11,7 @@ from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS
 from app.admin_api.pwa_statistics_export import MAX_EXPORT_BYTES, _date
 from app.admin_api.pwa_analytics_learning_loop_safety import PROGRESSION_TYPES, FALLBACK_REASONS
 from app.admin_api.pwa_learning_loop_analysis import SRM_THRESHOLD
+from app.services.course_learning_loop_service import EXPERIMENT_DURATION, FINAL_REPORT_DELAY
 
 ARMS = ("control", "treatment")
 COHORTS = ("new", "existing")
@@ -93,6 +94,122 @@ def _integrity(data):
     return result
 
 
+def _signed(value, width, *, nullable=False):
+    if value is None and nullable:
+        return None
+    if type(value) not in (int, float) or not math.isfinite(value) or not -width <= value <= width:
+        raise ValueError("Invalid fixed-window bound")
+    return value
+
+
+def _comparison(data, width, alpha):
+    if data is None:
+        return None
+    if data['family_alpha'] != alpha or data['outcome_range'] != [0, width]:
+        raise ValueError("Unreviewed comparison family")
+    def interval(row):
+        result = {key: _signed(row[key], width, nullable=key == 'effect')
+                  for key in ('effect', 'lower', 'upper')}
+        if (result['lower'] > result['upper'] or result['effect'] is not None
+                and not result['lower'] <= result['effect'] <= result['upper']):
+            raise ValueError("Invalid comparison interval")
+        return result
+    cohorts, weights = {}, {}
+    for key in COHORTS:
+        weights[key] = _number(data['cohort_weights'][key], ratio=True)
+        row = data['cohorts'][key]
+        if row is None:
+            cohorts[key] = None
+            continue
+        counts = _counts(row, ('control_accounts', 'treatment_accounts', 'control_unknown', 'treatment_unknown'))
+        if any(not counts[arm+'_accounts'] or counts[arm+'_unknown'] > counts[arm+'_accounts'] for arm in ARMS):
+            raise ValueError("Invalid comparison membership")
+        bound = interval(row)
+        if any(counts[a+'_unknown'] for a in ARMS) and bound['effect'] is not None:
+            raise ValueError("Missing outcomes cannot have a point estimate")
+        cohorts[key] = {**bound, **counts, 'alpha': _number(row['alpha'], ratio=True)}
+    present = [key for key in COHORTS if weights[key]]
+    if (not math.isclose(sum(weights.values()), 1 if present else 0)
+            or any(row is not None and row['alpha'] != alpha/max(1, len(present))
+                   for row in cohorts.values())):
+        raise ValueError("Invalid comparison weights")
+    overall = interval(data['overall']) if data['overall'] is not None else None
+    complete = bool(present) and all(cohorts[key] is not None for key in present)
+    if bool(overall) != complete:
+        raise ValueError("Unavailable cohort cannot be omitted")
+    if overall is not None:
+        for field in ('effect', 'lower', 'upper'):
+            expected = (math.fsum(weights[c]*cohorts[c][field] for c in present)
+                        if all(cohorts[c][field] is not None for c in present) else None)
+            if (overall[field] is None) != (expected is None) or (expected is not None
+                    and not math.isclose(overall[field], expected, rel_tol=1e-12, abs_tol=1e-12)):
+                raise ValueError("Invalid weighted comparison")
+    return {'overall': overall, 'cohorts': cohorts, 'cohort_weights': weights,
+            'family_alpha': alpha, 'outcome_range': [0, width]}
+
+
+def _evaluation_window(data, generated):
+    if data is None:
+        return None
+    phase, reason = data['phase'], data['reason']
+    if (phase not in ('not_started', 'running', 'paused', 'follow_up', 'ready', 'unavailable')
+            or reason not in (None, 'invalid_settings', 'legacy_policy', 'allocation_integrity', 'invalid_totals')
+            or data['policy_version'] is not None and type(data['policy_version']) is not int
+            or data['policy_version'] not in (None, 1)):
+        raise ValueError("Invalid experiment window")
+    dates = {key: _date(data[key]) if data[key] is not None else None
+             for key in ('activated_at', 'stops_at', 'report_at')}
+    diagnostics = _date(data['diagnostics_at'])
+    if diagnostics != generated and not (phase == 'ready' and diagnostics == dates['report_at']):
+        raise ValueError("Invalid diagnostics cutoff")
+    t0 = dates['activated_at']
+    if t0 is None:
+        if any(dates.values()) or phase not in ('not_started', 'unavailable'):
+            raise ValueError("Missing experiment start")
+    elif (data['policy_version'] != 1 or dates['stops_at'] != t0+EXPERIMENT_DURATION
+          or dates['report_at'] != t0+FINAL_REPORT_DELAY
+          or (phase == 'ready') != (generated >= dates['report_at'])):
+        raise ValueError("Invalid fixed experiment dates")
+    return {'policy_version': data['policy_version'], 'phase': phase, 'reason': reason,
+            'diagnostics_at': diagnostics.isoformat(),
+            **{key: value.isoformat() if value is not None else None for key, value in dates.items()}}
+
+
+def _analysis(data, window, generated):
+    if data is None:
+        return None
+    if (window is None or window['phase'] != 'ready' or window['reason'] is not None
+            or type(data['version']) is not int or data['version'] != 1
+            or data['status'] != 'conditional_fixed_horizon' or data['method'] != 'bounded_hoeffding_itt_v1'
+            or data['cuped_theta'] != {'new': 0, 'existing': 0}
+            or data['primary_family_alpha'] != .05 or data['secondary_family_alpha'] != .05
+            or type(data['secondary_metrics']) is not int or data['secondary_metrics'] != 11
+            or any(data[key] is not None for key in ('efficacy', 'commercial_uplift', 'shipping_decision'))
+            or _date(data['activated_at']).isoformat() != window['activated_at']
+            or _date(data['source_cutoff']).isoformat() != window['report_at']
+            or _date(data['reconciled_at']) != generated):
+        raise ValueError("Unreviewed fixed-window analysis")
+    unavailable = {key: _flag(data['unavailable'][key]) for key in ('purchase_coverage', 'probe_metadata',
+        'complete_source_and_retention_coverage', 'non_inferiority_margins')}
+    if not unavailable['complete_source_and_retention_coverage'] or not unavailable['non_inferiority_margins']:
+        raise ValueError("Unreviewed source or safety certification")
+    secondary = .05/11
+    purchase = _comparison(data['purchase'], 1, secondary)
+    probes = {phase: {mode: _comparison(data['probes'][phase][mode], 1, secondary) for mode in MODES}
+              for phase in PHASES}
+    if (unavailable['purchase_coverage'] != (purchase is None)
+            or unavailable['probe_metadata'] and any(p for modes in probes.values() for p in modes.values())):
+        raise ValueError("Invalid fixed-window coverage")
+    return {'version': 1, 'status': 'conditional_fixed_horizon', 'method': 'bounded_hoeffding_itt_v1',
+        'activated_at': window['activated_at'], 'source_cutoff': window['report_at'],
+        'reconciled_at': generated.isoformat(), 'cuped_theta': {'new': 0, 'existing': 0},
+        'primary_family_alpha': .05, 'secondary_family_alpha': .05, 'secondary_metrics': 11,
+        'primary': _comparison(data['primary'], 7, .05),
+        'original_progression': _comparison(data['original_progression'], 1, secondary),
+        'purchase': purchase, 'probes': probes, 'unavailable': unavailable,
+        'efficacy': None, 'commercial_uplift': None, 'shipping_decision': None}
+
+
 def learning_loop_export(data, query):
     """Never serialize an unknown source key or a source-supplied label."""
     if (data["platform"] != "overall" or query.platform != "overall" or query.section != "experiments"
@@ -108,8 +225,13 @@ def learning_loop_export(data, query):
     if data["since"] != (since.isoformat() if since else None):
         raise ValueError("Invalid Learning Loop enrollment range")
     source = data["metrics"]["learning_loop"]["outcomes"]
-    if source["status"] != "descriptive_uncalibrated" or source["analysis"] is not None:
+    if source["status"] != "descriptive_uncalibrated":
         raise ValueError("Unreviewed Learning Loop analysis")
+    try:
+        window = _evaluation_window(source.get('evaluation_window'), generated)
+        analysis = _analysis(source['analysis'], window, generated)
+    except (KeyError, TypeError, OverflowError) as exc:
+        raise ValueError("Invalid fixed-window analysis") from exc
     groups = {}
     for arm in ARMS:
         groups[arm] = {}
@@ -142,7 +264,8 @@ def learning_loop_export(data, query):
     return {"schema_version":1,"dataset":"hskai_learning_loop","experiment":"learning_loop_v1",
         "platform":"overall","period":query.period,"since":since.isoformat() if since else None,
         "generated_at":generated.isoformat(),"expires_at":expires.isoformat(),
-        "status":"descriptive_uncalibrated","analysis":None,
+        "status":"descriptive_uncalibrated","analysis":analysis,
+        **({'evaluation_window': window} if window is not None else {}),
         "allocation_integrity":_integrity(source["allocation_integrity"]),
         "scope":"retained canonical enrollment; purged membership and outside-ledger history unavailable",
         "primary_window_hours":[24,192],"purchase_window_hours":[0,168],

@@ -105,13 +105,148 @@ class QualifiedDayTests(unittest.IsolatedAsyncioTestCase):
             await db.execute(insert(XP), [dict(user_id=1, activity_ref=f"lesson-{i}", activity_type="lesson",
                 xp=1, activity_date=when.date(), week_start=when.date(), created_at=when) for i in range(5101)])
             await db.commit()
-            report = await qualified_day_report(db, since=None, now=STAMP)
+            report = await qualified_day_report(db, since=None, now=STAMP, formal_t0=start)
+            self.assertEqual(report['formal_invalid_window'],0)
             self.assertEqual(report["assignment_rows"], total)
             groups = [g for arm in report["groups"].values() for g in arm.values()]
             self.assertEqual(sum(g["primary"]["accounts"] for g in groups), total)
             self.assertEqual(sum(g["primary"]["days"] for g in groups), 1)
             weekly = await qualified_day_report(db, since=STAMP - timedelta(days=7), now=STAMP)
             self.assertEqual(weekly["assignment_rows"], 0)
+
+
+class FixedWindowOutcomesTests(unittest.IsolatedAsyncioTestCase):
+    asyncSetUp = QualifiedDayTests.asyncSetUp
+    asyncTearDown = QualifiedDayTests.asyncTearDown
+    xp = QualifiedDayTests.xp
+
+    async def prepare(self):
+        from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID
+        self.members = []
+        used = set()
+        async with self.sessions() as db:
+            await CourseLearningLoopService(db).save_settings(mode="ab", veto=False, now=STAMP)
+            for cohort in ("new", "existing"):
+                for arm in ("control", "treatment"):
+                    uid = next(i for i in range(1, 100) if i not in used
+                               and (assignment_bucket(i) < 50) == (arm == "treatment"))
+                    used.add(uid)
+                    user = await db.get(User, uid)
+                    if user is None:
+                        user = User(id=uid, full_name="Synthetic learner", level="hsk1", status="free")
+                        db.add(user)
+                    user.created_at = STAMP+timedelta(hours=1) if cohort == "new" else STAMP-timedelta(days=1)
+                    self.members.append((uid, arm, cohort))
+            await db.commit()
+        for uid, arm, _cohort in self.members:
+            async with self.sessions() as db:
+                value = await CourseLearningLoopService(db).resolve_map(await db.get(User, uid),
+                    client="android", capability=EXPERIMENT_ID, now=STAMP+timedelta(hours=2))
+                self.assertEqual(value["arm"], arm)
+                for day in range(1, 6 if arm == "treatment" else 3):
+                    await self.xp(db, uid, STAMP+timedelta(hours=2, days=day), f"fixed-{uid}-{day}")
+                await db.commit()
+
+    async def test_no_early_look_then_full_fixed_window_is_independent_of_ui_period(self):
+        from app.admin_api.pwa_analytics_experiments import learning_loop_outcomes
+        await self.prepare()
+        async with self.sessions() as db:
+            before = STAMP+timedelta(days=45, microseconds=-1)
+            report = await learning_loop_outcomes(db, since=before-timedelta(days=7), now=before)
+            self.assertIsNone(report["analysis"])
+            self.assertEqual(report["evaluation_window"]["phase"], "follow_up")
+            lock = STAMP+timedelta(days=45)
+            report = await learning_loop_outcomes(db, since=lock-timedelta(days=7), now=lock)
+            self.assertEqual(sum(g["assigned"] for a in report["groups"].values() for g in a.values()),0)
+            a = report["analysis"]
+            self.assertIsNotNone(a)
+            self.assertEqual(a["source_cutoff"], lock.isoformat())
+            self.assertEqual(a["cuped_theta"], {"new":0,"existing":0})
+            self.assertEqual(a["primary"]["overall"]["effect"], 3)
+            self.assertEqual(a["primary"]["cohort_weights"], {"new":.5,"existing":.5})
+            self.assertGreater(a["purchase"]["overall"]["upper"],0)
+            self.assertLess(a["purchase"]["overall"]["lower"],0)
+            self.assertIsNone(a["efficacy"])
+            self.assertIsNone(a["commercial_uplift"])
+            self.assertIsNone(a["shipping_decision"])
+            self.assertNotIn("formal_probe_accounts", report)
+            self.assertNotIn("Synthetic learner", json.dumps(report))
+
+    async def test_formal_probe_selects_first_eligible_unit_before_any_response(self):
+        from tests.test_course_learning_loop_probe_report import ProbeReportTests
+        from app.admin_api.pwa_analytics_experiments import learning_loop_outcomes
+        await self.prepare()
+        factory = ProbeReportTests()
+        async with self.sessions() as db:
+            for uid, arm, _ in self.members:
+                for offset, result in ((0, False), (1000, arm == "treatment")):
+                    unit = f"{uid+offset:064x}"
+                    for stage in ("plan_observed", "receipt_issued", "receipt_answered"):
+                        extra = {"correct":result,"unaided":True,"verified":result} if stage == "receipt_answered" else {}
+                        row = factory.fact(unit, stage, uid=uid, hours=3+(2 if offset else 0),
+                            probe_anchor_us=int((STAMP+timedelta(hours=2)).timestamp()*1000000), **extra)
+                        db.add(Event(**row))
+            await db.commit()
+            raw = await qualified_day_report(db, since=None, now=STAMP+timedelta(days=45), formal_t0=STAMP)
+            for uid, arm, cohort in self.members:
+                first = raw["formal_probe_accounts"][arm][cohort]["immediate"]["recognition_choice"]
+                self.assertEqual(first, {"scored":1,"correct":0})
+                descriptive = raw["groups"][arm][cohort]["probes"]["immediate"]["recognition_choice"]
+                self.assertEqual(descriptive["scored"],2)
+                self.assertEqual(descriptive["correct"],int(arm=="treatment"))
+            report = await learning_loop_outcomes(db, since=None, now=STAMP+timedelta(days=45))
+            self.assertEqual(report["analysis"]["probes"]["immediate"]["recognition_choice"]["overall"]["effect"],0)
+
+    async def test_unanswered_or_unplaced_first_probe_never_selects_later_correct_response(self):
+        from tests.test_course_learning_loop_probe_report import ProbeReportTests
+        await self.prepare()
+        factory=ProbeReportTests()
+        async with self.sessions() as db:
+            for uid, _arm, cohort in self.members:
+                # The first eligible unit is fixed by offer/issue time, including
+                # an unplaced offer; response availability cannot select a unit.
+                first=factory.fact(f'{uid:064x}','plan_observed',uid=uid,hours=3,
+                    probe='not_placed' if cohort=='new' else 'placed',
+                    probe_anchor_us=int((STAMP+timedelta(hours=2)).timestamp()*1000000))
+                db.add(Event(**first))
+                for stage in ('receipt_issued','receipt_answered'):
+                    db.add(Event(**factory.fact(f'{uid+1000:064x}',stage,uid=uid,hours=5,
+                        probe_anchor_us=int((STAMP+timedelta(hours=2)).timestamp()*1000000),
+                        **({'correct':True,'unaided':True,'verified':True} if stage=='receipt_answered' else {}))))
+            await db.commit()
+            report=await qualified_day_report(db,since=None,now=STAMP+timedelta(days=45),formal_t0=STAMP)
+            for _uid,arm,cohort in self.members:
+                self.assertEqual(report['formal_probe_accounts'][arm][cohort]['immediate']['recognition_choice'],
+                                 {'scored':0,'correct':0})
+
+    async def test_ready_all_time_reads_the_full_sql_population_once_at_the_named_cutoff(self):
+        from unittest.mock import patch
+        from app.admin_api import pwa_analytics_experiments as reader
+        await self.prepare()
+        lock=STAMP+timedelta(days=45)
+        async with self.sessions() as db:
+            with patch.object(reader,'qualified_day_report',wraps=qualified_day_report) as read:
+                result=await reader.learning_loop_outcomes(db,since=None,now=lock+timedelta(days=3))
+            self.assertEqual(read.await_count,1)
+            self.assertEqual(read.call_args.kwargs['now'],lock)
+            self.assertEqual(result['evaluation_window']['diagnostics_at'],lock.isoformat())
+            self.assertEqual(result['analysis']['primary']['overall']['effect'],3)
+            self.assertNotIn('formal_probe_accounts',result)
+            self.assertNotIn('formal_invalid_window',result)
+
+    async def test_foreign_start_or_post_stop_enrollment_withholds_formal_analysis(self):
+        from app.admin_api.pwa_analytics_experiments import learning_loop_outcomes
+        await self.prepare()
+        async with self.sessions() as db:
+            row=await db.scalar(select(Event).where(Event.event_name==ASSIGNED_EVENT).order_by(Event.id))
+            original=json.loads(row.payload_json)
+            for changes in ({'activated_at':(STAMP-timedelta(days=1)).isoformat()},
+                            {'ab_enrolled_at':(STAMP+timedelta(days=28)).isoformat()}):
+                row.payload_json=json.dumps({**original,**changes})
+                await db.commit()
+                report=await learning_loop_outcomes(db,since=None,now=STAMP+timedelta(days=45))
+                self.assertIsNone(report['analysis'])
+                self.assertEqual(report['evaluation_window']['reason'],'allocation_integrity')
 
 
 @unittest.skipUnless(pg_fixtures.URL, "requires isolated local LEARNING_LOOP_TEST_DATABASE_URL")
@@ -135,3 +270,30 @@ class QualifiedDayPostgresTests(QualifiedDayTests):
             report = await qualified_day_report(db, since=None, now=STAMP + timedelta(hours=360))
             self.assertEqual(report["groups"][arm]["existing"]["primary"]["days"], 2)
             self.assertEqual(report["groups"][arm]["existing"]["week_2"]["days"], 1)
+
+
+@unittest.skipUnless(pg_fixtures.URL, "requires isolated local LEARNING_LOOP_TEST_DATABASE_URL")
+class FixedWindowOutcomesPostgresTests(FixedWindowOutcomesTests):
+    asyncSetUp = QualifiedDayPostgresTests.asyncSetUp
+    asyncTearDown = QualifiedDayPostgresTests.asyncTearDown
+
+    async def test_formal_probe_anchor_uses_exact_enrollment_and_global_stop_microseconds(self):
+        from tests.test_course_learning_loop_probe_report import ProbeReportTests
+        await self.prepare()
+        factory=ProbeReportTests()
+        anchors=(STAMP+timedelta(hours=2,microseconds=-1),STAMP+timedelta(hours=2),
+                 STAMP+timedelta(days=28,microseconds=-1),STAMP+timedelta(days=28))
+        async with self.sessions() as db:
+            for index,((uid,_arm,_cohort),anchor) in enumerate(zip(self.members,anchors)):
+                for stage in ('receipt_issued','receipt_answered'):
+                    row=factory.fact(f'{uid:064x}',stage,uid=uid,
+                        probe_anchor_us=int(anchor.timestamp()*1000000),
+                        **({'correct':True,'unaided':True,'verified':True} if stage=='receipt_answered' else {}))
+                    row['created_at']=max(anchor,STAMP+timedelta(hours=2))+(
+                        timedelta(microseconds=0) if stage=='receipt_issued' else timedelta(seconds=1))
+                    db.add(Event(**row))
+            await db.commit()
+            report=await qualified_day_report(db,since=None,now=STAMP+timedelta(days=45),formal_t0=STAMP)
+            for index,(_uid,arm,cohort) in enumerate(self.members):
+                self.assertEqual(report['formal_probe_accounts'][arm][cohort]['immediate']['recognition_choice'],
+                    {'scored':int(index in (1,2)),'correct':int(index in (1,2))})

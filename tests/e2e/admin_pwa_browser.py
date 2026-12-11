@@ -165,7 +165,7 @@ async def complete_telegram_lesson_through_route(sessions):
     assert len(payloads)==1 and payloads[0].endswith('"client":"telegram"}'),payloads
 
 
-async def browser_checks(output, *, learning_loop_only=False):
+async def browser_checks(output, *, learning_loop_only=False, learning_loop_final=False):
     fixture=Fixture()
     fixture.engine=create_async_engine('sqlite+aiosqlite:///:memory:',poolclass=StaticPool)
     async with fixture.engine.begin() as conn:
@@ -265,6 +265,12 @@ async def browser_checks(output, *, learning_loop_only=False):
                 db.add(CourseMiniAppEvent(user_id=1,event_name='learning_loop_receipt_'+stage,source=EXPERIMENT_ID,
                     dedupe_key='loop-browser-probe:'+stage,payload_json=json.dumps(payload,separators=(',',':')),created_at=studied))
             await db.commit()
+    if learning_loop_final:
+        from tests import test_course_learning_loop_outcomes as final_fixtures
+        final_case=final_fixtures.FixedWindowOutcomesTests()
+        final_case.sessions=fixture.sessions
+        with patch.object(final_fixtures,'STAMP',datetime.now(timezone.utc)-timedelta(days=46)):
+            await final_case.prepare()
     settings=fixture.settings
     settings.ADMIN_PWA_MCP_ENABLED=True
     settings.ADMIN_PWA_MCP_TRANSPORT_ENABLED=True
@@ -284,6 +290,8 @@ async def browser_checks(output, *, learning_loop_only=False):
                      create_admin_pwa_course_access_router,create_admin_pwa_hsk30_settings_router,
                      create_admin_pwa_limits_router):
         app.include_router(factory(**common))
+    from app.admin_api.pwa_settings import create_admin_pwa_settings_router
+    app.include_router(create_admin_pwa_settings_router(**common))
     app.include_router(create_admin_pwa_receipt_router(**common,loader=AsyncMock(return_value=(png(),'image/png'))))
     calls=[];drop_review=False;fail_reads=False;fail_prepare=False;receipt_failure=False
     hold_boot_unread=False
@@ -351,6 +359,59 @@ async def browser_checks(output, *, learning_loop_only=False):
         await authenticate_fresh_launch(page)
         assert not any(path.endswith('step-up/options') for path,_,_ in calls)
         await expect(page.locator('.sidebar')).to_be_visible(timeout=20000)
+        if learning_loop_final:
+            await page.locator('[data-route=stats]').first.click()
+            await page.locator('[data-stats-tab=course]').click()
+            for width in (1440,390):
+                await page.set_viewport_size({'width':width,'height':1000})
+                for language in ('uz','ru','tj'):
+                    if width==390:
+                        await page.locator('[data-action=more]').click()
+                        await page.locator('#drawerLocale').select_option(language)
+                    else:
+                        await page.locator('#locale').select_option(language)
+                    await page.locator('[data-advanced-analytics] summary').click()
+                    labels=await page.evaluate(f'window.HSKAI_ADMIN_I18N.{language}')
+                    final=page.locator('#advancedAnalyticsBody .analytics-panel').first
+                    await expect(final.locator('h2')).to_have_text(labels['analyticsLoopEvaluation'])
+                    await expect(final.locator('tbody tr')).to_have_count(36)
+                    first=final.locator('tbody tr').first
+                    await expect(first.locator('td').nth(1)).to_have_text('2')
+                    await expect(first.locator('td').nth(2)).to_have_text('2')
+                    await expect(first.locator('td').nth(4)).to_have_text('3')
+                    await page.locator('[data-menu-toggle=learningLoopExportMenu]').click()
+                    async with page.expect_download() as downloaded:
+                        await page.locator('[data-loop-export=json]').click()
+                    exported=json.loads((await (await downloaded.value).path()).read_text())
+                    assert exported['analysis']['primary']['overall']['effect']==3
+                    assert exported['analysis']['shipping_decision'] is None
+                    assert exported['period']=='weekly'
+                    assert sum(g['assigned'] for a in exported['groups'].values() for g in a.values())==0
+                    await page.screenshot(path=str(output/f'loop-final-{language}-{width}.png'),full_page=True)
+                    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            await page.set_viewport_size({'width':1440,'height':1000})
+            await page.locator('[data-route=system]').first.click()
+            await page.locator('[data-setting-kind=learning_loop]').click()
+            await expect(page.locator('#learningLoopMode')).to_have_value('ab')
+            await expect(page.locator('#drawerContent .review-summary dd')).to_have_text(labels['learningLoopModeoff'])
+            save=page.locator('[data-action=managementPrepare]')
+            await expect(save).to_be_disabled()
+            await page.locator('#learningLoopMode').select_option('off')
+            await expect(save).to_be_enabled()
+            await page.locator('#learningLoopMode').select_option('ab')
+            await expect(save).to_be_disabled()
+            await page.locator('#learningLoopVeto').select_option('true')
+            await save.click();await wait_step_up(page);await finish_step_up(page)
+            await expect(page.locator('.saved-animation')).to_be_visible()
+            await expect(page.locator('#overlay')).to_be_hidden(timeout=5000)
+            from app.services.course_learning_loop_service import CourseLearningLoopService
+            async with fixture.sessions() as db:
+                saved=await CourseLearningLoopService(db).get_settings()
+                assert saved.mode=='ab' and saved.veto and saved.for_time(datetime.now(timezone.utc)).mode=='off'
+            assert not errors,errors
+            await browser.close();await fixture.engine.dispose()
+            print('Learning Loop final: fixed SQL window/export, UZ/RU/TJ mobile/desktop, dirty/revert and real signed veto passed',flush=True)
+            return
         if learning_loop_only:
             await expect(page.locator('.metric')).to_have_count(4)
             await page.locator('[data-route=stats]').first.click()
@@ -370,35 +431,35 @@ async def browser_checks(output, *, learning_loop_only=False):
                         await page.locator('#locale').select_option(language)
                     await page.locator('[data-advanced-analytics] summary').click()
                     labels=await page.evaluate(f"window.HSKAI_ADMIN_I18N.{language}")
-                    loop=page.locator('#advancedAnalyticsBody .analytics-panel').first
+                    loop=page.locator('#advancedAnalyticsBody .analytics-panel').nth(1)
                     await expect(loop.locator('h2')).to_have_text(labels['analyticsLearningLoop'])
                     await expect(loop.locator('tbody tr')).to_have_count(4)
                     row=loop.locator('tbody tr',has_text=labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'])
                     await expect(row.locator('td')).to_have_text([labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'],'1','1'])
                     await expect(loop.locator('tbody tr td:nth-child(3)',has_text='—')).to_have_count(3)
-                    probes=page.locator('#advancedAnalyticsBody .analytics-panel').nth(1)
+                    probes=page.locator('#advancedAnalyticsBody .analytics-panel').nth(2)
                     await expect(probes.locator('h2')).to_have_text(labels['analyticsLoopProbes'])
                     await expect(probes.locator('tbody tr')).to_have_count(1)
                     await expect(probes.locator('tbody tr td').nth(1)).to_have_text('1')
                     await expect(probes.locator('tbody tr td').nth(2)).to_have_text('1')
                     await expect(probes.locator('tbody tr td').nth(4)).to_have_text('1')
                     await expect(probes.locator('tbody tr td').nth(5)).to_have_text('100% … 100%')
-                    business=page.locator('#advancedAnalyticsBody .analytics-panel').nth(2)
+                    business=page.locator('#advancedAnalyticsBody .analytics-panel').nth(3)
                     await expect(business.locator('h2')).to_have_text(labels['analyticsLoopPro'])
                     paid=business.locator('tbody tr',has_text=labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'])
                     await expect(paid.locator('td')).to_have_text([labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'],
                         '1','1','1','0','0','100%','100% … 100%','0','0 / 0 / 0'])
-                    balance=page.locator('#advancedAnalyticsBody .analytics-panel').nth(3)
+                    balance=page.locator('#advancedAnalyticsBody .analytics-panel').nth(4)
                     await expect(balance.locator('h2')).to_have_text(labels['analyticsLoopBalance'])
                     frozen=balance.locator('tbody tr',has_text=labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'])
                     await expect(frozen.locator('td')).to_have_text([labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'],
                         '0','1','0','0','0','1','0','0'])
-                    safety=page.locator('#advancedAnalyticsBody .analytics-panel').nth(4)
+                    safety=page.locator('#advancedAnalyticsBody .analytics-panel').nth(5)
                     await expect(safety.locator('h2')).to_have_text(labels['analyticsLoopSafety'])
                     observed=safety.locator('tbody tr',has_text=labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'])
                     await expect(observed.locator('td')).to_have_text([labels['analyticsArm'+loop_arm]+' · '+labels['analyticsLoopCohortexisting'],
                         '1','1','0','0','0','—','0'])
-                    allocation=page.locator('#advancedAnalyticsBody .analytics-panel').nth(5)
+                    allocation=page.locator('#advancedAnalyticsBody .analytics-panel').nth(6)
                     await expect(allocation.locator('h2')).to_have_text(labels['analyticsLoopAllocation'])
                     await expect(allocation.locator('tbody tr')).to_have_count(3)
                     overall=allocation.locator('tbody tr').first
@@ -440,7 +501,7 @@ async def browser_checks(output, *, learning_loop_only=False):
                         await page.locator('[data-advanced-analytics] summary').click()
                     # Check the real renderer through its response transport,
                     # without exposing or rewriting private application state.
-                    probability=page.locator('#advancedAnalyticsBody .analytics-panel').nth(5).locator('tbody tr').first.locator('td').nth(3)
+                    probability=page.locator('#advancedAnalyticsBody .analytics-panel').nth(6).locator('tbody tr').first.locator('td').nth(3)
                     srm_display_fixture={'p_value':.00123,'mismatch':False}
                     await reload_loop()
                     await expect(probability).to_be_visible()
@@ -661,10 +722,10 @@ async def browser_checks(output, *, learning_loop_only=False):
         assert course_experiment_reads==1
         await page.locator('[data-advanced-analytics] summary').click()
         await expect(page.locator('#advancedAnalyticsBody table')).to_have_count(7)
-        loop=page.locator('#advancedAnalyticsBody .analytics-panel').first
+        loop=page.locator('#advancedAnalyticsBody .analytics-panel').nth(1)
         await expect(loop.locator('tbody tr')).to_have_count(4)
         await expect(loop.locator('tbody tr td:nth-child(3)')).to_have_text(['—']*4)
-        business=page.locator('#advancedAnalyticsBody .analytics-panel').nth(2)
+        business=page.locator('#advancedAnalyticsBody .analytics-panel').nth(3)
         await expect(business.locator('tbody tr td:nth-child(7)')).to_have_text(['—']*4)
         await expect(page.locator('[data-menu-toggle=learningLoopExportMenu]')).to_have_count(1)
         assert sum(body.get('section')=='experiments' for path,method,body in calls if path=='/api/admin/v1/analytics' and body)==course_experiment_reads+1
@@ -1923,6 +1984,7 @@ async def main():
     args=parser.parse_args();output=Path(args.output);output.mkdir(parents=True,exist_ok=True)
     with patch('app.services.ai_usage_budget_service.AIUsageBudgetService._live_or_manual_usd_rates',new=AsyncMock(return_value={'tjs':10,'cny':7})):
         await browser_checks(output)
+        await browser_checks(output/'loop-final',learning_loop_final=True)
         await export_browser_checks(output)
         await access_grant_browser_checks(output)
         await attachment_browser_checks(output)

@@ -21,7 +21,7 @@ from app.admin_api.pwa_analytics_learning_loop_safety import (
 )
 from app.admin_api.pwa_learning_loop_analysis import allocation_integrity
 from app.services.course_learning_loop_service import (
-    ASSIGNED_EVENT, ASSIGNMENT_KEY, EXPERIMENT_ID, Assignment, _utc, assignment_bucket,
+    ASSIGNED_EVENT, ASSIGNMENT_KEY, EXPERIMENT_ID, EXPERIMENT_DURATION, Assignment, _utc, assignment_bucket,
 )
 
 PAGE_SIZE = 128
@@ -76,7 +76,7 @@ async def _buckets(db, members, *, now):
     return result
 
 
-async def qualified_day_report(db, *, since, now):
+async def qualified_day_report(db, *, since, now, formal_t0=None):
     """Enrollment-window ITT summaries, including zero-study and immature owners.
 
     This cannot recover purged memberships or certify prelaunch calibration.
@@ -86,6 +86,9 @@ async def qualified_day_report(db, *, since, now):
     now = _utc(now)
     groups = {arm: {cohort: _group() for cohort in ("new", "existing")}
               for arm in ("control", "treatment")}
+    formal_counts = {arm: {cohort: {phase: {mode: {"scored": 0, "correct": 0} for mode in PROBE_MODES}
+        for phase in PROBE_WINDOWS} for cohort in ("new", "existing")} for arm in groups}
+    invalid_window = 0
     base = (Event.source == EXPERIMENT_ID, Event.event_name == ASSIGNED_EVENT,
             Event.created_at <= now)
     if since is not None:
@@ -114,6 +117,9 @@ async def qualified_day_report(db, *, since, now):
             except (ValidationError, ValueError, TypeError):
                 invalid += 1
                 continue
+            if formal_t0 is not None and (assignment.activated_at != _utc(formal_t0)
+                    or not _utc(formal_t0) <= assignment.ab_enrolled_at < _utc(formal_t0)+EXPERIMENT_DURATION):
+                invalid_window += 1
             members.append((uid, assignment.ab_enrolled_at))
             assignments.append((uid, assignment))
             earliest = min(earliest, assignment.ab_enrolled_at) if earliest else assignment.ab_enrolled_at
@@ -122,7 +128,13 @@ async def qualified_day_report(db, *, since, now):
         buckets = await _buckets(db, members, now=now)
         payments = await business_page(db, assignments, now=now)
         safety = await safety_page(db, assignments, now=now)
-        probe_rows, unknown = await _probe_page(db, assignments, now=now)
+        values = await _probe_page(db, assignments, now=now, formal=formal_t0 is not None)
+        probe_rows, unknown = values[:2]
+        if formal_t0 is not None:
+            for row in values[2]:
+                target = formal_counts[row["arm"]][row["cohort"]][row["phase"]][row["mode"]]
+                target["scored"] += int(row["scored"])
+                target["correct"] += int(row["correct"])
         unknown_probe_facts += unknown
         for row in probe_rows:
             target = groups[row["arm"]][row["cohort"]]["probes"][row["phase"]][row["mode"]]
@@ -157,7 +169,7 @@ async def qualified_day_report(db, *, since, now):
                         "best": (correct + total - scored) / total if total else None}
                     probe["all_assigned_demonstrated_lower_bound"] = (probe["demonstrated_accounts"] / group["assigned"]
                         if group["assigned"] else None)
-    return {"version": 1, "status": "descriptive_uncalibrated", "groups": groups,
+    result = {"version": 1, "status": "descriptive_uncalibrated", "groups": groups,
             "assignment_rows": rows_read, "invalid_assignments": invalid,
             "unknown_probe_facts": unknown_probe_facts,
             "probe_coverage": "observed eligible units; missing legacy metadata unavailable; nonreturn is not forgetting",
@@ -187,6 +199,9 @@ async def qualified_day_report(db, *, since, now):
                 "owner_coverage_scope": "unowned financial facts in enrollment calendar span; separate grains, not arm denominators",
                 "history_coverage": "retained canonical account; production reconciliation required"},
             "unavailable": ["preregistered_calibration", "complete_safety_assessment"]}
+    if formal_t0 is not None:
+        result.update(formal_invalid_window=invalid_window, formal_probe_accounts=formal_counts)
+    return result
 
 
 PROBE_WINDOWS = {"immediate": None, "next_day": (24, 48), "next_week": (144, 192)}
@@ -215,7 +230,7 @@ def _evidence_value(db, name, kind="text"):
         case((func.json_type(Event.payload_json, f"$.{name}").in_(expected), value))))
 
 
-async def _probe_page(db, assignments, *, now):
+async def _probe_page(db, assignments, *, now, formal=False):
     """Full SQL unit reduction for one bounded canonical owner page.
 
     Issuing again or changing locale never creates another objective unit.
@@ -225,13 +240,14 @@ async def _probe_page(db, assignments, *, now):
     from sqlalchemy import BigInteger, and_, case, or_, true
     from app.services.course_learning_loop_service import PLAN_EVENT
     members = union_all(*(select(literal(uid).label("owner"), literal(a.arm).label("arm"),
-        literal(a.cohort).label("cohort"), literal(a.ab_enrolled_at, type_=DateTime(timezone=True)).label("enrolled"))
+        literal(a.cohort).label("cohort"), literal(a.ab_enrolled_at, type_=DateTime(timezone=True)).label("enrolled"),
+        literal(a.activated_at+EXPERIMENT_DURATION, type_=DateTime(timezone=True)).label("stops"))
         for uid, a in assignments)).cte("probe_members")
     # PostgreSQL otherwise inlines each regex at every aggregate/condition.
     # Parse each owned candidate once and share it with the unknown counter.
     fields = {**{key:"text" for key in ("probe_unit", "probe_window", "response_mode", "purpose", "probe")},
               "probe_anchor_us":"integer", **{key:"boolean" for key in ("unaided", "correct", "verified")}}
-    evidence = (select(members.c.owner, members.c.arm, members.c.cohort,
+    evidence = (select(members.c.owner, members.c.arm, members.c.cohort, members.c.enrolled, members.c.stops,
         Event.event_name.label("stage"), Event.created_at.label("accepted"),
         *(_evidence_value(db, key, kind).label(key) for key, kind in fields.items()))
         .select_from(Event).join(members, members.c.owner == Event.user_id)
@@ -265,7 +281,7 @@ async def _probe_page(db, assignments, *, now):
     def seen(condition):
         return func.max(case((condition, 1), else_=0))
     assessed = and_(is_answer, unaided == truth, in_window)
-    units = (select(e.owner, e.arm, e.cohort, unit.label("unit"),
+    units = (select(e.owner, e.arm, e.cohort, e.enrolled, e.stops, unit.label("unit"),
         phase.label("phase"), mode.label("mode"),
         seen(or_(is_plan, is_issued)).label("eligible"),
         seen(and_(is_plan, plan_probe == "placed")).label("offered"),
@@ -276,9 +292,11 @@ async def _probe_page(db, assignments, *, now):
         seen(and_(assessed, correct == truth, verified == truth)).label("success"),
         seen(and_(assessed, correct != truth, verified != truth)).label("failure"),
         seen(and_(is_answer, ~in_window)).label("out_of_window"),
-        func.min(case((is_issued, anchor))).label("anchor"))
+        func.min(case((is_issued, anchor))).label("anchor"),
+        func.min(anchor).label("formal_anchor"),
+        func.min(case((or_(is_plan, is_issued), e.accepted))).label("first_eligible"))
         .select_from(evidence).where(relevant, valid)
-        .group_by(e.owner, e.arm, e.cohort, unit, phase, mode)).cte("probe_units")
+        .group_by(e.owner, e.arm, e.cohort, e.enrolled, e.stops, unit, phase, mode)).cte("probe_units")
     u = units.c
     # A partial/corrupt lifecycle with no eligibility/issue is never a denominator.
     known = u.success + u.failure == 1
@@ -296,8 +314,39 @@ async def _probe_page(db, assignments, *, now):
         .where(u.eligible == 1).group_by(u.arm, u.cohort, u.phase, u.mode)).cte("probe_summary")
     coverage = (select(func.count().label("unknown")).select_from(evidence)
         .where(relevant, or_(~valid, unit.is_(None), phase.is_(None), mode.is_(None)))).cte("probe_coverage")
-    rows = (await db.execute(select(summary, coverage.c.unknown)
-        .select_from(coverage.outerjoin(summary, true())))).mappings().all()
+    statement = select(summary, coverage.c.unknown, literal(0).label("formal_record"))\
+        .select_from(coverage.outerjoin(summary, true()))
+    if formal:
+        # Select before looking at response/score/help: exactly one first
+        # eligible unit per randomized account, phase and mode. Never treat
+        # repeated probes as independently randomized experiment participants.
+        ranked = (select(units, func.row_number().over(partition_by=(u.owner, u.phase, u.mode),
+            order_by=(u.first_eligible, u.unit)).label("position"))
+            .where(u.eligible == 1)).cte("first_probe_units")
+        r = ranked.c
+        def microseconds(column):
+            return (cast(func.extract("epoch", column)*1000000, BigInteger)
+                if db.get_bind().dialect.name == "postgresql" else
+                cast(func.round((func.julianday(column)-2440587.5)*86400000000, -3), BigInteger))
+        in_anchor_window = and_(r.formal_anchor.is_not(None), r.formal_anchor >= microseconds(r.enrolled),
+            r.formal_anchor < microseconds(r.stops), r.first_eligible < r.stops)
+        scored = and_(in_anchor_window, r.success+r.failure == 1)
+        formal_summary = (select(r.arm, r.cohort, r.phase, r.mode,
+            func.sum(case((scored, 1), else_=0)).label("scored"),
+            func.sum(case((and_(scored, r.success == 1), 1), else_=0)).label("correct"))
+            .where(r.position == 1).group_by(r.arm, r.cohort, r.phase, r.mode)).cte("formal_probe_summary")
+        formal_statement = select(*(formal_summary.c[c.key] if c.key in formal_summary.c
+            else cast(literal(None), c.type) for c in summary.c),
+            coverage.c.unknown, literal(1).label("formal_record"))\
+            .select_from(coverage.outerjoin(formal_summary, true()))
+        statement = union_all(statement, formal_statement)
+    rows = (await db.execute(statement)).mappings().all()
     # Coverage always supplies one row, even when every unit is invalid/absent.
-    return [{key:value for key, value in row.items() if key != "unknown"}
-            for row in rows if row["arm"] is not None], int(rows[0]["unknown"])
+    normal = [{key:value for key, value in row.items() if key not in ("unknown", "formal_record")}
+              for row in rows if row["arm"] is not None and not row["formal_record"]]
+    result = (normal, int(rows[0]["unknown"]))
+    if formal:
+        selected = [{key:row[key] for key in ("arm", "cohort", "phase", "mode", "scored", "correct")}
+                    for row in rows if row["arm"] is not None and row["formal_record"]]
+        return (*result, selected)
+    return result

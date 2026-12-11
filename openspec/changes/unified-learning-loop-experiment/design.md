@@ -221,6 +221,64 @@ Existing PWA/Android attempt funnels diagnose opened → selected → invoice �
 
 ### D11. Calibration and analysis
 
+**Owner execution decision (2026-12-11).** Proceed with a labelled harm-and-direction
+experiment even when the capable population cannot establish the target power.
+Include every access-eligible capable canonical account, existing and newly
+arriving, with the existing immutable 50/50 assignment. This does not put every
+account in treatment or permit incapable clients to render unsupported items.
+The fixed global enrollment/exposure window is `[T0,T0+28 d)` (four weekly
+cycles); derive its end from the original committed activation timestamp, without
+an operator scheduler or a renewable lease. At that boundary effective mode is
+OFF for new assignments and item authorizations, including cached settings and
+worker restarts. Already started work retains the existing completion path.
+OFF/veto remain available sooner; no restart can extend the original window.
+
+Lock the final report at `T0+45 d`: the last enrolled account's 360-hour D14
+window plus 48-hour reconciliation. Retain all assigned accounts in their
+prespecified cohort and denominator, including late arrivals with a shorter
+calendar treatment dose; report delivery, maturity and missingness rather than
+excluding them for non-exposure. Formal probe units use server anchors within
+the enrollment/exposure window and not before their account's enrollment;
+responses are locked at the fixed report cutoff, while later practice remains
+permitted. Original descriptive all-history counts remain separate.
+For each account, phase and response mode, select the first eligible offer/issue
+by accepted time and stable unit digest before inspecting answers. An unplaced,
+unanswered or helped first unit stays unknown; a later successful unit never
+replaces it. Repeated probes are not independently randomized accounts.
+
+With no admitted capable-population covariance, freeze both primary CUPED
+coefficients at zero rather than deriving a gain from the unadmitted proxy.
+Use the fixed population ranges (qualified days 0–7, prior days 0–28,
+purchases 0–1) for conservative two-arm Hoeffding intervals, splitting alpha
+across the present cohorts for simultaneous cohort/weighted-primary bounds.
+Weight each cohort by all its assigned accounts, never by responders; withhold
+the overall contrast if a present cohort lacks an arm. The primary family uses
+alpha .05. A separate secondary family fixes .05/11 for each of progression,
+first purchase and the nine phase/mode probe endpoints, then splits within
+each endpoint across its present cohorts. Unavailable endpoints never donate
+their allocation to another endpoint.
+The fixed-theta adjusted range is `7+28*abs(theta)`, never an observed arm range.
+The finite-population sampling bound follows
+[Hoeffding, section 6](https://www.cs.rpi.edu/academics/courses/spring06/random/hoefding.pdf).
+Ordinary normal intervals remain historical calibration diagnostics. Sparse or
+zero purchases do not imply zero uncertainty. Unknown purchase eligibility or
+unresolved ownership withholds purchase comparisons. Missing bounded outcomes
+keep their full range in worst/best intervals and withhold the point estimate.
+These bounds require the stated assignment and fixed-covariate assumptions;
+retention loss, source coverage and
+other measurement gaps remain explicit. No power, representativeness, meaningful
+gain, non-inferiority or automatic rollout is inferred. The final report states
+learning and commercial direction/uncertainty separately and may be inconclusive.
+Runtime estimator/export/UI implementation and operational preflight are still
+required before activation. The owner has authorized activation after those
+checks; this decision is not evidence that deployment, shadow or T0 occurred.
+The final reader always uses the original full enrollment and fixed source-time
+cutoff, independently of the selected UI period. Ledger reversal state and
+retained history can still change after the cutoff: each daily report/export
+therefore retains its reconciliation timestamp. Archive the official first
+eligible final export once with its source/program hashes; do not overwrite it
+with later reconciliations or claim that the daily cache is an immutable lock.
+
 - **Estimator.** ITT difference in mean qualified learning days, stratified by cohort (new = canonical `created_at` ≥ T0, else existing). Adjusted with the same metric over the 28 days before enrollment (CUPED; 0 when absent). Two-sided α = .05, one primary.
 - **Per-cohort harm.** Report each cohort's effect and CI. Preregistered non-inferiority margins on qualified days, completion and application per cohort; a breach blocks shipping to that cohort.
 - **Feasibility gate.** Before substantial implementation, complete available existing-data checks and sensitivity calculations (evidence §10), with explicit missing inputs and an initial feasibility decision. Missing production statistics do not require new infrastructure or perfect data before any coding; they remain unresolved calibration/activation conditions. Before activation, measure baseline mean/variance (with the covariate), eligible capable arrivals per week and delivery fraction under the pinned definitions. Compute the MDE over the maximum horizon (≥ two weekly cycles of enrollment plus D14 maturation and 48 h reconciliation). Use 80% target power and no assumed CUPED gain until measured; DAU is not independent enrollment and repeated weekly accounts are deduped. If the MDE exceeds the owner's meaningful effect, the owner decides **before** launch between running a labelled harm-and-direction test (decision weighted on knowledge evidence and guardrails) or not running it. No extension until significance, no efficacy peeking; safety monitoring is continuous.

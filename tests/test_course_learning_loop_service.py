@@ -44,6 +44,26 @@ EMPTY_DELIVERY = {
 
 
 class LearningLoopSettingsTests(unittest.TestCase):
+    def test_calendar_window_is_derived_from_original_t0_without_mutating_storage(self):
+        config = LearningLoopSettings(mode="ab", activated_at=STAMP)
+        self.assertEqual(config.for_time(STAMP-timedelta(microseconds=1)).mode, "off")
+        self.assertEqual(config.for_time(STAMP).mode, "ab")
+        self.assertEqual(config.for_time(STAMP+timedelta(days=28, microseconds=-1)).mode, "ab")
+        for days in (28, 45, 90):
+            self.assertEqual(config.for_time(STAMP+timedelta(days=days)).mode, "off")
+        self.assertEqual(config.mode, "ab")
+        self.assertEqual(config.activated_at, STAMP)
+        self.assertEqual(LearningLoopSettings(mode="shadow").for_time(STAMP).mode, "shadow")
+
+    def test_legacy_settings_are_readable_but_cannot_claim_the_new_activation_policy(self):
+        raw = dict(mode="ab", veto=False, revision=1, activated_at=STAMP.isoformat())
+        value = LearningLoopSettings.from_raw(json.dumps(raw))
+        self.assertIsNotNone(value)
+        self.assertIsNone(value.policy_version)
+        self.assertEqual(value.for_time(STAMP).mode, "off")
+        for version in (True, "1", 2):
+            self.assertIsNone(LearningLoopSettings.from_raw(json.dumps({**raw, "policy_version": version})))
+
     def test_strict_storage_and_command_validation(self):
         self.assertEqual(LearningLoopSettings.from_raw(None).mode, "off")
         for value in ("", "{}", "[]", "null", '{"mode":"ab"}',
@@ -93,6 +113,41 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
                 client=client, capability=capability, now=now)
             await db.commit()
             return result
+
+    async def test_off_repair_cannot_restart_existing_enrollment_after_losing_t0(self):
+        await self.mode('ab')
+        self.assertIsNotNone(await self.resolve())
+        async with self.sessions() as db:
+            await BotSettingRepository(db).set(SETTINGS_KEY,'corrupt-setting')
+            await db.commit()
+        await self.mode('off',veto=True)
+        with self.assertRaises(ValueError):
+            await self.mode('ab',now=STAMP+timedelta(days=29))
+        self.assertEqual(len(await self.facts()),1)
+
+    async def test_all_capable_cohorts_enroll_until_exact_calendar_end_and_never_renew(self):
+        await self.mode("ab")
+        last = STAMP+timedelta(days=28, microseconds=-1)
+        async with self.sessions() as db:
+            db.add(User(id=99, full_name="Synthetic new learner", level="hsk1", status="free", created_at=last))
+            await db.commit()
+        old = await self.resolve(1, client="android", now=last)
+        new = await self.resolve(99, client="iphone_pwa", now=last)
+        self.assertIsNotNone(old)
+        self.assertIsNotNone(new)
+        async with self.sessions() as db:
+            a, _ = await CourseLearningLoopService(db)._assignment(99)
+            self.assertEqual(a.cohort, "new")
+        for client in ("telegram", "iphone_pwa", "android"):
+            self.assertIsNone(await self.resolve(2, client=client, now=STAMP+timedelta(days=28)))
+        self.assertIsNone(await self.resolve(1, now=STAMP+timedelta(days=28)))
+        off = await self.mode("off", now=STAMP+timedelta(days=28))
+        self.assertEqual(off.activated_at, STAMP)
+        with self.assertRaises(ValueError):
+            await self.mode("ab", now=STAMP+timedelta(days=29))
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(Event).where(Event.event_name==ASSIGNED_EVENT)),2)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(CourseXpEvent)),0)
 
     async def facts(self, name=ASSIGNED_EVENT):
         async with self.sessions() as db:

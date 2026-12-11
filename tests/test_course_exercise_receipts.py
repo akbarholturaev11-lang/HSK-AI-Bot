@@ -287,6 +287,23 @@ class ReceiptTests(unittest.IsolatedAsyncioTestCase):
             names = (await db.scalars(select(Event.event_name).where(Event.user_id == uid))).all()
         self.assertNotIn("audio", " ".join(names))
 
+    async def test_calendar_end_overrides_a_fresh_positive_cache_and_preserves_started_answers(self):
+        self.stamp = STAMP+timedelta(days=28, microseconds=-1)
+        rid = (await self.issue())["receipt"]["id"]
+        await self.act("start", rid)
+        positive = self.cache.sample
+        self.assertTrue(self.cache.fresh(positive))
+        self.stamp = STAMP+timedelta(days=28)
+        self.assertFalse((await self.issue())["enabled"])
+        self.assertIs(self.cache.sample, positive)
+        # A new worker derives the same end from T0, without a prior cache.
+        self.cache = receipts.LearningLoopModeCache(clock=lambda: self.clock)
+        self.assertFalse((await self.issue())["enabled"])
+        self.stamp += timedelta(hours=4)
+        self.assertTrue((await self.act("answer", rid, answer=0))["verified"])
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(CourseXpEvent)),0)
+
     async def test_off_stops_new_authorizations_within_bound_but_preserves_started_answers(self):
         rid = (await self.issue())["receipt"]["id"]
         await self.act("start", rid)

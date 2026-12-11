@@ -14,11 +14,63 @@ from app.db.models.user import User
 from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID
 from tests import test_course_learning_loop_service as fixtures
 from tests import test_admin_pwa_payment_review as auth_fixtures
+from tests import test_course_learning_loop_outcomes as outcome_fixtures
+from unittest.mock import patch
 
 
 class LearningLoopExportTests(unittest.IsolatedAsyncioTestCase):
     asyncSetUp = fixtures.LearningLoopTests.asyncSetUp
     asyncTearDown = fixtures.LearningLoopTests.asyncTearDown
+    xp = outcome_fixtures.QualifiedDayTests.xp
+
+    async def fixed_snapshot(self):
+        from app.admin_api.pwa_analytics_experiments import learning_loop_outcomes
+        now = datetime.now(timezone.utc)
+        with patch.object(outcome_fixtures, 'STAMP', now-timedelta(days=46)):
+            await outcome_fixtures.FixedWindowOutcomesTests.prepare(self)
+        async with self.sessions() as db:
+            report = await learning_loop_outcomes(db, since=now-timedelta(days=7), now=now)
+        return {'platform':'overall','period':'weekly','since':(now-timedelta(days=7)).isoformat(),
+            'available':True,'generated_at':now.isoformat(),
+            'snapshot':{'expires_at':(now+timedelta(days=1)).isoformat(),'refresh_interval_seconds':86400},
+            'metrics':{'learning_loop':{'outcomes':report}}}
+
+    async def test_fixed_window_exports_all_assigned_beyond_the_ui_period_without_private_fields(self):
+        data = await self.fixed_snapshot()
+        source = data['metrics']['learning_loop']['outcomes']
+        self.assertEqual(sum(g['assigned'] for a in source['groups'].values() for g in a.values()),0)
+        source['analysis']['private'] = '=IMPORTDATA("secret-sentinel")'
+        source['analysis']['primary']['cohorts']['existing']['user_id'] = 'secret-sentinel'
+        query = self.query();query.period='weekly'
+        exported = learning_loop_export(data, query)
+        self.assertEqual(exported['analysis']['primary']['overall']['effect'],3)
+        self.assertEqual(exported['analysis']['primary']['cohort_weights'],{'new':.5,'existing':.5})
+        self.assertEqual(exported['evaluation_window']['phase'],'ready')
+        self.assertIsNone(exported['analysis']['shipping_decision'])
+        for fmt in ('json','csv'):
+            query.format=fmt
+            response=render_learning_loop_export(data,query)
+            self.assertLess(len(response.body),128*1024)
+            self.assertNotIn(b'secret-sentinel',response.body)
+            self.assertNotIn(b'user_id',response.body)
+
+    async def test_fixed_window_export_rejects_early_peeking_bad_bounds_and_certification(self):
+        original=await self.fixed_snapshot()
+        query=self.query();query.period='weekly'
+        for target,key,value in (
+            ('window','phase','running'),('window','report_at',original['generated_at']),
+            ('analysis','source_cutoff',original['generated_at']),('analysis','shipping_decision','ship'),
+            ('analysis','cuped_theta',{'new':0,'existing':.5}),
+            ('unavailable','complete_source_and_retention_coverage',False),
+            ('overall','effect',float('nan')),('overall','lower',8),
+            ('weights','new',.9),('cohort','control_unknown',5),('cohort','alpha',.05)):
+            bad=copy.deepcopy(original);report=bad['metrics']['learning_loop']['outcomes'];a=report['analysis']
+            destinations={'window':report['evaluation_window'],'analysis':a,'unavailable':a['unavailable'],
+                'overall':a['primary']['overall'],'weights':a['primary']['cohort_weights'],
+                'cohort':a['primary']['cohorts']['new']}
+            destinations[target][key]=value
+            with self.subTest(target=target,key=key),self.assertRaises(ValueError):
+                learning_loop_export(bad,query)
 
     async def snapshot(self):
         now = datetime.now(timezone.utc)

@@ -208,8 +208,12 @@ def _public_settings(rows, settings_obj):
     stored_model = (_get(rows, ACTIVE_GEMINI_MODEL_KEY) or "").strip()
     city_details = (_get(rows, PAYMENT_DETAILS_KEY) or "").strip()
     loop = LearningLoopSettings.from_raw(_get(rows, LEARNING_LOOP_KEY))
+    loop_value = loop or LearningLoopSettings()
     return {
-        "learning_loop": {**(loop or LearningLoopSettings()).model_dump(mode="json"), "valid": loop is not None},
+        # Form values remain persisted values for dirty/revert and raw-state
+        # CAS. Calendar expiry is separate read-only status, not a saved edit.
+        "learning_loop": {**loop_value.model_dump(mode="json"), "valid": loop is not None,
+            "effective_mode": "off" if loop_value.veto else loop_value.for_time(datetime.now(timezone.utc)).mode},
         "payment_details": {
             "dc_city": city_details or (getattr(settings_obj, "PAYMENT_DETAILS", "") or "").strip(),
             "alif": (_get(rows, PAYMENT_DETAILS_ALIF_KEY) or "").strip(),

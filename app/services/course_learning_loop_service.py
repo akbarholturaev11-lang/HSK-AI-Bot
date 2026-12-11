@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -24,6 +24,8 @@ from app.services.monitoring.backend import report_server_failure
 logger = logging.getLogger(__name__)
 EXPERIMENT_ID = "learning_loop_v1"
 SETTINGS_KEY = "course_learning_loop_v1"
+EXPERIMENT_DURATION = timedelta(days=28)
+FINAL_REPORT_DELAY = timedelta(days=45)
 CAPABILITY_HEADER = "X-HSK-Course-Capabilities"
 ASSIGNED_EVENT = "learning_loop_assigned"
 SHADOW_EVENT = "learning_loop_shadow_seen"
@@ -86,6 +88,19 @@ class LearningLoopSettings(ModeUpdate):
     veto: bool = False
     revision: Annotated[int, Field(ge=0)] = 0
     activated_at: AwareDatetime | None = None
+    policy_version: Annotated[int, Field(ge=1, le=1)] | None = 1
+
+    def for_time(self, stamp: datetime) -> LearningLoopSettings:
+        """Effective OFF outside the original calendar window; never renew T0.
+
+        Keep the persisted setting/revision intact. Read paths can project OFF
+        without a scheduler, while a signed OFF command still persists normally.
+        """
+        if self.mode == "ab" and self.activated_at is not None:
+            elapsed = _utc(stamp)-_utc(self.activated_at)
+            if self.policy_version != 1 or not timedelta(0) <= elapsed < EXPERIMENT_DURATION:
+                return self.model_copy(update={"mode": "off"})
+        return self
 
     @model_validator(mode="after")
     def activation_required(self):
@@ -99,6 +114,10 @@ class LearningLoopSettings(ModeUpdate):
             return cls()
         try:
             value = cls.model_validate_json(raw)
+            if value.model_fields_set == set(cls.model_fields)-{"policy_version"}:
+                # Recognize the original stored shape without certifying a
+                # historical activation under a protocol it never froze.
+                return value.model_copy(update={"policy_version": None})
             return value if value.model_fields_set == set(cls.model_fields) else None
         except (ValidationError, ValueError):
             return None
@@ -170,10 +189,21 @@ class CourseLearningLoopService:
                 raise ValueError("learning_loop_invalid_settings")
             current = LearningLoopSettings()
         stamp = _utc(now or datetime.now(timezone.utc))
+        if (update.mode == "ab" and not update.veto and current.activated_at is not None
+                and (current.policy_version != 1 or stamp-_utc(current.activated_at) >= EXPERIMENT_DURATION)):
+            raise ValueError("learning_loop_invalid_settings")
+        if update.mode == "ab" and current.activated_at is None:
+            # A signed OFF repair of corrupt/missing settings cannot silently
+            # restart an experiment whose original enrollment already exists.
+            prior = await self.session.scalar(select(Event.id).where(
+                Event.source == EXPERIMENT_ID, Event.event_name == ASSIGNED_EVENT).limit(1))
+            if prior is not None:
+                raise ValueError("learning_loop_invalid_settings")
         changed = (update.mode, update.veto) != (current.mode, current.veto)
         result = LearningLoopSettings(
             **update.model_dump(), revision=current.revision + int(changed),
             activated_at=current.activated_at or (stamp if update.mode == "ab" else None),
+            policy_version=current.policy_version if current.activated_at else 1,
         )
         await self.settings.set(SETTINGS_KEY, result.model_dump_json())
         return result
@@ -236,6 +266,7 @@ class CourseLearningLoopService:
         if config is None:
             _report_failure(client)
             return None
+        config = config.for_time(_utc(now or datetime.now(timezone.utc)))
         if config.mode == "off" or config.veto:
             return None
         # Serialize first enrollment, account attachment/switch and purge.
@@ -249,6 +280,8 @@ class CourseLearningLoopService:
         await self.settings.lock_key(SETTINGS_KEY, shared=True)
         # Fresh read after waiting for the account lock. No positive mode cache.
         config = await self.get_settings()
+        if config is not None:
+            config = config.for_time(_utc(now or datetime.now(timezone.utc)))
         if config is None or config.mode == "off" or config.veto:
             return None
         data, invalid = await self._assignment(user.id)

@@ -145,6 +145,13 @@ Package 1.4 evidence (2026-12-03): migration 0164/ORM/purge and the reviewed emp
 
 ## 6. Evaluation — later authorized work
 
+**Owner authorization (2026-12-11):** proceed after technical/operational
+preflight with all eligible capable accounts, including new arrivals, under
+the existing 50/50 assignment. D11 now freezes a 28-day global experiment and
+45-day final lock with conservative uncertainty and explicit harm-and-direction
+scope. Prepare and verify automatic expiry, the locked analysis/export and the
+operational deployment/shadow/activation path; authorization alone closes no gate.
+
 - [ ] 6.1 After candidate acceptance and released versions/migration verified OFF, run production shadow once without enrollment. Reconfirm 1.2/4.4 using operational delivery/loss and available baseline data; resolve activation conditions or record a pre-launch harm-and-direction/defer decision under D11. Freeze the final protocol/interference policy, then commit T0 by switching to `ab` once. Test that shadow-seen accounts enroll only at their first capable post-T0 `ab` request and never inherit shadow clocks; check assignment/fallback balance in the first 48 hours.
 - [ ] 6.2 Monitor the prespecified safety, allocation, loss, burden and cost rules through the existing veto. No efficacy peeking; verify probes, receipts and views never create qualified days.
 - [ ] 6.3 At the fixed horizon, produce the locked D10/D11 report with complete mature denominators, uncertainty, missingness and guardrails. State learning and Pro-conversion conclusions separately: benefit, harm or inconclusive. Verify purchase uplift is not inferred from clicks/study gains and cannot offset learning harm. No automatic 100 % rollout.
