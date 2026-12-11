@@ -111,7 +111,8 @@ def test_only_configured_unlinked_providers_get_separate_cards(page, providers, 
     assert kinds == ["apps", "hsk30", "pro"] + expected
     assert "link-telegram" not in kinds  # The Mini App already proves Telegram.
     expect(page.locator(ROOT + ' [data-promo-dot]')).to_have_count(len(kinds))
-    expect(page.locator(ROOT + ' [data-promo-dot="1"]')).to_have_attribute("aria-current", "true")
+    # Owner (2026-12-07): a learner who is not paid Pro first sees the Pro card.
+    expect(page.locator(ROOT + ' [data-promo-dot="2"]')).to_have_attribute("aria-current", "true")
     _select(page, "hsk30")
     for kind in expected:
         card = _select(page, kind)

@@ -55,11 +55,17 @@
     },
     "next_source_sha": "6f870c5a28bc3bc5d23ff7ba3aa944c372b915343cde434229ef9ef97018a2ba",
     "next_task_id": "hsk3.describe_person_qualities.v1.mission",
+    "probe_task_ids": [
+      "hsk3.describe_person_qualities.v1.probe.0",
+      "hsk3.describe_person_qualities.v1.probe.1",
+      "hsk3.describe_person_qualities.v1.probe.2",
+      "hsk3.describe_person_qualities.v1.probe.3"
+    ],
     "source_sha": "f41656709125c0106c0dce3266e385ae3a9209182e7f4151ae505d08644ebbb5",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "fb7acac82653ef08f0e3155e986f5757f656075195a9fa9fbf9704a933ff403c",
+  "digest": "81da76cec0720863f604d41d6bae8f5d04f97d7badc04aa15cebd43bc1100f5e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

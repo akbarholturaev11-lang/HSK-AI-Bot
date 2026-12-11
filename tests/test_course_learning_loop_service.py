@@ -1,5 +1,6 @@
 """Allocation is canonical, immutable, passive and never an item permission."""
 import json
+import re
 import unittest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
@@ -26,9 +27,43 @@ from app.services.course_miniapp_analytics_service import (
 )
 
 STAMP = datetime(2026, 12, 2, 8, tzinfo=timezone.utc)
+# 4.2: the empty observation aggregate (no plan, exit, audio or fallback facts).
+EMPTY_DELIVERY = {
+    "plans": {
+        "treatment": {"facts": 0, "accounts": 0, "probe": {"placed": 0, "not_placed": 0, "none": 0},
+                      "delivery": {"placed": 0, "no_budget": 0, "reservation_budget": 0, "no_retrieval": 0,
+                                   "unavailable": 0, "reserved_slots": 0, "no_plan": 0}},
+        "control": {"facts": 0, "accounts": 0, "probe": {"placed": 0, "not_placed": 0, "none": 0}}},
+    "observations": {
+        "exit": {"facts": 0, "accounts": 0, "reasons": {"lesson_closed": 0, "app_closed": 0}},
+        "audio": {"facts": 0, "accounts": 0, "reasons": {"role": 0, "plain": 0}},
+        "fallback": {"facts": 0, "accounts": 0, "reasons": {"start_expired": 0, "start_failed": 0,
+                                                             "render_failed": 0, "answer_unavailable": 0}}},
+    "late_observations": 0, "unrecognized_facts": 0, "time_basis": "server_accepted"}
+
 
 
 class LearningLoopSettingsTests(unittest.TestCase):
+    def test_calendar_window_is_derived_from_original_t0_without_mutating_storage(self):
+        config = LearningLoopSettings(mode="ab", activated_at=STAMP)
+        self.assertEqual(config.for_time(STAMP-timedelta(microseconds=1)).mode, "off")
+        self.assertEqual(config.for_time(STAMP).mode, "ab")
+        self.assertEqual(config.for_time(STAMP+timedelta(days=28, microseconds=-1)).mode, "ab")
+        for days in (28, 45, 90):
+            self.assertEqual(config.for_time(STAMP+timedelta(days=days)).mode, "off")
+        self.assertEqual(config.mode, "ab")
+        self.assertEqual(config.activated_at, STAMP)
+        self.assertEqual(LearningLoopSettings(mode="shadow").for_time(STAMP).mode, "shadow")
+
+    def test_legacy_settings_are_readable_but_cannot_claim_the_new_activation_policy(self):
+        raw = dict(mode="ab", veto=False, revision=1, activated_at=STAMP.isoformat())
+        value = LearningLoopSettings.from_raw(json.dumps(raw))
+        self.assertIsNotNone(value)
+        self.assertIsNone(value.policy_version)
+        self.assertEqual(value.for_time(STAMP).mode, "off")
+        for version in (True, "1", 2):
+            self.assertIsNone(LearningLoopSettings.from_raw(json.dumps({**raw, "policy_version": version})))
+
     def test_strict_storage_and_command_validation(self):
         self.assertEqual(LearningLoopSettings.from_raw(None).mode, "off")
         for value in ("", "{}", "[]", "null", '{"mode":"ab"}',
@@ -78,6 +113,41 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
                 client=client, capability=capability, now=now)
             await db.commit()
             return result
+
+    async def test_off_repair_cannot_restart_existing_enrollment_after_losing_t0(self):
+        await self.mode('ab')
+        self.assertIsNotNone(await self.resolve())
+        async with self.sessions() as db:
+            await BotSettingRepository(db).set(SETTINGS_KEY,'corrupt-setting')
+            await db.commit()
+        await self.mode('off',veto=True)
+        with self.assertRaises(ValueError):
+            await self.mode('ab',now=STAMP+timedelta(days=29))
+        self.assertEqual(len(await self.facts()),1)
+
+    async def test_all_capable_cohorts_enroll_until_exact_calendar_end_and_never_renew(self):
+        await self.mode("ab")
+        last = STAMP+timedelta(days=28, microseconds=-1)
+        async with self.sessions() as db:
+            db.add(User(id=99, full_name="Synthetic new learner", level="hsk1", status="free", created_at=last))
+            await db.commit()
+        old = await self.resolve(1, client="android", now=last)
+        new = await self.resolve(99, client="iphone_pwa", now=last)
+        self.assertIsNotNone(old)
+        self.assertIsNotNone(new)
+        async with self.sessions() as db:
+            a, _ = await CourseLearningLoopService(db)._assignment(99)
+            self.assertEqual(a.cohort, "new")
+        for client in ("telegram", "iphone_pwa", "android"):
+            self.assertIsNone(await self.resolve(2, client=client, now=STAMP+timedelta(days=28)))
+        self.assertIsNone(await self.resolve(1, now=STAMP+timedelta(days=28)))
+        off = await self.mode("off", now=STAMP+timedelta(days=28))
+        self.assertEqual(off.activated_at, STAMP)
+        with self.assertRaises(ValueError):
+            await self.mode("ab", now=STAMP+timedelta(days=29))
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(Event).where(Event.event_name==ASSIGNED_EVENT)),2)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(CourseXpEvent)),0)
 
     async def facts(self, name=ASSIGNED_EVENT):
         async with self.sessions() as db:
@@ -131,7 +201,8 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(row.user_id, 2)
         self.assertIsNone(row.telegram_id)
         self.assertEqual(json.loads(row.payload_json)["client"], "iphone_pwa")
-        self.assertEqual(json.loads(row.payload_json)["purchase_eligibility"], "unknown")
+        self.assertEqual(json.loads(row.payload_json)["purchase_eligibility"], "eligible")
+        self.assertEqual(json.loads(row.payload_json)["business"]["history"], "retained_ledger")
 
     async def test_capability_gate_is_symmetric_and_cohort_uses_t0(self):
         await self.mode("ab")
@@ -178,7 +249,7 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(await self.resolve())
         self.assertEqual(json.loads((await self.facts())[0].payload_json), broken)
         for broken_payload in ({k:v for k,v in original.items() if k != "seed"},
-                               {**original, "bucket": str(original["bucket"])}, {**original, "version": 2}):
+                               {**original, "bucket": str(original["bucket"])}, {**original, "version": 3}):
             async with self.sessions() as db:
                 row = await db.scalar(select(Event).where(Event.event_name == ASSIGNED_EVENT))
                 row.payload_json = json.dumps(broken_payload)
@@ -234,7 +305,7 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
         async with self.sessions() as db:
             result = await allocation_counts(db, since=STAMP - timedelta(days=60), now=STAMP + timedelta(days=1))
             self.assertEqual(result, {"assignment_facts": 1, "assigned_accounts": 1,
-                "shadow_observations": 1, "fallback_facts": 0, "outcomes": None, "treatment_delivery": None,
+                "shadow_observations": 1, "fallback_facts": 0, "outcomes": None, "treatment_delivery": EMPTY_DELIVERY,
                 "receipts": dict(issued=0, started=0, shown=0, revealed=0, answered=0),
                 "result_evidence": dict(demonstration_facts=0, demonstrated_accounts=0, baseline_facts=0)})
         self.assertNotIn("ab_enrolled_at", json.dumps(result))
@@ -254,9 +325,15 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
             finally:
                 event.remove(self.engine.sync_engine, "before_cursor_execute", capture)
             self.assertEqual(result["shadow_observations"], 6001)
-            self.assertEqual(len(statements), 1)
-            self.assertIn("group by", statements[0])
+            # The allocation counts plus the four 4.2 delivery aggregates: all
+            # grouped in SQL. Only the delivery ones look inside a payload, and
+            # only to extract one closed word in SQL; no payload row is loaded.
+            self.assertEqual(len(statements), 5)
+            self.assertTrue(all("group by" in statement for statement in statements))
             self.assertNotIn("payload_json", statements[0])
+            for statement in statements[1:]:
+                inside = re.sub(r"json_(valid|type|extract)\(course_miniapp_events\.payload_json", "", statement)
+                self.assertNotIn("payload_json", inside)
 
     async def test_purge_removes_canonical_assignment_and_leaves_other_owner(self):
         await self.mode("ab")

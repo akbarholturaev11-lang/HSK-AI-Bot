@@ -383,15 +383,11 @@ class SubscriptionCheckoutHostTest {
         compose.onNodeWithTag("checkout-support").performClick()
         compose.onNodeWithText(copy.getString(R.string.sub_help_title)).assertIsDisplayed()
         auditScreenshot("checkout-manual-support")
-        // The modal owns focus. Dispatch Android Back to that window instead
-        // of asking Espresso to focus the underlying checkout activity.
+        // The support dialog owns focus above the still-visible checkout.
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        // Dispatch the OS Back action after native window events settle;
-        // keyboard injection can be accepted without reaching the focused sheet.
-        automation.waitForIdle(100L, 5_000L)
-        assertTrue("Android must accept system Back", automation.performGlobalAction(
-            android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
+        androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isRoot())
+            .inRoot(com.pomp.hskai.core.testing.focusedDialogRoot())
+            .perform(androidx.test.espresso.action.ViewActions.pressBack())
         compose.waitUntil(5_000) {
             compose.onAllNodesWithText(copy.getString(R.string.sub_help_title)).fetchSemanticsNodes().isEmpty()
         }

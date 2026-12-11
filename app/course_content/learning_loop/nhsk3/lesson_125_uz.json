@@ -1,7 +1,7 @@
 {
-  "digest": "465d0dbbba5df10c7d7ac38b96fe0f74e816abb8ec6a36e16ceffbfb6b5d5cc4",
+  "digest": "50b19318b3ab127832d542b6aa93054ae1d70dbb9c5416febba443b0727ef155",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Bir yildan oshgan parvarish",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Bir yildan oshgan parvarish",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -102,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "haqida; to‘g‘risida",
+          "to‘q",
+          "yovvoyi tabiatda yashaydigan",
+          "ochmoq; yoymoq"
+        ],
+        "pinyin": "yěshēng",
+        "prompt": "野生",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "haqida; to‘g‘risida",
+          "to‘q",
+          "yovvoyi tabiatda yashaydigan",
+          "ochmoq; yoymoq"
+        ],
+        "pinyin": "yěshēng",
+        "prompt": "野生",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "to‘q",
+          "haqida; to‘g‘risida",
+          "yovvoyi tabiatda yashaydigan",
+          "ochmoq; yoymoq"
+        ],
+        "pinyin": "guānyú",
+        "prompt": "关于",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "to‘q",
+          "haqida; to‘g‘risida",
+          "yovvoyi tabiatda yashaydigan",
+          "ochmoq; yoymoq"
+        ],
+        "pinyin": "guānyú",
+        "prompt": "关于",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "to‘q",
+          "yovvoyi tabiatda yashaydigan",
+          "haqida; to‘g‘risida",
+          "ochmoq; yoymoq"
+        ],
+        "pinyin": "bǎo",
+        "prompt": "饱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "to‘q",
+          "yovvoyi tabiatda yashaydigan",
+          "haqida; to‘g‘risida",
+          "ochmoq; yoymoq"
+        ],
+        "pinyin": "bǎo",
+        "prompt": "饱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "haqida; to‘g‘risida",
+          "to‘q",
+          "ochmoq; yoymoq",
+          "yovvoyi tabiatda yashaydigan"
+        ],
+        "pinyin": "zhāng",
+        "prompt": "张",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "haqida; to‘g‘risida",
+          "to‘q",
+          "ochmoq; yoymoq",
+          "yovvoyi tabiatda yashaydigan"
+        ],
+        "pinyin": "zhāng",
+        "prompt": "张",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
       "version": 1

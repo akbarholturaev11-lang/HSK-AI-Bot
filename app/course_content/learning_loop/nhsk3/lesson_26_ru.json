@@ -1,7 +1,7 @@
 {
-  "digest": "757f974ebc4a2b604fed02ed1f8181255af1197b9588f6bff7cad8cd8f8fd273",
+  "digest": "7ec86383ab2a5a9585f29e564669ecc9b774cd70aa8b0e53470c76107f8eec0c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.accept_listener_destination_choice.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Куда захочешь",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "nhsk3.accept_listener_destination_choice.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Куда захочешь",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -138,6 +142,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "овца",
+          "луна",
+          "ехать верхом; ехать на",
+          "лошадь"
+        ],
+        "pinyin": "qí",
+        "prompt": "骑",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "овца",
+          "луна",
+          "ехать верхом; ехать на",
+          "лошадь"
+        ],
+        "pinyin": "qí",
+        "prompt": "骑",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ехать верхом; ехать на",
+          "луна",
+          "лошадь",
+          "овца"
+        ],
+        "pinyin": "mǎ",
+        "prompt": "马",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ехать верхом; ехать на",
+          "луна",
+          "лошадь",
+          "овца"
+        ],
+        "pinyin": "mǎ",
+        "prompt": "马",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ехать верхом; ехать на",
+          "лошадь",
+          "овца",
+          "луна"
+        ],
+        "pinyin": "yáng",
+        "prompt": "羊",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ехать верхом; ехать на",
+          "лошадь",
+          "овца",
+          "луна"
+        ],
+        "pinyin": "yáng",
+        "prompt": "羊",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "лошадь",
+          "ехать верхом; ехать на",
+          "луна",
+          "овца"
+        ],
+        "pinyin": "yuèliang",
+        "prompt": "月亮",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_listener_destination_choice.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.accept_listener_destination_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "лошадь",
+          "ехать верхом; ехать на",
+          "луна",
+          "овца"
+        ],
+        "pinyin": "yuèliang",
+        "prompt": "月亮",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "50287a0e30b1786a66f08e71ad58242e0114dcc4f13d098900b1d13229e7c84e",
       "version": 1

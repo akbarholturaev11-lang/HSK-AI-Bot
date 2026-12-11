@@ -13,11 +13,12 @@
     },
     "next_source_sha": "becd9ef61e255f4fd8b46b354235b8342c24fd2d3101f8ab2719dbbded273023",
     "next_task_id": "nhsk1.like_both_dishes.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "0e92be9c55196315b1a604ef097670758efa33849d83fe82a8924d5716c2a51d",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "0db737dd7cdf69d0657ced23b9e788d46ab089e479b6b0ff01c2e7aa4b682701",
+  "digest": "e550634dd2868541d7764fde340c919c52f62440b92d4740429588fd233b7caf",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

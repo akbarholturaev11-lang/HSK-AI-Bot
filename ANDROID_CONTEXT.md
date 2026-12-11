@@ -81,6 +81,13 @@ build'da ekanini bilmay chaqiradi.
   URL albatta R2 bo‘lishi shart emas. Backendning stable route’i
   `/downloads/android`; joriy release manbasi `ANDROID_RELEASE_CHECKLIST.md`da.
 - Yangi (PR #247, hali live emas) Android update policy: Admin PWA sozlamasidagi 1–4 tanlov haqiqatan **e’lon qilingan release** sonidir, `versionCode` farqi emas. Direct R2 `android/latest.json` ichidagi `published_version_codes` tarixidan oladi va avvalgi APK installerini saqlaydi. Play esa Google Play Developer API’ning production track ma’lumotidan faqat tasdiqlangan release’larni R2’dagi alohida `android/play-releases.json`ga mirror qiladi (`android-play-release-mirror.yml`, opt-in). Play Core faqat Google Play orqali hozirgi qurilmaga mavjud yangi versiyani tasdiqlasa Immediate Update ochiladi. Eski tarix yetarli bo‘lmasa yoki Play sync yoqilmagan bo‘lsa, noto‘g‘ri lock qilinmaydi. Yangi qoida faqat yangilangan Android binary’dagi mijozlarda ishlaydi.
+- Yangi (Learning Loop, OpenSpec 3.4, hali release qilinmagan; production rejimi OFF):
+  ilova xarita, dars va yakun so‘rovlarida `learning_loop_v1` capability’ni
+  e’lon qiladi. Server `ab` rejimida darsga bitta sahna yoki missiya qo‘shadi;
+  u indeks, ball, yurak va resume’ga tegmaydi. Dars `event_id`si endi oddiy
+  UUIDv4. Natija ekrani 2 qadamdan iborat, fonda nur o‘rniga yumshoq yorug‘lik.
+  Profile’da aniqlik halqalari o‘rnida «So‘zlarim» bloki turadi. Tafsilot:
+  `openspec/changes/unified-learning-loop-experiment/design.md` («Android client»).
 - Yangilanishdan xabar berish (faqat `direct`, majburiy oynadan alohida): ilova ochilganda va kuniga bir
   marta fonda `…/android-update/check` so'raladi (`UpdateWatch`). Har release
   uchun **bitta** bildirishnoma (`app_updates_alerts` kanali, `UpdateNotices`), va

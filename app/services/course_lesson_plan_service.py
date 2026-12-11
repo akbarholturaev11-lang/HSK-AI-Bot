@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any, Iterable, TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.services.course_v3_parts import total_parts
@@ -112,6 +112,38 @@ CARD_SKILL = {
 }
 
 
+PROBE_POLICY = "learning_loop_probe_v1"
+# A probe-only context has no part material to pin; the planner checks no
+# content against it, and this value can never equal a real source digest.
+NO_CONTENT_SHA = "0" * 64
+PROBE_PURPOSES = frozenset({"probe_immediate", "probe_delayed"})
+PROBE_LEVELS = frozenset({"hsk1", "hsk2", "hsk3", "hsk4", "nhsk1", "nhsk2", "nhsk3"})
+
+
+@dataclass(frozen=True)
+class PlannedProbe:
+    """One common probe chosen by the arm-independent receipt-side policy.
+
+    Only its identity crosses into the plan: no prompt, option or key. A
+    delayed probe names the earlier part it measures, not the current one.
+    """
+    item_id: str
+    purpose: str
+    level: str
+    lesson_order: int
+
+    @property
+    def ref(self) -> str:
+        return "probe:" + self.item_id
+
+    def valid(self) -> bool:
+        return (self.purpose in PROBE_PURPOSES and self.level in PROBE_LEVELS
+                and type(self.lesson_order) is int and 1 <= self.lesson_order <= 999
+                and isinstance(self.item_id, str)
+                and re.fullmatch(r"[a-z0-9_]+(\.[a-z0-9_]+)*\.probe\.[0-9]{1,4}", self.item_id) is not None
+                and len(self.ref) <= 120)
+
+
 @dataclass(frozen=True)
 class LearningLoopPlanContext:
     """Internal input from the receipt owner, never a request-body contract.
@@ -133,6 +165,10 @@ class LearningLoopPlanContext:
     reserved_slots: int = 0
     retrieval_reserved: bool = False
     retrieval_ref: str | None = None
+    # Common measurement (D2/D10) reaches both arms. A control context carries
+    # only the probe: no content, task or history, and no treatment choice.
+    treatment: bool = True
+    probe: PlannedProbe | None = None
 
 
 def _loop_context_valid(context, level, order, teaching_refs):
@@ -150,6 +186,15 @@ def _loop_context_valid(context, level, order, teaching_refs):
                     or not isinstance(context.retrieval_ref, str)
                     or not re.fullmatch(r"[a-zA-Z0-9_.:-]{1,120}", context.retrieval_ref))):
             return False
+        probe = context.probe
+        if type(context.treatment) is not bool or probe is not None and (
+                not isinstance(probe, PlannedProbe) or not probe.valid() or not context.retrieval_reserved
+                or context.retrieval_ref != probe.ref or context.reserved_slots < 1 or context.reserved_units < 1
+                or probe.purpose == "probe_immediate" and (probe.level, probe.lesson_order) != (level, order)):
+            return False
+        if not context.treatment and (probe is None or context.content is not None
+                or context.admissible_task_ids or context.shown_families or context.weak_modes):
+            return False
         content = context.content
         if content is None:
             return not context.admissible_task_ids
@@ -157,6 +202,7 @@ def _loop_context_valid(context, level, order, teaching_refs):
         return (isinstance(content, PartLearningLoopContent)
             and (content.level, content.lesson_order, content.source_sha) == (level, order, context.source_sha)
             and context.admissible_task_ids <= set(content.available_task_ids)
+            and (probe is None or probe.purpose != "probe_immediate" or probe.item_id in content.probe_task_ids)
             and (content.can_do is None or set(content.can_do.required_teaching_refs) <= set(teaching_refs)))
     except (ValueError, TypeError, AttributeError):
         return False
@@ -200,7 +246,7 @@ def _loop_item(context, weights):
 async def learning_loop_plan_context(session, *, user_id, receipt_id, content, source_sha,
                                      admissible_task_ids, authorized=False, language="uz", now=None,
                                      reserved_units=0, reserved_slots=0, retrieval_reserved=False,
-                                     retrieval_ref=None):
+                                     retrieval_ref=None, probe=None):
     """At most 24 owned passive facts, six shown sessions, 30 days; no writes.
 
     Only explicit post-start display acknowledgements count as shown. Issued,
@@ -211,13 +257,17 @@ async def learning_loop_plan_context(session, *, user_id, receipt_id, content, s
     if authorized is not True:
         return None  # OFF/control callers never touch history SQL.
     from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
-    from app.services.course_learning_loop_service import EXPERIMENT_ID
+    from app.services.course_learning_loop_service import EXPERIMENT_ID, _payload_word
+    purpose = _payload_word(session.get_bind().dialect.name, "purpose")
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
         raise ValueError("aware planning time required")
     rows = (await session.execute(select(Event.event_name, Event.session_id, Event.payload_json)
         .where(Event.user_id == user_id, Event.source == EXPERIMENT_ID,
             Event.event_name.in_(("learning_loop_receipt_shown", "learning_loop_receipt_answered")),
+            # Probe diagnostics cannot evict scene/mission history before the
+            # bounded read. Missing legacy purpose still gets Python validation.
+            or_(purpose.is_(None), purpose.notin_(("probe_immediate", "probe_delayed"))),
             Event.created_at >= now - timedelta(days=30), Event.created_at <= now)
         .order_by(Event.created_at.desc(), Event.id.desc()).limit(24))).all()
     history, sessions, weak = [], set(), set()
@@ -246,7 +296,8 @@ async def learning_loop_plan_context(session, *, user_id, receipt_id, content, s
     return LearningLoopPlanContext(receipt_id=str(receipt_id), content=content, source_sha=source_sha,
         admissible_task_ids=frozenset(admissible_task_ids), authorized=True, language=language,
         shown_families=tuple(history), weak_modes=frozenset(weak), reserved_units=reserved_units,
-        reserved_slots=reserved_slots, retrieval_reserved=retrieval_reserved, retrieval_ref=retrieval_ref)
+        reserved_slots=reserved_slots, retrieval_reserved=retrieval_reserved, retrieval_ref=retrieval_ref,
+        probe=probe)
 
 
 # ------------------------------------------------------------------ data ---
@@ -395,6 +446,7 @@ def build_lesson_plan(
     section_list: list[tuple[int, str]] = []
     protected = 0
     teaching_refs = []
+    probe_anchor = None
     loop_requested = isinstance(learning_loop, LearningLoopPlanContext) and learning_loop.authorized is True
     optional: list[dict] = []
     for index, section in enumerate(lesson.get("sections") or [], start=1):
@@ -417,6 +469,10 @@ def build_lesson_plan(
                 protected += 1
                 if loop_requested:
                     teaching_refs.append(f"lesson:{level}:{lesson_order}:section:{number}:card:{card_no}")
+                    if purpose not in EXIT_PURPOSES:
+                        # A probe follows the part's last protected teaching
+                        # card, which is never omitted, and precedes exit checks.
+                        probe_anchor = teaching_refs[-1]
     protected += len(((lesson.get("exit_ticket") or {}).get("cards")) or [])
 
     cap = PICTURE_CAP_BY_MINUTES.get(int(minutes or 0), PICTURE_CAP_BY_MINUTES[DEFAULT_MINUTES])
@@ -431,20 +487,35 @@ def build_lesson_plan(
     inserts = 0
     effective_minutes = minutes if minutes in UNITS_BY_MINUTES else DEFAULT_MINUTES
     slot_limit = 1 if effective_minutes <= 10 else 2
-    if _loop_context_valid(learning_loop, level, lesson_order, teaching_refs):
-        context = learning_loop
-        reservations_fit = context.reserved_units <= max(remaining, 0) and context.reserved_slots <= slot_limit
-        loop = {"version": 1, "items": [], "non_delivery": "no_budget", "slot_limit": slot_limit,
-                "reservations_admitted": reservations_fit, "reserved_units": 0, "reserved_slots": 0}
+    context = learning_loop if _loop_context_valid(learning_loop, level, lesson_order, teaching_refs) else None
+    probe = context.probe if context is not None else None
+    reservations_fit = context is not None and (probe is None or probe_anchor is not None) and (
+        context.reserved_units <= max(remaining, 0) and context.reserved_slots <= slot_limit)
+    if context is not None and not context.treatment and not reservations_fit:
+        # Control receives only common measurement. Without an admitted probe
+        # it keeps the exact pinned composition, pictures included.
+        context = None
+    if context is not None:
+        loop = {"version": 1, "items": [], "non_delivery": "no_budget" if context.treatment else None,
+                "slot_limit": slot_limit, "reservations_admitted": reservations_fit,
+                "reserved_units": 0, "reserved_slots": 0}
         retrieval_ref = None
         if reservations_fit:
             remaining -= context.reserved_units
             inserts = context.reserved_slots
             loop.update(reserved_units=context.reserved_units, reserved_slots=inserts)
             retrieval_ref = context.retrieval_ref if context.retrieval_reserved else None
+            if probe is not None:
+                # Identity and position only: the key, prompt and options stay
+                # behind the receipt. Both arms get the same fields and place.
+                loop["probe"] = {"item_id": probe.item_id, "purpose": probe.purpose, "level": probe.level,
+                    "lesson_order": probe.lesson_order, "ref": probe.ref, "policy": PROBE_POLICY,
+                    "anchor": {"after_ref": probe_anchor}}
+        elif probe is not None:
+            loop["probe_non_delivery"] = "no_anchor" if probe_anchor is None else "no_budget"
         # Preserve one actual retention opportunity before any novelty. This
         # does not invent a review task where the original part has none.
-        reviews = [item for item in optional if item["review"]]
+        reviews = [item for item in optional if item["review"]] if context.treatment else []
         if retrieval_ref is None and remaining >= 1 and reviews:
             def priority(item):
                 tie = f"{context.receipt_id}|review|{item['section_no']}|{item['card_no']}"
@@ -457,8 +528,10 @@ def build_lesson_plan(
             # Existing picture consumers already understand end-of-section.
             anchor = {"section_no": review["section_no"], "position": "end"}
         loop["retrieval_ref"] = retrieval_ref
-        item = _loop_item(context, weights)
-        if not reservations_fit:
+        item = _loop_item(context, weights) if context.treatment else None
+        if not context.treatment:
+            pass  # No treatment exists to deliver or to report as missing.
+        elif not reservations_fit:
             loop["non_delivery"] = "reservation_budget"
         elif retrieval_ref is None:
             loop["non_delivery"] = "no_retrieval"

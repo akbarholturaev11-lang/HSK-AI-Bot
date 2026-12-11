@@ -86,7 +86,8 @@ jobs:
       # even if unit tests, lint and the APK compiler all succeed.
       - name: Course, checkout and Voice emulator regressions
         uses: ./.github/actions/android-flow-regressions
-        timeout-minutes: 25
+        # Match CI's budget for two fresh AVDs and the full Direct/Play suites.
+        timeout-minutes: 40
 
       # Static MP3s must be live on R2 before publishing a slim APK.
       # This never invokes Edge/Gemini and only uploads pre-rendered assets.

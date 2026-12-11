@@ -44,11 +44,17 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [
+      "hsk2.prefer_eating_home.v1.probe.0",
+      "hsk2.prefer_eating_home.v1.probe.1",
+      "hsk2.prefer_eating_home.v1.probe.2",
+      "hsk2.prefer_eating_home.v1.probe.3"
+    ],
     "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "0522c5c04b0e9ab71bd52dbea43793537396ae33a39c8c5de9aef0c31621cc8d",
+  "digest": "34b81af29d004f5584e00b84048d2ea66403992bdab72723dae6b0a5d13511e9",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

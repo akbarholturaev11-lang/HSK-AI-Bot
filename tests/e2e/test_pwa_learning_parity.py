@@ -491,20 +491,26 @@ def test_confirmed_learning_result_renders_verified_topic_and_review(lang, width
                 'learning_result': {'review': {'prompt': prompt, 'correction': correction}},
             })
             result = page.locator('#levelup.on')
-            result.locator('.lu-review-correction').wait_for()
+            action = result.locator('#lu-cta')
+            # Step 1 (owner, 2026-12-07): heading and reward tiles; the topic and review wait for step 2.
+            result.locator('.lu-emb').wait_for()
             page.wait_for_function('PROGRESS_REFRESH === null')
             assert result.locator('h2').inner_text() == course_copy['levelUp.lessonH']
+            assert '50%' in result.locator('.lu-rewards').inner_text()
+            assert result.locator('.lu-learning-topic, .lu-learning-review').count() == 0
+            assert result.get_by_role('button').count() == 1
+            assert action.inner_text().strip() == course_copy['learningResult.continue']
+            action.click()
+            result.locator('.lu-review-correction').wait_for()
             assert result.locator('.lu-learning-topic span').all_inner_texts() == [
                 topic['tr'][lang], topic['zh'], topic['py'],
             ]
-            assert '50%' in result.locator('.lu-rewards').inner_text()
             assert result.locator('.lu-learning-review strong').inner_text() == course_copy['learningResult.review']
             assert result.locator('.lu-review-prompt').inner_text() == prompt
             assert result.locator('.lu-review-correction').inner_text() == correction
             assert result.locator('.lu-learning-review img').count() == 0
             assert result.locator('.lu-result-note').inner_text() == course_copy['learningResult.reviewHint']
             assert result.get_by_role('button').count() == 1
-            action = result.locator('#lu-cta')
             assert action.inner_text().strip() == course_copy['learningResult.continue']
             stage = result.locator('#lu-stage')
             geometry = stage.evaluate("""el => ({
@@ -577,8 +583,11 @@ def test_learning_result_falls_back_without_current_confirmed_review(variant):
             fixture.lesson_completions[-1].fulfill(json=response)
             result = page.locator('#levelup.on')
             result.wait_for()
+            result.locator('.lu-emb').wait_for()
             assert result.locator('.lu-learning-review').count() == 0
             if variant == 'no_review':
+                assert result.locator('.lu-learning-topic').count() == 0
+                result.locator('#lu-cta').click()
                 assert result.locator('.lu-learning-topic').count() == 1
                 assert result.locator('.lu-result-note').inner_text() == page.evaluate(
                     'courseMessage("learningResult.nextHint", "")',
@@ -589,6 +598,7 @@ def test_learning_result_falls_back_without_current_confirmed_review(variant):
                 assert page.locator('#sheet.on, #paywall.on').count() == 0
             else:
                 assert result.locator('.lu-learning-topic, .lu-result-note').count() == 0
+                assert page.evaluate('window._luDetail') is None
             assert errors == []
         finally:
             browser.close()

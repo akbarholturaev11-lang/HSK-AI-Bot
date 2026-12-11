@@ -20,7 +20,9 @@ class IphonePwaAssetVersionTests(unittest.TestCase):
         assets = sorted(p for p in (STATIC / "course_v3_data").glob("iphone-pwa-*")
                         if p.suffix in {".js", ".css"})
         assets += [STATIC / name for name in (
-            "course_v3_data/hsk-diagnostics.js", "course_v3_data/li-onboarding-runtime.js", "voice-live.js")]
+            "course_v3_data/hsk-diagnostics.js", "course_v3_data/li-onboarding-runtime.js", "voice-live.js",
+            # Lazy Learning Loop scene art: the worker caches it by ?v= too.
+            "assets/characters/hsk-scene-settings.js")]
         self.assertTrue(assets)
         pages = {page: page.read_text(encoding="utf-8") for page in STATIC.rglob("*.html")}
         for asset in assets:
@@ -92,7 +94,10 @@ class IphonePwaAssetVersionTests(unittest.TestCase):
         self.assertNotIn('"/iphone-pwa/course', warm_pages, "course is already loaded before warming")
         for page in STATIC.glob("*.html"):
             html = page.read_text(encoding="utf-8")
-            if "hsk-diagnostics.js" not in html:
+            # 2026-12-06 (Learning Loop 3.3): course-v3.html is asserted above
+            # to stay out of WARM_PAGES, so its asset count never reaches the
+            # warm loop; the budget applies to the pages that are warmed.
+            if "hsk-diagnostics.js" not in html or page.name == "course-v3.html":
                 continue
             assets = {path for path in ref.findall(html) if not path.startswith("/iphone-pwa")}
             # The already-loaded course is not warmed. Checkout can gain

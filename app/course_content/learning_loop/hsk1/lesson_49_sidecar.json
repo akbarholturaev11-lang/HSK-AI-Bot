@@ -48,11 +48,17 @@
     },
     "next_source_sha": "acb141bae37750dff75fdd6a3d08bad64947326f2bc2e17498ed89801ce6b208",
     "next_task_id": "hsk1.state_reading_now.v1.mission",
+    "probe_task_ids": [
+      "hsk1.describe_heat.v1.probe.0",
+      "hsk1.describe_heat.v1.probe.1",
+      "hsk1.describe_heat.v1.probe.2",
+      "hsk1.describe_heat.v1.probe.3"
+    ],
     "source_sha": "a7a938e621c99eefbd4e8dec1e018f83dfcdecef02a4d8e6382e3cd8ff6101a7",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "507d86e9f744df21b5889ee0a8dcb832e87a6d40304e033803df793aa5e392de",
+  "digest": "38cd2ec15c2d57bad8585ca08dcc5be64c32a54372fd0e5540e64ebb22a690d8",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

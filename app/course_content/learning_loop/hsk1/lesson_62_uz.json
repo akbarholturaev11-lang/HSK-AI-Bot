@@ -1,7 +1,7 @@
 {
-  "digest": "4534ce9a26b9ffafdde1bbe9e0953d81d9b2e4abc3d2743b4a3c6065da9f8043",
+  "digest": "e6318a4591866cdf9c8e2623d0a7b2baa38e22c7630dda08baec47917a8f91f5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.state_arrival_transport.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Mehmonxonaga taksida kelish",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -73,7 +75,9 @@
       "objective_id": "hsk1.state_arrival_transport.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Mehmonxonaga taksida kelish",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -122,6 +126,192 @@
       "source_refs": [
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_arrival_transport.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_arrival_transport.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "eshitmoq, tinglаmoq",
+          "janob, ser",
+          "xursand, shod",
+          "samolyot"
+        ],
+        "pinyin": "gāoxìng",
+        "prompt": "高兴",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_arrival_transport.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_arrival_transport.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "eshitmoq, tinglаmoq",
+          "janob, ser",
+          "xursand, shod",
+          "samolyot"
+        ],
+        "pinyin": "gāoxìng",
+        "prompt": "高兴",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_arrival_transport.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_arrival_transport.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "xursand, shod",
+          "samolyot",
+          "xitoy ierogliflari",
+          "eshitmoq, tinglаmoq"
+        ],
+        "pinyin": "tīng",
+        "prompt": "听",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_arrival_transport.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_arrival_transport.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "xursand, shod",
+          "samolyot",
+          "xitoy ierogliflari",
+          "eshitmoq, tinglаmoq"
+        ],
+        "pinyin": "tīng",
+        "prompt": "听",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_arrival_transport.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_arrival_transport.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ota, dada",
+          "eshitmoq, tinglаmoq",
+          "xursand, shod",
+          "samolyot"
+        ],
+        "pinyin": "fēijī",
+        "prompt": "飞机",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_arrival_transport.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.state_arrival_transport.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ota, dada",
+          "eshitmoq, tinglаmoq",
+          "xursand, shod",
+          "samolyot"
+        ],
+        "pinyin": "fēijī",
+        "prompt": "飞机",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "034200ba7ccc34b21b835e2e30241679727092040e7d9c9471c56de38224b0a0",
       "version": 1

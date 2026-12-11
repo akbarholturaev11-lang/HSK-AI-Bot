@@ -17,3 +17,23 @@
   Chromium/WebKit cache/failure/retry tests accompany the loader. Preload
   tests prove one original network response and preserved cookie/redirect
   ownership. Lab numbers and physical Home Screen acceptance remain separate.
+
+## Preload fixture must finish activation
+
+- **Sabab:** CI run `48709251431` recorded an extra course read before the
+  fixture's delayed navigation handler. The registration check accepted any
+  `reg.active`; that worker can still be `activating`, so the fully activated
+  precondition had not been established before measuring its first navigation.
+- **Fix:** await the actual worker's `activated` state, including the case in
+  which `reg.active` already exists. Reject a redundant worker and remove the
+  state listener when it settles. The production worker remains unchanged.
+- **Risk:** this repairs the browser fixture, not physical launch performance.
+  The first course navigation still starts from the original outside-scope
+  bootstrap. One-request ordering, cookie replacement, expired-session 303,
+  empty Cache Storage and absence of page errors remain strict assertions.
+- **Prevention:** a separate native `activate.waitUntil` gate holds the worker
+  in `activating`. Setup must stay pending until the fixture releases the gate;
+  the old check fails this scenario deterministically. Chromium and WebKit
+  each pass ten independent cold-context repetitions with Playwright 1.56.0;
+  the original worker fallback/cache-isolation checks also pass. No retry,
+  browser skip, longer navigation timeout or relaxed request count is added.

@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -56,7 +57,7 @@ class LessonStreakCelebrationTest {
         }
     }
 
-    @Test fun verifiedReviewFitsTheExistingResultWithOneActionInAllLocales() {
+    @Test fun verifiedReviewIsTheResultsSecondStepWithOneActionEachInAllLocales() {
         val base = InstrumentationRegistry.getInstrumentation().targetContext
         val language = mutableStateOf("uz")
         val result = outcome(updated = false).copy(
@@ -81,7 +82,8 @@ class LessonStreakCelebrationTest {
             ) {
                 PompHskAiTheme {
                     Box(Modifier.width(320.dp)) {
-                        LessonCompletionCelebration(result, showTodayPlanHint = true, onExit = { exits++ })
+                        // Each locale opens the result afresh, from its first step.
+                        key(tag) { LessonCompletionCelebration(result, showTodayPlanHint = true, onExit = { exits++ }) }
                     }
                 }
             }
@@ -93,6 +95,13 @@ class LessonStreakCelebrationTest {
                 setLocale(Locale.forLanguageTag(tag))
             }).resources
             val expectedAction = resources.getString(R.string.hsk_course_learning_result_continue)
+            // Step one: the result alone, one action, nothing of the topic yet.
+            val stepAction = resources.getString(R.string.hsk_common_action_continue)
+            waitForText(stepAction)
+            compose.onNodeWithText("Hello").assertDoesNotExist()
+            compose.onAllNodes(hasClickAction()).assertCountEquals(1)
+            compose.onNodeWithText(stepAction).performClick()
+            // Step two: what was learned, and the one action that leaves.
             waitForText(expectedAction)
             waitForText("你好")
             waitForText("Greetings and introductions")
@@ -119,6 +128,9 @@ class LessonStreakCelebrationTest {
         }
 
         val hint = strings.getString(R.string.hsk_course_learning_result_next_hint)
+        val stepAction = strings.getString(R.string.hsk_common_action_continue)
+        waitForText(stepAction)
+        compose.onNodeWithText(stepAction).performClick()
         waitForText("你好")
         compose.onNodeWithText(hint).assertDoesNotExist()
         compose.runOnIdle { showPlan.value = true }

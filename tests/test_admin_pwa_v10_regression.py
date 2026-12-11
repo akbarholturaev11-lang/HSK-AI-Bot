@@ -37,6 +37,7 @@ from app.db.models.subscription_entry_event import SubscriptionEntryEvent
 from app.db.models.user import User
 from app.db.models.user_client_presence import UserClientPresence
 from app.db.models.voice_practice_session import VoicePracticeSession
+from tests.test_course_learning_loop_service import EMPTY_DELIVERY
 
 NOW = datetime(2026, 11, 12, 12, tzinfo=timezone.utc)
 URL = os.getenv("ANALYTICS_TEST_DATABASE_URL")
@@ -358,9 +359,13 @@ class AdminPwaV10RegressionTests(unittest.IsolatedAsyncioTestCase):
                     # Positive canonical counts are pinned by the authenticated
                     # PostgreSQL map -> Admin chain in test_course_learning_loop_adapters.
                     # Result evidence is pinned by test_course_learning_loop_result_adapters.
-                    self.assertEqual(response["metrics"]["learning_loop"], {
+                    loop=response["metrics"]["learning_loop"]
+                    self.assertEqual(loop["outcomes"]["assignment_rows"],0)
+                    self.assertIsNone(loop["outcomes"]["analysis"])
+                    self.assertEqual(loop["outcomes"]["purchase_conversion"]["window_hours"], [0, 168])
+                    self.assertEqual({key:value for key,value in loop.items() if key != "outcomes"}, {
                         "assignment_facts": 0, "assigned_accounts": 0, "shadow_observations": 0,
-                        "fallback_facts": 0, "outcomes": None, "treatment_delivery": None,
+                        "fallback_facts": 0, "treatment_delivery": EMPTY_DELIVERY,
                         "receipts": {"issued": 0, "started": 0, "shown": 0, "revealed": 0, "answered": 0},
                         "result_evidence": {"demonstration_facts": 0, "demonstrated_accounts": 0,
                                             "baseline_facts": 0},

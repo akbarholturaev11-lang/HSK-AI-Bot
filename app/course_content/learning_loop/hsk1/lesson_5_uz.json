@@ -1,7 +1,7 @@
 {
-  "digest": "e12bba4f4ab54d72d97251ce65f2bee8c657800ee8eba99782ba87ba256769a2",
+  "digest": "5d87cd49cf11b354c3ffa0672c8904d8e9f829514eb2cce5eafa3db8e178b415",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.respond_thanks.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Rahmatga javob",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk1.respond_thanks.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Rahmatga javob",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -102,6 +106,254 @@
       "source_refs": [
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "iltimos, muammo yo'q",
+          "rahmat aytmoq, rahmat",
+          "xayr, ko'rishguncha",
+          "sizlar (ko'plik)"
+        ],
+        "pinyin": "xièxie",
+        "prompt": "谢谢",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "iltimos, muammo yo'q",
+          "rahmat aytmoq, rahmat",
+          "xayr, ko'rishguncha",
+          "sizlar (ko'plik)"
+        ],
+        "pinyin": "xièxie",
+        "prompt": "谢谢",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "xayr, ko'rishguncha",
+          "rahmat aytmoq, rahmat",
+          "yo'q, emas",
+          "sizlar (ko'plik)"
+        ],
+        "pinyin": "bù",
+        "prompt": "不",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "xayr, ko'rishguncha",
+          "rahmat aytmoq, rahmat",
+          "yo'q, emas",
+          "sizlar (ko'plik)"
+        ],
+        "pinyin": "bù",
+        "prompt": "不",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "iltimos, muammo yo'q",
+          "siz (rasmiy/hurmat)",
+          "xayr, ko'rishguncha",
+          "rahmat aytmoq, rahmat"
+        ],
+        "pinyin": "bú kèqi",
+        "prompt": "不客气",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "iltimos, muammo yo'q",
+          "siz (rasmiy/hurmat)",
+          "xayr, ko'rishguncha",
+          "rahmat aytmoq, rahmat"
+        ],
+        "pinyin": "bú kèqi",
+        "prompt": "不客气",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "xayr, ko'rishguncha",
+          "kechirasiz, uzr",
+          "yo'q, emas",
+          "rahmat aytmoq, rahmat"
+        ],
+        "pinyin": "zàijiàn",
+        "prompt": "再见",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "xayr, ko'rishguncha",
+          "kechirasiz, uzr",
+          "yo'q, emas",
+          "rahmat aytmoq, rahmat"
+        ],
+        "pinyin": "zàijiàn",
+        "prompt": "再见",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
       "version": 1

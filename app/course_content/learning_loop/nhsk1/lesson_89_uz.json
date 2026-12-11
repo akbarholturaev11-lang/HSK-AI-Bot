@@ -1,7 +1,7 @@
 {
-  "digest": "b5e38b76331a0a869cd7c7f70524a02fdb464747657e24e840bfbb7dedc902de",
+  "digest": "7140f1de722a6ced28892ab041cdbe63144558fc5b77086965a686f89357e874",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.allow_another_question.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Ustozga yana bir savol",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "nhsk1.allow_another_question.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Ustozga yana bir savol",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -118,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.allow_another_question.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.allow_another_question.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mumkin; qila olmoq",
+          "yarim",
+          "iltimos; marhamat",
+          "janob"
+        ],
+        "pinyin": "kěyǐ",
+        "prompt": "可以",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.allow_another_question.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.allow_another_question.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mumkin; qila olmoq",
+          "yarim",
+          "iltimos; marhamat",
+          "janob"
+        ],
+        "pinyin": "kěyǐ",
+        "prompt": "可以",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.allow_another_question.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.allow_another_question.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yana; yana bir marta",
+          "savol; muammo",
+          "iltimos; marhamat",
+          "sotmoq"
+        ],
+        "pinyin": "zài",
+        "prompt": "再",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.allow_another_question.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.allow_another_question.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yana; yana bir marta",
+          "savol; muammo",
+          "iltimos; marhamat",
+          "sotmoq"
+        ],
+        "pinyin": "zài",
+        "prompt": "再",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.allow_another_question.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.allow_another_question.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "choy",
+          "tuxum",
+          "savol; muammo",
+          "sotmoq"
+        ],
+        "pinyin": "wèntí",
+        "prompt": "问题",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.allow_another_question.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.allow_another_question.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "choy",
+          "tuxum",
+          "savol; muammo",
+          "sotmoq"
+        ],
+        "pinyin": "wèntí",
+        "prompt": "问题",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.allow_another_question.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.allow_another_question.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "sotmoq",
+          "yarim",
+          "mumkin; qila olmoq",
+          "nonushta"
+        ],
+        "pinyin": "mài",
+        "prompt": "卖",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.allow_another_question.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.allow_another_question.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "sotmoq",
+          "yarim",
+          "mumkin; qila olmoq",
+          "nonushta"
+        ],
+        "pinyin": "mài",
+        "prompt": "卖",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
       "version": 1

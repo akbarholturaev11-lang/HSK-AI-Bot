@@ -34,6 +34,30 @@ Shadow SHALL use only a disposable deterministic arm preview and separate `shado
 - **THEN** its production assignment and `ab_enrolled_at` are created then
 - **AND** shadow timing never becomes enrollment, pre-period or outcome timing
 
+### Requirement: Fixed owner-authorized harm-and-direction window
+All eligible capable accounts SHALL join the immutable 50/50 allocation during
+`[T0,T0+28 days)`. Effective OFF at the original boundary MUST stop new enrollment
+and authorizations within the existing stop bound. Restart, cached settings and
+mode toggles MUST NOT extend T0. Started work MUST retain its completion path.
+
+#### Scenario: An existing account returns or a new account arrives
+- **WHEN** its first authenticated capable course request arrives inside the fixed window
+- **THEN** it joins the same canonical allocation regardless of device, access tier or prior shadow observation
+- **AND** an incapable client retains the base course without enrollment
+
+#### Scenario: The fixed window ends without an operator action
+- **WHEN** server time reaches the original T0 plus 28 days
+- **THEN** no new enrollment or positive item authorization survives the existing stop bound
+- **AND** restart, cache reuse and OFF-to-AB toggling cannot extend participation
+- **AND** explicit OFF/veto can stop sooner and official results remain unchanged
+
+#### Scenario: The final report is requested
+- **WHEN** the fixed T0 plus 45-day lock has not arrived
+- **THEN** final learning and commercial contrasts remain withheld
+- **WHEN** it has arrived
+- **THEN** report the fixed all-assigned/cohort estimands with conservative uncertainty, maturity, coverage and loss limits
+- **AND** zero/sparse purchases never receive zero uncertainty, missing evidence stays unknown, and an inconclusive result does not extend the experiment
+
 ### Requirement: Qualified learning days primary
 The single primary SHALL be mean qualified learning days, 0–7 distinct elapsed 24-hour buckets in [24,192) hours after enrollment with a pinned qualifying study outcome. It is estimated ITT, stratified by cohort and adjusted by the same metric over the 28 days before enrollment, two-sided alpha 0.05.
 

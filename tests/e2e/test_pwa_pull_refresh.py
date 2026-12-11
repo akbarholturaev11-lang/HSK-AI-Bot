@@ -152,12 +152,15 @@ TABS = {
                {"#s-rating .rating-podium-list": "#s-rating .rating-podium-list",
                 "#s-rating .lr": "#s-rating .lr"},
                "document.querySelector('#s-rating .lr .nm').textContent === 'B 1'"),
+    # 2026-12-07: the free learner's carousel sits under the hero (owner); the accuracy rings are gone,
+    # so the refreshed detail is checked in memory rather than on screen.
     "profile": ("#s-profile .pwa-ptr-skel",
                 {"header": "#s-profile .htop", "hero": "#s-profile .phero", "nav": "#nav"},
-                {"#s-profile .pwa-ptr-skel .profile-accuracy": "#s-profile .profile-accuracy",
+                {"#s-profile .pwa-ptr-skel .pwa-profile-promo-slot": "#s-profile #hsk-profile-promo-root",
                  "#s-profile .pwa-ptr-skel .sech": "#s-profile .sech",
                  "#s-profile .pwa-ptr-skel .card2": "#s-profile .card2"},
-                "document.querySelector('#s-profile .profile-accuracy').textContent.includes('64%')"),
+                "PROFILE_DETAIL && PROFILE_DETAIL.stats.answer_accuracy.overall.percent === 64"
+                " && MAP.progress.xp === 345"),
 }
 HELD = {"course": ["map"], "rating": ["rating"], "profile": ["map", "profile"]}
 
@@ -171,7 +174,8 @@ def on_tab(page, tab):
     if tab == "rating":
         page.wait_for_function("ratingMeta.loaded && !ratingMeta.loading && !ratingPending")
     if tab == "profile":
-        page.wait_for_function("document.querySelector('#s-profile .profile-accuracy').textContent.includes('77%')")
+        page.wait_for_function("PROFILE_DETAIL && PROFILE_DETAIL.stats.answer_accuracy.overall.percent === 77")
+        page.locator("#s-profile .phero + #hsk-profile-promo-root").wait_for()
     page.evaluate("window.scrollTo(0, 0)")
     page.wait_for_timeout(300)
 

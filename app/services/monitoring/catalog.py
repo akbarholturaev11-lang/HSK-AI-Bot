@@ -155,7 +155,7 @@ CLIENT_SITES = frozenset({
     # self-checks
     "queue", "backend_writer",
 })
-INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider", "learning_loop_retention", "v3_loop_mastery", "v3_loop_result", "v3_loop_result_evidence", "v3_loop_result_baseline"})
+INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider", "learning_loop_retention", "v3_loop_mastery", "v3_loop_result", "v3_loop_result_evidence", "v3_loop_result_baseline", "v3_loop_plan", "v3_loop_next"})
 
 # Exact learner route path -> (feature_code, site_code). Generated once from the
 # source inventory (task 1.1) and reviewed; each new learner route adds one line.
@@ -179,6 +179,12 @@ ROUTE_MAP = {
     "/api/v3/android/learning-loop/receipts/shown": ("lessons", "v3_loop_shown"),
     "/api/v3/android/learning-loop/receipts/reveal": ("lessons", "v3_loop_reveal"),
     "/api/v3/android/learning-loop/receipts/answer": ("lessons", "v3_loop_answer"),
+    "/api/v3/learning-loop/receipts/audio": ("lessons", "v3_loop_audio"),
+    "/api/v3/pwa/learning-loop/receipts/audio": ("lessons", "v3_loop_audio"),
+    "/api/v3/android/learning-loop/receipts/audio": ("lessons", "v3_loop_audio"),
+    "/api/v3/learning-loop/receipts/observe": ("lessons", "v3_loop_observe"),
+    "/api/v3/pwa/learning-loop/receipts/observe": ("lessons", "v3_loop_observe"),
+    "/api/v3/android/learning-loop/receipts/observe": ("lessons", "v3_loop_observe"),
 
     "/api/account-deletion/confirm": ("auth_session", "account_deletion_confirm"),
     "/api/account-deletion/prepare": ("auth_session", "account_deletion_prepare"),

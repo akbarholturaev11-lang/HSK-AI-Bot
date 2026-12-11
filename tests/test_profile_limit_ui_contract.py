@@ -97,9 +97,12 @@ class MiniAppProfileHierarchyTests(unittest.TestCase):
             "/* ---------- sales_value_v1", 1
         )[0]
         self.assertIn('var nickname=esc((PWA_COURSE_HOST&&PROF.display_name)||PROF.name||courseMessage("you",t.you))', body)
-        self.assertIn("var showProLink=!paid&&!trialActive", body)
-        self.assertIn("profile_after_streak", body)
-        self.assertIn("profileAccuracyHtml()", body)
+        # Owner (2026-12-07): the words block replaces the accuracy rings; the promo carousel (Pro card
+        # first) sits under the name for non-paid learners, so the separate after-streak Pro link is gone.
+        self.assertNotIn("var showProLink", body)
+        self.assertNotIn("profile_after_streak", body)
+        self.assertNotIn("profileAccuracyHtml()", body)
+        self.assertIn("+loopWordsHtml()", body)
         self.assertIn("profile-access-badge", body)
         self.assertNotIn("profile_crown", body)
         self.assertIn("profile-friends-link", body)
@@ -108,7 +111,8 @@ class MiniAppProfileHierarchyTests(unittest.TestCase):
         self.assertIn("profile-compact-ach", body)
         self.assertIn('(PWA_COURSE_HOST?"":friendsLink)', body)
         self.assertIn('(PWA_COURSE_HOST?friendsLink:"")', body)
-        self.assertLess(body.index("profile-compact-ach"), body.index("hsk-profile-promo-root"))
+        self.assertLess(body.index('+(promoFirst?promo:"")'), body.index("+loopWordsHtml()"))
+        self.assertLess(body.index("profile-compact-ach"), body.index('+(promoFirst?"":promo)'))
         for removed in ('class="pgoal"', 'class="stats profile-stats"', "t.mistakesSub",
                         "p.a1", "socialLinksHtml()"):
             self.assertNotIn(removed, body)
@@ -123,10 +127,13 @@ class MiniAppProfileHierarchyTests(unittest.TestCase):
         native = Path("android/app/src/main/java/com/pomp/hskai/feature/profile/ProfileScreen.kt").read_text(encoding="utf-8")
         self.assertIn("private fun ProfileFriendsLink(", native)
         self.assertNotIn("showProCrown =", native)
-        self.assertIn("ProfileProCta", native)
-        self.assertIn("ProfileAccuracyRings", native)
-        self.assertIn("state.profile?.subscription?.isPaid != true", native)
-        self.assertIn("state.trial?.active != true", native)
+        # Owner (2026-12-07, task 3.4): no rings and no separate Pro link; the
+        # carousel opens on Pro first for everyone but paid Pro, who meet it last.
+        self.assertNotIn("ProfileProCta", native)
+        self.assertNotIn("ProfileAccuracyRings", native)
+        self.assertIn("val paidPro = account.isPaid || state.profile?.subscription?.isPaid == true", native)
+        self.assertIn('if (!paidPro) item(key = "profile-promo") { promo() }', native)
+        self.assertIn("startOnPro = !paidPro", native)
         self.assertIn("SocialLinksRow(onOpen = onOpenSupport)", native)
         self.assertNotIn("item { StatsGrid(state) }", native)
         self.assertNotIn("DailyGoalCard(\n", native.split("LazyColumn(", 1)[1].split("if (settingsOpen)", 1)[0])

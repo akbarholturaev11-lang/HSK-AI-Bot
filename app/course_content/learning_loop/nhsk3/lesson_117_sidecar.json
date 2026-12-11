@@ -53,11 +53,17 @@
     },
     "next_source_sha": "b86392013ee3459274d45d7ceef65adfd151cc3b00e37bb0ad45b6a2f901cdf9",
     "next_task_id": "nhsk3.describe_neighbourhood_convenience.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "nhsk3.describe_neighbourhood_convenience.v1.probe.3"
+    ],
     "source_sha": "cd2b1d38eaf38d9d81e0695da33b6c2220e085e35d0db89c42a8105b3630c56a",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "aaa803024a13f1ef99fe4cdc12ad1919de6078f536366af28ae1fb7481244f7f",
+  "digest": "ea0d7956ec98a10cd8695f5853a62f592553e826ba91b1b75591fd1f7f31831b",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

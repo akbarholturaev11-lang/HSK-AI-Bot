@@ -1,7 +1,7 @@
 {
-  "digest": "d34b43477f9711ab2248254d865363aa06a4c25993de322363a54a7ee4d442c8",
+  "digest": "a52e18e2766ddfbde600df38b5b3b3e8ff68d0bc3dd9595117e573cc9ea12538",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "20e18b06c255f789edce590f4a2cd256c9a4c45fdc9228311e32fe36dbbc8229",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.explain_time_constraint.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Pul emas, vaqt",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "hsk3.explain_time_constraint.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Pul emas, vaqt",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -138,6 +142,254 @@
       "source_refs": [
         "dialogues.0.dialogue.2",
         "dialogues.0.dialogue.3"
+      ],
+      "source_sha": "20e18b06c255f789edce590f4a2cd256c9a4c45fdc9228311e32fe36dbbc8229",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "burun",
+          "shahar",
+          "kilogramm",
+          "tish yuvmoq"
+        ],
+        "pinyin": "chéngshì",
+        "prompt": "城市",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "20e18b06c255f789edce590f4a2cd256c9a4c45fdc9228311e32fe36dbbc8229",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "burun",
+          "shahar",
+          "kilogramm",
+          "tish yuvmoq"
+        ],
+        "pinyin": "chéngshì",
+        "prompt": "城市",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "20e18b06c255f789edce590f4a2cd256c9a4c45fdc9228311e32fe36dbbc8229",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o'smoq, ulg'aymoq",
+          "tish yuvmoq",
+          "so'z, ibora",
+          "agar"
+        ],
+        "pinyin": "rúguǒ",
+        "prompt": "如果",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "20e18b06c255f789edce590f4a2cd256c9a4c45fdc9228311e32fe36dbbc8229",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o'smoq, ulg'aymoq",
+          "tish yuvmoq",
+          "so'z, ibora",
+          "agar"
+        ],
+        "pinyin": "rúguǒ",
+        "prompt": "如果",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "20e18b06c255f789edce590f4a2cd256c9a4c45fdc9228311e32fe36dbbc8229",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "charm tufli",
+          "boshqa odamlar",
+          "so'z, ibora",
+          "deb o'ylamoq, hisoblamoq"
+        ],
+        "pinyin": "rènwéi",
+        "prompt": "认为",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "20e18b06c255f789edce590f4a2cd256c9a4c45fdc9228311e32fe36dbbc8229",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "charm tufli",
+          "boshqa odamlar",
+          "so'z, ibora",
+          "deb o'ylamoq, hisoblamoq"
+        ],
+        "pinyin": "rènwéi",
+        "prompt": "认为",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "20e18b06c255f789edce590f4a2cd256c9a4c45fdc9228311e32fe36dbbc8229",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "charm tufli",
+          "shahar",
+          "o'smoq, ulg'aymoq",
+          "soch"
+        ],
+        "pinyin": "píxié",
+        "prompt": "皮鞋",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "20e18b06c255f789edce590f4a2cd256c9a4c45fdc9228311e32fe36dbbc8229",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.explain_time_constraint.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.explain_time_constraint.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "charm tufli",
+          "shahar",
+          "o'smoq, ulg'aymoq",
+          "soch"
+        ],
+        "pinyin": "píxié",
+        "prompt": "皮鞋",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "20e18b06c255f789edce590f4a2cd256c9a4c45fdc9228311e32fe36dbbc8229",
       "version": 1

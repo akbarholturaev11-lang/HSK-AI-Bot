@@ -1,7 +1,7 @@
 {
-  "digest": "7abd0496c0560bfc9cc425db48ade38e0ace5a6f640ad0ce6a8d4364ee99a246",
+  "digest": "5b5a6a1d602e478b747ab486e428e54b519cb04f8fd9310ca70ce2f199b79f61",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.request_tea.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Хочется чая",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "hsk1.request_tea.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Хочется чая",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -114,6 +118,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "юань (разговорный)",
+          "тот, та (указательное местоимение)",
+          "очень, довольно",
+          "деньги"
+        ],
+        "pinyin": "qián",
+        "prompt": "钱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "юань (разговорный)",
+          "тот, та (указательное местоимение)",
+          "очень, довольно",
+          "деньги"
+        ],
+        "pinyin": "qián",
+        "prompt": "钱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ты (единственное число)",
+          "юань (разговорный)",
+          "тот, та (указательное местоимение)",
+          "деньги"
+        ],
+        "pinyin": "kuài",
+        "prompt": "块",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ты (единственное число)",
+          "юань (разговорный)",
+          "тот, та (указательное местоимение)",
+          "деньги"
+        ],
+        "pinyin": "kuài",
+        "prompt": "块",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "деньги",
+          "юань (разговорный)",
+          "тот, та (указательное местоимение)",
+          "ты (единственное число)"
+        ],
+        "pinyin": "nà",
+        "prompt": "那",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "деньги",
+          "юань (разговорный)",
+          "тот, та (указательное местоимение)",
+          "ты (единственное число)"
+        ],
+        "pinyin": "nà",
+        "prompt": "那",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "4d50b1ef6ac29d1977f8b9ba4ecb2c90bcb90d0f5c2d3e47585aa19fe7c29ce2",
       "version": 1

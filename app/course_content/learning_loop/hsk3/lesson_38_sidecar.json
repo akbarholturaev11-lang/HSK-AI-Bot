@@ -13,11 +13,12 @@
     },
     "next_source_sha": "111bb59e06cf17bb2832c8dbad0128eacd2b59199cd12d7f2ec9c579cd4bc026",
     "next_task_id": "hsk3.follow_seat_choice.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "76b517402bf52a61b79833ca4ec1fb45b975e1d1d24bdb39e5ecadbcac6b7fa5",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "1a0ed9791883f54f8ca56c32523deaefb5ed6b63d3cffa82d8932c09b7a974a6",
+  "digest": "04d0183a4d0ffaa5fbb0ff5d7f89b03d4f6d388467df166ddda604411beab275",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

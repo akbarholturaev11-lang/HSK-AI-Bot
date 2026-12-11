@@ -1,7 +1,7 @@
 {
-  "digest": "677dc753cf32d8ceda250ce5ecc7ac1aae01922c6c761f4d7aa92b3de582c47d",
+  "digest": "4e5c53d9b8ec35e2646abe0c6fa461851f4e35176deac30b2336a3c691f88007",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Bir yildan oshgan parvarish",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Bir yildan oshgan parvarish",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -102,6 +106,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yarim kun; ancha vaqt",
+          "yonida; atrofida",
+          "og‘iz",
+          "qabul qilmoq; olmoq"
+        ],
+        "pinyin": "zuǐ",
+        "prompt": "嘴",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yarim kun; ancha vaqt",
+          "yonida; atrofida",
+          "og‘iz",
+          "qabul qilmoq; olmoq"
+        ],
+        "pinyin": "zuǐ",
+        "prompt": "嘴",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "og‘iz",
+          "yarim kun; ancha vaqt",
+          "yonida; atrofida",
+          "ot"
+        ],
+        "pinyin": "shēnbiān",
+        "prompt": "身边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "og‘iz",
+          "yarim kun; ancha vaqt",
+          "yonida; atrofida",
+          "ot"
+        ],
+        "pinyin": "shēnbiān",
+        "prompt": "身边",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "og‘iz",
+          "yonida; atrofida",
+          "yarim kun; ancha vaqt",
+          "iflos"
+        ],
+        "pinyin": "bàntiān",
+        "prompt": "半天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "og‘iz",
+          "yonida; atrofida",
+          "yarim kun; ancha vaqt",
+          "iflos"
+        ],
+        "pinyin": "bàntiān",
+        "prompt": "半天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
       "version": 1
