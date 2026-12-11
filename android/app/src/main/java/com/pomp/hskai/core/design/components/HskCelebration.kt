@@ -1,11 +1,7 @@
 package com.pomp.hskai.core.design.components
 
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -32,10 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
@@ -56,10 +52,10 @@ import com.pomp.hskai.feature.profile.weekCalendarMeta
  *
  * A lesson and a practice round end with the same kind of moment, so they use
  * one stage rather than two that slowly stop looking alike. The stage stays
- * dark in both themes — that is what the rays and the flame are drawn against.
+ * dark in both themes — that is what the glow and the flame are drawn against.
  *
- * [raysVisible] is false during a cinematic entrance: the Mini App hides its
- * rays for the close-up and fades them back in with the scene. Each new
+ * [raysVisible] is false during a cinematic entrance: the stage's soft glow
+ * waits for the close-up to end and fades in with the scene. Each new
  * [rainKey] lets one shower of confetti fall over everything (`luRain()`).
  */
 @Composable
@@ -81,7 +77,7 @@ fun HskCelebrationStage(
             .fillMaxSize()
             .background(HskStageInk),
     ) {
-        HskRayBurst(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = rays })
+        HskStageGlow(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = rays })
         content()
         HskConfettiRain(key = rainKey, modifier = Modifier.fillMaxSize())
     }
@@ -307,43 +303,29 @@ private fun streakCopy(streak: Int, reset: Boolean): String = stringResource(
 )
 
 /**
- * The Mini App's `#lu-rays`: 24 gold spokes turning slowly behind the stage.
- *
- * Drawn rather than shipped as an asset because it is 24 rectangles around one
- * centre — the same construction the Mini App builds in JavaScript.
+ * The Mini App's `.levelup::before`: a soft warm glow high on the dark stage.
+ * It replaced the turning gold rays (owner, 2026-12-07): the result stays calm
+ * and never pulls the eye away from what it says.
  */
 @Composable
-fun HskRayBurst(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val motionOff = remember(context) { hskMotionOff(context) }
-    val angle = if (motionOff) {
-        0f
-    } else {
-        val spin = rememberInfiniteTransition(label = "ray-spin")
-        val value by spin.animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 28_000, easing = LinearEasing),
-            ),
-            label = "ray-spin-angle",
-        )
-        value
-    }
+fun HskStageGlow(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
-        val centre = Offset(size.width / 2f, size.height * 0.24f)
-        val length = size.maxDimension
-        val width = 2.dp.toPx()
-        rotate(degrees = angle, pivot = centre) {
-            for (index in 0 until 24) {
-                rotate(degrees = index * 15f, pivot = centre) {
-                    drawRect(
-                        color = HskRayGold,
-                        topLeft = Offset(centre.x - width / 2f, centre.y - length),
-                        size = Size(width, length),
-                    )
-                }
-            }
+        // `radial-gradient(85% 50% at 50% 30%, …)`: an ellipse 85 % of the
+        // width across and half the height tall, centred 30 % down.
+        val centre = Offset(size.width / 2f, size.height * 0.3f)
+        val radius = size.width * 0.85f
+        scale(scaleX = 1f, scaleY = (size.height * 0.5f) / radius, pivot = centre) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    0f to HskGlowGold,
+                    0.42f to HskGlowCinnabar,
+                    0.72f to Color.Transparent,
+                    center = centre,
+                    radius = radius,
+                ),
+                radius = radius,
+                center = centre,
+            )
         }
     }
 }
@@ -363,4 +345,5 @@ internal val HskStageIce = Color(0xFF7FB4D6)
 internal val HskStageInkDay = Color.White.copy(alpha = 0.55f)
 internal val HskStageIceLabel = Color(0xFF9CC6DF)
 /** `fill="#FFC800"` on the Mini App's rays, at its own `.5` opacity. */
-internal val HskRayGold = Color(0xFFFFC800).copy(alpha = 0.16f)
+internal val HskGlowGold = Color(0xFFF6C75B).copy(alpha = 0.2f)
+internal val HskGlowCinnabar = Color(0xFFE04A40).copy(alpha = 0.09f)

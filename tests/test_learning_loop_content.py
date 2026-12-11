@@ -2,22 +2,25 @@
 import copy
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from typing import get_args
 from unittest.mock import patch, Mock
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 
 from app.services import course_exercise_receipt_service as receipts
 from app.services.course_learning_loop_content import (
-    LEVELS, LOCALES, PartLearningLoopContent, content_digest, load_part_content,
+    CAST, LEVELS, LOCALES, PartLearningLoopContent, Setting, content_digest, load_part_content,
 )
 from scripts import course_learning_loop_content as compiler
 from scripts.gen_course_v3_from_seed import load_seed_lesson, loadjson
 
 ROOT = Path(__file__).resolve().parents[1]
+PROBES = {"probe_immediate", "probe_delayed"}
 
 
 class LearningLoopContentTests(unittest.TestCase):
@@ -58,6 +61,8 @@ class LearningLoopContentTests(unittest.TestCase):
             if not any(path.endswith(f"_{lang}.json") for lang in LOCALES):
                 continue
             for raw in bundle["tasks"]:
+                if raw["purpose"] in PROBES:
+                    continue  # Probes have no scene; their key rules are tested below.
                 task = receipts.ReceiptSnapshot.model_validate(raw)
                 shown = task.presentation.before_answer()
                 target = task.presentation.turns[task.presentation.target_turn_index]
@@ -212,6 +217,77 @@ class LearningLoopContentTests(unittest.TestCase):
         hotel = loadjson(load_seed_lesson("hsk1", 15)["dialogue_json"], [])[1]
         for lang, word in (("uz", "mehmonxona"), ("ru", "гостиниц"), ("tj", "меҳмонхона")):
             self.assertIn(word, hotel["scene_" + lang].lower())
+
+    def test_every_task_is_staged_in_its_reviewed_place_with_one_stable_cast_partner(self):
+        # 2026-12-07 owner decision: scenes/missions are staged in the reviewed
+        # source location with a canonical cast partner (Panda included).
+        reviewed = {row["id"]: row["setting"] for row in
+                    json.loads((ROOT / compiler.REVIEW_PATH).read_text())["entries"]}
+        partners = {}
+        for path, bundle in self.outputs.items():
+            if not any(path.endswith(f"_{lang}.json") for lang in LOCALES):
+                continue
+            for raw in bundle["tasks"]:
+                if raw["purpose"] in PROBES:
+                    continue
+                task = receipts.ReceiptSnapshot.model_validate(raw)
+                shown = task.presentation.before_answer()
+                self.assertEqual(shown["setting"], reviewed[task.objective_id])
+                self.assertIn(shown["partner"], CAST)
+                self.assertEqual(partners.setdefault(task.objective_id, shown["partner"]), shown["partner"])
+        self.assertEqual(set(partners.values()), set(CAST))
+        self.assertTrue(set(reviewed.values()) <= set(get_args(Setting)))
+        legacy = copy.deepcopy(next(raw for bundle in self.outputs.values() for raw in bundle.get("tasks", [])))
+        for key in ("setting", "partner"):
+            del legacy["presentation"][key]
+        shown = receipts.ReceiptSnapshot.model_validate(legacy).presentation.before_answer()
+        self.assertNotIn("setting", shown)
+        self.assertNotIn("partner", shown)
+        catalog = json.loads((ROOT / compiler.REVIEW_PATH).read_text())
+        for change, message in ((lambda row: row.update(setting="rainy_street"), "semantic review"),
+                                (lambda row: row.pop("setting"), "invalid review fields")):
+            bad = copy.deepcopy(catalog); change(bad["entries"][0])
+            with tempfile.TemporaryDirectory() as tmp, self.subTest(message=message):
+                target = Path(tmp) / compiler.REVIEW_PATH
+                target.parent.mkdir(parents=True)
+                target.write_text(json.dumps(bad, ensure_ascii=False))
+                with self.assertRaisesRegex(ValueError, message):
+                    compiler.read_reviews(Path(tmp), load_seed_lesson)
+
+    def test_no_backdrop_sign_spells_any_part_of_a_task_staged_in_that_place(self):
+        # A backdrop shows the place only. Its few Chinese signs (a menu, a shop
+        # name ...) must never write out a word the learner has to produce or
+        # pick, or the picture would give the answer away.
+        script = (ROOT / "app/static/assets/characters/hsk-scene-settings.js").read_text(encoding="utf-8")
+        signs = {}
+        for block in re.split(r"\nS\.(?=[a-z]+=function)", script)[1:]:
+            place = block.split("=", 1)[0]
+            signs[place] = re.findall(r"[\u4e00-\u9fff]+", block)
+        self.assertEqual(set(signs), set(get_args(Setting)), "one drawing per reviewed place")
+        self.assertTrue(any(signs.values()), "the sign scan found the drawings")
+
+        def chinese(value):
+            if isinstance(value, str):
+                yield from re.findall(r"[\u4e00-\u9fff]+", value)
+            elif isinstance(value, (list, tuple)):
+                for item in value:
+                    yield from chinese(item)
+            elif isinstance(value, dict):
+                for item in value.values():
+                    yield from chinese(item)
+
+        checked = 0
+        for bundle in self.outputs.values():
+            for raw in bundle.get("tasks", []):
+                if raw["purpose"] in PROBES:
+                    continue
+                place = raw["presentation"]["setting"]
+                text = "".join(chinese(raw))
+                for sign in signs[place]:
+                    checked += 1
+                    with self.subTest(objective=raw["objective_id"], sign=sign):
+                        self.assertNotIn(sign, text)
+        self.assertGreater(checked, 0)
 
     def test_display_corrections_reject_drift_foreign_fields_and_unreviewed_copy(self):
         row = next(v for v in json.loads((ROOT / compiler.REVIEW_PATH).read_text())["entries"]

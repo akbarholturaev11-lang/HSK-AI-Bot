@@ -44,11 +44,17 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [
+      "hsk2.postpone_cinema.v1.probe.0",
+      "hsk2.postpone_cinema.v1.probe.1",
+      "hsk2.postpone_cinema.v1.probe.2",
+      "hsk2.postpone_cinema.v1.probe.3"
+    ],
     "source_sha": "7b22ed2d67bb449d04bdf3b1e2c4a160f1bb618a0afb75aac0d53c7b17cadbad",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "87179a103b50d82b13f3843dc991ec165742348bfa7ed15539f16f8a31d14fe2",
+  "digest": "7bc2184b4887dc72c0b4966fe8c4f24f98b879e956ba199314c5804ce6dd6093",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

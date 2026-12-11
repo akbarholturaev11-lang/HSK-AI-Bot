@@ -1,7 +1,7 @@
 {
-  "digest": "23f1a97f6ab4dbe663ee374b0b8a17a39245a7bdc57e647016044383a1ee5989",
+  "digest": "4d0779d6522e8e8326e260c03d54edcf69dbea7303b2a1d9c0b699b9f058b98d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "cd2b1d38eaf38d9d81e0695da33b6c2220e085e35d0db89c42a8105b3630c56a",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Yo‘lning narigi tomonidagi supermarket",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -93,7 +95,9 @@
       "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Yo‘lning narigi tomonidagi supermarket",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -162,6 +166,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "cd2b1d38eaf38d9d81e0695da33b6c2220e085e35d0db89c42a8105b3630c56a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "suhbatlashmoq",
+          "boqmoq; parvarish qilmoq",
+          "daryo",
+          "aloqa; munosabat"
+        ],
+        "pinyin": "liáo",
+        "prompt": "聊",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "cd2b1d38eaf38d9d81e0695da33b6c2220e085e35d0db89c42a8105b3630c56a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "suhbatlashmoq",
+          "boqmoq; parvarish qilmoq",
+          "daryo",
+          "aloqa; munosabat"
+        ],
+        "pinyin": "liáo",
+        "prompt": "聊",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "cd2b1d38eaf38d9d81e0695da33b6c2220e085e35d0db89c42a8105b3630c56a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "boqmoq; parvarish qilmoq",
+          "suhbatlashmoq",
+          "aloqa; munosabat",
+          "daryo"
+        ],
+        "pinyin": "hé",
+        "prompt": "河",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "cd2b1d38eaf38d9d81e0695da33b6c2220e085e35d0db89c42a8105b3630c56a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "boqmoq; parvarish qilmoq",
+          "suhbatlashmoq",
+          "aloqa; munosabat",
+          "daryo"
+        ],
+        "pinyin": "hé",
+        "prompt": "河",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "cd2b1d38eaf38d9d81e0695da33b6c2220e085e35d0db89c42a8105b3630c56a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "aloqa; munosabat",
+          "boqmoq; parvarish qilmoq",
+          "suhbatlashmoq",
+          "daryo"
+        ],
+        "pinyin": "guānxì",
+        "prompt": "关系",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "cd2b1d38eaf38d9d81e0695da33b6c2220e085e35d0db89c42a8105b3630c56a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "aloqa; munosabat",
+          "boqmoq; parvarish qilmoq",
+          "suhbatlashmoq",
+          "daryo"
+        ],
+        "pinyin": "guānxì",
+        "prompt": "关系",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "cd2b1d38eaf38d9d81e0695da33b6c2220e085e35d0db89c42a8105b3630c56a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "boqmoq; parvarish qilmoq",
+          "suhbatlashmoq",
+          "daryo",
+          "aloqa; munosabat"
+        ],
+        "pinyin": "yǎng",
+        "prompt": "养",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "cd2b1d38eaf38d9d81e0695da33b6c2220e085e35d0db89c42a8105b3630c56a",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "boqmoq; parvarish qilmoq",
+          "suhbatlashmoq",
+          "daryo",
+          "aloqa; munosabat"
+        ],
+        "pinyin": "yǎng",
+        "prompt": "养",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "cd2b1d38eaf38d9d81e0695da33b6c2220e085e35d0db89c42a8105b3630c56a",
       "version": 1

@@ -51,11 +51,14 @@
     },
     "next_source_sha": "3b501d28157122e461f4abdedac6d667dd359ed0ef0998f1c023eac7540e5974",
     "next_task_id": "nhsk3.describe_neighbourhood_convenience.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.describe_neighbourhood_convenience.v1.probe.0"
+    ],
     "source_sha": "31b3c781399475d108fdfd18803be6d2a7cc1c59654a09194811798e2547352e",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "5fa303012229c5b642abb92114f0f7fe3a133e7dc7ba0bdf5f12917b82058b0f",
+  "digest": "88e787d6efe0e6b10d526442ff3d6b354b26d0a6dd96e2a793cd1f8744e0de29",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

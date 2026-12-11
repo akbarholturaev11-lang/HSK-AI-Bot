@@ -16,6 +16,9 @@ interface AndroidCourseApi {
      * @param timezoneOffsetMinutes device offset, sent so the server can keep
      * streak day boundaries correct. UTC+0 is a real value and is always sent.
      */
+    // Learning Loop (3.4): this client renders scenes, missions, their result
+    // lines and the Profile words block; the server alone picks the arm.
+    @Headers(LEARNING_LOOP_CAPABILITY_HEADER)
     @GET("api/v3/android/course/map")
     suspend fun courseMap(
         @Header("Authorization") authorization: String,
@@ -35,7 +38,7 @@ interface AndroidCourseApi {
 
     // Clients with conditional N1 remediation advertise the capability.
     // Older APKs omit this header and receive only standard exit questions.
-    @Headers("X-HSK-N1-Transfer: v1")
+    @Headers("X-HSK-N1-Transfer: v1", LEARNING_LOOP_CAPABILITY_HEADER)
     @GET("api/v3/android/course/lesson/{lessonOrder}")
     suspend fun lesson(
         @Header("Authorization") authorization: String,
@@ -64,6 +67,7 @@ interface AndroidCourseApi {
         @Query("rate") rate: String = "-10%",
     ): Response<ResponseBody>
 
+    @Headers(LEARNING_LOOP_CAPABILITY_HEADER)
     @POST("api/v3/android/course/complete")
     suspend fun complete(
         @Header("Authorization") authorization: String,

@@ -48,6 +48,86 @@ characters and report truncation. Cursors are source-specific IDs, not offsets.
   has not yet been audited. Both return `available=false`, `metrics=null` and a
   machine reason; neither gets fabricated zeros or all-platform counts.
 
+Probe metadata is parsed once per owned candidate in a PostgreSQL materialized
+CTE. Unit aggregates and unknown coverage share one SQL statement/snapshot;
+unknown-only and empty histories keep their coverage row. The >5,000-unit
+PostgreSQL regression retains its 10-second statement timeout.
+
+## Learning Loop business outcomes
+
+The existing advanced experiment disclosure reports descriptive first-Pro
+conversion in `[0,168)` server hours from immutable enrollment. Version-2
+assignments freeze eligibility from retained canonical financial history, prior
+trial use and the existing sales arm as of enrollment under the User lock.
+Approved, refunded and charged-back prior subscriptions exclude first-purchase
+eligibility. Inconsistent history stays unknown; version-1 assignments remain
+valid and unknown without backfill. This ledger policy covers the retained
+canonical account, not purchases outside it; production reconciliation remains
+an activation condition.
+
+Manual approval is atomic with Pro activation. Lava additionally needs its
+owned linked payment and verified grant. Original approval dates define the
+window; submission and chargeback-restoration dates cannot replace them.
+Renewals, trials, grants and one-time course unlocks are not new Pro purchases.
+A missing inline attempt does not erase a verified account purchase.
+
+Bounded assignment pages and SQL financial reduction have no 5,000-row/30-day
+cutoff. Mature eligible denominators, incomplete windows, unknown outcomes,
+missing bounds and current refund/chargeback states are separate. Unresolved
+owners are calendar-span coverage counts at their own financial-row/ledger-row
+grains, never assigned to an arm or added together as account denominators.
+Only fixed aggregates leave the reader. These counts establish neither causal
+learning benefit nor commercial uplift; calibration and safety gates stay open.
+
+## Learning Loop observed guardrails
+
+The mature `[0,192)`-hour window includes the initial session. All assigned
+accounts remain the denominator; immature accounts are separate. Accepted
+canonical XP refs are counted by lesson/section/chapter/book-lesson kind, never
+pooled as a number of lessons or treated as mastery. Technical counters select
+only counts of retained legacy Mini App assistant error context and existing
+closed loop fallback facts; no message content is read. They do not measure
+complete cross-platform failure or save-error rates.
+
+AI figures are finite stored estimates for priced recorded usage, with the
+canonical-first positive-Telegram fallback. Observed usage accounts/rows expose
+coverage; absent usage has no cost estimate, and any unpriced/invalid row makes
+the group estimate unknown. TTS/media and infrastructure are unmeasured. Latency,
+equal satisfaction prompt denominators, complete cost and runtime source/score/
+access/reward equivalence remain null. Recorded zero error facts never certify
+absence of harm. The same fixed fields and limitations are in JSON/CSV.
+
+## Learning Loop allocation integrity
+
+All retained validated assignments, including immature accounts, enter the
+expected 50/50 two-sided binomial check. Overall and new/existing enrollment
+cohorts stay separate: a balanced total cannot hide opposing cohort imbalances.
+Empty samples remain unchecked; invalid assignment metadata or p < .001 requires
+investigation. Tiny tails use log-scaled summation, with a conservative positive
+upper bound when the final probability is below machine range. The fixed fields
+also pass through the allowlisted JSON/CSV export. This is allocation diagnostics;
+primary/CUPED, commercial inference and shipping decisions remain unavailable
+and `UNCALIBRATED` until the preregistered calibration.
+
+## Learning Loop files
+
+`POST /api/admin/v1/analytics/export` accepts only `section=experiments`,
+`platform=overall`, the existing period and `format=json|csv`. It shares the
+advanced reader and daily snapshot; formats do not create separate cache
+variants. The same canonical Origin/body/cookie guards and current WebAuthn
+actor checks run before and after cache IO, without holding auth SQL while
+waiting. Basic `/statistics/export` and external MCP keep their old contracts.
+
+The `hskai_learning_loop` dataset selects only fixed arm/cohort/probe/business
+paths and finite nonnegative counts, recorded USD estimates or bounded numeric/null ratios.
+JSON preserves its typed groups; CSV flattens only that already sanitized
+structure. Source labels, arbitrary keys, IDs, answers and private rows never
+enter a file. Original UTC snapshot/enrollment dates, unknown/maturity counters,
+missing bounds and descriptive/uncalibrated status remain. Both files and the
+existing browser download reader are capped at 128 KiB. Invalid, stale or
+malformed snapshots fail closed; revocation blocks the file. No worker, SQL
+writer, new scope, cache, schema or inference is added.
+
 ## Feedback identity and history
 
 BotFeedback's stored canonical user ID takes precedence; an orphan never falls
@@ -411,7 +491,7 @@ bounds and existing outage/cooldown behavior apply. Nothing preloads other tabs.
 | Home / overview | Current canonical accounts, exact paid entitlement, pending payments, Shanghai-calendar active today; selected-period new/active/payment/payer counts. Expiring Pro uses the same paid predicate and next-three-days bound as `users/search segment=expiring_pro`. Current blocked accounts link to the existing blocked filter. Current action lists remain live despite daily counters. |
 | Calendar chart | Distinct canonical accounts with recorded lesson/practice activity per Asia/Shanghai calendar day; positive legacy fallback only without canonical ownership. Seven days weekly; 30 days monthly/all-time. Missing dates are real zero. This is learning activity, not total product DAU. |
 | Course | Existing event names/estimators for activation ≤2min, version-bound Starter/first-attempt/checkpoint and paired session/lesson duration. D1/D7 use fully observed signup cohorts, return windows [24,48) / [168,192) hours; selected signup window shifted back by observation maturity. Empty denominator gives null. `retention` is labelled course open: a Mini App or PWA `miniapp_opened`. `return_retention` (2026-11-12, design D5) uses the same cohort and windows over an allowlist: opens `miniapp_opened`, `android_app_opened`, `desktop_app_opened`, `desktop_active_day`; server-written learning outcomes (lesson/book completions, scored sections, completed tests and training, Smart Practice start/score, mistake-review answers and completions); and Voice evidence at the time of a spoken turn: a `voice_practice_reply`, `voice_live_audio` or `voice_live_evaluation` usage row in the window, or a session with turns that both started and ended inside it (audit #31: a session started earlier counts by its turn, not its start). Client-writable starts, passive views, feedback reservations and bare Voice start/end rows are excluded; one account counts once. Overall only. Feature counts split by current paid/nonpaid entitlement; rate denominators are all current canonical accounts in each group. AI chat reads message counts only. Voice measures elapsed completed sessions with answers, not speech time. |
-| Detailed history | Course timings/foundation/activation/features and all-time experiments retain an explicit last-30-days detail scope. Detailed event reads cap at 5,001 sentinel rows and 4,097 payload characters; over-limit calculations become unavailable, never a partial sample presented as complete. Raw payloads, conversation contents and identities never leave projections. Scalar/grouped totals and retention remain SQL aggregates. |
+| Detailed history | Course timings/foundation/activation/features and legacy sales/recovery experiment details retain an explicit last-30-days detail scope. Learning Loop enrollment outcomes use the complete retained enrollment history instead. Detailed event reads cap at 5,001 sentinel rows and 4,097 payload characters; over-limit calculations become unavailable, never a partial sample presented as complete. Raw payloads, conversation contents and identities never leave projections. Scalar/grouped totals and retention remain SQL aggregates. |
 | Platforms | Current nonrevoked native registry devices/accounts; online-device contact is separate from real foreground activity. Android uses authenticated open events; macOS/Windows use existing proof-event/platform parsing. Actual Mini App presence reports distinct recorded accounts and last foreground within 30 days. Foreground counters are rolling 1/7/30 regardless of chosen period. Top 12 native version groups per platform; unknown text collapses to unknown. Groups overlap. The iPhone PWA card (PWA filter only) counts distinct accounts with a route-owned `pwa-course-v3:` map open in rolling 1/7/30 days; there is no PWA device inventory. Native course/payment attribution is not inferred from global figures. |
 | Funnel | Registration cohort → approved recognized Pro plan retains its original definition. Separate checkout stages require recorded attempt IDs and chronological screenshot/payment bindings; receipt/approval stages require the same actual canonical payment owner. Missing attempt instrumentation is collecting, not unrelated event counts treated as a conversion rate. |
 | Finance | Exact recognized-currency sums stay separate; USD uses existing fixed portfolio TJS/CNY rates and stored TJS base fallback, explicitly an estimate. Unknown prices are counted/excluded from USD. HSK 3.0 unlock is excluded from subscription revenue. Stored AI cost/tokens by model/tier are estimates, never repriced or called invoices. Net includes only manual-profit and expense ledger aggregates. Renewal uses row-number over full prior approved subscription history with canonical-first ownership and separate orphan namespaces. ARPU uses active accounts (all-time: rolling 30d); ARPPU divides USD revenue by distinct payer histories with at least one priced payment, and the average payment by priced payments only; unpriced payments are counted apart, never as a $0 sale (2026-11-12, audit #34). First-payment delay uses canonical registration and first historical payment. Tagged CAC uses existing marketing tags and newly paying canonical accounts; absent tags/denominator give null. |

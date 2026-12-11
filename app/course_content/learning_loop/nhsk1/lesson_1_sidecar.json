@@ -13,11 +13,12 @@
     },
     "next_source_sha": "43cf4728ee15621f2e1d915ea150063f8760cd0f8a3e672c8a4b3c75112dbc37",
     "next_task_id": "nhsk1.greet_teacher_politely.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "d959e28e32689923f5baedaaeb6d90248887134440feaeaf296d1031c02a22b6",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "1f3a45230f29fc7c3136bdfec3ef0864bdeea547c1bce73a912043dde53cbc83",
+  "digest": "ba1787697bbfb86e9d21bd35ee7bd1573778ed678ce8bbac102e47472ef31286",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -57,6 +57,27 @@ class AdminPwaSettingsTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTe
             self.assertEqual((state.mode, state.veto, state.revision), ("off", True, 2))
             self.assertIsNone(state.activated_at)
 
+    async def test_expired_ab_is_read_only_off_and_signed_veto_still_works_without_renewal(self):
+        from app.services.course_learning_loop_service import CourseLearningLoopService
+        t0=datetime.now(timezone.utc)-timedelta(days=29)
+        async with self.sessions() as db:
+            await CourseLearningLoopService(db).save_settings(mode='ab',veto=False,now=t0)
+            await db.commit()
+        async with self.sessions() as db:
+            result=await api.read_settings(db,session_cookie=fixtures.COOKIE,settings_obj=self.settings)
+            value=result['settings']['learning_loop']
+            self.assertEqual((value['mode'],value['effective_mode']),('ab','off'))
+        command=await self.prepare({'kind':'learning_loop','mode':'ab','veto':True})
+        await self.execute(command,await self.proof(command,signed=True))
+        async with self.sessions() as db:
+            saved=await CourseLearningLoopService(db).get_settings()
+            self.assertEqual(saved.activated_at,t0)
+            self.assertTrue(saved.veto)
+        renewal=await self.prepare({'kind':'learning_loop','mode':'ab','veto':False})
+        with self.assertRaises(api.CommandError) as changed:
+            await self.execute(renewal,await self.proof(renewal))
+        self.assertEqual(changed.exception.status,409)
+
     async def test_learning_loop_setting_has_no_arm_seed_time_or_coercion_input(self):
         change = {"kind": "learning_loop", "mode": "ab", "veto": False}
         for bad in ({"mode": "treatment"}, {"veto": 1}, {"veto": "false"},

@@ -303,6 +303,14 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .shead .zh.fit1{line-height:1.2;margin:-.1em 0}
 .shead .stars{color:var(--gold);font-size:15px;margin-top:6px;letter-spacing:2px}
 .pmeta{font-size:12px;color:var(--ink2);font-weight:500;margin:0 2px 8px;display:flex;justify-content:space-between}
+.lsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
+.lstep{min-width:0;position:relative}
+.lstep i{display:block;height:5px;border-radius:3px;background:var(--line)}
+.lstep span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lstep.done i{background:var(--jade)}.lstep.cur i{background:var(--cin)}
+.lsteps-cap{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:9px 0 18px;font-size:13px;line-height:1.35;color:var(--ink3)}
+.lsteps-cap b{min-width:0;font-weight:600;color:var(--ink2)}.lsteps-cap b.cur{color:var(--cin2)}.lsteps-cap b.ok{color:var(--jade)}
+.lsteps-cap span{flex:none;font-variant-numeric:tabular-nums}
 .secs{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
 .sec{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
 .hsk30-test-close{justify-content:center;text-align:center}
@@ -530,6 +538,13 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .foundation-entry button{border:0;border-radius:12px;background:var(--cin);color:var(--cin-ink);padding:10px 12px;font-family:inherit;font-size:12px;font-weight:700;white-space:nowrap}
 .foundation-step{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--cinbg);color:var(--cin2);padding:6px 10px;font-size:11px;font-weight:700;margin-bottom:14px}
 .adaptive-note{font-size:12px;color:var(--ink2);opacity:.75;margin:2px 2px 0}
+/* Learning Loop 3.3: scene/mission between lesson cards (existing dialogue look). */
+.loop-card .qq{margin-top:12px}.loop-card .ls-bub,.loop-card .qq{overflow-wrap:anywhere}.ls-stage{position:relative;height:236px;border-radius:24px;overflow:hidden;isolation:isolate;background:var(--card);box-shadow:0 1px 0 var(--line),0 10px 22px -18px rgba(33,29,23,.5);animation:lsIn .4s ease-out both}.ls-stage.plain{background:linear-gradient(180deg,var(--cinbg),var(--paper))}.ls-actor{position:absolute;z-index:1;left:22px;bottom:40px;width:140px;height:154px;animation:lsActor .55s .1s cubic-bezier(.2,1.3,.4,1) both}.ls-actor .hsk-character{width:100%;height:100%}.ls-chip{position:absolute;z-index:3;top:10px;left:10px;max-width:calc(100% - 20px);display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;background:rgba(253,249,240,.92);color:#211D17;font-size:12.5px;font-weight:700;line-height:1.25;box-shadow:0 2px 8px rgba(33,29,23,.12)}
+.ls-bub{position:relative;margin-top:12px;border:1.5px solid var(--line);border-radius:6px 20px 20px 20px;padding:10px 46px 12px 14px;background:var(--card);box-shadow:0 2px 0 var(--line)}.ls-say{margin-right:28px}.ls-say.first::before{content:"";position:absolute;left:70px;top:-8px;width:14px;height:14px;background:var(--card);border-left:1.5px solid var(--line);border-top:1.5px solid var(--line);transform:rotate(45deg)}.ls-me{margin-left:40px;border-radius:20px 6px 20px 20px;background:var(--jadebg);border-color:var(--jadebg);box-shadow:none}.ls-me.wait{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:transparent;border:2px dashed var(--jadebg)}.ls-me.ok{border-color:var(--jade)}.ls-me.no{background:var(--card);border-color:var(--line)}.ls-who{display:flex;align-items:baseline;gap:6px;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:3px}.ls-who b{color:var(--ink)}.ls-me .ls-who{justify-content:flex-end}.ls-me.wait .ls-who{margin:0}.ls-bub .z3{font-size:22px;line-height:1.3}.ls-bub .p3{color:var(--cin2);font-size:14px;margin-top:2px}.ls-bub .t3{color:var(--ink2);font-size:14px;line-height:1.35;margin-top:2px}.ls-bub .au{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--cin);display:flex;align-items:center;justify-content:center}.ls-tag{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--jade-ink);margin-bottom:2px}.ls-task{display:flex;gap:9px;align-items:flex-start;margin-top:12px;padding:11px 14px;border-radius:16px;background:var(--goldbg);border:1.5px solid var(--goldbg);color:var(--gold-on);font-size:15px;font-weight:600;line-height:1.4}.ls-task .ti{color:var(--gold-ink);font-size:18px}.loop-card #lp-after+.opt{margin-top:16px}
+.ls-dots{display:inline-flex;gap:5px;padding:6px 2px}.ls-dots i{width:7px;height:7px;border-radius:50%;background:var(--ink3);animation:lsDot 1s ease-in-out infinite}.ls-dots i:nth-child(2){animation-delay:.15s}.ls-dots i:nth-child(3){animation-delay:.3s}.ls-pop{animation:lsPop .34s cubic-bezier(.2,1.2,.4,1) both}@keyframes lsPop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}@keyframes lsDot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-4px);opacity:1}}@keyframes lsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes lsActor{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}@media (max-height:640px){.ls-stage{height:184px}.ls-actor{width:116px;height:128px;bottom:34px}}:root[data-hsk-theme="dark"] .ls-stage .ss-layer{filter:brightness(.8) saturate(.9)}@media (max-width:359px){.ls-actor{left:6px;width:112px;height:124px}}
+@media (prefers-reduced-motion:reduce){.ls-pop,.ls-stage,.ls-actor,.ls-dots i{animation:none!important}}
+.loop-status{font-size:12px;color:var(--ink2);text-align:center;min-height:18px;margin-top:10px}.loop-probe .qq{margin-top:0}#flow.loop-on #f-cta{display:none!important}
+.tokens .tok.ok{border-color:var(--jade);background:var(--jadebg)}.tokens .tok.no{border-color:var(--cin);background:var(--cinbg)}
 .foundation-hero{text-align:center;padding:8px 0 4px}.foundation-hero .zh{font-size:72px;line-height:1.05;color:var(--ink)}.foundation-hero .py{font-size:21px;color:var(--cin2);font-weight:600;margin-top:6px}.foundation-hero h2{font-size:22px;line-height:1.25;margin:16px 0 7px}.foundation-hero p{font-size:14px;line-height:1.55;color:var(--ink2);margin:0 auto;max-width:330px}
 .foundation-audio{width:64px;height:64px;border:0;border-radius:50%;background:var(--cin);color:var(--cin-ink);font-size:27px;margin:18px auto 2px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(194,64,58,.28)}
 .foundation-note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0;font-size:14px;line-height:1.55;color:var(--ink2)}.foundation-note b{color:var(--ink)}
@@ -560,19 +575,10 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 /* The paid status is an inline icon/label, not a separate brown card. */
 .profile-access-badge.pro{background:transparent;color:var(--gold-ink);border:0;box-shadow:none;padding:0;font-size:13px;font-weight:750;white-space:nowrap;line-height:1.25}
 .profile-access-badge.pro .ti-crown{color:var(--gold);font-size:15px;line-height:1}
-.profile-accuracy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:11px 16px 4px;overflow:hidden;border-radius:17px;border:1px solid var(--line);background:var(--card)}
-.profile-accuracy>div{min-width:0;text-align:center;padding:10px 5px 12px}
-.profile-accuracy>div+div{border-left:1px solid var(--line)}
-.profile-accuracy .accuracy-ring{width:83px;height:83px;margin:0 auto 7px;position:relative;border-radius:50%;background:conic-gradient(var(--jade) var(--accuracy-deg,0deg),var(--line) var(--accuracy-deg,0deg));display:grid;place-items:center}
-.profile-accuracy .accuracy-ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--card)}
-.profile-accuracy .accuracy-ring strong{z-index:1;font-size:20px;color:var(--ink);font-weight:750}
-.profile-accuracy .accuracy-label{font-size:13px;font-weight:650;color:var(--ink)}
-.profile-accuracy .accuracy-note{font-size:11px;color:var(--ink2);margin-top:3px}
-.profile-accuracy-help{padding:0 19px 4px;color:var(--ink3);font-size:10px;line-height:1.35;text-align:center}
 .profile-pro-link{margin:10px 16px 0;width:calc(100% - 32px);min-height:42px;padding:9px 12px;display:flex;align-items:center;gap:9px;border:1px solid rgba(194,146,57,.32);border-radius:12px;background:var(--goldbg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .profile-pro-link i.ti-crown{color:var(--gold);font-size:21px}
 .profile-pro-link i.ti-chevron-right{margin-left:auto;color:var(--gold)}
-#s-profile .profile-friends-link,#s-profile .profile-compact-ach .arow,#s-profile .card2,#s-profile .profile-accuracy{box-shadow:none}
+#s-profile .profile-friends-link,#s-profile .profile-compact-ach .arow,#s-profile .card2{box-shadow:none}
 #s-profile .profile-compact-ach .arow,#s-profile .card2{background:var(--card);border-color:var(--line)}
 .profile-friends-link{margin:9px 16px 3px;width:calc(100% - 32px);min-height:42px;padding:8px 12px;display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
 .profile-friends-link .ti-users{font-size:18px;color:var(--jade)}
@@ -588,8 +594,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .rating-title{margin:5px 16px 10px;font-size:var(--hsk-section-title-size,20px)}/* PWA reports share root chrome; headings grow naturally with localized text. */html.hsk-pwa-browser #s-rating :is(.rating-title,.rating-friends-heading){display:flex;align-items:center;min-height:calc(var(--hsk-space-12) + var(--hsk-space-4));margin:0;padding:var(--hsk-space-2) var(--hsk-space-4);font-size:var(--hsk-section-title-size);line-height:var(--hsk-section-title-line-height);font-weight:700;letter-spacing:-.01em;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;position:sticky;top:var(--safe-t);z-index:4;background:var(--paper)}
 /* Profile panels use the same warm paper surface and divider as subscription checkout.
    Keep semantic status, progress and Pro promotion colors unchanged. */
-#s-profile .profile-accuracy,#s-profile .profile-friends-link,#s-profile .profile-compact-ach .arow,#s-profile .ach .arow,#s-profile .card2,#s-profile .profile-quick-links,#s-profile .profile-stats .stat,#s-profile .set,#s-profile .pgoal,#s-profile .social-btn{background:var(--hsk-card-surface,var(--paper));border-color:var(--line);box-shadow:none}
-#s-profile .profile-accuracy .accuracy-ring::before{background:var(--paper)}
+#s-profile .profile-friends-link,#s-profile .profile-compact-ach .arow,#s-profile .ach .arow,#s-profile .card2,#s-profile .profile-quick-links,#s-profile .profile-stats .stat,#s-profile .set,#s-profile .pgoal,#s-profile .social-btn{background:var(--hsk-card-surface,var(--paper));border-color:var(--line);box-shadow:none}
 #s-profile .hp-promo{filter:saturate(.88);box-shadow:none}
 .phero{display:flex;align-items:center;gap:12px;padding:10px 16px 2px}
 .profile-hero-content{flex:1;min-width:0}
@@ -778,7 +783,9 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .levelup .sales-outcome-row{background:rgba(255,255,255,.055)}.levelup .sales-zh{color:#fff}.levelup .sales-py{color:#F6C75B}.levelup .sales-tr{color:rgba(255,255,255,.7)}
 .levelup .sales-next{background:rgba(224,74,64,.16);border-color:rgba(255,255,255,.14)}.levelup .sales-next h3{color:#fff}.levelup .sales-secondary{width:100%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;border-radius:13px;padding:13px;font-family:inherit;font-size:14px;font-weight:650}
 .levelup.sales-bridge .lu-cta{font-weight:700}
-.lu-rays{position:absolute;top:130px;left:50%;width:520px;height:520px;transform:translate(-50%,-50%);opacity:.5;animation:luspin 28s linear infinite}
+.lu-rays{display:none}
+/* Yumshoq nur (2026-12-07, egasi): aylanuvchi oltin nurlar o'rniga sokin yorug'lik — bayram, lekin premium va diqqatni olmaydi */
+.levelup::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(85% 50% at 50% 30%,rgba(246,199,91,.2) 0%,rgba(224,74,64,.09) 42%,rgba(0,0,0,0) 72%)}
 @keyframes luspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .lu-panda{width:92px;height:92px;position:absolute;top:56px;right:40px;z-index:2}
 .lu-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;position:relative;z-index:2}
@@ -833,6 +840,31 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .lu-learning-review strong{color:var(--gold)}
 .lu-review-prompt{color:rgba(255,255,255,.84)}.lu-review-correction{font-weight:600}
 .lu-learning-review .lu-result-note{margin-top:4px}
+.lu-detail{width:100%;max-width:340px;margin:auto}
+.lu-detail .lu-learning-topic{margin:0}
+.lu-loop-mission{gap:12px;justify-items:center;text-align:center}
+.lu-loop-mission strong{color:#fff;font-size:21px;font-weight:600;line-height:1.3}
+.lu-example{width:100%;box-sizing:border-box;display:grid;gap:4px;padding:16px 14px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}
+.lu-loop-mission .lu-example .han{font-size:30px;line-height:1.25}
+.lu-loop-py{color:var(--gold);font-size:14px}.lu-loop-tr{color:rgba(255,255,255,.75);font-size:14px}
+.lu-loop-mode{font-size:13px;line-height:1.4;color:rgba(255,255,255,.7)}
+.lu-loop-mission .lu-result-note{margin-top:2px}
+.lu-goal{width:100%;display:grid;gap:7px;text-align:left}
+.lu-goal>span{display:flex;justify-content:space-between;gap:10px}.lu-goal>span b{color:#fff;font-weight:600}
+.lu-goal i{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.lu-goal i b{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.lu-loop-status{justify-self:center;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:3px 10px}.lu-loop-status.ok{color:#48D99A;border-color:rgba(72,217,154,.45)}
+.lu-cta-txt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-width:0}.lu-cta-txt small{font-size:12px;font-weight:400;opacity:.86;line-height:1.3;overflow-wrap:anywhere}
+.loop-next-q{margin:0 0 16px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;gap:12px;align-items:center;text-align:left}
+.loop-next-q .lnq-ic{flex:0 0 34px;height:34px;border-radius:11px;background:var(--cinbg);color:var(--cin2);display:flex;align-items:center;justify-content:center;font-size:18px}
+.loop-next-q small{display:block;font-size:12px;color:var(--ink2);line-height:1.3}.loop-next-q b{display:block;font-size:15px;font-weight:600;color:var(--ink);line-height:1.35;overflow-wrap:anywhere}
+.loop-words-head{display:flex;justify-content:space-between;align-items:center}.loop-words-refresh{background:none;border:none;color:var(--ink2);font-size:16px;min-width:36px;min-height:36px;display:flex;align-items:center;justify-content:center}
+.loop-words-hero{display:grid;gap:4px}.loop-words-hero b{font-size:30px;font-weight:700;color:var(--ink);line-height:1.1}.loop-words-hero b small{font-size:15px;font-weight:500;color:var(--ink3)}.loop-words-hero span{font-size:13px;color:var(--ink2)}
+.loop-words-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:12px 0 0}.loop-words-bar i{display:block;height:100%;border-radius:4px;background:var(--jade)}
+.loop-words-meta{margin-top:10px;font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:5px}.loop-words-meta .ti{color:var(--jade);font-size:15px}
+.loop-words-empty{font-size:13px;color:var(--ink2);margin:10px 0 0}
+.loop-words-due{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px}.loop-words-due>span{font-size:12px;color:var(--ink2);font-weight:500}
+.loop-word{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}.loop-word .han{font-size:18px}.loop-word .py{font-size:12px;color:var(--cin2)}.loop-word .tr{font-size:12px;color:var(--ink2)}
+.loop-words-review{margin-top:12px;width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px}
 .lu-rw.a-blue{border-color:rgba(126,221,246,.45)}.lu-rw.a-blue b{color:#7EDDF6}
 .lu-cta{margin:0 16px calc(16px + var(--safe-b));padding:16px;background:var(--cin);color:var(--cin-ink);border:none;border-radius:15px;font-family:inherit;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;z-index:2}
 .lu-conf{position:absolute;top:-14px;width:9px;height:13px;border-radius:2px;opacity:0;z-index:3}
@@ -1673,7 +1705,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 @media (prefers-reduced-transparency: reduce) {
   .nav::before,.nav::after { display:none; }
 }
-/* PWA only: paint a stable shell before the authenticated course-map API.The Telegram Mini App keeps its existing cinematic launch and layout. */html.hsk-pwa-browser #hsk-launch-splash{display:none!important}.pwa-initial-shell{display:none}html.hsk-pwa-browser .pwa-initial-shell{display:block;max-width:var(--read);margin:0 auto;padding:15px 18px 32px}html.hsk-pwa-browser .pwa-initial-shell[aria-busy="true"]{min-height:540px}html.hsk-pwa-browser #s-course>.loading{display:none}/* Course launch skeleton (owner, 2026-11-30): the real course screen's shape, part for part (header, plan card, foundation card, lesson bar, path); no text or learner data. Pull-to-refresh reuses its parts. */html.hsk-pwa-browser #s-course>.pwa-initial-shell,html.hsk-pwa-browser #s-course .pwa-ptr-skel{max-width:none;margin:0;padding:0 0 32px}html.hsk-pwa-browser #s-course .pcs-top{position:sticky;top:var(--safe-t);z-index:5;background:var(--paper);box-shadow:0 8px 10px -10px rgba(33,29,23,.16)}html.hsk-pwa-browser #s-course .pcs-head{display:flex;align-items:center;gap:var(--hsk-space-2);min-height:calc(var(--hsk-space-12) + var(--hsk-space-4));padding:var(--hsk-space-2) var(--hsk-space-4);box-sizing:border-box}html.hsk-pwa-browser #s-course .pcs-level{width:55px;height:24px;border-radius:8px}html.hsk-pwa-browser #s-course .pcs-chip{display:flex;align-items:center;justify-content:center;flex:0 0 52px;width:52px;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:20px;background:var(--card)}html.hsk-pwa-browser #s-course .pcs-chip:first-of-type{margin-left:auto}html.hsk-pwa-browser #s-course .pcs-chip .pwa-layout-ink{width:24px;height:11px;border-radius:6px}html.hsk-pwa-browser #s-course .pcs-ring{display:block;flex:0 0 40px;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--paper),inset 0 0 0 6.5px var(--line);opacity:.7}html.hsk-pwa-browser #s-course .pcs-plan{padding:0 16px 10px}html.hsk-pwa-browser #s-course .pcs-plan-c{display:block;background:var(--ink);border-radius:18px;padding:12px 14px 14px}html.hsk-pwa-browser #s-course .pcs-plan-h{display:block;width:104px;height:13px;border-radius:7px}html.hsk-pwa-browser #s-course .pcs-tpath{display:flex;align-items:flex-start;margin-top:6px;padding:9px 0}html.hsk-pwa-browser #s-course .pcs-tstep{flex:1 1 0;min-width:56px;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateY(-9px)}html.hsk-pwa-browser #s-course .pcs-tstep.dn{transform:translateY(9px)}html.hsk-pwa-browser #s-course .pcs-tnode{display:block;width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.2)}html.hsk-pwa-browser #s-course .pcs-tlbl{display:block;width:40px;height:13px;border-radius:6px}html.hsk-pwa-browser #s-course .pcs-plan-h,html.hsk-pwa-browser #s-course .pcs-tlbl{background:rgba(255,255,255,.16)}html.hsk-pwa-browser #s-course .pcs-tgo{display:block;height:38px;margin-top:10px;border-radius:12px;background:var(--gold);opacity:.45}@media(min-width:900px){html.hsk-pwa-browser #s-course .pcs-plan{display:none}}html.hsk-pwa-browser #s-course .pcs-found{display:flex;align-items:center;gap:13px;margin:8px 16px 18px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}html.hsk-pwa-browser #s-course .pcs-fi{flex:0 0 50px;width:50px;height:50px;border-radius:15px}html.hsk-pwa-browser #s-course .pcs-ft{flex:1;min-width:0;display:flex;flex-direction:column}html.hsk-pwa-browser #s-course .pcs-fh{width:62%;height:15px;margin:2px 0 4px}html.hsk-pwa-browser #s-course .pcs-fs{width:94%;height:11px;margin:3px 0 2.8px}html.hsk-pwa-browser #s-course .pcs-fs+.pcs-fs{width:70%}html.hsk-pwa-browser #s-course .pcs-f3{display:none}@media(max-width:359px){html.hsk-pwa-browser #s-course .pcs-f3{display:block;width:40%}}html.hsk-pwa-browser #s-course .pcs-fb{flex:0 0 76px;width:76px;height:35px;border-radius:12px}html.hsk-pwa-browser #s-course .pcs-uban{height:43px;margin:8px 16px 0;border-radius:14px}html.hsk-pwa-browser #s-course .pcs-path{position:relative;padding:8px 0 2px}/* The path line is the real screen's own (drawTrails), at the same node centres; being a picture sized by its attributes, it also lets WebKit paint the first frame before the scripts arrive (a CSS-sized SVG does not count there). */html.hsk-pwa-browser #s-course .pcs-trail{position:absolute;left:50%;top:0;margin-left:-100px;overflow:visible;pointer-events:none}html.hsk-pwa-browser #s-course .pcs-trail path{fill:none;stroke:#ebe2cc;stroke-width:34;stroke-linecap:round}html.hsk-pwa-browser #s-course .pcs-trail .dot{stroke:rgba(255,255,255,.8);stroke-width:4;stroke-dasharray:.5 16}html.hsk-pwa-browser #s-course .pcs-prow{position:relative;height:84px;display:flex;justify-content:center}html.hsk-pwa-browser #s-course .pcs-nw{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px}html.hsk-pwa-browser #s-course .pcs-node{width:64px;height:64px;border-radius:50%;background:var(--line);box-shadow:0 4px 0 #d8d2c4;opacity:1;animation:none} /* opaque like a locked lesson, so the path line stays behind it */html.hsk-pwa-browser #s-course .pcs-nl{width:56px;height:11px;border-radius:6px;margin-top:2px}html.hsk-pwa-browser #s-course .pcs-nn{width:34px;height:9px;border-radius:5px;margin-top:-2px}html.hsk-pwa-browser .pwa-profile-accuracy-pending{display:flex;justify-content:space-around;min-height:128px;align-items:center;gap:16px}html.hsk-pwa-browser .pwa-profile-accuracy-pending .pwa-skel-line{height:82px;width:82px;flex:0 0 82px;border-radius:50%;margin:0}html.hsk-pwa-browser #s-mashq>.pwa-initial-shell,html.hsk-pwa-browser #s-voice>.pwa-initial-shell,html.hsk-pwa-browser #s-rating>.pwa-initial-shell,html.hsk-pwa-browser #s-profile>.pwa-initial-shell{padding:0 0 32px;max-width:var(--read)}html.hsk-pwa-browser .pwa-layout-ink{display:block;background:var(--line);border-radius:9px;opacity:.7}html.hsk-pwa-browser .pwa-practice-sub{width:74%;height:14px}html.hsk-pwa-browser .pwa-practice-group-title{width:45%;height:13px}html.hsk-pwa-browser .pwa-practice-row .ti2{width:40px;height:40px;flex-shrink:0}html.hsk-pwa-browser .pwa-practice-row .ar{width:14px;height:14px;flex-shrink:0}html.hsk-pwa-browser .pwa-practice-row .pwa-row-title{width:67%;height:15px;margin-bottom:7px}html.hsk-pwa-browser .pwa-practice-row .pwa-row-sub{width:91%;height:12px}html.hsk-pwa-browser .pwa-voice-shell .voicebox .pwa-layout-ink{background:rgba(255,255,255,.24)}html.hsk-pwa-browser .pwa-voice-panda{width:100%;height:100%;border-radius:50%}html.hsk-pwa-browser .pwa-voice-title{width:60%;height:22px;margin:0 auto 4px}html.hsk-pwa-browser .pwa-voice-description{width:87%;height:13px;margin:0 auto 8px}html.hsk-pwa-browser .pwa-voice-description.short{width:64%}html.hsk-pwa-browser .pwa-voice-quota{height:13px;width:55%;margin:0 auto}html.hsk-pwa-browser .pwa-voice-call{width:100%;max-width:300px;height:48px;margin:0 auto;border-radius:24px;background:#E04A40!important;opacity:.55}html.hsk-pwa-browser .pwa-profile-action{width:42px;height:42px;border-radius:50%}html.hsk-pwa-browser .pwa-profile-shell .pav{width:70px;height:70px;border:0;border-radius:18px}html.hsk-pwa-browser .pwa-profile-name{width:56%;height:18px;margin:0 0 8px}html.hsk-pwa-browser .pwa-profile-badge{width:42%;height:20px;border-radius:999px}html.hsk-pwa-browser .pwa-profile-friends{width:56%;height:16px}html.hsk-pwa-browser .pwa-profile-shell .accuracy-ring{width:83px;height:83px;border:0;background:var(--line)}html.hsk-pwa-browser .pwa-profile-shell .accuracy-ring::before{display:none}html.hsk-pwa-browser .pwa-profile-stat-label{width:64%;height:13px;margin:0 auto}html.hsk-pwa-browser .pwa-profile-section{width:40%;height:13px}html.hsk-pwa-browser .pwa-profile-calendar{height:74px;margin:0 16px;border-radius:16px}html.hsk-pwa-browser .pwa-profile-calendar-content{width:85%;height:40px;margin:16px auto}html.hsk-pwa-browser .pwa-profile-ach-icon{width:30px;height:30px;flex:0 0 30px}html.hsk-pwa-browser .pwa-profile-ach-text{width:70%;height:42px}@media(max-width:340px){html.hsk-pwa-browser .pwa-profile-ach-text{height:49px}}html.hsk-pwa-browser #s-rating .pwa-rating-body.hsk-pwa-section-loading{padding:0;min-height:0}html.hsk-pwa-browser #s-rating .pwa-rating-trophy{width:100%;aspect-ratio:150/160;border-radius:18px 18px 8px 8px;clip-path:polygon(17% 0,83% 0,75% 66%,63% 80%,63% 86%,78% 88%,81% 100%,19% 100%,22% 88%,37% 86%,37% 80%,25% 66%);background:var(--line)}html.hsk-pwa-browser #s-rating .pwa-rating-tier{width:72%;height:14px;max-width:72%}html.hsk-pwa-browser #s-rating .pwa-rating-member{width:68%;height:14px}html.hsk-pwa-browser #s-rating .pwa-rating-topfive{width:54%;height:13px}html.hsk-pwa-browser #s-rating .pwa-rating-row{min-height:61px;cursor:default;pointer-events:none}html.hsk-pwa-browser #s-rating .pwa-rating-rank{width:24px;height:24px;flex:0 0 24px}html.hsk-pwa-browser #s-rating .pwa-rating-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:11px}html.hsk-pwa-browser #s-rating .pwa-rating-name{height:15px;flex:1;min-width:0;max-width:55%}html.hsk-pwa-browser #s-rating .pwa-rating-score{height:14px;width:34px;flex:0 0 34px;margin-left:auto}html.hsk-pwa-browser #s-rating .pwa-rating-body{position:relative}html.hsk-pwa-browser #s-rating .pwa-rating-error{position:absolute;top:30px;left:16px;right:16px;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.1)}html.hsk-pwa-browser #s-rating .pwa-friends-body{min-height:300px}html.hsk-pwa-browser #s-rating .pwa-friends-body .pwa-friends-invite{height:100px;margin:0 16px 10px;border-radius:16px;background:var(--line)}html.hsk-pwa-browser #s-rating .pwa-friends-body .pwa-friends-summary{height:76px;margin:0 16px 10px;border-radius:16px;background:var(--line)}@keyframes hsk-pwa-layout-pulse{from{opacity:.55}to{opacity:.86}}@keyframes hsk-pwa-rating-settle{from{opacity:.82}to{opacity:1}}@media(prefers-reduced-motion:no-preference){html.hsk-pwa-browser .pwa-initial-shell .pwa-layout-ink,html.hsk-pwa-browser .hsk-pwa-section-loading .pwa-layout-ink,html.hsk-pwa-browser #s-course .pwa-initial-shell :is(.pcs-ring,.pcs-plan-h,.pcs-tnode,.pcs-tlbl,.pcs-tgo){animation:hsk-pwa-layout-pulse 1.5s ease-in-out infinite alternate}html.hsk-pwa-browser #s-course>.pwa-course-settle{animation:hsk-pwa-rating-settle 200ms ease-out both}html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium,html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium-queue,html.hsk-pwa-browser #s-rating.pwa-rating-settle .lr{animation:hsk-pwa-rating-settle 200ms ease-out both}}@media(prefers-reduced-motion:reduce){html.hsk-pwa-browser .pwa-initial-shell .pwa-layout-ink,html.hsk-pwa-browser .hsk-pwa-section-loading .pwa-layout-ink,html.hsk-pwa-browser #s-course .pwa-initial-shell :is(.pcs-ring,.pcs-plan-h,.pcs-tnode,.pcs-tlbl,.pcs-tgo),html.hsk-pwa-browser #s-course>.pwa-course-settle{animation:none!important}html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium,html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium-queue,html.hsk-pwa-browser #s-rating.pwa-rating-settle .lr{animation:none!important}}html.hsk-pwa-browser #s-profile .profile-accuracy.hsk-pwa-profile-accuracy-loading{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;min-height:0;margin:11px 16px 4px}html.hsk-pwa-browser #s-profile .profile-accuracy.hsk-pwa-profile-accuracy-loading>div{min-width:0;padding:10px 5px 12px}html.hsk-pwa-browser #s-profile .profile-accuracy .pwa-profile-ring-placeholder{width:83px;height:83px;margin:0 auto 7px;background:var(--line)}html.hsk-pwa-browser #s-profile .profile-accuracy .pwa-profile-label-placeholder{height:13px;width:56%;margin:0 auto;border-radius:8px;background:var(--line);opacity:.7}html.hsk-pwa-browser #s-profile .profile-accuracy.pwa-profile-accuracy-error{position:relative}html.hsk-pwa-browser #s-profile .profile-accuracy.pwa-profile-accuracy-error .hsk-pwa-profile-stats-error{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;border-radius:17px;background:var(--hsk-card-surface,var(--paper));color:var(--ink2);text-align:center;padding:12px}html.hsk-pwa-browser #s-profile .profile-accuracy.pwa-profile-accuracy-error .hsk-pwa-profile-stats-error p{margin:0}@media(prefers-reduced-motion:no-preference){html.hsk-pwa-browser #s-profile .profile-accuracy.hsk-pwa-profile-accuracy-loading .pwa-profile-label-placeholder{animation:hsk-pwa-layout-pulse 1.5s ease-in-out infinite alternate}}@media(prefers-reduced-motion:reduce){html.hsk-pwa-browser #s-profile .profile-accuracy.hsk-pwa-profile-accuracy-loading .pwa-profile-label-placeholder{animation:none!important}}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell .mashq-group .pwa-practice-row{display:flex;align-items:center;gap:12px;min-height:68px;margin:0;padding:12px;width:100%;border:0;border-top:1px solid var(--line);background:transparent}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell .mashq-group .pwa-practice-row:first-child{border-top:0}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell .pwa-practice-row .rt{flex:1;min-width:0}/* Measured Practice text-wrap reserves; keep same actual card heights at 320/390/430px. */@media(max-width:400px){html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(2){min-height:80px}}@media(max-width:340px){html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(1),html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(2),html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(4){min-height:78px}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(6)>.pwa-practice-row:nth-child(1){min-height:80px}}html.hsk-pwa-browser #s-voice>.pwa-voice-shell>.htop{padding-top:6px}html.hsk-pwa-browser #s-rating .pwa-rating-empty{box-sizing:border-box;min-height:305px;margin:0 16px;padding:36px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;color:var(--ink2)}html.hsk-pwa-browser #s-rating .pwa-rating-empty p{margin:0;max-width:280px}html.hsk-pwa-browser .pwa-profile-shell .p45-profile-streak-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}/* Pull-to-refresh (task 2.10): the refreshed regions wait behind their own skeleton. */html.hsk-pwa-browser [data-pwa-ptr-hold]{display:none!important}</style>
+/* PWA only: paint a stable shell before the authenticated course-map API.The Telegram Mini App keeps its existing cinematic launch and layout. */html.hsk-pwa-browser #hsk-launch-splash{display:none!important}.pwa-initial-shell{display:none}html.hsk-pwa-browser .pwa-initial-shell{display:block;max-width:var(--read);margin:0 auto;padding:15px 18px 32px}html.hsk-pwa-browser .pwa-initial-shell[aria-busy="true"]{min-height:540px}html.hsk-pwa-browser #s-course>.loading{display:none}/* Course launch skeleton (owner, 2026-11-30): the real course screen's shape, part for part (header, plan card, foundation card, lesson bar, path); no text or learner data. Pull-to-refresh reuses its parts. */html.hsk-pwa-browser #s-course>.pwa-initial-shell,html.hsk-pwa-browser #s-course .pwa-ptr-skel{max-width:none;margin:0;padding:0 0 32px}html.hsk-pwa-browser #s-course .pcs-top{position:sticky;top:var(--safe-t);z-index:5;background:var(--paper);box-shadow:0 8px 10px -10px rgba(33,29,23,.16)}html.hsk-pwa-browser #s-course .pcs-head{display:flex;align-items:center;gap:var(--hsk-space-2);min-height:calc(var(--hsk-space-12) + var(--hsk-space-4));padding:var(--hsk-space-2) var(--hsk-space-4);box-sizing:border-box}html.hsk-pwa-browser #s-course .pcs-level{width:55px;height:24px;border-radius:8px}html.hsk-pwa-browser #s-course .pcs-chip{display:flex;align-items:center;justify-content:center;flex:0 0 52px;width:52px;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:20px;background:var(--card)}html.hsk-pwa-browser #s-course .pcs-chip:first-of-type{margin-left:auto}html.hsk-pwa-browser #s-course .pcs-chip .pwa-layout-ink{width:24px;height:11px;border-radius:6px}html.hsk-pwa-browser #s-course .pcs-ring{display:block;flex:0 0 40px;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--paper),inset 0 0 0 6.5px var(--line);opacity:.7}html.hsk-pwa-browser #s-course .pcs-plan{padding:0 16px 10px}html.hsk-pwa-browser #s-course .pcs-plan-c{display:block;background:var(--ink);border-radius:18px;padding:12px 14px 14px}html.hsk-pwa-browser #s-course .pcs-plan-h{display:block;width:104px;height:13px;border-radius:7px}html.hsk-pwa-browser #s-course .pcs-tpath{display:flex;align-items:flex-start;margin-top:6px;padding:9px 0}html.hsk-pwa-browser #s-course .pcs-tstep{flex:1 1 0;min-width:56px;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateY(-9px)}html.hsk-pwa-browser #s-course .pcs-tstep.dn{transform:translateY(9px)}html.hsk-pwa-browser #s-course .pcs-tnode{display:block;width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.2)}html.hsk-pwa-browser #s-course .pcs-tlbl{display:block;width:40px;height:13px;border-radius:6px}html.hsk-pwa-browser #s-course .pcs-plan-h,html.hsk-pwa-browser #s-course .pcs-tlbl{background:rgba(255,255,255,.16)}html.hsk-pwa-browser #s-course .pcs-tgo{display:block;height:38px;margin-top:10px;border-radius:12px;background:var(--gold);opacity:.45}@media(min-width:900px){html.hsk-pwa-browser #s-course .pcs-plan{display:none}}html.hsk-pwa-browser #s-course .pcs-found{display:flex;align-items:center;gap:13px;margin:8px 16px 18px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}html.hsk-pwa-browser #s-course .pcs-fi{flex:0 0 50px;width:50px;height:50px;border-radius:15px}html.hsk-pwa-browser #s-course .pcs-ft{flex:1;min-width:0;display:flex;flex-direction:column}html.hsk-pwa-browser #s-course .pcs-fh{width:62%;height:15px;margin:2px 0 4px}html.hsk-pwa-browser #s-course .pcs-fs{width:94%;height:11px;margin:3px 0 2.8px}html.hsk-pwa-browser #s-course .pcs-fs+.pcs-fs{width:70%}html.hsk-pwa-browser #s-course .pcs-f3{display:none}@media(max-width:359px){html.hsk-pwa-browser #s-course .pcs-f3{display:block;width:40%}}html.hsk-pwa-browser #s-course .pcs-fb{flex:0 0 76px;width:76px;height:35px;border-radius:12px}html.hsk-pwa-browser #s-course .pcs-uban{height:43px;margin:8px 16px 0;border-radius:14px}html.hsk-pwa-browser #s-course .pcs-path{position:relative;padding:8px 0 2px}/* The path line is the real screen's own (drawTrails), at the same node centres; being a picture sized by its attributes, it also lets WebKit paint the first frame before the scripts arrive (a CSS-sized SVG does not count there). */html.hsk-pwa-browser #s-course .pcs-trail{position:absolute;left:50%;top:0;margin-left:-100px;overflow:visible;pointer-events:none}html.hsk-pwa-browser #s-course .pcs-trail path{fill:none;stroke:#ebe2cc;stroke-width:34;stroke-linecap:round}html.hsk-pwa-browser #s-course .pcs-trail .dot{stroke:rgba(255,255,255,.8);stroke-width:4;stroke-dasharray:.5 16}html.hsk-pwa-browser #s-course .pcs-prow{position:relative;height:84px;display:flex;justify-content:center}html.hsk-pwa-browser #s-course .pcs-nw{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px}html.hsk-pwa-browser #s-course .pcs-node{width:64px;height:64px;border-radius:50%;background:var(--line);box-shadow:0 4px 0 #d8d2c4;opacity:1;animation:none} /* opaque like a locked lesson, so the path line stays behind it */html.hsk-pwa-browser #s-course .pcs-nl{width:56px;height:11px;border-radius:6px;margin-top:2px}html.hsk-pwa-browser #s-course .pcs-nn{width:34px;height:9px;border-radius:5px;margin-top:-2px}html.hsk-pwa-browser #s-mashq>.pwa-initial-shell,html.hsk-pwa-browser #s-voice>.pwa-initial-shell,html.hsk-pwa-browser #s-rating>.pwa-initial-shell,html.hsk-pwa-browser #s-profile>.pwa-initial-shell{padding:0 0 32px;max-width:var(--read)}html.hsk-pwa-browser .pwa-layout-ink{display:block;background:var(--line);border-radius:9px;opacity:.7}html.hsk-pwa-browser .pwa-practice-sub{width:74%;height:14px}html.hsk-pwa-browser .pwa-practice-group-title{width:45%;height:13px}html.hsk-pwa-browser .pwa-practice-row .ti2{width:40px;height:40px;flex-shrink:0}html.hsk-pwa-browser .pwa-practice-row .ar{width:14px;height:14px;flex-shrink:0}html.hsk-pwa-browser .pwa-practice-row .pwa-row-title{width:67%;height:15px;margin-bottom:7px}html.hsk-pwa-browser .pwa-practice-row .pwa-row-sub{width:91%;height:12px}html.hsk-pwa-browser .pwa-voice-shell .voicebox .pwa-layout-ink{background:rgba(255,255,255,.24)}html.hsk-pwa-browser .pwa-voice-panda{width:100%;height:100%;border-radius:50%}html.hsk-pwa-browser .pwa-voice-title{width:60%;height:22px;margin:0 auto 4px}html.hsk-pwa-browser .pwa-voice-description{width:87%;height:13px;margin:0 auto 8px}html.hsk-pwa-browser .pwa-voice-description.short{width:64%}html.hsk-pwa-browser .pwa-voice-quota{height:13px;width:55%;margin:0 auto}html.hsk-pwa-browser .pwa-voice-call{width:100%;max-width:300px;height:48px;margin:0 auto;border-radius:24px;background:#E04A40!important;opacity:.55}html.hsk-pwa-browser .pwa-profile-action{width:42px;height:42px;border-radius:50%}html.hsk-pwa-browser .pwa-profile-shell .pav{width:70px;height:70px;border:0;border-radius:18px}html.hsk-pwa-browser .pwa-profile-name{width:56%;height:18px;margin:0 0 8px}html.hsk-pwa-browser .pwa-profile-badge{width:42%;height:20px;border-radius:999px}html.hsk-pwa-browser .pwa-profile-friends{width:56%;height:16px}html.hsk-pwa-browser .pwa-profile-section{width:40%;height:13px}html.hsk-pwa-browser .pwa-profile-calendar{height:74px;margin:0 16px;border-radius:16px}html.hsk-pwa-browser .pwa-profile-calendar-content{width:85%;height:40px;margin:16px auto}html.hsk-pwa-browser .pwa-profile-ach-icon{width:30px;height:30px;flex:0 0 30px}html.hsk-pwa-browser .pwa-profile-ach-text{width:70%;height:42px}@media(max-width:340px){html.hsk-pwa-browser .pwa-profile-ach-text{height:49px}}html.hsk-pwa-browser #s-rating .pwa-rating-body.hsk-pwa-section-loading{padding:0;min-height:0}html.hsk-pwa-browser #s-rating .pwa-rating-trophy{width:100%;aspect-ratio:150/160;border-radius:18px 18px 8px 8px;clip-path:polygon(17% 0,83% 0,75% 66%,63% 80%,63% 86%,78% 88%,81% 100%,19% 100%,22% 88%,37% 86%,37% 80%,25% 66%);background:var(--line)}html.hsk-pwa-browser #s-rating .pwa-rating-tier{width:72%;height:14px;max-width:72%}html.hsk-pwa-browser #s-rating .pwa-rating-member{width:68%;height:14px}html.hsk-pwa-browser #s-rating .pwa-rating-topfive{width:54%;height:13px}html.hsk-pwa-browser #s-rating .pwa-rating-row{min-height:61px;cursor:default;pointer-events:none}html.hsk-pwa-browser #s-rating .pwa-rating-rank{width:24px;height:24px;flex:0 0 24px}html.hsk-pwa-browser #s-rating .pwa-rating-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:11px}html.hsk-pwa-browser #s-rating .pwa-rating-name{height:15px;flex:1;min-width:0;max-width:55%}html.hsk-pwa-browser #s-rating .pwa-rating-score{height:14px;width:34px;flex:0 0 34px;margin-left:auto}html.hsk-pwa-browser #s-rating .pwa-rating-body{position:relative}html.hsk-pwa-browser #s-rating .pwa-rating-error{position:absolute;top:30px;left:16px;right:16px;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.1)}html.hsk-pwa-browser #s-rating .pwa-friends-body{min-height:300px}html.hsk-pwa-browser #s-rating .pwa-friends-body .pwa-friends-invite{height:100px;margin:0 16px 10px;border-radius:16px;background:var(--line)}html.hsk-pwa-browser #s-rating .pwa-friends-body .pwa-friends-summary{height:76px;margin:0 16px 10px;border-radius:16px;background:var(--line)}@keyframes hsk-pwa-layout-pulse{from{opacity:.55}to{opacity:.86}}@keyframes hsk-pwa-rating-settle{from{opacity:.82}to{opacity:1}}@media(prefers-reduced-motion:no-preference){html.hsk-pwa-browser .pwa-initial-shell .pwa-layout-ink,html.hsk-pwa-browser .hsk-pwa-section-loading .pwa-layout-ink,html.hsk-pwa-browser #s-course .pwa-initial-shell :is(.pcs-ring,.pcs-plan-h,.pcs-tnode,.pcs-tlbl,.pcs-tgo){animation:hsk-pwa-layout-pulse 1.5s ease-in-out infinite alternate}html.hsk-pwa-browser #s-course>.pwa-course-settle{animation:hsk-pwa-rating-settle 200ms ease-out both}html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium,html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium-queue,html.hsk-pwa-browser #s-rating.pwa-rating-settle .lr{animation:hsk-pwa-rating-settle 200ms ease-out both}}@media(prefers-reduced-motion:reduce){html.hsk-pwa-browser .pwa-initial-shell .pwa-layout-ink,html.hsk-pwa-browser .hsk-pwa-section-loading .pwa-layout-ink,html.hsk-pwa-browser #s-course .pwa-initial-shell :is(.pcs-ring,.pcs-plan-h,.pcs-tnode,.pcs-tlbl,.pcs-tgo),html.hsk-pwa-browser #s-course>.pwa-course-settle{animation:none!important}html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium,html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium-queue,html.hsk-pwa-browser #s-rating.pwa-rating-settle .lr{animation:none!important}}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell .mashq-group .pwa-practice-row{display:flex;align-items:center;gap:12px;min-height:68px;margin:0;padding:12px;width:100%;border:0;border-top:1px solid var(--line);background:transparent}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell .mashq-group .pwa-practice-row:first-child{border-top:0}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell .pwa-practice-row .rt{flex:1;min-width:0}/* Measured Practice text-wrap reserves; keep same actual card heights at 320/390/430px. */@media(max-width:400px){html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(2){min-height:80px}}@media(max-width:340px){html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(1),html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(2),html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(4){min-height:78px}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(6)>.pwa-practice-row:nth-child(1){min-height:80px}}html.hsk-pwa-browser #s-voice>.pwa-voice-shell>.htop{padding-top:6px}html.hsk-pwa-browser #s-rating .pwa-rating-empty{box-sizing:border-box;min-height:305px;margin:0 16px;padding:36px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;color:var(--ink2)}html.hsk-pwa-browser #s-rating .pwa-rating-empty p{margin:0;max-width:280px}html.hsk-pwa-browser .pwa-profile-shell .p45-profile-streak-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}/* Pull-to-refresh (task 2.10): the refreshed regions wait behind their own skeleton. */html.hsk-pwa-browser [data-pwa-ptr-hold]{display:none!important}</style>
 <link rel="stylesheet" href="/course_v3_data/iphone-pwa-glass.css?v=20261204-46b0a306fda2">
 <link rel="stylesheet" href="/course_v3_data/iphone-pwa-shake-report.css?v=20261105-c97d140b3930">
 <link href="/course_v3_data/desktop-download.css?v=20261110-d3164c95f1bd" rel="stylesheet">
@@ -1723,7 +1755,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
   <div class="scr" id="s-mashq"><div class="pwa-initial-shell pwa-mashq-shell" role="status" aria-busy="true" aria-label="Загрузка"><div class="htop"><h1 class="section-title" data-pwa-shell-label="mashq">Практика</h1></div><div class="phead"><div class="sub"><span class="pwa-layout-ink pwa-practice-sub" aria-hidden="true"></span></div></div><div class="sech"><span class="pwa-layout-ink pwa-practice-group-title" aria-hidden="true"></span></div><div class="mashq-group"><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div></div><div class="sech"><span class="pwa-layout-ink pwa-practice-group-title" aria-hidden="true"></span></div><div class="mashq-group"><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div><div class="pwa-practice-row" aria-hidden="true"><span class="ti2 pwa-layout-ink"></span><span class="rt"><span class="pwa-layout-ink pwa-row-title" aria-hidden="true"></span><span class="pwa-layout-ink pwa-row-sub" aria-hidden="true"></span></span><span class="ar pwa-layout-ink"></span></div></div></div></div>
   <div class="scr" id="s-voice"><div class="pwa-initial-shell pwa-voice-shell" role="status" aria-busy="true" aria-label="Загрузка"><div class="htop"><h1 class="section-title" data-pwa-shell-label="voice">AI Voice</h1></div><div class="voicebox" aria-hidden="true"><div class="pd"><span class="pwa-layout-ink pwa-voice-panda" aria-hidden="true"></span></div><h3><span class="pwa-layout-ink pwa-voice-title" aria-hidden="true"></span></h3><p><span class="pwa-layout-ink pwa-voice-description" aria-hidden="true"></span></p><p class="voice-quota"><span class="pwa-layout-ink pwa-voice-quota" aria-hidden="true"></span></p><span class="pwa-layout-ink pwa-voice-call" aria-hidden="true"></span></div></div></div>
   <div class="scr" id="s-rating"><div class="pwa-initial-shell pwa-rating-shell" role="status" aria-busy="true" aria-label="Загрузка"><h1 class="section-title rating-title" data-pwa-shell-label="rating">Рейтинг</h1><div class="pwa-rating-body"><div class="rating-podium" aria-hidden="true"><div class="rating-podium-list"><div class="rating-podium-item"><div class="rating-cup"><span class="pwa-layout-ink pwa-rating-trophy" aria-hidden="true"></span></div><div class="rating-pedestal"><span class="rating-cup-label pwa-layout-ink pwa-rating-tier"></span></div></div><div class="rating-podium-item main"><div class="rating-cup"><span class="pwa-layout-ink pwa-rating-trophy" aria-hidden="true"></span></div><div class="rating-pedestal"><span class="rating-cup-label pwa-layout-ink pwa-rating-tier"></span></div></div><div class="rating-podium-item"><div class="rating-cup"><span class="pwa-layout-ink pwa-rating-trophy" aria-hidden="true"></span></div><div class="rating-pedestal"><span class="rating-cup-label pwa-layout-ink pwa-rating-tier"></span></div></div></div><div class="rating-podium-meta"><span class="pwa-layout-ink pwa-rating-member" aria-hidden="true"></span></div></div><div class="rating-podium-queue" aria-hidden="true"><span class="pwa-layout-ink pwa-rating-topfive" aria-hidden="true"></span></div><div class="lr pwa-rating-row" aria-hidden="true"><span class="med pwa-layout-ink pwa-rating-rank"></span><span class="av pwa-layout-ink pwa-rating-avatar"></span><span class="nm pwa-layout-ink pwa-rating-name"></span><span class="xp pwa-layout-ink pwa-rating-score"></span></div><div class="lr pwa-rating-row" aria-hidden="true"><span class="med pwa-layout-ink pwa-rating-rank"></span><span class="av pwa-layout-ink pwa-rating-avatar"></span><span class="nm pwa-layout-ink pwa-rating-name"></span><span class="xp pwa-layout-ink pwa-rating-score"></span></div><div class="lr pwa-rating-row" aria-hidden="true"><span class="med pwa-layout-ink pwa-rating-rank"></span><span class="av pwa-layout-ink pwa-rating-avatar"></span><span class="nm pwa-layout-ink pwa-rating-name"></span><span class="xp pwa-layout-ink pwa-rating-score"></span></div><div class="lr pwa-rating-row" aria-hidden="true"><span class="rk pwa-layout-ink pwa-rating-rank"></span><span class="av pwa-layout-ink pwa-rating-avatar"></span><span class="nm pwa-layout-ink pwa-rating-name"></span><span class="xp pwa-layout-ink pwa-rating-score"></span></div><div class="lr pwa-rating-row" aria-hidden="true"><span class="rk pwa-layout-ink pwa-rating-rank"></span><span class="av pwa-layout-ink pwa-rating-avatar"></span><span class="nm pwa-layout-ink pwa-rating-name"></span><span class="xp pwa-layout-ink pwa-rating-score"></span></div></div></div></div>
-  <div class="scr" id="s-profile"><div class="pwa-initial-shell pwa-profile-shell" role="status" aria-busy="true" aria-label="Загрузка"><div class="htop profile-head"><h1 class="profile-title" data-pwa-shell-label="profile">Профиль</h1><div class="profile-head-actions"><span class="pwa-layout-ink pwa-profile-action" aria-hidden="true"></span><span class="pwa-layout-ink pwa-profile-action" aria-hidden="true"></span></div></div><div class="phero" aria-hidden="true"><span class="pav pwa-layout-ink"></span><div class="profile-hero-content"><span class="pwa-layout-ink pwa-profile-name" aria-hidden="true"></span><span class="pwa-layout-ink pwa-profile-badge" aria-hidden="true"></span></div></div><div class="profile-accuracy" aria-hidden="true"><div><div class="accuracy-ring pwa-layout-ink"></div><span class="pwa-layout-ink pwa-profile-stat-label" aria-hidden="true"></span></div><div><div class="accuracy-ring pwa-layout-ink"></div><span class="pwa-layout-ink pwa-profile-stat-label" aria-hidden="true"></span></div></div><div class="sech p45-profile-streak-heading"><span class="pwa-layout-ink pwa-profile-section" aria-hidden="true"></span><span class="pwa-layout-ink" style="width:44px;height:44px" aria-hidden="true"></span></div><div class="card2 pwa-profile-calendar" aria-hidden="true"><span class="pwa-layout-ink pwa-profile-calendar-content" aria-hidden="true"></span></div><div class="sech"><span class="pwa-layout-ink pwa-profile-section" aria-hidden="true"></span></div><div class="profile-compact-ach" aria-hidden="true"><div class="arow"><span class="pwa-layout-ink pwa-profile-ach-icon" aria-hidden="true"></span><span class="pwa-layout-ink pwa-profile-ach-text" aria-hidden="true"></span></div></div><div class="pwa-profile-promo-slot" aria-hidden="true"><span class="pwa-layout-ink pwa-profile-section"></span><span class="pwa-layout-ink pwa-profile-badge"></span></div><div class="profile-friends-link" aria-hidden="true"><span class="pwa-layout-ink pwa-profile-friends" aria-hidden="true"></span></div></div></div>
+  <div class="scr" id="s-profile"><div class="pwa-initial-shell pwa-profile-shell" role="status" aria-busy="true" aria-label="Загрузка"><div class="htop profile-head"><h1 class="profile-title" data-pwa-shell-label="profile">Профиль</h1><div class="profile-head-actions"><span class="pwa-layout-ink pwa-profile-action" aria-hidden="true"></span><span class="pwa-layout-ink pwa-profile-action" aria-hidden="true"></span></div></div><div class="phero" aria-hidden="true"><span class="pav pwa-layout-ink"></span><div class="profile-hero-content"><span class="pwa-layout-ink pwa-profile-name" aria-hidden="true"></span><span class="pwa-layout-ink pwa-profile-badge" aria-hidden="true"></span></div></div><div class="pwa-profile-promo-slot" aria-hidden="true"><span class="pwa-layout-ink pwa-profile-section"></span><span class="pwa-layout-ink pwa-profile-badge"></span></div><div class="sech p45-profile-streak-heading"><span class="pwa-layout-ink pwa-profile-section" aria-hidden="true"></span><span class="pwa-layout-ink" style="width:44px;height:44px" aria-hidden="true"></span></div><div class="card2 pwa-profile-calendar" aria-hidden="true"><span class="pwa-layout-ink pwa-profile-calendar-content" aria-hidden="true"></span></div><div class="sech"><span class="pwa-layout-ink pwa-profile-section" aria-hidden="true"></span></div><div class="profile-compact-ach" aria-hidden="true"><div class="arow"><span class="pwa-layout-ink pwa-profile-ach-icon" aria-hidden="true"></span><span class="pwa-layout-ink pwa-profile-ach-text" aria-hidden="true"></span></div></div><div class="profile-friends-link" aria-hidden="true"><span class="pwa-layout-ink pwa-profile-friends" aria-hidden="true"></span></div></div></div>
   <section class="scr" id="s-settings" aria-labelledby="hsk-pwa-settings-title"></section>
 
   <!-- Bo'lim tanishtiruvi: ekran USTIDA suzadi, layoutdan joy egallamaydi va
@@ -1785,7 +1817,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 </script>
 <!-- Reklama moduli: dars yakuni bloki uchun (mashq bo'limlari ham shu moduldan foydalanadi) -->
 <script src="/voice-live.js?v=20261114-43a09dcc7b1d"></script>
-<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-1c672dcfb10d"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-bffb131a155e"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script>
+<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-1c672dcfb10d"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-7f5961469fe1"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
 <script>
 /* ---------- i18n (default RU) ---------- */
 var I18N={
@@ -2456,6 +2488,13 @@ var PWA_COURSE_POST_PATHS={
   "/api/v3/lesson/complete":"/api/v3/pwa/lesson/complete",
   "/api/v3/adaptive/plan":"/api/v3/pwa/adaptive/plan",
   "/api/v3/adaptive/answer":"/api/v3/pwa/adaptive/answer",
+  "/api/v3/learning-loop/receipts/issue":"/api/v3/pwa/learning-loop/receipts/issue",
+  "/api/v3/learning-loop/receipts/start":"/api/v3/pwa/learning-loop/receipts/start",
+  "/api/v3/learning-loop/receipts/shown":"/api/v3/pwa/learning-loop/receipts/shown",
+  "/api/v3/learning-loop/receipts/answer":"/api/v3/pwa/learning-loop/receipts/answer",
+  "/api/v3/learning-loop/receipts/audio":"/api/v3/pwa/learning-loop/receipts/audio",
+  "/api/v3/learning-loop/receipts/observe":"/api/v3/pwa/learning-loop/receipts/observe",
+  "/api/v3/learning-loop/collection":"/api/v3/pwa/learning-loop/collection",
   "/api/v3/language":"/api/v3/pwa/language",
   "/api/v3/preferences":"/api/v3/pwa/preferences",
   "/api/v3/hints/dismiss":"/api/v3/pwa/hints/dismiss",
@@ -2471,7 +2510,8 @@ var PWA_COURSE_POST_PATHS={
   "/api/voice-practice/session/end":"/api/v3/pwa/voice/session/end"
 };
 function _apiGet(url,opts){
-  if(!PWA_COURSE_HOST)return fetch(url,{headers:{"X-Telegram-Init-Data":INIT_DATA},signal:opts&&opts.signal});
+  var extra=(opts&&opts.headers)||{};
+  if(!PWA_COURSE_HOST)return fetch(url,{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA},extra),signal:opts&&opts.signal});
   var parsed=new URL(url,location.href);
   if(parsed.origin!==location.origin)return Promise.reject(new Error("pwa_route_unavailable"));
   var mapped=PWA_COURSE_GET_PATHS[parsed.pathname];
@@ -2479,7 +2519,7 @@ function _apiGet(url,opts){
     mapped=parsed.pathname.replace("/api/v3/lesson/content/","/api/v3/pwa/lesson/content/");
   if(!mapped)return Promise.reject(new Error("pwa_route_unavailable"));
   return pwaCourseActor().then(function(actor){
-    return fetch(mapped+parsed.search,{credentials:"same-origin",cache:"no-store",redirect:"error",signal:opts&&opts.signal})
+    return fetch(mapped+parsed.search,{headers:extra,credentials:"same-origin",cache:"no-store",redirect:"error",signal:opts&&opts.signal})
       .then(function(response){
         // Read-only profile/referrals accept a cookie (not CSRF), so a login in
         // another tab could switch the HTTP actor while this PWA tab still
@@ -2500,7 +2540,7 @@ function _apiGet(url,opts){
 }
 function _apiPost(url,body,opts){
   if(!PWA_COURSE_HOST){
-    var init={method:"POST",headers:_apiHeaders(),body:JSON.stringify(body)};
+    var init={method:"POST",headers:Object.assign(_apiHeaders(),(opts&&opts.headers)||{}),body:JSON.stringify(body)};
     if(opts&&opts.keepalive)init.keepalive=true;
     if(opts&&opts.signal)init.signal=opts.signal;
     return fetch(url,init);
@@ -2514,7 +2554,7 @@ function _apiPost(url,body,opts){
   if(url==="/api/v3/lesson/start")delete payload.lang;
   return pwaCourseActor().then(function(actor){
     return fetch(mapped,{
-      method:"POST",headers:{"Content-Type":"application/json","X-HSK-PWA-CSRF":actor.csrf},
+      method:"POST",headers:Object.assign({"Content-Type":"application/json","X-HSK-PWA-CSRF":actor.csrf},(opts&&opts.headers)||{}),
       body:JSON.stringify(payload),credentials:"same-origin",cache:"no-store",redirect:"error",
       keepalive:!!(opts&&opts.keepalive),signal:opts&&opts.signal
     });
@@ -2591,7 +2631,10 @@ CHECKOUT_NAVIGATING=false; if((!INIT_DATA&&!PWA_COURSE_HOST)||!MAP)return;
 }catch(e){}
 /* Har bir Course sahifa ochilishi alohida analytics session. sessionStorage'da
    saqlash qayta ochilgan Mini Appni eski sessionga qo'shib yuborardi. */
-var COURSE_SESSION_ID="v3-"+Date.now()+"-"+Math.random().toString(36).slice(2,9);var LESSON_COMPLETION_PROOF="";
+var COURSE_SESSION_ID=(function(){try{if(window.crypto&&typeof crypto.randomUUID==="function")return crypto.randomUUID()}catch(e){}return "v3-"+Date.now()+"-"+Math.random().toString(36).slice(2,9)})();var LESSON_COMPLETION_PROOF="";
+/* Learning Loop 3.3: this renderer declares the capability; arm, mode and admission stay server-owned. */
+var LOOP_CAPABLE=!!((INIT_DATA||PWA_COURSE_HOST)&&typeof window.createLearningLoopReceiptLease==="function"&&COURSE_SESSION_ID.indexOf("v3-")!==0);
+function loopHeaders(){return LOOP_CAPABLE?{"X-HSK-Course-Capabilities":"learning_loop_v1"}:{}}
 function trackCourseEvent(event,payload,opts){
   if(!INIT_DATA&&!PWA_COURSE_HOST)return Promise.resolve({ok:false,skipped:true});
   if(PWA_COURSE_HOST&&["foundation_started","card_seen","interaction_completed","section_started","section_completed","lesson_started","test_started","training_started","mistake_review_started"].indexOf(event)<0)return Promise.resolve({ok:false,skipped:true});
@@ -2847,7 +2890,7 @@ function refreshCourseProgress(afterWrite){
       return updated;
     });
   return PROGRESS_REFRESH;
-}/* Pull-to-refresh (task 2.10, design decision 14; iphone-pwa-refresh.js). The tab's regions re-request their data in place behind their existing skeletons; the header, bell, settings and nav stay real. Success renders the new content; a failure puts the previous content back with one toast. Returns null when the page cannot refresh in place (the caller reloads). */function pwaPtrHold(region,parent,hide,skeleton,cls,align){  if(!skeleton||!hide.length)return null;var y=align&&align.getClientRects().length?align.getBoundingClientRect().top:null;  var s=document.createElement("div");s.className="pwa-initial-shell pwa-ptr-skel"+(cls?" "+cls:"");s.setAttribute("role","status");s.setAttribute("aria-busy","true");  s.setAttribute("aria-label",commonMessage("state.loading",({ru:"Загрузка…",tj:"Боргирӣ…",uz:"Yuklanmoqda…"}[LANG]||"Загрузка…")));s.innerHTML=skeleton;  hide.forEach(function(n){n.setAttribute("data-pwa-ptr-hold","")});parent.appendChild(s);var first=s.firstElementChild;if(y!==null&&first){var d=y-first.getBoundingClientRect().top;if(Math.abs(d)>=1)first.style.marginTop=parseFloat(getComputedStyle(first).marginTop)+d+"px"}  return function(){if(!s.isConnected)return false;s.remove();region.querySelectorAll("[data-pwa-ptr-hold]").forEach(function(n){n.removeAttribute("data-pwa-ptr-hold")});return true};}function pwaPtrHoldCourse(){  var region=$("#s-course"),left=region.querySelector(":scope>.cleft"),top=left&&left.querySelector(":scope>.ctop"),hide=[];if(!top)return null;  Array.prototype.forEach.call(region.children,function(n){if(n!==left)hide.push(n)});  Array.prototype.forEach.call(left.children,function(n){if(n!==top)hide.push(n)});  Array.prototype.forEach.call(top.children,function(n){if(!n.classList.contains("htop"))hide.push(n)});  var sk=PWA_PTR_COURSE_SKELETON,plan=top.querySelector(":scope>.tplan"),main=left.querySelector(":scope>.cmain>*");if(!sk)return null;plan=plan&&plan.getClientRects().length?plan:null;  /* the copy starts with the block the screen starts with: the plan card when it shows, then the foundation card when it is there, then lessons */  var html=(plan?sk.plan:"")+(left.querySelector(":scope>.cmain>.foundation-entry")?sk.found:"")+sk.path;return pwaPtrHold(region,left,hide,html,"",plan||main);}function pwaPtrHoldProfile(){  var region=$("#s-profile"),hide=[];if(!region.querySelector(":scope>.phero"))return null;  Array.prototype.forEach.call(region.children,function(n){if(!n.matches(".htop,.phero"))hide.push(n)});  return pwaPtrHold(region,region,hide,PWA_PTR_PROFILE_SKELETON,"pwa-profile-shell");}function pwaPtrRating(){  if(ratingTabCur==="friends"){    if(!referralMeta.loaded||referralMeta.loading)return Promise.resolve(true);    var ref=referralMeta;referralMeta=Object.assign({},ref,{loading:true});_renderRatingContent();    return loadReferrals().then(function(){_renderRatingContent();return true},function(){referralMeta=ref;_renderRatingContent();return false});  }  if(!ratingMeta.loaded||ratingMeta.loading||ratingPending)return Promise.resolve(true);  var meta=ratingMeta;ratingMeta=Object.assign({},meta,{loading:true});ratingPending=true;_renderRatingContent();  return loadLatestRating().then(function(){ratingPending=false;_renderRatingContent();return true},function(){ratingPending=false;ratingMeta=meta;_renderRatingContent();return false});}function pwaPullRefresh(tab){  if(!PWA_COURSE_HOST||!MAP||!Array.isArray(MAP.units)||PWA_COURSE_LOAD_FAILED||MAP.course_access_locked||SCREEN!==tab)return null;  var jobs=[];  if(tab==="rating")jobs.push(pwaPtrRating());  else if(tab==="course"||tab==="profile"){    var release=tab==="profile"?pwaPtrHoldProfile():pwaPtrHoldCourse();    jobs.push(refreshCourseProgress().then(function(ok){var held=release?release():true;return !!ok||!held}));    if(tab==="profile")jobs.push(loadProfileDetail(true));  }else return null;  return Promise.all(jobs).then(function(results){var ok=results.indexOf(false)<0;if(!ok)toast(courseMessage("courseLoadError.body",""),2600);return ok});}
+}/* Pull-to-refresh (task 2.10, design decision 14; iphone-pwa-refresh.js). The tab's regions re-request their data in place behind their existing skeletons; the header, bell, settings and nav stay real. Success renders the new content; a failure puts the previous content back with one toast. Returns null when the page cannot refresh in place (the caller reloads). */function pwaPtrHold(region,parent,hide,skeleton,cls,align){  if(!skeleton||!hide.length)return null;var y=align&&align.getClientRects().length?align.getBoundingClientRect().top:null;  var s=document.createElement("div");s.className="pwa-initial-shell pwa-ptr-skel"+(cls?" "+cls:"");s.setAttribute("role","status");s.setAttribute("aria-busy","true");  s.setAttribute("aria-label",commonMessage("state.loading",({ru:"Загрузка…",tj:"Боргирӣ…",uz:"Yuklanmoqda…"}[LANG]||"Загрузка…")));s.innerHTML=skeleton;  hide.forEach(function(n){n.setAttribute("data-pwa-ptr-hold","")});parent.appendChild(s);var first=s.firstElementChild;if(y!==null&&first){var d=y-first.getBoundingClientRect().top;if(Math.abs(d)>=1)first.style.marginTop=parseFloat(getComputedStyle(first).marginTop)+d+"px"}  return function(){if(!s.isConnected)return false;s.remove();region.querySelectorAll("[data-pwa-ptr-hold]").forEach(function(n){n.removeAttribute("data-pwa-ptr-hold")});return true};}function pwaPtrHoldCourse(){  var region=$("#s-course"),left=region.querySelector(":scope>.cleft"),top=left&&left.querySelector(":scope>.ctop"),hide=[];if(!top)return null;  Array.prototype.forEach.call(region.children,function(n){if(n!==left)hide.push(n)});  Array.prototype.forEach.call(left.children,function(n){if(n!==top)hide.push(n)});  Array.prototype.forEach.call(top.children,function(n){if(!n.classList.contains("htop"))hide.push(n)});  var sk=PWA_PTR_COURSE_SKELETON,plan=top.querySelector(":scope>.tplan"),main=left.querySelector(":scope>.cmain>*");if(!sk)return null;plan=plan&&plan.getClientRects().length?plan:null;  /* the copy starts with the block the screen starts with: the plan card when it shows, then the foundation card when it is there, then lessons */  var html=(plan?sk.plan:"")+(left.querySelector(":scope>.cmain>.foundation-entry")?sk.found:"")+sk.path;return pwaPtrHold(region,left,hide,html,"",plan||main);}function pwaPtrHoldProfile(){  var region=$("#s-profile"),hide=[];if(!region.querySelector(":scope>.phero"))return null;  Array.prototype.forEach.call(region.children,function(n){if(!n.matches(".htop,.phero"))hide.push(n)});  return pwaPtrHold(region,region,hide,PWA_PTR_PROFILE_SKELETON,"pwa-profile-shell");}function pwaPtrRating(){  if(ratingTabCur==="friends"){    if(!referralMeta.loaded||referralMeta.loading)return Promise.resolve(true);    var ref=referralMeta;referralMeta=Object.assign({},ref,{loading:true});_renderRatingContent();    return loadReferrals().then(function(){_renderRatingContent();return true},function(){referralMeta=ref;_renderRatingContent();return false});  }  if(!ratingMeta.loaded||ratingMeta.loading||ratingPending)return Promise.resolve(true);  var meta=ratingMeta;ratingMeta=Object.assign({},meta,{loading:true});ratingPending=true;_renderRatingContent();  return loadLatestRating().then(function(){ratingPending=false;_renderRatingContent();return true},function(){ratingPending=false;ratingMeta=meta;_renderRatingContent();return false});}function pwaPullRefresh(tab){  if(!PWA_COURSE_HOST||!MAP||!Array.isArray(MAP.units)||PWA_COURSE_LOAD_FAILED||MAP.course_access_locked||SCREEN!==tab)return null;  var jobs=[];  if(tab==="rating")jobs.push(pwaPtrRating());  else if(tab==="course"||tab==="profile"){    var release=tab==="profile"?pwaPtrHoldProfile():pwaPtrHoldCourse();    jobs.push(refreshCourseProgress().then(function(ok){var held=release?release():true;return !!ok||!held}));    if(tab==="profile"){jobs.push(loadProfileDetail(true));if(LOOP_WORDS.state==="ready")jobs.push(loopWordsLoad())};  }else return null;  return Promise.all(jobs).then(function(results){var ok=results.indexOf(false)<0;if(!ok)toast(courseMessage("courseLoadError.body",""),2600);return ok});}
 function notifTimesHtml(){var legacy={uz:{head:"Bot quyidagi holatlarda xabar yuboradi:",items:["Reytingda kimdir sizdan o'zib ketsa","Kun tugayotganda darsni hali bajarmagan bo'lsangiz","Ketma-ket kunlar seriyangiz uzilish xavfida bo'lsa"]},ru:{head:"Бот пришлёт уведомление, когда:",items:["кто-то обгоняет вас в рейтинге","день заканчивается, а урок ещё не пройден","ваша серия дней под угрозой"]},tj:{head:"Бот вақте огоҳӣ мефиристад, ки:",items:["касе дар рейтинг аз шумо пеш меравад","рӯз ба охир мерасаду дарс иҷро нашудааст","силсилаи рӯзҳои пайдарпайи шумо дар хатар аст"]}}[LANG]||{head:"",items:[]};var c={head:courseMessage("notifTimes.head",legacy.head),items:[courseMessage("notifTimes.item0",legacy.items[0]),courseMessage("notifTimes.item1",legacy.items[1]),courseMessage("notifTimes.item2",legacy.items[2])]};return '<b style="color:var(--ink);font-weight:500">'+esc(c.head)+'</b>'+c.items.map(function(x){return '<div style="margin-top:3px">• '+esc(x)+'</div>'}).join("");}
 var SHEET_RETURN_FOCUS=null;
 function setSheetBackgroundInert(value){
@@ -3055,6 +3098,7 @@ var App={
     stopTourAudio();
     $("#flow").classList.remove("on");edgeGlow(0);flushPendingCenterAd();
     if(typeof adaptiveReset==="function")adaptiveReset();
+    if(typeof loopReset==="function")loopReset();
   },
   openWriter:function(ch){
     if(!ch)return;
@@ -3101,19 +3145,20 @@ var App={
     var statLbl=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.statLbl.copy1",{uz:{xp:"TAJRIBA",acc:"ANIQLIK",time:"VAQT"},ru:{xp:"ОПЫТ",acc:"ТОЧНОСТЬ",time:"ВРЕМЯ"},tj:{xp:"ТАҶРИБА",acc:"ДАҚИҚӢ",time:"ВАҚТ"}})[LANG]||{xp:"XP",acc:"%",time:"⏱"};statLbl={xp:courseMessage("levelStats.xp",statLbl.xp),acc:courseMessage("levelStats.acc",statLbl.acc),time:courseMessage("levelStats.time",statLbl.time)};
     var spent=Flow&&Flow.startedAt?Math.min(3600,Math.max(0,Math.round((Date.now()-Flow.startedAt)/1000))):0;
     var spentTxt=Math.floor(spent/60)+":"+String(spent%60).padStart(2,"0");
+    var loopFrame=(type==="lesson"||type==="checkpoint")&&!firstCp&&extra&&extra.loopResult||null,loopTile=loopFrame?loopCollectionTile(loopFrame):null;
     var lessonRows=[[String(awardedXp),statLbl.xp]];
     if(Flow&&Flow.graded)lessonRows.push([acc+"%",statLbl.acc,"a-jade"]);
-    if(Flow&&Flow.startedAt)lessonRows.push([spentTxt,statLbl.time,"a-blue"]);
+    if(loopTile)lessonRows.push(loopTile);else if(Flow&&Flow.startedAt)lessonRows.push([spentTxt,statLbl.time,"a-blue"]);
     var V={lesson:{emb:'<span class="h2 han">毕</span>',h:lessonHeadline(acc,(Flow&&Flow.correct||0)*31+(Flow&&Flow.graded||0)*7+awardedXp)||courseMessage("lessonDone",lu.lessonH),p:lessonMotivation(acc,doneCount)||lu.lessonP,rw:lessonRows},
       /* checkpoint: HSK darsining yakuniy mustahkamlash qismi tugadi — kattaroq bayram */
-      checkpoint:{emb:'<span class="h2 han">胜</span>',h:lu.cpH.replace("{n}",cpSrc),p:lu.cpP,rw:xpRows},
+      checkpoint:{emb:'<span class="h2 han">胜</span>',h:lu.cpH.replace("{n}",cpSrc),p:lu.cpP,rw:loopTile?xpRows.concat([loopTile]):xpRows},
       level:{emb:'<span class="h2 han">二</span>',h:levelCopy.h||lu.levelH,p:levelCopy.p||lu.levelP,rw:levelRows},
       xp:{emb:'<small>'+lu.lvl+'</small><b>5</b>',h:lu.xpH,p:lu.xpP,rw:xpRows}}[type||"lesson"];
-    if(!$("#lu-rays").innerHTML){var r="";for(var a=0;a<24;a++)r+='<rect x="99" y="0" width="2" height="100" fill="#FFC800" transform="rotate('+(a*15)+' 100 100)"/>';$("#lu-rays").innerHTML=r;}
     var rewards=V.rw&&V.rw.length?'<div class="lu-rewards">'+V.rw.map(function(x){return '<div class="lu-rw '+(x[2]||"")+'"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div>'}).join("")+'</div>':"";
     var t0=type||"lesson";
     var learningLesson=t0==="lesson"&&extra&&extra.learningLesson;
     var topic=learningLesson?learningResultTopicHtml(learningLesson):"";
+    var loopMission=loopFrame?loopMissionHtml(loopFrame):"";if(loopMission)topic=loopMission;
     var review=learningLesson?learningResultReviewHtml(data.learning_result.review):"";
     var finishChar=(t0==="checkpoint"||t0==="level")?"dragon":"panda";
     /* Normal darsda Panda asosiy maskot bo'lib qoladi; checkpoint/level
@@ -3123,18 +3168,32 @@ var App={
       var streak=window._pendingStreak;
       var showStreak=!!(streak&&streak.extended&&Number(streak.now)>0);
       var heading=learningLesson?esc(lu.lessonH):V.h;
+      /* Bir ekranda bitta fikr (egasi, 2026-12-07): 1-qadam — bayram va natija plitkalari;
+         o'rganilgan narsa (vazifa yoki mavzu va xato tahlili) bo'lsa, u alohida 2-qadamda. */
+      var detail=learningLesson||loopMission?topic+review:"";
       $("#lu-stage").innerHTML='<div class="lu-emb">'+V.emb+'</div><h2>'+heading+'</h2>'
-        +(learningLesson?topic:'<p>'+V.p+'</p>')+rewards+review;
+        +(detail?'':'<p>'+V.p+'</p>')+rewards;
       /* A completed part whose next part is ready ends on that part's sheet. */
       var toNextPart=!firstCp&&t0!=="level"&&typeof window._pendingCheckpointNextIdx==="number";
-      $("#lu-cta").setAttribute("onclick",(showStreak?"event.stopPropagation();":"")+(firstCp?(showStreak?"App.showStreakScreen('checkpoint')":"App.openCheckpointNext()"):toNextPart?(showStreak?"App.showStreakScreen('next')":"App.openCheckpointNext()"):(showStreak?"App.showStreakScreen()":"App.closeLevelUp()")));
+      var finalClick=(showStreak?"event.stopPropagation();":"")+(firstCp?(showStreak?"App.showStreakScreen('checkpoint')":"App.openCheckpointNext()"):toNextPart?(showStreak?"App.showStreakScreen('next')":"App.openCheckpointNext()"):(showStreak?"App.showStreakScreen()":"App.closeLevelUp()"));
       var nextLabel=courseMessage("nextLessonOpen",LANG==="ru"?"Открыть следующий урок":LANG==="tj"?"Кушодани дарси оянда":"Keyingi darsni ochish");
       var continueLabel=learningLesson?esc(courseMessage("learningResult.continue",lu.cont)):lu.cont;
-      $("#lu-cta").innerHTML='<i class="ti ti-arrow-right"></i> '+(firstCp&&!showStreak?nextLabel:continueLabel);
+      var loopQ=loopFrame&&toNextPart?loopNextQuestion(loopFrame):"";
+      var finalCta='<i class="ti ti-arrow-right"></i> '+(loopQ?'<span class="lu-cta-txt"><span>'+continueLabel+'</span><small>'+esc(loopQ)+'</small></span>':(firstCp&&!showStreak?nextLabel:continueLabel));
+      window._luDetail=detail?{html:detail,click:finalClick,cta:finalCta}:null;
+      $("#lu-cta").setAttribute("onclick",detail?"event.stopPropagation();App.luDetail()":finalClick);
+      $("#lu-cta").innerHTML=detail?'<i class="ti ti-arrow-right"></i> '+continueLabel:finalCta;
       $("#levelup").classList.add("on");
       setTimeout(function(){var e=document.querySelector("#lu-stage .lu-emb");if(e)e.classList.add("in")},60);
       if(!fxOff())luRain();beep([523,659,784,1046]);haptic("ok");
     });
+  },
+  /* Natijaning 2-qadami: o'rganilgan narsa. Tugma o'sha yerda asl yo'lini (streak, keyingi qism, yopish) oladi. */
+  luDetail:function(){
+    var d=window._luDetail,stage=$("#lu-stage"),cta=$("#lu-cta");window._luDetail=null;
+    if(!d||!stage||!cta||!$("#levelup").classList.contains("on"))return;
+    stage.innerHTML='<div class="lu-detail">'+d.html+'</div>';stage.scrollTop=0;
+    cta.setAttribute("onclick",d.click);cta.innerHTML=d.cta;haptic("light");
   },
   /* Duolingo uslubidagi alanga ekrani — dars tugagach */
   showStreakScreen:function(next){
@@ -3251,6 +3310,7 @@ var App={
     if(idx>=0&&allLessons()[idx])setTimeout(function(){openLessonSheet(idx)},80);
   },
   closeLevelUp:function(dest){
+    window._luDetail=null;
     if(!dest&&pendingRankUp){App.showRankUp();return}
     var ov=$("#levelup");ov.classList.remove("on");ov.classList.remove("cine");ov.classList.remove("sales-bridge");
     var cine=$("#lu-cine");if(cine)cine.innerHTML="";
@@ -3717,8 +3777,8 @@ function loadLessonData(lv,n){
   var key=lessonDataKey(lv,n),scope=localUserScope();
   if(LESSON_DATA_CACHE[key])return Promise.resolve(cloneJson(LESSON_DATA_CACHE[key]));
   if(LESSON_DATA_PROMISES[key])return LESSON_DATA_PROMISES[key].then(cloneJson);
-  var lessonRequest=PWA_COURSE_HOST?_apiGet(lessonDataUrl(lv,n)):
-    fetch(lessonDataUrl(lv,n),{headers:{"X-Telegram-Init-Data":INIT_DATA},cache:"no-store"});
+  var lessonRequest=PWA_COURSE_HOST?_apiGet(lessonDataUrl(lv,n),{headers:loopHeaders()}):
+    fetch(lessonDataUrl(lv,n),{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA},loopHeaders()),cache:"no-store"});
   LESSON_DATA_PROMISES[key]=lessonRequest.then(function(r){
     if(!r.ok){var error=new Error("not_found");error.status=r.status;throw error}
     return r.json();
@@ -4437,15 +4497,18 @@ function openLessonSheet(idx){
   if(l.status==="locked"){if(!canOfferSkipTest(l))return;if(skipQuotaBlocked())return openLockedLessonSheet(idx);return offerSkipTest(idx)}
   var names=partSecs(l),n=names.length;
   var prog=l.status==="done"?n:0;
-  var secs=names.map(function(s,k){var cls=k<prog?"done":(k===prog&&l.status==="current"?"cur":"lock");var ic=cls==="done"?'<i class="ti ti-check"></i>':(cls==="cur"?'<i class="ti ti-player-play"></i>':'<i class="ti ti-lock"></i>');return '<div class="sec '+cls+'"><span class="si2">'+ic+'</span><b>'+(k+1)+'. '+s+'</b></div>'}).join("");
+  /* Bosqichlar bitta ixcham chiziqda: holat rang bilan, joriy bosqich ajralib turadi (2026-12-07, egasi). */
+  var steps=names.map(function(s,k){var cls=k<prog?"done":(k===prog&&l.status==="current"?"cur":"lock");return '<li class="lstep '+cls+'"'+(cls==="cur"?' aria-current="step"':'')+'><i aria-hidden="true"></i><span>'+s+'</span></li>'}).join("");
+  /* Chiziq ostida bitta qator: joriy bosqich nomi va raqami; to'rtta nom tor ekranda bo'linib ketmaydi. */
+  var cap=n?'<p class="lsteps-cap" aria-hidden="true">'+(prog>=n?'<b class="ok"><i class="ti ti-check"></i> '+esc(courseMessage("done",T().done))+'</b><span>'+n+' / '+n+'</span>':'<b'+(l.status==="current"?' class="cur"':'')+'>'+esc(names[prog])+'</b><span>'+(prog+1)+' / '+n+'</span>')+'</p>':'';
   var stars=l.status==="done"?'<div class="stars">'+"★★★☆☆☆".slice(3-(l.stars||0),6-(l.stars||0))+'</div>':'';
   var chip=partChip(l);
   /* Reklama ko'rib darsni ochish OLIB TASHLANDI — bu yerda faqat
      "davom etish" yoki "takrorlash" qoladi. */
   var cta=l.status==="current"?'<button class="scta" onclick="startLesson('+idx+')"><i class="ti ti-player-play"></i> '+courseMessage("cont",T().cont)+'</button>'
     :'<button class="scta ghost" onclick="startLesson('+idx+')"><i class="ti ti-refresh"></i> '+courseMessage("repeat",T().repeat)+'</button>';
-  App.openSheet(lessonSheetHead(l,chip)+stars+'</div>'
-    +'<div class="pmeta"><span>'+n+' '+courseMessage("stage",T().stage)+'</span><span>'+prog+' / '+n+' '+courseMessage("completeOf",T().completeOf)+'</span></div><div class="secs">'+secs+'</div>'+cta);
+  App.openSheet(lessonSheetHead(l,chip)+stars+'</div>'+loopNextSheetHtml(l)
+    +'<ol class="lsteps" style="--n:'+n+'" aria-label="'+esc(n+' '+courseMessage("stage",T().stage)+' · '+prog+' / '+n+' '+courseMessage("completeOf",T().completeOf))+'">'+steps+'</ol>'+cap+cta);
   fitSheetHeader();
   /* Start fetching the initial pronunciation before "Continue" is tapped. */
   warmLessonPreviewAudio((MAP&&MAP.level)||"hsk1",l.n);
@@ -4970,6 +5033,7 @@ function startLesson(idx,opts){
   opts=opts||{};
   if(!opts.foundationCleared&&requireFoundationBefore(function(){var nextOpts={};for(var ok in opts)nextOpts[ok]=opts[ok];nextOpts.foundationCleared=true;startLesson(idx,nextOpts)}))return;
   window._afterLessonSheetClose=null; // starting a part is not a return to the map
+  LOOP_NEXT_QUESTION=null; // entry revalidates the promise against the actual plan
   var l=allLessons()[idx];App.closeSheet();
   if(!l)return;
   if(isPremiumLocked(l)){openLockedLessonSheet(idx);return}
@@ -4989,7 +5053,7 @@ function startLesson(idx,opts){
     Flow.previewHalf=!!l.preview_half;if(Flow.previewHalf&&PWA_COURSE_HOST&&window.HSKPwaInlinePro&&HSKPwaInlinePro.prefetch)HSKPwaInlinePro.prefetch({source:"v3_locked_lesson"}); /* NXT-001 2.12: this lesson opens the Pro sheet at its half */
     Flow.previewHalfAt=Flow.previewHalf?Math.max(1,Math.floor(Flow.queue.length/2)):0;
     if(Flow.previewHalf)Flow.i=Math.min(Flow.i,Math.max(0,Flow.previewHalfAt-1));
-    adaptiveLoad(lv,l.n);
+    adaptiveLoad(lv,l.n);loopLoad(d,lv,l.n);
     trackCourseEvent("lesson_started",{
       source:"course_v3",
       lesson_order:l.n,
@@ -5664,6 +5728,7 @@ function renderFlowCard(){
   var t=c.type;
   renderLessonCoach(c,"idle");
   trackFlowCard(c);
+  loopPrepare(c);
   var w=(c&&c.word)||null,writeTarget="",writeInfo={};
   if(t==="active_word"||t==="_word_flash"||t==="_word_listen"||t==="_word_pick_meaning"||t==="_word_pick_hanzi"){
     writeTarget=w&&w.zh;
@@ -5765,8 +5830,9 @@ function cardWordMeaning(c){
   var w=c.word||{};var right=tr(w.meaning);var opts=[right].concat(_wrongWordOptions(c.words,"meaning",right)).slice(0,4);
   opts=opts.map(function(v,i){return {v:v,sort:Math.random()+i/100}}).sort(function(a,b){return a.sort-b.sort}).map(function(x){return x.v});
   var head='<div class="qcard"><div class="qh han">'+esc(w.zh||"")+'</div><div class="qpy">'+esc(w.pinyin||"")+'</div></div>';
-  _choiceFromWord(c,opts,opts.indexOf(right),courseMessage("lessonFlow.meaningQuestion",LANG==="ru"?"Что означает?":LANG==="tj"?"Маъно чист?":"Ma'nosi nima?"),{},head);
+  _choiceFromWord(c,opts,opts.indexOf(right),meaningQuestion(),{},head);
 }
+function meaningQuestion(){return courseMessage("lessonFlow.meaningQuestion",LANG==="ru"?"Что означает?":LANG==="tj"?"Маъно чист?":"Ma'nosi nima?")}
 function cardWordHanzi(c){
   var w=c.word||{};var opts=[w.zh].concat(_wrongWordOptions(c.words,"hanzi",w.zh)).slice(0,4);
   opts=opts.map(function(v,i){return {v:v,sort:Math.random()+i/100}}).sort(function(a,b){return a.sort-b.sort}).map(function(x){return x.v});
@@ -6162,7 +6228,7 @@ function lessonPronRecord(st,target,pinyin,ui){
         .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
         .then(function(o){
           if(st.cancelled)return;st.busy=false;
-          clog("mic_result",(o&&o.j&&o.j.ok===true)?"ok":"fail",{mime:blob.type||_mt,ext:_ext,size:blob.size,heard:((o&&o.j&&o.j.heard)||"").slice(0,24),code:(o&&o.j&&o.j.code)||""});
+          clog("mic_result",(o&&o.j&&o.j.ok===true)?"ok":"fail",{mime:blob.type||_mt,ext:_ext,size:blob.size,code:(o&&o.j&&o.j.code)||""});
           ui.result(o);
         })
         .catch(function(){if(st.cancelled)return;st.busy=false;clog("mic_neterr","",{mime:blob.type||_mt,ext:_ext,size:blob.size});ui.setBtn(courseMessage("say",T().say));ui.hint(_prL().netErr)});
@@ -6520,6 +6586,486 @@ function adaptiveFlushOutbox(){
       .then(function(){step(i+1)});
   })(0);
 }
+/* ---------- Learning Loop: sahna va vazifa (3.3) ----------
+   Server rejasi (lesson_plan.learning_loop) bitta elementni anchor kartasidan
+   KEYIN beradi. Kvitansiya shu anchor ko'rsatilganda so'raladi va birinchi
+   ko'rsatishdan oldin lease bilan tekshiriladi (so'rov YUBORILGANidan <45 s).
+   Asosiy navbat (Flow.queue), resume indeksi, ball, yurak, XP va streak bunga
+   bog'liq EMAS. Reja, kvitansiya, start yoki tarmoq xatosida element jim
+   o'tkazib yuboriladi; dars odatdagidek davom etadi. Vazifa javobi (model)
+   faqat server javobidan keyin chiziladi. */
+var Loop={token:0,item:null,family:"",purpose:"",level:"",lesson:0,anchorRef:"",anchor:-1,slot:-1,ticket:null,receipt:null,done:false,card:null,afterProbe:false};
+/* Umumiy o'lchov (4.1): ikkala guruhda bir xil savol, bir xil joyda. Kalit server javobigacha kelmaydi;
+   sahna/vazifa bo'lsa, u probe'dan keyin keladi va probe boshlangach so'raladi. */
+var Probe={item:null,anchorRef:"",anchor:-1,slot:-1,ticket:null,receipt:null,done:false};
+var LOOP_LEASE=null,LOOP_NEXT_QUESTION=null,LOOP_WORDS={owner:"",level:"",data:null,state:"idle",token:0};
+function loopText(key){return courseMessage("learningLoop."+key,"")}
+function loopFill(s,v){return String(s||"").replace(/\{(\w+)\}/g,function(m,k){return Object.prototype.hasOwnProperty.call(v,k)?String(v[k]):m})}
+function loopLease(){if(!LOOP_LEASE&&LOOP_CAPABLE){try{LOOP_LEASE=window.createLearningLoopReceiptLease()}catch(e){LOOP_LEASE=null}}return LOOP_LEASE}
+function loopPost(action,body,ms){
+  var ctrl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctrl)ctrl.abort()},ms||8000);
+  return _apiPost("/api/v3/learning-loop/"+action,body,{headers:loopHeaders(),signal:ctrl&&ctrl.signal})
+    .then(function(r){clearTimeout(timer);return r.json().catch(function(){return null}).then(function(d){return r.ok?d:null})},
+      function(e){clearTimeout(timer);throw e});
+}
+/* 4.2 (D14): exit/ovoz/fallback kuzatuvlari. Avval qurilmada saqlanadi (sahifa yopilsa ham), keyin yuboriladi;
+   vaqtni server qabul qilgan payt belgilaydi. Dars hech qachon buni kutmaydi; matn, javob yoki URL yo'q. */
+var LOOP_OBS_MAX=20,LOOP_OBS_TTL_MS=36*60*60*1000,LOOP_OBS_SENT={};
+function loopObsKey(){return "hsk_v3_loop_obs:v1:"+localUserScope()}
+function loopObsRead(){try{var l=JSON.parse(localStorage.getItem(loopObsKey())||"[]");return Array.isArray(l)?l:[]}catch(e){return[]}}
+function loopObsWrite(l){try{if(l.length)localStorage.setItem(loopObsKey(),JSON.stringify(l.slice(-LOOP_OBS_MAX)));else localStorage.removeItem(loopObsKey())}catch(e){}}
+function loopObsSame(a,b){return !!(a&&b&&a.receipt_id===b.receipt_id&&a.kind===b.kind&&a.reason===b.reason)}
+function loopObserve(receipt,purpose,kind,reason,beacon){
+  if(!LOOP_CAPABLE||!receipt||typeof receipt.id!=="string")return;
+  var body={receipt_id:receipt.id,purpose:purpose||receipt.purpose,kind:kind,reason:reason},k=body.receipt_id+"|"+kind+"|"+reason;
+  if(LOOP_OBS_SENT[k])return;LOOP_OBS_SENT[k]=1;
+  loopObsWrite(loopObsRead().filter(function(e){return e&&e.body&&!loopObsSame(e.body,body)}).concat([{body:body,at:Date.now()}]));
+  loopObsFlush(beacon);
+}
+/* Kartaga oid kuzatuv faqat server start'ni qabul qilgandan keyin. */
+function loopCardObserve(card,kind,reason,beacon){
+  if(!card)return;
+  if(card.isStarted)loopObserve(card.receipt,card.purpose,kind,reason,beacon);
+  else if(!beacon&&card.started)card.started.then(function(){loopObserve(card.receipt,card.purpose,kind,reason)},function(){});
+}
+function loopObsFlush(beacon){
+  if(loopObsFlush.busy||!LOOP_CAPABLE)return;
+  var now=Date.now(),pending=loopObsRead().filter(function(e){var age=now-Number(e&&e.at||0);return e&&e.body&&age>=0&&age<LOOP_OBS_TTL_MS});
+  if(!pending.length){loopObsWrite([]);return}
+  loopObsFlush.busy=true;
+  Promise.all(pending.map(function(e){
+    var body={};for(var k in e.body)body[k]=e.body[k];body.pending_ms=Math.max(0,Math.min(LOOP_OBS_TTL_MS,now-Number(e.at)));
+    /* Qabul qilindi yoki server hech qachon qabul qilmaydi (eskirgan, boshqa egasi): qayta yuborilmaydi. */
+    return _apiPost("/api/v3/learning-loop/receipts/observe",body,{headers:loopHeaders(),keepalive:!!beacon})
+      .then(function(r){var d=r.ok||[404,409,410,422].indexOf(r.status)>=0?e:null;return r.text().then(function(){return d},function(){return d})},function(){return null});
+  })).then(function(done){
+    loopObsWrite(loopObsRead().filter(function(e){return !done.some(function(d){return d&&loopObsSame(d.body,e&&e.body)})}));
+    loopObsFlush.busy=false;
+  },function(){loopObsFlush.busy=false});
+}
+if(window.addEventListener)window.addEventListener("pagehide",function(){try{if(Loop.card)loopCardObserve(Loop.card,"exit","app_closed",true)}catch(e){}});
+function loopReset(){
+  if(Loop.card)loopCardObserve(Loop.card,"exit","lesson_closed");
+  Loop.token++;
+  if(Loop.card)stopSpeak();
+  loopVoiceReset();
+  if(LOOP_LEASE)LOOP_LEASE.invalidate();
+  Loop.item=null;Loop.anchorRef="";Loop.anchor=-1;Loop.slot=-1;Loop.ticket=null;Loop.receipt=null;Loop.done=false;Loop.card=null;Loop.afterProbe=false;
+  Probe.item=null;Probe.anchorRef="";Probe.anchor=-1;Probe.slot=-1;Probe.ticket=null;Probe.receipt=null;Probe.done=false;
+  var btn=$("#f-barbtn");if(btn&&btn.onclick===loopContinue)btn.onclick=Flow.next;$("#flow").classList.remove("loop-on");
+}
+function loopLoad(d,level,lessonOrder){
+  loopReset();
+  if(LOOP_CAPABLE)loopObsFlush(); /* oldingi sessiyada (yopilgan sahifa) qolgan kuzatuvlar */
+  if(!LOOP_CAPABLE||!adaptiveEligible()||Flow.previewHalf||["uz","ru","tj"].indexOf(LANG)<0)return;
+  var plan=lessonPlanOf(d),loop=plan&&plan.learning_loop;if(!loop||typeof loop!=="object")return;
+  var item=Array.isArray(loop.items)?loop.items[0]:null,purpose=item&&({scene:"formative",mission:"mission"})[item.family];
+  var ref=loop.anchor&&typeof loop.anchor.after_ref==="string"?loop.anchor.after_ref:"";
+  var q=Flow.queue||[];
+  function at(r){for(var k=0;k<q.length;k++){if(q[k]&&q[k]._materialRef===r)return k}return -1}
+  var probe=probeOf(loop),pat=probe?at(probe.anchor.after_ref):-1,afterProbe=!!probe&&ref===probe.ref;
+  var lat=afterProbe?pat:ref.indexOf("probe:")===0?-1:at(ref);
+  /* Resume anchor'dan o'tib ketgan: qo'shimcha ish qo'shilmaydi. */
+  var probeOk=pat>=0&&pat>=Flow.i,loopOk=!!purpose&&!!ref&&typeof item.item_id==="string"&&lat>=0&&lat>=Flow.i&&(!afterProbe||probeOk);
+  if(!probeOk&&!loopOk)return;
+  var lease=loopLease();if(!lease)return;
+  lease.setContext(localUserScope(),COURSE_SESSION_ID+"|"+level+"|"+lessonOrder);
+  if(probeOk){Probe.item=probe;Probe.anchorRef=probe.anchor.after_ref;Probe.anchor=pat;Probe.slot=pat+1}
+  if(loopOk){
+    Loop.item=item;Loop.family=item.family;Loop.purpose=purpose;Loop.level=level;Loop.lesson=Number(lessonOrder);
+    Loop.anchorRef=afterProbe?probe.ref:ref;Loop.anchor=lat;Loop.slot=lat+1;Loop.afterProbe=afterProbe;loopStageAsset();
+  }
+}
+function probeOf(loop){
+  var p=loop&&loop.probe;
+  return p&&typeof p==="object"&&typeof p.item_id==="string"&&p.ref==="probe:"+p.item_id
+    &&(p.purpose==="probe_immediate"||p.purpose==="probe_delayed")&&typeof p.level==="string"&&Number.isInteger(p.lesson_order)
+    &&p.anchor&&typeof p.anchor.after_ref==="string"?p:null;
+}
+/* Sahna fonlari faqat element qabul qilinganda bir marta yuklanadi; yuklanmasa oddiy fon + personaj. */
+var LOOP_STAGE_SRC="/assets/characters/hsk-scene-settings.js?v=20261207-05b78e475e23";
+function loopStageAsset(){
+  if(window.HSKSceneSettings||document.getElementById("ls-asset"))return;
+  var el=document.createElement("script");el.id="ls-asset";el.async=true;el.src=LOOP_STAGE_SRC;(document.head||document.documentElement).appendChild(el);
+}
+/* Faqat bitta element oldinda: kvitansiya anchor kartasi chizilganda so'raladi. */
+function loopPrepare(c){
+  if(!c||!adaptiveEligible())return;
+  if(Probe.item&&!Probe.ticket&&!Probe.done&&c._materialRef===Probe.anchorRef&&Flow.i===Probe.anchor){probeIssue();return}
+  /* Probe'dan keyingi sahna/vazifa probe boshlangach (yoki u tushib qolganda) so'raladi. */
+  if(!Loop.afterProbe&&c._materialRef===Loop.anchorRef&&Flow.i===Loop.anchor)loopIssue();
+}
+function loopIssue(){
+  if(!Loop.item||Loop.ticket||Loop.done||!adaptiveEligible())return;
+  var lease=loopLease(),ticket=lease&&lease.begin();if(!ticket)return;
+  var token=Loop.token,item=Loop.item;Loop.ticket=ticket;
+  loopPost("receipts/issue",{request_id:ticket.requestId,level:Loop.level,lesson_order:Loop.lesson,language:LANG,item_id:item.item_id,purpose:Loop.purpose},10000)
+    .then(function(d){
+      if(token!==Loop.token||Loop.ticket!==ticket)return;
+      var receipt=lease.bind(ticket,d);
+      if(receipt&&loopValid(receipt)){Loop.receipt=receipt;loopWarmAudio(receipt,receipt.presentation.turns.slice(0,5).map(function(t,k){return {t:t,ref:{part:"turn",index:k}}}).reverse())}
+      else{if(receipt)loopObserve(receipt,Loop.purpose,"fallback","render_failed");lease.invalidate();Loop.done=true}
+    })
+    .catch(function(){if(token===Loop.token&&Loop.ticket===ticket){lease.invalidate();Loop.done=true}});
+}
+function loopValid(r){
+  var q=r&&r.question,p=r&&r.presentation;
+  if(!q||typeof q.prompt!=="string"||!p||p.family!==Loop.family||r.purpose!==Loop.purpose||!Array.isArray(p.turns))return false;
+  if(Loop.family==="scene"?(!r.key_exposed||!p.turns.length||!(Array.isArray(q.answer_tokens)||Number.isInteger(q.answer_index))):r.key_exposed)return false;
+  if(Array.isArray(q.tokens))return q.tokens.length>=2&&q.tokens.length<=30;
+  return Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8;
+}
+function probeIssue(){
+  var lease=loopLease(),ticket=lease&&lease.begin(),token=Loop.token,item=Probe.item;
+  function drop(){lease&&lease.invalidate();Probe.done=true;if(Loop.afterProbe)loopIssue()}
+  if(!ticket){Probe.done=true;return}
+  Probe.ticket=ticket;
+  loopPost("receipts/issue",{request_id:ticket.requestId,level:item.level,lesson_order:item.lesson_order,language:LANG,item_id:item.item_id,purpose:item.purpose},10000)
+    .then(function(d){
+      if(token!==Loop.token||Probe.ticket!==ticket)return;
+      var receipt=lease.bind(ticket,d);
+      if(receipt&&probeValid(receipt))Probe.receipt=receipt;else{if(receipt)loopObserve(receipt,item.purpose,"fallback","render_failed");drop()}
+    })
+    .catch(function(){if(token===Loop.token&&Probe.ticket===ticket)drop()});
+}
+/* Probe kartasi: kalit ham, izoh ham, sahna ham yo'q; faqat so'z va variantlar. */
+function probeValid(r){
+  var q=r&&r.question;
+  return !!(q&&r.purpose===Probe.item.purpose&&r.key_exposed===false&&!r.presentation&&typeof q.prompt==="string"&&q.prompt
+    &&Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8&&!("answer_index" in q)&&!("answer_tokens" in q));
+}
+function probeShow(){
+  if(!Probe.item||Probe.done||Probe.slot<0||Flow.i<Probe.slot||!adaptiveEligible())return false;
+  Probe.done=true;
+  var receipt=Probe.receipt,lease=LOOP_LEASE;
+  if(!receipt||!lease||!lease.start(Probe.ticket,receipt.id)){if(receipt)loopObserve(receipt,receipt.purpose,"fallback","start_expired");if(lease)lease.invalidate();return false}
+  var card={token:Loop.token,receipt:receipt,purpose:receipt.purpose,family:"probe",line:[],locked:false,answered:false};
+  Loop.card=card;
+  card.started=loopPost("receipts/start",{receipt_id:receipt.id,purpose:card.purpose}).then(function(d){
+    if(!d||d.ok!==true||d.started!==true)throw new Error("loop_start");
+    card.isStarted=true;
+    if(Loop.card===card)loopPost("receipts/shown",{receipt_id:receipt.id,purpose:card.purpose,session_id:COURSE_SESSION_ID}).catch(function(){});
+    return true;
+  });
+  /* Server bir vaqtda bitta boshlanmagan elementga ruxsat beradi: keyingisi start'dan keyin. */
+  card.started.then(function(){if(card.token===Loop.token&&Loop.afterProbe)loopIssue()},function(){loopObserve(receipt,card.purpose,"fallback","start_failed")});
+  probeRender(card);
+  return true;
+}
+function probeRender(card){
+  var q=card.receipt.question,body=$("#f-body");
+  cancelLessonPron();body.classList.remove("has-lesson-pron");hideBar();setWriteBtn("");
+  var dock=$("#f-coach-dock");if(dock)dock.classList.remove("on");
+  saveLessonResume();
+  $("#f-cta").style.display="none";$("#flow").classList.add("loop-on");
+  /* Darsdagi "Ma'nosi nima?" kartasi bilan bir xil: ikkala guruhda bir xil yuk, yangi matn yo'q. */
+  body.innerHTML='<div class="loop-card loop-probe"><div class="qq">'+esc(meaningQuestion())+'</div>'
+    +'<div class="qcard"><div class="qh han" lang="zh">'+esc(q.prompt)+'</div>'+(q.pinyin?'<div class="qpy">'+esc(q.pinyin)+'</div>':'')+'</div>'
+    +q.options.map(function(o,k){return '<button class="opt" type="button" data-k="'+k+'"><span class="k">'+"ABCDEFGH"[k]+'</span>'+esc(String(o))+'</button>'}).join("")
+    +'<div class="loop-status" id="lp-status" role="status" aria-live="polite"></div></div>';
+  body.querySelectorAll(".loop-card .opt").forEach(function(el){el.onclick=function(){loopPick(card,Number(el.dataset.k))}});
+}
+function loopShow(){
+  if(probeShow())return true;
+  if(!Loop.item||Loop.done||Loop.slot<0||Flow.i<Loop.slot||!adaptiveEligible())return false;
+  Loop.done=true;
+  var receipt=Loop.receipt,lease=LOOP_LEASE;
+  /* Lease birinchi ko'rsatishdan OLDIN tekshiriladi; kechikkan javob ko'rsatilmaydi. */
+  if(!receipt||!lease||!lease.start(Loop.ticket,receipt.id)){if(receipt)loopObserve(receipt,Loop.purpose,"fallback","start_expired");if(lease)lease.invalidate();return false}
+  var card={token:Loop.token,receipt:receipt,purpose:Loop.purpose,family:Loop.family,line:[],locked:false,answered:false};
+  Loop.card=card;
+  var owned={receipt_id:receipt.id,purpose:card.purpose};
+  card.started=loopPost("receipts/start",owned).then(function(d){
+    if(!d||d.ok!==true||d.started!==true)throw new Error("loop_start");
+    card.isStarted=true;
+    if(Loop.card===card)loopPost("receipts/shown",{receipt_id:receipt.id,purpose:card.purpose,session_id:COURSE_SESSION_ID}).catch(function(){});
+    return true;
+  });
+  card.started.catch(function(){loopObserve(receipt,card.purpose,"fallback","start_failed")});
+  loopRender(card);
+  return true;
+}
+/* Sahna: ko'rib chiqilgan joy foni + kanonik personaj (2026-12-07 egasi qarori). Fon faqat joyni ko'rsatadi. */
+function loopReduced(){try{return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(e){return false}}
+function loopPartner(p){var id=p&&p.partner;return window.HSKCharacters&&HSKCharacters.cast&&HSKCharacters.cast[id]?id:"monkey"}
+function loopActor(card,mood){var el=$("#lp-actor");if(el&&Loop.card===card&&window.HSKCharacters)HSKCharacters.mount(el,card.partner,mood)}
+function loopReact(card,kind){
+  var el=$("#lp-actor");if(!el||Loop.card!==card)return;
+  if(window.HSKCharacterMotion){HSKCharacterMotion.react(el,card.partner,kind);if(kind==="celebrate")HSKCharacterMotion.burst(el,16)}else loopActor(card,kind==="wrong"?"wrong":"celebrate");
+}
+function loopStageHtml(p){
+  /* Noma'lum joy yoki ishlamagan skript: oddiy fon, boshqa joy EMAS; karta hech qachon yiqilmaydi. */
+  var set=null,S=window.HSKSceneSettings;try{if(S&&S.ids&&S.ids.indexOf(p.setting)>=0)set=S.render(p.setting)}catch(e){set=null}
+  return '<div class="ls-stage'+(set?'':' plain')+'" role="img" aria-label="'+esc(p.scene_label||"")+'">'+(set?set.back:'')+'<div class="ls-actor" id="lp-actor"></div>'+(set?set.front:'')
+    +'<span class="ls-chip" aria-hidden="true">'+(set?set.icon:'<i class="ti ti-map-pin"></i>')+esc(p.scene_label||"")+'</span></div>';
+}
+function loopLineHtml(t,ref){
+  var zh=String((t&&t.zh)||"");
+  return '<button class="au" type="button" data-say="'+esc(zh)+'"'+(ref?' data-part="'+ref.part+'" data-index="'+(ref.index||0)+'"':'')+' aria-label="'+esc(courseMessage("listen",T().listen||""))+'"><i class="ti ti-volume" aria-hidden="true"></i></button><div class="z3 han" lang="zh">'+esc(zh)+'</div>'
+    +(t&&t.pinyin?'<div class="p3">'+esc(t.pinyin)+'</div>':'')+(t&&t.translation?'<div class="t3">'+esc(t.translation)+'</div>':'');
+}
+function loopSayHtml(card,t,first,typing,ref){
+  var info=window.HSKCharacters?HSKCharacters.info(card.partner):{zh:""};
+  return '<div class="ls-bub ls-say ls-pop'+(first?' first':'')+'"><div class="ls-who"><b>'+esc(String(lessonCharacterLabel(card.partner)).split(" · ")[0])+'</b><span class="han" lang="zh">'+esc(info.zh||"")+'</span></div>'
+    +(typing?'<span class="ls-dots" aria-hidden="true"><i></i><i></i><i></i></span>':loopLineHtml(t,ref))+'</div>';
+}
+function loopMeHtml(t,state,tag,ref){
+  if(state==="wait")return '<div class="ls-bub ls-me wait ls-pop" id="lp-gap"><span class="ls-dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="ls-who">'+esc(loopText("yourTurn"))+'</div></div>';
+  return '<div class="ls-bub ls-me ls-pop'+(state?' '+state:'')+'"><div class="ls-who"><b>'+esc(courseMessage("you",T().you||""))+'</b></div>'+(tag?'<span class="ls-tag">'+esc(tag)+'</span>':'')+loopLineHtml(t,ref)+'</div>';
+}
+/* Ovoz kutdirmaydi: kvitansiya kelishi bilan (o'quvchi hali oldingi kartada) gaplar fonda yuklanadi,
+   javob kelganda namuna va davomi darhol. Personaj gaplari birinchi (o'zi o'ynaydigani boshida); bir martada ko'pi bilan 3 ta. */
+function loopWarmAudio(r,items){
+  try{
+    var me=r.presentation&&r.presentation.learner_speaker==="A"?"A":"B",n=0;
+    items=(items||[]).filter(function(x){return x&&x.t&&x.t.zh});
+    items.filter(function(x){return x.t.speaker!==me}).concat(items.filter(function(x){return x.t.speaker===me})).forEach(function(x){
+      if(n<3){n++;loopRoleAudio(r,x.ref,String(x.t.zh))}
+    });
+  }catch(e){}
+}
+/* Rol ovozi (2.3): server matn va A/B ovozini muzlatilgan kvitansiyadan o'zi oladi, mijoz faqat qator o'rnini aytadi.
+   Bir marta yuklanadi; ishlamasa o'sha gap oddiy ovoz bilan (u ham oldindan yuklanadi). */
+var LOOP_VOICE={},LOOP_VOICE_URL={},LOOP_VOICE_GEN=0;
+function loopVoiceKey(r,ref){return r.id+"|"+ref.part+"|"+(ref.index||0)}
+function loopRoleAudio(r,ref,zh){
+  var key=loopVoiceKey(r,ref),gen=LOOP_VOICE_GEN;
+  if(LOOP_VOICE[key])return LOOP_VOICE[key];
+  var ctrl=window.AbortController?new AbortController():null,timer=setTimeout(function(){if(ctrl)ctrl.abort()},8000);
+  LOOP_VOICE[key]=Promise.resolve().then(function(){return _apiPost("/api/v3/learning-loop/receipts/audio",{receipt_id:r.id,purpose:r.purpose,part:ref.part,index:ref.index||0},{headers:loopHeaders(),signal:ctrl&&ctrl.signal})})
+    .then(function(res){clearTimeout(timer);if(!res.ok)throw new Error("loop_audio");return res.blob()})
+    .then(function(b){
+      if(!b||!b.size||!/^audio\//.test(b.type||""))throw new Error("loop_audio");
+      if(gen!==LOOP_VOICE_GEN)return null; /* dars almashgan: eski klip yangi xaritaga tushmaydi */
+      return LOOP_VOICE_URL[key]=URL.createObjectURL(b);
+    })
+    .catch(function(){clearTimeout(timer);return prefetchTTS(zh).then(function(){return null})});
+  return LOOP_VOICE[key];
+}
+function loopVoiceReset(){
+  for(var k in LOOP_VOICE_URL){try{URL.revokeObjectURL(LOOP_VOICE_URL[k])}catch(e){}}
+  LOOP_VOICE={};LOOP_VOICE_URL={};LOOP_VOICE_GEN++;
+}
+/* Rol klipi umumiy ovoz kanalida (speak kabi): stopSpeak uni ham to'xtatadi; ijro bo'lmasa oddiy ovoz. */
+function loopPlayRole(url,zh){
+  try{
+    stopSpeak();var tok=window._ttsTok,a=new Audio(url),st=0;_ttsAudio=a;
+    try{a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;a.playbackRate=slowOn()?.75:1}catch(e){}
+    function fail(){if(st===0&&tok===window._ttsTok&&_ttsAudio===a){st=2;speak(zh);loopCardObserve(Loop.card,"audio","plain")}}
+    a.onplaying=function(){if(tok!==window._ttsTok){try{a.pause()}catch(e){}return}st=1;vspeak(true)};
+    a.onended=function(){if(tok===window._ttsTok)vspeak(false)};
+    a.onerror=fail;
+    var p=a.play();if(p&&p.catch)p.catch(fail);
+  }catch(e){speak(zh)}
+}
+/* Tayyor ovoz darhol o'ynaydi; yuklanayotgani tugashini kutadi (ikkinchi so'rov yo'q). Kech qolsa yoki
+   o'quvchi shu orada 🔊 bosgan bo'lsa jim. */
+function loopVoice(card,zh,ref){
+  var at=Date.now(),tok=window._ttsTok;
+  (ref?loopRoleAudio(card.receipt,ref,zh):prefetchTTS(zh).then(function(){return null})).then(function(url){
+    if(Loop.card!==card||Date.now()-at>=2500||tok!==window._ttsTok)return;
+    if(url)loopPlayRole(url,zh);else speak(zh);
+    if(ref)loopCardObserve(card,"audio",url?"role":"plain");
+  });
+}
+/* Personaj gapi: qisqa "yozmoqda" nuqtalari, keyin matn va ovoz o'zi (darsdagi boshqa kartalar kabi); 🔊 qayta eshittiradi. */
+function loopSay(card,el,t,ms,ref){
+  setTimeout(function(){
+    if(Loop.card!==card||!el)return;
+    var dots=el.querySelector(".ls-dots");if(dots){dots.outerHTML=loopLineHtml(t,ref);loopBindAudio(el)}
+    if(!card.answered)loopActor(card,"talk");
+    loopVoice(card,t.zh,ref);
+    setTimeout(function(){if(Loop.card===card&&!card.answered)loopActor(card,"idle")},1600);
+  },ms);
+}
+/* Ovoz: personaj gapi avtomatik; chiqishda stopSpeak tozalaydi. */
+function loopBindAudio(root){if(root)root.querySelectorAll("button[data-say]").forEach(function(b){b.onclick=function(){
+  var zh=b.getAttribute("data-say"),card=Loop.card,part=b.getAttribute("data-part"),ref=part?{part:part,index:Number(b.getAttribute("data-index"))||0}:null;
+  var url=ref&&card&&LOOP_VOICE_URL[loopVoiceKey(card.receipt,ref)];
+  if(url){loopPlayRole(url,zh);loopCardObserve(card,"audio","role");return}
+  speak(zh);if(ref&&card){loopRoleAudio(card.receipt,ref,zh);loopCardObserve(card,"audio","plain")}
+}})}
+function loopRender(card){
+  var r=card.receipt,q=r.question,p=r.presentation,body=$("#f-body"),scene=card.family==="scene",tiles=Array.isArray(q.tokens);
+  cancelLessonPron();body.classList.remove("has-lesson-pron");hideBar();setWriteBtn("");
+  var dock=$("#f-coach-dock");if(dock)dock.classList.remove("on");
+  saveLessonResume();
+  $("#f-cta").style.display="none";$("#flow").classList.add("loop-on"); /* a previous card's delayed CTA timer must not surface here */
+  setFlowStage("",'<span class="foundation-step"><i class="ti ti-'+(scene?"messages":"target")+'" aria-hidden="true"></i> '+esc(loopText(scene?"scene":"mission"))+'</span>');
+  var me=p.learner_speaker==="A"?"A":"B",turns=p.turns.slice(0,5),last=-1;card.partner=loopPartner(p);
+  turns.forEach(function(t,k){if(t&&t.speaker!==me)last=k});
+  var html='<div class="loop-card">'+loopStageHtml(p)+'<div id="lp-talk">'
+    +turns.map(function(t,k){var ref={part:"turn",index:k};return t&&t.speaker===me?loopMeHtml(t,"",null,ref):loopSayHtml(card,t,k===0,k===last,ref)}).join("")
+    +(scene?'':'<div class="ls-task"><i class="ti ti-target" aria-hidden="true"></i><span>'+esc(q.prompt)+'</span></div>')
+    +loopMeHtml(null,"wait")+'</div><div id="lp-after"></div>'
+    +(scene?'<div class="qq">'+esc(loopText(tiles?"sceneTiles":"sceneChoice"))+'</div>':'');
+  if(tiles)html+='<div class="tokens" id="lp-line"></div><div class="bank" id="lp-bank"></div>';
+  else html+=q.options.map(function(o,k){return '<button class="opt" type="button" data-k="'+k+'"><span class="k">'+"ABCDEFGH"[k]+'</span>'+esc(String(o))+'</button>'}).join("");
+  body.innerHTML=html+'<div class="loop-status" id="lp-status" role="status" aria-live="polite"></div></div>';
+  loopBindAudio(body);loopActor(card,"idle");
+  if(last>=0){var says=body.querySelectorAll("#lp-talk .ls-say");loopSay(card,says[says.length-1],turns[last],loopReduced()?120:650,{part:"turn",index:last})}
+  if(tiles)loopDrawBuilder(card);
+  else body.querySelectorAll(".loop-card .opt").forEach(function(el){el.onclick=function(){loopPick(card,Number(el.dataset.k))}});
+}
+function loopDrawBuilder(card){
+  if(Loop.card!==card)return;
+  var tokens=card.receipt.question.tokens,line=card.line,lineEl=$("#lp-line"),bankEl=$("#lp-bank");if(!lineEl||!bankEl)return;
+  lineEl.innerHTML=line.map(function(bi,pos){return '<button class="tok han" type="button" data-pos="'+pos+'">'+esc(tokens[bi])+'</button>'}).join("");
+  bankEl.innerHTML=tokens.map(function(x,i){return line.indexOf(i)>=0?'<span class="tok han ghost" aria-hidden="true">'+esc(x)+'</span>':'<button class="tok han" type="button" data-i="'+i+'">'+esc(x)+'</button>'}).join("");
+  lineEl.querySelectorAll("button").forEach(function(el){el.onclick=function(){if(card.locked)return;line.splice(Number(el.dataset.pos),1);loopDrawBuilder(card)}});
+  bankEl.querySelectorAll("button").forEach(function(el){el.onclick=function(){
+    var i=Number(el.dataset.i);if(card.locked||line.indexOf(i)>=0)return;line.push(i);loopDrawBuilder(card);
+    if(line.length===tokens.length){card.locked=true;loopSubmit(card,{selected_tokens:line.map(function(bi){return tokens[bi]})})}
+  }});
+}
+function loopPick(card,k){
+  if(Loop.card!==card||card.locked)return;card.locked=true;
+  document.querySelectorAll("#f-body .loop-card .opt").forEach(function(o){o.style.pointerEvents="none"});
+  loopSubmit(card,{selected_index:k});
+}
+function loopSubmit(card,answer){
+  var r=card.receipt,q=r.question,tiles="selected_tokens" in answer,local=null;
+  /* Sahna (formative): kalit ochiq — mavjud 2.11 qoidasi bilan darhol javob, server qayta baholaydi.
+     Vazifa: kalit yo'q, server hukmigacha neytral holat. */
+  if(card.family==="scene")local=localGrade({options:q.options,tokens:q.tokens,key:{answer_index:q.answer_index,answer_tokens:q.answer_tokens,
+    correct_answer:Array.isArray(q.answer_tokens)?q.answer_tokens.join(""):(Array.isArray(q.options)&&Number.isInteger(q.answer_index)?String(q.options[q.answer_index]):""),explanation:q.explanation||""}},
+    tiles?answer.selected_tokens:answer.selected_index);
+  if(local)loopVerdict(card,local.correct,answer.selected_index,local.correct_index);
+  else{var st=$("#lp-status");if(st)st.textContent=loopText("checking");loopActor(card,"loading")}
+  var body={receipt_id:r.id,purpose:card.purpose};for(var key in answer)body[key]=answer[key];
+  card.started.then(function(){return loopPost("receipts/answer",body)}).then(function(d){
+    if(!d||d.ok!==true)loopObserve(r,card.purpose,"fallback","answer_unavailable");
+    if(Loop.card!==card)return;
+    if(!d||d.ok!==true){loopUnchecked(card,local);return}
+    if(!local)loopVerdict(card,!!d.correct,answer.selected_index,d.feedback&&d.feedback.correct_index);
+    loopReveal(card,d.presentation,local);
+  }).catch(function(){loopObserve(r,card.purpose,"fallback","answer_unavailable");if(Loop.card===card)loopUnchecked(card,local)});
+}
+/* `showBar` EMAS: u streak, yurak, objective va resume'ga yozadi. */
+function loopVerdict(card,ok,selected,correctIndex){
+  if(card.answered)return;card.answered=true;card.ok=!!ok;
+  var st=$("#lp-status");if(st)st.textContent="";loopReact(card,ok?"celebrate":"wrong");
+  document.querySelectorAll("#f-body .loop-card .opt").forEach(function(o){var k=Number(o.dataset.k);if(k===correctIndex)o.classList.add("sel");else if(!ok&&k===selected)o.classList.add("bad")});
+  document.querySelectorAll("#lp-line .tok").forEach(function(t){t.classList.add(ok?"ok":"no")});
+  beep(ok?[660,880]:[200,150]);haptic(ok?"ok":"no");
+  loopBar(ok,ok?courseMessage("correct",T().correct):courseMessage("wrong",T().wrong));
+}
+function loopReveal(card,pres,local){
+  var model=pres&&pres.model,gap=$("#lp-gap"),after=$("#lp-after");
+  if(pres)loopWarmAudio(card.receipt,(Array.isArray(pres.continuation)?pres.continuation.slice(0,4):[]).map(function(t,k){return {t:t,ref:{part:"continuation",index:k}}})
+    .concat(model?[{t:model,ref:{part:"model"}}]:[]));
+  var cls=card.ok===true?"ok":card.ok===false?"no":"",tag=card.family==="mission"||card.ok===false?loopText("model"):"";
+  if(model&&typeof model.zh==="string"&&model.zh){if(gap)gap.outerHTML=loopMeHtml(model,cls,tag,{part:"model"})}
+  else if(gap&&local&&local.correct_answer)gap.outerHTML=loopMeHtml({zh:local.correct_answer},cls,tag);
+  var more=pres&&Array.isArray(pres.continuation)?pres.continuation.slice(0,4):[];
+  if(after&&more.length){
+    var me=card.receipt.presentation.learner_speaker==="A"?"A":"B",next=-1;
+    after.innerHTML=more.map(function(t,k){var mine=t&&t.speaker===me,ref={part:"continuation",index:k};if(!mine&&next<0)next=k;return mine?loopMeHtml(t,"",null,ref):loopSayHtml(card,t,false,!mine&&next===k,ref)}).join("");
+    if(next>=0)loopSay(card,after.querySelectorAll(".ls-say")[0],more[next],loopReduced()?120:1300,{part:"continuation",index:next});
+  }
+  loopBindAudio($("#f-body .loop-card"));
+}
+function loopUnchecked(card,local){
+  var st=$("#lp-status");if(st)st.textContent="";
+  if(local){loopReveal(card,null,local);return}
+  if(!card.answered){card.answered=true;loopActor(card,"idle");loopBar(null,loopText("unchecked"))}
+}
+function loopBar(ok,msg){
+  var bar=$("#f-bar");bar.className="fbar show"+(ok===true?" ok":ok===false?" no":"");
+  $("#f-msg").innerHTML='<span>'+esc(msg)+'</span>';
+  var btn=$("#f-barbtn");btn.textContent=courseMessage("next",T().next);btn.onclick=loopContinue;
+  setTimeout(function(){try{bar.scrollIntoView({block:"end"})}catch(e){}},20);
+}
+function loopContinue(){
+  var btn=$("#f-barbtn");if(btn)btn.onclick=Flow.next;$("#flow").classList.remove("loop-on");
+  var card=Loop.card;Loop.card=null;hideBar();stopSpeak();
+  if(card&&card.token===Loop.token&&adaptiveEligible()){if(!loopShow()&&!adaptiveShow())renderFlowCard()}else Flow.next();
+}
+/* ---------- Learning Loop natijasi (D8): mavjud natija ekrani slotlari ---------- */
+function loopResultFrame(d,owner,level){
+  var f=d&&d.learning_loop_result;
+  if(!LOOP_CAPABLE||!f||typeof f!=="object"||f.version!==1||d.ok!==true||d.duplicate||(d.gamification&&d.gamification.duplicate))return null;
+  if(!(d._status>=200&&d._status<300)||!MAP||MAP.level!==level)return null;
+  if(PWA_COURSE_HOST&&(!owner||owner!==PWA_COURSE_USER_ID||PWA_LOGOUT_PENDING))return null;
+  return f;
+}
+function loopGoalHtml(g){
+  if(!g||typeof g!=="object")return "";
+  if(g.emphasis==="recognition_coverage"){
+    var c=g.recognition_coverage;
+    if(!c||!(Number(c.vocabulary_words_total)>0))return "";
+    var seen=Math.max(0,Number(c.exposed_words)||0),total=Number(c.vocabulary_words_total),pct=Math.min(100,Math.round(seen/total*100));
+    return '<div class="lu-result-note lu-goal"><span><span>'+esc(loopFill(loopText("goalExam"),{level:courseLevelLabel(c.level)}))+'</span><b>'+seen+' / '+total+'</b></span><i aria-hidden="true"><b style="width:'+pct+'%"></b></i></div>';
+  }
+  var counts=g.demonstrated_by_mode||{},n=0;
+  Object.keys(counts).forEach(function(k){n+=Math.max(0,Number(counts[k])||0)});
+  return n>0?'<span class="lu-result-note">'+esc(loopFill(loopText("goalTasks"),{count:n}))+'</span>':"";
+}
+/* Vazifa kartasi: qiymat-birinchi mavzu slotida. "Bajarildi" faqat server tasdiqlagan
+   birinchi mustaqil javobda va shu vazifa/usul doirasida. */
+function loopMissionHtml(f){
+  var m=f&&f.mission,ex=m&&m.example;
+  if(!m||typeof m.statement!=="string"||!ex||typeof ex.zh!=="string")return "";
+  var shown=m.status==="demonstrated_in_task_mode";
+  return '<div class="lu-learning-topic lu-loop-mission"><span class="lu-loop-status'+(shown?' ok':'')+'"><i class="ti ti-'+(shown?'circle-check':'target')+'" aria-hidden="true"></i> '
+    +esc(loopText(shown?"statusDemonstrated":"statusPractised"))+'</span>'
+    +'<strong>'+esc(m.statement)+'</strong>'
+    +'<div class="lu-example"><span class="han" lang="zh">'+esc(ex.zh)+'</span>'
+    +(ex.pinyin?'<span class="lu-loop-py">'+esc(ex.pinyin)+'</span>':'')+(ex.translation?'<span class="lu-loop-tr">'+esc(ex.translation)+'</span>':'')+'</div>'
+    /* "O'zingiz" faqat server tasdiqlagan mustaqil javobda va qaysi usulda ekani bilan (oshirib aytilmaydi). */
+    +(shown?'<span class="lu-loop-mode">'+esc(loopText(m.response_mode==="tiles"?"modeTiles":"modeChoice"))+'</span>':'')
+    +loopGoalHtml(f.goal)+'</div>';
+}
+/* Vaqt plitkasi o'rniga: shu qismdagi yangi uchratilgan so'zlar (taqqoslanadigan oyna bo'lsagina). */
+function loopCollectionTile(f){var c=f&&f.collection&&f.collection.change,n=c&&Number(c.exposed_words);return Number.isInteger(n)&&n>=0?["+"+n,loopText("tileWords"),"a-blue"]:null}
+function loopNextQuestion(f){var q=f&&f["continue"]&&f["continue"].question;return typeof q==="string"&&q.trim()?q.trim().slice(0,200):""}
+function loopNextSheetHtml(l){
+  var q=LOOP_NEXT_QUESTION;
+  return q&&l&&l.status==="current"&&q.level===((MAP&&MAP.level)||"")&&Number(q.n)===Number(l.n)
+    ?'<div class="loop-next-q"><span class="lnq-ic" aria-hidden="true"><i class="ti ti-target"></i></span><div><small>'+esc(loopText("nextLearn"))+'</small><b>'+esc(q.text)+'</b></div></div>':"";
+}
+/* ---------- Profil: «So'zlarim» (D5, faqat o'qish) ----------
+   Nazorat guruhi yoki o'chirilgan rejimda server enabled:false beradi — blok
+   umuman chiqmaydi. Sonlar kuzatilgan pastki chegara; "o'rganildi" deyilmaydi. */
+function loopWordsHtml(){return LOOP_CAPABLE?'<div id="loop-words-root"></div>':""}
+function loopWordsMount(force){
+  var root=$("#loop-words-root");if(!root)return;
+  var owner=localUserScope(),level=(MAP&&MAP.level)||"";
+  if(LOOP_WORDS.owner!==owner||LOOP_WORDS.level!==level)LOOP_WORDS={owner:owner,level:level,data:null,state:"idle",token:LOOP_WORDS.token+1};
+  /* Telegram renders Profile at boot too: read only once Profile is on screen. */
+  if(force||(LOOP_WORDS.state==="idle"&&SCREEN==="profile"))loopWordsLoad();
+  root.innerHTML=loopWordsBody();
+}
+function loopWordsLoad(){
+  var token=++LOOP_WORDS.token,owner=LOOP_WORDS.owner;LOOP_WORDS.state="loading";
+  /* Pull-to-refresh ham shuni kutadi: muvaffaqiyatsiz o'qish oldingi sonlarni saqlaydi. */
+  return loopPost("collection",{limit:50}).then(function(d){
+    if(token!==LOOP_WORDS.token||owner!==localUserScope())return true;
+    LOOP_WORDS.data=d&&d.ok===true&&d.enabled===true&&d.collection&&typeof d.collection==="object"?d.collection:null;
+    LOOP_WORDS.state=LOOP_WORDS.data?"ready":"off";loopWordsRender();return true;
+  }).catch(function(){if(token===LOOP_WORDS.token){LOOP_WORDS.state=LOOP_WORDS.data?"ready":"idle";loopWordsRender()}return false});
+}
+function loopWordsRender(){var root=$("#loop-words-root");if(root)root.innerHTML=loopWordsBody()}
+function loopScopeLabel(s){
+  var levels=s&&Array.isArray(s.levels)&&s.kind!=="current_band"?s.levels:[s&&s.level];
+  return levels.filter(Boolean).map(function(lv){return courseLevelLabel(lv)}).join(", ");
+}
+function loopWordsBody(){
+  var c=LOOP_WORDS.data,busy=LOOP_WORDS.state==="loading";if(!c)return "";
+  var s=c.scope||{},bounded=s.receipt_history==="bounded"||s.completion_history==="bounded"||!!s.vocabulary_limit_reached;
+  var rec=c.skill_counts&&c.skill_counts.recognition_choice,seen=Number(c.exposed_words)||0,checked=rec?Number(rec.assessed_words)||0:0;
+  var total=Number(c.vocabulary_words)||0,pct=total>0?Math.min(100,Math.round(seen/total*100)):0;
+  var due=(Array.isArray(c.items)?c.items:[]).filter(function(w){var m=w&&w.modes;return m&&typeof w.zh==="string"&&Object.keys(m).some(function(k){return m[k]&&m[k].due_for_review===true})}).slice(0,4);
+  return '<div class="sech loop-words-head"><span>'+esc(loopText("wordsTitle"))+'</span><button type="button" class="loop-words-refresh" aria-label="'+esc(loopText("refresh"))+'" onclick="loopWordsMount(true)"'+(busy?' aria-busy="true" disabled':'')+'><i class="ti ti-refresh" aria-hidden="true"></i></button></div>'
+    /* Bitta asosiy son (ko'rgan so'zlar, daraja jami bilan), progress chizig'i va bitta ikkinchi darajali qator (2026-12-07, egasi). */
+    +'<div class="card2 loop-words"><div class="loop-words-hero"><b>'+(bounded?"≥":"")+seen+(total>0?'<small> / '+total+'</small>':'')+'</b>'
+    +'<span>'+esc(loopText("wordsSeen"))+' · '+esc(loopFill(loopText("scope"),{scope:loopScopeLabel(s)}))+'</span></div>'
+    +(total>0?'<div class="loop-words-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>':'')
+    +(checked?'<div class="loop-words-meta"><i class="ti ti-circle-check" aria-hidden="true"></i> '+esc(loopFill(loopText("wordsChecked"),{count:checked}))+'</div>':'')
+    +(due.length?'<div class="loop-words-due"><span>'+esc(loopText("wordsDue"))+'</span>'+due.map(function(w){return '<div class="loop-word"><span class="han" lang="zh">'+esc(w.zh)+'</span><span class="py">'+esc(w.pinyin||"")+'</span><span class="tr">'+esc(w.translation||"")+'</span></div>'}).join("")+'</div>'
+      :(seen?'':'<p class="loop-words-empty">'+esc(loopText("wordsEmpty"))+'</p>'))
+    +'<button type="button" class="loop-words-review" onclick="App.openRecog()"><i class="ti ti-repeat" aria-hidden="true"></i> '+esc(loopText("reviewDue"))+'</button></div>';
+}
 Flow.next=function(){
   hideBar();
   /* Duolingo uslubi: darsdagi BIRINCHI xatodan keyin panda dalda ekrani —
@@ -6539,6 +7085,7 @@ Flow.next=function(){
   /* Repair queue indekslari dinamik. Har bir spacer/base o'tilganda semantic
      cursorni ham yangilaymiz — reload bir kartani takrorlamaydi yoki tashlamaydi. */
   Flow.answered=false;saveLessonMastery();
+  if(loopShow())return;
   if(Flow.i>=Flow.queue.length){flowDone()}else if(!adaptiveShow()){renderFlowCard()}
 };
 function luRain(){var cols=['#FF5A4E','#FFC800','#58CC02','#49C0F8','#fff'],el=$("#levelup");for(var n=0;n<24;n++){(function(){var c=document.createElement('span');c.className='lu-conf';c.style.left=(4+Math.random()*92)+'%';c.style.background=cols[n%5];el.appendChild(c);var dx=Math.random()*70-35,rot=Math.random()*720-360;requestAnimationFrame(function(){c.classList.add('fall');c.style.transform='translate('+dx+'px,760px) rotate('+rot+'deg)';c.style.opacity='0'});setTimeout(function(){c.remove()},1750)})()}}
@@ -6649,10 +7196,10 @@ function _fetchCourseMap(lv,signal){
     +"&sid="+encodeURIComponent(COURSE_SESSION_ID)+"&source="+encodeURIComponent(entrySource);
   var request=PWA_COURSE_HOST?pwaCourseActor().then(function(actor){
     return fetch(url.replace("/api/v3/map?","/api/v3/pwa/map?"),{
-      method:"POST",headers:{"X-HSK-PWA-CSRF":actor.csrf},
+      method:"POST",headers:Object.assign({"X-HSK-PWA-CSRF":actor.csrf},loopHeaders()),
       credentials:"same-origin",cache:"no-store",signal:signal,redirect:"error"
     });
-  }):fetch(url,{headers:{"X-Telegram-Init-Data":INIT_DATA},cache:"no-store",signal:signal});
+  }):fetch(url,{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA},loopHeaders()),cache:"no-store",signal:signal});
   return request.then(function(r){
     if(PWA_COURSE_HOST){
       if(r.status===401){
@@ -6759,7 +7306,7 @@ function learningResultReviewHtml(review){
   return plan&&!plan.complete&&todayPlanNextIdx(plan)>=0
     ?'<div class="lu-result-note">'+esc(courseMessage("learningResult.nextHint",""))+'</div>':"";
 }
-function applyLessonDone(cur,d,showLearningResult){
+function applyLessonDone(cur,d,showLearningResult,loopResult){
   var rankBefore=Number(d&&d.rank_before)||0;
   if(PWA_COURSE_HOST&&d&&d.ok===true&&!d.duplicate){
     window._pendingPwaLessonFeedback={kind:"lesson",confirmed:true,lessonId:Number(cur&&cur.n)||0,
@@ -6812,6 +7359,9 @@ function applyLessonDone(cur,d,showLearningResult){
   var nextPartSheet=!!(d&&d.ok&&next&&next.status==="current"&&!isPremiumLocked(next));
   window._pendingCheckpointNextIdx=(firstCheckpointNext||nextPartSheet)?al.indexOf(next):null;
   window._pendingCheckpointSalesBridge=firstCheckpointNext;
+  var loopQuestion=loopResult&&nextPartSheet&&!firstCheckpointNext?loopNextQuestion(loopResult):"";
+  LOOP_NEXT_QUESTION=loopQuestion?{level:(MAP&&MAP.level)||"",n:Number(next.n)||0,text:loopQuestion}:null;
+  if(loopResult)LOOP_WORDS.state="idle";
   renderAll();
   if(d&&d.ok)refreshCourseProgress(true);
   if(al.every(function(l){return l.status==="done"})){
@@ -6823,7 +7373,7 @@ function applyLessonDone(cur,d,showLearningResult){
   }
   /* Checkpoint (HSK darsining yakuniy qismi) — kattaroq bayram varianti. */
   App.showLevelUp(cur&&cur.checkpoint?"checkpoint":"lesson",d,{
-    src:cur&&cur.src,learningLesson:showLearningResult?cur:null
+    src:cur&&cur.src,learningLesson:showLearningResult?cur:null,loopResult:loopResult||null
   });
 }
 function flowDone(){
@@ -6836,7 +7386,7 @@ function flowDone(){
   if(!INIT_DATA&&!PWA_COURSE_HOST){applyLessonDone(cur,null);return}
   var doneIdx=Flow.lessonIdx;
   var resultOwner=PWA_COURSE_USER_ID,resultLevel=MAP.level;
-  _apiPost("/api/v3/lesson/complete",{lesson_id:cur.n,level:MAP.level||"hsk1",lang:LANG,session_id:COURSE_SESSION_ID,completion_proof:LESSON_COMPLETION_PROOF,mistakes:(Flow.mistakes||[]).slice(0,50)})
+  _apiPost("/api/v3/lesson/complete",{lesson_id:cur.n,level:MAP.level||"hsk1",lang:LANG,session_id:COURSE_SESSION_ID,completion_proof:LESSON_COMPLETION_PROOF,mistakes:(Flow.mistakes||[]).slice(0,50)},{headers:loopHeaders()})
     .then(function(r){
       if(window.HskDiag)HskDiag.report("lessons","save_unconfirmed","lesson_complete",r.status);
       return r.json().catch(function(error){
@@ -6861,7 +7411,7 @@ function flowDone(){
         !PWA_LOGOUT_PENDING&&MAP&&MAP.level===resultLevel&&d._status>=200&&d._status<300&&
         d.ok===true&&!d.duplicate&&!(d.gamification&&d.gamification.duplicate)&&
         result&&Object.prototype.hasOwnProperty.call(result,"review");
-      applyLessonDone(cur,d,showLearningResult);
+      applyLessonDone(cur,d,showLearningResult,loopResultFrame(d,resultOwner,resultLevel));
     })
     .catch(function(){showLessonCompleteRetry(serverSaveErrorText())}).then(function(){if(PWA_COURSE_HOST)adaptiveFlushOutbox()}); /* 2.11: answers kept on the device are sent once lesson/complete has settled. */
 }
@@ -8173,7 +8723,10 @@ function pollSignInLink(pending,deadline){
   },2000);
 }
 
-var PROFILE_DETAIL=null;function updateProfileAccuracyInPlace(){if(!PWA_COURSE_HOST){renderProfile();return}var current=document.querySelector("#s-profile .profile-accuracy");if(!current){renderProfile();return}var host=document.createElement("div");host.innerHTML=profileAccuracyHtml();if(host.firstElementChild){if(current.hasAttribute("data-pwa-ptr-hold"))host.firstElementChild.setAttribute("data-pwa-ptr-hold","");current.replaceWith(host.firstElementChild)}else renderProfile()}
+var PROFILE_DETAIL=null,PROFILE_RENDERED_PAID=null;
+/* "Umumiy / Bugun" halqalari olib tashlandi (egasi, 2026-12-07). Profil tafsiloti endi faqat obuna holatining
+   zaxirasi (Telegram xaritasida holat yo'q bo'lsa): sahifa faqat shu holat o'zgarsa qayta chiziladi. */
+function updateProfileAfterDetail(){if(SCREEN==="profile"&&profileAccess().paid!==PROFILE_RENDERED_PAID)renderProfile()}
 var PROFILE_DETAIL_PENDING=false,PROFILE_DETAIL_FAILED=false,PROFILE_DETAIL_SETTLED=false,PROFILE_DETAIL_ERROR=false,PROFILE_DETAIL_LOADED_AT=0,PROFILE_DETAIL_PROMISE=null,PROFILE_DETAIL_REFRESH=false;
 function profileCopy(){
   var legacy=({
@@ -8186,7 +8739,7 @@ function loadProfileDetail(force){if(PROFILE_DETAIL_PENDING)return PROFILE_DETAI
   if(!force&&PWA_COURSE_HOST&&PROFILE_DETAIL&&Date.now()-PROFILE_DETAIL_LOADED_AT<30000)return Promise.resolve(true); // verified PWA result, revalidate after 30s
   if(PROFILE_DETAIL_SETTLED&&!PROFILE_DETAIL){
     PROFILE_DETAIL_SETTLED=false;PROFILE_DETAIL_ERROR=false;PROFILE_DETAIL_FAILED=false;
-    if(SCREEN==="profile")updateProfileAccuracyInPlace();
+    if(SCREEN==="profile")updateProfileAfterDetail();
   }
   /* A pull-to-refresh (force) shows the placeholders and keeps the verified stats if it fails. */var previous=force?PROFILE_DETAIL:null;PROFILE_DETAIL_REFRESH=!!force;PROFILE_DETAIL_PENDING=true;PROFILE_DETAIL_FAILED=false;
   var controller=typeof AbortController==="function"?new AbortController():null;
@@ -8198,47 +8751,29 @@ function loadProfileDetail(force){if(PROFILE_DETAIL_PENDING)return PROFILE_DETAI
     PROFILE_DETAIL=d;PROFILE_DETAIL_ERROR=false;PROFILE_DETAIL_FAILED=false;PROFILE_DETAIL_LOADED_AT=Date.now();return true;
   }).catch(function(){if(!previous){PROFILE_DETAIL=null;PROFILE_DETAIL_ERROR=true;PROFILE_DETAIL_FAILED=true}return false}).then(function(ok){
     PROFILE_DETAIL_PENDING=false;PROFILE_DETAIL_SETTLED=true;PROFILE_DETAIL_REFRESH=false;PROFILE_DETAIL_PROMISE=null;
-    if(SCREEN==="profile")updateProfileAccuracyInPlace();return ok;
+    if(SCREEN==="profile")updateProfileAfterDetail();return ok;
   });return PROFILE_DETAIL_PROMISE;
 }
-function profileAccuracyHtml(){var placeholders='<div aria-hidden="true"><div class="accuracy-ring pwa-profile-ring-placeholder"></div><div class="pwa-profile-label-placeholder"></div></div><div aria-hidden="true"><div class="accuracy-ring pwa-profile-ring-placeholder"></div><div class="pwa-profile-label-placeholder"></div></div>';
-  // Profile accuracy is an optional, independent request. The canonical map
-  // already controls Pro/trial; placeholders never infer subscription state.
-  if(PWA_COURSE_HOST&&!PROFILE_DETAIL&&PROFILE_DETAIL_ERROR){
-    var copy=({ru:["Не удалось загрузить статистику","Повторить"],tj:["Омор бор нашуд","Такрор кардан"],uz:["Statistika yuklanmadi","Qayta urinish"]}[LANG]||["Не удалось загрузить статистику","Повторить"]);
-    return '<div class="profile-accuracy pwa-profile-accuracy-error" role="group">'+placeholders+'<div class="hsk-pwa-profile-stats-error" role="alert">'
-      +'<p>'+esc(copy[0])+'</p><button type="button" class="sec" onclick="loadProfileDetail()">'+esc(copy[1])+'</button></div></div>';
-  }
-  if(PWA_COURSE_HOST&&!PROFILE_DETAIL&&!PROFILE_DETAIL_FAILED){
-    if(typeof PROFILE_DETAIL_SETTLED==="undefined"||!PROFILE_DETAIL_SETTLED)return '<div class="profile-accuracy hsk-pwa-profile-accuracy-loading" aria-busy="true" role="status" aria-label="Loading">'
-      +placeholders
-      +'</div>';
-  }if(PWA_COURSE_HOST&&typeof PROFILE_DETAIL_REFRESH!=="undefined"&&PROFILE_DETAIL_REFRESH)return '<div class="profile-accuracy hsk-pwa-profile-accuracy-loading" aria-busy="true" role="status" aria-label="Loading">'+placeholders+'</div>'; /* pull-to-refresh (2.10): the verified stats wait behind the placeholders */
-  var c=profileCopy(),data=PROFILE_DETAIL&&PROFILE_DETAIL.stats&&PROFILE_DETAIL.stats.answer_accuracy;
-  function item(label,score){
-    var pct=score&&Number.isFinite(Number(score.percent))&&score.percent!==null?Math.max(0,Math.min(100,Math.round(Number(score.percent)))):null;
-    var deg=pct===null?0:pct*3.6;
-    return '<div><div class="accuracy-ring" style="--accuracy-deg:'+deg+'deg"><strong>'+(pct===null?'—':pct+'%')+'</strong></div>'
-      +'<div class="accuracy-label">'+esc(label)+'</div></div>';
-  }
-  return '<div class="profile-accuracy">'+item(c.overall,data&&data.overall)+item(c.today,data&&data.today)+'</div>';
-}
-function renderProfile(){
-  var t=T(),p=pl(),c=profileCopy();
-  var streak=Number(MAP&&MAP.progress&&MAP.progress.streak||0);
-  var completedLessons=Number(MAP&&MAP.progress&&MAP.progress.completed||0);
-  var lessonAchPct=Math.min(100,Math.round(completedLessons/100*100));
-  var streakAchPct=Math.min(100,Math.round(streak/30*100));
+function profileAccess(){
   // The authenticated map already provides the precise entitlement state.
   // "is_paid" on the map also means temporary/trial course access, so it is
   // NOT a billing-paid flag. Do not briefly show trial learners as paid Pro
   // or let a stale profile analytics response override a new checkout map.
   var mapState=PWA_COURSE_HOST&&MAP&&MAP.user&&MAP.user.state;
   var hasMapState=["FREE","EXPIRED","BLOCKED","TEMP_ACCESS","TRIAL_ACTIVE","PRO_ACTIVE"].indexOf(mapState)>=0;
-  var paid=hasMapState?mapState==="PRO_ACTIVE":(PROFILE_DETAIL&&PROFILE_DETAIL.subscription?!!PROFILE_DETAIL.subscription.is_paid:isPaidUser());
-  var trialActive=hasMapState?mapState==="TRIAL_ACTIVE":!!(TRIAL_STATE&&TRIAL_STATE.active);
-  var temporaryActive=hasMapState&&mapState==="TEMP_ACCESS";
-  var showProLink=!paid&&!trialActive;
+  return {paid:hasMapState?mapState==="PRO_ACTIVE":(PROFILE_DETAIL&&PROFILE_DETAIL.subscription?!!PROFILE_DETAIL.subscription.is_paid:isPaidUser()),
+    trialActive:hasMapState?mapState==="TRIAL_ACTIVE":!!(TRIAL_STATE&&TRIAL_STATE.active),temporaryActive:hasMapState&&mapState==="TEMP_ACCESS"};
+}
+var PROFILE_PROMO_PRO_SHOWN=false;
+function renderProfile(){
+  var t=T(),p=pl(),c=profileCopy();
+  var streak=Number(MAP&&MAP.progress&&MAP.progress.streak||0);
+  var completedLessons=Number(MAP&&MAP.progress&&MAP.progress.completed||0);
+  var lessonAchPct=Math.min(100,Math.round(completedLessons/100*100));
+  var streakAchPct=Math.min(100,Math.round(streak/30*100));
+  var access=profileAccess(),paid=access.paid,trialActive=access.trialActive,temporaryActive=access.temporaryActive;PROFILE_RENDERED_PAID=paid;
+  /* Karusel: Pro bo'lmaganga ism ostida birinchi (Pro kartasidan), Pro obunachiga pastda (egasi, 2026-12-07). */
+  var promoFirst=!paid,promo='<div id="hsk-profile-promo-root">'+(PWA_COURSE_HOST?'<button type="button" class="profile-pro-link" onclick="App.goPay(\'profile_subscription\')"><i class="ti ti-crown" aria-hidden="true"></i><span>'+esc(paid?p.renew:c.pro)+'</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>':'')+'</div>';
   var nickname=esc((PWA_COURSE_HOST&&PROF.display_name)||PROF.name||courseMessage("you",t.you));var friendsLink='<button type="button" class="profile-friends-link" onclick="App.openFriends()"><i class="ti ti-users" aria-hidden="true"></i><span>'+esc(courseMessage("friends",t.friends))+'</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>';
   $("#s-profile").innerHTML='<div class="htop profile-head"><h1 class="profile-title">'+esc(courseMessage("nav.profile",LANG==="ru"?"Профиль":LANG==="tj"?"Профил":"Profil"))+'</h1><div class="profile-head-actions">'
     +(PWA_COURSE_HOST?'<button class="pwa-notices-button" type="button" aria-label="'+esc(commonMessage("desktopA11y.notifications",""))+'" onclick="window.HskPwaInbox&&window.HskPwaInbox.open()"><i class="ti ti-bell" aria-hidden="true"></i></button>':'')
@@ -8248,19 +8783,20 @@ function renderProfile(){
       :'<div class="pav'+(PROF.avatar&&/[一-鿿]/.test(PROF.avatar)?"":" han")+'" onclick="App.avatarEdit()">'+esc(PROF.avatar||"阿")+myAvatarImgHtml()+'<span class="ed"><i class="ti ti-pencil"></i></span></div>')
     +'<div class="profile-hero-content"><div class="profile-identity-row"><strong class="profile-display-name">'+nickname+'</strong><span class="profile-access-badge'+(paid||trialActive||temporaryActive?' pro':'')+'">'+(paid?'<i class="ti ti-crown"></i> HSK AI Pro':trialActive?'<i class="ti ti-crown"></i> '+esc(c.trial):temporaryActive?'<i class="ti ti-clock"></i> '+esc(courseMessage("profile.temporaryAccess",({ru:"Временный доступ",tj:"Дастрасии муваққатӣ",uz:"Vaqtinchalik ruxsat"}[LANG]||"Временный доступ"))):esc(c.free))+'</span></div>'
     +(goalLabel()?'<div class="profile-goal-row"><span class="lvb goal"><i class="ti ti-target"></i> '+esc(goalLabel())+'</span></div>':'')+'</div></div>'
+    +(promoFirst?promo:"")
     +(PWA_COURSE_HOST?"":friendsLink)
-    +profileAccuracyHtml()
+    +loopWordsHtml()
     +'<div id="pomp-desktop-profile-root"></div>'
     +(PWA_COURSE_HOST?'<div class="sech p45-profile-streak-heading"><span>'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'</span><button type="button" class="p45-profile-streak-link" data-progress="streak" onclick="window.HskPwaProgress&&HskPwaProgress.open(\'streak\')" aria-label="'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'"><i class="ti ti-flame" aria-hidden="true"></i> '+streak+' <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="card2"><div class="cal">'+streakCalHtml()+'</div></div>':'<div class="sech" style="display:flex;justify-content:space-between"><span>'+p.calTitle+'</span><span style="color:var(--cin)"><i class="ti ti-flame" style="font-size:12px"></i> '+streak+' '+courseMessage("streak",t.streak)+'</span></div><div class="card2"><div class="cal">'+streakCalHtml()+'</div></div>')
-    +(!PWA_COURSE_HOST&&showProLink?'<button type="button" class="profile-pro-link" onclick="App.goPay(\'profile_after_streak\')"><i class="ti ti-crown" aria-hidden="true"></i><span>'+esc(c.pro)+'</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>':'')
     +'<div class="sech">'+p.ach+'</div><div class="profile-compact-ach">'
     +'<div class="arow"><div class="aic c1"><i class="ti ti-book"></i></div><div class="at"><div class="ah"><span>'+p.a2+'</span><small>'+completedLessons+' / 100</small></div><div class="abar"><i style="width:'+lessonAchPct+'%"></i></div></div></div>'
     +(PWA_COURSE_HOST?"":'<div class="arow"><div class="aic c2"><i class="ti ti-flame"></i></div><div class="at"><div class="ah"><span>'+p.a3+'</span><small>'+streak+' / 30</small></div><div class="abar"><i style="width:'+streakAchPct+'%"></i></div></div></div>')+'</div>'
-    +'<div id="hsk-profile-promo-root">'+(PWA_COURSE_HOST?'<button type="button" class="profile-pro-link" onclick="App.goPay(\'profile_subscription\')"><i class="ti ti-crown" aria-hidden="true"></i><span>'+esc(paid?p.renew:c.pro)+'</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>':'')+'</div>'+(PWA_COURSE_HOST?friendsLink:"")
+    +(promoFirst?"":promo)+(PWA_COURSE_HOST?friendsLink:"")
     +(SIGNIN_STATE.note?'<p class="hp-promo-note" role="status">'+esc(SIGNIN_STATE.note)+'</p>':"")
     +'<div style="height:14px"></div>';
-  if(window.HskProfileCarousel)window.HskProfileCarousel.mount();
+  if(window.HskProfileCarousel){if(promoFirst&&!PROFILE_PROMO_PRO_SHOWN&&HskProfileCarousel.select){PROFILE_PROMO_PRO_SHOWN=true;HskProfileCarousel.select("pro")}window.HskProfileCarousel.mount()}
   if(window.PompDesktopDownload&&window.PompDesktopDownload.renderProfile)window.PompDesktopDownload.renderProfile();
+  loopWordsMount();
 }
 
 /* ---------- sales_value_v1 outcome bridge + paywall ---------- */
@@ -8949,7 +9485,7 @@ var PRON=(function(){
       .then(function(o){
         busy=false;if(!live())return;
         var heard=(o&&o.j&&o.j.heard)||"";
-        clog("mic_result",(o&&o.j&&o.j.ok===true)?"ok":"fail",{mime:blob.type||mt,ext:_ext,size:blob.size,heard:heard.slice(0,24),code:(o&&o.j&&o.j.code)||""});
+        clog("mic_result",(o&&o.j&&o.j.ok===true)?"ok":"fail",{mime:blob.type||mt,ext:_ext,size:blob.size,code:(o&&o.j&&o.j.code)||""});
         if(!o.ok||!o.j||o.j.ok!==true){onErr(o);return}
         applyScore(Number(o.j.score)||0,heard);
       })
@@ -10619,7 +11155,7 @@ window.addEventListener("pageshow",function(ev){
 });
 </script>
 <script src="/course_v3_data/desktop-download.js?v=20261021-b18e06983176"></script>
-<script src="/course_v3_data/profile-carousel.js?v=20261121-c91d00c2b368"></script>
+<script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261124-e3bd876f2144"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>

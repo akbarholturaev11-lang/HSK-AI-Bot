@@ -1,7 +1,7 @@
 {
-  "digest": "6a9c7c661c7ed60e9347d12dbd70779f530e432b4da8f5e7484e1c078e3f9dd4",
+  "digest": "90775ccb772396ae3daa72c0782cc9849e4c613a566aca4fe284f1a281eed167",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "a8809faa35a8979e03ffb69b1df2a5442df0ca07fe343b0da31504ab56e8b768",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Нигоҳубин беш аз як сол",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Нигоҳубин беш аз як сол",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -102,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "a8809faa35a8979e03ffb69b1df2a5442df0ca07fe343b0da31504ab56e8b768",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "охири ҳафта",
+          "шинохтан",
+          "гӯё; ба назар мерасад",
+          "нигоҳубин кардан"
+        ],
+        "pinyin": "zhàogù",
+        "prompt": "照顾",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "a8809faa35a8979e03ffb69b1df2a5442df0ca07fe343b0da31504ab56e8b768",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "охири ҳафта",
+          "шинохтан",
+          "гӯё; ба назар мерасад",
+          "нигоҳубин кардан"
+        ],
+        "pinyin": "zhàogù",
+        "prompt": "照顾",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "a8809faa35a8979e03ffb69b1df2a5442df0ca07fe343b0da31504ab56e8b768",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шинохтан",
+          "гӯё; ба назар мерасад",
+          "нигоҳубин кардан",
+          "охири ҳафта"
+        ],
+        "pinyin": "hǎoxiàng",
+        "prompt": "好像",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a8809faa35a8979e03ffb69b1df2a5442df0ca07fe343b0da31504ab56e8b768",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шинохтан",
+          "гӯё; ба назар мерасад",
+          "нигоҳубин кардан",
+          "охири ҳафта"
+        ],
+        "pinyin": "hǎoxiàng",
+        "prompt": "好像",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a8809faa35a8979e03ffb69b1df2a5442df0ca07fe343b0da31504ab56e8b768",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шинохтан",
+          "охири ҳафта",
+          "нигоҳубин кардан",
+          "гӯё; ба назар мерасад"
+        ],
+        "pinyin": "rènde",
+        "prompt": "认得",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "a8809faa35a8979e03ffb69b1df2a5442df0ca07fe343b0da31504ab56e8b768",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шинохтан",
+          "охири ҳафта",
+          "нигоҳубин кардан",
+          "гӯё; ба назар мерасад"
+        ],
+        "pinyin": "rènde",
+        "prompt": "认得",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "a8809faa35a8979e03ffb69b1df2a5442df0ca07fe343b0da31504ab56e8b768",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гӯё; ба назар мерасад",
+          "охири ҳафта",
+          "нигоҳубин кардан",
+          "шинохтан"
+        ],
+        "pinyin": "zhōumò",
+        "prompt": "周末",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "a8809faa35a8979e03ffb69b1df2a5442df0ca07fe343b0da31504ab56e8b768",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гӯё; ба назар мерасад",
+          "охири ҳафта",
+          "нигоҳубин кардан",
+          "шинохтан"
+        ],
+        "pinyin": "zhōumò",
+        "prompt": "周末",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "a8809faa35a8979e03ffb69b1df2a5442df0ca07fe343b0da31504ab56e8b768",
       "version": 1

@@ -1,7 +1,7 @@
 {
-  "digest": "53751f02e2f2c6e0d529497cc28505ed0b5cf2093e838ed093f8e7730c0d6e60",
+  "digest": "b16148afca6244b2b460a7b5165853a76ccd125a7795de8195655d42f9051662",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.explain_running_over_after_call.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Сразу после звонка",
+        "setting": "library",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.explain_running_over_after_call.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Сразу после звонка",
+        "setting": "library",
         "target_turn_index": 1,
         "turns": [
           {
@@ -102,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.1",
         "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кампус; территория учебного заведения",
+          "спортивная площадка; поле",
+          "ради; для того чтобы",
+          "карта"
+        ],
+        "pinyin": "xiàoyuán",
+        "prompt": "校园",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "кампус; территория учебного заведения",
+          "спортивная площадка; поле",
+          "ради; для того чтобы",
+          "карта"
+        ],
+        "pinyin": "xiàoyuán",
+        "prompt": "校园",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "карта",
+          "кампус; территория учебного заведения",
+          "ради; для того чтобы",
+          "спортивная площадка; поле"
+        ],
+        "pinyin": "kǎ",
+        "prompt": "卡",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "карта",
+          "кампус; территория учебного заведения",
+          "ради; для того чтобы",
+          "спортивная площадка; поле"
+        ],
+        "pinyin": "kǎ",
+        "prompt": "卡",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ради; для того чтобы",
+          "спортивная площадка; поле",
+          "кампус; территория учебного заведения",
+          "карта"
+        ],
+        "pinyin": "qiúchǎng",
+        "prompt": "球场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ради; для того чтобы",
+          "спортивная площадка; поле",
+          "кампус; территория учебного заведения",
+          "карта"
+        ],
+        "pinyin": "qiúchǎng",
+        "prompt": "球场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "спортивная площадка; поле",
+          "ради; для того чтобы",
+          "кампус; территория учебного заведения",
+          "карта"
+        ],
+        "pinyin": "wèile",
+        "prompt": "为了",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.explain_running_over_after_call.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.explain_running_over_after_call.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "спортивная площадка; поле",
+          "ради; для того чтобы",
+          "кампус; территория учебного заведения",
+          "карта"
+        ],
+        "pinyin": "wèile",
+        "prompt": "为了",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "224ec2fe115dbd739543db6cd5657974f3a70d8f2a7b96f01c5185a1ea594055",
       "version": 1

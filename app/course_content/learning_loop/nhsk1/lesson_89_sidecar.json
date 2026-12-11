@@ -48,11 +48,17 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [
+      "nhsk1.allow_another_question.v1.probe.0",
+      "nhsk1.allow_another_question.v1.probe.1",
+      "nhsk1.allow_another_question.v1.probe.2",
+      "nhsk1.allow_another_question.v1.probe.3"
+    ],
     "source_sha": "bbcd6f741ab2183e63f50c076cd1ead7692ecfa92d02a25a30228ba42dd665f7",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "c10e3b8bba738cfe74e544f05ade74ac0001a8b0aeffa4d118d08644cb2e3179",
+  "digest": "9b344579284e4d01f8e02aec0852d30f203c62f68c32a71abc024443253996e3",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

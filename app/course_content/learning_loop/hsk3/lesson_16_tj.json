@@ -1,7 +1,7 @@
 {
-  "digest": "501864f9037cbb57ca7349cba0dcaf52f10985147944cb12ad82352cf1936740",
+  "digest": "b4b20a7938b3f790d0d86e308178e67cb21b66a5de392cbb3655b882fd1bf2ba",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.offer_either_drink.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Ҳам чой ва ҳам қаҳва мешавад",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk3.offer_either_drink.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Ҳам чой ва ҳам қаҳва мешавад",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -102,6 +106,192 @@
       "source_refs": [
         "dialogues.3.dialogue.0",
         "dialogues.3.dialogue.1"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гузоштан",
+          "ё (дар ҷумлаи хабарӣ)",
+          "нӯшокӣ",
+          "дарахт"
+        ],
+        "pinyin": "fàng",
+        "prompt": "放",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гузоштан",
+          "ё (дар ҷумлаи хабарӣ)",
+          "нӯшокӣ",
+          "дарахт"
+        ],
+        "pinyin": "fàng",
+        "prompt": "放",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шимол, тарафи шимолӣ",
+          "гузоштан",
+          "ё (дар ҷумлаи хабарӣ)",
+          "нӯшокӣ"
+        ],
+        "pinyin": "yǐnliào",
+        "prompt": "饮料",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "шимол, тарафи шимолӣ",
+          "гузоштан",
+          "ё (дар ҷумлаи хабарӣ)",
+          "нӯшокӣ"
+        ],
+        "pinyin": "yǐnliào",
+        "prompt": "饮料",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "нӯшокӣ",
+          "гузоштан",
+          "ё (дар ҷумлаи хабарӣ)",
+          "душвор"
+        ],
+        "pinyin": "huòzhě",
+        "prompt": "或者",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.offer_either_drink.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.offer_either_drink.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "нӯшокӣ",
+          "гузоштан",
+          "ё (дар ҷумлаи хабарӣ)",
+          "душвор"
+        ],
+        "pinyin": "huòzhě",
+        "prompt": "或者",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "07b611d8ba3040cf0068cb4eefc6b4629acdb5c6e4630237f9d7f105ebc3d5a2",
       "version": 1

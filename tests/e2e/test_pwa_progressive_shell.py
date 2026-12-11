@@ -79,10 +79,12 @@ def test_profile_and_navigation_render_independently_after_map_confirmation():
     # until a verified map arrives; a slow course request must not reset it.
     assert "PWA_PREBOOT_TAB=s;" in HTML
     assert "App.show(tab);" in HTML
-    # Profile accuracy has its own bounded layout while its API is in flight.
-    assert 'if(PWA_COURSE_HOST&&!PROFILE_DETAIL&&!PROFILE_DETAIL_FAILED)' in HTML
-    assert 'class="profile-accuracy hsk-pwa-profile-accuracy-loading" aria-busy="true"' in HTML
-    assert "function updateProfileAccuracyInPlace()" in HTML
+    # Owner (2026-12-07): the accuracy rings, the only Profile region that waited on the profile detail
+    # API, are gone. Profile paints from the verified map at once; the detail only re-renders it when the
+    # paid state it reports differs from what was drawn.
+    assert "hsk-pwa-profile-accuracy-loading" not in HTML
+    assert ('function updateProfileAfterDetail(){if(SCREEN==="profile"&&profileAccess().paid!==PROFILE_RENDERED_PAID)'
+            'renderProfile()}') in HTML
     assert 'if(s==="profile")' in HTML and "loadProfileDetail();" in HTML
     # Render the profile once its asynchronous accuracy boundary is active,
     # not a stale "—" placeholder immediately before replacing with skeleton.
@@ -165,49 +167,12 @@ def test_rating_second_render_does_not_replace_pending_skeleton_with_empty_resul
         browser.close()
 
 
-def test_profile_accuracy_has_independent_loading_success_and_error_states():
-    func = "function profileAccuracyHtml(){" + HTML.split(
-        "function profileAccuracyHtml(){", 1
-    )[1].split("function renderProfile(){", 1)[0]
-    with pw.sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
-        page = browser.new_page()
-        page.goto("about:blank")
-        page.evaluate("""() => {
-          window.PWA_COURSE_HOST=true;
-          window.PROFILE_DETAIL=null;
-          window.PROFILE_DETAIL_FAILED=false;
-          window.PROFILE_DETAIL_ERROR=false;
-          window.PROFILE_DETAIL_SETTLED=false;
-          window.LANG="ru";
-          window.profileCopy=()=>({overall:'Всего',today:'Сегодня'});
-          window.esc=x=>String(x);
-        }""")
-        page.evaluate("() => { " + func + "\nwindow.profileAccuracyHtml=profileAccuracyHtml; }")
-        page.evaluate("document.body.innerHTML=profileAccuracyHtml()")
-        assert page.locator(".profile-accuracy[aria-busy='true']").count() == 1
-        assert page.locator(".profile-accuracy [aria-hidden='true']").count() == 2
-        page.evaluate("""() => {
-          PROFILE_DETAIL={stats:{answer_accuracy:{
-            overall:{percent:75},today:{percent:60}}}};
-          document.body.innerHTML=profileAccuracyHtml();
-        }""")
-        assert page.locator(".accuracy-ring").count() == 2
-        assert "75%" in page.locator(".profile-accuracy").inner_text()
-        assert page.locator(".profile-accuracy[aria-busy='true']").count() == 0
-        page.evaluate("""() => {
-          PROFILE_DETAIL=null;PROFILE_DETAIL_FAILED=true;
-          document.body.innerHTML=profileAccuracyHtml();
-        }""")
-        assert page.locator(".profile-accuracy[aria-busy='true']").count() == 0
-        assert "—" in page.locator(".profile-accuracy").inner_text()
-        page.evaluate("""() => {
-          PROFILE_DETAIL_ERROR=true;
-          document.body.innerHTML=profileAccuracyHtml();
-        }""")
-        assert page.locator(".hsk-pwa-profile-stats-error").count() == 1
-        assert page.get_by_role("button", name="Повторить").is_visible()
-        browser.close()
+def test_profile_has_no_detail_bound_rings_after_the_redesign():
+    # The words block replaced the rings (owner, 2026-12-07); it reads its own collection API.
+    assert "function profileAccuracyHtml(" not in HTML
+    assert "accuracy-ring" not in HTML and "hsk-pwa-profile-stats-error" not in HTML
+    render = HTML.split("function renderProfile(){", 1)[1].split("function salesValueCopy(){", 1)[0]
+    assert "+loopWordsHtml()" in render and "PROFILE_DETAIL.stats" not in render
 
 
 def test_optional_prefetch_runs_after_map_first_paint_and_does_not_change_telegram():

@@ -1,7 +1,7 @@
 {
-  "digest": "25eaea69a449e671b533d4aea45281eeeb074d0523e72c9be54145b6f93594d0",
+  "digest": "09859ed0fac4d51f7cfad31784c2cc6a3b8b1a3ee0a54794efd4bf816899e524",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.follow_seat_choice.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Qayerga o‘tirsang, men ham",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -75,7 +77,9 @@
       "objective_id": "hsk3.follow_seat_choice.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Qayerga o‘tirsang, men ham",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -126,6 +130,192 @@
       "source_refs": [
         "dialogues.2.dialogue.0",
         "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "darhol",
+          "bir oz vaqt",
+          "oldin, ilgari",
+          "kola"
+        ],
+        "pinyin": "kělè",
+        "prompt": "可乐",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "darhol",
+          "bir oz vaqt",
+          "oldin, ilgari",
+          "kola"
+        ],
+        "pinyin": "kělè",
+        "prompt": "可乐",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "darhol",
+          "uchrashmoq",
+          "bir oz vaqt",
+          "kola"
+        ],
+        "pinyin": "yíhuìr",
+        "prompt": "一会儿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "darhol",
+          "uchrashmoq",
+          "bir oz vaqt",
+          "kola"
+        ],
+        "pinyin": "yíhuìr",
+        "prompt": "一会儿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "darhol",
+          "yoki (darak gapda)",
+          "kola",
+          "bir oz vaqt"
+        ],
+        "pinyin": "mǎshàng",
+        "prompt": "马上",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "darhol",
+          "yoki (darak gapda)",
+          "kola",
+          "bir oz vaqt"
+        ],
+        "pinyin": "mǎshàng",
+        "prompt": "马上",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "2053bbcd019c914f2af5323ad54179e43e53e38a99c2e23d9ccc4726af285b18",
       "version": 1

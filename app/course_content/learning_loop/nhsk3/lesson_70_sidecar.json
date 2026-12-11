@@ -53,11 +53,17 @@
     },
     "next_source_sha": "09ddc2319dca9e6f26f627ddc270c5744810ca848cd9f64342ee644f46b37723",
     "next_task_id": "nhsk3.explain_running_over_after_call.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.explain_running_over_after_call.v1.probe.0",
+      "nhsk3.explain_running_over_after_call.v1.probe.1",
+      "nhsk3.explain_running_over_after_call.v1.probe.2",
+      "nhsk3.explain_running_over_after_call.v1.probe.3"
+    ],
     "source_sha": "f8e301c94f07676346bfd74a1fdd1825a370ce08fcaf37abd2211f10eec8eafb",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "f65c0cc2da6c781b72a1249915aff10155a1d1ac5336600f9759e11e0a186e8d",
+  "digest": "a19e95a74e574117e3715d55c0014e2088e6517bfb81f94bbe198f0fb0ab7894",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

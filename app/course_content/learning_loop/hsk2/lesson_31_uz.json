@@ -1,7 +1,7 @@
 {
-  "digest": "12d0276f1432e5450815d7026020062da8df4a683e1f1d16608b3e6dc21403e2",
+  "digest": "973a0ba36a31586b79aa39deea8ef025027bf242abe0f7cd19c4eba4c7acac90",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.report_still_studying.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "U hali darsxonada",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -75,7 +77,9 @@
       "objective_id": "hsk2.report_still_studying.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "U hali darsxonada",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -126,6 +130,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yo'l, ko'cha",
+          "darsxona, sinf xonasi",
+          "aeroport",
+          "dan (masofa ifodalash uchun)"
+        ],
+        "pinyin": "jiàoshì",
+        "prompt": "教室",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yo'l, ko'cha",
+          "darsxona, sinf xonasi",
+          "aeroport",
+          "dan (masofa ifodalash uchun)"
+        ],
+        "pinyin": "jiàoshì",
+        "prompt": "教室",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "darsxona, sinf xonasi",
+          "dan (masofa ifodalash uchun)",
+          "aeroport",
+          "yo'l, ko'cha"
+        ],
+        "pinyin": "jīchǎng",
+        "prompt": "机场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "darsxona, sinf xonasi",
+          "dan (masofa ifodalash uchun)",
+          "aeroport",
+          "yo'l, ko'cha"
+        ],
+        "pinyin": "jīchǎng",
+        "prompt": "机场",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "dan (masofa ifodalash uchun)",
+          "yo'l, ko'cha",
+          "darsxona, sinf xonasi",
+          "aeroport"
+        ],
+        "pinyin": "lù",
+        "prompt": "路",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "dan (masofa ifodalash uchun)",
+          "yo'l, ko'cha",
+          "darsxona, sinf xonasi",
+          "aeroport"
+        ],
+        "pinyin": "lù",
+        "prompt": "路",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yo'l, ko'cha",
+          "dan (masofa ifodalash uchun)",
+          "aeroport",
+          "darsxona, sinf xonasi"
+        ],
+        "pinyin": "lí",
+        "prompt": "离",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yo'l, ko'cha",
+          "dan (masofa ifodalash uchun)",
+          "aeroport",
+          "darsxona, sinf xonasi"
+        ],
+        "pinyin": "lí",
+        "prompt": "离",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "2689afd25dc190dc148b5c8977b11bed8e7fac93558d1a59bd5e238a202918bf",
       "version": 1

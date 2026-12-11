@@ -1,7 +1,7 @@
 {
-  "digest": "bea07bb3f3ab02ae4ecaf6993f97415a6c8169400c62ebe1985eafaa2eea2afd",
+  "digest": "2fb4b52b19edd88a02bd34da85fdb07820e3da47cac08da235eda745f6f5dfdd",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Первая поездка на скоростном поезде",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -83,7 +85,9 @@
       "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Первая поездка на скоростном поезде",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -142,6 +146,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "быть осторожным; осторожно",
+          "перекрёсток",
+          "светофор",
+          "опаздывать"
+        ],
+        "pinyin": "lùkǒu",
+        "prompt": "路口",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "быть осторожным; осторожно",
+          "перекрёсток",
+          "светофор",
+          "опаздывать"
+        ],
+        "pinyin": "lùkǒu",
+        "prompt": "路口",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "светофор",
+          "перекрёсток",
+          "быть осторожным; осторожно",
+          "опаздывать"
+        ],
+        "pinyin": "xiǎoxīn",
+        "prompt": "小心",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "светофор",
+          "перекрёсток",
+          "быть осторожным; осторожно",
+          "опаздывать"
+        ],
+        "pinyin": "xiǎoxīn",
+        "prompt": "小心",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "перекрёсток",
+          "быть осторожным; осторожно",
+          "опаздывать",
+          "светофор"
+        ],
+        "pinyin": "chídào",
+        "prompt": "迟到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "перекрёсток",
+          "быть осторожным; осторожно",
+          "опаздывать",
+          "светофор"
+        ],
+        "pinyin": "chídào",
+        "prompt": "迟到",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "быть осторожным; осторожно",
+          "перекрёсток",
+          "опаздывать",
+          "светофор"
+        ],
+        "pinyin": "hóng-lǜdēng",
+        "prompt": "红绿灯",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "быть осторожным; осторожно",
+          "перекрёсток",
+          "опаздывать",
+          "светофор"
+        ],
+        "pinyin": "hóng-lǜdēng",
+        "prompt": "红绿灯",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "55d5a424bfedb828bd2ce2c8cad6fbf26a15df79683f7c1baec1f0cd5e1932db",
       "version": 1

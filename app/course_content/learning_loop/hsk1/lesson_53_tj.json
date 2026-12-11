@@ -1,7 +1,7 @@
 {
-  "digest": "efd929448b50668e3b9bedc9efb562efe09f2752a36c01f54d3253826df809d8",
+  "digest": "4b60e745257df9b17b03a8556a05220326d0c0fb3a4a8850b0b5ddc2f195914c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.state_reading_now.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Ҳоло китоб мехонам",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "hsk1.state_reading_now.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Ҳоло китоб мехонам",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -118,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "зарраи мулоим (барои пешниҳод ё маслиҳат)",
+          "алло (аз телефон)",
+          "хобидан, хоб кардан",
+          "субҳ (то нисфирӯзӣ)"
+        ],
+        "pinyin": "wèi",
+        "prompt": "喂",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "зарраи мулоим (барои пешниҳод ё маслиҳат)",
+          "алло (аз телефон)",
+          "хобидан, хоб кардан",
+          "субҳ (то нисфирӯзӣ)"
+        ],
+        "pinyin": "wèi",
+        "prompt": "喂",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳам, инчунин",
+          "субҳ (то нисфирӯзӣ)",
+          "хондан, омӯхтан",
+          "зарраи мулоим (барои пешниҳод ё маслиҳат)"
+        ],
+        "pinyin": "yě",
+        "prompt": "也",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳам, инчунин",
+          "субҳ (то нисфирӯзӣ)",
+          "хондан, омӯхтан",
+          "зарраи мулоим (барои пешниҳод ё маслиҳат)"
+        ],
+        "pinyin": "yě",
+        "prompt": "也",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳам, инчунин",
+          "телевизор",
+          "алло (аз телефон)",
+          "хондан, омӯхтан"
+        ],
+        "pinyin": "xuéxí",
+        "prompt": "学习",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҳам, инчунин",
+          "телевизор",
+          "алло (аз телефон)",
+          "хондан, омӯхтан"
+        ],
+        "pinyin": "xuéxí",
+        "prompt": "学习",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "субҳ (то нисфирӯзӣ)",
+          "хондан, омӯхтан",
+          "телевизор",
+          "зарраи мулоим (барои пешниҳод ё маслиҳат)"
+        ],
+        "pinyin": "shàngwǔ",
+        "prompt": "上午",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "субҳ (то нисфирӯзӣ)",
+          "хондан, омӯхтан",
+          "телевизор",
+          "зарраи мулоим (барои пешниҳод ё маслиҳат)"
+        ],
+        "pinyin": "shàngwǔ",
+        "prompt": "上午",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "8c02cf24bd8ad59e560e47ddc68f408140f1e192a84e0987602f7452b3a28524",
       "version": 1

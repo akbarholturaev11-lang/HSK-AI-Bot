@@ -44,11 +44,17 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [
+      "hsk3.offer_either_drink.v1.probe.0",
+      "hsk3.offer_either_drink.v1.probe.1",
+      "hsk3.offer_either_drink.v1.probe.2",
+      "hsk3.offer_either_drink.v1.probe.3"
+    ],
     "source_sha": "ffee868cb03a82e1e1f809ed090f705db5bb043cbf8512ac0b244c81ac6b7e57",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "123ed44727e558fed67130dfb590e1c91d9fc54673d21b348f063074271a3300",
+  "digest": "2ecd0d7fc581d71e17e670bc997ac6055289b62aeca6d517ac4ce11fbd1a7275",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

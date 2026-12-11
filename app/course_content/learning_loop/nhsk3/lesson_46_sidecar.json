@@ -53,11 +53,17 @@
     },
     "next_source_sha": "14f3c69948a00afd48dc6b04ad69ab9ac72e54b2d6bfff271dcb3ad100670ff2",
     "next_task_id": "nhsk3.propose_first_high_speed_train_ride.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "nhsk3.propose_first_high_speed_train_ride.v1.probe.3"
+    ],
     "source_sha": "88be95cd88b6f6270670e540561ef191e267bdb5c6a0e12f91bdf70546676456",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "427089e5e16202d6958ca3cc236f4c412c98594bdc8e662638713b87820d0b18",
+  "digest": "b45eec36c5d987cf7b3e80767bb2fd4ee518d0faa780eafa23d8f61a4150b56d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

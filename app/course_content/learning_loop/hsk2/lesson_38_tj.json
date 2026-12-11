@@ -1,7 +1,7 @@
 {
-  "digest": "65317dea40ca81404d22a755a062ca5e5b4295dbfa55e4d7bcb9815cb0937854",
+  "digest": "4c3dce74a2325dfc854e18bcc0c0ba46965bb8594fe713d6cb84982061312bfc",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.postpone_cinema.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Фардо баъд аз нисфирӯзӣ ба кино",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "hsk2.postpone_cinema.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Фардо баъд аз нисфирӯзӣ ба кино",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -138,6 +142,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сафед (ранг)",
+          "сиёҳ (ранг)",
+          "гарон, нарх баланд",
+          "кӯмак кардан"
+        ],
+        "pinyin": "bái",
+        "prompt": "白",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сафед (ранг)",
+          "сиёҳ (ранг)",
+          "гарон, нарх баланд",
+          "кӯмак кардан"
+        ],
+        "pinyin": "bái",
+        "prompt": "白",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гарон, нарх баланд",
+          "ранги гулобӣ",
+          "сиёҳ (ранг)",
+          "сафед (ранг)"
+        ],
+        "pinyin": "hēi",
+        "prompt": "黑",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "гарон, нарх баланд",
+          "ранги гулобӣ",
+          "сиёҳ (ранг)",
+          "сафед (ранг)"
+        ],
+        "pinyin": "hēi",
+        "prompt": "黑",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сиёҳ (ранг)",
+          "гарон, нарх баланд",
+          "сафед (ранг)",
+          "ду (бо воҳид истифода мешавад)"
+        ],
+        "pinyin": "guì",
+        "prompt": "贵",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.postpone_cinema.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.postpone_cinema.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сиёҳ (ранг)",
+          "гарон, нарх баланд",
+          "сафед (ранг)",
+          "ду (бо воҳид истифода мешавад)"
+        ],
+        "pinyin": "guì",
+        "prompt": "贵",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "eac6d0ec47a9512ad559216d69344bc0aa16527f8ed8d321cd8c0be51b5ea783",
       "version": 1

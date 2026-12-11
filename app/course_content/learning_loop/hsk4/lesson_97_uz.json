@@ -1,7 +1,7 @@
 {
-  "digest": "c814c20002c823b9d3531a2aa78c00966084a6525515c4d16c9254d161823bc8",
+  "digest": "0ffa324697a30378343b49689f66a8aec79bf924eec12d54131571e213ae7f24",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "8026fc50ec242004e515045cd34d0fde456687681d2fd3a635db229029958625",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk4.acknowledge_language_limits.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Maqtovga aniq javob",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "hsk4.acknowledge_language_limits.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Maqtovga aniq javob",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -102,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "8026fc50ec242004e515045cd34d0fde456687681d2fd3a635db229029958625",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "otlarni bog'lovchi zarracha",
+          "biroq, ammo",
+          "mazmun",
+          "fikr, qarash"
+        ],
+        "pinyin": "zhī",
+        "prompt": "之",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "8026fc50ec242004e515045cd34d0fde456687681d2fd3a635db229029958625",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "otlarni bog'lovchi zarracha",
+          "biroq, ammo",
+          "mazmun",
+          "fikr, qarash"
+        ],
+        "pinyin": "zhī",
+        "prompt": "之",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "8026fc50ec242004e515045cd34d0fde456687681d2fd3a635db229029958625",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mazmun",
+          "fikr, qarash",
+          "otlarni bog'lovchi zarracha",
+          "biroq, ammo"
+        ],
+        "pinyin": "nèiróng",
+        "prompt": "内容",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "8026fc50ec242004e515045cd34d0fde456687681d2fd3a635db229029958625",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "mazmun",
+          "fikr, qarash",
+          "otlarni bog'lovchi zarracha",
+          "biroq, ammo"
+        ],
+        "pinyin": "nèiróng",
+        "prompt": "内容",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "8026fc50ec242004e515045cd34d0fde456687681d2fd3a635db229029958625",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "fikr, qarash",
+          "mazmun",
+          "biroq, ammo",
+          "otlarni bog'lovchi zarracha"
+        ],
+        "pinyin": "rán'ér",
+        "prompt": "然而",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "8026fc50ec242004e515045cd34d0fde456687681d2fd3a635db229029958625",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "fikr, qarash",
+          "mazmun",
+          "biroq, ammo",
+          "otlarni bog'lovchi zarracha"
+        ],
+        "pinyin": "rán'ér",
+        "prompt": "然而",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "8026fc50ec242004e515045cd34d0fde456687681d2fd3a635db229029958625",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "fikr, qarash",
+          "biroq, ammo",
+          "otlarni bog'lovchi zarracha",
+          "mazmun"
+        ],
+        "pinyin": "kànfǎ",
+        "prompt": "看法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "8026fc50ec242004e515045cd34d0fde456687681d2fd3a635db229029958625",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk4.acknowledge_language_limits.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.acknowledge_language_limits.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "fikr, qarash",
+          "biroq, ammo",
+          "otlarni bog'lovchi zarracha",
+          "mazmun"
+        ],
+        "pinyin": "kànfǎ",
+        "prompt": "看法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "8026fc50ec242004e515045cd34d0fde456687681d2fd3a635db229029958625",
       "version": 1

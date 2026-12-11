@@ -9,11 +9,12 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [],
     "source_sha": "d163252fc2f54e9746193225a6e1985c2b7d0623eb58958f9e848dbfb50f0d2c",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "2d68160cf8d2053e6e03c69b0e4191ee1203d6374c09d2d925ea435aad782290",
+  "digest": "f82fdf8241795d0e387faab92bda29933f9135d283a186bf7d62e34b59964ae2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

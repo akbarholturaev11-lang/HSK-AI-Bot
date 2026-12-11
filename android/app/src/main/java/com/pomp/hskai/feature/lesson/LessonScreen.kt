@@ -148,6 +148,10 @@ fun LessonScreen(
     /** In-lesson personal review (UIUX-007): its answer and its own Continue. */
     onAnswerAdaptive: (selectedIndex: Int?, selectedTokens: List<String>?) -> Unit = { _, _ -> },
     onContinueAdaptive: () -> Unit = {},
+    /** Learning Loop scene or mission (3.4): its answer, its own Continue and its line voices. */
+    onAnswerLearningLoop: (selectedIndex: Int?, selectedTokens: List<String>?) -> Unit = { _, _ -> },
+    onContinueLearningLoop: () -> Unit = {},
+    onSpeakLearningLoop: (part: String, index: Int, automatic: Boolean) -> Unit = { _, _, _ -> },
     /** UIUX-008 picture deck: say the word, skip the card, move a revealed card on. */
     onSpeakPicture: () -> Unit = {},
     onSkipPicture: () -> Unit = {},
@@ -194,6 +198,15 @@ fun LessonScreen(
                         onExit = onExit,
                     )
                 outcome is LessonOutcome.Failed -> FailedBlock(outcome, onRetryCompletion, onExit)
+                state.learningLoop != null -> LessonLearningLoop(
+                    state = state,
+                    loop = state.learningLoop,
+                    showPinyin = pinyin == PinyinVisibility.ALL,
+                    onAnswer = onAnswerLearningLoop,
+                    onContinue = onContinueLearningLoop,
+                    onSpeak = onSpeakLearningLoop,
+                    onOpenPinyinSettings = onOpenPinyinSettings,
+                )
                 state.adaptive != null -> LessonAdaptiveReview(
                     state = state,
                     review = state.adaptive,

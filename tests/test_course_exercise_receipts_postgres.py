@@ -5,6 +5,7 @@ import os
 import unittest
 from datetime import timedelta
 from pathlib import Path
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 from alembic.migration import MigrationContext
@@ -21,6 +22,30 @@ from tests import test_course_exercise_receipts as fixture
 from tests.test_course_learning_loop_service import STAMP
 
 
+async def enrolled_schema(case):
+    """A fresh schema with users 1 and 2 enrolled in `ab` on Android."""
+    await pg.LearningLoopPostgresTests.asyncSetUp(case)
+    case.stamp, case.clock = STAMP, 0.0
+    case.cache = receipts.LearningLoopModeCache(clock=lambda: case.clock)
+    async with case.sessions() as db:
+        from app.services.course_learning_loop_service import CourseLearningLoopService
+        for uid in (1, 2):
+            user = await db.get(User, uid)
+            user.status, user.payment_status, user.end_date = "active", "approved", STAMP+timedelta(days=365)
+            user.language = "uz"
+            await CourseLearningLoopService(db).resolve_map(user, client="android", capability=EXPERIMENT_ID, now=STAMP)
+        await db.commit()
+
+
+@unittest.skipUnless(pg.URL, "requires isolated local analytics test PostgreSQL")
+class ProbePolicyPostgresTests(fixture.ProbePolicyTests):
+    """The probe windows (GROUP BY/HAVING on receipt time) and unseen checks on real PostgreSQL (4.1)."""
+    asyncTearDown = pg.LearningLoopPostgresTests.asyncTearDown
+
+    async def asyncSetUp(self):
+        await enrolled_schema(self)
+
+
 @unittest.skipUnless(pg.URL, "requires isolated local analytics test PostgreSQL")
 class ReceiptPostgresTests(unittest.IsolatedAsyncioTestCase):
     asyncTearDown = pg.LearningLoopPostgresTests.asyncTearDown
@@ -29,16 +54,12 @@ class ReceiptPostgresTests(unittest.IsolatedAsyncioTestCase):
     act = fixture.ReceiptTests.act
 
     async def asyncSetUp(self):
-        await pg.LearningLoopPostgresTests.asyncSetUp(self)
-        self.stamp, self.clock = STAMP, 0.0
-        self.cache = receipts.LearningLoopModeCache(clock=lambda: self.clock)
-        async with self.sessions() as db:
-            from app.services.course_learning_loop_service import CourseLearningLoopService
-            for uid in (1, 2):
-                user = await db.get(User, uid)
-                user.status, user.payment_status, user.end_date = "active", "approved", STAMP+timedelta(days=365)
-                await CourseLearningLoopService(db).resolve_map(user, client="android", capability=EXPERIMENT_ID, now=STAMP)
-            await db.commit()
+        # Receipt mechanics on fixture items; the frozen probe policy itself
+        # runs on real PostgreSQL in ProbePolicyPostgresTests.
+        policy = patch.object(receipts, "probe_admissible", AsyncMock(return_value=True))
+        policy.start()
+        self.addCleanup(policy.stop)
+        await enrolled_schema(self)
 
     async def test_uncommitted_receipt_and_facts_are_invisible_retry_rereads_one_winner(self):
         request = str(uuid4())
