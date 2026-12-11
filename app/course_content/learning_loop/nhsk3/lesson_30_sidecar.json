@@ -56,11 +56,17 @@
     },
     "next_source_sha": "5aa8f6791a8d966612bdfcd6927ee8288ae0c9f86d50f3489f06adca4f76b989",
     "next_task_id": "nhsk3.accept_listener_destination_choice.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.accept_listener_destination_choice.v1.probe.0",
+      "nhsk3.accept_listener_destination_choice.v1.probe.1",
+      "nhsk3.accept_listener_destination_choice.v1.probe.2",
+      "nhsk3.accept_listener_destination_choice.v1.probe.3"
+    ],
     "source_sha": "7a7a89116059c63be6f6d8595aa6b990998e35d56ac727ef5a5666a40ac6f5a2",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "944d0a7b813983ff8f347845f4db38aa3aae7d1e3ea9ce4f430e1c247d9343b3",
+  "digest": "57565e80f5ea2630e5e6450341ee1f7d522a272e11008cc35a9e26e05bf553c4",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

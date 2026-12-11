@@ -217,7 +217,8 @@ class LearningLoopPlanTests(unittest.TestCase):
                 if sn not in (3, 4) or plan_service._protected(card)]
         content = PartLearningLoopContent.model_validate(dict(version=1, level="hsk1", track="hsk20",
             lesson_order=8, source_sha="a"*64, content_version="learning_loop_content_v1",
-            available_task_ids=["loop.fixture.scene", "loop.fixture.mission"], can_do=dict(
+            available_task_ids=["loop.fixture.scene", "loop.fixture.mission"],
+            probe_task_ids=["loop.fixture.probe.2", "loop.fixture.probe.5", "loop.fixture.probe.7"], can_do=dict(
                 id="loop.fixture", statement=local, scene=local, task_ids=["loop.fixture.mission"],
                 required_teaching_refs=refs, response_mode="tiles", rubric_version="source_response_v1",
                 model={"zh": "我在学校工作。", "pinyin": "Wǒ zài xuéxiào gōngzuò.", **local})))
@@ -228,6 +229,96 @@ class LearningLoopPlanTests(unittest.TestCase):
     def plan(self, context, minutes=5, goal="travel", lesson=None, **changes):
         return build_lesson_plan(lesson or _lesson(), level="hsk1", lesson_order=8, minutes=minutes,
             goal=goal, picture_words=_words(10), learning_loop=context, **changes)
+
+    PROBE = plan_service.PlannedProbe("loop.fixture.probe.2", "probe_immediate", "hsk1", 8)
+
+    def probe_context(self, treatment=True, probe=None):
+        probe = probe or self.PROBE
+        reserved = dict(reserved_units=1, reserved_slots=1, retrieval_reserved=True, retrieval_ref=probe.ref, probe=probe)
+        if treatment:
+            return self.context(**reserved)
+        return plan_service.LearningLoopPlanContext(receipt_id=str(UUID(int=7)), content=None,
+            source_sha=plan_service.NO_CONTENT_SHA, authorized=True, treatment=False, **reserved)
+
+    def test_common_probe_takes_the_only_short_slot_equally_in_both_arms(self):
+        source = _lesson(); before = copy.deepcopy(source)
+        treatment = self.plan(self.probe_context(), lesson=source)
+        control = self.plan(self.probe_context(treatment=False), lesson=source)
+        for plan in (treatment, control):
+            loop = plan["learning_loop"]
+            # Identity and place only; the last protected teaching card, before exit checks.
+            self.assertEqual(loop["probe"], {"item_id": "loop.fixture.probe.2", "purpose": "probe_immediate",
+                "level": "hsk1", "lesson_order": 8, "ref": "probe:loop.fixture.probe.2",
+                "policy": plan_service.PROBE_POLICY, "anchor": {"after_ref": "lesson:hsk1:8:section:3:card:7"}})
+            for private in ("options", "answer", "prompt", "pinyin", "translation", "key"):
+                self.assertNotIn(private, json.dumps(loop))
+            # The probe is the slot: no scene, mission, promise or picture deck is appended.
+            self.assertEqual(loop["items"], [])
+            self.assertEqual((loop["reserved_slots"], loop["used_insert_slots"]), (1, 1))
+            self.assertNotIn("can_do", loop)
+            self.assertNotIn("picture_review", plan)
+            omitted = {(x["section_no"], x["card_no"]) for x in plan["omit"]}
+            kept = sum(1 for (sn, cn), (_, card) in _cards_by_ref(source).items()
+                if sn in (3, 4) and not plan_service._protected(card) and (sn, cn) not in omitted)
+            self.assertLessEqual(7 + kept + loop["reserved_units"], budget_units(5, "travel", ()))
+            for ref, (_, card) in _cards_by_ref(source).items():
+                if ref[0] not in (3, 4) or plan_service._protected(card):
+                    self.assertNotIn(ref, omitted)
+        # Equal burden and timing: the same cards, the same probe, the same place.
+        self.assertEqual(treatment["omit"], control["omit"])
+        self.assertEqual(treatment["learning_loop"]["non_delivery"], "reserved_slots")
+        self.assertIsNone(control["learning_loop"]["non_delivery"])
+        self.assertEqual(source, before)
+
+    def test_long_session_puts_the_treatment_after_the_probe_and_control_gets_only_the_probe(self):
+        treatment = self.plan(self.probe_context(), minutes=20)["learning_loop"]
+        control = self.plan(self.probe_context(treatment=False), minutes=20)["learning_loop"]
+        self.assertEqual(treatment["probe"], control["probe"])
+        self.assertEqual(len(treatment["items"]), 1)
+        self.assertEqual(treatment["anchor"], {"after_ref": "probe:loop.fixture.probe.2"})
+        self.assertEqual(treatment["used_insert_slots"], 2)
+        self.assertEqual(control["items"], [])
+        self.assertNotIn("anchor", control)
+        self.assertNotIn("can_do", control)
+
+    def test_control_without_an_admitted_probe_keeps_the_exact_base_plan(self):
+        full = _lesson(); full["sections"][0]["cards"] += [_card("word_intro") for _ in range(20)]
+        self.assertEqual(self.plan(self.probe_context(treatment=False), lesson=full), self.plan(None, lesson=full))
+        loop = self.plan(self.probe_context(), lesson=full)["learning_loop"]
+        self.assertEqual((loop["probe_non_delivery"], loop["non_delivery"]), ("no_budget", "reservation_budget"))
+        self.assertNotIn("probe", loop)
+        # No protected teaching card to follow: no probe, base composition for control.
+        bare = _lesson(); bare["sections"] = bare["sections"][2:]
+        bare["sections"][0]["cards"] = bare["sections"][0]["cards"][:-1]
+        self.assertEqual(self.plan(self.probe_context(treatment=False), lesson=bare), self.plan(None, lesson=bare))
+        only_probe = replace(self.probe_context(), content=None, admissible_task_ids=frozenset())
+        loop = self.plan(only_probe, lesson=bare)["learning_loop"]
+        self.assertEqual(loop["probe_non_delivery"], "no_anchor")
+        self.assertNotIn("probe", loop)
+
+    def test_probe_context_must_match_its_reservation_part_and_material(self):
+        base = self.plan(None)
+        control = self.probe_context(treatment=False)
+        for context in (
+            replace(self.probe_context(), retrieval_ref="probe:other"),
+            self.probe_context(probe=plan_service.PlannedProbe("loop.fixture.probe.9", "probe_immediate", "hsk1", 8)),
+            self.probe_context(probe=plan_service.PlannedProbe("loop.fixture.probe.2", "probe_immediate", "hsk1", 9)),
+            self.probe_context(probe=plan_service.PlannedProbe("../probe.2", "probe_immediate", "hsk1", 8)),
+            self.probe_context(probe=plan_service.PlannedProbe("loop.fixture.probe.2", "formative", "hsk1", 8)),
+            replace(self.probe_context(), treatment="yes"),
+            replace(self.probe_context(), reserved_units=0.5),
+            replace(control, admissible_task_ids=frozenset({"loop.fixture.scene"})),
+            replace(control, content=self.context().content),
+            replace(control, weak_modes=frozenset({"tiles"})),
+            replace(control, probe=None, retrieval_ref="probe:anything"),
+        ):
+            with self.subTest(context=context):
+                self.assertEqual(self.plan(context), base)
+        # A delayed probe names its own earlier part and may follow any part.
+        delayed = plan_service.PlannedProbe("hsk1.other_part.v1.probe.4", "probe_delayed", "hsk1", 3)
+        for treatment in (True, False):
+            probe = self.plan(self.probe_context(treatment, probe=delayed))["learning_loop"]["probe"]
+            self.assertEqual((probe["purpose"], probe["lesson_order"]), ("probe_delayed", 3))
 
     def test_absent_unauthorized_or_changed_context_keeps_the_exact_base_plan(self):
         base = self.plan(None)
@@ -348,6 +439,61 @@ class LearningLoopPlanTests(unittest.TestCase):
                 checked += 1
         self.assertEqual(checked, 746)
         self.assertGreater(offered, 0)
+
+    def test_real_probe_parts_place_one_equal_probe_after_teaching_in_both_arms(self):
+        import hashlib
+        from app.services.course_learning_loop_content import LEVELS, load_part_content
+        probed = fit = unfit = 0
+        for level in LEVELS:
+            for path in sorted((plan_service.COURSE_V3_DATA_ROOT / level).glob("lesson_*.json")):
+                raw = path.read_bytes(); lesson = json.loads(raw); order = lesson["lesson_id"]
+                content = load_part_content(level=level, lesson_order=order)
+                if content is None or len(content.probe_task_ids) < 3:
+                    continue
+                probe = plan_service.PlannedProbe(content.probe_task_ids[0], "probe_immediate", level, order)
+                reserved = dict(reserved_units=1, reserved_slots=1, retrieval_reserved=True,
+                                retrieval_ref=probe.ref, probe=probe)
+                arms = {
+                    "treatment": plan_service.LearningLoopPlanContext(receipt_id=str(UUID(int=order)),
+                        content=content, source_sha=hashlib.sha256(raw).hexdigest(),
+                        admissible_task_ids=frozenset(content.available_task_ids), authorized=True, **reserved),
+                    "control": plan_service.LearningLoopPlanContext(receipt_id=str(UUID(int=order)), content=None,
+                        source_sha=plan_service.NO_CONTENT_SHA, authorized=True, treatment=False, **reserved),
+                }
+                words = learned_picture_words(level, order, lesson["source_lesson"])
+                for minutes in (5, 20):
+                    plans = {arm: build_lesson_plan(lesson, level=level, lesson_order=order, minutes=minutes,
+                        goal="travel", learning_loop=context, picture_words=words) for arm, context in arms.items()}
+                    if "probe" not in plans["treatment"]["learning_loop"]:
+                        # Protected teaching fills the budget: nothing is appended
+                        # in either arm, and control keeps its exact base plan.
+                        unfit += 1
+                        self.assertEqual(plans["treatment"]["learning_loop"]["probe_non_delivery"], "no_budget")
+                        self.assertEqual(plans["treatment"]["learning_loop"]["items"], [])
+                        self.assertEqual(plans["control"], build_lesson_plan(lesson, level=level, lesson_order=order,
+                            minutes=minutes, goal="travel", picture_words=words))
+                        continue
+                    fit += 1
+                    for arm, plan in plans.items():
+                        loop = plan["learning_loop"]
+                        with self.subTest(level=level, order=order, minutes=minutes, arm=arm):
+                            self.assertEqual(loop["probe"]["item_id"], probe.item_id)
+                            sn, cn = map(int, loop["probe"]["anchor"]["after_ref"].split(":section:")[1].split(":card:"))
+                            section = next(x for i, x in enumerate(lesson["sections"], 1) if x.get("section_no", i) == sn)
+                            self.assertNotIn(section.get("section_purpose"), plan_service.EXIT_PURPOSES)
+                            self.assertNotIn({"section_no": sn, "card_no": cn}, plan["omit"])
+                            self.assertLessEqual(loop["used_insert_slots"], 1 if minutes == 5 else 2)
+                            if minutes == 5:
+                                self.assertEqual(loop["items"], [])
+                    if minutes == 5:
+                        self.assertEqual(plans["treatment"]["omit"], plans["control"]["omit"])
+                        self.assertEqual(plans["treatment"]["learning_loop"]["probe"], plans["control"]["learning_loop"]["probe"])
+                probed += 1
+        self.assertGreaterEqual(probed, 200)
+        # 2026-12-07: 337 of 420 part/minute plans place the probe; the other 83
+        # (short sessions whose protected teaching fills the budget) record no_budget.
+        self.assertGreater(fit, 0)
+        self.assertGreater(unfit, 0)
 
 
 class LearningLoopHistoryOffTests(unittest.IsolatedAsyncioTestCase):

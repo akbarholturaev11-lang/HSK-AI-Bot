@@ -56,11 +56,17 @@
     },
     "next_source_sha": "40098b05c52f96d75b352819a22919a035f240487daab9705d845b957109b18a",
     "next_task_id": "nhsk3.describe_neighbourhood_convenience.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "nhsk3.describe_neighbourhood_convenience.v1.probe.3"
+    ],
     "source_sha": "57384737d5272a20f777cf3bc29344da45f4adcab6abbfa291f1495e7ffa7e57",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "79ddc83e4dba17a26b503721939b4cc25b09150d5eebd7e7832866e451e670d9",
+  "digest": "1b6fa15617046867d2f774198cabe61d654133c5df4ac011f8bf8a7828f4616c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

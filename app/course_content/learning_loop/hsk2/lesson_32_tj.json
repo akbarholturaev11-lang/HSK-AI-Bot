@@ -1,7 +1,7 @@
 {
-  "digest": "fc513955ef255548be0f1a9f5b9b9599e254de3d2951554a8ceaef16bc1124e4",
+  "digest": "87de64545b30d315e3346a90a6941b7ae10deff11906078a11ea6d615a4bde5a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "befd0eeb36f0743d4729c161f75390fc83176be4706485ff0b143a3d023b2b21",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.report_still_studying.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Ӯ ҳанӯз дар синфхона аст",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -75,7 +77,9 @@
       "objective_id": "hsk2.report_still_studying.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Ӯ ҳанӯз дар синфхона аст",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -126,6 +130,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "befd0eeb36f0743d4729c161f75390fc83176be4706485ff0b143a3d023b2b21",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дур (дар бораи масофа)",
+          "автобус (нақлиёти ҷамъиятӣ)",
+          "маъно, мазмун",
+          "ширкат, корхона"
+        ],
+        "pinyin": "gōngsī",
+        "prompt": "公司",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "befd0eeb36f0743d4729c161f75390fc83176be4706485ff0b143a3d023b2b21",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дур (дар бораи масофа)",
+          "автобус (нақлиёти ҷамъиятӣ)",
+          "маъно, мазмун",
+          "ширкат, корхона"
+        ],
+        "pinyin": "gōngsī",
+        "prompt": "公司",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "befd0eeb36f0743d4729c161f75390fc83176be4706485ff0b143a3d023b2b21",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "автобус (нақлиёти ҷамъиятӣ)",
+          "субҳ, субҳгоҳ",
+          "ширкат, корхона",
+          "дур (дар бораи масофа)"
+        ],
+        "pinyin": "yuǎn",
+        "prompt": "远",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "befd0eeb36f0743d4729c161f75390fc83176be4706485ff0b143a3d023b2b21",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "автобус (нақлиёти ҷамъиятӣ)",
+          "субҳ, субҳгоҳ",
+          "ширкат, корхона",
+          "дур (дар бораи масофа)"
+        ],
+        "pinyin": "yuǎn",
+        "prompt": "远",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "befd0eeb36f0743d4729c161f75390fc83176be4706485ff0b143a3d023b2b21",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дур (дар бораи масофа)",
+          "ширкат, корхона",
+          "варзиш; варзиш кардан",
+          "автобус (нақлиёти ҷамъиятӣ)"
+        ],
+        "pinyin": "gōnggòng qìchē",
+        "prompt": "公共汽车",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "befd0eeb36f0743d4729c161f75390fc83176be4706485ff0b143a3d023b2b21",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.report_still_studying.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.report_still_studying.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дур (дар бораи масофа)",
+          "ширкат, корхона",
+          "варзиш; варзиш кардан",
+          "автобус (нақлиёти ҷамъиятӣ)"
+        ],
+        "pinyin": "gōnggòng qìchē",
+        "prompt": "公共汽车",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "befd0eeb36f0743d4729c161f75390fc83176be4706485ff0b143a3d023b2b21",
       "version": 1

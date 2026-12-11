@@ -53,11 +53,17 @@
     },
     "next_source_sha": "cdd59ee4222ab6ae1a52b00f023fd5c1231d8545dcc2f08dc812fe2218e5561a",
     "next_task_id": "nhsk1.suggest_evening_cinema.v1.mission",
+    "probe_task_ids": [
+      "nhsk1.suggest_evening_cinema.v1.probe.0",
+      "nhsk1.suggest_evening_cinema.v1.probe.1",
+      "nhsk1.suggest_evening_cinema.v1.probe.2",
+      "nhsk1.suggest_evening_cinema.v1.probe.3"
+    ],
     "source_sha": "def7b9bf4520f08208099a2161217dc6c79da20e7e4dcdeed909951926677bd0",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "8a1115daf7a2b79623476b1bb522e36ce0791dfce5e8a3e1ef0d33bc5002f9c7",
+  "digest": "98b6a64863a6af1bf887785edcb6d44a8e4888dad2254b476f31f4c1162288c5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

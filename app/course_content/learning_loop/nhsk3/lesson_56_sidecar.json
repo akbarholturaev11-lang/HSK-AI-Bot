@@ -44,11 +44,17 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [
+      "nhsk3.explain_outgrown_bicycle.v1.probe.0",
+      "nhsk3.explain_outgrown_bicycle.v1.probe.1",
+      "nhsk3.explain_outgrown_bicycle.v1.probe.2",
+      "nhsk3.explain_outgrown_bicycle.v1.probe.3"
+    ],
     "source_sha": "f778f1f61d862999723f6e7acd5971e3b81493c612af395ab373fd6f101c4e17",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "49ec08963665c985769caa5e149ef0ba3fbb75e9bbb354898c96729b1757f0d7",
+  "digest": "755e9cfac04e72cc99c373b9eba3ad4b320ef845009962c30d167890d3e9e0a7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

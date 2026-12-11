@@ -1,7 +1,7 @@
 {
-  "digest": "6b99738de21261e8a40adb670ffe5f26302ce5db0d7b264b410242977d9b4b9b",
+  "digest": "289f4d7b5593ae77bab45e16b6de65e0422674b41261317ba64ee6d0890772d6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.locate_cat_below_table.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Гурбача зери миз",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "nhsk1.locate_cat_below_table.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Гурбача зери миз",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -118,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.1",
         "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бемор",
+          "хӯроки нисфирӯзӣ",
+          "калон",
+          "кинотеатр"
+        ],
+        "pinyin": "wǔfàn",
+        "prompt": "午饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бемор",
+          "хӯроки нисфирӯзӣ",
+          "калон",
+          "кинотеатр"
+        ],
+        "pinyin": "wǔfàn",
+        "prompt": "午饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хӯрок",
+          "ҳозир",
+          "калон",
+          "бемор"
+        ],
+        "pinyin": "fàn",
+        "prompt": "饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хӯрок",
+          "ҳозир",
+          "калон",
+          "бемор"
+        ],
+        "pinyin": "fàn",
+        "prompt": "饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дидан; пай бурдан",
+          "калон",
+          "бемор",
+          "хӯроки нисфирӯзӣ"
+        ],
+        "pinyin": "dà",
+        "prompt": "大",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дидан; пай бурдан",
+          "калон",
+          "бемор",
+          "хӯроки нисфирӯзӣ"
+        ],
+        "pinyin": "dà",
+        "prompt": "大",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бемор",
+          "хӯрок",
+          "калон",
+          "пазмон шудан; фикр/хостан"
+        ],
+        "pinyin": "bìngrén",
+        "prompt": "病人",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бемор",
+          "хӯрок",
+          "калон",
+          "пазмон шудан; фикр/хостан"
+        ],
+        "pinyin": "bìngrén",
+        "prompt": "病人",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "28c67c580b35f53ea1ce9682d137d0157d2ffcdb54216e45d6c849e12cae4901",
       "version": 1

@@ -56,11 +56,17 @@
     },
     "next_source_sha": "a853a5fbf476db0f0a8e9ee60749c377facce12a4a5282bb00b9c82dd73248a3",
     "next_task_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.3"
+    ],
     "source_sha": "511bc101b2d64d0a7e6d6113eeb2c0c7df010f55b31ee71b4de9b5976c5bcc2f",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "d6ba157e63906f59e102434e273743683f34abd372ca162d8b62756a5a9eaf7d",
+  "digest": "e67f83934845410cb3a0221229a4add028b596690c506ca5b9610822a09f47a2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

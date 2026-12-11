@@ -1,7 +1,7 @@
 {
-  "digest": "4becd19f37d1cd1ff4b6bc6ceb97fc87f21bdbb2e5b7a5985374b4a5f9a85680",
+  "digest": "6d04b7cb5d872cfcafe8f096915c0f5e9d2c67b1254c263b9573807dab7208e1",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.request_tea.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Choy ichish istagi",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "hsk1.request_tea.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Choy ichish istagi",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -114,6 +118,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "guruch, pishirilgan guruch",
+          "tushdan keyin",
+          "sotib olmoq",
+          "do'kon, magazin"
+        ],
+        "pinyin": "mǐfàn",
+        "prompt": "米饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "guruch, pishirilgan guruch",
+          "tushdan keyin",
+          "sotib olmoq",
+          "do'kon, magazin"
+        ],
+        "pinyin": "mǐfàn",
+        "prompt": "米饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "tushdan keyin",
+          "do'kon, magazin",
+          "guruch, pishirilgan guruch",
+          "sotib olmoq"
+        ],
+        "pinyin": "xiàwǔ",
+        "prompt": "下午",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "tushdan keyin",
+          "do'kon, magazin",
+          "guruch, pishirilgan guruch",
+          "sotib olmoq"
+        ],
+        "pinyin": "xiàwǔ",
+        "prompt": "下午",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "do'kon, magazin",
+          "tushdan keyin",
+          "sotib olmoq",
+          "guruch, pishirilgan guruch"
+        ],
+        "pinyin": "shāngdiàn",
+        "prompt": "商店",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "do'kon, magazin",
+          "tushdan keyin",
+          "sotib olmoq",
+          "guruch, pishirilgan guruch"
+        ],
+        "pinyin": "shāngdiàn",
+        "prompt": "商店",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "guruch, pishirilgan guruch",
+          "sotib olmoq",
+          "tushdan keyin",
+          "do'kon, magazin"
+        ],
+        "pinyin": "mǎi",
+        "prompt": "买",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "guruch, pishirilgan guruch",
+          "sotib olmoq",
+          "tushdan keyin",
+          "do'kon, magazin"
+        ],
+        "pinyin": "mǎi",
+        "prompt": "买",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "2488a817909491ece3a3c095773ada9aab5a9e2a971b9b227c6b361f2cb033d3",
       "version": 1

@@ -187,7 +187,9 @@ jobs:
       # ViewModel. Run the actual course and checkout screens before building.
       - name: Course, checkout and Voice emulator regressions
         uses: ./.github/actions/android-flow-regressions
-        timeout-minutes: 25
+        # Two fresh AVD boots, builds and all 295 cases need a joint budget.
+        # Per-test assertions/timeouts remain unchanged.
+        timeout-minutes: 40
 
       - name: Assemble debug
         run: ./gradlew --no-daemon assemblePlayDebug assembleDirectDebug

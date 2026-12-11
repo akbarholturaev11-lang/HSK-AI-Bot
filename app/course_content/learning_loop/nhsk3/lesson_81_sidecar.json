@@ -56,11 +56,17 @@
     },
     "next_source_sha": "013aae126b1cc177ec88571bde21a83a3b6aaf66333d9515ec6e700526e77c2b",
     "next_task_id": "nhsk3.report_cancelled_afternoon_meeting.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.report_cancelled_afternoon_meeting.v1.probe.0",
+      "nhsk3.report_cancelled_afternoon_meeting.v1.probe.1",
+      "nhsk3.report_cancelled_afternoon_meeting.v1.probe.2",
+      "nhsk3.report_cancelled_afternoon_meeting.v1.probe.3"
+    ],
     "source_sha": "f8d06d62240e60cd3b0e0a54afe5708d247120018c07683c2831ea4a9da1bc4f",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "b996fefa140c022c50a06ed2c730ac7e1fc6ed0fff9ba4e30d70c1e77546a7d0",
+  "digest": "276d06af92137a5ee1bb2f4171fb69aca28dcebbd1b3742d1a22e3d3fdce0e18",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -99,10 +99,15 @@ internal fun ProfilePromoCarousel(
     onStartTrial: () -> Unit,
     identities: IdentitiesUiState = IdentitiesUiState(),
     onConnectIdentity: (AuthProvider) -> Unit = {},
+    /** First under the name for a learner without Pro: it opens on the Pro card. */
+    startOnPro: Boolean = false,
 ) {
     // Play still has no Pro/checkout promotion; linking is available on both builds.
     val pages = remember(checkoutAvailable, identities) { profilePromoPages(checkoutAvailable, identities) }
-    val pager = rememberPagerState(pageCount = { pages.size })
+    val pager = rememberPagerState(
+        initialPage = if (startOnPro) pages.indexOf(ProfilePromoPage.PRO).coerceAtLeast(0) else 0,
+        pageCount = { pages.size },
+    )
     val scope = rememberCoroutineScope()
     LaunchedEffect(pages) {
         // Removing a newly linked final page must never leave an invalid selection.

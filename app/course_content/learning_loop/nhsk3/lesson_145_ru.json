@@ -1,7 +1,7 @@
 {
-  "digest": "ff7eab04ac797a75f81daaad68bcc0338ee2f8d5d08c9ef05a6452a7c9116733",
+  "digest": "d55ff3b7c599abc12dbd00a4cc5c283eb0966d1bb5f28ef9ba58ba8e46bbd231",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "82750b3ecdcfb4f55d632385d16032c99aed41dccab576af261beea9f5e9fdd1",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.state_approximate_holiday_duration.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Примерно семь-восемь дней",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "nhsk3.state_approximate_holiday_duration.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Примерно семь-восемь дней",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -114,6 +118,254 @@
       "source_refs": [
         "dialogues.0.dialogue.6",
         "dialogues.0.dialogue.7"
+      ],
+      "source_sha": "82750b3ecdcfb4f55d632385d16032c99aed41dccab576af261beea9f5e9fdd1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.state_approximate_holiday_duration.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.state_approximate_holiday_duration.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "как; каким образом",
+          "тётя; вежливое обращение к женщине",
+          "только что",
+          "с; начиная с"
+        ],
+        "pinyin": "zěnyàng",
+        "prompt": "怎样",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "82750b3ecdcfb4f55d632385d16032c99aed41dccab576af261beea9f5e9fdd1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.state_approximate_holiday_duration.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.state_approximate_holiday_duration.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "как; каким образом",
+          "тётя; вежливое обращение к женщине",
+          "только что",
+          "с; начиная с"
+        ],
+        "pinyin": "zěnyàng",
+        "prompt": "怎样",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "82750b3ecdcfb4f55d632385d16032c99aed41dccab576af261beea9f5e9fdd1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.state_approximate_holiday_duration.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.state_approximate_holiday_duration.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "упорно продолжать; придерживаться",
+          "праздновать праздник",
+          "оканчивать учебное заведение",
+          "с; начиная с"
+        ],
+        "pinyin": "guòjié",
+        "prompt": "过节",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "82750b3ecdcfb4f55d632385d16032c99aed41dccab576af261beea9f5e9fdd1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.state_approximate_holiday_duration.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.state_approximate_holiday_duration.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "упорно продолжать; придерживаться",
+          "праздновать праздник",
+          "оканчивать учебное заведение",
+          "с; начиная с"
+        ],
+        "pinyin": "guòjié",
+        "prompt": "过节",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "82750b3ecdcfb4f55d632385d16032c99aed41dccab576af261beea9f5e9fdd1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.state_approximate_holiday_duration.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.state_approximate_holiday_duration.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "как; каким образом",
+          "праздник",
+          "цель",
+          "с; начиная с"
+        ],
+        "pinyin": "jié",
+        "prompt": "节",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "82750b3ecdcfb4f55d632385d16032c99aed41dccab576af261beea9f5e9fdd1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.state_approximate_holiday_duration.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.state_approximate_holiday_duration.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "как; каким образом",
+          "праздник",
+          "цель",
+          "с; начиная с"
+        ],
+        "pinyin": "jié",
+        "prompt": "节",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "82750b3ecdcfb4f55d632385d16032c99aed41dccab576af261beea9f5e9fdd1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.state_approximate_holiday_duration.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.state_approximate_holiday_duration.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "встречаться",
+          "праздник; праздничный день",
+          "развиваться; развивать",
+          "оканчивать учебное заведение"
+        ],
+        "pinyin": "jiérì",
+        "prompt": "节日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "82750b3ecdcfb4f55d632385d16032c99aed41dccab576af261beea9f5e9fdd1",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.state_approximate_holiday_duration.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.state_approximate_holiday_duration.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "встречаться",
+          "праздник; праздничный день",
+          "развиваться; развивать",
+          "оканчивать учебное заведение"
+        ],
+        "pinyin": "jiérì",
+        "prompt": "节日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "82750b3ecdcfb4f55d632385d16032c99aed41dccab576af261beea9f5e9fdd1",
       "version": 1

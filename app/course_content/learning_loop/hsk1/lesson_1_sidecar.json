@@ -13,11 +13,12 @@
     },
     "next_source_sha": "46e44b80bde726612fc6226cc7856d92f595c22b43742bc9714d3d8bf4399ac6",
     "next_task_id": "hsk1.respond_apology.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "a2361b78545802084a937cdc46d1cec30c12e68d4bb4e435713a52af93fa56d8",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "e5bb2770e2caa0823fa718964001ff5d46645703a4fef74921288580f0271d7b",
+  "digest": "e079803e28baf66c56f58aae0d5e1e46e4690e9bc3a9c8bcf929ff79194f4561",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

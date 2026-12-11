@@ -51,11 +51,16 @@
     },
     "next_source_sha": "f140ee863b9a92f5ca35558d42f758b39ccb86a9bec5e8a7b63db9082b864722",
     "next_task_id": "nhsk3.offer_library_return_help.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.offer_library_return_help.v1.probe.0",
+      "nhsk3.offer_library_return_help.v1.probe.1",
+      "nhsk3.offer_library_return_help.v1.probe.2"
+    ],
     "source_sha": "8e0edd678e9b9594380399480fb48d517a356419e9a13ee16a9f983a674b0cae",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "1fc6cae8fced7d603d36af356bf1576b7fb96fdf167a300596825f79a850c30b",
+  "digest": "7b6b17bcfda19de3f3cfc4ad27e0ec8924b06c67de6f54df282de8e8b3d4a860",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

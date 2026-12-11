@@ -1,7 +1,7 @@
 {
-  "digest": "172a3ceb68b3bdbc8f0aae19226113fd1334ef1eb7e2f1f99cb4299a149dbc2d",
+  "digest": "6ce5ffd2aa71afe48d55ccaab92a75796544a87a2e36b8a39e0ab091e55e5230",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.ask_new_year_plans.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Yangi yil oldidan suhbat",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "hsk2.ask_new_year_plans.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Yangi yil oldidan suhbat",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -118,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "singil",
+          "kun, sana",
+          "sayohat qilmoq",
+          "yanada, bundan ham ko'proq"
+        ],
+        "pinyin": "rì",
+        "prompt": "日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "singil",
+          "kun, sana",
+          "sayohat qilmoq",
+          "yanada, bundan ham ko'proq"
+        ],
+        "pinyin": "rì",
+        "prompt": "日",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hamma, barchalar",
+          "yangi yil",
+          "sayohat qilmoq",
+          "bayram, tantana"
+        ],
+        "pinyin": "xīnnián",
+        "prompt": "新年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hamma, barchalar",
+          "yangi yil",
+          "sayohat qilmoq",
+          "bayram, tantana"
+        ],
+        "pinyin": "xīnnián",
+        "prompt": "新年",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hamma, barchalar",
+          "chipta, bilet",
+          "tilak bildirmoq, tabriklamoq",
+          "singil"
+        ],
+        "pinyin": "piào",
+        "prompt": "票",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hamma, barchalar",
+          "chipta, bilet",
+          "tilak bildirmoq, tabriklamoq",
+          "singil"
+        ],
+        "pinyin": "piào",
+        "prompt": "票",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "chipta, bilet",
+          "oy (vaqt o'lchovi)",
+          "temir yo'l stantsiyasi, vokzal",
+          "soyabon, qoʻldagi yomg'irdan saqlash"
+        ],
+        "pinyin": "huǒchēzhàn",
+        "prompt": "火车站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.ask_new_year_plans.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.ask_new_year_plans.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "chipta, bilet",
+          "oy (vaqt o'lchovi)",
+          "temir yo'l stantsiyasi, vokzal",
+          "soyabon, qoʻldagi yomg'irdan saqlash"
+        ],
+        "pinyin": "huǒchēzhàn",
+        "prompt": "火车站",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "036d59f259ec77b42df12a8f5ed336aa2c9bc25510f2215674ad100ff704c703",
       "version": 1

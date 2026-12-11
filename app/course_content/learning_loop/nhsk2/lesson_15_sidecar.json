@@ -48,11 +48,17 @@
     },
     "next_source_sha": "d01e8749745f5546ae7d094fc7ba9fecc54ca05143ac64f0f31d45599efaaa9e",
     "next_task_id": "nhsk2.deny_previous_mall_visit.v1.mission",
+    "probe_task_ids": [
+      "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "nhsk2.report_work_not_finished_by_leaving.v1.probe.3"
+    ],
     "source_sha": "200882829f9b81e1cf5a8a232642e94b8c6bffbf5173c5be3a0d3b5aae7c5df1",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "e5cff35fcb8034364a8063a288ed9ad6eb4aaffd0f4c94ddd5f352d75a47af02",
+  "digest": "21d33af820f959458ca3344c3964cdb92740bcd8c4c9b6df50af06ff27a2a9a4",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

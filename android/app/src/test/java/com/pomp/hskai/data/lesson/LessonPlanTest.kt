@@ -153,4 +153,100 @@ class LessonPlanTest {
         assertEquals(refs(parsed), refs(lesson))
         assertNull(lesson.cards.firstOrNull { it is PictureReviewCard })
     }
+
+    /* ---------- Learning Loop (task 3.4) ---------- */
+
+    private fun loopPlan(
+        itemId: String = "hsk1.l3.scene.1",
+        family: String = "scene",
+        afterRef: String = "lesson:hsk1:3:section:2:card:2",
+        omit: String = "[]",
+    ) = """{"version":1,"omit":$omit,"learning_loop":{"version":1,"items":[{"item_id":"$itemId","family":"$family"}],"anchor":{"after_ref":"$afterRef"}}}"""
+
+    @Test
+    fun `a learning loop item is kept with its family purpose and anchor card`() {
+        val (_, scene) = applied(loopPlan())
+        assertEquals("hsk1.l3.scene.1", scene.learningLoop?.itemId)
+        assertEquals("formative", scene.learningLoop?.purpose)
+        assertEquals("lesson:hsk1:3:section:2:card:2", scene.learningLoop?.anchorRef)
+
+        val (_, mission) = applied(loopPlan(family = "mission"))
+        assertEquals("mission", mission.learningLoop?.purpose)
+    }
+
+    @Test
+    fun `a learning loop item that this client cannot place keeps the base lesson`() {
+        // An older payload, an unknown family, a bad id and a missing anchor.
+        assertNull(applied(null).second.learningLoop)
+        assertNull(applied(loopPlan(family = "probe")).second.learningLoop)
+        assertNull(applied(loopPlan(itemId = "bad id with spaces")).second.learningLoop)
+        assertNull(applied(loopPlan(afterRef = "lesson:hsk1:3:section:9:card:1")).second.learningLoop)
+        // The anchor card the plan itself leaves out is no anchor either.
+        val omitted = applied(loopPlan(omit = """[{"section_no":2,"card_no":2}]""")).second
+        assertNull(omitted.learningLoop)
+    }
+
+    /* ---------- The common probe (task 4.1) ---------- */
+
+    private fun probeBlock(
+        itemId: String = "hsk1.l3.p1.probe.2",
+        purpose: String = "probe_immediate",
+        ref: String = "probe:$itemId",
+        order: String = "3",
+        afterRef: String = "lesson:hsk1:3:section:2:card:2",
+    ) = """"probe":{"item_id":"$itemId","purpose":"$purpose","level":"hsk1","lesson_order":$order,"ref":"$ref",""" +
+        """"policy":"learning_loop_probe_v1","anchor":{"after_ref":"$afterRef"}}"""
+
+    private fun probePlan(probe: String = probeBlock(), items: String = "[]", afterRef: String? = null) =
+        """{"version":1,"omit":[],"learning_loop":{"version":1,"items":$items""" +
+            (afterRef?.let { ""","anchor":{"after_ref":"$it"}""" } ?: "") + """,$probe}}"""
+
+    @Test
+    fun `a common probe is kept with its purpose, part and teaching anchor`() {
+        val (_, lesson) = applied(probePlan())
+        val probe = lesson.learningLoopProbe!!
+        assertEquals("hsk1.l3.p1.probe.2", probe.itemId)
+        assertEquals("probe_immediate", probe.purpose)
+        assertEquals("hsk1" to 3, probe.level to probe.lessonOrder)
+        assertTrue(probe.isProbe)
+        assertEquals("lesson:hsk1:3:section:2:card:2", probe.anchorRef)
+        assertNull("control: no treatment", lesson.learningLoop)
+
+        // A delayed probe measures an earlier part.
+        val delayed = applied(probePlan(probeBlock(purpose = "probe_delayed", order = "1"))).second.learningLoopProbe
+        assertEquals("probe_delayed" to 1, delayed?.purpose to delayed?.lessonOrder)
+    }
+
+    @Test
+    fun `a treatment placed after the probe is kept only with that probe`() {
+        val items = """[{"item_id":"hsk1.l3.mission.1","family":"mission"}]"""
+        val (_, both) = applied(probePlan(items = items, afterRef = "probe:hsk1.l3.p1.probe.2"))
+        assertEquals("probe:hsk1.l3.p1.probe.2", both.learningLoop?.anchorRef)
+        assertEquals("mission", both.learningLoop?.purpose)
+
+        val orphan = """{"version":1,"omit":[],"learning_loop":{"version":1,"items":$items,"anchor":{"after_ref":"probe:hsk1.l3.p1.probe.2"}}}"""
+        assertNull(applied(orphan).second.learningLoop)
+        val other = applied(probePlan(probeBlock(itemId = "hsk1.l3.p1.probe.3"), items, "probe:hsk1.l3.p1.probe.2")).second
+        assertNull(other.learningLoop)
+        assertEquals("hsk1.l3.p1.probe.3", other.learningLoopProbe?.itemId)
+    }
+
+    @Test
+    fun `a probe this client cannot place is not taken and is never a card`() {
+        assertNull(applied(probePlan(probeBlock(purpose = "mission"))).second.learningLoopProbe)
+        assertNull(applied(probePlan(probeBlock(itemId = "hsk1.l3.scene.1"))).second.learningLoopProbe)
+        assertNull(applied(probePlan(probeBlock(ref = "probe:hsk1.l3.p1.probe.9"))).second.learningLoopProbe)
+        assertNull(applied(probePlan(probeBlock(order = "\"3\""))).second.learningLoopProbe)
+        assertNull(applied(probePlan(probeBlock(order = "0"))).second.learningLoopProbe)
+        assertNull(applied(probePlan(probeBlock(afterRef = "lesson:hsk1:3:section:9:card:1"))).second.learningLoopProbe)
+        val (_, without) = applied("""{"version":1,"omit":[]}""")
+        assertEquals(refs(without), refs(applied(probePlan()).second))
+    }
+
+    @Test
+    fun `the learning loop never changes the cards themselves`() {
+        val (_, withLoop) = applied(loopPlan())
+        val (_, without) = applied("""{"version":1,"omit":[]}""")
+        assertEquals(refs(without), refs(withLoop))
+    }
 }

@@ -1,7 +1,7 @@
 {
-  "digest": "aad12d8d978a5ac2f68f27476e2bb382ca2227d406b35c8ebf88606c52ee2c5c",
+  "digest": "3b81291060b2dcd3f8c2788ee1fb1ac3978c35bbb0f2f8dccaf675711ce17e52",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.locate_cat_below_table.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Гурбача зери миз",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -71,7 +73,9 @@
       "objective_id": "nhsk1.locate_cat_below_table.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Гурбача зери миз",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -118,6 +122,254 @@
       "source_refs": [
         "dialogues.0.dialogue.1",
         "dialogues.0.dialogue.2"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бемор",
+          "ҳуҷра",
+          "расидан",
+          "бисёр"
+        ],
+        "pinyin": "fángjiān",
+        "prompt": "房间",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "бемор",
+          "ҳуҷра",
+          "расидан",
+          "бисёр"
+        ],
+        "pinyin": "fángjiān",
+        "prompt": "房间",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "берун; беруни",
+          "тавонистан; мумкин будан",
+          "пеш; пеши",
+          "зебо"
+        ],
+        "pinyin": "wài",
+        "prompt": "外",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "берун; беруни",
+          "тавонистан; мумкин будан",
+          "пеш; пеши",
+          "зебо"
+        ],
+        "pinyin": "wài",
+        "prompt": "外",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дидан; пай бурдан",
+          "воҳиди ҳисоб барои ҳайвонот",
+          "бемор",
+          "поён; зери"
+        ],
+        "pinyin": "zhī",
+        "prompt": "只",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "дидан; пай бурдан",
+          "воҳиди ҳисоб барои ҳайвонот",
+          "бемор",
+          "поён; зери"
+        ],
+        "pinyin": "zhī",
+        "prompt": "只",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "не; ҳанӯз не",
+          "гурба",
+          "хурд",
+          "бисёр"
+        ],
+        "pinyin": "xiǎo",
+        "prompt": "小",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.locate_cat_below_table.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.locate_cat_below_table.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "не; ҳанӯз не",
+          "гурба",
+          "хурд",
+          "бисёр"
+        ],
+        "pinyin": "xiǎo",
+        "prompt": "小",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "adf843d322ed0fb1883b24f9862add68a8687ef381c81527bcd5f29252c2b7a4",
       "version": 1

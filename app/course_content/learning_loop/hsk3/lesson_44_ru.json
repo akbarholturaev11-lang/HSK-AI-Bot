@@ -1,7 +1,7 @@
 {
-  "digest": "396339317bf8252d8fb43f1f6d6944b8737e219278582b6603b81850dcfdb208",
+  "digest": "319b7da2326da6579cfd368e9d7f6bc62cad8d85609672e55bcb1e73890f04bb",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "741315617ef80df51f0baa04cf4fc375e0fe868f1e1ffd9dbda6e7b9de582223",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk3.follow_seat_choice.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Где сядешь ты, там и я",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -75,7 +77,9 @@
       "objective_id": "hsk3.follow_seat_choice.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Где сядешь ты, там и я",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -126,6 +130,254 @@
       "source_refs": [
         "dialogues.2.dialogue.0",
         "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "741315617ef80df51f0baa04cf4fc375e0fe868f1e1ffd9dbda6e7b9de582223",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "снова (действие уже повторилось)",
+          "изменяться; изменение",
+          "счётное слово для этажей",
+          "старый"
+        ],
+        "pinyin": "yòu",
+        "prompt": "又",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "741315617ef80df51f0baa04cf4fc375e0fe868f1e1ffd9dbda6e7b9de582223",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "снова (действие уже повторилось)",
+          "изменяться; изменение",
+          "счётное слово для этажей",
+          "старый"
+        ],
+        "pinyin": "yòu",
+        "prompt": "又",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "741315617ef80df51f0baa04cf4fc375e0fe868f1e1ffd9dbda6e7b9de582223",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "немного времени, момент",
+          "снова (действие уже повторилось)",
+          "быть довольным",
+          "встречаться"
+        ],
+        "pinyin": "mǎnyì",
+        "prompt": "满意",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "741315617ef80df51f0baa04cf4fc375e0fe868f1e1ffd9dbda6e7b9de582223",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "немного времени, момент",
+          "снова (действие уже повторилось)",
+          "быть довольным",
+          "встречаться"
+        ],
+        "pinyin": "mǎnyì",
+        "prompt": "满意",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "741315617ef80df51f0baa04cf4fc375e0fe868f1e1ffd9dbda6e7b9de582223",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "изменяться; изменение",
+          "важный",
+          "лифт",
+          "старый"
+        ],
+        "pinyin": "diàntī",
+        "prompt": "电梯",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "741315617ef80df51f0baa04cf4fc375e0fe868f1e1ffd9dbda6e7b9de582223",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "изменяться; изменение",
+          "важный",
+          "лифт",
+          "старый"
+        ],
+        "pinyin": "diàntī",
+        "prompt": "电梯",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "741315617ef80df51f0baa04cf4fc375e0fe868f1e1ffd9dbda6e7b9de582223",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "встречаться",
+          "счётное слово для этажей",
+          "бояться",
+          "изменяться; изменение"
+        ],
+        "pinyin": "céng",
+        "prompt": "层",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "741315617ef80df51f0baa04cf4fc375e0fe868f1e1ffd9dbda6e7b9de582223",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk3.follow_seat_choice.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.follow_seat_choice.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "встречаться",
+          "счётное слово для этажей",
+          "бояться",
+          "изменяться; изменение"
+        ],
+        "pinyin": "céng",
+        "prompt": "层",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "741315617ef80df51f0baa04cf4fc375e0fe868f1e1ffd9dbda6e7b9de582223",
       "version": 1

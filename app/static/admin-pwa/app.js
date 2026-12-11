@@ -193,9 +193,9 @@ function actionMenu(id,items,label='moreActions',download=false){
   return `<div class="action-disclosure"><button type="button" class="btn action-menu-trigger ${download?'download-trigger':'icon-only'}" data-menu-toggle="${id}" aria-controls="${id}" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(t(label))}" ${download&&statisticsDownload?'disabled aria-busy="true"':''}>${icon(download?'download':'more')}${download?`<span>${esc(t(label))}</span>`:''}</button><div class="action-menu" id="${id}" role="menu" aria-label="${esc(t(label))}" hidden>${items}</div></div>`;
 }
 function exportMenu(dataset){
-  const attribute=dataset==='feedback'?'data-feedback-export':'data-export-format';
+  const attribute=dataset==='feedback'?'data-feedback-export':dataset==='learning_loop'?'data-loop-export':'data-export-format';
   const items=['json','csv'].map(format=>`<button type="button" role="menuitem" tabindex="-1" ${attribute}="${format}" ${statisticsDownload?'disabled':''}>${esc(t(format==='json'?'exportJson':'exportCsv'))}</button>`).join('');
-  return actionMenu(dataset==='feedback'?'feedbackExportMenu':'statisticsExportMenu',items,'download',true);
+  return actionMenu(dataset==='feedback'?'feedbackExportMenu':dataset==='learning_loop'?'learningLoopExportMenu':'statisticsExportMenu',items,'download',true);
 }
 function closeActionMenus(restoreFocus=false){
   let trigger;
@@ -340,12 +340,90 @@ function platformAnalytics(m){
 }
 let advancedAnalytics=null,advancedController=null;
 function cancelAdvancedAnalytics(){advancedController?.abort();advancedController=null;advancedAnalytics=null;}
+function learningLoopEvaluation(outcomes){
+  const w=outcomes?.evaluation_window;if(!w)return '';
+  const timeline=analyticRows([['status',t('analyticsLoopState'+w.phase)],
+    ['analyticsLoopActivated',date(w.activated_at)],['analyticsLoopStops',date(w.stops_at)],
+    ['analyticsLoopReportAt',date(w.report_at)],['analyticsLoopDiagnosticsAt',date(w.diagnostics_at)]]);
+  const a=outcomes.analysis,rows=[];
+  const add=(label,value)=>{
+    for(const cohort of ['all','new','existing']){
+      const row=cohort==='all'?value?.overall:value?.cohorts?.[cohort];
+      const incomplete=cohort==='all'&&['new','existing'].some(c=>value?.cohort_weights?.[c]&&!value?.cohorts?.[c]);
+      const members=incomplete?[]:cohort==='all'?Object.values(value?.cohorts||{}).filter(Boolean):row?[row]:[];
+      const count=key=>members.length?number(members.reduce((n,r)=>n+r[key],0)):'—';
+      rows.push([label+' · '+t(cohort==='all'?'all':'analyticsLoopCohort'+cohort),
+        count('control_accounts'),count('treatment_accounts'),
+        members.length?number(members.reduce((n,r)=>n+r.control_unknown+r.treatment_unknown,0)):'—',
+        row?.effect!==null&&row?.effect!==undefined?number(row.effect):'—',row?[row.lower,row.upper].map(number).join(' … '):'—']);
+    }
+  };
+  if(a){
+    add(t('analyticsLoopQualifiedDifference'),a.primary);
+    add(t('analyticsLoopProgressed'),a.original_progression);
+    add(t('analyticsLoopFirstPaid'),a.purchase);
+    for(const phase of ['immediate','next_day','next_week'])for(const mode of ['recognition_choice','listening_choice','tiles'])
+      add(t('analyticsLoopPhase'+phase)+' · '+t('analyticsLoopMode'+mode),a.probes?.[phase]?.[mode]);
+  }
+  const body=a?analyticTable(['analyticsLoopMeasure','analyticsArmcontrol','analyticsArmtreatment',
+    'analyticsLoopUnknownOutcomes','analyticsLoopDifference','analyticsLoopInterval'],rows):
+    `<p class="source-note">${esc(t(w.reason?'analyticsLoopReason'+w.reason:'analyticsLoopAwaitReport'))}</p>`;
+  return analyticPanel('analyticsLoopEvaluation',timeline+body,'analyticsLoopEvaluationNote');
+}
 function advancedAnalyticsView(){
   if(advancedAnalytics?.error)return statePanel('unavailable');
   if(!advancedAnalytics?.data)return statePanel('loading');
-  const m=advancedAnalytics.data.metrics,s=m.sales,r=m.recovery,n=m.notification;
+  const m=advancedAnalytics.data.metrics,s=m.sales,r=m.recovery,n=m.notification,l=m.learning_loop?.outcomes;
   const arms=(data,sales=false)=>data?analyticTable(['analyticsArm','analyticsAssigned','analyticsMatured',sales?'analyticsPaidOutcome':'analyticsCompletedOutcome'],['control','treatment'].map(key=>{const a=data.arms[key];return [t('analyticsArm'+key),number(a.assigned),number(a.matured),number(sales?a.approved_users:a.lesson_completed_48h)];})):statePanel('unavailable');
-  return analyticPanel('analyticsSalesExperiment',arms(s,true)+(s?analyticRows([['analyticsUplift',s.matured?number(s.uplift_pp):'—'],['analyticsCi',s.ci_95_pp?.low_pp!==null&&s.ci_95_pp?.low_pp!==undefined?[s.ci_95_pp.low_pp,s.ci_95_pp.high_pp].map(number).join(' … '):'—'],['analyticsSrm',s.srm?.checked?number(s.srm.p_value):'—']]):''),'analyticsExperimentNote')+analyticPanel('analyticsRecoveryExperiment',arms(r), 'analyticsRecoveryNote')+analyticPanel('analyticsReminder',n?analyticRows([['analyticsMatured',number(n.sent)],['analyticsOpened',number(n.opened_after)],['analyticsPercent',n.sent?percent(n.open_rate):'—']]):statePanel('unavailable'),'analyticsReminderNote')+analyticsFooter(advancedAnalytics.data);
+  const loop=l&&!l.invalid_assignments?analyticTable(['analyticsArm','analyticsMatured','analyticsLoopDays'],['control','treatment'].flatMap(arm=>['new','existing'].map(cohort=>{
+    const g=l.groups[arm][cohort],p=g.primary;
+    return [t('analyticsArm'+arm)+' · '+t('analyticsLoopCohort'+cohort),number(p.accounts),p.accounts?number(p.days/p.accounts):'—'];
+  }))):statePanel('unavailable');
+  const probeRows=[];
+  if(l&&!l.invalid_assignments)for(const arm of ['control','treatment'])for(const cohort of ['new','existing'])for(const [phase,modes] of Object.entries(l.groups[arm][cohort].probes||{}))for(const [mode,p] of Object.entries(modes)){
+    if(!p.eligible)continue;
+    const bounds=p.missing_bounds;
+    probeRows.push([t('analyticsArm'+arm)+' · '+t('analyticsLoopCohort'+cohort)+' · '+t('analyticsLoopPhase'+phase)+' · '+t('analyticsLoopMode'+mode),
+      number(p.eligible),number(p.shown),number(p.responded),number(p.correct),bounds?.worst!==null&&bounds?.worst!==undefined?percent(bounds.worst*100)+' … '+percent(bounds.best*100):'—']);
+  }
+  const probes=probeRows.length?analyticTable(['analyticsArm','analyticsLoopEligible','analyticsLoopShown','analyticsLoopResponded','analyticsLoopCorrect','analyticsLoopBounds'],probeRows):statePanel('unavailable');
+  const gaps=l&&(l.invalid_assignments||l.unknown_probe_facts)?analyticRows([['analyticsLoopUnknownFacts',number((l.invalid_assignments||0)+(l.unknown_probe_facts||0))]]):'';
+  const businessRows=[],balanceRows=[];
+  if(l&&!l.invalid_assignments)for(const arm of ['control','treatment'])for(const cohort of ['new','existing']){
+    const b=l.groups[arm][cohort].business;if(!b)continue;
+    const label=t('analyticsArm'+arm)+' · '+t('analyticsLoopCohort'+cohort),p=b.purchase;
+    businessRows.push([label,number(p.eligible_assigned),number(p.matured),number(p.verified_first_paid),
+      number(b.eligibility.unknown),number(p.unknown_outcome),p.conversion_rate!==null?percent(p.conversion_rate*100):'—',
+      p.missing_bounds.worst!==null?[p.missing_bounds.worst,p.missing_bounds.best].map(v=>percent(v*100)).join(' … '):'—',
+      number(p.refunded),[p.chargeback_open,p.chargeback_won,p.chargeback_lost].map(number).join(' / ')]);
+    balanceRows.push([label,...['used','unused','unknown'].map(key=>number(b.trial_balance[key])),
+      ...['control','treatment','unassigned','non_ab','unknown'].map(key=>number(b.sales_balance[key]))]);
+  }
+  const business=businessRows.length?analyticTable(['analyticsArm','analyticsLoopPurchaseEligible','analyticsMatured',
+    'analyticsLoopFirstPaid','analyticsLoopUnknownEligibility','analyticsLoopUnknownOutcome','analyticsLoopConversion','analyticsLoopPurchaseBounds',
+    'analyticsLoopRefunds','analyticsLoopChargebacks'],businessRows):statePanel('unavailable');
+  const balance=balanceRows.length?analyticTable(['analyticsArm','analyticsLoopTrialUsed','analyticsLoopTrialUnused',
+    'analyticsLoopTrialUnknown',...['control','treatment','unassigned','non_ab','unknown'].map(key=>'analyticsLoopSales'+key)],balanceRows):statePanel('unavailable');
+  const safetyRows=[];
+  if(l&&!l.invalid_assignments)for(const arm of ['control','treatment'])for(const cohort of ['new','existing']){
+    const s=l.groups[arm][cohort].safety;if(!s)continue;
+    safetyRows.push([t('analyticsArm'+arm)+' · '+t('analyticsLoopCohort'+cohort),number(s.matured),
+      s.matured?number(s.progressed_accounts):'—',s.matured?number(s.observed_error_facts):'—',
+      s.matured?number(Object.values(s.fallback_facts).reduce((a,b)=>a+b,0)+s.unknown_fallback_facts):'—',
+      s.matured?number(s.recorded_usage_accounts):'—',s.recorded_usage_estimate_usd!==null?number(s.recorded_usage_estimate_usd):'—',
+      s.matured?number(s.unpriced_or_invalid_usage_rows):'—']);
+  }
+  const safety=safetyRows.length?analyticTable(['analyticsArm','analyticsMatured','analyticsLoopProgressed',
+    'analyticsLoopRecordedErrors','analyticsLoopFallbackFacts','analyticsLoopUsageAccounts','analyticsLoopUsageCost','analyticsLoopUnpricedUsage'],safetyRows):statePanel('unavailable');
+  const integrity=l?.allocation_integrity;
+  const allocation=integrity?analyticTable(['analyticsArm','analyticsArmcontrol','analyticsArmtreatment','analyticsSrm','analyticsLoopIntegrityState'],
+    [['all',integrity.overall],...['new','existing'].map(key=>['analyticsLoopCohort'+key,integrity.cohorts[key]])].map(([label,row],index)=>[
+      t(label),number(row.control),number(row.treatment),row.checked?(row.mismatch?'< 0.001':new Intl.NumberFormat(locale==='tj'?'tg':locale,{maximumSignificantDigits:3}).format(row.p_value)):'—',
+      (integrity.invalid_assignments||row.mismatch||(index===0&&integrity.investigate))?t('analyticsLoopInvestigate'):row.checked?t('analyticsLoopUncalibrated'):'—'
+    ])):statePanel('unavailable');
+  const ownership=l?.purchase_conversion?.unresolved_owners;
+  const ownershipRows=ownership?analyticRows([['analyticsLoopUnownedPayments',number(ownership.payments)],['analyticsLoopUnownedGrants',number(ownership.ledger_grants)]]):'';
+  return learningLoopEvaluation(l)+analyticPanel('analyticsLearningLoop',loop,'analyticsLoopNote')+analyticPanel('analyticsLoopProbes',probes+gaps,'analyticsLoopProbeNote')+analyticPanel('analyticsLoopPro',business+ownershipRows,'analyticsLoopProNote')+analyticPanel('analyticsLoopBalance',balance,'analyticsLoopBalanceNote')+analyticPanel('analyticsLoopSafety',safety,'analyticsLoopSafetyNote')+analyticPanel('analyticsLoopAllocation',allocation,'analyticsLoopAllocationNote')+(l?analyticPanel('analyticsLoopExport',`<div class="statistics-export">${exportMenu('learning_loop')}</div>`,'analyticsLoopExportNote'):'')+analyticPanel('analyticsSalesExperiment',arms(s,true)+(s?analyticRows([['analyticsUplift',s.matured?number(s.uplift_pp):'—'],['analyticsCi',s.ci_95_pp?.low_pp!==null&&s.ci_95_pp?.low_pp!==undefined?[s.ci_95_pp.low_pp,s.ci_95_pp.high_pp].map(number).join(' … '):'—'],['analyticsSrm',s.srm?.checked?number(s.srm.p_value):'—']]):''),'analyticsExperimentNote')+analyticPanel('analyticsRecoveryExperiment',arms(r), 'analyticsRecoveryNote')+analyticPanel('analyticsReminder',n?analyticRows([['analyticsMatured',number(n.sent)],['analyticsOpened',number(n.opened_after)],['analyticsPercent',n.sent?percent(n.open_rate):'—']]):statePanel('unavailable'),'analyticsReminderNote')+analyticsFooter(advancedAnalytics.data);
 }
 function advancedAnalyticsDisclosure(){return `<details class="stat-details" data-advanced-analytics><summary>${esc(t('analyticsAdvanced'))}</summary><div id="advancedAnalyticsBody">${advancedAnalyticsView()}</div></details>`;}
 async function loadAdvancedAnalytics(){
@@ -430,23 +508,23 @@ function cancelStatisticsDownload(){
   if(!download)return;
   download.control.abort();clearTimeout(download.timer);
   if(download.url)URL.revokeObjectURL(download.url);
-  document.querySelectorAll('[data-export-format],[data-feedback-export],.download-trigger').forEach(button=>{button.disabled=false;button.removeAttribute('aria-busy');});
+  document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],.download-trigger').forEach(button=>{button.disabled=false;button.removeAttribute('aria-busy');});
   if(document.activeElement===document.body&&download.focusTarget?.isConnected)download.focusTarget.focus();
 }
 async function exportStatistics(format,dataset='statistics'){
-  if(!state.actor||state.phase!=='ready'||state.route!=='stats'||!['json','csv'].includes(format)||statisticsDownload||(dataset==='feedback'&&!feedbackStats.data))return;
+  if(!state.actor||state.phase!=='ready'||state.route!=='stats'||!['json','csv'].includes(format)||!['statistics','feedback','learning_loop'].includes(dataset)||statisticsDownload||(dataset==='feedback'&&!feedbackStats.data)||(dataset==='learning_loop'&&!advancedAnalytics?.data))return;
   const current=view,at=epoch,language=locale,control=new AbortController();
   const download={control,url:null,timer:null};statisticsDownload=download;
   const active=()=>statisticsDownload===download&&current===view&&at===epoch&&language===locale&&!!state.actor;
   closeActionMenus(true);
   download.focusTarget=document.activeElement?.matches('.download-trigger')?document.activeElement:null;
-  const buttons=[...document.querySelectorAll('[data-export-format],[data-feedback-export],.download-trigger')];
+  const buttons=[...document.querySelectorAll('[data-export-format],[data-feedback-export],[data-loop-export],.download-trigger')];
   buttons.forEach(button=>{button.disabled=true;button.setAttribute('aria-busy','true');});
-  const timer=setTimeout(()=>control.abort(),15000),platform=state.platform;
+  const timer=setTimeout(()=>control.abort(),15000),platform=dataset==='learning_loop'?'overall':state.platform;
   const source=feedbackStats.source,period=dataset==='feedback'?feedbackStats.period:state.period,feedbackId=feedbackLoadId;
   try{
-    const endpoint=dataset==='feedback'?'/api/admin/v1/feedback/categories/export':'/api/admin/v1/statistics/export';
-    const body=dataset==='feedback'?{source,period,format}:{platform,period,format};
+    const endpoint=dataset==='feedback'?'/api/admin/v1/feedback/categories/export':dataset==='learning_loop'?'/api/admin/v1/analytics/export':'/api/admin/v1/statistics/export';
+    const body=dataset==='feedback'?{source,period,format}:dataset==='learning_loop'?{section:'experiments',platform,period,format}:{platform,period,format};
     const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
       headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:control.signal});
     if(!active())return;
@@ -466,7 +544,7 @@ async function exportStatistics(format,dataset='statistics'){
     if(!size)throw Error('empty_export');
     download.url=URL.createObjectURL(new Blob(chunks,{type:mime}));
     const link=document.createElement('a');link.href=download.url;
-    link.download=dataset==='feedback'?`hskai-feedback-categories-${source}-${period}.${format}`:`hskai-statistics-${platform}-${period}.${format}`;
+    link.download=dataset==='feedback'?`hskai-feedback-categories-${source}-${period}.${format}`:dataset==='learning_loop'?`hskai-learning-loop-${period}.${format}`:`hskai-statistics-${platform}-${period}.${format}`;
     link.hidden=true;document.body.append(link);link.click();link.remove();
     // Give the browser time to consume the explicit download, then release it.
     download.timer=setTimeout(()=>{if(statisticsDownload===download)cancelStatisticsDownload();},1000);
@@ -922,7 +1000,7 @@ function managementView(){
   const group=(label,rows)=>`<section class="management-section"><h2>${esc(t(label))}</h2><div class="management-list">${rows}</div></section>`;
   if(state.route==='course')return renderCourseView();
   if(state.route==='marketing')return `<div class="management-page">${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
-  return `<div class="management-page">${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link')+managementRow(t('helpVideos'),'data-setting-kind="help_video"','book'))}</div>`;
+  return `<div class="management-page">${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link')+managementRow(t('helpVideos'),'data-setting-kind="help_video"','book'))}</div>`;
 }
 function content() { if(state.error) return statePanel(state.error,'',true);if(state.phase==='loading') return (state.route==='stats'?statsCategoryNav():'')+statePanel('loading');return ['course','system','marketing'].includes(state.route)?managementView():['home','stats'].includes(state.route)?statsView():state.route==='users'?usersView():financeView(); }
 async function load() {
@@ -1166,6 +1244,7 @@ function managementCurrentUnchanged(d,result,payload){
     const s=d.data.settings,c=payload.change;
     before=d.kind==='payment_details'?{kind:d.kind,bank:d.bank,value:s.payment_details[d.bank]}:
       d.kind==='help_video'?{kind:d.kind,...s.help_videos.find(row=>row.key===c.key&&row.lang===c.lang)}:{kind:d.kind,...s[d.kind]};
+    if(d.kind==='learning_loop')delete before.effective_mode;
   }
   if(!before)return true;
   if(before.revision_hash)return before.revision_hash===result.operation.payload.expected_hash;
@@ -1276,7 +1355,7 @@ async function executeAccess(){
   }finally{if(signing===control)signing=null;}
 }
 
-const settingLabels={payment_details:'paymentDetails',ai_model:'aiModel',android_update:'androidUpdatePolicy',help_contact:'helpContact',help_video:'helpVideos'};
+const settingLabels={payment_details:'paymentDetails',ai_model:'aiModel',android_update:'androidUpdatePolicy',help_contact:'helpContact',help_video:'helpVideos',learning_loop:'learningLoopTitle'};
 const helpVideoLabels={course_hsk:'course',qa_mode:'questionAnswer',voice_translator:'voiceTranslator',subscription:'subscriptionHelp'};
 const userOperationLabels={block:'blockAccount',unblock:'unblockAccount',delete:'deleteAccount'};
 function userManagementEditor(userId,operation){
@@ -1874,6 +1953,7 @@ function managementFields(value,type){
   ]);
   if(value.kind==='payment_details')return profileFields([['method',value.bank==='dc_city'?'DC City':'Alif'],['paymentDetails',value.value||t('notSet')]]);
   if(value.kind==='ai_model')return profileFields([['aiModel',value.model]]);
+  if(value.kind==='learning_loop')return profileFields([['learningLoopMode',t('learningLoopMode'+value.mode)],['learningLoopVeto',t(value.veto?'hsk30On':'hsk30Off')]]);
   if(value.kind==='android_update')return profileFields([['androidUpdatePolicy',t('androidVersion'+value.allowed_versions)]]);
   if(value.kind==='help_contact')return profileFields([['helpContact',value.value||t('notSet')]]);
   if(value.kind==='help_video')return profileFields([['videoTopic',t(helpVideoLabels[value.key])],['language',value.lang.toUpperCase()],['videoLink',value.value||t('notSet')]]);
@@ -2067,6 +2147,10 @@ async function editSetting(kind,bank=null){
     const s=data.settings,o=data.options;let body='';
     if(kind==='ai_model')body=`<div class="form-field"><label for="settingModel">${esc(t(label))}</label><select id="settingModel" class="input">${o.ai_models.map(model=>`<option value="${esc(model)}" ${s.ai_model.model===model?'selected':''}>${esc(model)}</option>`).join('')}</select></div>`;
     else if(kind==='android_update')body=`<div class="form-field"><label for="androidAllowedVersions">${esc(t('androidAllowedVersions'))}</label><select id="androidAllowedVersions" class="input">${o.android_update_allowed_versions.map(n=>`<option value="${n}" ${s.android_update.allowed_versions===n?'selected':''}>${esc(t('androidVersion'+n))}</option>`).join('')}</select></div>`;
+    else if(kind==='learning_loop'){
+      const loop=s.learning_loop;
+      body=profileFields([['learningLoopEffective',t('learningLoopMode'+loop.effective_mode)]])+`<div class="form-field"><label for="learningLoopMode">${esc(t('learningLoopMode'))}</label><select id="learningLoopMode" class="input">${['off','shadow','ab'].map(mode=>`<option value="${mode}" ${loop.mode===mode?'selected':''}>${esc(t('learningLoopMode'+mode))}</option>`).join('')}</select></div><div class="form-field"><label for="learningLoopVeto">${esc(t('learningLoopVeto'))}</label><select id="learningLoopVeto" class="input">${[false,true].map(value=>`<option value="${value}" ${loop.veto===value?'selected':''}>${esc(t(value?'hsk30On':'hsk30Off'))}</option>`).join('')}</select></div><p class="source-note">${esc(t('learningLoopPolicy'))}</p>`;
+    }
     else{
       let value='',maximum=512;
       if(kind==='payment_details'){value=s.payment_details[bank];maximum=1500;body=`<p class="setting-target">${bank==='dc_city'?'DC City':'Alif'}</p>`;}
@@ -2212,6 +2296,7 @@ async function prepareManagementCommand(current,at){
     if(draft.kind==='payment_details')Object.assign(change,{bank:draft.bank,value:$('settingValue').value});
     if(draft.kind==='ai_model')change.model=$('settingModel').value;
     if(draft.kind==='android_update')change.allowed_versions=Number($('androidAllowedVersions').value);
+    if(draft.kind==='learning_loop')Object.assign(change,{mode:$('learningLoopMode').value,veto:$('learningLoopVeto').value==='true'});
     if(draft.kind==='help_contact')change.value=$('settingValue').value;
     if(draft.kind==='help_video')Object.assign(change,{key:$('helpVideoKey').value,lang:$('helpVideoLanguage').value,value:$('settingValue').value});
     payload={change};
@@ -3741,6 +3826,7 @@ document.addEventListener('click',event=>{
     else if(button.dataset.platform){state.platform=button.dataset.platform;if(state.route==='stats'&&state.platform!=='overall')state.statsTab='platform';await load();}
     else if(button.dataset.exportFormat){await exportStatistics(button.dataset.exportFormat);}
     else if(button.dataset.feedbackExport){await exportStatistics(button.dataset.feedbackExport,'feedback');}
+    else if(button.dataset.loopExport){await exportStatistics(button.dataset.loopExport,'learning_loop');}
     else if(button.dataset.feedbackPeriod||button.dataset.feedbackSource||button.dataset.feedbackRetry){
       cancelStatisticsDownload();feedbackLoadId++;feedbackStats.data=null;feedbackStats.loading=false;
       if(button.dataset.feedbackPeriod)feedbackStats.period=button.dataset.feedbackPeriod;

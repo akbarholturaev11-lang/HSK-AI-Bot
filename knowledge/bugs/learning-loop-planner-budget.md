@@ -33,3 +33,11 @@ The acknowledgement remains passive/server-only; delivery and outcomes remain
 unavailable. The existing Event store and indexes are reused, with no new table,
 poller, per-turn query or provider IO. Production performance/device acceptance
 is separate from these bounded-query regressions.
+
+
+## Common probes and the history limit
+
+- Cause: the former shown path required scene/mission presentation, so a rendered common probe had no acknowledgement. Adding passive probe diagnostics without a SQL purpose filter could then evict relevant treatment history before the 24-fact bound.
+- Fix: reuse owned shown acknowledgements for probes, freeze answer-free unit/phase/server-anchor evidence at issue, skip treatment result-baseline writes, and exclude explicit probe purposes before the history LIMIT. Count objective units rather than receipt retries in Admin.
+- Risk: historical phase or shown evidence cannot be invented. Unknown/helped/missing and delayed answers outside the measurement window stay separate from incorrect unaided outcomes. The accepted practice verdict and all official lesson rewards remain unchanged.
+- Prevention: SQLite/real PostgreSQL tests cover >5,000 units, half-open recall boundaries, metadata freezing, missingness bounds and a 40-probe stream beside 24 valid treatment history facts. Web/Android tests require the owned post-start ack while retaining hidden keys, neutral pending state and original lesson results.

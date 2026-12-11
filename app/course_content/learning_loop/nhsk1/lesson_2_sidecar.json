@@ -53,11 +53,17 @@
     },
     "next_source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
     "next_task_id": "nhsk1.greet_teacher_politely.v1.mission",
+    "probe_task_ids": [
+      "nhsk1.greet_teacher_politely.v1.probe.0",
+      "nhsk1.greet_teacher_politely.v1.probe.1",
+      "nhsk1.greet_teacher_politely.v1.probe.2",
+      "nhsk1.greet_teacher_politely.v1.probe.3"
+    ],
     "source_sha": "43cf4728ee15621f2e1d915ea150063f8760cd0f8a3e672c8a4b3c75112dbc37",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "51f84ba30f868dc5c9dcf2f3839d8599c70c4d425766982716dc2fd71db126a4",
+  "digest": "5d001b440b4613827b2cb84ddf052a99e24093c22a109c89f0702c9c2236e1f6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

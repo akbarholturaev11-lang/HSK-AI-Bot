@@ -45,7 +45,11 @@ def test_single_shell_before_any_api_and_telegram_remains_unchanged(pwa):
                 assert page.locator("#s-mashq .mashq-group").count() == 2
                 assert page.locator("#s-voice .pwa-voice-shell .voicebox").count() == 1
                 assert page.locator("#s-profile .pwa-profile-shell .phero").count() == 1
-                assert page.locator("#s-profile .pwa-profile-shell .accuracy-ring").count() == 2
+                # 2026-12-07: the promo slot sits under the hero, where a non-paid learner's carousel paints
+                # (owner: carousel first unless Pro); the accuracy rings are gone.
+                assert page.locator("#s-profile .pwa-profile-shell .phero + .pwa-profile-promo-slot").count() == 1
+                assert page.locator("#s-profile .pwa-profile-shell .pwa-profile-promo-slot").count() == 1
+                assert page.locator("#s-profile .pwa-profile-shell .accuracy-ring").count() == 0
                 assert page.locator("#s-rating .pwa-rating-shell .rating-podium-item").count() == 3
                 assert page.locator("#s-rating .pwa-rating-shell .rating-podium-meta").count() == 1
                 assert page.locator("#s-rating .pwa-rating-shell .rating-podium-queue").count() == 1
@@ -72,7 +76,9 @@ def test_unified_first_paint_preserves_server_auth_transport_boundaries():
     assert 'X-HSK-PWA-User-ID' in source
     assert "PWA_PREBOOT_TAB=s;" in HTML
     assert "function boundedSectionRequest(" in HTML
-    assert 'if(PWA_COURSE_HOST&&!PROFILE_DETAIL&&!PROFILE_DETAIL_FAILED)' in HTML
+    # 2026-12-07: no Profile region waits on the profile detail read any more (accuracy rings removed);
+    # the read only re-renders Profile when the paid state it reports differs.
+    assert 'function updateProfileAfterDetail(){if(SCREEN==="profile"&&profileAccess().paid!==PROFILE_RENDERED_PAID)' in HTML
 
 
 # Task 2.9 (design decision 13): the real PWA document, whose four character

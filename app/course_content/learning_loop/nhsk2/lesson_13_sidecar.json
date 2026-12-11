@@ -56,11 +56,17 @@
     },
     "next_source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
     "next_task_id": "nhsk2.report_work_not_finished_by_leaving.v1.mission",
+    "probe_task_ids": [
+      "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "nhsk2.report_work_not_finished_by_leaving.v1.probe.3"
+    ],
     "source_sha": "0b8b28a1944ae2294c00cb91e4153e7874f4ee6276aaf42793bc519eeb61fc09",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "af9385d842a0b47b612f8c0ed546fe0a2f0b8b604141b0ec0784c38397c99f82",
+  "digest": "e62ed4a6464304541583c85a1e96038e84c3d83db4567c340bfaff0b03543708",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

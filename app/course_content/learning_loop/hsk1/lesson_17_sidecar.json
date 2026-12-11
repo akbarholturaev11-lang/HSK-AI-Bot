@@ -13,11 +13,12 @@
     },
     "next_source_sha": "156ec18e7660c47f694053096f6e50ca0c8e8e452560047541d951b654f1c655",
     "next_task_id": "hsk1.state_ability.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "ce61f1bab987f665191972998332827b275a09d3ed1f9179acd92c44edb86bc5",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "1372ad047dbd6e79aa5863435be1d80c7828a0f023710b75a6f614ad649046ff",
+  "digest": "1ff8b0395e59051763b557ec70ab54682071ba03fc3ce3a852336f2bf21d60fa",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

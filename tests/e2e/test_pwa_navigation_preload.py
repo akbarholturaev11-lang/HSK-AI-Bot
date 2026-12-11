@@ -1,8 +1,10 @@
 """Real worker/network overlap, cookie replacement and expired-session redirect.
 
-Only the fixture's navigation-handler dispatch is delayed. Network arriving
-before that handler proves preload overlaps worker work, without claiming a
-physical iPhone startup measurement. No production service/account is used.
+Activation is gated before measurements so active-but-activating is exercised.
+Only the fixture's navigation-handler dispatch is delayed during measurement.
+Network arriving before that handler proves preload overlaps worker work,
+without claiming a physical iPhone startup measurement. No production
+service/account is used.
 """
 import os
 import threading
@@ -16,6 +18,9 @@ pw = pytest.importorskip("playwright.sync_api")
 WORKER = Path("app/static/iphone-pwa-sw.js").read_bytes()
 DELAY_DISPATCH = b"""
 const nativeListen = self.addEventListener.bind(self);
+nativeListen('activate', event => {
+  event.waitUntil(fetch('/__lab/activation-gate'));
+});
 self.addEventListener = function(type, handler) {
   if (type !== 'fetch') return nativeListen(type, handler);
   nativeListen(type, function(event) {
@@ -39,6 +44,7 @@ self.addEventListener = function(type, handler) {
 @pytest.fixture()
 def server():
     reads = []
+    release_activation = threading.Event()
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -48,6 +54,15 @@ def server():
                 body = DELAY_DISPATCH + WORKER
                 headers = {"Content-Type": "application/javascript",
                            "Service-Worker-Allowed": "/iphone-pwa/", "Cache-Control": "no-store"}
+            elif path == "/__lab/activation-gate":
+                if not release_activation.wait(timeout=30):
+                    status = 503
+                body = b"ok"
+                headers = {"Cache-Control": "no-store"}
+            elif path == "/__lab/release-activation":
+                release_activation.set()
+                body = b"ok"
+                headers = {"Cache-Control": "no-store"}
             elif path == "/iphone-pwa/course":
                 cookie = self.headers.get("Cookie", "")
                 owner = "second" if "fixture-session=second" in cookie else (
@@ -79,6 +94,7 @@ def server():
     try:
         yield f"http://127.0.0.1:{httpd.server_port}", reads
     finally:
+        release_activation.set()
         httpd.shutdown()
         httpd.server_close()
         thread.join()
@@ -97,15 +113,40 @@ def test_navigation_starts_before_worker_dispatch_and_keeps_server_identity(serv
             state = page.evaluate("""async () => {
               await navigator.serviceWorker.register('/iphone-pwa/sw.js', {scope:'/iphone-pwa/'});
               const reg = await navigator.serviceWorker.getRegistration('/iphone-pwa/course');
+              const worker = reg.installing || reg.waiting || reg.active;
               if (!reg.active) await new Promise(resolve => {
-                const worker = reg.installing || reg.waiting;
-                worker.addEventListener('statechange', () => {
-                  if (worker.state === 'activated') resolve();
-                });
+                function becameActive() {
+                  if (reg.active) {
+                    worker.removeEventListener('statechange', becameActive);
+                    resolve();
+                  }
+                }
+                worker.addEventListener('statechange', becameActive);
+                becameActive();
               });
-              return (await reg.navigationPreload.getState()).enabled;
+              const initialState = reg.active.state;
+              let completed = false;
+              const activated = new Promise((resolve, reject) => {
+                function activationFinished() {
+                  if (worker.state === 'activated' || worker.state === 'redundant') {
+                    worker.removeEventListener('statechange', activationFinished);
+                    if (worker.state === 'activated') resolve();
+                    else reject(new Error('Fixture worker became redundant'));
+                  }
+                }
+                worker.addEventListener('statechange', activationFinished);
+                activationFinished();
+              });
+              activated.then(() => {completed = true;});
+              await reg.navigationPreload.getState();
+              const completedBeforeRelease = completed;
+              await fetch('/__lab/release-activation');
+              await activated;
+              return {enabled:(await reg.navigationPreload.getState()).enabled,
+                initialState, finalState:reg.active.state, completedBeforeRelease};
             }""")
-            assert state is True
+            assert state == {"enabled": True, "initialState": "activating",
+                             "finalState": "activated", "completedBeforeRelease": False}
             for owner in ("first", "second", None):
                 context.clear_cookies()
                 if owner:

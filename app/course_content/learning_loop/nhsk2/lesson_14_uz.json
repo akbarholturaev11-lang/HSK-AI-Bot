@@ -1,7 +1,7 @@
 {
-  "digest": "f8932f41e3c0a7ca734fb174db8e7e8b78454f6fb97173cb87c2861533ecaa2a",
+  "digest": "349a661f49173460a7bbfe1a15857045a327004b4a743dc25275136cb5c8eeca",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Ish ko‘pligidan kech qaytish",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -81,7 +83,9 @@
       "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Ish ko‘pligidan kech qaytish",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -138,6 +142,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bekat; stansiya",
+          "qaytib bormoq",
+          "his-hayajon/ma’qullash yuklamasi",
+          "charchagan"
+        ],
+        "pinyin": "huíqù",
+        "prompt": "回去",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bekat; stansiya",
+          "qaytib bormoq",
+          "his-hayajon/ma’qullash yuklamasi",
+          "charchagan"
+        ],
+        "pinyin": "huíqù",
+        "prompt": "回去",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o‘zi; o‘zini",
+          "har; har bir",
+          "kutib olmoq; qabul qilmoq",
+          "qaytib bormoq"
+        ],
+        "pinyin": "měi",
+        "prompt": "每",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "o‘zi; o‘zini",
+          "har; har bir",
+          "kutib olmoq; qabul qilmoq",
+          "qaytib bormoq"
+        ],
+        "pinyin": "měi",
+        "prompt": "每",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "charchagan",
+          "taksi tutmoq/minmoq",
+          "kutib olmoq; qabul qilmoq",
+          "qaytib bormoq"
+        ],
+        "pinyin": "lèi",
+        "prompt": "累",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk2.report_work_not_finished_by_leaving.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.report_work_not_finished_by_leaving.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "charchagan",
+          "taksi tutmoq/minmoq",
+          "kutib olmoq; qabul qilmoq",
+          "qaytib bormoq"
+        ],
+        "pinyin": "lèi",
+        "prompt": "累",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "bcee824cd07975fc5cb93f81d29d23dcc85531175d54c699b1135da0b2e04351",
       "version": 1

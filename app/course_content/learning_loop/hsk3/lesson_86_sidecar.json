@@ -55,11 +55,17 @@
     },
     "next_source_sha": "5bf55a1fb35628742d2e7486490af70452c78e7b16805e720fd9468d42db3c60",
     "next_task_id": "hsk3.explain_time_constraint.v1.mission",
+    "probe_task_ids": [
+      "hsk3.explain_time_constraint.v1.probe.0",
+      "hsk3.explain_time_constraint.v1.probe.1",
+      "hsk3.explain_time_constraint.v1.probe.2",
+      "hsk3.explain_time_constraint.v1.probe.3"
+    ],
     "source_sha": "4e2cbca5f51371bb6443d9cfb8b2f0b65a6df1236d8f80babf3c86580dc5a6cc",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "d35ccabf8ee708807475f048ccfd32b54c0ccb6dbb1d74cc4e73c1371da4a294",
+  "digest": "eb1c467f4105275ab3d43c26ef65a6d0e004c0b55d5af31ea0feec1737432128",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

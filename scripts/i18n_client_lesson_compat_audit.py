@@ -80,7 +80,7 @@ def contract(sources: dict[str, str]) -> dict:
             ),
             "fetches_with_signed_identity_and_no_store": _has(
                 miniapp,
-                r'fetch\(lessonDataUrl\(lv,n\),\{headers:\{"X-Telegram-Init-Data":INIT_DATA\},cache:"no-store"\}\)',
+                r'fetch\(lessonDataUrl\(lv,n\),\{headers:Object\.assign\(\{"X-Telegram-Init-Data":INIT_DATA\},loopHeaders\(\)\),cache:"no-store"\}\)',
             ),
             "n1_revision_bound_to_url": _has(
                 miniapp, r'return level==="nhsk1"\?url\+"\?content_rev="',

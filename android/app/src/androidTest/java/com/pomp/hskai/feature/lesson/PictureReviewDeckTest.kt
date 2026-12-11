@@ -36,6 +36,7 @@ import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.core.settings.PinyinVisibility
 import com.pomp.hskai.core.settings.LessonResumePoint
+import com.pomp.hskai.core.testing.bringActivityToForeground
 import com.pomp.hskai.domain.model.Lesson
 import com.pomp.hskai.domain.model.ChoiceCard
 import com.pomp.hskai.domain.model.ChoiceKind
@@ -182,6 +183,7 @@ class PictureReviewDeckTest {
         compose.waitUntil(timeoutMillis = 15_000) {
             compose.onAllNodesWithText(localized.getString(R.string.lesson_entry_title)).fetchSemanticsNodes().isEmpty()
         }
+        compose.bringActivityToForeground()
         compose.onAllNodesWithContentDescription(heading).assertCountEquals(1)
         compose.onAllNodesWithContentDescription(localized.getString(R.string.hsk_common_action_close)).assertCountEquals(0)
         if (picture) compose.onRoot().captureToImage().asAndroidBitmap().let { image ->
@@ -222,12 +224,10 @@ class PictureReviewDeckTest {
             InstrumentationRegistry.getInstrumentation().runOnMainSync { activityFocused = base.hasWindowFocus() }
             !activityFocused
         }
-        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        // Dispatch the OS Back action after native window events settle;
-        // keyboard injection can be accepted without reaching the focused sheet.
-        automation.waitForIdle(100L, 5_000L)
-        assertTrue("Android must accept system Back", automation.performGlobalAction(
-            android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
+        // Match the focused dialog, including when another modal is beneath it.
+        androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.isRoot())
+            .inRoot(com.pomp.hskai.core.testing.focusedDialogRoot())
+            .perform(androidx.test.espresso.action.ViewActions.pressBack())
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText(exit).fetchSemanticsNodes().isEmpty()
         }

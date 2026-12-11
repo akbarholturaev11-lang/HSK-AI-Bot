@@ -21,7 +21,9 @@ permissions:
 
 jobs:
   ui-contract:
-    runs-on: ubuntu-latest
+    # Keep browser font dependencies on the same stable image as PWA browser CI.
+    # ubuntu-latest's 26.04 repositories lacked required fonts in run 48652981940.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

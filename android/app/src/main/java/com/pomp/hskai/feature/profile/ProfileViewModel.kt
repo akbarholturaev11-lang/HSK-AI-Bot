@@ -7,7 +7,10 @@ import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.data.api.AndroidProfileResponse
 import com.pomp.hskai.data.api.AndroidTrialDto
+import com.pomp.hskai.data.api.LoopCollectionDto
 import com.pomp.hskai.data.repository.FeatureRepository
+import com.pomp.hskai.data.repository.LearningLoopRepository
+import com.pomp.hskai.data.repository.LoopCollectionOutcome
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,10 +31,19 @@ data class ProfileUiState(
     val profileSaving: Boolean = false,
     val profileRevision: Int = 0,
     val error: ApiError? = null,
+    /**
+     * Learning Loop «So'zlarim» (D5, read only). Null hides the block: the
+     * control arm, the experiment switched off, or nothing read yet.
+     */
+    val words: LoopCollectionDto? = null,
+    val wordsLoading: Boolean = false,
+    /** A read answered (ready or off); until then the next Profile visit reads again. */
+    val wordsRead: Boolean = false,
 )
 
 class ProfileViewModel(
     private val repository: FeatureRepository,
+    private val learningLoopRepository: LearningLoopRepository? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileUiState())
@@ -40,6 +52,7 @@ class ProfileViewModel(
     private var trialGeneration = 0L
     private var trialJob: kotlinx.coroutines.Job? = null
     private var profileJob: kotlinx.coroutines.Job? = null
+    private var wordsGeneration = 0L
 
     init {
         load()
@@ -143,11 +156,36 @@ class ProfileViewModel(
         }
     }
 
+    /**
+     * Reads the words block once Profile is actually on screen, and again on
+     * [force] (pull-to-refresh, its own refresh button). A failed read keeps
+     * the numbers already shown.
+     */
+    fun loadWords(force: Boolean = false) {
+        val repo = learningLoopRepository ?: return
+        val current = _state.value
+        if (current.wordsLoading || (!force && current.wordsRead)) return
+        val generation = ++wordsGeneration
+        _state.update { it.copy(wordsLoading = true) }
+        viewModelScope.launch {
+            val outcome = repo.collection()
+            if (generation != wordsGeneration) return@launch
+            _state.update {
+                when (outcome) {
+                    is LoopCollectionOutcome.Ready -> it.copy(wordsLoading = false, wordsRead = true, words = outcome.collection)
+                    LoopCollectionOutcome.Off -> it.copy(wordsLoading = false, wordsRead = true, words = null)
+                    LoopCollectionOutcome.Failed -> it.copy(wordsLoading = false)
+                }
+            }
+        }
+    }
+
     class Factory(
         private val repository: FeatureRepository,
+        private val learningLoopRepository: LearningLoopRepository? = null,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            ProfileViewModel(repository) as T
+            ProfileViewModel(repository, learningLoopRepository) as T
     }
 }

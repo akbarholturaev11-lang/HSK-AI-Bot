@@ -1,7 +1,7 @@
 {
-  "digest": "1ee0d23d033631a24a5779b1df8d5810c5bd4f888035a1b320dc76600fa1e995",
+  "digest": "b065693c54b105d318a0dc4460e7ba44620ede1711eaedeb0ab2e8b4e6beffa1",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "150135e0bcdb314fa5403b08f5cbb6b8a52f723eb11da324a8bf93571fbb4a8e",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Bugungi yig‘ilish bo‘lmaydi",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -77,7 +79,9 @@
       "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Bugungi yig‘ilish bo‘lmaydi",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -130,6 +134,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "150135e0bcdb314fa5403b08f5cbb6b8a52f723eb11da324a8bf93571fbb4a8e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yig‘ilish; majlis",
+          "noutbuk",
+          "hal qilmoq",
+          "elektron pochta qutisi"
+        ],
+        "pinyin": "huìyì",
+        "prompt": "会议",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "150135e0bcdb314fa5403b08f5cbb6b8a52f723eb11da324a8bf93571fbb4a8e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yig‘ilish; majlis",
+          "noutbuk",
+          "hal qilmoq",
+          "elektron pochta qutisi"
+        ],
+        "pinyin": "huìyì",
+        "prompt": "会议",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "150135e0bcdb314fa5403b08f5cbb6b8a52f723eb11da324a8bf93571fbb4a8e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "faqat ... mumkin; majbur",
+          "yig‘ilish; majlis",
+          "elektron pochta qutisi",
+          "menejer; rahbar"
+        ],
+        "pinyin": "jīnglǐ",
+        "prompt": "经理",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "150135e0bcdb314fa5403b08f5cbb6b8a52f723eb11da324a8bf93571fbb4a8e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "faqat ... mumkin; majbur",
+          "yig‘ilish; majlis",
+          "elektron pochta qutisi",
+          "menejer; rahbar"
+        ],
+        "pinyin": "jīnglǐ",
+        "prompt": "经理",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "150135e0bcdb314fa5403b08f5cbb6b8a52f723eb11da324a8bf93571fbb4a8e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yo‘l; usul; chora",
+          "joy; manzil",
+          "yig‘ilish o‘tkazmoq",
+          "ko‘rinishidan; chamasi"
+        ],
+        "pinyin": "kāihuì",
+        "prompt": "开会",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "150135e0bcdb314fa5403b08f5cbb6b8a52f723eb11da324a8bf93571fbb4a8e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yo‘l; usul; chora",
+          "joy; manzil",
+          "yig‘ilish o‘tkazmoq",
+          "ko‘rinishidan; chamasi"
+        ],
+        "pinyin": "kāihuì",
+        "prompt": "开会",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "150135e0bcdb314fa5403b08f5cbb6b8a52f723eb11da324a8bf93571fbb4a8e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hamkasb",
+          "ruxsat so‘ramoq; ta’til/bo‘sh kun olmoq",
+          "tark etmoq; ketmoq",
+          "indinga"
+        ],
+        "pinyin": "hòutiān",
+        "prompt": "后天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "150135e0bcdb314fa5403b08f5cbb6b8a52f723eb11da324a8bf93571fbb4a8e",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.report_cancelled_afternoon_meeting.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.report_cancelled_afternoon_meeting.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "hamkasb",
+          "ruxsat so‘ramoq; ta’til/bo‘sh kun olmoq",
+          "tark etmoq; ketmoq",
+          "indinga"
+        ],
+        "pinyin": "hòutiān",
+        "prompt": "后天",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "150135e0bcdb314fa5403b08f5cbb6b8a52f723eb11da324a8bf93571fbb4a8e",
       "version": 1

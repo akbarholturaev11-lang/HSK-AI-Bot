@@ -13,11 +13,12 @@
     },
     "next_source_sha": "6ce16a020e461ce1eee2edefbcbdfe1a9c79e4f6fc00a93a8eff5b22a339b640",
     "next_task_id": "nhsk2.prefer_left_watch_appearance.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "e540cd6505fe131350b41f1eab855e973a61ad3a77b471bbd68b65f8844ae607",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "09831ad56a342eff51e441b29631afb0d4f9b96bfeb19ac2e285ed05c1f73f7f",
+  "digest": "b558c8a0f7358a6d5034ac7a95215a4113341bde4b25066fdc3e3ae594930bd6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

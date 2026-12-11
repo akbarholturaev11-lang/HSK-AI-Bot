@@ -192,8 +192,13 @@ def test_profile_one_hierarchy_preserves_all_verified_access_states(browser, lan
           state==='TRIAL_ACTIVE'?profileCopy().trial:state==='TEMP_ACCESS'?
           ({uz:'Vaqtinchalik ruxsat',ru:'Временный доступ',tj:'Дастрасии муваққатӣ'})[LANG]:profileCopy().free""", state)
         assert page.locator("#s-profile .profile-access-badge").inner_text().strip() == expected
-        selectors = [".profile-head", ".phero", ".profile-accuracy", ".p45-profile-streak-heading",
-                     ".card2", ".profile-compact-ach", "#hsk-profile-promo-root", ".profile-friends-link"]
+        # Owner (2026-12-07): the carousel sits under the hero unless the learner is paid Pro, then at
+        # the bottom; the accuracy rings are gone.
+        assert page.locator("#s-profile .profile-accuracy, #s-profile .accuracy-ring").count() == 0
+        middle = [".p45-profile-streak-heading", ".card2", ".profile-compact-ach"]
+        promo = ["#hsk-profile-promo-root"]
+        selectors = ([".profile-head", ".phero"] + (middle + promo if state == "PRO_ACTIVE" else promo + middle)
+                     + [".profile-friends-link"])
         boxes = [page.locator("#s-profile " + selector).bounding_box() for selector in selectors]
         assert all(a["y"] + a["height"] <= b["y"] + 1 for a, b in zip(boxes, boxes[1:]))
         assert page.locator("#s-profile").evaluate("el=>el.scrollWidth<=el.clientWidth+1")

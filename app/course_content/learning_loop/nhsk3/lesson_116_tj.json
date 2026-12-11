@@ -1,7 +1,7 @@
 {
-  "digest": "3469f1456833dadddc23af1152497a179d6958aad2645c2268db47f403428846",
+  "digest": "c0546c1e0cfb2173c6238bcf6f4561bc2fc901f20619468eb60f3d70e3049d9c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Супермаркет он сӯйи роҳ",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -93,7 +95,9 @@
       "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Супермаркет он сӯйи роҳ",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -162,6 +166,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "машҳур",
+          "сайёҳ",
+          "ҷойи тамошобоб",
+          "ҷойи дигар; минтақаи дигар"
+        ],
+        "pinyin": "yǒumíng",
+        "prompt": "有名",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "машҳур",
+          "сайёҳ",
+          "ҷойи тамошобоб",
+          "ҷойи дигар; минтақаи дигар"
+        ],
+        "pinyin": "yǒumíng",
+        "prompt": "有名",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "машҳур",
+          "ҷойи тамошобоб",
+          "сайёҳ",
+          "ҷойи дигар; минтақаи дигар"
+        ],
+        "pinyin": "jǐngdiǎn",
+        "prompt": "景点",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "машҳур",
+          "ҷойи тамошобоб",
+          "сайёҳ",
+          "ҷойи дигар; минтақаи дигар"
+        ],
+        "pinyin": "jǐngdiǎn",
+        "prompt": "景点",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "машҳур",
+          "ҷойи дигар; минтақаи дигар",
+          "ҷойи тамошобоб",
+          "сайёҳ"
+        ],
+        "pinyin": "yóukè",
+        "prompt": "游客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "машҳур",
+          "ҷойи дигар; минтақаи дигар",
+          "ҷойи тамошобоб",
+          "сайёҳ"
+        ],
+        "pinyin": "yóukè",
+        "prompt": "游客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҷойи дигар; минтақаи дигар",
+          "ҷойи тамошобоб",
+          "машҳур",
+          "сайёҳ"
+        ],
+        "pinyin": "wàidì",
+        "prompt": "外地",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_neighbourhood_convenience.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.describe_neighbourhood_convenience.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҷойи дигар; минтақаи дигар",
+          "ҷойи тамошобоб",
+          "машҳур",
+          "сайёҳ"
+        ],
+        "pinyin": "wàidì",
+        "prompt": "外地",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "222d3f55f43ba969e164d325f0b405aaa7d43a2ddeaa7072861daa5667a930fb",
       "version": 1

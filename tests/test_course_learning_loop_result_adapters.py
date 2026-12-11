@@ -117,7 +117,7 @@ class LearningLoopResultAdapterTests(unittest.IsolatedAsyncioTestCase):
         report = await self.admin_read("overall", section="experiments")
         evidence = report["metrics"]["learning_loop"]["result_evidence"]
         self.assertEqual(evidence, dict(demonstration_facts=3, demonstrated_accounts=3, baseline_facts=3))
-        self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"])
+        self.assertIsNone(report["metrics"]["learning_loop"]["outcomes"]["analysis"])
         for private in ("没关系", "answer_index", "session_id", "material_version"):
             self.assertNotIn(private, json.dumps(report))
 

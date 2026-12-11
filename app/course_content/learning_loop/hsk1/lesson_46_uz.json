@@ -1,7 +1,7 @@
 {
-  "digest": "8356d1935fe6532a073953b2b21cadbdc0bcb600746d5098c5939e9c6b1aad4f",
+  "digest": "45d6a3653a6d3514a50e36856ad02019e60287d96a2a2c680dd28b0410634673",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.describe_heat.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Kechagi kuchli issiq",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {
@@ -67,7 +69,9 @@
       "objective_id": "hsk1.describe_heat.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Kechagi kuchli issiq",
+        "setting": "street",
         "target_turn_index": 1,
         "turns": [
           {
@@ -110,6 +114,192 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "sovuq",
+          "soat (soat uchun o'lchov so'zi)",
+          "xonim, mademoiselle",
+          "yomg'ir yog'moq"
+        ],
+        "pinyin": "lěng",
+        "prompt": "冷",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "sovuq",
+          "soat (soat uchun o'lchov so'zi)",
+          "xonim, mademoiselle",
+          "yomg'ir yog'moq"
+        ],
+        "pinyin": "lěng",
+        "prompt": "冷",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "xonim, mademoiselle",
+          "hozir, shu vaqtda",
+          "yomg'ir yog'moq",
+          "sovuq"
+        ],
+        "pinyin": "xià yǔ",
+        "prompt": "下雨",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "xonim, mademoiselle",
+          "hozir, shu vaqtda",
+          "yomg'ir yog'moq",
+          "sovuq"
+        ],
+        "pinyin": "xià yǔ",
+        "prompt": "下雨",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yomg'ir yog'moq",
+          "gapirmoq, aytmoq",
+          "sovuq",
+          "xonim, mademoiselle"
+        ],
+        "pinyin": "xiǎojiě",
+        "prompt": "小姐",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.describe_heat.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.describe_heat.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "yomg'ir yog'moq",
+          "gapirmoq, aytmoq",
+          "sovuq",
+          "xonim, mademoiselle"
+        ],
+        "pinyin": "xiǎojiě",
+        "prompt": "小姐",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "fd8ca0e6e9b3eb902bb7b460609cde778eb25fd20112278cca7bb6900e3ce4f3",
       "version": 1

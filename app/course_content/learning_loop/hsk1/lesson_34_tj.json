@@ -1,7 +1,7 @@
 {
-  "digest": "62707084711402bee02383f0db37c2b2d77571cab928ed67706397f337e91808",
+  "digest": "29d0695d47fd3c91140853621b579f6f8613f53f5630f7f390bbd632b5c57825",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "c830118252f6b302148bd3980096f33848761ea0edf365a8f097709e92716995",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.state_workplace.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Кор дар мактаб",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "hsk1.state_workplace.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Кор дар мактаб",
+        "setting": "travel",
         "target_turn_index": 1,
         "turns": [
           {
@@ -114,6 +118,192 @@
       "source_refs": [
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
+      ],
+      "source_sha": "c830118252f6b302148bd3980096f33848761ea0edf365a8f097709e92716995",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_workplace.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_workplace.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "беморхона",
+          "ҳарфи саволӣ",
+          "бобо, падар",
+          "духтур"
+        ],
+        "pinyin": "yīyuàn",
+        "prompt": "医院",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c830118252f6b302148bd3980096f33848761ea0edf365a8f097709e92716995",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_workplace.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_workplace.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "беморхона",
+          "ҳарфи саволӣ",
+          "бобо, падар",
+          "духтур"
+        ],
+        "pinyin": "yīyuàn",
+        "prompt": "医院",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c830118252f6b302148bd3980096f33848761ea0edf365a8f097709e92716995",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_workplace.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_workplace.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "духтур",
+          "бобо, падар",
+          "кишвар, давлат",
+          "беморхона"
+        ],
+        "pinyin": "yīshēng",
+        "prompt": "医生",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c830118252f6b302148bd3980096f33848761ea0edf365a8f097709e92716995",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_workplace.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_workplace.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "духтур",
+          "бобо, падар",
+          "кишвар, давлат",
+          "беморхона"
+        ],
+        "pinyin": "yīshēng",
+        "prompt": "医生",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c830118252f6b302148bd3980096f33848761ea0edf365a8f097709e92716995",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_workplace.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_workplace.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "беморхона",
+          "бобо, падар",
+          "духтур",
+          "он ҷо, дар он ҷо"
+        ],
+        "pinyin": "bàba",
+        "prompt": "爸爸",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c830118252f6b302148bd3980096f33848761ea0edf365a8f097709e92716995",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_workplace.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_workplace.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "беморхона",
+          "бобо, падар",
+          "духтур",
+          "он ҷо, дар он ҷо"
+        ],
+        "pinyin": "bàba",
+        "prompt": "爸爸",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
       ],
       "source_sha": "c830118252f6b302148bd3980096f33848761ea0edf365a8f097709e92716995",
       "version": 1
