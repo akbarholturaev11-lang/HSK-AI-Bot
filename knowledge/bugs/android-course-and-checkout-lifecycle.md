@@ -106,6 +106,16 @@ actual rating/input cases pass 8/8 per flavor. GitHub x86 must validate this
 mitigation; local ARM and prior GLES results do not establish that result or
 physical-device acceptance.
 
+Run `48674991708` reached Direct 170 complete and Play 114/125 with zero
+reported failures; both new emulator processes remained alive. The composite's
+old 25-minute step budget expired while Play was still progressing. CI and
+release callers now allow 40 minutes for both cold boots, builds, complete
+test sets and report collection, inside the unchanged 60-minute job budget.
+Per-test waits and assertions are unchanged. The same supported-software
+configuration passes the entire local API 35 ARM run on fresh processes:
+Direct 170 total (169 passed, one Play-only case skipped), Play 125 passed,
+zero failures. Release artifact safety checks pass 25 tests / 57 subtests.
+
 `.github/actions/android-flow-regressions/action.yml` runs actual Compose course,
 skip-offer, Voice and payment-monitor regressions for Direct and Play, plus the
 Direct checkout cases. Both `android-ci.yml` and `android-release.yml` call it;
