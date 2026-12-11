@@ -621,8 +621,55 @@ REFERENCE_LINK_LABELS = {
 # Release records are authored only after actual platform deployment/readback.
 # One ID, date, version and public evidence URL; one translation per required
 # locale. No auto-generated entries from commits, feature flags or drafts.
-# Empty intentionally until a verified user-facing release is approved here.
-PUBLIC_RELEASES = ()
+# Initial notes use verified production deployment evidence, not draft merges.
+# Web releases are identified by source revision rather than an invented app version.
+PUBLIC_RELEASES = (
+    {
+        "id": "iphone-pwa-repeat-launch",
+        "date": "2026-12-11",
+        "kind": "minor",
+        "version": "Web revision a5392472",
+        "platform": "iPhone PWA",
+        "source_url": "https://github.com/akbarholturaev11-lang/HSK-AI-Bot/commit/a5392472120ff66b6b1b9183f60aa5eb63c5999b",
+        "copy": {
+            "en": {
+                "title": "Reduced repeat-launch downloads on iPhone",
+                "summary": "The iPhone web app can reuse its application code between launches instead of downloading it with every full page response.",
+                "body": "Repeat launches can reuse cached course code where supported. If loading fails, a retry is available in the course screen. This update reduces avoidable downloads; actual loading time depends on the device and connection.",
+            },
+        },
+    },
+    {
+        "id": "russian-exercise-corrections",
+        "date": "2026-12-08",
+        "kind": "minor",
+        "version": "Web revision 4e936880",
+        "platform": "Web course",
+        "source_url": "https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/406",
+        "copy": {
+            "en": {
+                "title": "Russian word-order exercise corrections",
+                "summary": "Corrected 15 reviewed Russian word-order exercise cards.",
+                "body": "The update improves wording and answer tiles in the affected exercises. It is a targeted correction, not a new course or an expansion of available HSK levels.",
+            },
+        },
+    },
+    {
+        "id": "teacher-greeting-russian-exercise",
+        "date": "2026-12-08",
+        "kind": "minor",
+        "version": "Web revision 0259718a",
+        "platform": "Web course (HSK 3.0, Level 1)",
+        "source_url": "https://github.com/akbarholturaev11-lang/HSK-AI-Bot/pull/405",
+        "copy": {
+            "en": {
+                "title": "Teacher greeting exercise correction",
+                "summary": "Clarified the Russian answer tiles for a teacher-greeting exercise.",
+                "body": "The exercise now follows the order of the Chinese greeting more clearly, and its explanation recognizes the other natural Russian wording.",
+            },
+        },
+    },
+)
 NEWS_LABELS = {
     "ru": ("Новости HSK AI", "Проверенные крупные обновления HSK AI.", "Пока нет опубликованных новостей.", "Дата публикации", "Версия", "Платформа", "Источник", "Исправления"),
     "uz": ("HSK AI yangiliklari", "HSK AI’ning tasdiqlangan yirik yangilanishlari.", "Hozircha e’lon qilingan yangilik yo‘q.", "E’lon qilingan sana", "Versiya", "Platforma", "Manba", "Tuzatishlar"),

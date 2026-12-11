@@ -457,6 +457,30 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
             home = (await self.client.get(f"/{locale}/")).text
             self.assertTrue(Tags(home).find("a", href=NEWS_PATHS[lang]))
 
+    async def test_verified_initial_minor_notes_remain_website_only(self):
+        from app.public_site.content import PUBLIC_RELEASES, NEWS_PATHS, REFERENCE_PAGES
+        expected = {
+            "iphone-pwa-repeat-launch": "2026-12-11",
+            "russian-exercise-corrections": "2026-12-08",
+            "teacher-greeting-russian-exercise": "2026-12-08",
+        }
+        initial = {r["id"]: r for r in PUBLIC_RELEASES if r["id"] in expected}
+        self.assertEqual(set(initial), set(expected))
+        html = (await self.client.get(NEWS_PATHS["en"])).text
+        for release_id, day in expected.items():
+            record = initial[release_id]
+            self.assertEqual(record["date"], day)
+            self.assertEqual(record["kind"], "minor")
+            self.assertEqual(set(record["copy"]), {"en"})
+            self.assertIn(record["copy"]["en"]["title"], html)
+            self.assertTrue(Tags(html).find("a", href=record["source_url"]))
+            for lang in ("ru", "uz", "tg"):
+                self.assertFalse(any(entry["id"] == release_id
+                                     for entry in REFERENCE_PAGES[NEWS_PATHS[lang]]["entries"]))
+                path = NEWS_PATHS[lang] + day + "-" + release_id + "/"
+                self.assertNotIn(path, SITEMAP_PATHS)
+        self.assertIn(NEWS_PATHS["en"], SITEMAP_PATHS)
+
     def test_release_catalog_localization_dedupe_and_public_corrections(self):
         from copy import deepcopy
         from app.public_site.content import build_release_pages, NEWS_PATHS
