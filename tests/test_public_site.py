@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from types import SimpleNamespace
 from xml.etree import ElementTree
+from urllib.parse import parse_qs, urlsplit
 
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
@@ -877,6 +878,52 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('"utm_source":"bing"', logs)
         self.assertNotIn("SECRET", logs)
         self.assertEqual((await self.client.get("/go/telegram?page=/api/private")).status_code, 400)
+
+    async def test_short_social_aliases_exact_routes_and_attribution(self):
+        # Independent expected matrix, including RU default and Professional.
+        expected = {}
+        for slug, source in (("insta", "instagram"), ("tiktok", "tiktok"),
+                             ("yt", "youtube"), ("fb", "facebook"),
+                             ("threads", "threads"), ("tg", "telegram")):
+            for suffix, locale in (("", "ru"), ("/tj", "tj"), ("/uz", "uz")):
+                expected["/" + slug + suffix] = (source, locale, "main")
+                if slug in ("insta", "tiktok"):
+                    expected["/" + slug + suffix + "/pro"] = (source, locale, "pro")
+        self.assertEqual(len(expected), 24)
+        robots = (await self.client.get("/robots.txt")).text
+        for path, (source, locale, group) in expected.items():
+            for alias in (path, path + "/"):
+                for method in ("GET", "HEAD"):
+                    response = await self.client.request(method, alias, follow_redirects=False)
+                    self.assertEqual(response.status_code, 302, (method, alias))
+                    url = urlsplit(response.headers["location"])
+                    self.assertEqual(url.path, DOWNLOAD_PATH)
+                    self.assertEqual(url.netloc, urlsplit(ORIGIN).netloc)
+                    self.assertEqual(parse_qs(url.query), {
+                        "lang": [locale], "utm_source": [source], "utm_medium": ["social"],
+                        "utm_term": [locale + "-" + group],
+                    })
+                    self.assertEqual(response.headers["cache-control"], "no-store")
+                    self.assertEqual(response.headers["x-robots-tag"], "noindex")
+                self.assertNotIn(alias, SITEMAP_PATHS)
+                self.assertTrue(allowed(robots, "Googlebot", alias))
+                self.assertFalse(allowed(robots, "Googlebot", alias.rstrip("/") + "/private"))
+        response = await self.client.get(
+            "/insta/tj/pro?lang=uz&utm_source=yt&source=yt&utm_medium=email"
+            "&utm_term=wrong&utm_campaign=bio&utm_content=video-17"
+            "&ref=SECRET&return=https://evil.example&initData=SECRET",
+            follow_redirects=False,
+        )
+        self.assertEqual(parse_qs(urlsplit(response.headers["location"]).query), {
+            "lang": ["tj"], "utm_source": ["instagram"], "utm_medium": ["social"],
+            "utm_term": ["tj-pro"], "utm_campaign": ["bio"], "utm_content": ["video-17"],
+        })
+        duplicate = await self.client.get("/yt?utm_campaign=a&utm_campaign=b&utm_content=x&utm_content=y",
+                                          follow_redirects=False)
+        self.assertNotIn("utm_campaign", duplicate.headers["location"])
+        self.assertNotIn("utm_content", duplicate.headers["location"])
+        for path in ("/insta/ru", "/insta/pro/tj", "/fb/pro", "/yt/en", "/tg/private"):
+            self.assertEqual((await self.client.get(path, follow_redirects=False)).status_code, 404, path)
 
     async def test_assets_and_unknown_paths(self):
         for path in ("site.css", "navigation.css", "language.js", "avatar.webp", "logo.png", "social-cover.webp"):

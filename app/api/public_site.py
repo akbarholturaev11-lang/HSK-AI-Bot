@@ -44,6 +44,40 @@ LEGACY_PUBLIC_REDIRECT_PATHS = frozenset(PUBLIC_CONTENT_PATHS) | frozenset(GOOGL
 })
 
 
+# First-party acquisition aliases: source and language are declared by the path,
+# not verified referrer identity. /pro means Professional social account.
+SOCIAL_ACQUISITION_PATHS = {
+    "/" + slug + suffix + group_suffix: (source, lang, group)
+    for slug, source in (
+        ("insta", "instagram"), ("tiktok", "tiktok"), ("yt", "youtube"),
+        ("fb", "facebook"), ("threads", "threads"), ("tg", "telegram"),
+    )
+    for suffix, lang in (("", "ru"), ("/tj", "tj"), ("/uz", "uz"))
+    for group_suffix, group in (
+        (("", "main"), ("/pro", "pro")) if slug in {"insta", "tiktok"}
+        else (("", "main"),)
+    )
+}
+
+
+def social_acquisition_destination(request: Request, origin: str) -> str:
+    """Fixed download target; preserve bounded, unambiguous campaign labels."""
+    source, lang, group = SOCIAL_ACQUISITION_PATHS[request.url.path.rstrip("/")]
+    # utm_term is reserved for the alias's declared locale/account group.
+    # Preserve campaign/content for existing per-content use. No implicit bio
+    # claim, arbitrary destination, referral proof or authentication data.
+    safe = attribution({
+        key: request.query_params.get(key)
+        for key in ("utm_campaign", "utm_content")
+        if len(request.query_params.getlist(key)) == 1
+    })
+    params = {
+        "lang": lang, "utm_source": source, "utm_medium": "social",
+        "utm_term": f"{lang}-{group}", **safe,
+    }
+    return origin + DOWNLOAD_PATH + "?" + urlencode(params)
+
+
 def legacy_public_site_redirect(request: Request, official_origin: str):
     """Permanently move only HTML public pages off the old Railway hostname.
 
@@ -118,6 +152,10 @@ def robots_text(origin):
     # Download aliases must remain crawlable so crawlers can see their canonical.
     for path in PUBLIC_DOWNLOAD_PATHS:
         rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
+    # Exact redirect-only aliases are crawlable so the noindex/redirect is visible.
+    for path in SOCIAL_ACQUISITION_PATHS:
+        for alias in (path, path + "/"):
+            rules.extend([f"Allow: {alias}$", f"Allow: {alias}?*"])
     rules.extend([
         f"Allow: /{GOOGLE_VERIFICATION_FILENAME}$",
         "Allow: /public-assets/",
@@ -165,6 +203,18 @@ def create_public_site_router(*, settings_obj, session_factory=None):
         # Google requires the exact downloaded file content at the site root.
         # Keep this route public and free of noindex/auth headers.
         return Response(GOOGLE_VERIFICATION_CONTENT, media_type="text/html")
+
+    async def social_acquisition_redirect(request: Request):
+        # The existing destination GET, not this redirect, owns visit counting.
+        return RedirectResponse(
+            social_acquisition_destination(request, origin), status_code=302,
+            headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"},
+        )
+
+    for path in SOCIAL_ACQUISITION_PATHS:
+        for alias in (path, path + "/"):
+            router.add_api_route(alias, social_acquisition_redirect,
+                                 methods=["GET", "HEAD"], name="social_" + alias.replace("/", "_"))
 
     async def landing(request: Request):
         redirect = legacy_public_site_redirect(request, origin)
