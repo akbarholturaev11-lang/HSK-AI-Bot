@@ -651,6 +651,7 @@ def flow_fixture(lang: str = "uz"):
             self.holds: dict[str, float] = {}  # path -> extra seconds before the answer (a held server)
             self.drop: tuple = ()  # <head> resources removed from built pages (cost readings)
             self.adaptive_enabled = False  # production's adaptive flag is off today
+            self.force_course_html_200 = False  # observed installed-iPhone repeat behavior
 
         def page_html(self, path_qs: str) -> str:
             """The HTML production builds for ``path_qs`` (course, dictionary or phrases)."""
@@ -673,6 +674,8 @@ def flow_fixture(lang: str = "uz"):
             fake = types.SimpleNamespace(
                 headers={"if-none-match": request.headers.get("if-none-match", "")},
                 query_params=QueryParams(parts.query))
+            if path == "/iphone-pwa/course" and self.force_course_html_200:
+                fake.headers["if-none-match"] = ""
             kind = path.rsplit("/", 1)[-1]
             hold = self.holds.get(path)
             if hold:
@@ -681,6 +684,9 @@ def flow_fixture(lang: str = "uz"):
                 built(route, pwa_auth._pwa_inline_html(fake, pwa_auth._PWA_COURSE_HTML, {
                     "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
                     "X-Frame-Options": "DENY"}), self.drop)
+            elif path == pwa_auth._PWA_RUNTIME_URL:
+                response = pwa_auth._pwa_course_runtime_response(fake)
+                built(route, response, content_type=response.media_type)
             elif path in ("/iphone-pwa/dictionary", "/iphone-pwa/phrases"):
                 built(route, pwa_auth._pwa_layer_html(fake, "app/static/" + LAYER_FILES[path],
                                                       pwa_auth._embeddable_pwa_page_headers(fake)), self.drop)
@@ -1844,6 +1850,8 @@ def main(argv=None) -> int:
                         help="cold loads per <head> resource variant (one removal moves FCP less than run noise)")
     parser.add_argument("--parts", default="all", help="all, or any of " + ", ".join(ALL_PARTS))
     parser.add_argument("--out", help="also write the JSON report to this file")
+    parser.add_argument("--course-html-200", action="store_true",
+                        help="repeat the full HTML download observed on installed iPhone launches")
     args = parser.parse_args(argv)
     parts = set(ALL_PARTS) if args.parts == "all" else {p.strip() for p in args.parts.split(",") if p.strip()}
     unknown = parts - set(ALL_PARTS)
@@ -1860,6 +1868,7 @@ def main(argv=None) -> int:
             "network": {"latency_ms": int(LATENCY_S * 1000), "down_mbps": 1.6, "shaping": "server, shared link"},
             "height_px": HEIGHT,
             "delivery": "gzip>=1KB, HTML private,no-cache+ETag, versioned+/assets immutable, real service worker",
+            "course_html_200": args.course_html_200,
             "fixture": ("scripts/measure_pwa_lab.py::flow_fixture (tests/e2e ScreenPage, uz, onboarded, free;"
                         " learner HTML from app/api/pwa_auth.py builders)"),
         },
@@ -1867,7 +1876,9 @@ def main(argv=None) -> int:
         "flows": [],
         "parts": [],  # task 1.3: one entry per part, engine and width
     }
-    with sync_playwright() as pw, LabServer(flow_fixture("uz")) as server:
+    fixture = flow_fixture("uz")
+    fixture.force_course_html_200 = args.course_html_200
+    with sync_playwright() as pw, LabServer(fixture) as server:
         for engine in [e.strip() for e in args.engines.split(",") if e.strip()]:
             browser = launch_browser(pw, engine)
             cpu = CPU_SLOWDOWN if engine == "chromium" else 1

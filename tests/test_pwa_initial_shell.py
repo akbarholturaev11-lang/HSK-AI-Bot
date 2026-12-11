@@ -4,6 +4,7 @@ The authenticated /iphone-pwa/course route owns the cookie gate. This test
 covers the pure HTML renderer; browser-level identity checks live elsewhere.
 """
 import hashlib
+import json
 import re
 import tempfile
 import unittest
@@ -84,8 +85,11 @@ class PwaInitialShellTests(unittest.TestCase):
             "/course_v3_data/hsk-li-onboarding-i18n.js",
             "/course_v3_data/li-onboarding-install.css",
         ))).encode()
-        self.assertEqual(body.count(tag), 1)
-        self.assertLess(body.index(tag), body.index(b"</body>"))
+        # Follow-up modules retain their exact tags in a parser-time guard;
+        # a failed main runtime must not initialize their dependent UI.
+        wire_tag = json.dumps(tag.decode(), ensure_ascii=True).replace("</", "<\\/").encode()
+        self.assertEqual(body.count(wire_tag), 1)
+        self.assertLess(body.index(wire_tag), body.index(b"</body>"))
         self.assertNotIn(b"li-onboarding-install", self.canonical)
         for name in ("course_v3_recognition.html", "course_v3_memorize.html"):
             with self.subTest(page=name):

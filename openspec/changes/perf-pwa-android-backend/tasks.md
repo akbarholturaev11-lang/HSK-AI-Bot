@@ -673,6 +673,48 @@ identity.
   - Lab: a repeat open is ready in 28–34 ms (was 180–197) with no
     placeholder frame; the first open is unchanged.
 
+- [x] 2.17 Home Screen launch follow-up (owner report, 2026-12-10).
+  - Existing launch beacons still show slow installed-iPhone starts. Trace
+    the worker/navigation boundary using the fixed launch lab and current
+    production timing; preserve the real shell and every session check.
+  - Enable capability-checked navigation preload in the existing worker;
+    consume the original navigation response without caching HTML, API data
+    or credentials. Unsupported/failed preload falls back to one ordinary
+    network read. Preserve Push, badge, click and versioned-static caching.
+  - Verify real Chromium/WebKit worker navigation, one network request,
+    authenticated redirects, failure/unsupported paths, existing Push tests,
+    shell/loading/auth regressions and comparable launch readings.
+  - PWA transport only; shared Mini App source/SDK, Android, Desktop and
+    access/payment/progress decisions have no behavior change. Record lab
+    limits separately from the owner's actual Home Screen acceptance (5.1).
+  - Verified: actual Chromium/WebKit preload overlaps network/worker work,
+    one original navigation request, cookie replacement/expired redirect,
+    unsupported/rejected preload fallback, Push and cache isolation. The
+    ordinary lab keeps a live worker and showed no material timing win;
+    do not claim a physical worker-start improvement from it.
+
+- [x] 2.18 Cache the course application code independently of its HTML.
+  - The canonical course is 918964 bytes (259732 gzip); its main inline
+    script alone is 708677 bytes (215956 gzip). Observed installed launches
+    receive full 200 HTML responses even on repeat opens. The ordinary lab
+    models warm HTML as 304, so add an explicit full-HTML repeat profile.
+  - Derive an immutable versioned script directly from the unchanged shared
+    source, at the same classic-script position. No generated source copy,
+    new dependency, private cache, auth bypass or business logic change.
+  - Preserve exact script bytes/order and shell geometry. Unknown versions
+    must not cache mismatched code. Keep a recoverable localized load error.
+  - Verify cold/full-HTML repeat launch, UZ/RU/TJ, error/retry, source/hash
+    invalidation, private HTML/auth guards, monitoring and both web runtimes.
+  - Verified: repeat full-HTML launch on the fixed 390px/slow-4G profile:
+    Chromium 2357 → 899.5 ms; WebKit 2004 → 793 ms; 271.2 → 61 KB.
+    The final low-priority script also improves WebKit cold first paint in
+    an inline/extracted/extracted/inline comparison: 2066.5 → 1563.5 ms,
+    course ready 3793 → 3573 ms. This is lab evidence, not physical iPhone
+    acceptance; the 1500 ms cold-shell goal is still not established.
+  - Source/hash/cache/auth tests, three-locale real browser repeat reads,
+    failed/stalled load → existing error → explicit retry, dependency order
+    and no new page exceptions pass. See the contract doc for method/limits.
+
 ## 3. Native Android (same initiative, after group 2)
 
 - [x] 3.1 The dictionary list keeps its scroll when returning from a word
@@ -1048,7 +1090,7 @@ identity.
     Lava 10 s.
   - For pronunciation the score is the first useful response, so streaming
     would show nothing earlier. Nothing is built.
-- [ ] 4.6 Inbox feed after Smart reminders (#349). Each Smart row now
+- [x] 4.6 Inbox feed after Smart reminders (#349). Each Smart row now
   resolves its template with its own `notification_templates` query, up to
   20 per page.
   - Record the feed route's production p50/p95 and SQL statement count for
@@ -1081,6 +1123,15 @@ identity.
   2026-12-04, the last `/api/v3/android/notifications` call on 2026-12-03).
   Read the routes again after about a week of traffic.
 
+  Status (2026-12-10): post-deploy reading complete. Railway service-scoped
+  HTTP logs from 2026-12-06 07:29 UTC through 2026-12-10 show 2 PWA calls
+  (20, 28 ms; p50 24 ms, nearest-rank p95 28 ms) and 6 Android calls
+  (24–40 ms; p50 31.5 ms, p95 40 ms), all 200. This is a small sample and
+  carries no page-language/Smart-row dimension: it establishes no observed
+  route regression, not a population-wide latency improvement. The isolated
+  local PostgreSQL/SQLite regression passes again (8 tests, 48 subtests),
+  including 8/20 rows, UZ/RU/TJ, custom/disabled templates and query counts.
+
 ## 5. Owner acceptance
 
 - [ ] 5.1 Owner device QA on a real iPhone Home Screen PWA and a real Android
@@ -1099,6 +1150,10 @@ identity.
   wrong at once, and the Pro, trial and limit windows open at once. The
   Android dictionary returns to the same row.
   Record the result in the contract doc.
+  - Owner report (2026-12-10): installed iPhone launch is still slow on the
+    preceding release. Tasks 2.17/2.18 repair the measured delivery costs;
+    record actual post-deploy Home Screen results before closing this gate.
+    The physical Android check and the WebKit cold-shell goal remain open.
 - [x] 5.2 Record the owner's decisions in design.md before 2.5 starts:
   - root-tab drag (a);
   - panda only at a session start, with skeletons for the hubs;

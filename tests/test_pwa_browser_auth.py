@@ -1412,10 +1412,15 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(page.headers.get("cache-control"), "private, no-cache")
         self.assertTrue(page.headers.get("etag", "").startswith('W/"'))
         self.assertEqual(page.headers["x-frame-options"], "DENY")
-        self.assertIn("var PWA_COURSE_HOST=", page.text)
-        self.assertIn('location.pathname==="/iphone-pwa/course"', page.text)
+        # The exact shared code is now a versioned immutable script. The
+        # document still needs this verified session before it is served.
+        from app.api.pwa_auth import _pwa_course_runtime, _PWA_RUNTIME_URL
+        runtime = await self.client.get(_PWA_RUNTIME_URL, params={"v": _pwa_course_runtime()[2]})
+        self.assertEqual(runtime.status_code, 200)
+        self.assertIn("var PWA_COURSE_HOST=", runtime.text)
+        self.assertIn('location.pathname==="/iphone-pwa/course"', runtime.text)
         # It must serve the original course HTML, never a copied/parallel UI.
-        self.assertIn('var INIT_DATA=(tg&&tg.initData)||"";', page.text)
+        self.assertIn('var INIT_DATA=(tg&&tg.initData)||"";', runtime.text)
         self.assertIn('id="s-course"', page.text)
         self.settings.PWA_AUTH_ENABLED = False
         self.assertEqual((await self.client.get(path)).status_code, 503)
@@ -5924,7 +5929,11 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
         self.assertIn('url.pathname.indexOf("/api/") !== 0', worker.text)
         self.assertIn('url.pathname.indexOf("/iphone-pwa") !== 0', worker.text)
         self.assertIn("url.origin === self.location.origin", worker.text)
-        self.assertNotRegex(worker.text, r"\.html|text/html|request\.mode")
+        self.assertNotRegex(worker.text, r"\.html|text/html")
+        # Navigations consume the server's preload, never a cached document.
+        self.assertIn('request.mode === "navigate"', worker.text)
+        self.assertIn("event.preloadResponse", worker.text)
+        self.assertIn("return response || fetch(request);", worker.text)
 
     async def test_native_and_telegram_routes_never_accept_pwa_cookie_as_auth(self):
         state = await self.begin()
