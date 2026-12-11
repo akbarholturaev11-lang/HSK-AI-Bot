@@ -12,8 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -21,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.R
@@ -32,6 +36,7 @@ import com.pomp.hskai.data.api.LoopWordDto
 import com.pomp.hskai.data.api.LoopWordModeDto
 import java.io.File
 import java.util.Locale
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -58,17 +63,23 @@ class ProfileLearningWordsTest {
     private fun render() {
         compose.setContent {
             val tag = language.value
-            val localized = remember(tag) {
+            val phone = width.value
+            val deviceDensity = LocalDensity.current
+            val fittedDensity = minOf(deviceDensity.density, base.resources.displayMetrics.widthPixels.toFloat() / phone)
+            val localized = remember(tag, phone, fittedDensity, deviceDensity.fontScale) {
                 base.createConfigurationContext(Configuration(base.resources.configuration).apply {
                     setLocale(Locale.forLanguageTag(tag))
+                    screenWidthDp = phone
+                    densityDpi = (fittedDensity * 160).roundToInt()
                 })
             }
             CompositionLocalProvider(
                 LocalContext provides localized,
                 LocalConfiguration provides localized.resources.configuration,
+                LocalDensity provides Density(fittedDensity, deviceDensity.fontScale),
             ) {
                 PompHskAiTheme {
-                    Box(Modifier.width(width.value.dp).padding(16.dp)) {
+                    Box(Modifier.width(width.value.dp).testTag("words-viewport").padding(16.dp)) {
                         ProfileLearningWords(
                             words = words.value,
                             loading = loading.value,
@@ -112,6 +123,7 @@ class ProfileLearningWordsTest {
         for (tag in listOf("uz", "ru", "tg")) for (phone in listOf(320, 430)) {
             compose.runOnIdle { language.value = tag; width.value = phone }
             compose.waitForIdle()
+            compose.onNodeWithTag("words-viewport").assertWidthIsEqualTo(phone.dp)
             val bitmap = compose.onNodeWithTag("profile-words").captureToImage().asAndroidBitmap()
             File(evidence, "$tag-$phone-profile-words.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }

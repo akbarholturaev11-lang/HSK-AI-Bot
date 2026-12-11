@@ -12,9 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -25,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.R
@@ -39,6 +42,7 @@ import com.pomp.hskai.domain.model.Lesson
 import com.pomp.hskai.domain.model.LessonSection
 import java.io.File
 import java.util.Locale
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -81,14 +85,22 @@ class LessonLearningLoopUiTest {
     private fun render() {
         compose.setContent {
             val tag = language.value
-            val localized = remember(tag) {
+            val phone = width.value
+            val deviceDensity = LocalDensity.current
+            // A 430 dp viewport must fit the host window instead of silently clamping to 411 dp.
+            val fittedDensity = minOf(deviceDensity.density, base.resources.displayMetrics.widthPixels.toFloat() / phone)
+            val localized = remember(tag, phone, fittedDensity, deviceDensity.fontScale) {
                 base.createConfigurationContext(Configuration(base.resources.configuration).apply {
                     setLocale(Locale.forLanguageTag(tag))
+                    screenWidthDp = phone
+                    screenHeightDp = 780
+                    densityDpi = (fittedDensity * 160).roundToInt()
                 })
             }
             CompositionLocalProvider(
                 LocalContext provides localized,
                 LocalConfiguration provides localized.resources.configuration,
+                LocalDensity provides Density(fittedDensity, deviceDensity.fontScale),
             ) {
                 PompHskAiTheme {
                     Box(Modifier.width(width.value.dp).height(780.dp).testTag("loop-root")) {
@@ -218,6 +230,7 @@ class LessonLearningLoopUiTest {
                 // cannot keep a slow emulator from finishing the capture draw.
                 compose.mainClock.autoAdvance = false
                 compose.waitForIdle()
+                compose.onNodeWithTag("loop-root").assertWidthIsEqualTo(phone.dp)
                 val bitmap = compose.onNodeWithTag("loop-root").captureToImage().asAndroidBitmap()
                 File(evidence, "$tag-$phone-$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                 compose.mainClock.autoAdvance = true

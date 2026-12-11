@@ -712,7 +712,9 @@ internal fun LearningLoopLeaseGuard(onInterrupt: () -> Unit) {
         val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onLost(network: Network) {
-                if (manager?.activeNetwork == null || manager.activeNetwork == network) interrupt()
+                // This is the default-network callback. A synchronous snapshot here can race
+                // its loss event (or already describe a replacement), so trust the event itself.
+                interrupt()
             }
         }
         val registered = manager != null && runCatching { manager.registerDefaultNetworkCallback(callback) }.isSuccess

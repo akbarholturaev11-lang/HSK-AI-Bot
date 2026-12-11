@@ -151,3 +151,37 @@ No database migration, lesson content rewrite, price or approval-policy change i
 required. Validate the signed build's course switch, receipt picker and Voice
 microphone behavior on the affected physical phone after release; fake API and
 emulator tests cannot establish physical-device or production-provider behavior.
+
+
+## Learning Loop execution and viewport evidence
+
+- **Sabab:** the composite action's explicit class filters compiled the Loop
+  UI, result and Profile words tests but never selected them. A named 430 dp
+  screenshot also did not prove that width: `Modifier.width` clamped it to
+  the 1080 px / 420 dpi host window (about 411 dp). Both scene and Profile
+  viewport assertions fail against that original fixture.
+- **Fix:** retain every old Direct/Play class and add the Loop UI, result,
+  Profile words and interruption classes to both existing CI/release filters.
+  Fit only the test-local density to the host window, set the requested
+  configuration width and assert the actual 320/430 dp viewport before capture.
+  Production lesson layout, fonts, translations, grading and rewards do not change.
+  The native default-loss handler also stops rereading `activeNetwork` inside
+  `onLost`: the framework event is authoritative, while a synchronous snapshot
+  can already describe another state and suppress invalidation. The
+  [Android callback contract](https://developer.android.com/reference/android/net/ConnectivityManager.NetworkCallback#onLost(android.net.Network))
+  explicitly warns against synchronous connectivity lookups inside callbacks.
+  The exact old callback timing was not captured; do not describe it as a
+  measured cache-state diagnosis. Already shown items retain the ViewModel's
+  existing completion path.
+- **Risk:** these are synthetic emulator/browser checks. Native speaker,
+  microphone, provider, physical-device and operational sixty-second stop
+  acceptance remain separate. The radio case refuses physical devices and
+  restores the guest's original Wi-Fi/mobile-data values in `finally`.
+- **Prevention:** a source guard requires all four client/interruption classes
+  in both filters. Real Home/restore and default-network loss must invalidate
+  the actual pending lease; a fresh request remains usable afterward. Removing
+  either callback makes the corresponding event wait fail. Shared web checks
+  now use actual browser offline/online emulation and ensure reconnecting does
+  not revive an old receipt; removing the offline listener fails both hosts.
+  Keep failed controls distinct from the fresh-guest passing runs, and
+  never infer a tested viewport or an executed class from a filename or compile.

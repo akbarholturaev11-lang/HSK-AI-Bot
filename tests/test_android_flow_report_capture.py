@@ -1,6 +1,7 @@
 """CI must retain its test failures while collecting synthetic visual evidence."""
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -9,6 +10,24 @@ SCRIPT = Path(__file__).resolve().parents[1] / ".github/actions/android-flow-reg
 
 
 class AndroidFlowReportCaptureTests(unittest.TestCase):
+    def test_learning_loop_client_and_interruption_cases_run_in_both_flavors(self):
+        action = SCRIPT.with_name("action.yml").read_text()
+        suites = re.findall(
+            r"run-with-reports\.sh (direct|play) [^\n]*"
+            r"-Pandroid\.testInstrumentationRunnerArguments\.class=([^\s]+)", action,
+        )
+        self.assertCountEqual([flavor for flavor, _ in suites], ["direct", "play"])
+        required = {
+            "com.pomp.hskai.feature.lesson.LessonLearningLoopUiTest",
+            "com.pomp.hskai.feature.lesson.LearningLoopLeaseGuardTest",
+            "com.pomp.hskai.feature.lesson.LessonStreakCelebrationTest",
+            "com.pomp.hskai.feature.profile.ProfileLearningWordsTest",
+        }
+        for flavor, selected in suites:
+            with self.subTest(flavor=flavor):
+                self.assertFalse(required - set(selected.split(",")),
+                                 "Compiled Learning Loop tests must also execute in CI and release gates")
+
     def run_capture(self, test_status, capture_status):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

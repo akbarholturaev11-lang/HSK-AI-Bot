@@ -677,7 +677,11 @@ def test_failures_skip_or_close_the_item_without_blocking_the_lesson(host, failu
                 return
             wait_for(page, lambda: page.evaluate("Loop.done || !!Loop.receipt"), "issue did not settle")
             if failure == "offline":
-                page.evaluate("window.dispatchEvent(new Event('offline'))")
+                context.set_offline(True)
+                page.wait_for_function("navigator.onLine === false")
+                context.set_offline(False)
+                page.wait_for_function("navigator.onLine === true")
+                # Reconnecting never revives a receipt issued before the actual browser loss.
             page.evaluate("Flow.next()")
             if failure == "answer_error":
                 card = page.locator("#f-body .loop-card")
