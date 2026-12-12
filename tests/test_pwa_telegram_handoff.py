@@ -159,6 +159,23 @@ class HandoffFixture(unittest.IsolatedAsyncioTestCase):
 
 
 class HandoffIssueTests(HandoffFixture):
+    async def test_subscription_handoff_is_bound_to_secret_and_source_account(self):
+        invalid = await self.start(body={"intent": "https://invalid.example"})
+        self.assertEqual(invalid.status_code, 422)
+        self.assertEqual((await self.redeem(await self.secret(2002))).status_code, 200)
+        reply = await self.start(body={"intent": "trial", "language": "uz"})
+        token = urlsplit(reply.json()["url"]).fragment.split("&")[0].split("=")[1]
+        self.assertNotEqual((await self.redeem(token.replace("trial_", "pro_"))).status_code, 200)
+        self.assertEqual((await self.redeem(token)).status_code, 409)
+        self.assertEqual(await self.session_user(), 2)
+        accepted = await self.redeem(token, switch=True)
+        self.assertTrue(accepted.json()["resume_subscription"])
+        self.assertEqual(await self.session_user(), 1)
+        self.assertEqual((await self.browser.get("/iphone-pwa")).headers["location"], "/iphone-pwa/onboarding/li")
+        self.assertNotEqual((await self.redeem(token)).status_code, 200)
+        self.assertEqual((await self.redeem(await self.secret(2002), switch=True)).status_code, 200)
+        self.assertNotIn("__Host-hskai-pwa-purpose", self.browser.cookies)
+
     async def test_only_fresh_signed_telegram_data_can_start(self):
         for headers in (
             {},

@@ -205,7 +205,7 @@ class PwaAuthService:
             raise PwaAuthError("pwa_handoff_unavailable", status_code=403)
 
     async def issue_handoff(
-        self, *, telegram_id: int, language: str | None = None,
+        self, *, telegram_id: int, language: str | None = None, intent: str | None = None,
     ) -> tuple[str, str, User]:
         """Create a single-use transfer for an already verified Telegram learner.
 
@@ -257,6 +257,10 @@ class PwaAuthService:
             ).values(status="cancelled")
         )
         secret = secrets.token_urlsafe(32)
+        # Bind the optional navigation purpose inside the existing one-time
+        # HMAC. Editing it invalidates redemption, including account switches.
+        if intent in {"trial", "pro"}:
+            secret = intent + "_" + secret
         row = DesktopLinkRequest(
             id=str(uuid4()),
             # Server-only random values: no display code or installation key

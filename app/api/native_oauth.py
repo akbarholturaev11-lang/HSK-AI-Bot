@@ -420,6 +420,8 @@ def create_native_oauth_router(
             if completed.get("platform") == "pwa" and is_pwa:
                 # Fixed same-origin path. Never redirect to caller-supplied URLs.
                 page = RedirectResponse("/iphone-pwa", status_code=303, headers=_NO_STORE)
+                from app.api.pwa_auth import bind_login_purpose
+                bind_login_purpose(request, page, cookie)
                 page.set_cookie(PWA_SESSION_COOKIE, cookie, max_age=PWA_SESSION_AGE_SECONDS,
                                 secure=True, httponly=True, samesite="lax", path="/")
                 page.delete_cookie(PWA_OAUTH_COOKIE, path="/", secure=True, httponly=True, samesite="none")
@@ -474,6 +476,8 @@ def create_native_oauth_router(
             if completed.get("platform") == "pwa" and is_pwa:
                 # Fixed same-origin path. Never redirect to caller-supplied URLs.
                 page = RedirectResponse("/iphone-pwa", status_code=303, headers=_NO_STORE)
+                from app.api.pwa_auth import bind_login_purpose
+                bind_login_purpose(request, page, cookie)
                 page.set_cookie(PWA_SESSION_COOKIE, cookie, max_age=PWA_SESSION_AGE_SECONDS,
                                 secure=True, httponly=True, samesite="lax", path="/")
                 page.delete_cookie(PWA_OAUTH_COOKIE, path="/", secure=True, httponly=True, samesite="none")

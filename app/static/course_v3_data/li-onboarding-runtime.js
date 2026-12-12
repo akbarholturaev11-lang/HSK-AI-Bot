@@ -508,7 +508,7 @@ function saveProfile(){
     // the durable selection rather than blindly repeating a destructive save.
     return statusApi().then(function(saved){
       if(!matchesSaved(p,saved))throw error;
-      return {ok:true,reconciled:true,level:saved.level,
+      return {ok:true,reconciled:true,level:saved.level,resume_subscription:saved.resume_subscription,
               tab:"course",foundation_required:!!saved.foundation_required};
     });
   }).then(function(value){
@@ -516,6 +516,7 @@ function saveProfile(){
     clearDraft();
     requestBusy=false;
     document.querySelectorAll("#stage .li-inline-pending").forEach(function(node){node.remove()});
+    if(hostPwa&&value.resume_subscription===true){location.replace("/iphone-pwa");return;}
     // Installation is a presentation-only prompt after a confirmed PWA
     // onboarding save, never a permission/Pro/account-grant operation.
     // A returning signed-in learner or Telegram Mini App must not see it.

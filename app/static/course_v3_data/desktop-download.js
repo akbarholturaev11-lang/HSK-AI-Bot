@@ -1523,10 +1523,24 @@
     showProfileAppsError(errorCode ? errorText(errorCode) : "");
   }
 
-  function openIphonePwa(source) {
+  // Only an intentional tap on an official subscription link in the signed
+  // Mini App can request a transfer. Never forward a public query or user ID.
+  document.addEventListener("click", function (event) {
+    if (!event.isTrusted || event.defaultPrevented || isDesktop || !telegramInitData()) return;
+    var link = event.target.closest && event.target.closest("a[href]");
+    if (!link) return;
+    var target = new URL(link.href, location.href);
+    if (target.origin !== "https://hskai.app" || target.pathname !== "/iphone-pwa") return;
+    var intents = target.searchParams.getAll("intent");
+    if (intents.length !== 1 || (intents[0] !== "trial" && intents[0] !== "pro")) return;
+    event.preventDefault();
+    openIphonePwa("profile", intents[0]);
+  });
+
+  function openIphonePwa(source, intent) {
     // A link issued moments ago is reopened inside this same tap, so a
     // browser that ignored the first open still gets a user gesture.
-    if (iphoneHandoffReady()) {
+    if (!intent && iphoneHandoffReady()) {
       openInSafari(state.iphoneHandoff.url);
       return;
     }
@@ -1544,6 +1558,11 @@
       profileButton.disabled = true;
       profileButton.textContent = miniappText("iphone.preparing");
     }
+    var request = { language: language(), source: source };
+    if (intent) {
+      request.intent = intent;
+      state.iphoneHandoff.url = "";
+    }
     fetch(PWA_HANDOFF_ENDPOINT, {
       method: "POST",
       cache: "no-store",
@@ -1551,7 +1570,7 @@
         "Content-Type": "application/json",
         "X-Telegram-Init-Data": telegramInitData()
       },
-      body: JSON.stringify({ language: language(), source: source })
+      body: JSON.stringify(request)
     })
       .then(function (response) {
         return response.json().catch(function () {
@@ -1566,13 +1585,16 @@
             throw error;
           }
           var seconds = Math.max(0, Math.min(120, Number(data.expires_in) || 0) - 10);
-          state.iphoneHandoff.url = url;
-          state.iphoneHandoff.expiresAt = Date.now() + seconds * 1000;
-          storeNumber("download_requested", Date.now());
+          if (!intent) {
+            state.iphoneHandoff.url = url;
+            state.iphoneHandoff.expiresAt = Date.now() + seconds * 1000;
+            storeNumber("download_requested", Date.now());
+          }
           state.pendingPlatform = "";
           syncControls();
           syncProfileIphoneButton("");
-          openInSafari(url);
+          if (intent) openTrackedLink(url);
+          else openInSafari(url);
         });
       })
       .catch(function (error) {

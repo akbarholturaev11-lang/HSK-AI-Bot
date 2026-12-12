@@ -91,6 +91,7 @@
     }).then(function (reply) {
       if (reply.status === 200 && reply.data.ok === true) {
         token = "";
+        if (reply.data.resume_subscription === true) return window.location.replace("/iphone-pwa");
         return continueSignedIn();
       }
       if (reply.status === 409 && reply.data.error === "pwa_handoff_account_mismatch" &&
