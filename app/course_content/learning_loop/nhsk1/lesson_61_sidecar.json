@@ -48,11 +48,17 @@
     "next_question": null,
     "next_source_sha": null,
     "next_task_id": null,
+    "probe_task_ids": [
+      "nhsk1.suggest_evening_cinema.v1.probe.0",
+      "nhsk1.suggest_evening_cinema.v1.probe.1",
+      "nhsk1.suggest_evening_cinema.v1.probe.2",
+      "nhsk1.suggest_evening_cinema.v1.probe.3"
+    ],
     "source_sha": "4677c2b17aa641408ae39ce7d895c01c5a1a7e498e4c1a191bb05bcce09b3f51",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "48be234a14bb816016c4e0790c564bf22d3d9f340bddebeec560fc7eb7eeb802",
+  "digest": "3f1a5c6d234aeedf279bd2f7479d468436ee2e81b1558b8d4c90dd62cfc6effd",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

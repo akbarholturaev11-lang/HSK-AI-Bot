@@ -291,7 +291,13 @@ data class CourseCompleteResponse(
     @SerialName("rank_after") val rankAfter: Int = 0,
     @SerialName("duplicate") val duplicate: Boolean = false,
     @SerialName("learning_result") private val learningResultPayload: JsonElement? = null,
+    /** Learning Loop (3.4): sent only to a client that declared the capability. */
+    @SerialName("learning_loop_result") private val learningLoopPayload: JsonElement? = null,
 ) {
+    /** Read leniently, like [learningResult]: a bad frame hides only its own lines. */
+    val learningLoopResult: LearningLoopResult?
+        get() = parseLearningLoopResult(learningLoopPayload)
+
     /** Display data can fail independently of the saved completion acknowledgement. */
     val learningResult: CourseLearningResultDto?
         get() {

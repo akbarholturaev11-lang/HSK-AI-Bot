@@ -53,11 +53,17 @@
     },
     "next_source_sha": "f576c6dfd672401028e2175b1cfc79bf1cc85a32a99252a156d9387e51b8cd06",
     "next_task_id": "nhsk1.state_milk_purchase_intent.v1.mission",
+    "probe_task_ids": [
+      "nhsk1.state_milk_purchase_intent.v1.probe.0",
+      "nhsk1.state_milk_purchase_intent.v1.probe.1",
+      "nhsk1.state_milk_purchase_intent.v1.probe.2",
+      "nhsk1.state_milk_purchase_intent.v1.probe.3"
+    ],
     "source_sha": "864142bcc8d2f1dc6d24f6d6ec22052af9f45cce0e79329a8a4fe7a8b81f57f6",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "a064ec1f6fd36967dd3930aa5f9247e03b42c2e83917c4ed167703c766661fe1",
+  "digest": "44eceb341bc38aecb8ef10b1a1364ef5de9323e2bb57417c766987f56cacdca8",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

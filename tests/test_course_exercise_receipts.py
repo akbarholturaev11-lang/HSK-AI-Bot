@@ -21,6 +21,10 @@ from app.repositories.user_repo import UserRepository
 from app.services import course_exercise_receipt_service as receipts
 from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID, LearningLoopSettings
 from tests.test_course_learning_loop_service import STAMP
+from app.db.models.course_word_mastery import CourseWordMastery
+from app.services.course_learning_loop_content import load_part_content
+from app.services.course_lesson_plan_service import PlannedProbe
+from app.services.course_v3_parts import total_parts
 
 
 def snapshot(**changes):
@@ -88,6 +92,12 @@ class ModeCacheTests(unittest.IsolatedAsyncioTestCase):
 
 class ReceiptTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        # Receipt mechanics: these fixtures stand in for compiled probe items.
+        # The frozen probe policy itself is tested in ProbePolicyTests.
+        if not getattr(self, "real_probe_policy", False):
+            policy = patch.object(receipts, "probe_admissible", AsyncMock(return_value=True))
+            policy.start()
+            self.addCleanup(policy.stop)
         self.engine = create_async_engine("sqlite+aiosqlite://", poolclass=StaticPool)
         async with self.engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
@@ -128,6 +138,27 @@ class ReceiptTests(unittest.IsolatedAsyncioTestCase):
             result = await getattr(self.service(db), action)(await db.get(User, uid), **values)
             await db.commit()
             return result
+
+    async def test_probe_shown_is_deduped_frozen_answer_free_and_not_treatment_history(self):
+        receipt=(await self.issue())["receipt"]["id"]
+        with self.assertRaises(receipts.ReceiptError):
+            await self.act("shown",receipt,session_id=str(uuid4()))
+        await self.act("start",receipt)
+        with patch.object(receipts,"probe_evidence",side_effect=AssertionError("must reuse the frozen issue")):
+            self.assertEqual(await self.act("shown",receipt,session_id=str(uuid4())),{"ok":True,"shown":True})
+            self.assertEqual(await self.act("shown",receipt,session_id=str(uuid4())),{"ok":True,"shown":True})
+        async with self.sessions() as db:
+            facts=(await db.scalars(select(Event).where(Event.event_name=="learning_loop_receipt_shown"))).all()
+            self.assertEqual(len(facts),1)
+            payload=json.loads(facts[0].payload_json)
+            self.assertEqual(payload["family"],"probe")
+            self.assertEqual(payload["probe_window"],"immediate")
+            self.assertEqual(payload["probe_anchor_us"],int(STAMP.timestamp()*1000000))
+            self.assertEqual(len(payload["probe_unit"]),64)
+            for forbidden in ("你好","nǐ hǎo","Salom","receipt_private_explanation"):
+                self.assertNotIn(forbidden,facts[0].payload_json)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(CourseXpEvent)),0)
+            self.assertEqual(await db.scalar(select(func.count()).select_from(Event).where(Event.event_name=="learning_loop_result_baseline")),0)
 
     async def test_server_preallocated_planner_seed_is_the_immutable_receipt_id(self):
         request, opaque = str(uuid4()), uuid4()
@@ -202,6 +233,76 @@ class ReceiptTests(unittest.IsolatedAsyncioTestCase):
         await self.act("start", rid, uid=uid, purpose="formative")
         result = await self.act("answer", rid, uid=uid, purpose="formative", answer=0)
         self.assertFalse(result["verified"])
+
+    async def test_audio_names_only_lines_the_owner_can_already_see_with_their_frozen_roles(self):
+        turns = [dict(source_ref="dialogue.1", speaker="A", zh="对不起！", pinyin="Duìbuqǐ!", translation="Kechirasiz!"),
+                 dict(source_ref="dialogue.2", speaker="B", zh="没关系！", pinyin="Méi guānxi!", translation="Hechqisi yo‘q!"),
+                 dict(source_ref="dialogue.3", speaker="A", zh="谢谢你。", pinyin="Xièxie nǐ.", translation="Rahmat.")]
+        staged = dict(scene_label="Ko‘chada", turns=turns, target_turn_index=1, setting="street", partner="panda")
+        mission = snapshot(purpose="mission", question=dict(prompt="Do‘stingiz kechirim so‘radi", options=["谢谢！", "没关系！"],
+            answer_index=1), presentation=dict(family="mission", **staged))
+        scene = snapshot(purpose="formative", key_exposed=True, response_mode="tiles", question=dict(prompt="Javob bering",
+            tokens=["关系", "没"], answer_tokens=["没", "关系"]), presentation=dict(family="scene", **staged))
+        from app.services.course_learning_loop_service import assignment_bucket
+        uid = next(uid for uid in (1, 2) if assignment_bucket(uid) < 50)
+        other = 3 - uid
+        rids = {}
+        for item in (mission, scene):
+            async with self.sessions() as db:
+                body = await self.service(db, lambda **_: item).issue(await db.get(User, uid), request_id=str(uuid4()),
+                    level="hsk1", lesson_order=1, language="uz", item_id="greeting.1", purpose=item.purpose,
+                    client="android", capability=EXPERIMENT_ID)
+                await db.commit()
+            rids[item.purpose] = body["receipt"]["id"]
+            if item is mission:  # at most one unstarted item ahead
+                await self.act("start", rids["mission"], uid=uid, purpose="mission")
+
+        async def line(purpose, part, index=0, owner=uid):
+            async with self.sessions() as db:
+                return await self.service(db, lambda **_: mission).audio_line(await db.get(User, owner),
+                    receipt_id=rids[purpose], purpose=purpose, client="android", part=part, index=index)
+
+        # Scene prefix lines are already on screen after issue, before start; nothing later is.
+        self.assertEqual(await line("formative", "turn"), ("A", "对不起！"))
+        with self.assertRaisesRegex(receipts.ReceiptError, "audio_unavailable"):
+            await line("formative", "turn", 1)
+        # A mission shows no line before its answer, and its model never leaves early.
+        for part in ("model", "continuation"):
+            with self.subTest(part=part), self.assertRaisesRegex(receipts.ReceiptError, "not_revealed"):
+                await line("mission", part)
+        # A scene's key is on the device from issue (recorded as revealed then), so its
+        # model is not withheld; the page itself asks for it only after the answer.
+        self.assertEqual(await line("formative", "model"), ("B", "没关系！"))
+        with self.assertRaisesRegex(receipts.ReceiptError, "audio_unavailable"):
+            await line("mission", "turn")
+        with self.assertRaisesRegex(receipts.ReceiptError, "not_found"):
+            await line("mission", "turn", owner=other)
+        await self.act("answer", rids["mission"], uid=uid, purpose="mission", answer=0)
+        self.assertEqual(await line("mission", "model"), ("B", "没关系！"))
+        self.assertEqual(await line("mission", "continuation"), ("A", "谢谢你。"))
+        with self.assertRaisesRegex(receipts.ReceiptError, "audio_unavailable"):
+            await line("mission", "continuation", 1)
+        # Read-only: the lookup adds no fact or event of its own.
+        async with self.sessions() as db:
+            names = (await db.scalars(select(Event.event_name).where(Event.user_id == uid))).all()
+        self.assertNotIn("audio", " ".join(names))
+
+    async def test_calendar_end_overrides_a_fresh_positive_cache_and_preserves_started_answers(self):
+        self.stamp = STAMP+timedelta(days=28, microseconds=-1)
+        rid = (await self.issue())["receipt"]["id"]
+        await self.act("start", rid)
+        positive = self.cache.sample
+        self.assertTrue(self.cache.fresh(positive))
+        self.stamp = STAMP+timedelta(days=28)
+        self.assertFalse((await self.issue())["enabled"])
+        self.assertIs(self.cache.sample, positive)
+        # A new worker derives the same end from T0, without a prior cache.
+        self.cache = receipts.LearningLoopModeCache(clock=lambda: self.clock)
+        self.assertFalse((await self.issue())["enabled"])
+        self.stamp += timedelta(hours=4)
+        self.assertTrue((await self.act("answer", rid, answer=0))["verified"])
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(CourseXpEvent)),0)
 
     async def test_off_stops_new_authorizations_within_bound_but_preserves_started_answers(self):
         rid = (await self.issue())["receipt"]["id"]
@@ -349,3 +450,185 @@ class ReceiptTests(unittest.IsolatedAsyncioTestCase):
             await db.commit()
             self.assertIsNotNone(await db.get(Receipt, other))
             self.assertEqual(await db.scalar(select(func.count()).select_from(Event).where(Event.user_id == 1)), 0)
+
+
+class ProbePolicyTests(unittest.IsolatedAsyncioTestCase):
+    """D10 common measurement on real compiled probes, in both arms (4.1)."""
+    real_probe_policy = True
+    asyncSetUp = ReceiptTests.asyncSetUp
+    asyncTearDown = ReceiptTests.asyncTearDown
+
+    def setUp(self):
+        # Course access/sequence is tested with the receipt mechanics above.
+        access = patch.object(receipts.CourseExerciseReceiptService, "_access", AsyncMock())
+        access.start()
+        self.addCleanup(access.stop)
+
+    def service(self, db, loader=None):
+        return receipts.CourseExerciseReceiptService(db, mode_cache=self.cache,
+            snapshot_loader=loader or receipts.load_receipt_snapshot, now=lambda: self.stamp)
+
+    async def assignment(self, uid):
+        async with self.sessions() as db:
+            return (await CourseLearningLoopService(db)._assignment(uid))[0]
+
+    @staticmethod
+    def items(uid, assignment, order):
+        return receipts.probe_policy_items(receipts.plan_seed(uid, assignment, "hsk1", order),
+            load_part_content(level="hsk1", lesson_order=order))
+
+    def sampled(self, uid, assignment):
+        for order in range(1, total_parts("hsk1") + 1):
+            if self.items(uid, assignment, order):
+                return order, self.items(uid, assignment, order)
+        self.fail("no sampled hsk1 part")
+
+    def unsampled(self, uid, assignment):
+        return next(order for order in range(1, total_parts("hsk1") + 1) if not self.items(uid, assignment, order))
+
+    async def common(self, uid, order):
+        async with self.sessions() as db:
+            return await receipts.common_probe(db, uid, await self.assignment(uid), level="hsk1", lesson_order=order,
+                content=load_part_content(level="hsk1", lesson_order=order), language="uz", now=self.stamp,
+                receipts=self.service(db))
+
+    async def issue(self, uid, item_id, purpose, order, loader=None):
+        async with self.sessions() as db:
+            result = await self.service(db, loader).issue(await db.get(User, uid), request_id=str(uuid4()), level="hsk1",
+                lesson_order=order, language="uz", item_id=item_id, purpose=purpose, client="android",
+                capability=EXPERIMENT_ID)
+            await db.commit()
+            return result
+
+    async def answer(self, uid, receipt, answer):
+        async with self.sessions() as db:
+            service, user = self.service(db), await db.get(User, uid)
+            args = dict(receipt_id=receipt["id"], purpose=receipt["purpose"], client="android")
+            await service.start(user, **args)
+            result = await service.answer(user, **args, answer=answer)
+            await db.commit()
+            return result
+
+    def test_policy_is_frozen_arm_independent_and_samples_one_eligible_part_in_eight(self):
+        from app.services.course_learning_loop_service import Assignment
+        a = Assignment(arm="treatment", bucket=3, cohort="existing", ab_enrolled_at=STAMP, activated_at=STAMP,
+            client="android", access_state="paid")
+        b = Assignment(arm="control", bucket=73, cohort="new", ab_enrolled_at=STAMP, activated_at=STAMP,
+            client="iphone_pwa", access_state="free")
+        self.assertEqual(receipts.plan_seed(7, a, "hsk1", 4), receipts.plan_seed(7, b, "hsk1", 4))
+        sampled = eligible = 0
+        for level in ("hsk1", "hsk2", "nhsk1", "nhsk3"):
+            for order in range(1, total_parts(level) + 1):
+                content = load_part_content(level=level, lesson_order=order)
+                for uid in range(1, 41):
+                    items = receipts.probe_policy_items(receipts.plan_seed(uid, a, level, order), content)
+                    self.assertEqual(items, receipts.probe_policy_items(receipts.plan_seed(uid, b, level, order), content))
+                    if content is None or content.can_do is None or len(content.probe_task_ids) < 3:
+                        self.assertEqual(items, ())
+                        continue
+                    eligible += 1
+                    if items:
+                        sampled += 1
+                        self.assertEqual(len(set(items)), 3)
+                        self.assertTrue(set(items) <= set(content.probe_task_ids))
+        self.assertGreater(eligible, 1000)
+        self.assertAlmostEqual(sampled / eligible, 1 / receipts.PROBE_SHARE, delta=0.03)
+
+    async def test_immediate_then_two_delayed_windows_on_unseen_items_in_both_arms(self):
+        arms = set()
+        for uid in (1, 2):
+            self.stamp = STAMP
+            assignment = await self.assignment(uid)
+            arms.add(assignment.arm)
+            order, items = self.sampled(uid, assignment)
+            other = self.unsampled(uid, assignment)
+            unassigned = next(item for item in load_part_content(level="hsk1", lesson_order=order).probe_task_ids
+                              if item not in items) if len(load_part_content(level="hsk1", lesson_order=order).probe_task_ids) > 3 else None
+            self.assertEqual(await self.common(uid, order),
+                             PlannedProbe(items[0], "probe_immediate", "hsk1", order))
+            self.assertIsNone(await self.common(uid, other))
+            # Only the policy's own item and purpose, in its own window.
+            for item_id, purpose in ((items[1], "probe_delayed"), (items[0], "probe_delayed"),
+                                     (items[1], "probe_immediate"), *(((unassigned, "probe_immediate"),) if unassigned else ())):
+                with self.subTest(uid=uid, item=item_id, purpose=purpose):
+                    self.assertFalse((await self.issue(uid, item_id, purpose, order))["enabled"])
+            issued = await self.issue(uid, items[0], "probe_immediate", order)
+            receipt = issued["receipt"]
+            self.assertEqual((receipt["purpose"], receipt["key_exposed"]), ("probe_immediate", False))
+            self.assertNotIn("presentation", receipt)
+            self.assertEqual(set(receipt["question"]), {"prompt", "pinyin", "translation", "options"})
+            self.assertEqual(receipt["question"]["translation"], "")  # a Hanzi prompt, never its meaning
+            self.assertEqual(len(receipt["question"]["options"]), 4)
+            for private in ("answer_index", "explanation", "answer_tokens", "correct"):
+                self.assertNotIn(private, json.dumps(issued))
+            # The key is disclosed only with the accepted first verdict.
+            verdict = await self.answer(uid, receipt, 0)
+            self.assertTrue(verdict["unaided"])
+            self.assertIn("correct_index", verdict["feedback"])
+            self.assertIsNone(await self.common(uid, order))
+            anchor = self.stamp
+            self.stamp = anchor + timedelta(hours=25)
+            self.assertEqual(await self.common(uid, other), PlannedProbe(items[1], "probe_delayed", "hsk1", order))
+            self.assertFalse((await self.issue(uid, items[2], "probe_delayed", order))["enabled"])
+            delayed = (await self.issue(uid, items[1], "probe_delayed", order))["receipt"]
+            self.assertNotIn("answer_index", json.dumps(delayed))
+            await self.answer(uid, delayed, 1)
+            self.assertIsNone(await self.common(uid, other))
+            self.stamp = anchor + timedelta(days=6, hours=12)
+            self.assertEqual(await self.common(uid, other), PlannedProbe(items[2], "probe_delayed", "hsk1", order))
+            self.stamp = anchor + timedelta(days=8)
+            self.assertIsNone(await self.common(uid, other))
+            self.assertFalse((await self.issue(uid, items[2], "probe_delayed", order))["enabled"])
+            async with self.sessions() as db:
+                # Probes write no word schedule, collection fact or reward.
+                self.assertEqual(await db.scalar(select(func.count()).select_from(CourseWordMastery)
+                    .where(CourseWordMastery.user_id == uid)), 0)
+                answered = [json.loads(raw) for raw in await db.scalars(select(Event.payload_json).where(
+                    Event.user_id == uid, Event.event_name == "learning_loop_receipt_answered"))]
+                self.assertEqual(sorted(fact["purpose"] for fact in answered), ["probe_delayed", "probe_immediate"])
+                self.assertFalse(any("collection" in fact for fact in answered))
+                self.assertEqual(await db.scalar(select(func.count()).select_from(CourseXpEvent)
+                    .where(CourseXpEvent.user_id == uid)), 0)
+        self.assertEqual(arms, {"treatment", "control"})
+
+    async def test_a_word_whose_key_was_exposed_elsewhere_is_never_an_unseen_probe(self):
+        uid = 1 if (await self.assignment(1)).arm == "treatment" else 2
+        order, items = self.sampled(uid, await self.assignment(uid))
+        probe = receipts.load_receipt_snapshot(level="hsk1", lesson_order=order, language="uz",
+                                               item_id=items[0], purpose="probe_immediate")
+        practice = probe.model_copy(update={"purpose": "formative", "item_id": "practice.word", "key_exposed": True})
+        issued = await self.issue(uid, "practice.word", "formative", order, loader=lambda **_: practice)
+        self.assertTrue(issued["receipt"]["key_exposed"])
+        # Same word, same question form: a known key, under any ID or purpose.
+        self.assertIsNone(await self.common(uid, order))
+        self.assertFalse((await self.issue(uid, items[0], "probe_immediate", order))["enabled"])
+
+    async def test_lesson_context_carries_the_same_probe_to_both_arms_and_nothing_else_to_control(self):
+        from app.services.course_lesson_plan_service import COURSE_V3_DATA_ROOT, build_lesson_plan
+        probes = {}
+        for uid in (1, 2):
+            assignment = await self.assignment(uid)
+            order, items = self.sampled(uid, assignment)
+            async with self.sessions() as db:
+                user = await db.get(User, uid)
+                context = await receipts.learning_loop_lesson_context(db, user, level="hsk1", lesson_order=order,
+                    capability=EXPERIMENT_ID, mode_cache=self.cache, now=self.stamp)
+                self.assertIsNone(await receipts.learning_loop_lesson_context(db, user, level="hsk1",
+                    lesson_order=order, capability=None, mode_cache=self.cache, now=self.stamp))
+                quiet = self.unsampled(uid, assignment)
+                quiet_context = await receipts.learning_loop_lesson_context(db, user, level="hsk1",
+                    lesson_order=quiet, capability=EXPERIMENT_ID, mode_cache=self.cache, now=self.stamp)
+            self.assertEqual(context.probe, PlannedProbe(items[0], "probe_immediate", "hsk1", order))
+            self.assertEqual(context.treatment, assignment.arm == "treatment")
+            if assignment.arm == "control":
+                self.assertIsNone(quiet_context)
+                self.assertIsNone(context.content)
+                self.assertEqual((context.admissible_task_ids, context.shown_families), (frozenset(), ()))
+            else:
+                self.assertTrue(quiet_context is None or quiet_context.probe is None)
+            lesson = json.loads((COURSE_V3_DATA_ROOT / "hsk1" / f"lesson_{order:02d}.json").read_text())
+            plan = build_lesson_plan(lesson, level="hsk1", lesson_order=order, minutes=20, goal="travel",
+                learning_loop=context)
+            probes[assignment.arm] = {key: value for key, value in plan["learning_loop"]["probe"].items()
+                                      if key not in {"item_id", "lesson_order", "anchor", "ref"}}
+        self.assertEqual(probes["treatment"], probes["control"])

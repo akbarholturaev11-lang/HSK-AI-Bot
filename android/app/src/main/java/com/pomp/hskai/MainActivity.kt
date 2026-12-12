@@ -142,6 +142,7 @@ import com.pomp.hskai.domain.model.LessonAccess
 import com.pomp.hskai.domain.model.TodayTask
 import com.pomp.hskai.feature.lesson.LessonOutcome
 import com.pomp.hskai.feature.lesson.LessonEntryOverlay
+import com.pomp.hskai.feature.lesson.LearningLoopLeaseGuard
 import com.pomp.hskai.feature.lesson.LessonScreen
 import com.pomp.hskai.feature.lesson.LessonViewModel
 import com.pomp.hskai.feature.ad.AdScreen
@@ -480,7 +481,7 @@ private fun AppRoot(
             val voiceState by voiceViewModel.state.collectAsStateWithLifecycle()
             val profileViewModel: ProfileViewModel = viewModel(
                 viewModelStoreOwner = sessionOwner,
-                factory = ProfileViewModel.Factory(app.featureRepository),
+                factory = ProfileViewModel.Factory(app.featureRepository, app.learningLoopRepository),
             )
             val profileState by profileViewModel.state.collectAsStateWithLifecycle()
             val identitiesViewModel: IdentitiesViewModel = viewModel(
@@ -1875,9 +1876,12 @@ private fun AppRoot(
                                 },
                                 onRefresh = {
                                     profileViewModel.load()
+                                    profileViewModel.loadWords(force = true)
                                     courseViewModel.load()
                                     if (identitiesState.busyProvider == null) identitiesViewModel.refresh()
                                 },
+                                onLoadWords = profileViewModel::loadWords,
+                                onOpenWordReview = { launchDrill(DrillMode.RECOGNITION) },
                                 onSelectLanguage = settingsViewModel::setLanguage,
                                 onSelectGoal = { value ->
                                     scope.launch { app.appSettings.setDailyGoal(value) }
@@ -2183,9 +2187,11 @@ private fun LessonHost(
             featureRepository = app.featureRepository,
             voiceRecorder = app.voiceRecorder,
             adaptiveRepository = app.adaptiveLessonRepository,
+            learningLoopRepository = app.learningLoopRepository,
         ),
     )
     val lessonState by model.state.collectAsStateWithLifecycle()
+    LearningLoopLeaseGuard(onInterrupt = model::interruptLearningLoop)
     LaunchedEffect(lessonState.outcome) {
         if (lessonState.outcome is LessonOutcome.Completed) app.widgetCoordinator.refresh()
     }
@@ -2239,6 +2245,9 @@ private fun LessonHost(
         onCloseWriter = model::closeWriter,
         onAnswerAdaptive = model::answerAdaptive,
         onContinueAdaptive = model::continueAdaptive,
+        onAnswerLearningLoop = model::answerLearningLoop,
+        onContinueLearningLoop = model::continueLearningLoop,
+        onSpeakLearningLoop = model::speakLearningLoopLine,
         settingsSheet = { guardedExit ->
             if (pinyinSheetOpen) {
                 PinyinPicker(

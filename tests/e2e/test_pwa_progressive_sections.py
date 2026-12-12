@@ -89,19 +89,14 @@ def test_practice_profile_root_headers_share_stable_accessible_geometry(width, t
             maps.pop().fulfill(status=200, json=payload, headers={"X-HSK-PWA-User-ID": "31"})
             page.locator("#s-profile .profile-display-name").wait_for()
             assert len(profile_reads) == 1
-            profile_reads.pop().fulfill(status=503, json={"ok": False})
-            page.locator("#s-profile .hsk-pwa-profile-stats-error").wait_for()
             ready = {"profile": geometry(page, "profile")}
-            page.locator("#s-profile .hsk-pwa-profile-stats-error button").click()
-            page.locator("#s-profile .hsk-pwa-profile-accuracy-loading").wait_for()
-            assert_reserved_layout(ready["profile"], geometry(page, "profile"), max_anchor_shift_px=1, max_dimension_delta_px=1)
-            assert len(profile_reads) == 1
-            profile_reads.pop().fulfill(status=200, headers={"X-HSK-PWA-User-ID": "31"}, json={
-                "ok": True, "stats": {"answer_accuracy": {
-                    "overall": {"percent": 77}, "today": {"percent": 83},
-                }},
-            })
-            page.get_by_text("77%", exact=True).wait_for()
+            # Owner (2026-12-07): no ring region waits on /profile any more. A failed read leaves the
+            # painted Profile untouched, and a success with the same paid state does not rebuild it.
+            page.locator("#s-profile .profile-head").evaluate("(node) => node.dataset.apiPreserve = 'yes'")
+            profile_reads.pop().fulfill(status=503, json={"ok": False})
+            page.wait_for_function("() => PROFILE_DETAIL_SETTLED && !PROFILE_DETAIL_PENDING")
+            assert page.locator("#s-profile .hsk-pwa-profile-stats-error, #s-profile .accuracy-ring").count() == 0
+            assert page.locator("#s-profile .profile-head").get_attribute("data-api-preserve") == "yes"
             assert_reserved_layout(ready["profile"], geometry(page, "profile"), max_anchor_shift_px=1, max_dimension_delta_px=1)
             artifacts = os.getenv("HSK_HEADER_REVIEW_DIR")
             for tab in ("profile", "mashq"):
@@ -342,22 +337,21 @@ def test_course_ready_while_rating_referrals_and_profile_stats_load_independentl
             assert page.locator("#s-rating .pwa-initial-shell").count() == 0
 
             page.locator('#nav button[data-s="profile"]').click()
-            page.locator("#s-profile .hsk-pwa-profile-accuracy-loading").wait_for()
+            page.locator("#s-profile .profile-display-name").wait_for()
             assert len(held["profile"]) == 1
-            # The independently loaded accuracy block must not rebuild Profile.
+            # Owner (2026-12-07): the accuracy rings are gone, so no Profile region waits on this read;
+            # Profile paints from the verified map and the read must not rebuild it.
             from tests.pwa_layout_geometry import capture_geometry, assert_reserved_layout
-            accuracy_anchors = {
-                "overall-ring": "#s-profile .profile-accuracy>div:nth-child(1) .accuracy-ring",
-                "today-ring": "#s-profile .profile-accuracy>div:nth-child(2) .accuracy-ring",
-                "accuracy": "#s-profile .profile-accuracy",
+            profile_anchors = {
+                "header": "#s-profile .profile-head",
+                "hero": "#s-profile .phero",
+                "promo": "#s-profile #hsk-profile-promo-root",
                 "nav": "#nav",
             }
-            profile_loading_boxes = capture_geometry(page, accuracy_anchors)
+            profile_ready_boxes = capture_geometry(page, profile_anchors)
             page.locator("#s-profile .profile-head").evaluate(
                 "(node) => node.dataset.apiPreserve = 'yes'"
             )
-            # Profile settings/name are present even though accuracy is pending.
-            assert page.locator("#s-profile .profile-display-name").is_visible()
             assert page.locator("#s-profile .profile-settings").is_visible()
             # MAP.is_paid means unlocked content, not a paid subscription:
             # even before analytics responds, the verified trial badge must
@@ -369,15 +363,10 @@ def test_course_ready_while_rating_referrals_and_profile_stats_load_independentl
                     "overall": {"percent": 79}, "today": {"percent": 80},
                 }},
             })
-            page.wait_for_function(
-                "() => !!document.querySelector('#s-profile .profile-accuracy') &&"
-                " !document.querySelector('#s-profile .hsk-pwa-profile-accuracy-loading')"
-            )
-            profile_ready_boxes = capture_geometry(page, accuracy_anchors)
-            assert_reserved_layout(profile_loading_boxes, profile_ready_boxes)
+            page.wait_for_function("() => PROFILE_DETAIL_SETTLED && !PROFILE_DETAIL_PENDING")
+            assert_reserved_layout(profile_ready_boxes, capture_geometry(page, profile_anchors))
             assert page.locator("#s-profile .profile-head").get_attribute("data-api-preserve") == "yes"
-            assert "79%" in page.locator("#s-profile .profile-accuracy").inner_text()
-            assert page.locator("#s-profile .hsk-pwa-profile-accuracy-loading").count() == 0
+            assert page.locator("#s-profile .accuracy-ring, #s-profile .hsk-pwa-profile-accuracy-loading").count() == 0
 
             page.evaluate("App.show('rating', 'friends')")
             page.locator("#s-rating .hsk-pwa-section-loading").wait_for()
@@ -417,7 +406,7 @@ def test_course_ready_while_rating_referrals_and_profile_stats_load_independentl
             # Returning to the same verified PWA account inside the short
             # freshness window must reuse memory (no duplicate SQL-backed GET).
             page.locator('#nav button[data-s="profile"]').click()
-            page.locator("#s-profile .profile-accuracy").wait_for()
+            page.locator("#s-profile .profile-display-name").wait_for()
             assert len(held["profile"]) == 0
             page.evaluate("PROFILE_DETAIL_LOADED_AT=Date.now()-31000")
             page.locator('#nav button[data-s="rating"]').click()
@@ -432,21 +421,13 @@ def test_course_ready_while_rating_referrals_and_profile_stats_load_independentl
                 "(node) => node.dataset.apiPreserve = 'yes'"
             )
             held["profile"].pop().fulfill(status=503, json={"ok": False})
-            page.locator("#s-profile .hsk-pwa-profile-stats-error").wait_for()
+            page.wait_for_function("() => PROFILE_DETAIL_SETTLED && !PROFILE_DETAIL_PENDING")
             assert_reserved_layout(
-                profile_ready_boxes, capture_geometry(page, accuracy_anchors)
+                profile_ready_boxes, capture_geometry(page, profile_anchors)
             )
             assert page.locator("#s-profile .profile-head").get_attribute("data-api-preserve") == "yes"
             assert page.locator("#s-profile .profile-display-name").is_visible()
-            page.locator("#s-profile .hsk-pwa-profile-stats-error button").click()
-            page.locator("#s-profile .hsk-pwa-profile-accuracy-loading").wait_for()
-            assert len(held["profile"]) == 1
-            held["profile"].pop().fulfill(status=200, headers={"X-HSK-PWA-User-ID": "31"}, json={
-                "ok": True, "stats": {"answer_accuracy": {
-                    "overall": {"percent": 84}, "today": {"percent": 88},
-                }},
-            })
-            page.locator("#s-profile .profile-accuracy").wait_for()
+            # Nothing on Profile depends on this read any more, so a failure shows no error block.
             assert page.locator("#s-profile .hsk-pwa-profile-stats-error").count() == 0
             assert errors == []
 
@@ -1196,8 +1177,6 @@ def test_profile_first_paint_shell_matches_identity_accuracy_and_calendar(width,
         "hero": "#s-profile .phero",
         "avatar": "#s-profile .pav",
         "friend-row": "#s-profile .profile-friends-link",
-        "accuracy": "#s-profile .profile-accuracy",
-        "ring-1": "#s-profile .profile-accuracy .accuracy-ring",
         "first-section": "#s-profile .sech",
         "calendar": "#s-profile .card2",
         "achievements": "#s-profile .profile-compact-ach",
@@ -1226,7 +1205,8 @@ def test_profile_first_paint_shell_matches_identity_accuracy_and_calendar(width,
                 "X-HSK-PWA-User-ID":"31", "Cache-Control":"no-store",
             })
             page.locator("#s-profile .profile-display-name").wait_for()
-            page.locator("#s-profile .hsk-pwa-profile-accuracy-loading").wait_for()
+            # The trial learner is not paid, so the carousel takes the shell's slot under the hero.
+            page.locator("#s-profile .phero + #hsk-profile-promo-root").wait_for()
             after = capture_geometry(page, selectors)
             assert_reserved_layout(before, after)
             assert page.locator("#s-profile .pwa-profile-shell").count() == 0
@@ -1237,7 +1217,8 @@ def test_profile_first_paint_shell_matches_identity_accuracy_and_calendar(width,
                     "overall":{"percent":77}, "today":{"percent":83},
                 }}},
             )
-            page.get_by_text("77%", exact=True).wait_for()
+            page.wait_for_function("() => PROFILE_DETAIL_SETTLED && !PROFILE_DETAIL_PENDING")
+            assert_reserved_layout(before, capture_geometry(page, selectors))
             badge = page.locator("#s-profile .profile-access-badge").inner_text().strip()
             assert "Пробный" in badge, "Trial access must retain the trial label"
             assert badge != "Pro", "Trial access must never appear as paid Pro"

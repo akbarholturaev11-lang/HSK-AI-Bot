@@ -1412,10 +1412,15 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(page.headers.get("cache-control"), "private, no-cache")
         self.assertTrue(page.headers.get("etag", "").startswith('W/"'))
         self.assertEqual(page.headers["x-frame-options"], "DENY")
-        self.assertIn("var PWA_COURSE_HOST=", page.text)
-        self.assertIn('location.pathname==="/iphone-pwa/course"', page.text)
+        # The exact shared code is now a versioned immutable script. The
+        # document still needs this verified session before it is served.
+        from app.api.pwa_auth import _pwa_course_runtime, _PWA_RUNTIME_URL
+        runtime = await self.client.get(_PWA_RUNTIME_URL, params={"v": _pwa_course_runtime()[2]})
+        self.assertEqual(runtime.status_code, 200)
+        self.assertIn("var PWA_COURSE_HOST=", runtime.text)
+        self.assertIn('location.pathname==="/iphone-pwa/course"', runtime.text)
         # It must serve the original course HTML, never a copied/parallel UI.
-        self.assertIn('var INIT_DATA=(tg&&tg.initData)||"";', page.text)
+        self.assertIn('var INIT_DATA=(tg&&tg.initData)||"";', runtime.text)
         self.assertIn('id="s-course"', page.text)
         self.settings.PWA_AUTH_ENABLED = False
         self.assertEqual((await self.client.get(path)).status_code, 503)
@@ -1449,7 +1454,8 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('"/api/miniapp/gamification"', get_paths)
         self.assertIn('mapped=parsed.pathname.replace("/api/v3/lesson/content/","/api/v3/pwa/lesson/content/")', course)
         self.assertIn("parsed.origin!==location.origin", course)
-        self.assertIn("var lessonRequest=PWA_COURSE_HOST?_apiGet(lessonDataUrl(lv,n))", course)
+        # Learning Loop 3.3 adds only the course capability header to the lesson read.
+        self.assertIn("var lessonRequest=PWA_COURSE_HOST?_apiGet(lessonDataUrl(lv,n),{headers:loopHeaders()})", course)
         self.assertIn('var foundationRequest=PWA_COURSE_HOST?_apiGet("/api/v3/lesson/foundation")', course)
         self.assertIn("return fetch(mapped+parsed.search,", course)
         self.assertIn('"/api/v3/course-tracks/switch":"/api/v3/pwa/course-tracks/switch"', course)
@@ -1482,7 +1488,7 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('url.replace("/api/v3/map?","/api/v3/pwa/map?")', course)
         self.assertIn('credentials:"same-origin",cache:"no-store"', course)
         self.assertIn('location.replace("/iphone-pwa")', course)
-        self.assertIn('fetch(url,{headers:{"X-Telegram-Init-Data":INIT_DATA}', course)
+        self.assertIn('fetch(url,{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA}', course)
         self.assertIn('if(!INIT_DATA&&!PWA_COURSE_HOST)', course)
         self.assertNotIn('PWA_COURSE_HOST=!!location.search', course)
         self.assertNotIn('user-scalable=no', course)
@@ -5923,7 +5929,11 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
         self.assertIn('url.pathname.indexOf("/api/") !== 0', worker.text)
         self.assertIn('url.pathname.indexOf("/iphone-pwa") !== 0', worker.text)
         self.assertIn("url.origin === self.location.origin", worker.text)
-        self.assertNotRegex(worker.text, r"\.html|text/html|request\.mode")
+        self.assertNotRegex(worker.text, r"\.html|text/html")
+        # Navigations consume the server's preload, never a cached document.
+        self.assertIn('request.mode === "navigate"', worker.text)
+        self.assertIn("event.preloadResponse", worker.text)
+        self.assertIn("return response || fetch(request);", worker.text)
 
     async def test_native_and_telegram_routes_never_accept_pwa_cookie_as_auth(self):
         state = await self.begin()

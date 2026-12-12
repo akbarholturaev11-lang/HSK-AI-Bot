@@ -69,9 +69,8 @@ FILE_RESOURCES = {
     "android/app/src/main/java/com/pomp/hskai/feature/practice/PracticeScreen.kt": (
         "hsk30_test_soon_body",
     ),
-    "android/app/src/main/java/com/pomp/hskai/feature/profile/ProfileAccuracyRings.kt": (
-        "profile_accuracy_overall", "profile_accuracy_today", "profile_buy_pro",
-    ),
+    # ProfileAccuracyRings.kt and the separate Pro button were removed by
+    # Learning Loop 3.4 (owner decision, 2026-12-07); the catalog values stay.
     "android/app/src/main/java/com/pomp/hskai/feature/profile/ProfilePromoCarousel.kt": (
         "profile_subscription_title", "profile_course_version",
     ),

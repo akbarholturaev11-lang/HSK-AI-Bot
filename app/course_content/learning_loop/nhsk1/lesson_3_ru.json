@@ -1,8 +1,8 @@
 {
-  "digest": "7beae78001a1a14d390f9f732a327654ab4413e4854c84770d057b2f0bf99f06",
+  "digest": "d1331a3ac2e80e0a6f20e2ccb2923be4f888524b97e6adb97212b762f124d9b0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
-  "source_sha": "1dd0f9f3d30c8d4d260ef89efcc2be8a11dfe7ff3857e194d8e5152f32f66aab",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
+  "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
   "tasks": [
     {
       "exposure_id": "nhsk1.greet_teacher_politely.v1",
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.greet_teacher_politely.v1",
       "presentation": {
         "family": "scene",
+        "partner": "crane",
         "scene_label": "Приветствие в начале урока",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -56,7 +58,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "1dd0f9f3d30c8d4d260ef89efcc2be8a11dfe7ff3857e194d8e5152f32f66aab",
+      "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
       "version": 1
     },
     {
@@ -67,7 +69,9 @@
       "objective_id": "nhsk1.greet_teacher_politely.v1",
       "presentation": {
         "family": "mission",
+        "partner": "crane",
         "scene_label": "Приветствие в начале урока",
+        "setting": "classroom",
         "target_turn_index": 1,
         "turns": [
           {
@@ -111,7 +115,255 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "1dd0f9f3d30c8d4d260ef89efcc2be8a11dfe7ff3857e194d8e5152f32f66aab",
+      "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "благодарить; спасибо",
+          "одноклассник; одногруппник",
+          "не за что; пожалуйста",
+          "до свидания"
+        ],
+        "pinyin": "xièxie",
+        "prompt": "谢谢",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "благодарить; спасибо",
+          "одноклассник; одногруппник",
+          "не за что; пожалуйста",
+          "до свидания"
+        ],
+        "pinyin": "xièxie",
+        "prompt": "谢谢",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "одноклассник; одногруппник",
+          "благодарить; спасибо",
+          "не за что; пожалуйста",
+          "до свидания"
+        ],
+        "pinyin": "bú kèqi",
+        "prompt": "不客气",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "одноклассник; одногруппник",
+          "благодарить; спасибо",
+          "не за что; пожалуйста",
+          "до свидания"
+        ],
+        "pinyin": "bú kèqi",
+        "prompt": "不客气",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "до свидания",
+          "благодарить; спасибо",
+          "одноклассник; одногруппник",
+          "не за что; пожалуйста"
+        ],
+        "pinyin": "tóngxué",
+        "prompt": "同学",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "до свидания",
+          "благодарить; спасибо",
+          "одноклассник; одногруппник",
+          "не за что; пожалуйста"
+        ],
+        "pinyin": "tóngxué",
+        "prompt": "同学",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "до свидания",
+          "не за что; пожалуйста",
+          "одноклассник; одногруппник",
+          "благодарить; спасибо"
+        ],
+        "pinyin": "zàijiàn",
+        "prompt": "再见",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.greet_teacher_politely.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.greet_teacher_politely.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "до свидания",
+          "не за что; пожалуйста",
+          "одноклассник; одногруппник",
+          "благодарить; спасибо"
+        ],
+        "pinyin": "zàijiàn",
+        "prompt": "再见",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "d69af3d3a84f01a0ae26d3b60a53a43160268c9b93ed4dc13d59afbde139b6d9",
       "version": 1
     }
   ],

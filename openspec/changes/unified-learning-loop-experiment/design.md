@@ -57,6 +57,8 @@ Private V2 exercise packs and sidecar envelopes bind the original source, canoni
 
 **UI authority:** use the project `.agents/skills/hsk-ai-ui/SKILL.md` and its approved decisions for the PWA/Android integration in 3.3/3.4. This is the owner's unique HSK AI design system. Preserve canonical characters and Voice Orb, purposeful reactions, Hanzi/pinyin/meaning at the pedagogically correct step, concise nonredundant instructions, one primary action and applicable loading/safe-area/accessibility rules. Source-bound content fields are not a competing visual design system; no styles or new controls are introduced by this compiler package.
 
+**Scene staging (owner decision, 2026-12-07):** a scene or mission is staged, not bare text. Each reviewed ledger window records a `setting`: the place its source textbook scene names (classroom, cafe, restaurant, library, home, street, shop, office, park, sport or travel). The compiler gives every objective one stable cast partner (panda, monkey, crane, rabbit or dragon) from a hash of its ID, so all five appear and a task never changes partner. Both are optional presentation fields; stored snapshots without them still validate. Web draws a calm, muted backdrop of that place (`hsk-scene-settings.js`, loaded once after the lesson, allowlisted and content-addressed) with the partner in front and chat bubbles (Hanzi, pinyin, meaning) below, slightly larger than the lesson card art but never the focus. A backdrop shows the place only: no weather, time or object that a task answer names. A guard fails if any backdrop sign spells Chinese text of a task staged in that place. A missing or unknown place, or an unavailable script, gives a plain stage, never another place. The art is original to HSK AI; no third-party characters, layouts or look are reused.
+
 **Reviewed display corrections:** canonical review schema v2 may correct only UZ/RU/TJ meanings in a selected source window. Each correction identifies an exact source line, pins the original three-locale map digest, supplies all three reviewed NFC values and explains the issue. Original seed context, admitted part translations, Chinese, pinyin, ordering and rubric still pass their unchanged identity checks first. Corrections enter only the new private scene presentation and can-do model; they never rewrite frozen lessons or alter answer keys. Duplicate/out-of-window/no-op/foreign-field corrections fail compilation before any artifact write. This is scoped Learning Loop display QA, not a claim that legacy course translations have been migrated or repaired.
 
 ### D2. One budgeted planner
@@ -65,6 +67,8 @@ Extend `course_lesson_plan_service`. Mandatory teaching, grammar, dialogue, obje
 
 **Planner implementation (task 2.2):** the existing `build_lesson_plan` and `lesson_plan_for` accept an internal `LearningLoopPlanContext`. Current shipped callers supply none and retain the exact base composition; client declarations/renderers remain 3.3/3.4. The context is supplied only by the authorized receipt owner, with current source hash, admissible task IDs, language and a server-allocated receipt UUID. `issue(preallocated_id=UUID)` can persist that exact seed; it is forbidden in the public request model and exact retries retain the original winner. Planning never grants access, spends allowance, issues a lease or changes results/rewards.
 
+**Renderer admission (task 3.3, 2026-12-06):** the lesson content read supplies that context only for a capable treatment member under a fresh `ab` sample, for the learner's own level and locale, current private material and an unexposed mission key. Its planning seed is a server-only UUIDv5 of experiment, account, `ab_enrolled_at`, level and part, so reload, resume and the completion-time next-part question all see the same choice without a stored row. The client then issues an ordinary receipt (random ID) for the planned item; the planner seed is not the receipt ID, and family provenance still comes from the receipt's frozen snapshot. `preallocated_id` stays available but unused by the renderer. Completion asks the next part's plan, under a 1 s bound, whether its mission is admitted before projecting the question; any miss keeps the title. Read failures report `v3_loop_plan` / `v3_loop_next` and return the base plan.
+
 The shared budget first preserves every protected ref/exit check and an actual retention opportunity (or an explicitly reserved common retrieval). It allows one inserted opportunity at 5/10 minutes and two at 15/20/30; a picture deck uses one slot and its existing per-word cost. Actual probe/adaptive/audio reservations consume the same budget, and a common probe occupying the only slot omits novelty. One scene or mission is selected for the reviewed objective, rather than exposing its model in one family and pretending it is unseen in the other. Goal/focus weights, recent shown-family penalties and current unaided server-negative evidence weight a deterministic receipt-seeded choice. Missing history produces a bounded cold-start mix. No retrieval, source/teaching mismatch, capacity or eligible task means explicit fallback. Can-do promises are projected only for the admitted mission; scene-only plans retain topic/title fallback. Public plan metadata contains no model, pinyin, answer key or raw history.
 
 A separate owned, post-start `shown` acknowledgement on all three existing transports records the actual client's display report, not a plan or successful start. Source/family/mode come from the frozen receipt; one deduped event retains the first opaque local session ID even if retried with another. It is passive and does not prove learning, actual study or stop latency. One history SELECT returns at most 24 owned canonical shown/answer facts from 30 days, retaining at most six shown sessions. Weakness requires a first unaided negative server verdict with the exact current objective/source/rubric/mode and no exposed key. OFF/control reads no history. Existing Admin receipt storage diagnostics add shown counts while delivery and outcomes remain unavailable. The new routes reuse the existing private/no-store auth, User-first locks, commit boundary and lessons/server failure-to-Inbox path; no new table, scheduler, polling or synchronized attempt is introduced. History is loaded in the optional authorized planning path, not per turn or on the base first-teaching path; the caller owns transaction failure/base fallback and actual reservation/receipt admission.
@@ -72,6 +76,14 @@ A separate owned, post-start `shown` acknowledgement on all three existing trans
 ### D3. Bounded media
 
 Extend `tts_service` with two allowlisted speaker presets on the current provider, and speaker-aware cache keys that leave existing word-audio lookups unchanged. Prepare only upcoming unique lines, outside first-card readiness, with existing concurrency, circuit and fallback. Playback needs a gesture and stops on navigation, background or account switch. Mic, network, provider or quota failure gives an unscored text path. No Live Voice session, new provider or DB connection held across provider IO.
+
+**Web playback (owner decision, 2026-12-07):** in `course-v3.html` the partner's line now plays once by itself when it appears, like the lesson's other cards; 🔊 replays it, and a closed item never speaks. This replaces the earlier tap-only rule for the web renderers. So that nothing waits, lines already disclosed in the receipt enter the existing TTS cache as soon as the receipt is bound, while the learner is still on the anchor card. The revealed model and continuation are fetched as soon as the answer returns, at most three lines per step. An unseen mission model is never fetched. Playback waits for an in-flight fetch instead of requesting twice, and stays silent if audio is more than 2.5 s late.
+
+**Screen redesign (owner decision, 2026-12-07):** the web result is split into two steps so that no single screen carries too much detail. Step 1 shows the heading and rewards; step 2 shows the mission (or the learning topic and review) and keeps the continue sub-label. The start sheet shows the part's question in one card above a segmented stage bar. Profile drops the accuracy rings, the collection block takes their slot, and the promo carousel goes under the name for learners who are not paid Pro and at the bottom for paid Pro. Presentation only: grading, receipts, lesson state, checkout destinations and Android are unchanged.
+
+**Android client (3.4, 2026-12-07):** Direct and Play share one implementation. The native lesson read, the map and completion declare `learning_loop_v1`, and the server admits the Android lesson read exactly as for Telegram/PWA; an undeclared or older build keeps the base plan. The ViewModel shows the item outside the card index, like the personal review, and in front of a review planned at the same place. Score, hearts, answer streak, resume and completion are untouched. The D4 lease lives only in memory. Its clock starts before the issue request is sent, and the start is refused at 45 s or later, after a context change, on background (`ON_STOP`) or loss of the default network, and if the clock steps back. Process death or an owner switch therefore drops the receipt, and a lesson resumed past the anchor asks for nothing. A scene (`formative`, key exposed) is graded on the phone at once and re-graded by the server. A mission (`mission`) shows a neutral "checking" state until the server verdict; when no verdict comes it stays unchecked and the lesson goes on. Lesson completion ids become plain UUIDv4, because the result projection joins the receipt's `shown` session to the completion by a canonical UUID. Lines use the receipt's role-voice clip and fall back to the existing word voice. Up to three lines are warmed in advance; an automatic line waits at most 2.5 s, otherwise it stays silent. The 11 web places are pre-rendered into still back and front WebP layers with the partner between them; the web's ambient motion is left out so the background stays calm. The result and Profile follow the web screen redesign: two steps, the words block in the place of the accuracy rings, and the promo carousel first for learners who are not paid Pro (opening on the Pro card) and at the bottom for paid Pro. The separate Pro button is removed; it opened the same `profile_subscription` checkout as the carousel's Pro card. Play has no checkout and is unchanged.
+
+**Role voice delivery (2.3, 2026-12-07):** each line plays in the voice of its frozen speaker role. Three owner-bound routes (`/api/v3{,/pwa,/android}/learning-loop/receipts/audio`) take only a receipt, its purpose and a line position (`turn` 0–5, `model`, or `continuation` 0–5). Text, voice and language are never accepted. The service reads speaker and Hanzi from the owner's frozen snapshot under the same disclosure rule as the answer: prefix turns at any time, and model or continuation only after the first answer or a recorded reveal. A formative scene counts as revealed at issue. The DB session closes before the preset synthesis. Responses are `no-store` MP3 or WAV and write no events. The page keeps one clip per line per lesson, plays it through the shared voice channel (`stopSpeak`, slow mode), and frees every clip on exit or lesson change. A missing route, a provider failure (503), a timeout or a non-audio body falls back to the plain `speak()` voice. That voice is prefetched too, so nothing waits.
 
 Server media foundation: explicit internal roles `A`/`B` select fixed Edge/Gemini voice pairs. Their versioned cache is separate from legacy word audio and outside public static assets; arbitrary provider names are refused. Existing callers omit the role and retain their bundled/hashed MP3 and WAV behavior. Explicit roles never borrow an unlabelled human recording. Preset PCM silence, malformed/truncated WAV, invalid MP3 headers and oversized audio fail without publishing a cache entry. Provider logs contain only exception type/status.
 
@@ -175,18 +187,136 @@ There is no new modal, notification or second CTA. Due-word review lives on Prof
 
 **Common measurement:** probes replace a legal optional opportunity under D2 with the same reviewed assessment/burden in both arms. Label the contrast "existing + probes" versus "loop + probes". Collection counts, XP and streak never establish knowledge.
 
+**Probe implementation (4.1, 2026-12-07).**
+
+- *Item and rubric.* `probe_word_meaning_v1`: the Hanzi and pinyin of a part's word, four meanings in the learner's language, one key. Distractors never share a sense with the key once parenthesised qualifiers are removed. The compiler writes each part's `probe_task_ids`; 214 parts have at least three. The key stays on the server until the verdict. A probe writes no SRS state, collection, demonstration or XP.
+- *Sampling (`learning_loop_probe_v1`).* The policy is frozen and arm-independent, seeded by the assignment's `plan_seed`. It samples one eligible part in eight (`PROBE_SHARE`); a part is eligible with a can-do and at least three probe items. A sampled part takes three seeded items:
+  - `items[0]`: immediate, in that part;
+  - `items[1]`: delayed, 24–48 h after the part's first issued immediate probe receipt (server time);
+  - `items[2]`: delayed, 6–8 d after the same anchor.
+- *Offering.*
+  - At most one probe per lesson read. The immediate probe comes first; otherwise the due delayed probe whose window closes first.
+  - An item is offered only while unseen: neither its exposure key nor its word form has been exposed, so a word a formative scene disclosed is never an unseen probe.
+  - `issue` re-checks the same admission, so a client cannot ask for another item or purpose.
+- *Planner (D2).*
+  - A probe reserves one unit and one optional slot (`retrieval_ref = probe:<id>`). It is anchored after the last protected teaching card of a non-exit section.
+  - If the probe takes the only slot (5/10 min), the treatment records `non_delivery = "reserved_slots"`, the picture deck is not added, and nothing is appended. With two slots the treatment follows the probe (`anchor.after_ref = probe:<id>`).
+  - Control gets a probe-only context: no content, `NO_CONTENT_SHA`, no history or choice.
+  - When the reservation does not fit, the treatment plan records `probe_non_delivery` (`no_budget`/`no_anchor`) and control keeps its exact base plan. Real parts: 337 of 420 part/minute plans place the probe and 83 short-session plans do not; durable offered/delivered facts are 4.2.
+  - The plan carries only identity, purpose, part and place. The prompt and options come from the receipt.
+- *Clients.*
+  - Telegram/PWA and Android issue the probe while its anchor card is on screen. A treatment placed after it is issued only once the probe has started, because the server keeps one unstarted receipt per learner and the lease holds one pending request.
+  - The card is the lesson's own meaning question ("Ma'nosi nima?" in all three catalogs, no new copy): Hanzi, pinyin, options, a neutral "checking" state until the server verdict, then the marks and one Continue.
+  - A probe that is declined, sent with a key or sent with a scene is dropped, and the treatment keeps its place.
+
+**Probe report (4.3 implementation):** the existing receipt and plan facts freeze an answer-free unit digest, server anchor and phase (`immediate`, `next_day`, `next_week`). An issued retry or locale change is the same objective unit. Web and Android send the existing owned shown acknowledgement after start; a probe never creates a treatment result baseline or planner history. SQL excludes probe diagnostics before the bounded treatment-history read. Admin reports observed eligible/offered/issued/shown/responded/helped/scored/unscored units by canonical arm/cohort and response mode; all-assigned demonstration is an observed lower bound, and responder accuracy is separate. Worst/best missing bounds treat unaided failures as observed failures and helped/unanswered/out-of-window units as unknown. Delayed responses outside their `[24,48)` or `[144,192)` server-hour windows remain accepted practice but are unscored in the recall report. Immediate application has no newly invented response deadline. Missing historical unit/phase metadata is not reconstructed or treated as zero accuracy; no forgetting, knowledge gain or causal inference follows from nonreturn or these descriptive counts. All-time report pages and SQL unit reduction have no 5,000-row/30-day cutoff. Calibration, purchase, guardrails and export gates remain their separate work.
+
 **Paid conversion rules:** freeze eligibility under existing policy and prior-payment/trial status at enrollment, never after result/paywall/checkout exposure. Prior refunded/charged-back purchases still make an account prior-paid. Use verified approval plus Pro grant at the original approval time, never submission time; exclude renewals, pending/failed payments, free trials/grants and one-time unlocks. Count a purchase on another supported surface when ownership/time are verified. Preserve reversals, immature windows and unknown ownership/history coverage; do not silently exclude them or make them zero. Existing paid/trial accounts remain in the learning ITT; trial status is a frozen business subgroup. Play remains consumption-only.
+
+**Observed guardrail boundary (4.3):** use `[0,192)` server hours from enrollment, including the initial session, with all assigned accounts and separate mature/immature denominators. Count canonical accepted XP refs separately for lesson/section/chapter/book-lesson progression, never as mastery or a pooled number of lessons. Technical counts are only retained assistant `app_error_context` facts and closed allocation/receipt fallback facts; no message content is selected. They are observed diagnostics, not complete failure or save-error rates. Stored finite, priced AI usage estimates use canonical ownership with the established positive-Telegram legacy fallback; absent/unpriced/invalid usage is explicit, never a zero total-cost claim. TTS/media and infrastructure bills are unmeasured. Equal satisfaction prompt denominators, latency, save-error rates and runtime source/score/access/reward equivalence remain unavailable; source/test preservation is not operational acceptance. The disclosure/export must label these limits and cannot infer safety or shipping from an absence of recorded errors. No new recorder, logging infrastructure or production data collection is added.
+
+**Business reader implementation boundary (4.3):** new version-2 assignments freeze the retained-ledger first-purchase policy, prior trial use and the existing sales assignment as of enrollment under the same canonical User lock. The financial ledger retains approved/refunded/chargeback subscription facts while the account exists; native ownership wins over stale Telegram metadata, with the established positive-Telegram fallback only for unowned legacy facts. No retained prior purchase makes a free/trial account eligible under this ledger policy; contradictory paid access, missing approval/ledger linkage or malformed history stays unknown. This is coverage of the retained canonical account, not proof about purchases outside it; production history coverage still requires reconciliation before activation. Version-1 assignments remain valid and frozen unknown, without backfill. Approval and grant are atomic in the shared manual review; Lava additionally requires the owned linked payment, completed grant and original approval time. Neither checkout attempts nor later chargeback restoration starts a new conversion clock. Reports show mature eligible denominators, unknown outcomes and reversals separately; no payment, grant or entitlement is written by this reader.
 
 Existing PWA/Android attempt funnels diagnose opened → selected → invoice → verified paid drop-off under their own denominators. A missing attempt link does not erase a verified account payment, and attempt totals are not the experiment's conversion denominator.
 
 ### D11. Calibration and analysis
 
+**Owner execution decision (2026-12-11).** Proceed with a labelled harm-and-direction
+experiment even when the capable population cannot establish the target power.
+Include every access-eligible capable canonical account, existing and newly
+arriving, with the existing immutable 50/50 assignment. This does not put every
+account in treatment or permit incapable clients to render unsupported items.
+The fixed global enrollment/exposure window is `[T0,T0+28 d)` (four weekly
+cycles); derive its end from the original committed activation timestamp, without
+an operator scheduler or a renewable lease. At that boundary effective mode is
+OFF for new assignments and item authorizations, including cached settings and
+worker restarts. Already started work retains the existing completion path.
+OFF/veto remain available sooner; no restart can extend the original window.
+
+Lock the final report at `T0+45 d`: the last enrolled account's 360-hour D14
+window plus 48-hour reconciliation. Retain all assigned accounts in their
+prespecified cohort and denominator, including late arrivals with a shorter
+calendar treatment dose; report delivery, maturity and missingness rather than
+excluding them for non-exposure. Formal probe units use server anchors within
+the enrollment/exposure window and not before their account's enrollment;
+responses are locked at the fixed report cutoff, while later practice remains
+permitted. Original descriptive all-history counts remain separate.
+For each account, phase and response mode, select the first eligible offer/issue
+by accepted time and stable unit digest before inspecting answers. An unplaced,
+unanswered or helped first unit stays unknown; a later successful unit never
+replaces it. Repeated probes are not independently randomized accounts.
+
+With no admitted capable-population covariance, freeze both primary CUPED
+coefficients at zero rather than deriving a gain from the unadmitted proxy.
+Use the fixed population ranges (qualified days 0–7, prior days 0–28,
+purchases 0–1) for conservative two-arm Hoeffding intervals, splitting alpha
+across the present cohorts for simultaneous cohort/weighted-primary bounds.
+Weight each cohort by all its assigned accounts, never by responders; withhold
+the overall contrast if a present cohort lacks an arm. The primary family uses
+alpha .05. A separate secondary family fixes .05/11 for each of progression,
+first purchase and the nine phase/mode probe endpoints, then splits within
+each endpoint across its present cohorts. Unavailable endpoints never donate
+their allocation to another endpoint.
+The fixed-theta adjusted range is `7+28*abs(theta)`, never an observed arm range.
+The finite-population sampling bound follows
+[Hoeffding, section 6](https://www.cs.rpi.edu/academics/courses/spring06/random/hoefding.pdf).
+Ordinary normal intervals remain historical calibration diagnostics. Sparse or
+zero purchases do not imply zero uncertainty. Unknown purchase eligibility or
+unresolved ownership withholds purchase comparisons. Missing bounded outcomes
+keep their full range in worst/best intervals and withhold the point estimate.
+These bounds require the stated assignment and fixed-covariate assumptions;
+retention loss, source coverage and
+other measurement gaps remain explicit. No power, representativeness, meaningful
+gain, non-inferiority or automatic rollout is inferred. The final report states
+learning and commercial direction/uncertainty separately and may be inconclusive.
+Runtime estimator/export/UI implementation and operational preflight are still
+required before activation. The owner has authorized activation after those
+checks; this decision is not evidence that deployment, shadow or T0 occurred.
+The final reader always uses the original full enrollment and fixed source-time
+cutoff, independently of the selected UI period. Ledger reversal state and
+retained history can still change after the cutoff: each daily report/export
+therefore retains its reconciliation timestamp. Archive the official first
+eligible final export once with its source/program hashes; do not overwrite it
+with later reconciliations or claim that the daily cache is an immutable lock.
+
 - **Estimator.** ITT difference in mean qualified learning days, stratified by cohort (new = canonical `created_at` ≥ T0, else existing). Adjusted with the same metric over the 28 days before enrollment (CUPED; 0 when absent). Two-sided α = .05, one primary.
 - **Per-cohort harm.** Report each cohort's effect and CI. Preregistered non-inferiority margins on qualified days, completion and application per cohort; a breach blocks shipping to that cohort.
 - **Feasibility gate.** Before substantial implementation, complete available existing-data checks and sensitivity calculations (evidence §10), with explicit missing inputs and an initial feasibility decision. Missing production statistics do not require new infrastructure or perfect data before any coding; they remain unresolved calibration/activation conditions. Before activation, measure baseline mean/variance (with the covariate), eligible capable arrivals per week and delivery fraction under the pinned definitions. Compute the MDE over the maximum horizon (≥ two weekly cycles of enrollment plus D14 maturation and 48 h reconciliation). Use 80% target power and no assumed CUPED gain until measured; DAU is not independent enrollment and repeated weekly accounts are deduped. If the MDE exceeds the owner's meaningful effect, the owner decides **before** launch between running a labelled harm-and-direction test (decision weighted on knowledge evidence and guardrails) or not running it. No extension until significance, no efficacy peeking; safety monitoring is continuous.
 - **Integrity.** SRM p < .001 → investigate, no win. Report assignment, delivery and exposure by arm. Values stay `UNCALIBRATED` until measured. Aggregate snapshots never substitute for the per-account baseline.
+  The retained-allocation reader uses the two-sided binomial test at expected 50/50, over all validated assignments including immature accounts, overall and separately by new/existing cohort. It never uses exposed/responding subsets. Empty samples stay unchecked; invalid metadata also requires investigation. Numerical underflow is marked as a conservative positive upper bound, not an exact zero. This is allocation integrity only: primary/CUPED, commercial inference and shipping decisions remain unavailable before the preregistered calibration. The definition follows the [binomial-test reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html); independent integer-combination fixtures verify the implementation without a new runtime dependency.
 - **Commercial inference.** Include first-purchase baseline/coverage and a separate conversion MDE in the preflight; the learning-days power calculation does not establish payment power. Report absolute conversion difference with CI, mature eligible account denominators and pre-existing trial/sales-arm balance. The commercial outcome is prespecified secondary, not another primary or a new experiment. Sparse purchases mean inconclusive, never a lift claim from more Pro clicks or study days.
 - **Decision.** Benefit needs a meaningful primary gain with its CI, application/recall non-inferior with adequate coverage, and no guardrail breach. Missing, biased or underpowered data means inconclusive. Report learning success and commercial success separately; the combined owner goal requires evidence for both. Conversion uplift cannot compensate for worse learning/access or a refund/chargeback breach, and learning benefit alone does not establish a Pro conversion win.
+
+**Offline protocol rehearsal (4.4):** `audit/calibration.py` has no database or network access. Run from the repository root:
+
+```sh
+python3 openspec/changes/unified-learning-loop-experiment/audit/calibration.py \
+  --trials 1000 --output .claude/private/learning-loop-aa.json
+```
+
+Without `--baseline`, all accounts are synthetic. Optional private input has
+exactly `schema_version: 1` and `accounts`; each anonymous row contains only
+`cohort` (`new|existing`), `x` (integer 0–28 prior qualified days), `y` (integer
+0–7 fully observed subsequent qualified days), `eligible` (boolean/null) and
+`purchased` (0/1/null, null when eligibility is not true). Extraction must use
+one canonical account and a fixed historical anchor per row, complete retained
+windows and the frozen D10 financial definition; the script cannot certify
+provenance or deduplicate anonymous rows. Do not export identities or use
+overlapping population snapshots as accounts.
+
+Seeded Bernoulli 50/50 A/A keeps each account's baseline/outcome pair together,
+reports normal-statistic alpha exceedances and Monte Carlo uncertainty by
+cohort/overall, and reuses the actual SRM implementation with injected failures.
+CUPED slopes are calibration candidates only; sensitivity assumes no gain.
+Sparse/constant/empty samples and unknown purchase outcomes do not manufacture
+precision. Hypothetical sample sizes are not capable arrivals or a horizon.
+Every output stays `UNCALIBRATED`, contains no shipping decision and is written
+exclusively under ignored `.claude/private/` without replacing earlier evidence.
+The private protocol draft is `.claude/private/learning-loop-preregistration-2026-12-11.md`;
+baseline-based validation, meaningful effects, harm margins, final inference and
+operational acceptance remain open. The [CUPED paper](https://exp-platform.com/cuped/)
+motivates the covariance adjustment; [NIST's interval guidance](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)
+explains why sparse binomial data must not receive ordinary normal precision.
 
 ### D12. Healthy competition — next priority, equal in this experiment
 
@@ -209,7 +339,20 @@ Use allocation seeds independent of `sales_value_v1` (HSK1 part 3 bridge) and Sm
 
 Complete the authenticated chain: fact → canonical receipt/event → deduped storage → typed full aggregate → existing Admin experiment disclosure/export → coverage registry and runtime-chain test. Use bounded indexed SQL or daily sufficient aggregates for full denominators, not 5,000-row detail. No answers, audio, transcripts, tokens or URLs in telemetry or docs. Remove the affected recorder's raw `heard` text from `clog`/clientlog. Anonymous `pwa_launch` and the QA profiler stay unchanged and unjoined.
 
+**Export implementation boundary (4.3):** reuse the authenticated advanced-analytics reader, daily snapshot and existing JSON/CSV download interaction for the distinct Learning Loop dataset. The basic statistics export keeps its existing schema. A section-specific export accepts only the existing period, Overall and JSON/CSV; it rechecks the same WebAuthn actor before/after cache IO. Its serializer selects code-owned arm/cohort/probe/subgroup paths and numeric-or-null values, validates snapshot age, and caps the result at 128 KiB. No generic snapshot dump, new scope, worker, table or external MCP capability. Unknown and immature values remain explicit, and the file declares descriptive/uncalibrated status rather than inventing inference. Required acceptance includes private-field injection, invalid/nonfinite values, cold/warm snapshot parity, auth/revocation/Origin/body guards and real browser downloads.
+
 Enrollment/mode authority is D9; receipt stop authority is D4. This reporting path observes those decisions and cannot assign, enroll or enable treatment.
+
+**Observability implementation (4.2, 2026-12-07).**
+
+- *Facts.* Shown, help (reveal), answer and outcome (demonstration) were already deduped receipt facts. 4.2 adds:
+  - `learning_loop_plan_observed`: one passive offered/non-delivery fact per account, part and planned probe, written after an authorized lesson read has built its response (Telegram/PWA content read, Android start after its own commit). It names the arm, `probe` (`placed`/`not_placed`/`none`), the treatment delivery (`placed` or the planner's `non_delivery` reason, `no_plan`, or `none` for control) and the family. No item id, key, prompt or history.
+  - `learning_loop_receipt_exit`/`_audio`/`_fallback`: client observations of an owned receipt on the three existing transports (`…/learning-loop/receipts/observe`). The vocabulary is closed: exit `lesson_closed`/`app_closed`; audio `role`/`plain` (only for a line asked for in its role voice); fallback `start_expired`/`start_failed`/`render_failed`/`answer_unavailable`. Exit and audio need a started receipt; a probe has no audio. One fact per receipt, kind and reason.
+- *Time.* Every fact is stamped when the server accepts it. The device's outbox age is kept only as a bounded `pending_s` (at most 36 h) with `pending` = `late` from 60 s, so a replay cannot move itself into an earlier window.
+- *Outbox and process death.* Web keeps observations in `localStorage` (20 entries, 36 h) before any request and sends them on the next lesson; `pagehide` sends an `app_closed` exit with `keepalive`. Android keeps them in private preferences (plain lines, no serializer) and sends them on the next lesson; leaving a lesson records `lesson_closed`. A network or server failure keeps an entry; an accepted one, or one the server will never accept (404/409/410/422), leaves.
+- *Never study.* Observation requests run in their own transaction after the study commit. They change no receipt, grading, progress, activity, XP or reward; a failed observation rolls back nothing else. Plan facts are written only after the lesson response is built, and a failure is logged without details and rolled back.
+- *Reader.* `allocation_counts.treatment_delivery` is a complete SQL aggregate: plans per arm (facts, accounts, probe placement, treatment delivery) and observations per kind and reason, plus late and unrecognized counts, at server-accepted time. Closed words are extracted in SQL (PostgreSQL `substring`, SQLite `json_extract`); no payload row is loaded and there is no 5,000-row cap. It is coverage, not delivery success, exposure or a learning outcome.
+- *Privacy.* No answer, transcript, text, URL or token in any fact or request. `clientlog` drops `heard`, `text`, `transcript`, `answer`, `phrase`, `url`, `href`, `token`, `initData` and `authorization` keys (also from cached clients), and the two recorders no longer send the recognised text.
 
 ### D15. Shared performance work
 

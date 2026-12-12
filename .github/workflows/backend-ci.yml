@@ -501,7 +501,7 @@ jobs:
           retention-days: 14
 
   miniapp-ui:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # A cold Ubuntu runner used almost 14 minutes before WebKit tests started.
     # Keep time for the complete Chromium/WebKit suite after dependency setup.
     timeout-minutes: 30

@@ -201,7 +201,8 @@ class CourseKnowledgeCollectionService:
             return dict(BASE)
         loop = CourseLearningLoopService(self.session)
         sample = await self.mode_cache.get(self.session)
-        if not self.mode_cache.fresh(sample) or sample[2] is None or sample[2].mode != "ab" or sample[2].veto:
+        if (not self.mode_cache.fresh(sample) or sample[2] is None
+                or sample[2].for_time(_utc(self.now())).mode != "ab" or sample[2].veto):
             return dict(BASE)
         assignment, invalid = await loop._assignment(user.id)
         if invalid or assignment is None or assignment.arm != "treatment" or assignment.activated_at != sample[2].activated_at:

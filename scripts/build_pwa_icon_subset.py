@@ -63,6 +63,8 @@ PAGES = (
 CONTENT_ONLY = {
     "assets/telegram-web-app.js", "course_v3_data/vendor/html2canvas.min.js",
     "hsk-words.js", "course_v3_data/hsk30-words.js", "course_v3_data/memo.js",
+    # Scene places draw their own inline SVG icons; "cup", "tree"... are its keys, not Tabler names.
+    "assets/characters/hsk-scene-settings.js",
 }
 SCRIPT_REF = re.compile(r"""["'(=](/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.js)""")
 ICON_CLASS = re.compile(r"\bti-([a-z0-9]+(?:-[a-z0-9]+)*)")

@@ -53,11 +53,16 @@
     },
     "next_source_sha": "8cd4c5fbb46e50c793ad1b707db51fa4e6d4ea2180e4964bb64676f7104ed1a1",
     "next_task_id": "hsk1.respond_apology.v1.mission",
+    "probe_task_ids": [
+      "hsk1.respond_apology.v1.probe.0",
+      "hsk1.respond_apology.v1.probe.1",
+      "hsk1.respond_apology.v1.probe.2"
+    ],
     "source_sha": "46e44b80bde726612fc6226cc7856d92f595c22b43742bc9714d3d8bf4399ac6",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "007fd010ffafba96b74d07f7223efc547717f67054375b43c3d2a0bdfe97f130",
+  "digest": "f8c8950e3f467b3304b87e35cf47283b437198a578c2aa14750321ba3818c5fe",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -1,7 +1,7 @@
 {
-  "digest": "62311c22abc248180d27fc9fe877ebfe81276b3e6c40ee3023faeb5c990f07b6",
+  "digest": "f8546115e534653be9e6fb85c8855f6bdd7d6a6bfc80d11e79af0cd1acf5295f",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk2.prefer_eating_home.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Ресторан или дом",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -83,7 +85,9 @@
       "objective_id": "hsk2.prefer_eating_home.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Ресторан или дом",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -142,6 +146,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "неплохой, хороший",
+          "снаружи, на улице",
+          "экзамен",
+          "именно, вот; сразу, тут же"
+        ],
+        "pinyin": "wàimiàn",
+        "prompt": "外面",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "неплохой, хороший",
+          "снаружи, на улице",
+          "экзамен",
+          "именно, вот; сразу, тут же"
+        ],
+        "pinyin": "wàimiàn",
+        "prompt": "外面",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "смысл, значение",
+          "можно, хорошо, приемлемо",
+          "готовить, готовиться",
+          "штука (счётное слово для одежды)"
+        ],
+        "pinyin": "zhǔnbèi",
+        "prompt": "准备",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "смысл, значение",
+          "можно, хорошо, приемлемо",
+          "готовить, готовиться",
+          "штука (счётное слово для одежды)"
+        ],
+        "pinyin": "zhǔnbèi",
+        "prompt": "准备",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ещё, пока; приемлемо, неплохо",
+          "экзамен",
+          "именно, вот; сразу, тут же",
+          "снаружи, на улице"
+        ],
+        "pinyin": "jiù",
+        "prompt": "就",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ещё, пока; приемлемо, неплохо",
+          "экзамен",
+          "именно, вот; сразу, тут же",
+          "снаружи, на улице"
+        ],
+        "pinyin": "jiù",
+        "prompt": "就",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рыба",
+          "ещё, пока; приемлемо, неплохо",
+          "штука (счётное слово для одежды)",
+          "частица вопроса или предложения (ведь, давай)"
+        ],
+        "pinyin": "yú",
+        "prompt": "鱼",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk2.prefer_eating_home.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.prefer_eating_home.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "рыба",
+          "ещё, пока; приемлемо, неплохо",
+          "штука (счётное слово для одежды)",
+          "частица вопроса или предложения (ведь, давай)"
+        ],
+        "pinyin": "yú",
+        "prompt": "鱼",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "34129b1f9a76aebe6d38db38018e75e1acf7a7a00b1313068e376251fa01a370",
       "version": 1

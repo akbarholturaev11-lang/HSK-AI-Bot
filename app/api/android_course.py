@@ -305,6 +305,13 @@ async def _android_stroke_file(char: str) -> Path:
     return path
 
 
+# Learning Loop (3.4): only a client that renders scene/mission items
+# declares the capability; others keep the exact base lesson plan.
+def _loop_capability(request: Request) -> dict:
+    value = request.headers.get(CAPABILITY_HEADER)
+    return {} if value is None else {"learning_loop_capability": value}
+
+
 # Explicit N1 transfer-practice capability flag. Older Android APKs do
 # not know conditional retry navigation, so do not send a retry bank to
 # them. The three independent exit questions remain available to all.
@@ -549,6 +556,7 @@ def create_android_course_router(
                     bearer_access_token(request),
                     lesson_order=lesson_order,
                     access_ref=access_ref,
+                    **_loop_capability(request),
                 )
             result = _legacy_n1_lesson_payload(
                 result,

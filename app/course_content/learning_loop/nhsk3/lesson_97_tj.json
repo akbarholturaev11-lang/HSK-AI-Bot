@@ -1,7 +1,7 @@
 {
-  "digest": "a96800210dce48a7c5f0e7c59ba95cb69bde44ed2d1cd88d238e162792983390",
+  "digest": "14ad8f4bf2b582d15d6c056271bc546c523fc459dc6128cf979eecb36924a353",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Савол дар бораи моҳии тарабхона",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -91,7 +93,9 @@
       "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Савол дар бораи моҳии тарабхона",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -158,6 +162,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҷануб",
+          "меҳмон кардан; ҳисобро пардохтан",
+          "усул; тарзи тайёр кардан",
+          "шимол"
+        ],
+        "pinyin": "qǐngkè",
+        "prompt": "请客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҷануб",
+          "меҳмон кардан; ҳисобро пардохтан",
+          "усул; тарзи тайёр кардан",
+          "шимол"
+        ],
+        "pinyin": "qǐngkè",
+        "prompt": "请客",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҷануб",
+          "усул; тарзи тайёр кардан",
+          "шимол",
+          "меҳмон кардан; ҳисобро пардохтан"
+        ],
+        "pinyin": "nánfāng",
+        "prompt": "南方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҷануб",
+          "усул; тарзи тайёр кардан",
+          "шимол",
+          "меҳмон кардан; ҳисобро пардохтан"
+        ],
+        "pinyin": "nánfāng",
+        "prompt": "南方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҷануб",
+          "шимол",
+          "усул; тарзи тайёр кардан",
+          "меҳмон кардан; ҳисобро пардохтан"
+        ],
+        "pinyin": "běifāng",
+        "prompt": "北方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ҷануб",
+          "шимол",
+          "усул; тарзи тайёр кардан",
+          "меҳмон кардан; ҳисобро пардохтан"
+        ],
+        "pinyin": "běifāng",
+        "prompt": "北方",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "меҳмон кардан; ҳисобро пардохтан",
+          "усул; тарзи тайёр кардан",
+          "ҷануб",
+          "шимол"
+        ],
+        "pinyin": "zuòfǎ",
+        "prompt": "做法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.accept_host_offer_and_ask_about_fish.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "меҳмон кардан; ҳисобро пардохтан",
+          "усул; тарзи тайёр кардан",
+          "ҷануб",
+          "шимол"
+        ],
+        "pinyin": "zuòfǎ",
+        "prompt": "做法",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "03b3d8c15bfe99863e781f28fd1e5a80c2d97d1f198acd7233f428441935ffc7",
       "version": 1

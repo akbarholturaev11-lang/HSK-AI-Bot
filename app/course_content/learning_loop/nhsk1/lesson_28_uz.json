@@ -1,7 +1,7 @@
 {
-  "digest": "3b79f193614007b88b3d3c2089737c3dbe21d4f76aaacbf461c0e72165683f32",
+  "digest": "4cca07a9964198d4a833f9d0d63988422ff971fb0c99d7cadc33f1b11c9c0b5c",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "4731392b82b1cb91d81eabcbc30dc86d94600b9811533043365d1836ce72730f",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk1.state_september_date.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Sakkizinchi sentabr",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk1.state_september_date.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Sakkizinchi sentabr",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -102,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "4731392b82b1cb91d81eabcbc30dc86d94600b9811533043365d1836ce72730f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ovqat pishirmoq",
+          "bola; farzand",
+          "qila olmoq; bilmoq",
+          "lag‘mon; lapsha"
+        ],
+        "pinyin": "huì",
+        "prompt": "会",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4731392b82b1cb91d81eabcbc30dc86d94600b9811533043365d1836ce72730f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ovqat pishirmoq",
+          "bola; farzand",
+          "qila olmoq; bilmoq",
+          "lag‘mon; lapsha"
+        ],
+        "pinyin": "huì",
+        "prompt": "会",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4731392b82b1cb91d81eabcbc30dc86d94600b9811533043365d1836ce72730f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qila olmoq; bilmoq",
+          "opa",
+          "ovqat pishirmoq",
+          "lag‘mon; lapsha"
+        ],
+        "pinyin": "zuò fàn",
+        "prompt": "做饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4731392b82b1cb91d81eabcbc30dc86d94600b9811533043365d1836ce72730f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qila olmoq; bilmoq",
+          "opa",
+          "ovqat pishirmoq",
+          "lag‘mon; lapsha"
+        ],
+        "pinyin": "zuò fàn",
+        "prompt": "做饭",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "4731392b82b1cb91d81eabcbc30dc86d94600b9811533043365d1836ce72730f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "juda",
+          "ota; dada",
+          "lag‘mon; lapsha",
+          "qilmoq; tayyorlamoq"
+        ],
+        "pinyin": "zuò",
+        "prompt": "做",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4731392b82b1cb91d81eabcbc30dc86d94600b9811533043365d1836ce72730f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "juda",
+          "ota; dada",
+          "lag‘mon; lapsha",
+          "qilmoq; tayyorlamoq"
+        ],
+        "pinyin": "zuò",
+        "prompt": "做",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4731392b82b1cb91d81eabcbc30dc86d94600b9811533043365d1836ce72730f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qila olmoq; bilmoq",
+          "ovqat pishirmoq",
+          "hafta",
+          "lag‘mon; lapsha"
+        ],
+        "pinyin": "miàntiáor",
+        "prompt": "面条儿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "4731392b82b1cb91d81eabcbc30dc86d94600b9811533043365d1836ce72730f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk1.state_september_date.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.state_september_date.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qila olmoq; bilmoq",
+          "ovqat pishirmoq",
+          "hafta",
+          "lag‘mon; lapsha"
+        ],
+        "pinyin": "miàntiáor",
+        "prompt": "面条儿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "4731392b82b1cb91d81eabcbc30dc86d94600b9811533043365d1836ce72730f",
       "version": 1

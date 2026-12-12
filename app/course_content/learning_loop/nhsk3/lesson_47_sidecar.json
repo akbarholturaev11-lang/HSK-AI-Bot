@@ -51,11 +51,15 @@
     },
     "next_source_sha": "14d2ddfa80ae3aa2961c001d2cf83060545876eedb6d32a4045cc3523548675c",
     "next_task_id": "nhsk3.propose_first_high_speed_train_ride.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "nhsk3.propose_first_high_speed_train_ride.v1.probe.1"
+    ],
     "source_sha": "14f3c69948a00afd48dc6b04ad69ab9ac72e54b2d6bfff271dcb3ad100670ff2",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "8dac9e078e39aebb9e5ffeac847fca7d44373212256f0c8b1aefddfc75b28189",
+  "digest": "5130ed61e2da57050defb4252dc55a7820c0dca5ffdaa895f867969ffffe300e",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -75,7 +75,7 @@ class CourseV3StaticMapTests(unittest.TestCase):
         self.assertIn('url.replace("/api/v3/map?","/api/v3/pwa/map?")', html)
         self.assertIn("function lessonDataUrl(lv,n)", html)
         self.assertIn('"/api/v3/lesson/content/"+level+"/"+String(Number(n)||0)', html)
-        self.assertIn('fetch(lessonDataUrl(lv,n),{headers:{"X-Telegram-Init-Data":INIT_DATA},cache:"no-store"})', html)
+        self.assertIn('fetch(lessonDataUrl(lv,n),{headers:Object.assign({"X-Telegram-Init-Data":INIT_DATA},loopHeaders()),cache:"no-store"})', html)
         self.assertNotIn('"/course_v3_data/"+normalizeLevel(lv)+"/lesson_"', html)
         self.assertIn("levelPicker:function", html)
         self.assertIn("/api/v3/invite?lang=", html)
@@ -965,10 +965,16 @@ class CourseV3StaticMapTests(unittest.TestCase):
         css = (BASE / "profile-carousel.css").read_text(encoding="utf-8")
         main = Path("app/main.py").read_text(encoding="utf-8")
 
-        # One compact slot near the existing achievements and app link anchor.
+        # One compact slot (owner, 2026-12-07): under the name for non-paid users, starting on the Pro
+        # card before the first carousel mount; at the bottom after achievements for paid users.
         self.assertIn('id="hsk-profile-promo-root"', course)
         self.assertNotIn("+proProfileCard()", course)
-        self.assertLess(course.index("p.ach"), course.index("hsk-profile-promo-root"))
+        render = course[course.index("function renderProfile()"):course.index("function salesValueCopy()")]
+        self.assertIn("var promoFirst=!paid,promo='<div id=\"hsk-profile-promo-root\">'", render)
+        self.assertLess(render.index('+(promoFirst?promo:"")'), render.index("+loopWordsHtml()"))
+        self.assertLess(render.index("p.ach"), render.index('+(promoFirst?"":promo)'))
+        self.assertIn('HskProfileCarousel.select("pro")}window.HskProfileCarousel.mount()', render)
+        self.assertIn("if(track&&track.isConnected&&track.clientWidth)advance(n);else current=n", carousel)
         self.assertIn('id="pomp-desktop-profile-root"', course)
         self.assertIn('params.get("desktop_download") === "1"', download)
         self.assertIn('HskProfileCarousel.select("apps")', download)

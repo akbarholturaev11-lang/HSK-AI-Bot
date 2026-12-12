@@ -1,7 +1,7 @@
 {
-  "digest": "850d27058f66915ecdc6f8ab21b73ba5ca890bc8bef8011b559b61669a779f2e",
+  "digest": "08093ed8846bdf5f48aadcc1d14f456d69ed77c92016a962aea267db70908b11",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Bir yildan oshgan parvarish",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Bir yildan oshgan parvarish",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -102,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bir oz vaqt; goh",
+          "iflos",
+          "yoqimtoy; sevimli",
+          "oyoq; panja"
+        ],
+        "pinyin": "zāng",
+        "prompt": "脏",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bir oz vaqt; goh",
+          "iflos",
+          "yoqimtoy; sevimli",
+          "oyoq; panja"
+        ],
+        "pinyin": "zāng",
+        "prompt": "脏",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bir oz vaqt; goh",
+          "iflos",
+          "yoqimtoy; sevimli",
+          "oyoq; panja"
+        ],
+        "pinyin": "kě'ài",
+        "prompt": "可爱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "bir oz vaqt; goh",
+          "iflos",
+          "yoqimtoy; sevimli",
+          "oyoq; panja"
+        ],
+        "pinyin": "kě'ài",
+        "prompt": "可爱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "iflos",
+          "yoqimtoy; sevimli",
+          "bir oz vaqt; goh",
+          "oyoq; panja"
+        ],
+        "pinyin": "yíhuìr",
+        "prompt": "一会儿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "iflos",
+          "yoqimtoy; sevimli",
+          "bir oz vaqt; goh",
+          "oyoq; panja"
+        ],
+        "pinyin": "yíhuìr",
+        "prompt": "一会儿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "oyoq; panja",
+          "iflos",
+          "bir oz vaqt; goh",
+          "yoqimtoy; sevimli"
+        ],
+        "pinyin": "jiǎo",
+        "prompt": "脚",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "oyoq; panja",
+          "iflos",
+          "bir oz vaqt; goh",
+          "yoqimtoy; sevimli"
+        ],
+        "pinyin": "jiǎo",
+        "prompt": "脚",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
       "version": 1

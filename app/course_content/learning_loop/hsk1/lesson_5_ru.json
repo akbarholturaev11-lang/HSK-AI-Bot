@@ -1,8 +1,8 @@
 {
-  "digest": "7802432c04b0f5f1aaa5ac0785f790d295038fa43830b573744c5db5a078993e",
+  "digest": "88744e62d323467e82b2fc808cbbac27018421030a90377f6b58698f7de8b085",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
-  "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
+  "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
   "tasks": [
     {
       "exposure_id": "hsk1.respond_thanks.v1",
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.respond_thanks.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Ответ на благодарность",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -52,7 +54,7 @@
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
       ],
-      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
       "version": 1
     },
     {
@@ -63,7 +65,9 @@
       "objective_id": "hsk1.respond_thanks.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Ответ на благодарность",
+        "setting": "office",
         "target_turn_index": 1,
         "turns": [
           {
@@ -103,7 +107,255 @@
         "dialogues.1.dialogue.0",
         "dialogues.1.dialogue.1"
       ],
-      "source_sha": "4eb06c914c936fdf6d7d7bc3f7947ca41eebca7c8ff654dfde43f8a9dda30c6a",
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пожалуйста, не за что",
+          "благодарить, спасибо",
+          "до свидания, пока",
+          "вы (множественное число)"
+        ],
+        "pinyin": "xièxie",
+        "prompt": "谢谢",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пожалуйста, не за что",
+          "благодарить, спасибо",
+          "до свидания, пока",
+          "вы (множественное число)"
+        ],
+        "pinyin": "xièxie",
+        "prompt": "谢谢",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "до свидания, пока",
+          "благодарить, спасибо",
+          "нет, не",
+          "вы (множественное число)"
+        ],
+        "pinyin": "bù",
+        "prompt": "不",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "до свидания, пока",
+          "благодарить, спасибо",
+          "нет, не",
+          "вы (множественное число)"
+        ],
+        "pinyin": "bù",
+        "prompt": "不",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пожалуйста, не за что",
+          "вы (вежливая форма)",
+          "до свидания, пока",
+          "благодарить, спасибо"
+        ],
+        "pinyin": "bú kèqi",
+        "prompt": "不客气",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "пожалуйста, не за что",
+          "вы (вежливая форма)",
+          "до свидания, пока",
+          "благодарить, спасибо"
+        ],
+        "pinyin": "bú kèqi",
+        "prompt": "不客气",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "до свидания, пока",
+          "извините, прости",
+          "нет, не",
+          "благодарить, спасибо"
+        ],
+        "pinyin": "zàijiàn",
+        "prompt": "再见",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.respond_thanks.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.respond_thanks.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "до свидания, пока",
+          "извините, прости",
+          "нет, не",
+          "благодарить, спасибо"
+        ],
+        "pinyin": "zàijiàn",
+        "prompt": "再见",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "35d55478956941fe81ee0d6020d67432b5afb4dee257a43e8db43ef10abd33d6",
       "version": 1
     }
   ],

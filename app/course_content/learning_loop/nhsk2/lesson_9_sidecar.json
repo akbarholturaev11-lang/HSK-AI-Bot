@@ -13,11 +13,12 @@
     },
     "next_source_sha": "bb2c8248c57440ce63e225a78b8f380f5265810fab1edc64cfc3fa69530af149",
     "next_task_id": "nhsk2.qualify_bus_availability.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "a405f9941d9d79664c65e8e83ed777f168e074baeda1f621a033567701e2b225",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "6060676567deea1003c88a6c90a11faba65dfa16def49ba258c738b1513faecb",
+  "digest": "77274167ec3159cb26f5d91f9e1b79b16cd50612da9439621f15df4422f5c087",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

@@ -1,7 +1,7 @@
 {
-  "digest": "a304b63f1b46b125f69e3384dc7e0396b862dc9ad102a51ae652c8300dd2182b",
+  "digest": "917551386031625de9a8dbf8073820409d82c0b57a3e796e98f953c1905092a8",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "bb027b3e0c35db03610c6f66d380b47c22783948a142715dac6eec466ab76f74",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.request_tea.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Хочется чая",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "hsk1.request_tea.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Хочется чая",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -114,6 +118,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "bb027b3e0c35db03610c6f66d380b47c22783948a142715dac6eec466ab76f74",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хотеть, желать",
+          "этот, это (указательное местоимение)",
+          "есть, кушать",
+          "рис, варёный рис"
+        ],
+        "pinyin": "xiǎng",
+        "prompt": "想",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bb027b3e0c35db03610c6f66d380b47c22783948a142715dac6eec466ab76f74",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "хотеть, желать",
+          "этот, это (указательное местоимение)",
+          "есть, кушать",
+          "рис, варёный рис"
+        ],
+        "pinyin": "xiǎng",
+        "prompt": "想",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "bb027b3e0c35db03610c6f66d380b47c22783948a142715dac6eec466ab76f74",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "есть, кушать",
+          "этот, это (указательное местоимение)",
+          "покупать",
+          "пить"
+        ],
+        "pinyin": "hē",
+        "prompt": "喝",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bb027b3e0c35db03610c6f66d380b47c22783948a142715dac6eec466ab76f74",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "есть, кушать",
+          "этот, это (указательное местоимение)",
+          "покупать",
+          "пить"
+        ],
+        "pinyin": "hē",
+        "prompt": "喝",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "bb027b3e0c35db03610c6f66d380b47c22783948a142715dac6eec466ab76f74",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чай",
+          "деньги",
+          "покупать",
+          "юань (разговорный)"
+        ],
+        "pinyin": "chá",
+        "prompt": "茶",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bb027b3e0c35db03610c6f66d380b47c22783948a142715dac6eec466ab76f74",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "чай",
+          "деньги",
+          "покупать",
+          "юань (разговорный)"
+        ],
+        "pinyin": "chá",
+        "prompt": "茶",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bb027b3e0c35db03610c6f66d380b47c22783948a142715dac6eec466ab76f74",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сколько (больше 10)",
+          "общее счётное слово (штука/единица)",
+          "тот, та (указательное местоимение)",
+          "есть, кушать"
+        ],
+        "pinyin": "chī",
+        "prompt": "吃",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "bb027b3e0c35db03610c6f66d380b47c22783948a142715dac6eec466ab76f74",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.request_tea.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.request_tea.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "сколько (больше 10)",
+          "общее счётное слово (штука/единица)",
+          "тот, та (указательное местоимение)",
+          "есть, кушать"
+        ],
+        "pinyin": "chī",
+        "prompt": "吃",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "bb027b3e0c35db03610c6f66d380b47c22783948a142715dac6eec466ab76f74",
       "version": 1

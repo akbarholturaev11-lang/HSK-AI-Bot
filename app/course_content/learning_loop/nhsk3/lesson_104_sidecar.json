@@ -48,11 +48,17 @@
     },
     "next_source_sha": "911d9c322ed2a7baedae18f24f40299f270dbd631e651b54b211b1a3f38abd90",
     "next_task_id": "nhsk3.offer_library_return_help.v1.mission",
+    "probe_task_ids": [
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.0",
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.1",
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.2",
+      "nhsk3.accept_host_offer_and_ask_about_fish.v1.probe.3"
+    ],
     "source_sha": "1859157c9596a004eca434e71f9028262a759d819e5dddf8a3b3adaee223066e",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "c0107857d6210e9247c9a915d4e3d0bc87962073e19dd83e11370fae1953d0ff",
+  "digest": "7b9d090242aedb0ac811a20b4a739bf86a370bfe33e541f2b2b4ce1d32b4b142",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

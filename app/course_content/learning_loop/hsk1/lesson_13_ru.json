@@ -1,7 +1,7 @@
 {
-  "digest": "697da1f06a85f71bc3a65bc906776c7ffd9515651348025530d2fc725fee7b02",
+  "digest": "0636d0934b24ddf054b787ebf9972a266cf7a455d1f4b766270a8ecccaf800ac",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.introduce_classmate.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Знакомство с одноклассником",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -69,7 +71,9 @@
       "objective_id": "hsk1.introduce_classmate.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Знакомство с одноклассником",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -114,6 +118,254 @@
       "source_refs": [
         "dialogues.2.dialogue.0",
         "dialogues.2.dialogue.1"
+      ],
+      "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "друг, подруга",
+          "-'s (показатель принадлежности)",
+          "кто",
+          "она"
+        ],
+        "pinyin": "tā",
+        "prompt": "她",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "друг, подруга",
+          "-'s (показатель принадлежности)",
+          "кто",
+          "она"
+        ],
+        "pinyin": "tā",
+        "prompt": "她",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "а, ну а (уточняющий вопрос)",
+          "кто",
+          "друг, подруга",
+          "он"
+        ],
+        "pinyin": "shéi",
+        "prompt": "谁",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "а, ну а (уточняющий вопрос)",
+          "кто",
+          "друг, подруга",
+          "он"
+        ],
+        "pinyin": "shéi",
+        "prompt": "谁",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "-'s (показатель принадлежности)",
+          "она",
+          "друг, подруга",
+          "страна, государство"
+        ],
+        "pinyin": "de",
+        "prompt": "的",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "-'s (показатель принадлежности)",
+          "она",
+          "друг, подруга",
+          "страна, государство"
+        ],
+        "pinyin": "de",
+        "prompt": "的",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "страна, государство",
+          "друг, подруга",
+          "она",
+          "китайский язык"
+        ],
+        "pinyin": "Hànyǔ",
+        "prompt": "汉语",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.introduce_classmate.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.introduce_classmate.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "страна, государство",
+          "друг, подруга",
+          "она",
+          "китайский язык"
+        ],
+        "pinyin": "Hànyǔ",
+        "prompt": "汉语",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "dcd9930dd7810083a81f38e1bfa8e6fdc95a3d8a9b8bed5491d2c532db32f855",
       "version": 1

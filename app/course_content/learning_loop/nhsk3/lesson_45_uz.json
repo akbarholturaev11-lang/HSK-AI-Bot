@@ -1,7 +1,7 @@
 {
-  "digest": "7eb09c9e02aacb2f739c163a2d8ac718fc70dd380617574975b7d9e62f26df3d",
+  "digest": "e7c29a406962a08e9b4eb0f1433b69f7512a0a00526004689d99b719dbe22943",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
       "presentation": {
         "family": "scene",
+        "partner": "panda",
         "scene_label": "Tezyurar poyezdda birinchi safar",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -83,7 +85,9 @@
       "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
       "presentation": {
         "family": "mission",
+        "partner": "panda",
         "scene_label": "Tezyurar poyezdda birinchi safar",
+        "setting": "cafe",
         "target_turn_index": 1,
         "turns": [
           {
@@ -142,6 +146,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ajralmoq; alohida bo‘lmoq",
+          "skanerlatmoq; kartani/IDni o‘tkazmoq",
+          "eslab qolmoq; yozib olmoq",
+          "chipta tekshirmoq"
+        ],
+        "pinyin": "fēnkāi",
+        "prompt": "分开",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "ajralmoq; alohida bo‘lmoq",
+          "skanerlatmoq; kartani/IDni o‘tkazmoq",
+          "eslab qolmoq; yozib olmoq",
+          "chipta tekshirmoq"
+        ],
+        "pinyin": "fēnkāi",
+        "prompt": "分开",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "tekshirmoq",
+          "soch",
+          "skanerlatmoq; kartani/IDni o‘tkazmoq",
+          "ajralmoq; alohida bo‘lmoq"
+        ],
+        "pinyin": "jiǎnchá",
+        "prompt": "检查",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "tekshirmoq",
+          "soch",
+          "skanerlatmoq; kartani/IDni o‘tkazmoq",
+          "ajralmoq; alohida bo‘lmoq"
+        ],
+        "pinyin": "jiǎnchá",
+        "prompt": "检查",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "tekshirmoq",
+          "mehmonxona",
+          "skanerlatmoq; kartani/IDni o‘tkazmoq",
+          "ajralmoq; alohida bo‘lmoq"
+        ],
+        "pinyin": "shuā",
+        "prompt": "刷",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "tekshirmoq",
+          "mehmonxona",
+          "skanerlatmoq; kartani/IDni o‘tkazmoq",
+          "ajralmoq; alohida bo‘lmoq"
+        ],
+        "pinyin": "shuā",
+        "prompt": "刷",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "oldin; ilgari",
+          "chipta tekshirmoq",
+          "ajralmoq; alohida bo‘lmoq",
+          "skanerlatmoq; kartani/IDni o‘tkazmoq"
+        ],
+        "pinyin": "jiǎnpiào",
+        "prompt": "检票",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.propose_first_high_speed_train_ride.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.propose_first_high_speed_train_ride.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "oldin; ilgari",
+          "chipta tekshirmoq",
+          "ajralmoq; alohida bo‘lmoq",
+          "skanerlatmoq; kartani/IDni o‘tkazmoq"
+        ],
+        "pinyin": "jiǎnpiào",
+        "prompt": "检票",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "973053d8adf1fd76ee88ff931fc3595fed337aa2c09a9b96009791b2c132cd28",
       "version": 1

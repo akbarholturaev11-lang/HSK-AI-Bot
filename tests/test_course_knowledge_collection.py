@@ -224,8 +224,16 @@ class CollectionTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(await purge_expired_receipts(db, now=self.stamp), 1)
             await db.commit()
             self.assertIsNone(await db.get(Receipt, issued["receipt"]["id"]))
-        mode = (await self.project())["collection"]["items"][0]["modes"]["recognition_choice"]
-        self.assertEqual(mode["status"], "task_success")
+        # The global experiment is already OFF, so retained evidence must not
+        # re-enable its optional Profile UI after receipt retention expires.
+        self.assertEqual(await self.project(),collection.BASE)
+        self.assertEqual([(r.zh,r.skill,r.correct_count) for r in await self.mastery()],[("你","recognition",1)])
+        async with self.sessions() as db:
+            fact=await db.scalar(select(Event).where(Event.user_id==2,
+                Event.event_name=='learning_loop_receipt_answered'))
+            payload=json.loads(fact.payload_json)
+            self.assertTrue(payload['verified'])
+            self.assertEqual(payload['collection']['word'],'你')
         async with self.sessions() as db:
             await UserRepository(db).delete_by_user_id(2)
             await db.commit()

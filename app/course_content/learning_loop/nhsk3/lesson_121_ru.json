@@ -1,7 +1,7 @@
 {
-  "digest": "66d5c9941eae8caa196c69cc50edfca20d73048a504059d2329bfe5c822943bd",
+  "digest": "b702b87b463fe060843bdbbcc9e49c356acb4ae1c8de35a6e068fd5c4352ebf2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "scene",
+        "partner": "dragon",
         "scene_label": "Уход больше года",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -63,7 +65,9 @@
       "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
       "presentation": {
         "family": "mission",
+        "partner": "dragon",
         "scene_label": "Уход больше года",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -102,6 +106,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "немного времени; то... то...",
+          "грязный",
+          "милый; симпатичный",
+          "нога; ступня"
+        ],
+        "pinyin": "zāng",
+        "prompt": "脏",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.0",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "немного времени; то... то...",
+          "грязный",
+          "милый; симпатичный",
+          "нога; ступня"
+        ],
+        "pinyin": "zāng",
+        "prompt": "脏",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "немного времени; то... то...",
+          "грязный",
+          "милый; симпатичный",
+          "нога; ступня"
+        ],
+        "pinyin": "kě'ài",
+        "prompt": "可爱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.1",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "немного времени; то... то...",
+          "грязный",
+          "милый; симпатичный",
+          "нога; ступня"
+        ],
+        "pinyin": "kě'ài",
+        "prompt": "可爱",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "грязный",
+          "милый; симпатичный",
+          "немного времени; то... то...",
+          "нога; ступня"
+        ],
+        "pinyin": "yíhuìr",
+        "prompt": "一会儿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.2",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "грязный",
+          "милый; симпатичный",
+          "немного времени; то... то...",
+          "нога; ступня"
+        ],
+        "pinyin": "yíhuìr",
+        "prompt": "一会儿",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "нога; ступня",
+          "грязный",
+          "немного времени; то... то...",
+          "милый; симпатичный"
+        ],
+        "pinyin": "jiǎo",
+        "prompt": "脚",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1.probe.3",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.describe_cat_care_duration_and_initial_state.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "нога; ступня",
+          "грязный",
+          "немного времени; то... то...",
+          "милый; симпатичный"
+        ],
+        "pinyin": "jiǎo",
+        "prompt": "脚",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "7a2d9072b9da29e262cf03d2f9fbdb3d8df8a704bf0be73aa1a6983ebeebf252",
       "version": 1

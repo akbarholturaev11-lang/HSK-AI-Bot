@@ -1,7 +1,7 @@
 {
-  "digest": "be95ae767cbc2e281041afc70a940029847f0b5c0551e74a14bd872313655516",
+  "digest": "37b9bb002bbc31ce6dbe593d51fa7a35b1e5301018073156fc1d3af569651f24",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
   "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
   "tasks": [
     {
@@ -12,7 +12,9 @@
       "objective_id": "nhsk3.offer_library_return_help.v1",
       "presentation": {
         "family": "scene",
+        "partner": "rabbit",
         "scene_label": "Kutubxonaga qaytarib berish",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -89,7 +91,9 @@
       "objective_id": "nhsk3.offer_library_return_help.v1",
       "presentation": {
         "family": "mission",
+        "partner": "rabbit",
         "scene_label": "Kutubxonaga qaytarib berish",
+        "setting": "restaurant",
         "target_turn_index": 1,
         "turns": [
           {
@@ -154,6 +158,254 @@
       "source_refs": [
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
+      ],
+      "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qiz talaba; qiz bola",
+          "unutmoq",
+          "gazeta",
+          "elektron kitob"
+        ],
+        "pinyin": "bàozhǐ",
+        "prompt": "报纸",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.0",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "qiz talaba; qiz bola",
+          "unutmoq",
+          "gazeta",
+          "elektron kitob"
+        ],
+        "pinyin": "bàozhǐ",
+        "prompt": "报纸",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "gazeta",
+          "unutmoq",
+          "qiz talaba; qiz bola",
+          "elektron kitob"
+        ],
+        "pinyin": "wàngjì",
+        "prompt": "忘记",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.1",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "gazeta",
+          "unutmoq",
+          "qiz talaba; qiz bola",
+          "elektron kitob"
+        ],
+        "pinyin": "wàngjì",
+        "prompt": "忘记",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "unutmoq",
+          "gazeta",
+          "elektron kitob",
+          "qiz talaba; qiz bola"
+        ],
+        "pinyin": "diànzǐshū",
+        "prompt": "电子书",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.2",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "unutmoq",
+          "gazeta",
+          "elektron kitob",
+          "qiz talaba; qiz bola"
+        ],
+        "pinyin": "diànzǐshū",
+        "prompt": "电子书",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "gazeta",
+          "elektron kitob",
+          "qiz talaba; qiz bola",
+          "unutmoq"
+        ],
+        "pinyin": "nǚshēng",
+        "prompt": "女生",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "nhsk3.offer_library_return_help.v1.probe.3",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.offer_library_return_help.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "gazeta",
+          "elektron kitob",
+          "qiz talaba; qiz bola",
+          "unutmoq"
+        ],
+        "pinyin": "nǚshēng",
+        "prompt": "女生",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.3"
       ],
       "source_sha": "aeb020b02ca38055f8f641464c697f893d73e201493d263ee22902fdf28e7f00",
       "version": 1

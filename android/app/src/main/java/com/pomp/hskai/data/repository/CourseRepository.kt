@@ -729,8 +729,12 @@ class CourseRepository(
         private val FOUNDATION_REQUIRED_OBJECTIVES = listOf("meaning", "build", "listen")
         private val CJK = Regex("[\\u4E00-\\u9FFF]")
 
-        fun newEventId(): String =
-            "android:" + UUID.randomUUID().toString().replace("-", "")
+        /**
+         * A plain UUIDv4. The Learning Loop result is joined to the lesson by
+         * this id (the receipt's `shown` sends it as `session_id`), and the
+         * server accepts only a canonical UUID there.
+         */
+        fun newEventId(): String = UUID.randomUUID().toString()
 
         fun newFoundationEventId(): String =
             "android:foundation:" + UUID.randomUUID().toString().replace("-", "")

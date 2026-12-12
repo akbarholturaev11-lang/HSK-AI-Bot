@@ -29,7 +29,10 @@ import com.pomp.hskai.data.api.AndroidGuestOnboardingApi
 import com.pomp.hskai.feature.onboarding.GuestLiDraftStore
 import com.pomp.hskai.data.api.AndroidStudyPreferencesApi
 import com.pomp.hskai.data.api.AndroidAdaptiveApi
+import com.pomp.hskai.data.api.AndroidLearningLoopApi
 import com.pomp.hskai.data.repository.AdaptiveLessonRepository
+import com.pomp.hskai.data.repository.LearningLoopRepository
+import com.pomp.hskai.data.repository.PrefsLoopObservationStore
 import com.pomp.hskai.data.local.BundledDictionaryInsights
 import com.pomp.hskai.data.local.BundledStrokes
 import com.pomp.hskai.data.local.CdnWordAudio
@@ -327,6 +330,17 @@ class HskAiApplication : Application() {
         AdaptiveLessonRepository(
             api = retrofit.create(AndroidAdaptiveApi::class.java),
             accessToken = authRepository::accessToken,
+        )
+    }
+
+    /** Learning Loop receipts and the Profile words block (3.4). */
+    val learningLoopRepository: LearningLoopRepository by lazy {
+        LearningLoopRepository(
+            api = retrofit.create(AndroidLearningLoopApi::class.java),
+            accessToken = authRepository::accessToken,
+            observations = PrefsLoopObservationStore(
+                getSharedPreferences(PrefsLoopObservationStore.PREFERENCES, MODE_PRIVATE),
+            ),
         )
     }
 

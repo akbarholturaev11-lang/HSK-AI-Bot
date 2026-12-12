@@ -13,11 +13,12 @@
     },
     "next_source_sha": "0a6def6aad7cc901cad3ea92db0d53ba62069bccfbf396791bc8034b1b6d96a9",
     "next_task_id": "hsk3.explain_time_constraint.v1.mission",
+    "probe_task_ids": [],
     "source_sha": "6f73babe8d2841f2820b0d195ee7abdbc51078cd670b5f37d84104f1eee38e37",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "e97f376be065ee58736b97d0c849cc81ee8f44369560966ee2606b600f996425",
+  "digest": "0093941a2a7123642fb481195ba21d27aaaadc1074e601e651df805e60151bd7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

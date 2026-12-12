@@ -107,7 +107,9 @@ jobs:
         run: python scripts/hsk30/verify_nhsk3_enrichment.py
 
       - name: Generate N1 Course V3 runtime
-        run: python scripts/gen_course_v3_from_seed.py --track hsk30 --level nhsk1
+        run: |
+          python scripts/gen_course_v3_from_seed.py --track hsk30 --level nhsk1
+          python scripts/course_ru_builder_review.py --apply --level nhsk1
 
       - name: Generate N2 Course V3 runtime
         run: python scripts/gen_course_v3_from_seed.py --track hsk30 --level nhsk2

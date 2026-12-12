@@ -2466,6 +2466,8 @@ COURSE_CHARACTER_ASSETS = {
     "hsk-lesson-presentation.js": "application/javascript",
     "hsk-practice-coach.js": "application/javascript",
     "hsk-study-preparing.js": "application/javascript",
+    # Learning Loop scene backdrops (place only; loaded once, after the lesson).
+    "hsk-scene-settings.js": "application/javascript",
 }
 
 
@@ -2600,6 +2602,8 @@ async def course_v3_data_file(filename: str):
         "li-onboarding-install.css": "text/css",
         "hsk-li-onboarding-i18n.js": "application/javascript",
         "p3-grammar-reservation.js": "application/javascript",
+        # Learning Loop 3.3: the in-memory receipt lease used by course-v3.html.
+        "learning-loop-receipt-lease.js": "application/javascript",
         "ready-phrases-v1.json": "application/json",
     }
     if filename in public_assets:
@@ -2710,6 +2714,12 @@ async def v3_tts(text: str, rate: str = "-10%"):
 # --- Yengil client-side diagnostika logi -----------------------------------
 # Qurilma/OS/Telegram versiyasi va audio/mikrofon xatolarini serverга yozib
 # boramiz, keyinchalik "kimда nima buzilyapti" ni taxmin emas, aniq ko'rish uchun.
+# D14: recognised speech, answers, tokens and URLs never reach the log, also
+# from cached clients that still send them.
+CLIENTLOG_PRIVATE_KEYS = frozenset({"heard", "text", "transcript", "answer", "phrase", "url", "href",
+                                    "token", "initdata", "init_data", "authorization"})
+
+
 @app.post("/api/v3/clientlog")
 async def v3_clientlog(request: Request):
     try:
@@ -2724,6 +2734,8 @@ async def v3_clientlog(request: Request):
     safe_ctx = {}
     if isinstance(ctx, dict):
         for k, v in list(ctx.items())[:14]:
+            if str(k).strip().lower() in CLIENTLOG_PRIVATE_KEYS:
+                continue
             safe_ctx[str(k)[:32]] = str(v)[:220]
     logging.warning("CLIENTLOG event=%s msg=%s ctx=%s", event, msg, safe_ctx)
     return JSONResponse(content={"ok": True})
@@ -3697,10 +3709,17 @@ async def _v3_complete_lesson_for_canonical_actor(
             lesson_mistakes, recorded=recorded_mistakes,
         )
     if learning_loop_capability and isinstance(completion_event, dict) and completion_event.get("recorded"):
+        from app.services.course_exercise_receipt_service import next_part_admission
         from app.services.course_learning_loop_result_service import attach_learning_loop_result
+        # Optional and bounded: only an actually admitted next-part mission
+        # supplies the continue question; otherwise the existing title stays.
+        next_content, next_task_ids, next_teaching_refs = (await next_part_admission(
+            session, user, settings, level=resolved_level, lesson_order=lesson_order,
+            capability=learning_loop_capability) if has_next else (None, (), ()))
         result = await attach_learning_loop_result(session, user, result, level=resolved_level,
             lesson_order=lesson_order, session_id=lesson_session_id, client=analytics_client,
-            capability=learning_loop_capability)
+            capability=learning_loop_capability, next_content=next_content,
+            next_task_ids=next_task_ids, next_teaching_refs=next_teaching_refs)
     return JSONResponse(content=result, headers={"Cache-Control": "private, no-store"}
                         if "learning_loop_result" in result else None)
 

@@ -2,7 +2,8 @@
 import asyncio
 import os
 import unittest
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 from uuid import uuid4
 
 from sqlalchemy import func, select, text
@@ -13,8 +14,10 @@ from app.db.base import Base
 from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
 from app.db.models.user import User
 from app.services.course_learning_loop_service import (
-    ASSIGNED_EVENT, ASSIGNMENT_KEY, EXPERIMENT_ID, Assignment, CourseLearningLoopService, assignment_bucket,
+    ASSIGNED_EVENT, ASSIGNMENT_KEY, EXPERIMENT_ID, EXPERIMENT_DURATION, SETTINGS_KEY,
+    Assignment, LearningLoopSettings, CourseLearningLoopService, assignment_bucket,
 )
+from app.repositories.bot_setting_repo import BotSettingRepository
 from tests.test_course_learning_loop_service import STAMP
 
 URL = os.environ.get("LEARNING_LOOP_TEST_DATABASE_URL") or os.environ.get("ANALYTICS_TEST_DATABASE_URL", "")
@@ -22,6 +25,65 @@ URL = os.environ.get("LEARNING_LOOP_TEST_DATABASE_URL") or os.environ.get("ANALY
 
 @unittest.skipUnless(URL, "requires isolated local LEARNING_LOOP_TEST_DATABASE_URL")
 class LearningLoopPostgresTests(unittest.IsolatedAsyncioTestCase):
+    async def test_request_waiting_for_owner_lock_rechecks_real_calendar_end(self):
+        end = datetime.now(timezone.utc)+timedelta(seconds=1.5)
+        config = LearningLoopSettings(mode="ab", activated_at=end-EXPERIMENT_DURATION)
+        async with self.sessions() as db:
+            await BotSettingRepository(db).set(SETTINGS_KEY, config.model_dump_json())
+            await db.commit()
+        ready = asyncio.Event()
+        first_active = []
+        original = CourseLearningLoopService.get_settings
+
+        async def observe(service):
+            value = await original(service)
+            if not ready.is_set():
+                first_active.append(value.for_time(datetime.now(timezone.utc)).mode)
+                ready.set()
+            return value
+
+        async def enroll():
+            async with self.sessions() as db:
+                user = await db.get(User, 1)
+                result = await CourseLearningLoopService(db).resolve_map(user, client="android", capability=EXPERIMENT_ID)
+                await db.commit()
+                return result
+
+        async with self.sessions() as blocker:
+            await blocker.scalar(select(User).where(User.id==1).with_for_update())
+            with patch.object(CourseLearningLoopService, "get_settings", observe):
+                pending = asyncio.create_task(enroll())
+                try:
+                    await asyncio.wait_for(ready.wait(), timeout=3)
+                    self.assertEqual(first_active, ["ab"])
+                    await asyncio.sleep(max(0, (end-datetime.now(timezone.utc)).total_seconds())+.05)
+                    await blocker.rollback()
+                    self.assertIsNone(await asyncio.wait_for(pending, timeout=4))
+                finally:
+                    if not pending.done():
+                        pending.cancel()
+                        await asyncio.gather(pending, return_exceptions=True)
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(Event).where(Event.event_name==ASSIGNED_EVENT)),0)
+
+    async def test_fixed_window_excludes_new_enrollment_on_every_transport_without_resetting_t0(self):
+        async with self.sessions() as db:
+            user = await db.get(User, 1)
+            result = await CourseLearningLoopService(db).resolve_map(user, client="android", capability=EXPERIMENT_ID,
+                now=STAMP+timedelta(days=28, microseconds=-1))
+            self.assertIsNotNone(result)
+            await db.commit()
+        for client in ("telegram", "iphone_pwa", "android"):
+            async with self.sessions() as db:
+                self.assertIsNone(await CourseLearningLoopService(db).resolve_map(await db.get(User, 2),
+                    client=client, capability=EXPERIMENT_ID, now=STAMP+timedelta(days=28)))
+                await db.commit()
+        async with self.sessions() as db:
+            self.assertEqual(await db.scalar(select(func.count()).select_from(Event).where(Event.event_name==ASSIGNED_EVENT)),1)
+            config = await CourseLearningLoopService(db).get_settings()
+            self.assertEqual(config.activated_at, STAMP)
+            self.assertEqual(config.mode, "ab")
+
     async def asyncSetUp(self):
         parsed = make_url(URL)
         if parsed.host != "127.0.0.1" or "_test" not in (parsed.database or ""):

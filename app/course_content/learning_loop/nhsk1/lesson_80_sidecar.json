@@ -53,11 +53,17 @@
     },
     "next_source_sha": "ffaf33aa1a8e1a20bf9910c7f323b7e426a0eb14457aa5fa28769e9fec9262ea",
     "next_task_id": "nhsk1.describe_rainy_weather_change.v1.mission",
+    "probe_task_ids": [
+      "nhsk1.describe_rainy_weather_change.v1.probe.0",
+      "nhsk1.describe_rainy_weather_change.v1.probe.1",
+      "nhsk1.describe_rainy_weather_change.v1.probe.2",
+      "nhsk1.describe_rainy_weather_change.v1.probe.3"
+    ],
     "source_sha": "866a06c708072ae8b6f3fa7470a46d95764a65e3e3b50720971acba1b8a5a482",
     "track": "hsk30",
     "version": 1
   },
-  "digest": "33259eb9f5c2218ecdfa16c718dd7c44169fe9707365961e011a7c1ea36e712b",
+  "digest": "63ed64652e50edef51aba190fb44f8be497afa6f8f53ff93c0dbff562e20ba2d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }

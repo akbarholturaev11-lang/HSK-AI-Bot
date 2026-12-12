@@ -1,8 +1,8 @@
 {
-  "digest": "206ad03f4a1799919e4ffbc33a07660e3673451996cd1cd78bc400b238dec785",
+  "digest": "8e5b4690ce51d062efc1e8fcdebdee185575f675053ed86414d49e17c2e2b831",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b",
-  "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef",
+  "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
   "tasks": [
     {
       "exposure_id": "hsk1.state_reading_now.v1",
@@ -12,7 +12,9 @@
       "objective_id": "hsk1.state_reading_now.v1",
       "presentation": {
         "family": "scene",
+        "partner": "monkey",
         "scene_label": "Ҳоло китоб мехонам",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -60,7 +62,7 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
       "version": 1
     },
     {
@@ -71,7 +73,9 @@
       "objective_id": "hsk1.state_reading_now.v1",
       "presentation": {
         "family": "mission",
+        "partner": "monkey",
         "scene_label": "Ҳоло китоб мехонам",
+        "setting": "home",
         "target_turn_index": 1,
         "turns": [
           {
@@ -119,7 +123,131 @@
         "dialogues.0.dialogue.0",
         "dialogues.0.dialogue.1"
       ],
-      "source_sha": "af8565b7b8c328f4d80f0607500633a2216b1abc851d63b860412b8c42802d0c",
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "занг задан, телефон кардан",
+          "биринҷ, биринҷи пухта",
+          "зарраи мулоим (барои пешниҳод ё маслиҳат)",
+          "юан (забони гуфтугӯӣ)"
+        ],
+        "pinyin": "dǎ diànhuà",
+        "prompt": "打电话",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.0",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "занг задан, телефон кардан",
+          "биринҷ, биринҷи пухта",
+          "зарраи мулоим (барои пешниҳод ё маслиҳат)",
+          "юан (забони гуфтугӯӣ)"
+        ],
+        "pinyin": "dǎ diànhuà",
+        "prompt": "打电话",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_immediate",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "занг задан, телефон кардан",
+          "гарм, гармо",
+          "хостан, орзу доштан",
+          "зарраи мулоим (барои пешниҳод ё маслиҳат)"
+        ],
+        "pinyin": "ba",
+        "prompt": "吧",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
+      "version": 1
+    },
+    {
+      "exposure_id": null,
+      "item_id": "hsk1.state_reading_now.v1.probe.1",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.state_reading_now.v1",
+      "presentation": null,
+      "purpose": "probe_delayed",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "занг задан, телефон кардан",
+          "гарм, гармо",
+          "хостан, орзу доштан",
+          "зарраи мулоим (барои пешниҳод ё маслиҳат)"
+        ],
+        "pinyin": "ba",
+        "prompt": "吧",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "probe_word_meaning_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "95708cf9647eff43c8cc7d06f01ae2579cb431a5c8a89f1eea13bdfc7911e51f",
       "version": 1
     }
   ],

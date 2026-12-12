@@ -189,7 +189,7 @@
   document.addEventListener("visibilitychange",function(){if(document.hidden)stop();else start()});
   window.HskProfileCarousel={
     mount:mount,pause:stop,
-    select:function(kind){var n=order.indexOf(kind);if(n>=0)advance(n)},
+    select:function(kind){var n=order.indexOf(kind);if(n<0)return;if(track&&track.isConnected&&track.clientWidth)advance(n);else current=n},
     openApps:function(){var n=order.indexOf("apps");if(n>=0)advance(n);if(window.PompDesktopDownload)PompDesktopDownload.openProfileApps()}
   };
   if(document.getElementById("hsk-profile-promo-root"))mount();

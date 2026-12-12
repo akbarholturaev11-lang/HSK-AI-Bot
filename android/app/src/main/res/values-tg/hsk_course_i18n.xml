@@ -276,6 +276,30 @@
     <string name="hsk_course_later" formatted="false">Дертар</string>
     <string name="hsk_course_league" formatted="false">Лигаи 朱雀</string>
     <string name="hsk_course_learner" formatted="false">донишҷӯ</string>
+    <string name="hsk_course_learning_loop_checking" formatted="false">Санҷида истодаем…</string>
+    <string name="hsk_course_learning_loop_goal_exam" formatted="false">Калимаҳои {level}</string>
+    <string name="hsk_course_learning_loop_goal_tasks" formatted="false">Вазифаҳои иҷрошуда: {count}</string>
+    <string name="hsk_course_learning_loop_mission" formatted="false">Вазифаи ҳаётӣ</string>
+    <string name="hsk_course_learning_loop_mode_choice" formatted="false">Ҷавобро худатон аз вариантҳо интихоб кардед</string>
+    <string name="hsk_course_learning_loop_mode_tiles" formatted="false">Ҷавобро худатон аз калимаҳо сохтед</string>
+    <string name="hsk_course_learning_loop_model" formatted="false">Намуна</string>
+    <string name="hsk_course_learning_loop_next_learn" formatted="false">Дар ин қисм меомӯзед</string>
+    <string name="hsk_course_learning_loop_refresh" formatted="false">Навсозӣ</string>
+    <string name="hsk_course_learning_loop_review_due" formatted="false">Такрори калимаҳо</string>
+    <string name="hsk_course_learning_loop_scene" formatted="false">Саҳна</string>
+    <string name="hsk_course_learning_loop_scene_choice" formatted="false">Гуфтугӯро идома диҳед: ҷавобро интихоб кунед</string>
+    <string name="hsk_course_learning_loop_scene_tiles" formatted="false">Гуфтугӯро идома диҳед: ҷавобро созед</string>
+    <string name="hsk_course_learning_loop_scope" formatted="false">Аз рӯи {scope}</string>
+    <string name="hsk_course_learning_loop_status_demonstrated" formatted="false">Акнун метавонед</string>
+    <string name="hsk_course_learning_loop_status_practised" formatted="false">Шумо машқ кардед</string>
+    <string name="hsk_course_learning_loop_tile_words" formatted="false">КАЛИМАҲОИ НАВ</string>
+    <string name="hsk_course_learning_loop_unchecked" formatted="false">Ин дафъа санҷида нашуд. Дарсро идома диҳед.</string>
+    <string name="hsk_course_learning_loop_words_checked" formatted="false">Санҷидашуда: {count}</string>
+    <string name="hsk_course_learning_loop_words_due" formatted="false">Вақти такрор расид</string>
+    <string name="hsk_course_learning_loop_words_empty" formatted="false">Калимаҳое, ки дар дарсҳо дучор мешаванд, дар ин ҷо пайдо мешаванд.</string>
+    <string name="hsk_course_learning_loop_words_seen" formatted="false">Калимаҳои дидаатон</string>
+    <string name="hsk_course_learning_loop_words_title" formatted="false">Калимаҳои ман</string>
+    <string name="hsk_course_learning_loop_your_turn" formatted="false">Навбати шумо</string>
     <string name="hsk_course_learning_pro_lesson" formatted="false">Бо Pro дарсҳои HSK-ро идома диҳед.</string>
     <string name="hsk_course_learning_pro_mistakes" formatted="false">Бо Pro аз рӯйи хатоҳоятон боз машқ кунед.</string>
     <string name="hsk_course_learning_result_continue" formatted="false">Идомаи омӯзиш</string>

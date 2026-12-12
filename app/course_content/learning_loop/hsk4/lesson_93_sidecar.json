@@ -55,11 +55,17 @@
     },
     "next_source_sha": "97bddc61b46b5c63278b04ca23970f4dc3164ed2f341833dfb0bb5b0aa0e3044",
     "next_task_id": "hsk4.acknowledge_language_limits.v1.mission",
+    "probe_task_ids": [
+      "hsk4.acknowledge_language_limits.v1.probe.0",
+      "hsk4.acknowledge_language_limits.v1.probe.1",
+      "hsk4.acknowledge_language_limits.v1.probe.2",
+      "hsk4.acknowledge_language_limits.v1.probe.3"
+    ],
     "source_sha": "95404606331ede8f73288b6b4e9f4a36f3627ee5d6351cfdd78994849079d0fb",
     "track": "hsk20",
     "version": 1
   },
-  "digest": "491b883180bfb2d2ba0779ba8f4c5461c2d6dadb1461eb3d961d5814d3546e52",
+  "digest": "4a2e02c6cd64346fa9b5bab10cb6f07198ec43ee351c1c8f890d0774321c7470",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "f5b18049b2e5786d82b8f6fd6368a4bfabaaf677c9b9c22d9654fa327aeef27b"
+  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
 }
