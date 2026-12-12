@@ -1,0 +1,55 @@
+{
+  "digest": "a7fc4e1b086f490a84f8bfb455e99dbe3f726061ee033bee32d0f9ca17cbfd84",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "f9ebd036e81c3ca773e63d141abf5f05a6d1ef7e97acd4319c60d88507afd628",
+  "tasks": [
+    {
+      "exposure_id": "word.c1c61276e9163638dd02877a3220b221891c3f5e9665f3cb8a9eabf14947b8ca",
+      "item_id": "hsk3.word_46.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_46.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dān xīn",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "xavotir olmoq",
+            "zh": "担心"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "比较",
+          "担心",
+          "一定",
+          "最后"
+        ],
+        "pinyin": "",
+        "prompt": "xavotir olmoq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f9ebd036e81c3ca773e63d141abf5f05a6d1ef7e97acd4319c60d88507afd628",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

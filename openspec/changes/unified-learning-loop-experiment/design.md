@@ -377,3 +377,11 @@ Performance's [checklist](../perf-pwa-android-backend/tasks.md) owns entry/loadi
 4. Enable `ab` once; evaluate at the fixed horizon. No automatic 100 % rollout.
 
 Rollback: set mode `off` → all accounts get the base path within the D4 bound. Assignment, receipts and evidence stay; schema is not downgraded while populated.
+
+### D16. Owner-approved extension while paused (2026-12-12)
+
+Reuse the D1 compiler and reviewed dialogue windows. When a window fails, a reviewed vocabulary objective binds the exact active word, its teaching or checkpoint review, and known alternatives. Reuse recognition_choice and the private mission reveal. Never create a dialogue from separate turns. Preserve the original probe population and the 215 admitted dialogue parts. Fail closed on drift.
+
+Keep course_v3_parts, gates and map identifiers fixed. Group the ordered cards of each canonical part into variable study segments with the existing planner. Use stable material references, preserve the final assessment as one unit and keep optional slots under D2. Web and Android show segment progress in the existing lesson controls. Local resume resolves the original card before applying new boundaries. An older client can complete the ordinary deck. No synchronized attempt, new grant, extra result or new database table.
+
+The owner closed the ten-minute pilot. Leave it untouched and OFF. The first signed A/B activation of paced_words_v1 sets a fresh T0. The paced run uses the existing settings, server event and assignment machinery with a distinct key/source. Keep the same allocation seed, canonical account, 50/50 threshold, client capability and key-exposure fences. Pilot facts do not enter the report. Within this run, OFF and resume continue to preserve T0, membership and the 28/45-day windows. No reset control, backfill, additional query or parallel report.

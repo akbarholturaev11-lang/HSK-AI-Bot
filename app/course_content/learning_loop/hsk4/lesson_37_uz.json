@@ -1,0 +1,55 @@
+{
+  "digest": "cfd41ec03240466761bb69dbe0a9cf3647280458b94c2ffe12b8cc969ebb2d30",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "1dd16ae27d37ab90e5902d775ee418047c3721e2e7eb25d53448d3df1b0c3eab",
+  "tasks": [
+    {
+      "exposure_id": "word.92e70f70c2b86b4097e237e9c9a7de8cf7ca80fe35527a60b19b89b57d444ec6",
+      "item_id": "hsk4.word_37.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_37.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiàgé",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "narx",
+            "zh": "价格"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "价格",
+          "家具",
+          "沙发",
+          "打折"
+        ],
+        "pinyin": "",
+        "prompt": "narx",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "1dd16ae27d37ab90e5902d775ee418047c3721e2e7eb25d53448d3df1b0c3eab",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

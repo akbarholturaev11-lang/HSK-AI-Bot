@@ -1,0 +1,55 @@
+{
+  "digest": "f05f565b3170b23d9c3d2835471aaa198361906afd7334f8b2ef170beaa47d88",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a359c261dddd9005f2ed3296843aa4b20f1b0ba12952df2197ebaeb63c19910d",
+  "tasks": [
+    {
+      "exposure_id": "word.061da28906fdb796d3179a122199b6334454ca010b8d203917b7d097c487eb63",
+      "item_id": "hsk3.word_32.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_32.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "gōngyuán",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "боғ",
+            "zh": "公园"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "公园",
+          "明白",
+          "音乐",
+          "锻炼"
+        ],
+        "pinyin": "",
+        "prompt": "боғ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "a359c261dddd9005f2ed3296843aa4b20f1b0ba12952df2197ebaeb63c19910d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "5be1315734d5812770d3aafb943314536a3f80bfeeb9484ca479da35469af0bb",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b43f36b3167eff80780acc89e9a96869783c9cb5e706701e40c152b046a1ffcc",
+  "tasks": [
+    {
+      "exposure_id": "word.96d54accf7f1e6653717246e5810bfab5cf19aaf40b2aa9f382cdcd1e5e8c05c",
+      "item_id": "nhsk3.word_144.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_144.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "mùbiāo",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "мақсад",
+            "zh": "目标"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "发展",
+          "完成",
+          "目标",
+          "坚持"
+        ],
+        "pinyin": "",
+        "prompt": "мақсад",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "b43f36b3167eff80780acc89e9a96869783c9cb5e706701e40c152b046a1ffcc",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "7fe55507b9c349ebe0527bba61c0c94e53a01f34acc710f34eec0278e950cb5a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "38886ba642e11c14256c3a2d344e364fe8923dbf60d796c711c59ffcecf01e28",
+  "tasks": [
+    {
+      "exposure_id": "word.0d5164122c394c1cfdd68e94cc4863063f7258863a654bc0d71e140b7cb4a1b4",
+      "item_id": "nhsk3.word_19.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_19.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "huāyuán",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "сад",
+            "zh": "花园"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "洗衣机",
+          "层",
+          "花园",
+          "灯"
+        ],
+        "pinyin": "",
+        "prompt": "сад",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "38886ba642e11c14256c3a2d344e364fe8923dbf60d796c711c59ffcecf01e28",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

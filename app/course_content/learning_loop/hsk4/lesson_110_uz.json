@@ -1,0 +1,55 @@
+{
+  "digest": "28278fb6ea8307ca605661bf39b5e698d1e66733a2b735efa881ad3734149dc8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d7d4b7cc83fdb535bcc08db1a4c03879f8284123d304f4114c904f46aefe07b8",
+  "tasks": [
+    {
+      "exposure_id": "word.43ae8632ebb1aec9be2020de34015c2f50aaf247139338072b996f009c56b1dd",
+      "item_id": "hsk4.word_110.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_110.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yǎnyuán",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "aktyor",
+            "zh": "演员"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "观众",
+          "京剧",
+          "演员",
+          "厚"
+        ],
+        "pinyin": "",
+        "prompt": "aktyor",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "d7d4b7cc83fdb535bcc08db1a4c03879f8284123d304f4114c904f46aefe07b8",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

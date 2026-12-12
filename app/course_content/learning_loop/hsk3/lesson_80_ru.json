@@ -1,0 +1,55 @@
+{
+  "digest": "298bba8e7a8ca98e71182804464c57ea615fae1274f785ee50fe7bf57f3d4655",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "5c043c2d88ca95e4f3d2b88c5e155dee634b601a493a2fa18e2c62e4431c96f1",
+  "tasks": [
+    {
+      "exposure_id": "word.a17c57f978ba3ed981fafa6acd9dd8892542df00760398fb77c07098a50382d1",
+      "item_id": "hsk3.word_80.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_80.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiérì",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "праздник",
+            "zh": "节日"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "极（了）",
+          "节日",
+          "花",
+          "新闻"
+        ],
+        "pinyin": "",
+        "prompt": "праздник",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "5c043c2d88ca95e4f3d2b88c5e155dee634b601a493a2fa18e2c62e4431c96f1",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

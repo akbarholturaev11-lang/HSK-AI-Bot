@@ -22,7 +22,7 @@ from app.db.models.course_mistake import CourseMistake
 from app.db.models.course_word_mastery import CourseWordMastery
 from app.services.course_daily_window import local_day_key
 from app.services.course_learning_loop_service import (
-    Assignment, CourseLearningLoopService, EXPERIMENT_ID, _utc, assignment_bucket, has_capability,
+    Assignment, CourseLearningLoopService, EXPERIMENT_ID, RUN_SOURCE, _utc, assignment_bucket, has_capability,
 )
 from app.services.course_levels import COURSE_LEVEL_SPECS, content_level, level_spec
 from app.services.course_v3_parts import total_parts
@@ -264,7 +264,7 @@ class CourseKnowledgeCollectionService:
             .group_by(CourseMistake.correct_answer, CourseMistake.source).limit(MAX_WORDS * len(SEED_SOURCES)))).all())
         events = list((await self.session.execute(select(Event.id, Event.dedupe_key, Event.created_at,
             func.substr(Event.payload_json, 1, 4097).label("payload_json")).where(Event.user_id == user.id,
-            Event.source == EXPERIMENT_ID, Event.event_name == "learning_loop_receipt_answered",
+            Event.source == RUN_SOURCE, Event.event_name == "learning_loop_receipt_answered",
             Event.payload_json.contains('"collection":'),
             Event.created_at >= assignment.ab_enrolled_at, Event.created_at <= now)
             .order_by(Event.created_at.desc(), Event.id.desc()).limit(FACT_LIMIT + 1))).all())

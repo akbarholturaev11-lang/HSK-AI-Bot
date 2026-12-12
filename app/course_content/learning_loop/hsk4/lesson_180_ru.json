@@ -1,0 +1,55 @@
+{
+  "digest": "4faec49860d7ca982f3233130c6588dc0a92a40d2709ee3ff2b37a3c2af4e323",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a7f55aeade1c2488c12ee6cf931a0ddcf1225dec262b624055f236bb240233f6",
+  "tasks": [
+    {
+      "exposure_id": "word.19e2c7c30d9e34a0e84abdfb51ef596b825269844394d5ebcb1770a111bf66e2",
+      "item_id": "hsk4.word_180.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_180.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "suān",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "кислый",
+            "zh": "酸"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "香",
+          "收拾",
+          "出发",
+          "酸"
+        ],
+        "pinyin": "",
+        "prompt": "кислый",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "a7f55aeade1c2488c12ee6cf931a0ddcf1225dec262b624055f236bb240233f6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "d05e1ba1d79b1eb3158fa841913db2fc2ee5bddda9cf8892c70f838b708b673a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b6b5858f05a66fdb92824096ac0852e6031fda611be4adeb92ff6a3ff36a7580",
+  "tasks": [
+    {
+      "exposure_id": "word.f862d48148f9c0dca06d0b02afd957468a8a9f0b512617044840d3811668bcf8",
+      "item_id": "hsk2.word_49.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_49.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xīguā",
+            "source_ref": "active_words.5",
+            "speaker": "B",
+            "translation": "арбуз",
+            "zh": "西瓜"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "西瓜",
+          "鸡蛋",
+          "帮助",
+          "课"
+        ],
+        "pinyin": "",
+        "prompt": "арбуз",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.5"
+      ],
+      "source_sha": "b6b5858f05a66fdb92824096ac0852e6031fda611be4adeb92ff6a3ff36a7580",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

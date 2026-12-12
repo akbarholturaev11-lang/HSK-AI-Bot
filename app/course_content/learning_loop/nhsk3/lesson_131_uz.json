@@ -1,0 +1,55 @@
+{
+  "digest": "26cf3e8b0a26dd8fb8708753dfc59c760b1a9e6b681773dcc5cf413d13c38543",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c6f867c9762f691c4286e244e12fea4037402c687f799f57efcc0140e64de192",
+  "tasks": [
+    {
+      "exposure_id": "word.d5b1af60d2566bc446c29501f167668a6bf0eb7e3121c2d261c63356c546afc0",
+      "item_id": "nhsk3.word_131.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_131.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dàochù",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "har yerda",
+            "zh": "到处"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "到处",
+          "继续",
+          "同意",
+          "可"
+        ],
+        "pinyin": "",
+        "prompt": "har yerda",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c6f867c9762f691c4286e244e12fea4037402c687f799f57efcc0140e64de192",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

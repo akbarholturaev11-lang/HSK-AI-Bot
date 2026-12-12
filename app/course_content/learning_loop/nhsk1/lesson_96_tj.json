@@ -1,0 +1,55 @@
+{
+  "digest": "37cad673534ceba613d20ee4a15627d48a14e738b37be096446690acb78dd4cd",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "932e5ad032b924a4600d9c654e69008e25ec49f57e529755a3c4d877b3da1660",
+  "tasks": [
+    {
+      "exposure_id": "word.52cc61e2c3d332cf1f80d0e34ba00d51249296babb8509d0d0c6ad3ac24643bf",
+      "item_id": "nhsk1.word_96.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_96.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tāmen",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "онҳо (занон)",
+            "zh": "她们"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "她们",
+          "上学",
+          "小学生",
+          "晚"
+        ],
+        "pinyin": "",
+        "prompt": "онҳо (занон)",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "932e5ad032b924a4600d9c654e69008e25ec49f57e529755a3c4d877b3da1660",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

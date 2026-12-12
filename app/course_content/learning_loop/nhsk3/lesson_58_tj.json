@@ -1,0 +1,55 @@
+{
+  "digest": "53e6bbca64a7abc7251d8e3f2808be6016debf8447d241898c155ac7a28e0ee9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "817ec3543125f1de2eabb4ebe8711d3f6707d483790548d050b8695ba55f9dfc",
+  "tasks": [
+    {
+      "exposure_id": "word.4215b95932df6dc3b8fdd65f0a4646c590ea1ca082a9a57a4ecca4baf4447876",
+      "item_id": "nhsk3.word_58.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_58.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yǐhòu",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "баъд; баъд аз ин",
+            "zh": "以后"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "胖",
+          "羽毛球",
+          "以后",
+          "健康"
+        ],
+        "pinyin": "",
+        "prompt": "баъд; баъд аз ин",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "817ec3543125f1de2eabb4ebe8711d3f6707d483790548d050b8695ba55f9dfc",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

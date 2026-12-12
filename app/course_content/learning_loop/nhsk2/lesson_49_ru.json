@@ -1,0 +1,55 @@
+{
+  "digest": "884d579a74fd2147809f6e31f6b90dd533a5f564f1b929b13b6f77a71c65f2ae",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "177335a470d08c17a207ef123424c4e5870b3b6f3b4b1996ad1ef63c38f46df3",
+  "tasks": [
+    {
+      "exposure_id": "word.3a26a28515066dd041b5862344e66e1c7d87f4fbeec26a67234cc6617a4444dd",
+      "item_id": "nhsk2.word_49.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_49.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tí",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "вопрос; задача",
+            "zh": "题"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "错",
+          "本子",
+          "还是",
+          "题"
+        ],
+        "pinyin": "",
+        "prompt": "вопрос; задача",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "177335a470d08c17a207ef123424c4e5870b3b6f3b4b1996ad1ef63c38f46df3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

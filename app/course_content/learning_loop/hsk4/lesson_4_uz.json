@@ -1,0 +1,55 @@
+{
+  "digest": "4012757322e11a5d2287a07046d3df45a8f7889509ede22fe982c0920588ed60",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7e393664b7951d117bf0f3886d7222e54ee1c40544d20072051bdf72c39354b3",
+  "tasks": [
+    {
+      "exposure_id": "word.f8b52059b65afc27a29b73de2893a39c0a099c51bd223a7ea0309ace33fea518",
+      "item_id": "hsk4.word_4.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_4.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shēnghuó",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "hayot; yashamoq",
+            "zh": "生活"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "浪漫",
+          "幸福",
+          "生活",
+          "刚"
+        ],
+        "pinyin": "",
+        "prompt": "hayot; yashamoq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7e393664b7951d117bf0f3886d7222e54ee1c40544d20072051bdf72c39354b3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

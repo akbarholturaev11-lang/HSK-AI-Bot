@@ -1,0 +1,55 @@
+{
+  "digest": "26b27efa8837dc35dc3fd7994f4b0d9a4b92d31f255cd00bf24e0f164bc312a9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "3f776378c55b68821fa04942c1667174c02939d6d4cd6ce1db85d8437efd162c",
+  "tasks": [
+    {
+      "exposure_id": "word.dec1f6d0f039416d74772d232b0c05a52716d95630890c19acc4ce3937567421",
+      "item_id": "hsk4.word_181.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_181.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiàohua",
+            "source_ref": "active_words.16",
+            "speaker": "B",
+            "translation": "шӯхӣ, латифа",
+            "zh": "笑话"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "南方",
+          "笑话",
+          "航班",
+          "加油站"
+        ],
+        "pinyin": "",
+        "prompt": "шӯхӣ, латифа",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.16"
+      ],
+      "source_sha": "3f776378c55b68821fa04942c1667174c02939d6d4cd6ce1db85d8437efd162c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

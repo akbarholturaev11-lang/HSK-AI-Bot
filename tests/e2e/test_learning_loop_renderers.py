@@ -63,6 +63,50 @@ ROLE_CLIP = (b"RIFF" + struct.pack("<I", 36 + len(_PCM)) + b"WAVEfmt " + struct.
              + b"data" + struct.pack("<I", len(_PCM)) + _PCM)
 
 
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("host", HOSTS)
+def test_paced_group_changes_preserve_the_next_material_and_official_cursor(engine, host):
+    server = LoopServer("uz", "mission")
+    segment_ref = "lesson:hsk1:1:section:2:card:1"
+    paced = {"version": 1, "learning_loop": {"delivery_version": "paced_words_v1",
+             "segment_starts": [segment_ref], "items": []}}
+    fixture = make_host(host, server, paced, "uz")
+    with sync_playwright() as pw:
+        browser, context = launch(pw, engine, 320)
+        try:
+            page = fixture.open(context, "uz")
+            errors = watch_errors(page)
+            result = page.evaluate("""({ref,plan}) => {
+              const q = Flow.queue, boundary = q.findIndex(c=>c._materialRef===ref);
+              if(boundary<1)throw Error('missing boundary');
+              Flow.i=boundary;renderFlowCard();
+              const counter=document.querySelector('#f-count').textContent;
+              const invalid=studySegments({learning_loop:{delivery_version:'paced_words_v1',segment_starts:[ref,ref]}},q);
+              const base=studySegments({learning_loop:{items:[]}},q);
+              const at=q.findIndex(c=>c._sPurpose==='practice'&&c._materialRef);
+              if(at<0)throw Error('missing practice');
+              Flow.i=at;saveLessonResume();
+              const expected=q[at+1]._materialRef;
+              const changed=q.slice();changed.splice(at,1);
+              Flow.queue=changed;
+              const resumed=loadLessonResume('hsk1',1,changed.length);
+              Flow.queue=q;Flow.i=boundary;
+              const progress=document.querySelector('#f-prog').style.width;
+              return {counter,invalid,base,found:changed[resumed]._materialRef===expected,
+                      progress,whole:Math.round(boundary/q.length*100)+'%',
+                      fits:document.documentElement.scrollWidth<=window.innerWidth};
+            }""", {"ref": segment_ref, "plan": paced})
+            assert result["counter"].startswith("2/2 · 1/")
+            assert result["invalid"] is None and result["base"] is None
+            assert result["found"] and result["fits"]
+            assert result["progress"] == result["whole"]
+            assert not errors
+        finally:
+            context.close()
+            browser.close()
+
+
 def copy(lang):
     return json.loads((ROOT / f"localization/ui/{lang}/course.json").read_text("utf-8"))["messages"]
 

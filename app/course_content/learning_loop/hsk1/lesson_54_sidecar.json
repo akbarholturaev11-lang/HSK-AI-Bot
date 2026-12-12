@@ -1,9 +1,51 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "hsk1.word_54.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.word_54.v1",
+      "model": {
+        "pinyin": "píngguǒ",
+        "ru": "яблоко",
+        "tj": "себ",
+        "uz": "olma",
+        "zh": "苹果"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:54:section:1:card:1",
+        "lesson:hsk1:54:section:1:card:2",
+        "lesson:hsk1:54:section:1:card:3",
+        "lesson:hsk1:54:section:1:card:4",
+        "lesson:hsk1:54:section:1:card:5",
+        "lesson:hsk1:54:section:1:card:6",
+        "lesson:hsk1:54:section:1:card:7",
+        "lesson:hsk1:54:section:1:card:8",
+        "lesson:hsk1:54:section:1:card:9",
+        "lesson:hsk1:54:section:1:card:10",
+        "lesson:hsk1:54:section:1:card:11",
+        "lesson:hsk1:54:section:2:card:1",
+        "lesson:hsk1:54:section:2:card:2",
+        "lesson:hsk1:54:section:2:card:3"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «яблоко».",
+        "tj": "Калимаи чиниро бо маънои «себ» мешиносам.",
+        "uz": "«olma» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "hsk1.word_54.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 54,
     "level": "hsk1",
     "next_question": null,
@@ -14,7 +56,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "193ffcb95b17da3799c26e53a241b09d8edebe08fcdce47f2243cbc42c065b77",
+  "digest": "ce252de5eefb381fb5d0671eedb4f611bd6c28e7b5a8d12b3a648c7eb4a557ab",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

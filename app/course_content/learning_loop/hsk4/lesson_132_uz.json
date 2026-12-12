@@ -1,0 +1,55 @@
+{
+  "digest": "788505f4ddd5aac3814d0b10c869c21f608c68d8f7af030ceaf35ad15fc5e385",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "3d6feffb94e5b712ed8ecaf5705d999e0d67b40fe41231d1bf35834ca32adae7",
+  "tasks": [
+    {
+      "exposure_id": "word.1da161aa02ff6e8b4690cb9de1b58ba7775c1f2977de895987384cf45347069c",
+      "item_id": "hsk4.word_132.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_132.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hùshi",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "hamshira",
+            "zh": "护士"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "打针",
+          "管理",
+          "表扬",
+          "护士"
+        ],
+        "pinyin": "",
+        "prompt": "hamshira",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "3d6feffb94e5b712ed8ecaf5705d999e0d67b40fe41231d1bf35834ca32adae7",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

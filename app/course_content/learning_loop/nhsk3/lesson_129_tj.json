@@ -1,0 +1,55 @@
+{
+  "digest": "9dae4ee2a98a9c78466fb476d4832966945e0ce2634cbceb662fafe2414bd46d",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "ff9acf6610366001dbdd19036432fd9b23f224aa1cb5ec2886452770c54be4ac",
+  "tasks": [
+    {
+      "exposure_id": "word.1063711520358835f6a259f5f4fc338c5a129100875857c11c15121187fcc694",
+      "item_id": "nhsk3.word_129.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_129.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lóutī",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "зинапоя",
+            "zh": "楼梯"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "向",
+          "楼梯",
+          "生气",
+          "害怕"
+        ],
+        "pinyin": "",
+        "prompt": "зинапоя",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "ff9acf6610366001dbdd19036432fd9b23f224aa1cb5ec2886452770c54be4ac",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

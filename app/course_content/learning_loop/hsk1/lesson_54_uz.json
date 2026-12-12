@@ -1,0 +1,55 @@
+{
+  "digest": "6e1126948292300a45c09f8bd9f99039d289f91b93071255f881b4ec43455230",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "07fa2a4702f8c40522622b7a90b5d09afd99654234f2d588eb8c6c4c0c6ef5fd",
+  "tasks": [
+    {
+      "exposure_id": "word.ab1b81d86d4d55bc9ab42a7d30fcba5a37c8a1d824e8ab7ae16bb8149b2f23d0",
+      "item_id": "hsk1.word_54.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.word_54.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "píngguǒ",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "olma",
+            "zh": "苹果"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "东西",
+          "苹果",
+          "一点儿",
+          "看见"
+        ],
+        "pinyin": "",
+        "prompt": "olma",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "07fa2a4702f8c40522622b7a90b5d09afd99654234f2d588eb8c6c4c0c6ef5fd",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

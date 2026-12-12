@@ -1,0 +1,55 @@
+{
+  "digest": "a7ca4c823d2b75f9b6189ef96b3e6e0b09c768f75dc65ec325e279fb347ba7af",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d21c47757a7f3509157eebd88bf3ca09eba206d067797bfcc2ae044b1a3eb177",
+  "tasks": [
+    {
+      "exposure_id": "word.3edac8b362e9ee993362396928e35703be79d0cd54e4cfc7031a64953e6bf541",
+      "item_id": "hsk2.word_27.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_27.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "miàntiáo",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "ugra",
+            "zh": "面条"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "好吃",
+          "打篮球",
+          "羊肉",
+          "面条"
+        ],
+        "pinyin": "",
+        "prompt": "ugra",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "d21c47757a7f3509157eebd88bf3ca09eba206d067797bfcc2ae044b1a3eb177",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

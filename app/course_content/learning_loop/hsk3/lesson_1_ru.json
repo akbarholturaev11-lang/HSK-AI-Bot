@@ -1,0 +1,55 @@
+{
+  "digest": "5480ceee62c810dc38537206a9ea72adf24030776bec1441980975b09a7792e0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "5c19e796bda6476e1c1fb94011d25a4df460237e721e63a55ee003ea249978d7",
+  "tasks": [
+    {
+      "exposure_id": "word.e3fadfefa33c6d8ed1f4601eff25f704accf0f9a22560b0d837e7e15bf6bb017",
+      "item_id": "hsk3.word_1.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_1.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhōumò",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "выходные, конец недели",
+            "zh": "周末"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "打算",
+          "跟",
+          "周末",
+          "啊"
+        ],
+        "pinyin": "",
+        "prompt": "выходные, конец недели",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "5c19e796bda6476e1c1fb94011d25a4df460237e721e63a55ee003ea249978d7",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "f183a8eeac647f3686c8cc63f0160f6834f5465aae662b8a55658291862820f2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "bd735715cf21032235479c0aa1ed099f29c12c09d3d4b57c1646b4457b372104",
+  "tasks": [
+    {
+      "exposure_id": "word.e4521fa5dae0ecb7958efe01199361e21425c90dd62ff3792908201d5574887e",
+      "item_id": "hsk4.word_102.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_102.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yán",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "tuz",
+            "zh": "盐"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "盐",
+          "并且",
+          "也许",
+          "商量"
+        ],
+        "pinyin": "",
+        "prompt": "tuz",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "bd735715cf21032235479c0aa1ed099f29c12c09d3d4b57c1646b4457b372104",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

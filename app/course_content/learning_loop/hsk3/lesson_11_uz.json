@@ -1,0 +1,55 @@
+{
+  "digest": "5cbb2c0a0f1d4937a8137dada2c7762262d72943890b1f5b998c29851e2eef50",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "814af433f9a698a8b67bf903313723eddb2fdf20a3c76c4e96c7cafd60b5a2d7",
+  "tasks": [
+    {
+      "exposure_id": "word.dcda10418f3917d986ca75a7bae872e0b74605b5e8e78500f7e9f69cac73a734",
+      "item_id": "hsk3.word_11.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_11.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qíshí",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "aslida, haqiqatan",
+            "zh": "其实"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "瘦",
+          "其实",
+          "胖",
+          "伞"
+        ],
+        "pinyin": "",
+        "prompt": "aslida, haqiqatan",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "814af433f9a698a8b67bf903313723eddb2fdf20a3c76c4e96c7cafd60b5a2d7",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

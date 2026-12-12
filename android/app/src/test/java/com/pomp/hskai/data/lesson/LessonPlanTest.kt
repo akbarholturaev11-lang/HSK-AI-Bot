@@ -24,6 +24,26 @@ class LessonPlanTest {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    @Test
+    fun pacingUsesOriginalRefsAfterOmissionsAndNeverChangesLessonCompletion() {
+        val ref = "lesson:hsk1:3:section:3:card:1"
+        fun deck(refs: String, version: String = "paced_words_v1") = applied(
+            """{"version":1,"omit":[{"section_no":2,"card_no":1}],
+            "learning_loop":{"delivery_version":"$version","segment_starts":[$refs]}}"""
+        ).second
+        val lesson = deck(""""$ref"""")
+        assertEquals(listOf(4), lesson.segmentStarts)
+        assertEquals(7, lesson.cards.size)
+        val state = com.pomp.hskai.feature.lesson.LessonUiState(lesson = lesson, cardIndex = 4)
+        assertEquals("2/2 · 1/3", state.studyCounter)
+        assertEquals("5 / 7", state.copy(isStale = true).studyCounter)
+        assertEquals(4f / 7f, state.progress, 0.0001f)
+        for (other in listOf(deck(""""$ref","$ref""""), deck(""""$ref"""", "future"), deck("null"))) {
+            assertTrue(other.segmentStarts.isEmpty())
+            assertEquals(lesson.cards, other.cards)
+        }
+    }
+
     private val choice =
         """{"type":"hanzi_choice","prompt":"?","title":"?","options":["你","好"],"correct_index":0,"explanation":"?"}"""
 

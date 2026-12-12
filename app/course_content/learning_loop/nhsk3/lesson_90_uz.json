@@ -1,0 +1,55 @@
+{
+  "digest": "7de3240ca34d93e01320723bb0320c1d6ea2d6f7df7df6b56d95992fd77f1edb",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "92efffb441e1af5d912720cdae748cf2e81b8ae3853dbd4b8dae73d9357247ad",
+  "tasks": [
+    {
+      "exposure_id": "word.ff32d2b5afc51606aa6ab933ab07695df875bb0cba7832811edac9f371d66097",
+      "item_id": "nhsk3.word_90.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_90.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dìfang",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "joy",
+            "zh": "地方"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "刚才",
+          "地方",
+          "刮",
+          "工作日"
+        ],
+        "pinyin": "",
+        "prompt": "joy",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "92efffb441e1af5d912720cdae748cf2e81b8ae3853dbd4b8dae73d9357247ad",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

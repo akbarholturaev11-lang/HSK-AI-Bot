@@ -1,0 +1,55 @@
+{
+  "digest": "dde22c2e2c23ccad96a99f4595b2fb97cd69b6e891e60e757d2d2bf73d697d42",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c566ed7acfd1fb0a1ff0397386903a0aa781da633af6ae9c95c339e7539df95f",
+  "tasks": [
+    {
+      "exposure_id": "word.cb327fa4977bc4c8363329561c342d23010eae97e4a621ae32aa881fe2579e78",
+      "item_id": "hsk3.word_37.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_37.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bàn",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "половина",
+            "zh": "半"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "差",
+          "半",
+          "接",
+          "刻"
+        ],
+        "pinyin": "",
+        "prompt": "половина",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c566ed7acfd1fb0a1ff0397386903a0aa781da633af6ae9c95c339e7539df95f",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "fe52e4306c841fdfa9da34a06d4d14ff2b5cb0458efb42770d52e33c3d8b9a1c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "1ad6564b807f3243e80098bf4d555ae0739b49d7e43d05bea4bf743ee8f5a8b2",
+  "tasks": [
+    {
+      "exposure_id": "word.6cc40965fe7a12005cb6196831d15421a6bd5f23721fca764eb016664393f3d9",
+      "item_id": "hsk4.word_143.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_143.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhòngdiǎn",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "нуқтаи муҳим",
+            "zh": "重点"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "重点",
+          "预习",
+          "推",
+          "同情"
+        ],
+        "pinyin": "",
+        "prompt": "нуқтаи муҳим",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "1ad6564b807f3243e80098bf4d555ae0739b49d7e43d05bea4bf743ee8f5a8b2",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

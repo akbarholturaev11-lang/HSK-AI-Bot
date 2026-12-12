@@ -1,0 +1,55 @@
+{
+  "digest": "d8ae6bc0975e05a682c13de0e0fc080fb399f04a895bb9e4a2a466e741d0e426",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7103df83c4a2b440ab4327784b64fe03b510d7c5f45f8f24970cd2c7c706107c",
+  "tasks": [
+    {
+      "exposure_id": "word.c698653b4a445959eaf9edd30a47922b633aa7493b0b6f99cbd8c0fc09faa049",
+      "item_id": "hsk4.word_112.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_112.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jīchǔ",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "asos, poydevor",
+            "zh": "基础"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "吃惊",
+          "表演",
+          "基础",
+          "偶尔"
+        ],
+        "pinyin": "",
+        "prompt": "asos, poydevor",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "7103df83c4a2b440ab4327784b64fe03b510d7c5f45f8f24970cd2c7c706107c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "fdf1e857e0deb3068abf7a28dc151895e1da953346a19f01a5bbb5df6da6e197",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "f909ed12f3f2f19fab1401d2d0d36e16a203eb501dafdec170ca2729d1599c08",
+  "tasks": [
+    {
+      "exposure_id": "word.8e1e1103d1c01d8568305dbf4014cec66caa9a4297d0b4999ee9a6e6586a4dd8",
+      "item_id": "hsk2.word_4.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_4.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yǎnjing",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "глаза",
+            "zh": "眼睛"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "它",
+          "眼睛",
+          "新",
+          "要"
+        ],
+        "pinyin": "",
+        "prompt": "глаза",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f909ed12f3f2f19fab1401d2d0d36e16a203eb501dafdec170ca2729d1599c08",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

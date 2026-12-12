@@ -273,6 +273,19 @@ data class LessonUiState(
     val currentCard: LessonCard? get() = cards.getOrNull(cardIndex)
     val totalCards: Int get() = cards.size
 
+    /** The bar tracks official completion. The counter shows the current study group. */
+    val studyCounter: String
+        get() {
+            val total = totalCards.coerceAtLeast(1)
+            val index = cardIndex.coerceIn(0, total - 1)
+            val boundaries = lesson?.segmentStarts.orEmpty()
+            if (boundaries.isEmpty() || isStale) return "${index + 1} / $total"
+            val group = boundaries.count { it <= index }
+            val start = boundaries.getOrNull(group - 1) ?: 0
+            val end = boundaries.getOrNull(group) ?: total
+            return "${group + 1}/${boundaries.size + 1} · ${index - start + 1}/${end - start}"
+        }
+
     /** 0..1, for the progress bar. */
     val progress: Float
         get() = if (totalCards == 0) 0f else cardIndex.toFloat() / totalCards

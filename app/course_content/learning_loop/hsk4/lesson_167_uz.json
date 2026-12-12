@@ -1,0 +1,55 @@
+{
+  "digest": "2a76cd0b9fdbb69f5469ffb27470db62880dd7038b86cbd8f8e524aec686f7d3",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "69dadd3d7764db146c4adb11c762802683d19b2e3e84400ced6b55d193e80075",
+  "tasks": [
+    {
+      "exposure_id": "word.7597908dd325ddd0350b146db2a06df90985056c81a40daf8a9a1433c0435037",
+      "item_id": "hsk4.word_167.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_167.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yǎnjìng",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "ko'zoynak",
+            "zh": "眼镜"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "戴",
+          "眼镜",
+          "零钱",
+          "打招呼"
+        ],
+        "pinyin": "",
+        "prompt": "ko'zoynak",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "69dadd3d7764db146c4adb11c762802683d19b2e3e84400ced6b55d193e80075",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

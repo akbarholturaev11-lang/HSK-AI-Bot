@@ -1,0 +1,55 @@
+{
+  "digest": "e1ecf4da1be19384e1f891e3ec7fa95f1368d9b219cd1b0f7832e3b340a076da",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "4d0ce1d2b4b59e8395ae55d7e679c61ae154bf4ea3ff83e6ad7618872cbb5003",
+  "tasks": [
+    {
+      "exposure_id": "word.1a054fe69eff2f274b3610888a96086f01b8e0a15143249fbbc54503d743b57a",
+      "item_id": "nhsk1.word_67.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_67.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "nàr",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "u yer",
+            "zh": "那儿"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "女",
+          "那儿",
+          "穿",
+          "男"
+        ],
+        "pinyin": "",
+        "prompt": "u yer",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "4d0ce1d2b4b59e8395ae55d7e679c61ae154bf4ea3ff83e6ad7618872cbb5003",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

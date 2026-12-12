@@ -1,0 +1,55 @@
+{
+  "digest": "a419964d62a54be430011906a953f421c23878382edc3a40e3b0b3de436cf274",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e2c187b3f21615186a66ec83b08c5aa8870d1dc9c33c142a74980e6f121a607e",
+  "tasks": [
+    {
+      "exposure_id": "word.e3e05f90f70ed979fc9d39f3f46ce66098d35a6bf3f3537b248e84220578abd4",
+      "item_id": "nhsk2.word_2.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_2.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bāngmáng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "кӯмак кардан",
+            "zh": "帮忙"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "帮忙",
+          "不好意思",
+          "旅游",
+          "次"
+        ],
+        "pinyin": "",
+        "prompt": "кӯмак кардан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e2c187b3f21615186a66ec83b08c5aa8870d1dc9c33c142a74980e6f121a607e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

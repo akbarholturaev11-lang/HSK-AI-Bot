@@ -1,0 +1,55 @@
+{
+  "digest": "c0afb5d3e44b9b79013a89d54b33e23d6d0c95ce10c5332f303ea1bec601f1d3",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "802865d5a6e80123c5ca5ee65acf0785846a614251dd78e598168b05a5dc3270",
+  "tasks": [
+    {
+      "exposure_id": "word.eed779c777d67ab7ae3a168ec99020036b2d588a58c3dca6bfbf4b8b6fada402",
+      "item_id": "nhsk2.word_21.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_21.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shàngqù",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "yuqoriga ko‘tarilib bormoq",
+            "zh": "上去"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "下来",
+          "上去",
+          "上来",
+          "快"
+        ],
+        "pinyin": "",
+        "prompt": "yuqoriga ko‘tarilib bormoq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "802865d5a6e80123c5ca5ee65acf0785846a614251dd78e598168b05a5dc3270",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

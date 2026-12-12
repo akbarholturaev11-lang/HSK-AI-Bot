@@ -4813,6 +4813,16 @@ function loadLessonResume(level,lessonOrder,queueLength){
   try{
     var saved=JSON.parse(localStorage.getItem(lessonResumeKey(level,lessonOrder))||"null");
     if(!saved||Date.now()-Number(saved.at||0)>LESSON_RESUME_TTL_MS)return 0;
+    if(saved.ended===true)return queueLength;
+    // A changed optional deck can move the same uncompleted card. Find
+    // the first surviving original ref before falling back to legacy i.
+    if(Array.isArray(saved.nextRefs)&&saved.nextRefs.length&&Flow.queue){
+      for(var ref of saved.nextRefs.slice(0,128)){
+        if(typeof ref!=="string")continue;
+        var pos=Flow.queue.findIndex(function(c){return c&&c._materialRef===ref});
+        if(pos>=0)return pos;
+      }
+    }
     /* queue.length — oxirgi graded kartaning feedbackidan keyingi haqiqiy
        sentinel. Uni saqlasak app qayta ochilganda mastered karta takrorlanmaydi,
        renderFlowCard esa normal flowDone yo'liga o'tadi. */
@@ -4823,7 +4833,14 @@ function saveLessonResume(nextIndex){
   if(Flow.test||Flow.challenge||Flow.lessonIdx===null)return;
   var lesson=flowLesson();if(!lesson)return;
   var index=typeof nextIndex==="number"?nextIndex:Flow.i;
-  try{localStorage.setItem(lessonResumeKey((MAP&&MAP.level)||"hsk1",lesson.n),JSON.stringify({i:index,at:Date.now()}))}catch(e){}
+  var point={i:index,at:Date.now()},q=Flow.queue;
+  if(q&&q.studySegments){
+    if(index===q.length)point.ended=true;
+    else if(q[index]&&(q[index]._materialRef||q[index].type==="_picture_review")){
+      point.nextRefs=q.slice(index,index+128).map(function(c){return c&&c._materialRef}).filter(Boolean);
+    }
+  }
+  try{localStorage.setItem(lessonResumeKey((MAP&&MAP.level)||"hsk1",lesson.n),JSON.stringify(point))}catch(e){}
 }
 function clearLessonResume(level,lessonOrder){try{localStorage.removeItem(lessonResumeKey(level,lessonOrder))}catch(e){}}
 function lessonMasteryKey(level,lessonOrder){return"hsk_v3_mastery:v"+MASTERY_VERSION+":"+localUserScope()+":"+normalizeLevel(level||"hsk1")+":"+Number(lessonOrder||0)}
@@ -5045,7 +5062,14 @@ function startLesson(idx,opts){
     ?HSKLessonPresentation.beginLessonEntry(PWA_COURSE_HOST?{lang:LANG,character:"panda",showAfterMs:300,minVisibleMs:300}:{lang:LANG,character:"panda"}):null;
   var lv=MAP.level||"hsk1";
   reserveLessonStart(l).then(function(){return loadLessonData(lv,l.n)}).then(function(d){d=applyReservedP3Grammar(d,lv,l.n);
-    Flow.queue=buildQueue(d,{previewHalf:!!l.preview_half});Flow.exitRequired=((d.exit_ticket&&d.exit_ticket.required_objectives)||[]).slice();Flow.queue=restoreLessonMastery(lv,l.n,Flow.queue);Flow.i=typeof Flow._restoredResumeIndex==="number"?Flow._restoredResumeIndex:loadLessonResume(lv,l.n,Flow.queue.length);Flow.correct=0;Flow.graded=0;Flow.streak=0;Flow.mistakes=[];Flow.test=null;Flow.challenge=null;Flow.lessonIdx=idx;Flow.ad=null;Flow._cheered=false;Flow._wrongPending=false;Flow.startedAt=Date.now();
+    Flow.queue=buildQueue(d,{previewHalf:!!l.preview_half});Flow.exitRequired=((d.exit_ticket&&d.exit_ticket.required_objectives)||[]).slice();Flow.queue=restoreLessonMastery(lv,l.n,Flow.queue);
+    var segments=studySegments(lessonPlanOf(d,{previewHalf:!!l.preview_half}),Flow.queue);
+    if(segments){
+      Object.defineProperty(Flow.queue,"studySegments",{value:segments,configurable:true});
+      // Resuming can follow a time change or an operator pause.
+      delete LESSON_DATA_CACHE[lessonDataKey(lv,l.n)];
+    }
+    Flow.i=typeof Flow._restoredResumeIndex==="number"?Flow._restoredResumeIndex:loadLessonResume(lv,l.n,Flow.queue.length);Flow.correct=0;Flow.graded=0;Flow.streak=0;Flow.mistakes=[];Flow.test=null;Flow.challenge=null;Flow.lessonIdx=idx;Flow.ad=null;Flow._cheered=false;Flow._wrongPending=false;Flow.startedAt=Date.now();
     Flow.salesOutcome=d.outcome||null;Flow.salesNextOutcome=d.next_outcome_preview||null;rememberSalesValueContent(d);
     setLessonFlowControls();
     /* Eski levelardagi preview_half serverdan kelsa saqlanadi. HSK1 checkpoint
@@ -5090,6 +5114,28 @@ function lessonMaterialRef(d,sectionNo,cardNo){
   var level=normalizeLevel((d&&d.level)||(MAP&&MAP.level)||"hsk1");
   var lesson=Number((d&&d.lesson_id)||flowLessonOrder()||0);
   return "lesson:"+level+":"+lesson+":section:"+Number(sectionNo||0)+":card:"+Number(cardNo||0);
+}
+/* Every boundary points at a real card in this deck. The official cursor,
+   exit-ticket queue, score and whole-lesson progress bar stay continuous. */
+function studySegments(plan,queue){
+  var loop=plan&&plan.learning_loop,refs=loop&&loop.segment_starts;
+  if(!LOOP_CAPABLE||!loop||loop.delivery_version!=="paced_words_v1"||!Array.isArray(refs)||refs.length>32)return null;
+  var starts=[0];
+  for(var i=0;i<refs.length;i++){
+    var ref=refs[i];
+    if(typeof ref!=="string"||ref.indexOf("lesson:")!==0)return null;
+    var at=queue.findIndex(function(c){return c&&c._materialRef===ref});
+    if(at<=starts[starts.length-1])return null;
+    starts.push(at);
+  }
+  return starts;
+}
+function studyCount(){
+  var q=Flow.queue,starts=q.studySegments;
+  if(!starts||starts.length<2)return (Flow.i+1)+" / "+q.length;
+  var part=0;while(part+1<starts.length&&Flow.i>=starts[part+1])part++;
+  var start=starts[part],end=starts[part+1]||q.length;
+  return (part+1)+"/"+starts.length+" · "+(Flow.i-start+1)+"/"+(end-start);
 }
 function buildQueue(d,opts){
   var q=[];
@@ -5741,7 +5787,7 @@ function renderFlowCard(){
     writeTarget=c.source_words[0];writeInfo={pinyin:"",meaning:""};
   }
   setWriteBtn(writeTarget,writeInfo);
-  setFlowStage(c._sNo?(Flow.i+1)+" / "+Flow.queue.length:"",c._sNo?'<b>'+esc(c._sTitle||"")+'</b>':"");
+  setFlowStage(c._sNo?studyCount():"",c._sNo?'<b>'+esc(c._sTitle||"")+'</b>':"");
   if(c._repairSpacer)return cardRepairSpacer(c);
   if(c._guided)return cardGuidedRepair(c);
   if(t==="active_word")return cardWord(c);
@@ -6320,7 +6366,7 @@ function cardPictureReview(c){
   if(!words.length){Flow.answered=true;Flow.next();return}
   var skipText=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.skipText.copy1",{uz:"O‘tkazib yuborish",ru:"Пропустить",tj:"Гузарондан"})[LANG];
   var motion=!fxOff(),deck={order:words.map(function(_,k){return k}),tries:{},phase:"ask",timer:null},st=null;
-  setFlowStage((Flow.i+1)+" / "+Flow.queue.length,'<b>'+esc(pictureText("label"))+'</b>');
+  setFlowStage(studyCount(),'<b>'+esc(pictureText("label"))+'</b>');
   body.classList.add("has-lesson-pron");
   body.innerHTML='<div class="lesson-pron pic-review"><div class="qq">'+esc(pictureText("title"))+'</div><div class="pic-stage"><div class="pic-stack" id="pic-stack"></div></div><div class="pr-ctrl lesson-pron-controls"><div class="pr-micwrap"><button class="pr-mic" id="pic-btn" aria-label="'+esc(courseMessage("say",T().say))+'" onclick="window._picSay()"><i class="ti ti-microphone"></i></button></div><div class="pr-hint" role="status" id="pic-hint"></div><button class="pr-skip pron-skip" onclick="window._picSkip()">'+esc(skipText)+' <i class="ti ti-player-skip-forward"></i></button></div></div>';
   var stack=$("#pic-stack");

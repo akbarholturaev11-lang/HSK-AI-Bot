@@ -1,0 +1,55 @@
+{
+  "digest": "f4b7c1b929460e8a2d85ffe62dded58ef8f8bd75e40f63cb7c4240560dafea00",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "017df2fd51acbbcc73200218a02f6884829d87d32712e806af1067f8478125b2",
+  "tasks": [
+    {
+      "exposure_id": "word.cc81a9e959b9f81a1c0d54e6ba049a697a79e1e5f453b5246633d70ca3d1e43e",
+      "item_id": "hsk2.word_1.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_1.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lǚyóu",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "путешествовать",
+            "zh": "旅游"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "最",
+          "旅游",
+          "觉得",
+          "为什么"
+        ],
+        "pinyin": "",
+        "prompt": "путешествовать",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "017df2fd51acbbcc73200218a02f6884829d87d32712e806af1067f8478125b2",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "81482b2c485adcb31e816073f516733d5d937ea03bcf43cb8278b99703ae8015",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d9ce2d870b147c604ee4d3f44ea49879234c83514e0630b5f37f3f2e87521e0f",
+  "tasks": [
+    {
+      "exposure_id": "word.eef83e20194bb3f812d71c2d6ead207adf47e814592d90e75d27c303dd620845",
+      "item_id": "nhsk1.word_95.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_95.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiǎoxuéshēng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "boshlang‘ich maktab o‘quvchisi",
+            "zh": "小学生"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "小学生",
+          "上学",
+          "中学生",
+          "他们"
+        ],
+        "pinyin": "",
+        "prompt": "boshlang‘ich maktab o‘quvchisi",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "d9ce2d870b147c604ee4d3f44ea49879234c83514e0630b5f37f3f2e87521e0f",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

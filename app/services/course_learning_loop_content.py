@@ -6,6 +6,7 @@ authenticated adapters remain responsible for admission and commit boundaries.
 from __future__ import annotations
 
 import hashlib
+import re
 import json
 from pathlib import Path
 import unicodedata
@@ -66,14 +67,20 @@ class PresentedTurn(StrictContent):
 class ReceiptPresentation(StrictContent):
     family: Literal["scene", "mission"]
     scene_label: Text
-    turns: list[PresentedTurn] = Field(min_length=2, max_length=6)
-    target_turn_index: int = Field(ge=1, le=5)
+    turns: list[PresentedTurn] = Field(min_length=1, max_length=6)
+    target_turn_index: int = Field(ge=0, le=5)
     # Optional: receipts stored before staging keep validating unchanged.
     setting: Setting | None = None
     partner: Partner | None = None
 
     @model_validator(mode="after")
     def valid_pause(self):
+        if self.target_turn_index == 0:
+            # One private lexical model. No fabricated first speaker or scene.
+            if (self.family != "mission" or len(self.turns) != 1
+                    or not re.fullmatch(r"active_words\.(0|[1-9][0-9]{0,3})", self.turns[0].source_ref)):
+                raise ValueError("invalid word mission")
+            return self
         if self.target_turn_index >= len(self.turns) or len({turn.speaker for turn in self.turns}) != 2:
             raise ValueError("a source scene needs two roles and a real pause")
         return self
@@ -117,7 +124,7 @@ class PartLearningLoopContent(StrictContent):
     track: Literal["hsk20", "hsk30"]
     lesson_order: int = Field(ge=1, le=10000)
     source_sha: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
-    content_version: Literal["learning_loop_content_v1"]
+    content_version: Literal["learning_loop_content_v1", "learning_loop_words_v1"]
     can_do: CanDoMaterial | None = None
     available_task_ids: list[Reference] = Field(default_factory=list, max_length=24)
     # Common measurement (4.1): word-meaning probes for both arms. Separate from
@@ -172,10 +179,15 @@ class PartLearningLoopContent(StrictContent):
         return self.next_question.at(language) if admitted else None
 
 
-def review_fingerprints(root):
-    return tuple(hashlib.sha256((root / relative).read_bytes()).hexdigest() for relative in (
-        "localization/lessons/learning_loop_objectives.json",
-        "localization/lessons/nhsk2_grammar_uz_ru_tj.tsv"))
+WORD_REVIEW_PATH = "localization/lessons/learning_loop_words.json"
+
+
+def review_fingerprints(root, *, words=False):
+    catalog = (root / "localization/lessons/learning_loop_objectives.json").read_bytes()
+    if words:
+        catalog += b"\0" + (root / WORD_REVIEW_PATH).read_bytes()
+    return (hashlib.sha256(catalog).hexdigest(),
+            hashlib.sha256((root / "localization/lessons/nhsk2_grammar_uz_ru_tj.tsv").read_bytes()).hexdigest())
 
 
 def load_part_content(*, level, lesson_order, root=None):
@@ -190,7 +202,8 @@ def load_part_content(*, level, lesson_order, root=None):
     raw = json.loads(path.read_text(encoding="utf-8"))
     if set(raw) != {"content", "digest", "review_sha", "p3_sha"}:
         raise ValueError("invalid learning-loop sidecar envelope")
-    if (raw["review_sha"], raw["p3_sha"]) != review_fingerprints(root):
+    words = raw["content"].get("content_version") == "learning_loop_words_v1"
+    if (raw["review_sha"], raw["p3_sha"]) != review_fingerprints(root, words=words):
         return None
     if raw["digest"] != content_digest(raw["content"]):
         raise ValueError("learning-loop content digest changed")

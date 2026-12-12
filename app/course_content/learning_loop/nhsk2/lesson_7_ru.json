@@ -1,0 +1,55 @@
+{
+  "digest": "61bdb936c115cfb5804b8e3c826d7e96b2b9acf08799db77da4301bc281df789",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "62b07c67888461d577f7eeb09dac19214136b8f4d8f4cd73bcf090cf2c334ca4",
+  "tasks": [
+    {
+      "exposure_id": "word.3353552c0b4102c70ff91d417bbbf2d1b1ba02627cf52ee38be67e1e75cf761a",
+      "item_id": "nhsk2.word_7.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_7.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wàn",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "десять тысяч",
+            "zh": "万"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "万",
+          "打车",
+          "还是",
+          "啊"
+        ],
+        "pinyin": "",
+        "prompt": "десять тысяч",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "62b07c67888461d577f7eeb09dac19214136b8f4d8f4cd73bcf090cf2c334ca4",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

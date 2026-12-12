@@ -1,0 +1,55 @@
+{
+  "digest": "ff7dcddaaca0c848860ee2cf35e63c7b4ba179e0f8ec051f73ca19b35c66e370",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "608af5e872c9c75f536e54af5ed14a70ee4c6479a217efb5627315ccd7d15caf",
+  "tasks": [
+    {
+      "exposure_id": "word.cb327fa4977bc4c8363329561c342d23010eae97e4a621ae32aa881fe2579e78",
+      "item_id": "nhsk1.word_43.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.word_43.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bàn",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "половина",
+            "zh": "半"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "呢",
+          "半",
+          "上课",
+          "事"
+        ],
+        "pinyin": "",
+        "prompt": "половина",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "608af5e872c9c75f536e54af5ed14a70ee4c6479a217efb5627315ccd7d15caf",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

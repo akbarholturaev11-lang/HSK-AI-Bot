@@ -1,0 +1,55 @@
+{
+  "digest": "af12c272a282daa6412714c7a4b194418d7ba20c5c49b02c08b7e8daca1a5977",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "18840b074ed0bd6ae4c4da2bd3e66cac831cc280c34bada9a228f1adb994f4e0",
+  "tasks": [
+    {
+      "exposure_id": "word.952edf2b6d915ea48cc83bc7b8cc263b44ac2f64264f834ce33545a06f6bd11f",
+      "item_id": "nhsk2.word_59.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_59.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiǎoshíhou",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "в детстве",
+            "zh": "小时候"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "好",
+          "站",
+          "楼",
+          "小时候"
+        ],
+        "pinyin": "",
+        "prompt": "в детстве",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "18840b074ed0bd6ae4c4da2bd3e66cac831cc280c34bada9a228f1adb994f4e0",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

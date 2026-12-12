@@ -1,0 +1,55 @@
+{
+  "digest": "5d2bec13afbe0afa7bbeefb217118c0db83c35078a388b1b699d2ab76cd6a167",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "2f7aadb522ef0640a0346cb0e32f524b2d127d24830616ccfc4a9e78d2f85b31",
+  "tasks": [
+    {
+      "exposure_id": "word.39275425aea2684016233d7d3fdd30139568c3683d6b5d7cc1ad3d9387d40ebf",
+      "item_id": "hsk3.word_92.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_92.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qíngkuàng",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "вазъият, ҳолат",
+            "zh": "情况"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "口",
+          "情况",
+          "根据",
+          "渴"
+        ],
+        "pinyin": "",
+        "prompt": "вазъият, ҳолат",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "2f7aadb522ef0640a0346cb0e32f524b2d127d24830616ccfc4a9e78d2f85b31",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

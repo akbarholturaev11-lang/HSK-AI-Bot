@@ -1,0 +1,55 @@
+{
+  "digest": "a53824ccc31862c772ae661eb2a56f2bac5f16fb9fe70ba235473492498525a9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "623cfea5717ded0c1fef713d4ccc28471cdfb5da2ad1a50e9ec4b3e1a8d79cf0",
+  "tasks": [
+    {
+      "exposure_id": "word.a401ced1af4fab0d3c552ab8f3ee8a4665ccdc90181bd101a69f8312f41be685",
+      "item_id": "nhsk2.word_60.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_60.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shìqing",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "кор; ҳодиса; масъала",
+            "zh": "事情"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "正",
+          "事情",
+          "地铁",
+          "晴"
+        ],
+        "pinyin": "",
+        "prompt": "кор; ҳодиса; масъала",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "623cfea5717ded0c1fef713d4ccc28471cdfb5da2ad1a50e9ec4b3e1a8d79cf0",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

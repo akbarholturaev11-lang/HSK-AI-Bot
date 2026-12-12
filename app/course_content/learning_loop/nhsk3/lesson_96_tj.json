@@ -1,0 +1,55 @@
+{
+  "digest": "e61e9350084c4a2211fd5aa930baf1d2a5c36b9983b14c675e3c9009e6bb6b45",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c7b4aa522efdec647483ca4df40f3cb9ddea11461e13d0d119a7f8fd607e85b3",
+  "tasks": [
+    {
+      "exposure_id": "word.a85f8ce03c16f83826be6c76747e8dae2fa8eb5ead1fa726eb960782a24375be",
+      "item_id": "nhsk3.word_96.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_96.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiàtiān",
+            "source_ref": "active_words.22",
+            "speaker": "B",
+            "translation": "тобистон",
+            "zh": "夏天"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "公园",
+          "夏天",
+          "开花",
+          "街"
+        ],
+        "pinyin": "",
+        "prompt": "тобистон",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.22"
+      ],
+      "source_sha": "c7b4aa522efdec647483ca4df40f3cb9ddea11461e13d0d119a7f8fd607e85b3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

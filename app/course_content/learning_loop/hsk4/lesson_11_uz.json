@@ -1,0 +1,55 @@
+{
+  "digest": "0da90d71f8c73d1548f2f06280b1fbac84aebb6a6c03388c03f746d772f44dca",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e26213d664805d0672d710301ba1762304a827432dbc8f41994e5966ec6d9a6a",
+  "tasks": [
+    {
+      "exposure_id": "word.ca48d71688d0dc668bd8a26f04cb1c6a7a6f00b8f04130d2947b025e302a47d6",
+      "item_id": "hsk4.word_11.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_11.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "duǎnxìn",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "SMS, qisqa xabar",
+            "zh": "短信"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "聚会",
+          "正好",
+          "短信",
+          "联系"
+        ],
+        "pinyin": "",
+        "prompt": "SMS, qisqa xabar",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e26213d664805d0672d710301ba1762304a827432dbc8f41994e5966ec6d9a6a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

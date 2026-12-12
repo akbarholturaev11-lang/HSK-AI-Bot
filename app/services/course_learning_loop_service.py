@@ -23,7 +23,11 @@ from app.services.monitoring.backend import report_server_failure
 
 logger = logging.getLogger(__name__)
 EXPERIMENT_ID = "learning_loop_v1"
-SETTINGS_KEY = "course_learning_loop_v1"
+# The short pilot is closed. Keep its client capability, allocation seed
+# and answer-exposure fences. Only the paced run owns this clock and facts.
+DELIVERY_VERSION = "paced_words_v1"
+RUN_SOURCE = "learning_loop_" + DELIVERY_VERSION
+SETTINGS_KEY = "course_" + RUN_SOURCE
 EXPERIMENT_DURATION = timedelta(days=28)
 FINAL_REPORT_DELAY = timedelta(days=45)
 CAPABILITY_HEADER = "X-HSK-Course-Capabilities"
@@ -51,10 +55,10 @@ PLAN_TREATMENT = ("placed", "no_budget", "reservation_budget", "no_retrieval", "
 # offline). Reports count it at the server-accepted time, never the device's.
 OBSERVATION_PENDING_MAX_MS = 36 * 60 * 60 * 1000
 LATE_SECONDS = 60
-ASSIGNMENT_KEY = EXPERIMENT_ID + ":assigned:v1"
+ASSIGNMENT_KEY = RUN_SOURCE + ":assigned:v1"
 ALLOCATION_SEED = "learning_loop_v1:allocation:1"
 BASELINE_REVISION = "434c7af3b557dd147ff1977abf7c13d7d4e985cd"
-CONTENT_VERSION = "6d3b0a86a640a27791c0920c63f0bc807531811b"
+CONTENT_VERSION = DELIVERY_VERSION
 Client = Literal["telegram", "iphone_pwa", "android"]
 Mode = Literal["off", "shadow", "ab"]
 
@@ -196,7 +200,7 @@ class CourseLearningLoopService:
             # A signed OFF repair of corrupt/missing settings cannot silently
             # restart an experiment whose original enrollment already exists.
             prior = await self.session.scalar(select(Event.id).where(
-                Event.source == EXPERIMENT_ID, Event.event_name == ASSIGNED_EVENT).limit(1))
+                Event.source == RUN_SOURCE, Event.event_name == ASSIGNED_EVENT).limit(1))
             if prior is not None:
                 raise ValueError("learning_loop_invalid_settings")
         changed = (update.mode, update.veto) != (current.mode, current.veto)
@@ -213,13 +217,14 @@ class CourseLearningLoopService:
         # account history or accept a Telegram alias as the canonical owner.
         rows = (await self.session.scalars(select(Event).where(
             Event.user_id == user_id, Event.event_name == ASSIGNED_EVENT,
+            Event.source != EXPERIMENT_ID,  # closed pilot only, still reject unknown sources
         ).order_by(Event.id).limit(2))).all()
         if not rows:
             return None, False
         row = rows[0]
         try:
             data = Assignment.model_validate_json(row.payload_json or "")
-            valid = (len(rows) == 1 and row.source == EXPERIMENT_ID
+            valid = (len(rows) == 1 and row.source == RUN_SOURCE
                      and data.complete()
                      and row.dedupe_key == ASSIGNMENT_KEY
                      and row.user_id == user_id
@@ -238,7 +243,7 @@ class CourseLearningLoopService:
         try:
             async with self.session.begin_nested():
                 self.session.add(Event(user_id=user_id, telegram_id=None, event_name=name,
-                    source=EXPERIMENT_ID, dedupe_key=key, created_at=stamp, session_id=session_id,
+                    source=RUN_SOURCE, dedupe_key=key, created_at=stamp, session_id=session_id,
                     level=level, lesson_order=lesson_order,
                     payload_json=json.dumps(payload, sort_keys=True, separators=(",", ":"))))
                 await self.session.flush()
@@ -296,13 +301,13 @@ class CourseLearningLoopService:
                 _report_failure(client)
             if data or invalid:
                 await self._fact(user.id, FALLBACK_EVENT,
-                    f"{EXPERIMENT_ID}:fallback:{config.revision}:{stamp.date()}:{reason}",
+                    f"{RUN_SOURCE}:fallback:{config.revision}:{stamp.date()}:{reason}",
                     {"reason": reason, "client": client, "revision": config.revision}, stamp)
             return None
         if config.mode == "shadow" and data is None:
             bucket = assignment_bucket(user.id, shadow=True)
             await self._fact(user.id, SHADOW_EVENT,
-                f"{EXPERIMENT_ID}:shadow:{config.revision}:{stamp.date()}",
+                f"{RUN_SOURCE}:shadow:{config.revision}:{stamp.date()}",
                 {"shadow_seen_at": stamp.isoformat(), "client": client, "revision": config.revision,
                  "preview_arm": "treatment" if bucket < 50 else "control"}, stamp)
             return None
@@ -351,7 +356,7 @@ async def delivery_counts(db, *, since: datetime, now: datetime) -> dict:
     coverage facts, not delivery success, exposure or learning outcomes.
     """
     dialect = db.get_bind().dialect.name
-    window = (Event.source == EXPERIMENT_ID, Event.created_at >= since, Event.created_at <= now)
+    window = (Event.source == RUN_SOURCE, Event.created_at >= since, Event.created_at <= now)
     arm, probe, treatment = (_payload_word(dialect, key) for key in ("arm", "probe", "treatment"))
     by_arm = (await db.execute(select(arm, func.count(), func.count(func.distinct(Event.user_id)))
         .join(User, User.id == Event.user_id).where(Event.event_name == PLAN_EVENT, *window)
@@ -410,7 +415,7 @@ async def allocation_counts(db, *, since: datetime, now: datetime) -> dict:
     The outcome report remains unavailable until task 4.3.
     """
     rows = (await db.execute(select(Event.event_name, func.count(), func.count(func.distinct(Event.user_id)))
-        .join(User, User.id == Event.user_id).where(Event.source == EXPERIMENT_ID,
+        .join(User, User.id == Event.user_id).where(Event.source == RUN_SOURCE,
             Event.event_name.in_(EVENT_NAMES + RECEIPT_EVENT_NAMES + RESULT_EVENT_NAMES), Event.created_at >= since, Event.created_at <= now)
         .group_by(Event.event_name))).all()
     counts = {name: (facts, accounts) for name, facts, accounts in rows}

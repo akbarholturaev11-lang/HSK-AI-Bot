@@ -1,0 +1,55 @@
+{
+  "digest": "5720d53b18c8a33be7989766a256c88f2f83c053ad0159863a8319f3f9d14e43",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "dad8ce96021ea9e40c40796b95f54cb8a9fcc79f80e609a3097662b0c4368435",
+  "tasks": [
+    {
+      "exposure_id": "word.8ea337828895f6287552906d25316904ba8c7d854646c7e0b413c18061b88565",
+      "item_id": "nhsk3.word_138.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_138.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "āyí",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "тётя",
+            "zh": "阿姨"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "阿姨",
+          "大概",
+          "叔叔",
+          "联欢"
+        ],
+        "pinyin": "",
+        "prompt": "тётя",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "dad8ce96021ea9e40c40796b95f54cb8a9fcc79f80e609a3097662b0c4368435",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

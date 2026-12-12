@@ -1,0 +1,55 @@
+{
+  "digest": "d349c13c3cc218c4267d9c22629429dd4a2218bdf18dd32fd79744df2cd834e5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "66305875384af212976fd439e27e167af404f160cf7647d53da53cfa88d4ac49",
+  "tasks": [
+    {
+      "exposure_id": "word.1a0ca86c809c5714af7d8a818ceebd271a06a6883224ae340c2ce1c05716e296",
+      "item_id": "hsk1.word_15.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.word_15.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jǐ",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "сколько",
+            "zh": "几"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "了",
+          "几",
+          "女儿",
+          "岁"
+        ],
+        "pinyin": "",
+        "prompt": "сколько",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "66305875384af212976fd439e27e167af404f160cf7647d53da53cfa88d4ac49",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

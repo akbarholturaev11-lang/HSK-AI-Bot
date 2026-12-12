@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from sqlalchemy import func, insert, select
 
+from app.services.course_learning_loop_service import RUN_SOURCE
 from app.admin_api.pwa_analytics_learning_loop import qualified_day_report
 from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
 from app.db.models.course_xp_event import CourseXpEvent as XP
@@ -27,7 +28,7 @@ class ProbeReportTests(unittest.IsolatedAsyncioTestCase):
         else:
             payload.update(purpose="probe_immediate" if phase == "immediate" else "probe_delayed")
         payload.update(extra)
-        return dict(user_id=uid, source="learning_loop_v1", event_name="learning_loop_" + stage,
+        return dict(user_id=uid, source=RUN_SOURCE, event_name="learning_loop_" + stage,
             dedupe_key=f"probe-test:{unit}:{stage}:{seq}", payload_json=json.dumps(payload,sort_keys=True,separators=(",",":")),
             created_at=STAMP+timedelta(hours=hours))
 

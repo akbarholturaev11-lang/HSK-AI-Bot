@@ -86,3 +86,16 @@ prevents the reviewed fruit window from silently expanding over that line.
   temporary CHECK constraint and still preserve the accepted verdict/progress/XP;
   a real competing owner lock also times out without changing the committed
   result. Sanitized failure sites reach the existing Admin Inbox.
+
+## Recognition missions and checkpoint retrieval
+
+A valid private pack can remain unreachable when a checkpoint has no
+retention review. The planner accepts an actual graded dialogue recall
+before novelty on those checkpoints. Never invent a review or remove a
+required card to make room. Preserve the same probe population in both arms.
+
+A failed dialogue review does not certify individual translations or
+distractors. Pin the reviewed word, alternatives and localized meaning to
+the original lesson. Reject wrong-source, duplicate or ambiguous choices.
+The compiler check, private receipt tests and all-level goal/minute matrix
+cover admission, answer withholding, reachable exercises and original order.

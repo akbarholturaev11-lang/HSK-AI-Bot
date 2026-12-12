@@ -1,0 +1,55 @@
+{
+  "digest": "8b399ed521c77d42f920aeb74471183ecf930cf3fd14ba2e383fdf2548dc04a5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "9439e2abdc4280191abe2af0e77e6ac566b4d314df9f0b650c76cc93a59c39cf",
+  "tasks": [
+    {
+      "exposure_id": "word.9f8e2ae0f013326491e90cd820b4f11391191511ebb54f0d020a6aef436afe6c",
+      "item_id": "hsk3.word_93.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_93.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hòulái",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "баъдтар, баъдан",
+            "zh": "后来"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "请假",
+          "后来",
+          "一共",
+          "邻居"
+        ],
+        "pinyin": "",
+        "prompt": "баъдтар, баъдан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "9439e2abdc4280191abe2af0e77e6ac566b4d314df9f0b650c76cc93a59c39cf",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

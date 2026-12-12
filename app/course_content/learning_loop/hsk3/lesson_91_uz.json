@@ -1,0 +1,55 @@
+{
+  "digest": "0cd6459c2b9f50ba3391162272564854d2eaa3937353dc6f62eb134d58725dab",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d14e877bdaf382a7dd7de01743064b1a8a55e8974f06bcf4327060ab542ba80d",
+  "tasks": [
+    {
+      "exposure_id": "word.5a3ee72830ff1f7e3e83e3eb289f16bc0676249cea19b24662f7dae307446efa",
+      "item_id": "hsk3.word_91.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_91.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "juédìng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "qaror qilmoq",
+            "zh": "决定"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "必须",
+          "选择",
+          "决定",
+          "冬(天)"
+        ],
+        "pinyin": "",
+        "prompt": "qaror qilmoq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "d14e877bdaf382a7dd7de01743064b1a8a55e8974f06bcf4327060ab542ba80d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

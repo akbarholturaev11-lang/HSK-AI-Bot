@@ -1,0 +1,55 @@
+{
+  "digest": "939df34217d25350eea841ce93943a2089434296ba1979edf0f8079413052cea",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "56cedb2d4812a2fd88983357ecde8e16c356a1eead187b575035f0fbb41e8e94",
+  "tasks": [
+    {
+      "exposure_id": "word.11b9e5b964805fa4ae8fc68894e0eb17dd1c0887f648a3ed921d549612ec4e69",
+      "item_id": "hsk4.word_25.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_25.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "gùkè",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "mijoz",
+            "zh": "顾客"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "准时",
+          "顾客",
+          "判断",
+          "感觉"
+        ],
+        "pinyin": "",
+        "prompt": "mijoz",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "56cedb2d4812a2fd88983357ecde8e16c356a1eead187b575035f0fbb41e8e94",
+      "version": 1
+    }
+  ],
+  "version": 2
+}
