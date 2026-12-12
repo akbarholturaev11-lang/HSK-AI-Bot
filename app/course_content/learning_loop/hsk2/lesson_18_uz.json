@@ -1,0 +1,55 @@
+{
+  "digest": "7305608985885b794337c43912074fd7b4931cfdcebd89c94d0b4d4bc201cf92",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "cb3af2ea9aeb92fcec9fa2748311cd8e9603636baecfd1873c26c562c58b7204",
+  "tasks": [
+    {
+      "exposure_id": "word.1da745538ff5417db8c6697b286c51089abe1886cc9fb4f336c4dcf15725a3d7",
+      "item_id": "hsk2.word_18.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_18.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yǐjīng",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "allaqachon",
+            "zh": "已经"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "已经",
+          "开始",
+          "非常",
+          "长"
+        ],
+        "pinyin": "",
+        "prompt": "allaqachon",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "cb3af2ea9aeb92fcec9fa2748311cd8e9603636baecfd1873c26c562c58b7204",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

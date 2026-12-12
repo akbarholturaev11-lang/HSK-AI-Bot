@@ -1,0 +1,55 @@
+{
+  "digest": "894a34c372c6727b80fbc4dd82e2c04b1349003e069047cb0123aaf8015b8f62",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "3c96427d541b9e7757ab261396a4f7f2781a48342f766e19f1d53c4f01f5f633",
+  "tasks": [
+    {
+      "exposure_id": "word.28f936c2ae757c359ef8082d06144211f4e16e11e1de7381568f7547c2d08644",
+      "item_id": "nhsk3.word_3.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_3.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hàomǎ",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "номер",
+            "zh": "号码"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "号码",
+          "丢",
+          "箱子",
+          "好像"
+        ],
+        "pinyin": "",
+        "prompt": "номер",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "3c96427d541b9e7757ab261396a4f7f2781a48342f766e19f1d53c4f01f5f633",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

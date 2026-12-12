@@ -1,0 +1,55 @@
+{
+  "digest": "de0c61a378ddb212ca6e53ec3327807c73cadd6e3b2cc1ba8b5404736b63ac46",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a3a30d0eeb2d3fec5602ed768f25e07389b45883b8c35073261d4347b8e37989",
+  "tasks": [
+    {
+      "exposure_id": "word.4ee32458658691a23bb82362b3490ccad0517d6622fb19392ede88fc81000b58",
+      "item_id": "hsk4.word_152.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_152.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hǎiyáng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "okean, dengiz",
+            "zh": "海洋"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "暖和",
+          "海洋",
+          "底部",
+          "剩"
+        ],
+        "pinyin": "",
+        "prompt": "okean, dengiz",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "a3a30d0eeb2d3fec5602ed768f25e07389b45883b8c35073261d4347b8e37989",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "51955401f9ded93c96afa5fd0932fbf6f99619ff903d00d8f12fbe06f293dc77",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "ad53c1ad72c6eb29089d3db1b18f482bf7b70f1798011f93c6ab10b86d6079a6",
+  "tasks": [
+    {
+      "exposure_id": "word.9bc8458775b7b5b6163c3e006db03f3a8e880948b2d824b89a04311ca7fb96ca",
+      "item_id": "nhsk2.word_55.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_55.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yàodiàn",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "дорухона",
+            "zh": "药店"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "药店",
+          "最",
+          "时",
+          "身体"
+        ],
+        "pinyin": "",
+        "prompt": "дорухона",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "ad53c1ad72c6eb29089d3db1b18f482bf7b70f1798011f93c6ab10b86d6079a6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

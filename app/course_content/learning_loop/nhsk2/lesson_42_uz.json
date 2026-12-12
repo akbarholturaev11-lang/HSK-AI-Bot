@@ -1,0 +1,55 @@
+{
+  "digest": "d41d9cc51efa22101166e6e09a4df636f469cb03f73caaed9c62ff9fb2b6d683",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "5953940d64f392b8a3a9451c5db10813a6100f1f9a0b6d51ae8e1a84f8d6eb2d",
+  "tasks": [
+    {
+      "exposure_id": "word.3a559687a4d8561462145141aae16b2952f59f9a1f46640dc1c71c0ad9835682",
+      "item_id": "nhsk2.word_42.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_42.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "pángbian",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "yon; yon tomon",
+            "zh": "旁边"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "旁边",
+          "男孩儿",
+          "这样",
+          "坏"
+        ],
+        "pinyin": "",
+        "prompt": "yon; yon tomon",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "5953940d64f392b8a3a9451c5db10813a6100f1f9a0b6d51ae8e1a84f8d6eb2d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

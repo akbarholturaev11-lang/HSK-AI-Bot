@@ -1,0 +1,55 @@
+{
+  "digest": "f887c6602dfd1a94dcdd5a7e094b7a9faf10a856322c50dbb6661393a3229d84",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7cb9143a280edcbb91f3c8fe47608488977e5b8cbc0c3f2dc54d50c55e47372d",
+  "tasks": [
+    {
+      "exposure_id": "word.ee694deb69ccb7b4d5006b48129b9cd5abba3bbe52288329c9589977de403dbb",
+      "item_id": "hsk2.word_45.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_45.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "gēge",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "aka",
+            "zh": "哥哥"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "课",
+          "帮助",
+          "别",
+          "哥哥"
+        ],
+        "pinyin": "",
+        "prompt": "aka",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "7cb9143a280edcbb91f3c8fe47608488977e5b8cbc0c3f2dc54d50c55e47372d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

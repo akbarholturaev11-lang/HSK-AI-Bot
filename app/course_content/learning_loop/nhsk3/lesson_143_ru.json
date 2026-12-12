@@ -1,0 +1,55 @@
+{
+  "digest": "bb3785c4e842f6fe4b8ac771dd9e3031b9734e975e5069146fc5b987c4bbaeff",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "8e9970a05b6b4b4106e084bafa744b3b3bc834658a42f52b9538a240d74f6d59",
+  "tasks": [
+    {
+      "exposure_id": "word.3f04f63460b2d1bb8548c6b106d804121d69101c89ae9689d191f03f7ee29082",
+      "item_id": "nhsk3.word_143.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_143.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wánchéng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "завершать; выполнять",
+            "zh": "完成"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "坚持",
+          "懂得",
+          "完成",
+          "过去"
+        ],
+        "pinyin": "",
+        "prompt": "завершать; выполнять",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "8e9970a05b6b4b4106e084bafa744b3b3bc834658a42f52b9538a240d74f6d59",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

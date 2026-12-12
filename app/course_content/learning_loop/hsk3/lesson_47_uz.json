@@ -1,0 +1,55 @@
+{
+  "digest": "46584d3098130de463c4c5966dfc154a0ee5c7753db6c472b1cff0728b2a5dd3",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "803e8adb1d2cc0a7dc0ff223e7f9eaa6b0b9dd5b0e7e5731cbbd360686963240",
+  "tasks": [
+    {
+      "exposure_id": "word.610d68ace63663901caddfd1e45ada0c6991935cb70c361fad63e6032eb74a91",
+      "item_id": "hsk3.word_47.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_47.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhōngjiān",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "o'rta, orasida",
+            "zh": "中间"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "参加",
+          "先",
+          "中间",
+          "了解"
+        ],
+        "pinyin": "",
+        "prompt": "o'rta, orasida",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "803e8adb1d2cc0a7dc0ff223e7f9eaa6b0b9dd5b0e7e5731cbbd360686963240",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "d4f2ffbbbc34fc49742ce3f4e00d18d8614edd9b31935424abe0b8620c9f7f3b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "3143f2e5fa8a3dbc233a5d7b7234219a15479cc68cdda3b30b3fa36654b5431d",
+  "tasks": [
+    {
+      "exposure_id": "word.7f00148be8fafd8a9a0547cb5c258bea0132cbfcad1e96653790ec3d981ae438",
+      "item_id": "hsk3.word_96.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_96.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiāngxìn",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "верить",
+            "zh": "相信"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "关于",
+          "同意",
+          "相信",
+          "有名"
+        ],
+        "pinyin": "",
+        "prompt": "верить",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "3143f2e5fa8a3dbc233a5d7b7234219a15479cc68cdda3b30b3fa36654b5431d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "5d4b66bf09f06932d0cc63a47e1678917aa416bd4bbed80fc01e9ff35ba9f3f9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0406dac678d73c1df27770938fedcc4c812b6dd5893a14da05c44d5280df8c28",
+  "tasks": [
+    {
+      "exposure_id": "word.843fbb26f042be2b6e4fbd19c9f63a4985f3319877acc1c0eee31e3e59cc1fae",
+      "item_id": "hsk4.word_1.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_1.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yìnxiàng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "taassurot",
+            "zh": "印象"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "俩",
+          "印象",
+          "法律",
+          "深"
+        ],
+        "pinyin": "",
+        "prompt": "taassurot",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0406dac678d73c1df27770938fedcc4c812b6dd5893a14da05c44d5280df8c28",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

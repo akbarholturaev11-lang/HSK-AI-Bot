@@ -1,0 +1,55 @@
+{
+  "digest": "481de7a6465db967fa47d310794c45a9710785a1afd5d1aa15aa1cebed5cec03",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "09b159c21f1a89dcdce412b36a3c71d830684f2255bfab203f9d5e2d2534187b",
+  "tasks": [
+    {
+      "exposure_id": "word.0dd3b50e5b657782b974d334388e2d1c40b7ee0f7b09eaa826f1f1a4cc09eacc",
+      "item_id": "hsk4.word_36.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_36.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "gōngzī",
+            "source_ref": "active_words.25",
+            "speaker": "B",
+            "translation": "зарплата",
+            "zh": "工资"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "工资",
+          "提",
+          "知识",
+          "以为"
+        ],
+        "pinyin": "",
+        "prompt": "зарплата",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.25"
+      ],
+      "source_sha": "09b159c21f1a89dcdce412b36a3c71d830684f2255bfab203f9d5e2d2534187b",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

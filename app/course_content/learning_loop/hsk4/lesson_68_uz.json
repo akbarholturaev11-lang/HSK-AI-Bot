@@ -1,0 +1,55 @@
+{
+  "digest": "f7041da29c972e904dccf043fdf9a8983ca433e1ec7a968e22e9d2141b685153",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0d381df2a0253566aa2ef39565ad2c6eba39790d5769994151163c700fa66d87",
+  "tasks": [
+    {
+      "exposure_id": "word.5fc3e527c4f9135ba2ea8b1056aef920eeacddd9129573b0b39567e5efdc596b",
+      "item_id": "hsk4.word_68.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_68.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shīfu",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "usta; haydovchiga murojaat",
+            "zh": "师傅"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "只要",
+          "堵车",
+          "大使馆",
+          "师傅"
+        ],
+        "pinyin": "",
+        "prompt": "usta; haydovchiga murojaat",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0d381df2a0253566aa2ef39565ad2c6eba39790d5769994151163c700fa66d87",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

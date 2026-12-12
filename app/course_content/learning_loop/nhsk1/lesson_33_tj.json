@@ -1,0 +1,55 @@
+{
+  "digest": "3c1834bd6c4ec49a9d0bd8bf26172ddbfc63f2cb1d315d23d49794c03047d3ca",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "f516edecbd791eacea86401719a8a6a60dbbd2829e882ab6c4118b6d2650b079",
+  "tasks": [
+    {
+      "exposure_id": "word.32666a1092764d18f7586faa5cbec73401eec957920a1c1e3006a5e25068c9fe",
+      "item_id": "nhsk1.word_33.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_33.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "míngtiān",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "фардо",
+            "zh": "明天"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "手机",
+          "明天",
+          "号",
+          "电话"
+        ],
+        "pinyin": "",
+        "prompt": "фардо",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "f516edecbd791eacea86401719a8a6a60dbbd2829e882ab6c4118b6d2650b079",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

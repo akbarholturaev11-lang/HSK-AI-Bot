@@ -1,0 +1,55 @@
+{
+  "digest": "f6f67b71d34bf8dc2d5c4ddce426021a9aea24905e30884ce287a5a83aaded2a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e194471f80bbe549a5fa1329e96c6cf0fb5fb93e2f724e808c74c9497f6f55d6",
+  "tasks": [
+    {
+      "exposure_id": "word.d55c891ccd8d49ffd7b3d6da53fb1d1dbc25fb68d5df87e7ddee8e22f6a16d3e",
+      "item_id": "hsk4.word_69.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_69.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shēngmìng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "hayot",
+            "zh": "生命"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "耐心",
+          "距离",
+          "生命",
+          "缺少"
+        ],
+        "pinyin": "",
+        "prompt": "hayot",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e194471f80bbe549a5fa1329e96c6cf0fb5fb93e2f724e808c74c9497f6f55d6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

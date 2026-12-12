@@ -1,0 +1,55 @@
+{
+  "digest": "d2f1773ba5e21bca46de7425565397e9dc3741994d197286f66bdc0cb968e07e",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "9e75defe503cf7571383eef71d44441b56af81f33a240d1ef7723a859fc6b14f",
+  "tasks": [
+    {
+      "exposure_id": "word.034eff924344f677547696dc96cebc89e23bf17e70f87111c2cf07e07b52e299",
+      "item_id": "hsk4.word_101.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_101.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "quánbù",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "hammasi, butuni",
+            "zh": "全部"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "可惜",
+          "死",
+          "全部",
+          "规定"
+        ],
+        "pinyin": "",
+        "prompt": "hammasi, butuni",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "9e75defe503cf7571383eef71d44441b56af81f33a240d1ef7723a859fc6b14f",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

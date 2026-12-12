@@ -1,9 +1,49 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "hsk1.word_38.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.word_38.v1",
+      "model": {
+        "pinyin": "méiyǒu",
+        "ru": "нет, не имеется",
+        "tj": "нест",
+        "uz": "yo‘q, mavjud emas",
+        "zh": "没有"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:38:section:1:card:1",
+        "lesson:hsk1:38:section:1:card:2",
+        "lesson:hsk1:38:section:1:card:3",
+        "lesson:hsk1:38:section:1:card:4",
+        "lesson:hsk1:38:section:1:card:5",
+        "lesson:hsk1:38:section:1:card:6",
+        "lesson:hsk1:38:section:1:card:7",
+        "lesson:hsk1:38:section:1:card:8",
+        "lesson:hsk1:38:section:1:card:9",
+        "lesson:hsk1:38:section:2:card:1",
+        "lesson:hsk1:38:section:2:card:2",
+        "lesson:hsk1:38:section:2:card:3"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «нет, не имеется».",
+        "tj": "Калимаи чиниро бо маънои «нест» мешиносам.",
+        "uz": "«yo‘q, mavjud emas» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "hsk1.word_38.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 38,
     "level": "hsk1",
     "next_question": null,
@@ -14,7 +54,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "2130f2347f1db5784c07423402b3886d7c25f5710a7a4a324cd50182655aafdc",
+  "digest": "160c5da23b5cf70147e4b8b32dc03185112244d82a2f0b4f648bbe7b052fb4f7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

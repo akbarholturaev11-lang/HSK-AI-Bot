@@ -1,0 +1,55 @@
+{
+  "digest": "82869d3ff18f855539777cb1a2b7346359c97e051358a16eaaf402924d7f469c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d748b85c753d4ba5c22483af2801f7db9d56ccdef15f5cd1044a4814960aef59",
+  "tasks": [
+    {
+      "exposure_id": "word.944a9e161872f5d1fb40affa29168df3c3ff5512c848f6c9a64c7e21f415f6bd",
+      "item_id": "nhsk1.word_14.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_14.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wǒmen",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "biz",
+            "zh": "我们"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "我们",
+          "对",
+          "想",
+          "太"
+        ],
+        "pinyin": "",
+        "prompt": "biz",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "d748b85c753d4ba5c22483af2801f7db9d56ccdef15f5cd1044a4814960aef59",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

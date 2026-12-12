@@ -1,0 +1,55 @@
+{
+  "digest": "9801973a8ff64996152b0dc21bbea6bdeb829fc9a6c28f8ad9d6c7e0b0475648",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "702cd45723f97174ca3869155ce9739a9a15ac8e3fb07e4af1377e77a92fd7e4",
+  "tasks": [
+    {
+      "exposure_id": "word.741de68d13869b4ecfad8827273eb65760b57ee5bf1083b9712d124b7fa3824b",
+      "item_id": "nhsk1.word_22.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_22.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "sān",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "uch",
+            "zh": "三"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "五",
+          "三",
+          "四",
+          "六"
+        ],
+        "pinyin": "",
+        "prompt": "uch",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "702cd45723f97174ca3869155ce9739a9a15ac8e3fb07e4af1377e77a92fd7e4",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

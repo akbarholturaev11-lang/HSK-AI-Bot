@@ -1,0 +1,55 @@
+{
+  "digest": "fddf3d5b431dc1eea6667c6d53c57caa6f07a7f14a2b0d85f25ae4f301d9a581",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "9e5c1de7e24b7b7d30b1b59957b5222a8599dc6f04f55be1252c2d2a037dc56a",
+  "tasks": [
+    {
+      "exposure_id": "word.0f62b997bd73c405a5139e5f71b1a1f8578b4edb0a7a32d774891f13746ea697",
+      "item_id": "nhsk3.word_14.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_14.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wàimài",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "еда с доставкой",
+            "zh": "外卖"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "外卖",
+          "方便",
+          "选",
+          "不用"
+        ],
+        "pinyin": "",
+        "prompt": "еда с доставкой",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "9e5c1de7e24b7b7d30b1b59957b5222a8599dc6f04f55be1252c2d2a037dc56a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

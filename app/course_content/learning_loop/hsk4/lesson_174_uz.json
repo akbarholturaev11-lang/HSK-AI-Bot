@@ -1,0 +1,55 @@
+{
+  "digest": "211ae5dd2cf46722f3d5bc6cab770e1f992303cd5870151b11dc1bd41ef66cf5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7b8c84090052b44c2b90189af052d2c0903e6b81764a262afadf483bd010e59e",
+  "tasks": [
+    {
+      "exposure_id": "word.accebf7151fc645d2da8203448c83210617641c75cb6331a3597f8bcf48073ff",
+      "item_id": "hsk4.word_174.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_174.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shǒudū",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "poytaxt",
+            "zh": "首都"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "怪",
+          "首都",
+          "登机牌",
+          "旅行"
+        ],
+        "pinyin": "",
+        "prompt": "poytaxt",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7b8c84090052b44c2b90189af052d2c0903e6b81764a262afadf483bd010e59e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

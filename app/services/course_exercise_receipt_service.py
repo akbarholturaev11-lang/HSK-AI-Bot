@@ -30,8 +30,8 @@ from app.services.course_adaptive_lesson_service import _grade
 from app.services.course_levels import content_level
 from app.services.course_learning_loop_content import ReceiptPresentation, content_digest, load_part_content, review_fingerprints
 from app.services.course_learning_loop_service import (
-    LATE_SECONDS, OBSERVATION_EVENTS, OBSERVATION_PENDING_MAX_MS, OBSERVATION_REASONS, PLAN_EVENT,
-    CourseLearningLoopService, EXPERIMENT_ID, RECEIPT_EVENT_NAMES, _utc, has_capability,
+    DELIVERY_VERSION, LATE_SECONDS, OBSERVATION_EVENTS, OBSERVATION_PENDING_MAX_MS, OBSERVATION_REASONS, PLAN_EVENT,
+    CourseLearningLoopService, EXPERIMENT_ID, RUN_SOURCE, RECEIPT_EVENT_NAMES, _utc, has_capability,
 )
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services.course_knowledge_collection_service import assessment_target, schedule_assessment, word_form_key
@@ -124,7 +124,14 @@ class ReceiptSnapshot(_Strict):
         if (self.response_mode == "tiles") != (self.question.tokens is not None):
             raise ValueError("response mode/key mismatch")
         if self.presentation is not None:
-            target = self.presentation.turns[self.presentation.target_turn_index].zh
+            model = self.presentation.turns[self.presentation.target_turn_index]
+            if self.presentation.target_turn_index == 0 and (
+                    self.purpose != "mission" or self.rubric_version != "word_recognition_v1"
+                    or self.response_mode != "recognition_choice" or self.source_refs != [model.source_ref]
+                    or self.question.prompt != model.translation or self.question.options.count(model.zh) != 1
+                    or self.question.options[self.question.answer_index] != model.zh):
+                raise ValueError("word mission model/key mismatch")
+            target = model.zh
             expected = ("".join(self.question.answer_tokens or []) if self.question.tokens is not None
                         else self.question.options[self.question.answer_index])
             def clean(text):
@@ -165,9 +172,10 @@ def load_receipt_snapshot(*, level: str, lesson_order: int, language: str, item_
     if version == 2:
         if bundle["digest"] != content_digest({key: value for key, value in bundle.items() if key != "digest"}):
             raise ValueError("receipt content digest changed")
-        if (bundle["review_sha"], bundle["p3_sha"]) != review_fingerprints(ROOT.parent):
-            return None
         sidecar = load_part_content(level=level, lesson_order=lesson_order, root=ROOT.parent)
+        words = sidecar is not None and sidecar.content_version == "learning_loop_words_v1"
+        if (bundle["review_sha"], bundle["p3_sha"]) != review_fingerprints(ROOT.parent, words=words):
+            return None
         # Treatment tasks and common probes are separate lists: a probe ID can
         # never be issued as a scene/mission, nor a treatment task as a probe.
         allowed = () if sidecar is None else sidecar.probe_task_ids if purpose in PROBE_PURPOSES else sidecar.available_task_ids
@@ -386,7 +394,10 @@ class CourseExerciseReceiptService:
             return dict(BASE)
         self.session.add(row)
         await self.session.flush()
-        await self._fact(row, "issued", stamp)
+        # Server issue time belongs to this delivery, independent of the
+        # original assignment. Keep common measurement free of treatment tags.
+        delivery = {"delivery_version": DELIVERY_VERSION} if purpose not in PROBE_PURPOSES else {}
+        await self._fact(row, "issued", stamp, **delivery)
         if row.key_exposed:
             await self._fact(row, "key_exposed", stamp)
             await self._expose_word(row, snapshot, target, stamp)
@@ -744,7 +755,15 @@ async def learning_loop_lesson_context(session, user, *, level, lesson_order, ca
             if not snapshot.key_exposed and await receipts._exposed(snapshot, user.id, level, lesson_order):
                 continue  # A known mission key can no longer be offered as unseen.
             admissible.append(item_id)
-        if (not admissible and probe is None) or not cache.fresh(sample):
+        if not cache.fresh(sample):
+            return None
+        if not admissible and content is not None and content.content_version == "learning_loop_words_v1":
+            # A previously revealed word cannot be tested as unseen again.
+            # Keep pacing for the remaining deck without issuing another key.
+            from app.services.course_lesson_plan_service import LearningLoopPlanContext
+            return LearningLoopPlanContext(receipt_id=str(plan_seed(user.id, assignment, level, lesson_order)),
+                content=content, source_sha=content.source_sha, authorized=True, language=language, **reserved)
+        if not admissible and probe is None:
             return None
         if not admissible:
             # Treatment with nothing of its own to admit here still carries the
@@ -803,8 +822,10 @@ async def record_plan_observation(session, user_id, context, plan, *, client, le
         if payload is None or not user_id:
             return False
         payload["client"] = client
+        if context.treatment and ((plan or {}).get("learning_loop") or {}).get("delivery_version") == DELIVERY_VERSION:
+            payload["delivery_version"] = DELIVERY_VERSION
         probe = context.probe.item_id if context.probe is not None else "-"
-        key = EXPERIMENT_ID + ":plan:" + _digest(_json([level, int(lesson_order), probe]))[:32]
+        key = RUN_SOURCE + ":plan:" + _digest(_json([level, int(lesson_order), probe]))[:32]
         stamp = _utc(now or datetime.now(timezone.utc))
         if context.probe is not None:
             item = context.probe

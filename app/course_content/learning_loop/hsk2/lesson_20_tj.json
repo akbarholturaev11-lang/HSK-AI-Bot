@@ -1,0 +1,55 @@
+{
+  "digest": "02ba875543d2de1cfd5839479b399cf4f91da302b60d72db145f481c0276d485",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "da9c0b5ed5fdc27f10292d260b8d78b00e9a45d6fe997c0b802bb2f8bf83218b",
+  "tasks": [
+    {
+      "exposure_id": "word.796c6fb2b1df0440c06ecfbaeaf2164551cde43cb6ba58345266c154b64cb3d0",
+      "item_id": "hsk2.word_20.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.word_20.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "fēicháng",
+            "source_ref": "active_words.6",
+            "speaker": "B",
+            "translation": "хеле, бағоят",
+            "zh": "非常"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "给",
+          "非常",
+          "生日",
+          "快乐"
+        ],
+        "pinyin": "",
+        "prompt": "хеле, бағоят",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.6"
+      ],
+      "source_sha": "da9c0b5ed5fdc27f10292d260b8d78b00e9a45d6fe997c0b802bb2f8bf83218b",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

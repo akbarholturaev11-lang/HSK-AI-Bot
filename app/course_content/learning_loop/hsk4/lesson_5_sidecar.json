@@ -1,9 +1,49 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "hsk4.word_5.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk4.word_5.v1",
+      "model": {
+        "pinyin": "quēdiǎn",
+        "ru": "недостаток",
+        "tj": "камбудӣ",
+        "uz": "kamchilik",
+        "zh": "缺点"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk4:5:section:1:card:1",
+        "lesson:hsk4:5:section:1:card:2",
+        "lesson:hsk4:5:section:1:card:3",
+        "lesson:hsk4:5:section:1:card:4",
+        "lesson:hsk4:5:section:1:card:5",
+        "lesson:hsk4:5:section:1:card:6",
+        "lesson:hsk4:5:section:1:card:7",
+        "lesson:hsk4:5:section:1:card:8",
+        "lesson:hsk4:5:section:1:card:9",
+        "lesson:hsk4:5:section:1:card:10",
+        "lesson:hsk4:5:section:1:card:11",
+        "lesson:hsk4:5:section:2:card:1"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «недостаток».",
+        "tj": "Калимаи чиниро бо маънои «камбудӣ» мешиносам.",
+        "uz": "«kamchilik» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "hsk4.word_5.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 5,
     "level": "hsk4",
     "next_question": null,
@@ -14,7 +54,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "f2b38dc9d9a233fc0a643a9a034d119ae408faf940137b57c0a08582b04e586b",
+  "digest": "68c57ebac05f876c05f18f0a639abc268807e2c4f41af0fe2ab7e62e767a1dc5",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

@@ -1,0 +1,55 @@
+{
+  "digest": "bd83560f3d77b986236679492c075062f19fd72517703c6c20b1e5a0414ef138",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a6fa18ae87fc570e65f85391d5a8cb268618aacfed13421f469feaa386c57786",
+  "tasks": [
+    {
+      "exposure_id": "word.d049cf060ea02bf978c5184aae4257f97e1025c9d066db904d8d4af84587b02e",
+      "item_id": "nhsk1.word_25.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.word_25.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "nǚ'ér",
+            "source_ref": "active_words.15",
+            "speaker": "B",
+            "translation": "дочь",
+            "zh": "女儿"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "女儿",
+          "有",
+          "多少",
+          "儿子"
+        ],
+        "pinyin": "",
+        "prompt": "дочь",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.15"
+      ],
+      "source_sha": "a6fa18ae87fc570e65f85391d5a8cb268618aacfed13421f469feaa386c57786",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

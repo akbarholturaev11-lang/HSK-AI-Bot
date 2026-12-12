@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import insert
 
+from app.services.course_learning_loop_service import RUN_SOURCE
 from app.admin_api.pwa_analytics_learning_loop import qualified_day_report
 from app.db.models.ai_usage import AIUsageEvent as Usage
 from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
@@ -54,9 +55,9 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             for role,kind in (('assistant','app_error_context'),('user','app_error_context'),('assistant','text')):
                 db.add(Message(user_id=1,role=role,content_type=kind,content='private-sentinel',created_at=STAMP))
             db.add(Message(user_id=2,role='assistant',content_type='app_error_context',content='private-sentinel',created_at=STAMP))
-            for i,(name,source,reason) in enumerate((('learning_loop_fallback','learning_loop_v1','capability_missing'),
-                ('learning_loop_receipt_fallback','learning_loop_v1','render_failed'),
-                ('learning_loop_receipt_fallback','learning_loop_v1','private-sentinel'),
+            for i,(name,source,reason) in enumerate((('learning_loop_fallback',RUN_SOURCE,'capability_missing'),
+                ('learning_loop_receipt_fallback',RUN_SOURCE,'render_failed'),
+                ('learning_loop_receipt_fallback',RUN_SOURCE,'private-sentinel'),
                 ('learning_loop_receipt_fallback','foreign','render_failed'))):
                 db.add(Event(user_id=1,event_name=name,source=source,dedupe_key=str(i),
                     payload_json=json.dumps({'reason':reason},separators=(',',':')),created_at=STAMP))
@@ -116,7 +117,7 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             arm = await self.enroll(db,1)
             await db.execute(insert(Message),[dict(user_id=1,role='assistant',content_type='app_error_context',
                 content='private-sentinel',created_at=STAMP) for _ in range(5101)])
-            await db.execute(insert(Event),[dict(user_id=1,source='learning_loop_v1',event_name='learning_loop_receipt_fallback',
+            await db.execute(insert(Event),[dict(user_id=1,source=RUN_SOURCE,event_name='learning_loop_receipt_fallback',
                 dedupe_key=f'safety-{i}',payload_json='{"reason":"render_failed"}',created_at=STAMP) for i in range(5102)])
             await db.commit()
             s = (await self.report(db,STAMP+timedelta(days=60)))['groups'][arm]['existing']['safety']

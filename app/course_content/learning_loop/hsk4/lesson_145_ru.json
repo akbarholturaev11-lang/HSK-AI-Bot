@@ -1,0 +1,55 @@
+{
+  "digest": "5d45b1b4c5866a49626f5af4db0a6f69adc84e19ae564530cd6fd949518c0a71",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "bb2ca541f54972b009a0c88ca4e091c38abecb17a11c60629132f5b11635a54c",
+  "tasks": [
+    {
+      "exposure_id": "word.d487c1e016996f2888927ec595a0481b4a84d25949011c0e9de518c6f556f48d",
+      "item_id": "hsk4.word_145.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_145.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zūnzhòng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "уважать",
+            "zh": "尊重"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "输",
+          "敢",
+          "重视",
+          "尊重"
+        ],
+        "pinyin": "",
+        "prompt": "уважать",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bb2ca541f54972b009a0c88ca4e091c38abecb17a11c60629132f5b11635a54c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

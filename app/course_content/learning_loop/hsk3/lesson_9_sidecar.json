@@ -1,9 +1,48 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "hsk3.word_9.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk3.word_9.v1",
+      "model": {
+        "pinyin": "jīnglǐ",
+        "ru": "менеджер, директор",
+        "tj": "мудир, директор",
+        "uz": "menejer, direktor",
+        "zh": "经理"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk3:9:section:1:card:1",
+        "lesson:hsk3:9:section:1:card:2",
+        "lesson:hsk3:9:section:1:card:3",
+        "lesson:hsk3:9:section:1:card:4",
+        "lesson:hsk3:9:section:1:card:5",
+        "lesson:hsk3:9:section:1:card:6",
+        "lesson:hsk3:9:section:1:card:7",
+        "lesson:hsk3:9:section:1:card:8",
+        "lesson:hsk3:9:section:1:card:9",
+        "lesson:hsk3:9:section:1:card:10",
+        "lesson:hsk3:9:section:1:card:11"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «менеджер, директор».",
+        "tj": "Калимаи чиниро бо маънои «мудир, директор» мешиносам.",
+        "uz": "«menejer, direktor» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "hsk3.word_9.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 9,
     "level": "hsk3",
     "next_question": null,
@@ -14,7 +53,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "49355c9e0815343ededf0ca4ca9b08a16d10ca8017af7bf5c8b47371590d51d2",
+  "digest": "384dd853edc6ed05e10d4970715a59fe74f815e61cc93cfa8908619a7be6ed5a",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

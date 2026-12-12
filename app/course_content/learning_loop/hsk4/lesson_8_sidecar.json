@@ -1,9 +1,50 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "hsk4.word_8.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk4.word_8.v1",
+      "model": {
+        "pinyin": "píqi",
+        "ru": "характер, нрав",
+        "tj": "феъл, хулқ",
+        "uz": "fe'l, mijoz, xarakter",
+        "zh": "脾气"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk4:8:section:1:card:1",
+        "lesson:hsk4:8:section:1:card:2",
+        "lesson:hsk4:8:section:1:card:3",
+        "lesson:hsk4:8:section:1:card:4",
+        "lesson:hsk4:8:section:1:card:5",
+        "lesson:hsk4:8:section:1:card:6",
+        "lesson:hsk4:8:section:1:card:7",
+        "lesson:hsk4:8:section:1:card:8",
+        "lesson:hsk4:8:section:1:card:9",
+        "lesson:hsk4:8:section:1:card:10",
+        "lesson:hsk4:8:section:1:card:11",
+        "lesson:hsk4:8:section:2:card:1",
+        "lesson:hsk4:8:section:2:card:2"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «характер, нрав».",
+        "tj": "Калимаи чиниро бо маънои «феъл, хулқ» мешиносам.",
+        "uz": "«fe'l, mijoz, xarakter» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "hsk4.word_8.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 8,
     "level": "hsk4",
     "next_question": null,
@@ -14,7 +55,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "53020d96125a504e6ca021f4297aaf159fbb19d3b1dfe144a2877602d4936744",
+  "digest": "a413ebfb547b4fc73f91a20d95e479ab2a667b4d98b8d55308f4ae7eb1ac1f8d",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

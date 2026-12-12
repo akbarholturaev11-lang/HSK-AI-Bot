@@ -1,0 +1,55 @@
+{
+  "digest": "99fab6d83efc3c4119bd7f85eeb1bc9d5a4c8f0b1e99478d70cf7d18df8c357f",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0ce6b7a911ae3d491ebcf5b928c123783499f521adf1b11fcc425f43c59e7364",
+  "tasks": [
+    {
+      "exposure_id": "word.aa2a9dbc2a8b6dc97331af5821ab32617e39c746ce932260cb7aa0088b3495b6",
+      "item_id": "nhsk3.word_141.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_141.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xuéqī",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "semestr; o‘quv davri",
+            "zh": "学期"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "刚",
+          "只要",
+          "学期",
+          "发生"
+        ],
+        "pinyin": "",
+        "prompt": "semestr; o‘quv davri",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "0ce6b7a911ae3d491ebcf5b928c123783499f521adf1b11fcc425f43c59e7364",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

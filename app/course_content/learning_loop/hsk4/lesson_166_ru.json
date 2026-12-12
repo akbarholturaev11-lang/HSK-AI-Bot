@@ -1,0 +1,55 @@
+{
+  "digest": "7e1eb33a514f449044894cfab61f2d845a1d018819f93319427c404b941a4a39",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "dea08886f374675a34da72e86e9a50f0c88434f70f665c052ada651598424d3d",
+  "tasks": [
+    {
+      "exposure_id": "word.0bbb8ca2c9318b1d1d946cee5cf90214f2a113f6fdb2cae604f57f19239d06c3",
+      "item_id": "hsk4.word_166.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_166.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lǐ fà",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "стричься",
+            "zh": "理发"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "破",
+          "包子",
+          "理发",
+          "脱"
+        ],
+        "pinyin": "",
+        "prompt": "стричься",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "dea08886f374675a34da72e86e9a50f0c88434f70f665c052ada651598424d3d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

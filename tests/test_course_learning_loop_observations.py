@@ -24,7 +24,7 @@ from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.user import User
 from app.services import course_exercise_receipt_service as receipts
 from app.services.course_learning_loop_service import (
-    EXPERIMENT_ID, OBSERVATION_EVENTS, OBSERVATION_PENDING_MAX_MS, PLAN_EVENT, CourseLearningLoopService,
+    EXPERIMENT_ID, RUN_SOURCE, OBSERVATION_EVENTS, OBSERVATION_PENDING_MAX_MS, PLAN_EVENT, CourseLearningLoopService,
     allocation_counts, delivery_counts,
 )
 from app.services.course_lesson_plan_service import PlannedProbe
@@ -145,13 +145,13 @@ class ObservationTests(unittest.IsolatedAsyncioTestCase):
     async def test_admin_aggregate_is_complete_in_sql_with_no_detail_cap(self):
         async with self.sessions() as db:
             rows = [dict(user_id=1 + n % 2, telegram_id=None, event_name=OBSERVATION_EVENTS["fallback"],
-                         source=EXPERIMENT_ID, dedupe_key=f"bulk:{n}", created_at=STAMP,
+                         source=RUN_SOURCE, dedupe_key=f"bulk:{n}", created_at=STAMP,
                          payload_json=json.dumps({"reason": "render_failed", "pending": "late" if n < 7 else "prompt"},
                                                  sort_keys=True, separators=(",", ":")))
                     for n in range(5001)]
-            rows.append(dict(user_id=1, telegram_id=None, event_name=OBSERVATION_EVENTS["audio"], source=EXPERIMENT_ID,
+            rows.append(dict(user_id=1, telegram_id=None, event_name=OBSERVATION_EVENTS["audio"], source=RUN_SOURCE,
                              dedupe_key="bad", created_at=STAMP, payload_json='{"reason":"sung","pending":"prompt"}'))
-            rows += [dict(user_id=uid, telegram_id=None, event_name=PLAN_EVENT, source=EXPERIMENT_ID,
+            rows += [dict(user_id=uid, telegram_id=None, event_name=PLAN_EVENT, source=RUN_SOURCE,
                           dedupe_key=f"plan:{uid}:{n}", created_at=STAMP, payload_json=json.dumps(payload,
                               sort_keys=True, separators=(",", ":")))
                      for n, (uid, payload) in enumerate([
@@ -226,9 +226,10 @@ class PlanObservationTests(unittest.IsolatedAsyncioTestCase):
             rows = (await db.scalars(select(Event).where(Event.event_name == PLAN_EVENT))).all()
         self.assertEqual(len(rows), 1)
         row = rows[0]
-        self.assertEqual((row.user_id, row.level, row.lesson_order, row.source), (self.treatment, "hsk1", 12, EXPERIMENT_ID))
+        self.assertEqual((row.user_id, row.level, row.lesson_order, row.source), (self.treatment, "hsk1", 12, RUN_SOURCE))
         payload = json.loads(row.payload_json)
         self.assertEqual((payload["arm"], payload["treatment"], payload["client"]), ("treatment", "placed", "iphone_pwa"))
+        self.assertEqual(payload["delivery_version"], "paced_words_v1")
         raw = row.payload_json
         for private in (plan["learning_loop"]["items"][0]["item_id"], "answer", "他是我同学", context.receipt_id):
             self.assertNotIn(private, raw)

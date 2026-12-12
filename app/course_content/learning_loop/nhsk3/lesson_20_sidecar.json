@@ -1,9 +1,48 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unsupported_task",
+    "available_task_ids": [
+      "nhsk3.word_20.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.word_20.v1",
+      "model": {
+        "pinyin": "bīngxiāng",
+        "ru": "холодильник",
+        "tj": "яхдон",
+        "uz": "muzlatkich",
+        "zh": "冰箱"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:20:section:1:card:1",
+        "lesson:nhsk3:20:section:1:card:2",
+        "lesson:nhsk3:20:section:1:card:3",
+        "lesson:nhsk3:20:section:1:card:4",
+        "lesson:nhsk3:20:section:1:card:5",
+        "lesson:nhsk3:20:section:1:card:6",
+        "lesson:nhsk3:20:section:1:card:7",
+        "lesson:nhsk3:20:section:1:card:8",
+        "lesson:nhsk3:20:section:1:card:9",
+        "lesson:nhsk3:20:section:1:card:10",
+        "lesson:nhsk3:20:section:1:card:11"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «холодильник».",
+        "tj": "Калимаи чиниро бо маънои «яхдон» мешиносам.",
+        "uz": "«muzlatkich» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "nhsk3.word_20.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 20,
     "level": "nhsk3",
     "next_question": null,
@@ -14,7 +53,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "98ea43f23d320bbc71b4839fc6235a908a70b89cfa53d5230505c54b154cb5d0",
+  "digest": "2a9dc9aff2edd1dc375f1d6cb1ac08e09be078d6404880908da55fe6de7771d0",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

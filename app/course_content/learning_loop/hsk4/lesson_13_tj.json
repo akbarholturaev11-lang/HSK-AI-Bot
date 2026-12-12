@@ -1,0 +1,55 @@
+{
+  "digest": "65f561a799fe5b52564aa99e1525b421f303bfe2376c5afa445cd3aee7fa52b0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7c68be1a43c200951f024df20f35d82698bc2c58aa7b67d57d837e4f5906ce8c",
+  "tasks": [
+    {
+      "exposure_id": "word.5587a2c435d882c9dee6a1c875b7fb651a101b48768a617a5bd52a28a1ca63ec",
+      "item_id": "hsk4.word_13.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_13.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "chóngxīn",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "аз нав, дубора",
+            "zh": "重新"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "重新",
+          "真正",
+          "好像",
+          "尽管"
+        ],
+        "pinyin": "",
+        "prompt": "аз нав, дубора",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7c68be1a43c200951f024df20f35d82698bc2c58aa7b67d57d837e4f5906ce8c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

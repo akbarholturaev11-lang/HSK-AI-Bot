@@ -1,0 +1,55 @@
+{
+  "digest": "d7b05c96b1ae05f22890420c5ff26be4f5777b40395fde61bf9f303a83e55371",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "cf37fdf010ef3b40ff32e24db6e51fe2ca51a5a0411442885e015e31167eec3c",
+  "tasks": [
+    {
+      "exposure_id": "word.aeda92a2e4ac5a12185538d2ecd116f0e72c8cf597c56d5cac729e5f2c06de12",
+      "item_id": "nhsk3.word_57.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_57.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xíguàn",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "odat; odatlanmoq",
+            "zh": "习惯"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "习惯",
+          "体育馆",
+          "最近",
+          "常"
+        ],
+        "pinyin": "",
+        "prompt": "odat; odatlanmoq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "cf37fdf010ef3b40ff32e24db6e51fe2ca51a5a0411442885e015e31167eec3c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

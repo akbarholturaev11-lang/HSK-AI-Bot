@@ -1,0 +1,55 @@
+{
+  "digest": "cdfd7dfea7b3656bae2fd7055edd9ad744aba47b3bd2b0b347a9a1c27693a04c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "5c5744138205201160b66e80e70eed67227c8ee081d79f22e9dfdda436be98f7",
+  "tasks": [
+    {
+      "exposure_id": "word.45f069eb91d321d8543967d8ae3c2de6ad0ea9e364a2496e10cf8a8fa359e207",
+      "item_id": "hsk4.word_9.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_9.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "àiqíng",
+            "source_ref": "active_words.20",
+            "speaker": "B",
+            "translation": "муҳаббат",
+            "zh": "爱情"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "原因",
+          "爱情",
+          "法律",
+          "俩"
+        ],
+        "pinyin": "",
+        "prompt": "муҳаббат",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.20"
+      ],
+      "source_sha": "5c5744138205201160b66e80e70eed67227c8ee081d79f22e9dfdda436be98f7",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

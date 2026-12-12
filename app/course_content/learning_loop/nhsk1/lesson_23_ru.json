@@ -1,0 +1,55 @@
+{
+  "digest": "869154ba6b2b2e7d12c304a06c889d56d145988bcbd7b71f597f521d7a073252",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "506b81bfd7a61134895f0971af2b3eb72f874642b30dbac3d9c69d6063338885",
+  "tasks": [
+    {
+      "exposure_id": "word.b8c776816e3d7bee73b14a2d63af796c641ddf7f9dddc3b242cd932ddd53dd1e",
+      "item_id": "nhsk1.word_23.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.word_23.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shí",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "десять",
+            "zh": "十"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "十",
+          "七",
+          "八",
+          "九"
+        ],
+        "pinyin": "",
+        "prompt": "десять",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "506b81bfd7a61134895f0971af2b3eb72f874642b30dbac3d9c69d6063338885",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

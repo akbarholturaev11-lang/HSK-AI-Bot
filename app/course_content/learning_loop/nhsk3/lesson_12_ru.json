@@ -1,0 +1,55 @@
+{
+  "digest": "b46d072088b1b860dcf13c02eabe994cb1dec6cbeca750a92381e6392c8f1ba7",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e595dbc2f0328ef0196f41ed9b349c09e35fa8e3a434ab6efe1e22f926b930f1",
+  "tasks": [
+    {
+      "exposure_id": "word.dfcdea6070ebcdf8a0868e9b9dff1d41fc3d111c25f8f283093b495fd8b4f453",
+      "item_id": "nhsk3.word_12.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_12.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wǎn",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "миска; пиала",
+            "zh": "碗"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "马上",
+          "尝",
+          "碗",
+          "热情"
+        ],
+        "pinyin": "",
+        "prompt": "миска; пиала",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e595dbc2f0328ef0196f41ed9b349c09e35fa8e3a434ab6efe1e22f926b930f1",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

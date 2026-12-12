@@ -1,0 +1,55 @@
+{
+  "digest": "ccf05cb71fe78d32c40d6f3260ede27fb396060b205d88d69e92fe134ec627aa",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "cbd72a03163e64a68c7bae0fbbcf14d7e46eea8177e0e5078c80faa2e0fc329f",
+  "tasks": [
+    {
+      "exposure_id": "word.cb0470dfc1d260f710b0c0ef6ebf89833f6994766456281d536372f2b7b6c95d",
+      "item_id": "nhsk3.word_10.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_10.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yǐnliào",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "нӯшокӣ",
+            "zh": "饮料"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "客气",
+          "服务",
+          "饮料",
+          "好久"
+        ],
+        "pinyin": "",
+        "prompt": "нӯшокӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "cbd72a03163e64a68c7bae0fbbcf14d7e46eea8177e0e5078c80faa2e0fc329f",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

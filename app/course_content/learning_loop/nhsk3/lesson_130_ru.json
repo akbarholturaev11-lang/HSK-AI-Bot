@@ -1,0 +1,55 @@
+{
+  "digest": "266143a73efe23c810de4444758bfcb9b063b8050e017fbcbb5b133ed5887285",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "6f5ec9ad804fe20c90dc387164de83f739393e78d36ba0a48ba3e9962a7e1d74",
+  "tasks": [
+    {
+      "exposure_id": "word.baf4f100d3698df491bf71225af889ec8e07b62f491a5e1e6077f0de195517f1",
+      "item_id": "nhsk3.word_130.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_130.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "cuò",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "ошибка",
+            "zh": "错"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "聪明",
+          "认为",
+          "错",
+          "常见"
+        ],
+        "pinyin": "",
+        "prompt": "ошибка",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "6f5ec9ad804fe20c90dc387164de83f739393e78d36ba0a48ba3e9962a7e1d74",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

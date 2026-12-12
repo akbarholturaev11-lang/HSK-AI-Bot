@@ -1,0 +1,55 @@
+{
+  "digest": "3629f83f80e2793109b34b6d2fdf34ebb64f46163e358806f4a9cd7be0032a90",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d959e28e32689923f5baedaaeb6d90248887134440feaeaf296d1031c02a22b6",
+  "tasks": [
+    {
+      "exposure_id": "word.9098335629eea7ef66c4ac00470f67a88b73404fe3dd866aa9e40fee3cfd8ef0",
+      "item_id": "nhsk1.word_1.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_1.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xuésheng",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "o'quvchi; talaba",
+            "zh": "学生"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "你好",
+          "好",
+          "大家",
+          "学生"
+        ],
+        "pinyin": "",
+        "prompt": "o'quvchi; talaba",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "d959e28e32689923f5baedaaeb6d90248887134440feaeaf296d1031c02a22b6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}
