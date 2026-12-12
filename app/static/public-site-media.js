@@ -1,4 +1,4 @@
-// One clock for the course map, lesson, pronunciation and dialogue scenes.
+// One clock for the actual course, lesson, dialogue and AI-help recordings.
 (function () {
   "use strict";
   if (window.HSKProPanda) {
@@ -15,8 +15,8 @@
   var wantsMotion = true;
   function scene() {
     var seconds = video.currentTime;
-    var name = seconds < 1.65 ? "map" : seconds < 4 ? "path" : seconds < 9.5 ? "word" :
-      seconds < 14.4 ? "voice" : "dialogue";
+    var name = seconds < 1.65 ? "map" : seconds < 4 ? "path" : seconds < 7.5 ? "word" :
+      seconds < 10 ? "voice" : seconds < 14.4 ? "dialogue" : "ai";
     if (document.body.dataset.scene !== name) document.body.dataset.scene = name;
   }
   function update() {

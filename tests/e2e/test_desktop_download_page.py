@@ -717,7 +717,7 @@ def test_localized_home_movie_and_actions(desktop_download_url, browser, enabled
                 # The static fixture does not support byte-range seeks. Play through
                 # the actual scene boundaries and verify the wrap to the course map.
                 video.evaluate("v => v.playbackRate = 3")
-                for scene in ("word", "voice", "dialogue", "map"):
+                for scene in ("word", "voice", "dialogue", "ai", "map"):
                     page.wait_for_function("name => document.body.dataset.scene === name", arg=scene, timeout=8000)
                 video.press("Space")
                 assert video.evaluate("v => v.paused && v.muted")

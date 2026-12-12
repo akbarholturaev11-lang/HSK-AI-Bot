@@ -163,6 +163,7 @@ details .official-footer-links { display:block; margin-top:0 }
   .home-page[data-scene="path"],.home-page[data-scene="dialogue"] { --scene:color-mix(in srgb,var(--gold) 32%,var(--paper)) }
   .home-page[data-scene="word"] { --scene:color-mix(in srgb,var(--cinnabar) 24%,var(--paper)) }
   .home-page[data-scene="voice"] { --scene:color-mix(in srgb,var(--jade) 24%,var(--paper)) }
+  .home-page[data-scene="ai"] { --scene:var(--paper-deep) }
 }
 @media (max-width:850px) {
   .home-hero .product-proof::before { inset:0 -12% }
