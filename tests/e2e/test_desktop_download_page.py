@@ -368,6 +368,29 @@ def test_referral_keeps_separate_ios_bot_action_but_primary_is_pwa(
     context.close()
 
 
+@pytest.mark.parametrize("locale,width,height", [
+    ("uz", 390, 844), ("ru", 320, 568), ("tj", 375, 667),
+    ("tj", 568, 320), ("uz", 1280, 720),
+])
+def test_subscription_offers_fit_separate_screens(
+    desktop_download_url, browser, locale, width, height,
+):
+    context, page, errors = _page(browser, viewport={"width": width, "height": height})
+    base = desktop_download_url.rsplit("/", 1)[0]
+    page.goto(f"{base}/{locale}/guide/subscription/")
+    pro = page.locator(".offer-pro")
+    assert pro.bounding_box()["y"] == pytest.approx(height, abs=1)
+    for offer in (page.locator(".offer-trial"), pro):
+        if offer is pro:
+            pro.evaluate("section => section.scrollIntoView({block: 'start'})")
+            assert page.locator(".site-article").bounding_box()["y"] >= height - 1
+        for selector in (".offer-visual", "h2", "p", ".install-link"):
+            playwright.expect(offer.locator(selector)).to_be_in_viewport(ratio=1)
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+    assert not errors
+    context.close()
+
+
 @pytest.mark.parametrize("platform,language", [("macos", "uz"), ("windows", "ru"), ("macos", "tj")])
 def test_trial_invite_code_can_be_copied_before_provider_signup(
     desktop_download_url, browser, platform, language,

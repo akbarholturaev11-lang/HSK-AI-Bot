@@ -70,8 +70,16 @@ a:hover { text-decoration-thickness:2px }
 .legal-page article li { margin:6px 0 }
 .legal-page article section { margin-top:24px }
 .eyebrow { color:var(--muted); font-weight:700; margin-bottom:16px }
-.subscription-offer { background:#15152d; color:white; grid-template-columns:minmax(0,45fr) minmax(0,55fr) }
-.subscription-page .article-intro { text-align:center; background:#15152d; color:white; padding-bottom:0 }
+html:has(.subscription-page) { scroll-snap-type:y proximity }
+.subscription-page :is(.site-header,.offer-pro,.site-article) { scroll-snap-align:start }
+.subscription-page { --header-height:88px }
+.subscription-page .site-header { min-height:var(--header-height) }
+.subscription-start {
+  display:grid; align-content:center; background:#15152d; color:white;
+  min-height:calc(100vh - var(--header-height)); min-height:calc(100dvh - var(--header-height));
+}
+.subscription-offer { color:white; grid-template-columns:minmax(0,45fr) minmax(0,55fr) }
+.subscription-page .article-intro { text-align:center; padding-bottom:0 }
 .subscription-page .site-article .intro { margin:0 0 24px }
 .offer-visual { display:grid; place-items:center; justify-self:center; width:240px; aspect-ratio:1; background:radial-gradient(circle,#d99b1738,transparent 70%) }
 .offer-visual img { border-radius:24px }
@@ -80,7 +88,7 @@ a:hover { text-decoration-thickness:2px }
 .offer-visual .hpp-blink { display:none }
 .subscription-offer p { max-width:52ch }
 .subscription-offer .install-link { margin-top:24px; background:white; color:var(--ink) }
-.offer-pro { background:var(--ink) }
+.offer-pro { background:var(--ink); min-height:100vh; min-height:100dvh; align-content:center }
 .offer-pro .install-link { background:#e8bf73 }
 .subscription-offer .install-link:hover { text-decoration:underline }
 .subscription-offer .install-link:focus-visible { outline-color:white }
@@ -107,10 +115,33 @@ a:hover { text-decoration-thickness:2px }
   .offer-visual { width:160px }
   .site-article h2,.legal-page h2 { font-size:22px }
 }
+@media (max-width:850px) and (max-height:740px) {
+  .subscription-start { --space:clamp(12px,3dvh,22px) }
+  .subscription-start h1 { font-size:clamp(26px,4.5dvh,32px) }
+  .offer-trial { gap:16px }
+  .offer-trial .offer-visual { width:clamp(100px,18dvh,136px) }
+  .offer-trial h2 { font-size:23px }
+  .offer-trial p { line-height:1.4 }
+  .offer-trial .install-link { margin-top:16px }
+}
 @media (max-width:520px) {
   .platform-actions .install-link { flex:1 1 168px }
   .footer-main,.official-footer-links { grid-template-columns:1fr; gap:10px }
   .footer-languages span { width:100% }
+}
+@media (min-width:540px) and (max-height:560px) {
+  .subscription-page { --header-height:60px }
+  .subscription-page .site-header { padding-block:6px }
+  .subscription-start { --space:10px }
+  .subscription-start h1 { font-size:26px }
+  .subscription-offer {
+    grid-template-columns:minmax(100px,28%) minmax(0,1fr);
+    gap:16px; padding-block:12px; text-align:left; justify-items:start;
+  }
+  .subscription-offer .offer-visual { width:min(100%,36dvh) }
+  .subscription-offer h2 { font-size:22px }
+  .subscription-offer p { line-height:1.35; margin-top:8px }
+  .subscription-offer .install-link { margin-top:12px }
 }
 @media (max-width:375px) { .home-hero h1,h1 { font-size:32px } }
 details .official-footer-links { display:block; margin-top:0 }

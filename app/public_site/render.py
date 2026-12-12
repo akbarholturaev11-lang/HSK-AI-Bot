@@ -313,7 +313,8 @@ def render_page(path, settings_obj, tags=None):
                 f'{esc(copy[intent])}</a></div></section>'
             )
         main_html = (
-            f'<header class="article-intro"><h1>{esc(page["h1"])}</h1></header>{"".join(offers)}'
+            f'<div class="subscription-start"><header class="article-intro"><h1>{esc(page["h1"])}</h1></header>'
+            f'{offers[0]}</div>{offers[1]}'
             f'<article class="site-article"><p class="intro">{esc(page["intro"])}</p>{sections}</article>'
         )
     else:
@@ -343,7 +344,7 @@ def render_page(path, settings_obj, tags=None):
 <meta name="twitter:title" content="{esc(page['title'])}"><meta name="twitter:description" content="{esc(page['description'])}">
 <meta name="twitter:image" content="{esc(origin)}/public-assets/social-cover.webp?v=2">
 <link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png">
-<link rel="stylesheet" href="/public-assets/site.css?v=8">
+<link rel="stylesheet" href="/public-assets/site.css?v=9">
 <link rel="stylesheet" href="/public-assets/navigation.css?v=2">
 <script src="/public-assets/language.js?v=5" defer></script>
 {media_script}
@@ -418,7 +419,7 @@ def render_reference_page(path, settings_obj, tags=None):
 <meta name="robots" content="{robots}"><link rel="canonical" href="{canonical}">{hreflang}
 <meta property="og:title" content="{esc(page["title"])}"><meta property="og:description" content="{esc(page["description"])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="HSK AI">
-<link rel="alternate" type="text/plain" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=8">
+<link rel="alternate" type="text/plain" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=9">
 <script type="application/ld+json">{schema}</script></head>
 <body class="public-page legal-page"><header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="42" height="42" alt="">HSK AI</a></header>
 <main><article><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p>{reviewed}{toc_html}{sections}<section><h2>{esc(source_heading)}</h2><ul>{links}</ul></section></article></main>
@@ -457,7 +458,7 @@ def render_google_signin_privacy(path, settings_obj):
 <meta name="robots" content="index,follow"><link rel="canonical" href="{esc(canonical)}">{alternates}
 <meta property="og:title" content="{esc(page["title"])}"><meta property="og:description" content="{esc(page["description"])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{esc(canonical)}"><meta property="og:site_name" content="HSK AI">
-<link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=8"></head>
+<link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=9"></head>
 <body class="public-page legal-page"><header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="40" height="40" alt="">HSK AI</a><nav class="language-switch" aria-label="Language">{language_links}</nav></header>
 <main><article><p class="eyebrow">HSK AI · GOOGLE SIGN-IN</p><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p>{sections}</article></main>
 <footer class="site-footer"><span class="footer-brand">HSK AI · {esc(page["title"])} · {esc(page["updated"])}</span>{footer_links}</footer></body></html>'''

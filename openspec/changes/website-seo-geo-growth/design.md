@@ -2,6 +2,8 @@
 
 ## Owner clarification and implementation scope, 2026-12-12
 
+On the subscription guide, show the navigation, heading and Trial together on the first screen. Pro starts on the next screen with its own complete illustration, terms and action. Allow either section to grow for larger text and preserve scrolling to the full guide.
+
 The whole first viewport including the header changes with the playing lesson. Use the existing HSK AI paper, gold, cinnabar and jade palette with legible ink text. The owner's latest clarification supersedes earlier static paper and visible player controls. Keep the muted native clip looping inline with no visible playback panel. Preserve keyboard pause, reduced motion/data, offscreen pause, image fallback, and both platform links. No third-party artwork, ratings, payment or store claims.
 
 The verified Pro destination is the existing browser checkout. Trial uses the existing Li trial offer, which reads saved onboarding and checks eligibility before presenting any activation. It is not a checkout tab. The short-lived navigation cookie has no authority over identity, eligibility or payment. Telegram subscription purposes are part of the one-use transfer's keyed hash. The current Android Direct app uses its native account and checkout. A browser link alone does not establish an Android identity. No external steering is added to Play.
