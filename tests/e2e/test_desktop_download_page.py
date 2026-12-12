@@ -714,8 +714,11 @@ def test_localized_home_movie_and_actions(desktop_download_url, browser, enabled
             assert video.bounding_box()["y"] > page.locator(".platform-actions").first.bounding_box()["y"]
             if enabled:
                 page.wait_for_function("document.querySelector('video').currentTime > 0")
-                video.evaluate("v => v.currentTime = 6")
-                playwright.expect(page.locator("body")).to_have_attribute("data-scene", "word")
+                # The static fixture does not support byte-range seeks. Play through
+                # the actual scene boundaries and verify the wrap to the course map.
+                video.evaluate("v => v.playbackRate = 3")
+                for scene in ("word", "voice", "dialogue", "map"):
+                    page.wait_for_function("name => document.body.dataset.scene === name", arg=scene, timeout=8000)
                 video.press("Space")
                 assert video.evaluate("v => v.paused && v.muted")
                 page.evaluate("window.scrollTo(0,document.body.scrollHeight)")

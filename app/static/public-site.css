@@ -45,6 +45,7 @@ a:hover { text-decoration-thickness:2px }
 .proof-copy { max-width:480px; justify-self:center }
 .proof-section .product-proof { width:min(100%,244px) }
 @media (min-width:851px) {
+  .home-hero { min-height:calc(100vh - 88px); min-height:calc(100dvh - 88px) }
   :is(.proof-path,.proof-ai) figure { grid-column:1; grid-row:1 }
 }
 .final-acquisition { text-align:center; padding:var(--space) var(--edge) }
@@ -159,7 +160,7 @@ details .official-footer-links { display:block; margin-top:0 }
 }
 @media (prefers-reduced-motion:no-preference) {
   .home-page { transition:background-color 1.15s ease-in-out }
-  .home-page[data-scene="path"] { --scene:color-mix(in srgb,var(--gold) 32%,var(--paper)) }
+  .home-page[data-scene="path"],.home-page[data-scene="dialogue"] { --scene:color-mix(in srgb,var(--gold) 32%,var(--paper)) }
   .home-page[data-scene="word"] { --scene:color-mix(in srgb,var(--cinnabar) 24%,var(--paper)) }
   .home-page[data-scene="voice"] { --scene:color-mix(in srgb,var(--jade) 24%,var(--paper)) }
 }

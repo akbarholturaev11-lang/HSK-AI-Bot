@@ -213,9 +213,9 @@ def product_media(lang, slot):
     return (
         f'<figure class="product-proof" data-media-slot="{slot}">'
         f'<video width="390" height="844" poster="/public-assets/{stem}.webp" preload="none" muted playsinline disablepictureinpicture '
-        f'loop data-product-video data-src="/public-assets/{stem}.mp4" aria-label="{escape(copy["proofs"][1][0])}">'
-        f'<a href="/public-assets/{stem}.mp4">{escape(copy["play"])}</a></video>'
-        f'<noscript><a href="/public-assets/{stem}.mp4">{escape(copy["play"])}</a></noscript>'
+        f'loop data-product-video data-src="/public-assets/{stem}.mp4?v=2" aria-label="{escape(copy["proofs"][1][0])}">'
+        f'<a href="/public-assets/{stem}.mp4?v=2">{escape(copy["play"])}</a></video>'
+        f'<noscript><a href="/public-assets/{stem}.mp4?v=2">{escape(copy["play"])}</a></noscript>'
         '</figure>'
     )
 
@@ -327,7 +327,7 @@ def render_page(path, settings_obj, tags=None):
     if body_kind == "subscription-page":
         media_script = '<script src="/public-assets/pro-panda.js?v=1" defer></script>'
     if body_kind in ("home-page", "subscription-page"):
-        media_script += '<script src="/public-assets/media.js?v=3" defer></script>'
+        media_script += '<script src="/public-assets/media.js?v=4" defer></script>'
     footer_html = design_footer(lang, tags, path)
     schema = json.dumps(structured_data(path, origin), ensure_ascii=False).replace("<", "\\u003c")
     return f'''<!doctype html>
@@ -344,7 +344,7 @@ def render_page(path, settings_obj, tags=None):
 <meta name="twitter:title" content="{esc(page['title'])}"><meta name="twitter:description" content="{esc(page['description'])}">
 <meta name="twitter:image" content="{esc(origin)}/public-assets/social-cover.webp?v=2">
 <link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png">
-<link rel="stylesheet" href="/public-assets/site.css?v=9">
+<link rel="stylesheet" href="/public-assets/site.css?v=10">
 <link rel="stylesheet" href="/public-assets/navigation.css?v=2">
 <script src="/public-assets/language.js?v=5" defer></script>
 {media_script}
@@ -419,7 +419,7 @@ def render_reference_page(path, settings_obj, tags=None):
 <meta name="robots" content="{robots}"><link rel="canonical" href="{canonical}">{hreflang}
 <meta property="og:title" content="{esc(page["title"])}"><meta property="og:description" content="{esc(page["description"])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="HSK AI">
-<link rel="alternate" type="text/plain" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=9">
+<link rel="alternate" type="text/plain" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=10">
 <script type="application/ld+json">{schema}</script></head>
 <body class="public-page legal-page"><header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="42" height="42" alt="">HSK AI</a></header>
 <main><article><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p>{reviewed}{toc_html}{sections}<section><h2>{esc(source_heading)}</h2><ul>{links}</ul></section></article></main>
@@ -458,7 +458,7 @@ def render_google_signin_privacy(path, settings_obj):
 <meta name="robots" content="index,follow"><link rel="canonical" href="{esc(canonical)}">{alternates}
 <meta property="og:title" content="{esc(page["title"])}"><meta property="og:description" content="{esc(page["description"])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{esc(canonical)}"><meta property="og:site_name" content="HSK AI">
-<link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=9"></head>
+<link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=10"></head>
 <body class="public-page legal-page"><header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="40" height="40" alt="">HSK AI</a><nav class="language-switch" aria-label="Language">{language_links}</nav></header>
 <main><article><p class="eyebrow">HSK AI · GOOGLE SIGN-IN</p><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p>{sections}</article></main>
 <footer class="site-footer"><span class="footer-brand">HSK AI · {esc(page["title"])} · {esc(page["updated"])}</span>{footer_links}</footer></body></html>'''
