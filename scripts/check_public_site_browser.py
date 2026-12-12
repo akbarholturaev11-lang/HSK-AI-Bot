@@ -21,10 +21,17 @@ def main():
             page.set_viewport_size({"width": width, "height": 900})
             for path in PAGES:
                 response = page.goto("http://127.0.0.1:8765" + path)
-                page.wait_for_load_state("networkidle")
+                page.wait_for_load_state("load")
                 assert response.status == 200
                 assert page.locator("h1").is_visible()
-                assert page.locator("a.cta").first.is_visible()
+                assert page.locator("main a.install-link").first.is_visible()
+                if path in {"/", "/ru/", "/uz/", "/tj/"}:
+                    for selector in (".home-hero", ".final-acquisition"):
+                        pair = page.locator(selector + " a.install-link")
+                        assert pair.count() == 2
+                        for i, platform in enumerate(("android", "ios")):
+                            assert "platform=" + platform in pair.nth(i).get_attribute("href")
+                    assert page.locator("video[loop][muted][playsinline]:not([controls])").count() == 1
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
             reference = page.goto("http://127.0.0.1:8765/knowledge/")
             assert reference.status == 200
@@ -51,6 +58,7 @@ def main():
             redirects.append(response.headers["location"])
             route.fulfill(status=200, content_type="text/html", body="CTA redirect checked")
         page.route("**/go/telegram?*", intercept_cta)
+        page.locator(".site-footer summary").click()
         page.locator("a.cta").first.click()
         page.wait_for_load_state("networkidle")
         assert redirects == ["https://t.me/darsi_chini_bot"]
@@ -83,7 +91,7 @@ def main():
         source_page = no_js.new_page()
         source_page.goto("http://127.0.0.1:8765/tj/learn-chinese/")
         assert source_page.locator("h1").is_visible()
-        assert source_page.get_by_text("Пинйинро ҳамчун роҳнамои садо истифода баред").is_visible()
+        assert source_page.get_by_text("Алифбои забони хитоӣ: пинйин ва иероглиф").is_visible()
         assert source_page.locator("a.cta").first.get_attribute("href").startswith("/go/telegram?")
         source_page.goto("http://127.0.0.1:8765/knowledge/")
         assert source_page.locator("#facts").is_visible()

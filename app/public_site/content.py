@@ -118,7 +118,7 @@ PAGES = {
             ("HSK 1–4 kurslari", "Bosqichma-bosqich HSK 1–4 darslari lug‘at, grammatika, dialog va mashqlarni birlashtiradi. O‘quv natijalari HSK AI hisobida saqlanadi."),
             ("Izohlarni o‘z tilingizda o‘qing", "O‘zbek, rus yoki tojik tilini tanlang. Iyeroglif, pinyin va tarjima yangi so‘zni o‘qish, tinglash va ma’nosini tekshirishga yordam beradi."),
             ("AI va audio bilan mashq qiling", "So‘z yoki gap haqida aniq savol bering, talaffuz namunasini tinglang va javobni dars bilan solishtiring."),
-            ("O‘rganish usulini tanlang", "Yuklab olish sahifasidan Android, macOS, Windows yoki iPhone uchun PWA’ni tanlang. Mavjud usul bilan kirib, birinchi darsni oching. Telegram Mini App’dan ham foydalanish mumkin."),
+            ("O‘rganish usulini tanlang", "Yuklab olish sahifasidan Android, macOS, Windows yoki iPhone uchun PWA’ni tanlang. Hisobingizga kiring va birinchi mavjud darsni oching. Telegram Mini App’dan ham foydalanish mumkin."),
         ],
     },
     "/tj/hsk/": {
@@ -483,7 +483,7 @@ for path, page in PAGES.items():
     elif path == "/tj/ai-chinese-teacher/":
         page.setdefault("translation_group", "ai-teacher")
         page.setdefault("content_group", "ai-teacher")
-    if page.get("content_group") in {"home", "guide", "subscription", "faq"}:
+    if page.get("content_group") in {"guide", "subscription", "faq"}:
         page["sections"].append(_ACCOUNT_GUIDANCE[page["lang"]])
 
 # Standard customer-facing terms checked against the R2 support KB on 2026-11-07.
@@ -757,3 +757,70 @@ def build_release_pages(records):
 
 
 REFERENCE_PAGES.update(build_release_pages(PUBLIC_RELEASES))
+
+# Owner-approved website composition. Canonical fixed copy for all three locales.
+SITE_DESIGN = {
+    "uz": {
+        "h1": "Xitoy tilini o‘z tilingizda o‘rganing",
+        "intro": "HSK darsliklari asosidagi darslar. Noldan boshlab, bosqichma-bosqich.",
+        "android": "Android — Yuklab olish", "ios": "iPhone — O‘rnatish",
+        "proofs": (
+            ("Noldan boshlab, bosqichma-bosqich", "HSK darsliklari asosida tartibli o‘quv dasturi."),
+            ("O‘qing. Tinglang. Mashq qiling.", "Dialoglar, yangi so‘zlar, grammatika va mashqlar."),
+            ("Tushunmadingizmi? AI’dan so‘rang.", "Qiyin so‘zlar va grammatikani o‘z tilingizda tushuning."),
+        ),
+        "final": "Xitoy tilini bugun boshlang", "learning": "O‘rganish", "information": "Ma’lumot",
+        "trial": "Bepul sinab ko‘rish", "pro": "Pro olish",
+        "trial_title": "Avval sinab ko‘ring", "pro_title": "HSK AI Pro bilan davom eting",
+        "trial_terms": "Sinov imkoniyati va shartlari hisobingizga kirgandan keyin ko‘rsatiladi. Bosish sinovni avtomatik boshlamaydi.",
+        "pro_terms": "Amaldagi narx, muddat va to‘lov usullari hisobingizdagi checkout’da ko‘rsatiladi. To‘lovni o‘zingiz tasdiqlaysiz.",
+        "play": "Videoni ko‘rish", "pause": "Videoni to‘xtatish",
+        "media_fallback": "Mahsulot videosini hozir ko‘rsatib bo‘lmadi.",
+    },
+    "ru": {
+        "h1": "Учите китайский на своём языке",
+        "intro": "Уроки по учебникам HSK. С нуля, шаг за шагом.",
+        "android": "Android — Скачать", "ios": "iPhone — Установить",
+        "proofs": (
+            ("С нуля, шаг за шагом", "Последовательная программа по учебникам HSK."),
+            ("Читайте. Слушайте. Практикуйтесь.", "Диалоги, новые слова, грамматика и упражнения."),
+            ("Не поняли? Спросите AI.", "Разбирайтесь в сложных словах и грамматике на своём языке."),
+        ),
+        "final": "Начните учить китайский сегодня", "learning": "Обучение", "information": "Информация",
+        "trial": "Попробовать бесплатно", "pro": "Оформить Pro",
+        "trial_title": "Сначала попробуйте", "pro_title": "Продолжайте с HSK AI Pro",
+        "trial_terms": "Доступность и условия пробного периода показаны после входа в аккаунт. Переход не запускает его автоматически.",
+        "pro_terms": "Актуальные цена, срок и способы оплаты показаны в checkout вашего аккаунта. Вы сами подтверждаете оплату.",
+        "play": "Смотреть видео", "pause": "Приостановить видео",
+        "media_fallback": "Сейчас не удалось показать видео продукта.",
+    },
+    "tg": {
+        "h1": "Забони чиниро ба забони худ омӯзед",
+        "intro": "Дарсҳо аз рӯи китобҳои HSK. Аз сифр, қадам ба қадам.",
+        "android": "Android — Боргирӣ", "ios": "iPhone — Насб кардан",
+        "proofs": (
+            ("Аз сифр, қадам ба қадам", "Барномаи таълимии муназзам аз рӯи китобҳои HSK."),
+            ("Хонед. Гӯш кунед. Машқ кунед.", "Муколамаҳо, калимаҳои нав, грамматика ва машқҳо."),
+            ("Нафаҳмидед? Аз AI пурсед.", "Калимаҳои душвор ва грамматикаро ба забони худ фаҳмед."),
+        ),
+        "final": "Омӯзиши забони чиниро имрӯз оғоз кунед", "learning": "Омӯзиш", "information": "Маълумот",
+        "trial": "Ройгон санҷидан", "pro": "Гирифтани Pro",
+        "trial_title": "Аввал санҷед", "pro_title": "Бо HSK AI Pro идома диҳед",
+        "trial_terms": "Дастрасӣ ва шартҳои давраи озмоишӣ пас аз ворид шудан ба ҳисоб нишон дода мешаванд. Гузариш онро худкор оғоз намекунад.",
+        "pro_terms": "Нарх, муҳлат ва роҳҳои пардохти ҷорӣ дар checkout-и ҳисоби шумо нишон дода мешаванд. Пардохтро худатон тасдиқ мекунед.",
+        "play": "Дидани видео", "pause": "Таваққуфи видео",
+        "media_fallback": "Ҳоло видеои маҳсулотро нишон додан нашуд.",
+    },
+}
+
+# Preserve installation and independence disclosures in the help section.
+# The acquisition page has a single approved headline and supporting line.
+for _lang in ("uz", "ru", "tg"):
+    _home = PAGES[HOME_PATHS[_lang]]
+    _guide = PAGES[PAGE_PATHS["guide"][_lang]]
+    _guide["sections"].insert(0, _home["sections"][-1])
+PAGES["/ru/guide/"]["sections"].append(PAGES["/"]["sections"][-1])
+for _path in HOME_PATHS.values():
+    _home = PAGES[_path]
+    _design = SITE_DESIGN[_home["lang"]]
+    _home.update(h1=_design["h1"], intro=_design["intro"], sections=_design["proofs"])

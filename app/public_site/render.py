@@ -1,11 +1,12 @@
 """HTML rendering with escaped copy and a single canonical URL inventory."""
 import json
 import re
+from pathlib import Path
+from datetime import date
 from html import escape
 from urllib.parse import urlencode, urlsplit
 
 from app.public_site.content import (
-    CTA,
     DOWNLOAD_CTA,
     DOWNLOAD_PATH,
     GOOGLE_SIGNIN_PRIVACY_PAGES,
@@ -20,6 +21,7 @@ from app.public_site.content import (
     REFERENCE_LINK_LABELS,
     NEWS_LABELS,
     NEWS_PATHS,
+    SITE_DESIGN,
 )
 
 from app.services.course_sales_preview import public_sales_preview
@@ -80,7 +82,7 @@ def with_attribution(path, tags):
     return path + ("?" + urlencode(tags) if tags else "")
 
 
-def official_footer_links(lang):
+def official_footer_links(lang, path=None, tags=None):
     """Crawler-readable official HSK AI channels, support and legal links."""
     labels = {
         "tg": ("Шабакаҳои расмӣ", "Дастгирӣ ва маълумот", "Дастгирии HSK AI", "Барномаи iPhone PWA"),
@@ -110,10 +112,22 @@ def official_footer_links(lang):
         ("Terms of Use", "/terms"),
     )
     help_links += ((REFERENCE_LINK_LABELS[lang], "/knowledge/"), (NEWS_LABELS[lang][0], NEWS_PATHS[lang]))
+    if path:
+        help_links = tuple((label, dest) for label, dest in help_links
+                           if dest not in ("/privacy", "/terms", NEWS_PATHS[lang], BOT_URL))
+        help_links += (("Release notes (English)", "/release-notes/"),
+                       ("Trial / Pro", PAGE_PATHS["guide-subscription"][lang]),
+                       ("FAQ", PAGE_PATHS["guide-faq"][lang]),
+                       (PAGES[PAGE_PATHS["learn-chinese"][lang]]["h1"], PAGE_PATHS["learn-chinese"][lang]))
     help_html = "".join(
         f'<a href="{escape(url, quote=True)}" rel="noopener noreferrer">{escape(label)}</a>'
         for label, url in help_links
     )
+    if path:
+        bot = with_attribution("/go/telegram", {"page": path, **(tags or {})})
+        help_html += f'<a class="cta" href="{escape(bot)}">Telegram Bot</a>'
+        return (f'<details><summary>{escape(labels[1])} · {escape(labels[0])}</summary>'
+                f'<nav class="official-footer-links" aria-label="{escape(labels[1])}"><div>{help_html}{socials}</div></nav></details>')
     return (
         '<nav class="official-footer-links" aria-label="HSK AI official links">'
         f'<section><h2>{escape(labels[0])}</h2><div>{socials}</div></section>'
@@ -178,6 +192,51 @@ def render_hsk_public_sample(lang):
     return f'<h3>{escape(HSK_SAMPLE_TITLES[lang])}</h3><ul>{rows}</ul>'
 
 
+def platform_actions(lang, tags):
+    copy = SITE_DESIGN[lang]
+    return '<div class="platform-actions">' + ''.join(
+        f'<a data-site-nav="download" class="install-link" href="{escape(with_attribution(DOWNLOAD_PATH, {"lang": "tj" if lang == "tg" else lang, "platform": platform, **tags}), quote=True)}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/></svg>{escape(copy[platform])}</a>'
+        for platform in ("android", "ios")
+    ) + '</div>'
+
+
+def product_media(lang, slot):
+    """Only genuine reviewed local recordings; absent assets never become fake UI."""
+    copy = SITE_DESIGN[lang]
+    stem = f"product-{lang}-{slot}"
+    root = Path(__file__).resolve().parents[1] / "static/assets/site-preview"
+    if not (root / (stem + ".webp")).is_file():
+        return f'<figure class="product-proof media-unavailable" data-media-slot="{slot}"><p>{escape(copy["media_fallback"])}</p></figure>'
+    if slot != "hero" or not (root / (stem + ".mp4")).is_file():
+        return (f'<figure class="product-proof" data-media-slot="{slot}">'
+                f'<img width="390" height="844" loading="lazy" src="/public-assets/{stem}.webp" alt=""></figure>')
+    return (
+        f'<figure class="product-proof" data-media-slot="{slot}">'
+        f'<video width="390" height="844" poster="/public-assets/{stem}.webp" preload="none" muted playsinline disablepictureinpicture '
+        f'loop data-product-video data-src="/public-assets/{stem}.mp4" aria-label="{escape(copy["proofs"][1][0])}">'
+        f'<a href="/public-assets/{stem}.mp4">{escape(copy["play"])}</a></video>'
+        f'<noscript><a href="/public-assets/{stem}.mp4">{escape(copy["play"])}</a></noscript>'
+        '</figure>'
+    )
+
+
+def design_footer(lang, tags, path):
+    copy = SITE_DESIGN[lang]
+    learning = ((PAGE_PATHS["hsk"][lang], NAV_LABELS[lang]["courses"]),
+                (PAGE_PATHS["ai-teacher"][lang], PAGES[PAGE_PATHS["ai-teacher"][lang]]["h1"]),
+                (NEWS_PATHS[lang], NEWS_LABELS[lang][0]))
+    info = ((PAGE_PATHS["guide"][lang], NAV_LABELS[lang]["guide"]),
+            ("/privacy", "Privacy Policy"), ("/terms", "Terms of Use"))
+    def links(rows):
+        return ''.join(f'<a href="{escape(with_attribution(dest, tags), quote=True)}">{escape(label)}</a>' for dest, label in rows)
+    languages = ''.join(f'<a data-site-lang="{code}" lang="{code}" href="{escape(with_attribution(translated_path(path, code), tags), quote=True)}">{escape(label)}</a>' for code, label in LANGUAGE_NAMES.items())
+    # Keep the existing official channels and legal/support destinations available.
+    return (f'<footer class="site-footer"><div class="footer-main"><a class="footer-brand" href="/">HSK AI</a>'
+            f'<nav aria-label="{escape(copy["learning"])}"><h2>{escape(copy["learning"])}</h2>{links(learning)}</nav>'
+            f'<nav aria-label="{escape(copy["information"])}"><h2>{escape(copy["information"])}</h2>{links(info)}</nav></div>'
+            f'<div class="footer-languages">{languages}<span>© {date.today().year} HSK AI</span></div>{official_footer_links(lang, path, tags)}</footer>')
+
+
 def render_page(path, settings_obj, tags=None):
     tags = tags or {}
     page = PAGES[path]
@@ -228,58 +287,34 @@ def render_page(path, settings_obj, tags=None):
         f'<h2>{esc(title)}</h2><p>{esc(body)}</p>{hsk_sample if i == 0 else ""}</section>'
         for i, (title, body) in enumerate(page["sections"]))
     related = RELATED_LINKS.get(page.get("content_group"), {}).get(lang, ())
-    cards = "".join(
-        f'<a class="topic-card" href="{esc(with_attribution(PAGE_PATHS[target][lang], tags))}">'
-        f'<span>{esc(title)}</span><p>{esc(description)}</p><span class="card-arrow" aria-hidden="true">↗</span></a>'
-        for target, title, description in related
-    )
-    cta_url = "/go/telegram?" + urlencode({"page": path, **tags})
-    cta = f'<a class="cta" href="{esc(cta_url)}" rel="nofollow">{esc(CTA[lang])} <span aria-hidden="true">↗</span></a>'
-    course_url = with_attribution(PAGE_PATHS["hsk"][lang], tags)
-    primary_label = {"tg": "Курсҳои HSK 1–4", "ru": "Изучить курсы HSK", "uz": "HSK kurslarini ko‘rish"}[lang]
-    primary = f'<a class="course-cta" href="{esc(course_url)}">{esc(primary_label)} <span aria-hidden="true">↗</span></a>'
+    copy = SITE_DESIGN[lang]
     download_url = with_attribution(DOWNLOAD_PATH, {"lang": "tj" if lang == "tg" else lang, **tags})
-    secondary = f'<a data-site-nav="download" class="secondary-cta" href="{esc(download_url)}">{esc(DOWNLOAD_CTA[lang])}</a>'
+    download = f'<a data-site-nav="download" class="install-link" href="{esc(download_url)}">{esc(DOWNLOAD_CTA[lang])}</a>'
     language_menu_label = {"tg": "Интихоби забон", "ru": "Выбрать язык", "uz": "Tilni tanlash"}[lang]
-    product_titles = {"tg": "HSK AI дар як нигоҳ", "ru": "Что входит в HSK AI", "uz": "HSK AI nimalarni o‘z ichiga oladi"}[lang]
-    product_rows = {
-        "tg": [("HSK 1–4", "Дарсҳо, луғат ва машқҳо"), ("AI", "Шарҳи калима ва саволу ҷавоб"), ("Android · macOS · Windows", "Барномаҳо ва саҳифаи боргирӣ"), ("Telegram Mini App", "Яке аз роҳҳои истифода")],
-        "ru": [("HSK 1–4", "Уроки, словарь и практика"), ("AI", "Разбор слов и ответы на вопросы"), ("Android · macOS · Windows", "Приложения и загрузки"), ("Telegram Mini App", "Дополнительный способ доступа")],
-        "uz": [("HSK 1–4", "Darslar, lug‘at va mashqlar"), ("AI", "So‘z izohi va savol-javob"), ("Android · macOS · Windows", "Ilovalar va yuklab olish"), ("Telegram Mini App", "Foydalanish usullaridan biri")],
-    }[lang]
-    product_rows_html = "".join(f'<div><dt>{esc(term)}</dt><dd>{esc(detail)}</dd></div>' for term, detail in product_rows)
-    product_summary = f'<aside class="product-summary" aria-label="{esc(product_titles)}"><p class="eyebrow">HSK AI · PLATFORM</p><h2>{esc(product_titles)}</h2><dl>{product_rows_html}</dl></aside>'
-    hero_kicker = {
-        "tg": {"guide": "РОҲНАМОИ HSK AI", "default": "HSK 1–4 · ANDROID · DESKTOP · MINI APP"},
-        "ru": {"guide": "РУКОВОДСТВО HSK AI", "default": "HSK 1–4 · ANDROID · DESKTOP · MINI APP"},
-        "uz": {"guide": "HSK AI QO‘LLANMASI", "default": "HSK 1–4 · ANDROID · DESKTOP · MINI APP"},
-    }[lang]["guide" if str(page.get("translation_group", "")).startswith("guide") else "default"]
-    section_heading = {
-        "tg": "Аз куҷо идома диҳед",
-        "ru": "Выберите следующий шаг",
-        "uz": "Keyingi qadamni tanlang",
-    }[lang]
-    privacy = {
-        "tg": "Мо кушодани саҳифа ва гузариш ба ботро бо нишонаҳои маърака дар сабти сервер ва омори ҷамъбастии ҳаррӯза ҳисоб мекунем. Ин саҳифа кукиҳои таҳлилӣ намегузорад ва ташрифро ба ҳисоби Telegram пайваст намекунад.",
-        "ru": "Мы учитываем открытие страницы и переход к боту с метками кампании в серверном журнале и анонимной дневной статистике. Страница не устанавливает аналитические cookie и не связывает посещение с аккаунтом Telegram.",
-        "uz": "Sahifa ochilishi va botga o‘tishni kampaniya belgilari bilan server jurnalida va anonim kunlik jamlanma statistikada hisoblaymiz. Sahifa analytics cookie o‘rnatmaydi va tashrifni Telegram hisobiga bog‘lamaydi.",
-    }[lang]
-    # A real, small HTML link, readable without JS; never shown inside Google Play.
-    pwa_subscription_link = ""
-    if page.get("translation_group") == "guide-subscription":
-        pwa_label = {
-            "tg": "Обуна дар браузер (PWA)",
-            "ru": "Оформить Pro в браузере (PWA)",
-            "uz": "Brauzerda Pro olish (PWA)",
-        }[lang]
-        pwa_subscription_link = f' <a class="pwa-subscription-link" href="/iphone-pwa">{esc(pwa_label)}</a>'
-    footer_links = official_footer_links(lang)
+    if path in HOME_PATHS.values():
+        body_kind = "home-page"
+        proofs = ''.join(
+            f'<section class="proof-section proof-{slot}"><div class="proof-copy"><h2>{esc(title)}</h2><p>{esc(text)}</p></div>{product_media(lang, slot)}</section>'
+            for slot, (title, text) in zip(("path", "lesson", "ai"), copy["proofs"])
+        )
+        main_html = (f'<section class="home-hero"><div class="hero-copy"><h1>{esc(copy["h1"])}</h1><p class="intro">{esc(copy["intro"])}</p>{platform_actions(lang, tags)}</div>{product_media(lang, "hero")}</section>'
+                     f'{proofs}<section class="final-acquisition"><h2>{esc(copy["final"])}</h2>{platform_actions(lang, tags)}</section>')
+    elif group == "guide-subscription":
+        body_kind = "subscription-page"
+        offers = ''.join(
+            f'<section class="subscription-offer offer-{intent}"><img src="/public-assets/{intent}-visual.svg" width="240" height="240" alt=""><div><h2>{esc(copy[intent + "_title"])}</h2><p>{esc(copy[intent + "_terms"])}</p><a class="install-link" href="{esc(with_attribution("/iphone-pwa", {"lang": "tj" if lang == "tg" else lang, "intent": intent, **tags}))}">{esc(copy[intent])}</a></div></section>'
+            for intent in ("trial", "pro")
+        )
+        main_html = f'<header class="article-intro"><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p></header>{offers}<article class="site-article">{sections}</article>'
+    else:
+        marketing = group in {"hsk", "learn-chinese", "ai-teacher", "guide-features"}
+        body_kind = "marketing-page" if marketing else "guide-page"
+        related_html = ''.join(f'<a href="{esc(with_attribution(PAGE_PATHS[target][lang], tags))}">{esc(title)}</a>' for target, title, _ in related)
+        main_html = (f'<header class="article-intro"><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p></header>'
+                     f'<article class="site-article">{sections}<div class="article-action">{download}</div><nav class="related-links">{related_html}</nav></article>')
+    media_script = '<script src="/public-assets/media.js?v=2" defer></script>' if body_kind == "home-page" else ""
+    footer_html = design_footer(lang, tags, path)
     schema = json.dumps(structured_data(path, origin), ensure_ascii=False).replace("<", "\\u003c")
-    body_kind = "guide-page" if str(page.get("translation_group", "")).startswith("guide") else "marketing-page"
-    related_section = (
-        f'<aside class="related"><h2>{esc(section_heading)}</h2><div class="topic-grid">{cards}</div></aside>'
-        if cards else ""
-    )
     return f'''<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -294,16 +329,14 @@ def render_page(path, settings_obj, tags=None):
 <meta name="twitter:title" content="{esc(page['title'])}"><meta name="twitter:description" content="{esc(page['description'])}">
 <meta name="twitter:image" content="{esc(origin)}/public-assets/social-cover.webp?v=2">
 <link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png">
-<link rel="stylesheet" href="/public-assets/site.css?v=5">
+<link rel="stylesheet" href="/public-assets/site.css?v=7">
 <link rel="stylesheet" href="/public-assets/navigation.css?v=2">
-<script src="/public-assets/language.js?v=4" defer></script>
+<script src="/public-assets/language.js?v=5" defer></script>
+{media_script}
 <script type="application/ld+json">{schema}</script></head>
 <body class="public-page {body_kind}"><header class="site-header"><a data-site-nav="home" class="brand" href="{esc(with_attribution(HOME_PATHS[lang], tags))}"><img src="/public-assets/logo.png" width="42" height="42" alt="">HSK AI</a>
 <nav class="main-nav" aria-label="{nav_aria}">{nav_items}</nav><details class="language-switch"><summary aria-label="{esc(language_menu_label)}" title="{esc(language_menu_label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg><span>{esc(LANGUAGE_NAMES[lang])}</span></summary><div class="language-menu">{nav}</div></details>{mobile_nav}</header>
-<main><section class="hero"><div class="hero-copy"><p class="eyebrow">{esc(hero_kicker)}</p><h1>{esc(page['h1'])}</h1><p class="intro">{esc(page['intro'])}{pwa_subscription_link}</p><div class="actions">{primary}{secondary}</div></div>
-{product_summary}</section>
-<article class="content-grid">{sections}</article>{related_section}
-<div class="closing"><p>{esc({"tg": "Дар Telegram Mini App низ дастрас аст.", "ru": "Также доступно в Telegram Mini App.", "uz": "Telegram Mini App orqali ham foydalanish mumkin."}[lang])}</p>{cta}</div></main><footer class="site-footer"><a class="footer-brand" href="/">HSK AI</a> · Тоҷикӣ / Русский / O‘zbekcha{footer_links}<details><summary>{esc(labels['language'])}: {esc(LANGUAGE_NAMES[lang])}</summary><p>{privacy}</p></details></footer></body></html>'''
+<main>{main_html}</main>{footer_html}</body></html>'''
 
 
 def render_reference_page(path, settings_obj, tags=None):
@@ -371,7 +404,7 @@ def render_reference_page(path, settings_obj, tags=None):
 <meta name="robots" content="{robots}"><link rel="canonical" href="{canonical}">{hreflang}
 <meta property="og:title" content="{esc(page["title"])}"><meta property="og:description" content="{esc(page["description"])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:site_name" content="HSK AI">
-<link rel="alternate" type="text/plain" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=5">
+<link rel="alternate" type="text/plain" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=7">
 <script type="application/ld+json">{schema}</script></head>
 <body class="public-page legal-page"><header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="42" height="42" alt="">HSK AI</a></header>
 <main><article><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p>{reviewed}{toc_html}{sections}<section><h2>{esc(source_heading)}</h2><ul>{links}</ul></section></article></main>
@@ -410,7 +443,7 @@ def render_google_signin_privacy(path, settings_obj):
 <meta name="robots" content="index,follow"><link rel="canonical" href="{esc(canonical)}">{alternates}
 <meta property="og:title" content="{esc(page["title"])}"><meta property="og:description" content="{esc(page["description"])}">
 <meta property="og:type" content="website"><meta property="og:url" content="{esc(canonical)}"><meta property="og:site_name" content="HSK AI">
-<link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=5"></head>
+<link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png"><link rel="stylesheet" href="/public-assets/site.css?v=7"></head>
 <body class="public-page legal-page"><header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="40" height="40" alt="">HSK AI</a><nav class="language-switch" aria-label="Language">{language_links}</nav></header>
 <main><article><p class="eyebrow">HSK AI · GOOGLE SIGN-IN</p><h1>{esc(page["h1"])}</h1><p class="intro">{esc(page["intro"])}</p>{sections}</article></main>
 <footer class="site-footer"><span class="footer-brand">HSK AI · {esc(page["title"])} · {esc(page["updated"])}</span>{footer_links}</footer></body></html>'''

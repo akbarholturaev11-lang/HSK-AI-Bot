@@ -279,7 +279,7 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
                 for i in range(1, 5):
                     self.assertTrue(parsed.find("section", id=f"hsk{i}"))
             if path == "/":
-                self.assertTrue(parsed.find("a", **{"class": "secondary-cta"}))
+                self.assertEqual(len(parsed.find("a", **{"class": "install-link"})), 4)
                 self.assertIn(DOWNLOAD_PATH, html)
             titles.add(page["title"])
             descriptions.add(page["description"])
@@ -352,8 +352,9 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         ):
             home = await self.client.get(path)
             self.assertEqual(home.status_code, 200)
-            self.assertIn(first, home.text)
-            self.assertIn(device, home.text)
+            guide = await self.client.get(path + "guide/")
+            self.assertIn(first, guide.text)
+            self.assertIn(device, guide.text)
             locale = path.strip("/")
             self.assertTrue(Tags(home.text).find("a", href="/download?lang=" + locale))
             subscription = await self.client.get(path + "guide/subscription/")
@@ -361,7 +362,7 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn(manual, subscription.text)
             self.assertIn(auto, subscription.text)
         root = await self.client.get("/")
-        self.assertIn("первый доступный урок", root.text)
+        self.assertIn(PAGES["/"]["intro"], root.text)
 
     async def test_tajik_local_search_copy_is_truthful(self):
         hsk = await self.client.get("/tj/hsk/")
@@ -518,7 +519,7 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(home.status_code, 200)
         self.assertEqual(Tags(home.text).find("html")[0]["lang"], "ru")
         self.assertIn("HSK AI — официальный сайт приложения", home.text)
-        self.assertIn("Это самостоятельный образовательный продукт", home.text)
+        self.assertIn("Это самостоятельный образовательный продукт", (await self.client.get("/ru/guide/")).text)
         self.assertIn('rel="canonical" href="' + ORIGIN + '/"', home.text)
         self.assertNotIn("telegram-chinese-bot-production.up.railway.app", home.text)
         site = json.loads(re.search(
@@ -563,8 +564,12 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         for language, url_code in (("tg", "tj"), ("ru", "ru"), ("uz", "uz")):
             response = await self.client.get(HOME_PATHS[language] + "?utm_source=instagram")
             html = response.text
-            self.assertIn('class="course-cta"', html)
-            self.assertIn('class="product-summary"', html)
+            self.assertEqual(html.count('class="platform-actions"'), 2)
+            for platform in ("android", "ios"):
+                href = f"/download?lang={url_code}&platform={platform}&utm_source=instagram"
+                self.assertEqual(len(Tags(html).find("a", href=href)), 2)
+            self.assertEqual(re.findall('data-media-slot="(.*?)"', html), ["hero", "path", "lesson", "ai"])
+            self.assertNotIn("topic-card", html)
             self.assertIn('<details class="language-switch">', html)
             self.assertIn('<details class="mobile-nav">', html)
             self.assertIn('class="mobile-nav-links"', html)
@@ -591,6 +596,27 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("HSKSiteLanguage.get()", script)
         self.assertIn("HSKSiteLanguage.set(state.language)", script)
         self.assertIn('nextUrl.searchParams.set("lang", language)', script)
+
+    async def test_only_selected_local_media_within_transfer_budget(self):
+        for locale in ("tg", "uz", "ru"):
+            prefix = f"/public-assets/product-{locale}-"
+            html = (await self.client.get(HOME_PATHS[locale])).text
+            self.assertEqual(html.count("<video "), 1)
+            self.assertNotIn(" controls ", html)
+            self.assertEqual(set(re.findall(r"/public-assets/product-(..)-", html)), {locale})
+            for slot in ("hero", "path", "lesson", "ai"):
+                poster = await self.client.get(prefix + slot + ".webp")
+                self.assertEqual(poster.headers["content-type"], "image/webp")
+                self.assertEqual(poster.content[8:12], b"WEBP")
+                self.assertLessEqual(len(poster.content), 80_000)
+            clip = prefix + "hero.mp4"
+            meta = await self.client.head(clip)
+            self.assertEqual(meta.headers["content-type"], "video/mp4")
+            self.assertLessEqual(int(meta.headers["content-length"]), 1_000_000)
+            chunk = await self.client.get(clip, headers={"Range": "bytes=0-31"})
+            self.assertEqual(chunk.status_code, 206)
+            self.assertEqual(chunk.content[4:8], b"ftyp")
+        self.assertEqual((await self.client.get("/public-assets/product-en-hero.mp4")).status_code, 404)
 
     async def test_sitemap_and_robots_private_boundaries(self):
         response = await self.client.get("/sitemap.xml")
@@ -641,7 +667,7 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
             page = await self.client.get(path)
             self.assertEqual(page.status_code, 200)
             self.assertTrue(PAGES[path]["title"].startswith("HSK AI"), path)
-            self.assertTrue(PAGES[path]["h1"].startswith("HSK AI"), path)
+            self.assertIn(f'<h1>{PAGES[path]["h1"]}</h1>', page.text)
             self.assertIn('name="application-name" content="HSK AI"', page.text)
             self.assertIn('class="official-footer-links"', page.text)
             self.assertIn(SUPPORT_URL, page.text)
@@ -869,13 +895,10 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIn("https://hskai.app/iphone-pwa", html)
                     self.assertIn("Google Play", html)
                     self.assertIn(no_install, html)
-                self.assertIn(
-                    f'<a class="pwa-subscription-link" href="/iphone-pwa">{label}</a>',
-                    guide.text,
-                )
-                self.assertEqual(
-                    len(Tags(guide.text).find("a", **{"class": "pwa-subscription-link"})), 1
-                )
+                offers = Tags(guide.text).find("a", **{"class": "install-link"})
+                self.assertEqual([link["href"] for link in offers], [
+                    f"/iphone-pwa?lang={guide_path.split('/')[1]}&intent={intent}" for intent in ("trial", "pro")
+                ])
 
         ai_index = await self.client.get("/llms.txt")
         self.assertEqual(ai_index.status_code, 200)

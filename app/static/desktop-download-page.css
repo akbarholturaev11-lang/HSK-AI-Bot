@@ -1658,3 +1658,20 @@ footer .official-footer-links section.legal-utility a { font-size:11px; }
 .ios-install-video video { display:block; width:min(100%,320px); max-height:520px; margin:0 auto; border-radius:15px; background:#171717; }
 .referral-guide [data-referral-ios-link]:not([hidden]) { display:inline-block; margin-top:12px; }
 @media (max-width:620px) { .ios-install-video { padding:16px 12px; border-radius:18px; } }
+
+/* Installation steps only. A binary link cannot report browser download progress. */
+.install-guide { max-width:720px; margin-inline:auto; padding-block:32px }
+.install-guide .steps { gap:24px }
+.quick-guide-dialog { width:min(720px,100% - 32px); background:#fff; max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) }
+.quick-guide-header { background:white; color:var(--ink); padding:24px 72px 0 24px }
+.quick-guide-header > p { color:var(--muted); font-size:15px }
+.quick-guide-kicker,.quick-guide-progress { display:none }
+.quick-guide-platform { color:var(--ink); background:var(--paper); font-size:14px }
+.quick-guide-dismiss { width:44px; height:44px; background:#f6f0e4; color:var(--ink) }
+.quick-guide-steps,.quick-guide-footer { padding:24px; gap:24px }
+.quick-guide-steps li { padding-block:0; border:0 }
+.quick-guide-footer button { min-height:44px }
+@media (max-width:620px) {
+  .quick-guide-steps,.quick-guide-footer { padding:16px }
+  .quick-guide-header { padding:16px 70px 0 16px }
+}

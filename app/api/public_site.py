@@ -451,9 +451,20 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
               "logo.png": (STATIC / "assets/hsk-ai-logo-256.png", "image/png"),
               "social-cover.webp": (STATIC / "assets/hsk-ai-cover.webp", "image/webp")}
 
-    @router.get("/public-assets/{filename}")
+    assets.update({
+        "media.js": (STATIC / "public-site-media.js", "application/javascript"),
+        "trial-visual.svg": (STATIC / "assets/hsk-profile-pagoda.svg", "image/svg+xml"),
+        "pro-visual.svg": (STATIC / "assets/hsk-profile-pro.svg", "image/svg+xml"),
+    })
+    for locale in ("ru", "uz", "tg"):
+        for suffix in ("hero.mp4", "hero.webp", "path.webp", "lesson.webp", "ai.webp"):
+            filename = f"product-{locale}-{suffix}"
+            assets[filename] = (STATIC / "assets/site-preview" / filename,
+                                "video/mp4" if suffix.endswith(".mp4") else "image/webp")
+
+    @router.api_route("/public-assets/{filename}", methods=["GET", "HEAD"])
     async def asset(filename: str):
-        if filename not in assets:
+        if filename not in assets or not assets[filename][0].is_file():
             return Response(status_code=404)
         path, media_type = assets[filename]
         return FileResponse(path, media_type=media_type, headers={"Cache-Control": "public, max-age=3600"})

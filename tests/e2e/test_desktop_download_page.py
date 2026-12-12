@@ -104,6 +104,11 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
             "/public-assets/site.css": "/public-site.css",
             "/public-assets/navigation.css": "/public-site-navigation.css",
             "/public-assets/language.js": "/public-site-language.js",
+            "/public-assets/media.js": "/public-site-media.js",
+            "/public-assets/trial-visual.svg": "/assets/hsk-profile-pagoda.svg",
+            "/public-assets/pro-visual.svg": "/assets/hsk-profile-pro.svg",
+            **{"/public-assets/" + file.name: "/assets/site-preview/" + file.name
+               for file in (STATIC_ROOT / "assets/site-preview").glob("product-*")},
             "/public-assets/logo.png": "/assets/hsk-ai-logo-256.png",
         }
         self.path = aliases.get(urlsplit(self.path).path, self.path)
@@ -175,7 +180,8 @@ def test_macos_download_keeps_default_action_and_opens_accessible_uz_guide(
     playwright.expect(dialog).to_be_visible()
     assert dialog.get_attribute("data-platform") == "macos"
     assert dialog.get_by_role("heading", name="Yuklab bo‘lgach, shunday oching").count() == 1
-    assert dialog.get_by_role("progressbar", name="Fayl yuklanmoqda").count() == 1
+    assert dialog.get_by_role("progressbar").count() == 0
+    playwright.expect(dialog.locator(".quick-guide-kicker")).to_be_hidden()
     assert dialog.get_by_role("button", name="Qo‘llanmani yopish").count() == 1
     assert "Applications" in dialog.inner_text()
 
@@ -639,7 +645,7 @@ def test_localized_search_intent_pilot_browser_contract(
                     assert page.locator(f'link[rel="alternate"][hreflang="{lang}"]').get_attribute("href") == (
                         "https://hskai.app" + target
                     )
-                article = page.locator("article.content-grid")
+                article = page.locator("article.site-article")
                 if slug == "learn-chinese":
                     playwright.expect(article.get_by_role("heading", name=alphabet, exact=True)).to_be_visible()
                 elif slug == "hsk":
@@ -652,10 +658,10 @@ def test_localized_search_intent_pilot_browser_contract(
                 else:
                     # Each AI page contains a worked Chinese sentence, not a live response.
                     playwright.expect(article.get_by_text("我学中文。", exact=False).first).to_be_visible()
-                download = page.locator("main a.secondary-cta")
+                download = page.locator("main .article-action a.install-link")
                 playwright.expect(download).to_be_visible()
                 playwright.expect(download).to_have_attribute("href", f"/download?lang={locale}")
-                cards = page.locator("main .topic-card")
+                cards = page.locator("main .related-links a")
                 assert cards.count() > 0
                 for index in range(cards.count()):
                     link = cards.nth(index)
@@ -663,6 +669,42 @@ def test_localized_search_intent_pilot_browser_contract(
                     target = link.get_attribute("href")
                     assert target in PAGES and target.startswith(f"/{locale}/"), (path, target)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
+        assert not errors, errors
+    finally:
+        context.close()
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_localized_home_movie_and_actions(desktop_download_url, browser, enabled):
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    context, page, errors = _page(browser, java_script_enabled=enabled, viewport={"width": 390, "height": 844})
+    try:
+        for locale in ("ru", "uz", "tj"):
+            page.goto(f"{origin}/{locale}/")
+            video = page.locator("video[data-product-video]")
+            assert video.count() == 1
+            assert not page.locator("video[controls]").count()
+            assert video.get_attribute("loop") is not None
+            for i, platform in enumerate(("android", "ios")):
+                for section in (".home-hero", ".final-acquisition"):
+                    action = page.locator(section + " a.install-link").nth(i)
+                    playwright.expect(action).to_be_visible()
+                    assert action.get_attribute("href") == f"/download?lang={locale}&platform={platform}"
+            assert video.bounding_box()["y"] > page.locator(".platform-actions").first.bounding_box()["y"]
+            if enabled:
+                page.wait_for_function("document.querySelector('video').currentTime > 0")
+                video.evaluate("v => v.currentTime = 6")
+                playwright.expect(page.locator("body")).to_have_attribute("data-scene", "word")
+                video.press("Space")
+                assert video.evaluate("v => v.paused && v.muted")
+                page.evaluate("window.scrollTo(0,document.body.scrollHeight)")
+                page.evaluate("window.scrollTo(0,0)")
+                assert video.evaluate("v => v.paused")
+            else:
+                assert video.get_attribute("src") is None
+        if enabled:
+            page.emulate_media(reduced_motion="reduce")
+            page.goto(origin + "/uz/")
+            assert video.get_attribute("src") is None
         assert not errors, errors
     finally:
         context.close()
