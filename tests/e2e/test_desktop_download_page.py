@@ -105,8 +105,7 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
             "/public-assets/navigation.css": "/public-site-navigation.css",
             "/public-assets/language.js": "/public-site-language.js",
             "/public-assets/media.js": "/public-site-media.js",
-            "/public-assets/trial-visual.svg": "/assets/hsk-profile-pagoda.svg",
-            "/public-assets/pro-visual.svg": "/assets/hsk-profile-pro.svg",
+            "/public-assets/pro-panda.js": "/assets/characters/hsk-pro-panda.js",
             **{"/public-assets/" + file.name: "/assets/site-preview/" + file.name
                for file in (STATIC_ROOT / "assets/site-preview").glob("product-*")},
             "/public-assets/logo.png": "/assets/hsk-ai-logo-256.png",

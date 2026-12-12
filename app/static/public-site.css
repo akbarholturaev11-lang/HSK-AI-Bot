@@ -71,7 +71,13 @@ a:hover { text-decoration-thickness:2px }
 .legal-page article section { margin-top:24px }
 .eyebrow { color:var(--muted); font-weight:700; margin-bottom:16px }
 .subscription-offer { background:#15152d; color:white; grid-template-columns:minmax(0,45fr) minmax(0,55fr) }
-.subscription-offer img { justify-self:center; max-width:100%; height:auto }
+.subscription-page .article-intro { text-align:center; background:#15152d; color:white; padding-bottom:0 }
+.subscription-page .site-article .intro { margin:0 0 24px }
+.offer-visual { display:grid; place-items:center; justify-self:center; width:240px; aspect-ratio:1; background:radial-gradient(circle,#d99b1738,transparent 70%) }
+.offer-visual img { border-radius:24px }
+.offer-visual .hpp,.offer-visual .hpp-figure { display:block; width:100%; height:100% }
+.offer-visual svg { display:block }
+.offer-visual .hpp-blink { display:none }
 .subscription-offer p { max-width:52ch }
 .subscription-offer .install-link { margin-top:24px; background:white; color:var(--ink) }
 .offer-pro { background:var(--ink) }
@@ -98,7 +104,7 @@ a:hover { text-decoration-thickness:2px }
   h2 { font-size:26px }
   .intro,.proof-copy p { font-size:16px }
   .product-proof,.proof-section .product-proof { width:min(78%,320px) }
-  .subscription-offer img { width:160px }
+  .offer-visual { width:160px }
   .site-article h2,.legal-page h2 { font-size:22px }
 }
 @media (max-width:520px) {

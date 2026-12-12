@@ -453,8 +453,7 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
 
     assets.update({
         "media.js": (STATIC / "public-site-media.js", "application/javascript"),
-        "trial-visual.svg": (STATIC / "assets/hsk-profile-pagoda.svg", "image/svg+xml"),
-        "pro-visual.svg": (STATIC / "assets/hsk-profile-pro.svg", "image/svg+xml"),
+        "pro-panda.js": (STATIC / "assets/characters/hsk-pro-panda.js", "application/javascript"),
     })
     for locale in ("ru", "uz", "tg"):
         for suffix in ("hero.mp4", "hero.webp", "path.webp", "lesson.webp", "ai.webp"):

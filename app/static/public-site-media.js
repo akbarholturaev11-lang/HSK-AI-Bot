@@ -1,6 +1,11 @@
 // One clock for the course map, lesson and pronunciation scenes.
 (function () {
   "use strict";
+  if (window.HSKProPanda) {
+    document.querySelectorAll("[data-panda-pose]").forEach(function (visual) {
+      window.HSKProPanda.mount(visual, {pose: visual.dataset.pandaPose});
+    });
+  }
   var video = document.querySelector("[data-product-video]");
   if (!video) return;
   var motion = matchMedia("(prefers-reduced-motion: reduce)");
