@@ -167,3 +167,10 @@ operational deployment/shadow/activation path; authorization alone closes no gat
 - Healthy competition remains the next priority. After the existing-data report in 1.2, select a bounded follow-up from real ranking/league/duel participation, repeat and post-resolution activity evidence, with interference-aware evaluation. Low traffic/missing metrics are not evidence of failure; competition is not added to `learning_loop_v1`. No new independent system is pre-approved.
 - Keep numbers in the private memo; public artifacts contain magnitudes only, with no private counts, URLs or personal data.
 - Archive only after implementation, evaluation and acceptance; valid OpenSpec, CI or a main push is not effectiveness evidence.
+
+## 7. Owner extension during the manual pause
+
+- [x] 7.1 Extend the companion compiler with reviewed, source-pinned recognition missions for the 531 gaps. Rebuild and check all 746 parts and original probe membership.
+- [x] 7.2 Extend treatment planning and passive version evidence with a fresh first activation after the closed pilot. Preserve control, account buckets, access and official progress. Verify goal/time matrix and invalid inputs.
+- [x] 7.3 Integrate paced segments and stable resume in shared Telegram/PWA and Android. Verify completion, pause, recovery and compatibility on browsers and emulators.
+- [ ] 7.4 Verify applicable CI and source equivalence before main. Keep the owner pause in force.
