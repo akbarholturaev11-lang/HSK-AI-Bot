@@ -1,0 +1,55 @@
+{
+  "digest": "7107ff035cea50c760fea82f1a76e213493aa7dbe0d82648c352ffdaabbe4199",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "3b9288b864ff228b1bb8090ef797bb9d66c0fcd803db2340a681f8be172010ef",
+  "tasks": [
+    {
+      "exposure_id": "word.c252698bfc47c8b17e01899eb835ec6432f3d479129786fe47312f18947c3aae",
+      "item_id": "nhsk1.word_41.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_41.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiàwǔ",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "баъди нисфирӯзӣ",
+            "zh": "下午"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "课",
+          "见",
+          "下午",
+          "分"
+        ],
+        "pinyin": "",
+        "prompt": "баъди нисфирӯзӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "3b9288b864ff228b1bb8090ef797bb9d66c0fcd803db2340a681f8be172010ef",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

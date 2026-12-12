@@ -18,9 +18,9 @@ from app.db.models.user import User
 from app.repositories.bot_setting_repo import BotSettingRepository
 from app.repositories.user_repo import UserRepository
 from app.services.course_learning_loop_service import (
-    ASSIGNED_EVENT, ASSIGNMENT_KEY, CAPABILITY_HEADER, EVENT_NAMES, EXPERIMENT_ID, RECEIPT_EVENT_NAMES,
+    ASSIGNED_EVENT, ASSIGNMENT_KEY, CAPABILITY_HEADER, EVENT_NAMES, EXPERIMENT_ID, RUN_SOURCE, RECEIPT_EVENT_NAMES,
     FALLBACK_EVENT, SETTINGS_KEY, SHADOW_EVENT, CourseLearningLoopService,
-    LearningLoopSettings, ModeUpdate, allocation_counts, assignment_bucket, has_capability,
+    Assignment, LearningLoopSettings, ModeUpdate, allocation_counts, assignment_bucket, has_capability,
 )
 from app.services.course_miniapp_analytics_service import (
     CourseMiniAppAnalyticsService, PASSIVE_SERVER_EVENT_NAMES,
@@ -113,6 +113,38 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
                 client=client, capability=capability, now=now)
             await db.commit()
             return result
+
+    async def test_closed_pilot_keeps_buckets_but_starts_a_clean_window_once(self):
+        launch = STAMP + timedelta(minutes=10)
+        async with self.sessions() as db:
+            pilot = LearningLoopSettings(mode="off", activated_at=STAMP, revision=3)
+            await BotSettingRepository(db).set("course_learning_loop_v1", pilot.model_dump_json())
+            for uid, bucket in enumerate((99, 43, 2, 86), 1):
+                old = Assignment(arm="treatment" if bucket < 50 else "control", bucket=bucket,
+                    cohort="existing", ab_enrolled_at=STAMP, activated_at=STAMP, client="android",
+                    access_state="free").model_dump(mode="json")
+                old["content_version"] = "6d3b0a86a640a27791c0920c63f0bc807531811b"
+                db.add(Event(user_id=uid, source="learning_loop_v1", event_name=ASSIGNED_EVENT,
+                    dedupe_key="learning_loop_v1:assigned:v1", created_at=STAMP, payload_json=json.dumps(old)))
+            await db.commit()
+            self.assertIsNone((await CourseLearningLoopService(db).get_settings()).activated_at)
+            self.assertEqual((await allocation_counts(db, since=STAMP, now=launch))["assigned_accounts"], 0)
+        self.assertIsNone(await self.resolve())
+        self.assertEqual((await self.mode("ab", now=launch)).activated_at, launch)
+        # Frozen pilot vectors guard both the original salt and the 50/50 cut.
+        for uid, bucket in enumerate((99, 43, 2, 86), 1):
+            self.assertEqual(assignment_bucket(uid), bucket)
+            current = await self.resolve(uid, now=launch)
+            self.assertEqual(current["arm"], "treatment" if bucket < 50 else "control")
+            self.assertEqual(current["ab_enrolled_at"], launch.isoformat())
+        await self.mode("off", now=launch + timedelta(minutes=1))
+        resume = await self.mode("ab", now=launch + timedelta(days=1))
+        self.assertEqual(resume.activated_at, launch)
+        async with self.sessions() as db:
+            counts = await allocation_counts(db, since=STAMP, now=launch + timedelta(days=1))
+            self.assertEqual((counts["assigned_accounts"], counts["assignment_facts"]), (4, 4))
+            self.assertEqual(await db.scalar(select(func.count()).select_from(Event)
+                .where(Event.event_name == ASSIGNED_EVENT)), 8)
 
     async def test_off_repair_cannot_restart_existing_enrollment_after_losing_t0(self):
         await self.mode('ab')
@@ -258,7 +290,7 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
         async with self.sessions() as db:
             row = await db.scalar(select(Event).where(Event.event_name == ASSIGNED_EVENT))
             row.payload_json = json.dumps(original)
-            db.add(Event(user_id=1, event_name=ASSIGNED_EVENT, source=EXPERIMENT_ID,
+            db.add(Event(user_id=1, event_name=ASSIGNED_EVENT, source=RUN_SOURCE,
                          dedupe_key="conflicting-version", payload_json=row.payload_json, created_at=STAMP))
             await db.commit()
         self.assertIsNone(await self.resolve())
@@ -313,7 +345,7 @@ class LearningLoopTests(unittest.IsolatedAsyncioTestCase):
     async def test_coverage_counts_exceed_detail_cap_without_loading_payloads(self):
         async with self.sessions() as db:
             await db.execute(Event.__table__.insert(), [dict(user_id=1, event_name=SHADOW_EVENT,
-                source=EXPERIMENT_ID, dedupe_key=f"synthetic:{i}", created_at=STAMP,
+                source=RUN_SOURCE, dedupe_key=f"synthetic:{i}", created_at=STAMP,
                 payload_json='{"private":"never-read"}') for i in range(6001)])
             await db.commit()
             statements = []

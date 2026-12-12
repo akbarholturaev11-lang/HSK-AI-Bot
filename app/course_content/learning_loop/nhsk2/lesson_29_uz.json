@@ -1,0 +1,55 @@
+{
+  "digest": "a6356328168f9b082184464049dc08d21942b119fa0a1a2c82a067f289631f59",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "f5d5d32ab1d98e2ebedd0a06a097ac8a9c0708511733f209a6e66399d48cd41d",
+  "tasks": [
+    {
+      "exposure_id": "word.bb1da5a116744243e88ed3bf0d002168f6380c50197fbdb6775d9ea7b3aaf0c3",
+      "item_id": "nhsk2.word_29.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_29.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yú",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "baliq",
+            "zh": "鱼"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "过",
+          "鱼",
+          "长",
+          "肉"
+        ],
+        "pinyin": "",
+        "prompt": "baliq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f5d5d32ab1d98e2ebedd0a06a097ac8a9c0708511733f209a6e66399d48cd41d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

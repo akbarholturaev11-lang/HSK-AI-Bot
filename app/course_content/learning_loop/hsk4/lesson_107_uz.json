@@ -1,0 +1,55 @@
+{
+  "digest": "c9a7ef53f2eff2a0490cd33a643c8417ac0b9c798ae2c07259ad87e0dce9d1c4",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "1baa4175742bbc3495c536173782fdecbb853cad797bbcfa93e0e675e024a19e",
+  "tasks": [
+    {
+      "exposure_id": "word.7530f4979f4f0b0ae3b9d5dc5a95d7932549baf5229ecb0ca07d98ab860c3959",
+      "item_id": "hsk4.word_107.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_107.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lìqi",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "kuch, mehnat",
+            "zh": "力气"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "相反",
+          "力气",
+          "节约",
+          "友好"
+        ],
+        "pinyin": "",
+        "prompt": "kuch, mehnat",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "1baa4175742bbc3495c536173782fdecbb853cad797bbcfa93e0e675e024a19e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

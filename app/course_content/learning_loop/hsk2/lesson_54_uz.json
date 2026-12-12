@@ -1,0 +1,55 @@
+{
+  "digest": "a6efe9b7da2d3af91ef3a90a3f5f7407b2bac808285f062cc88f99cfe605de7d",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "22e2d98bae4f9c6c4548ddd4737b85379a2138901243389438d331ee6f39d2ae",
+  "tasks": [
+    {
+      "exposure_id": "word.95707c2ffc479fbd32ac15eda7b3e35cd1a5a7419ca1a03b97c229caf911a09a",
+      "item_id": "hsk2.word_54.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_54.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qīzi",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "xotin, turmush o'rtoq (ayol)",
+            "zh": "妻子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "零",
+          "得",
+          "妻子",
+          "雪"
+        ],
+        "pinyin": "",
+        "prompt": "xotin, turmush o'rtoq (ayol)",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "22e2d98bae4f9c6c4548ddd4737b85379a2138901243389438d331ee6f39d2ae",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

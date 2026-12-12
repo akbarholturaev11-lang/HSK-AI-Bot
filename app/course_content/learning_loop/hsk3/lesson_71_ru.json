@@ -1,0 +1,55 @@
+{
+  "digest": "737af2dfaaf809bd50e8b21009fca2a0e7a726a63cde8839a425377ebe08a5fb",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "cbd2fee27f0a7facbc167b2af1736ad7d800849f513fca8b5c7b19d67fa6f889",
+  "tasks": [
+    {
+      "exposure_id": "word.a137b82f602c07bf7362e4a7ba4c7b7c9a98dd5cbc7239454e8d8c8f843a4f0a",
+      "item_id": "hsk3.word_71.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_71.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bīngxiāng",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "холодильник",
+            "zh": "冰箱"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "冰箱",
+          "然后",
+          "打扫",
+          "干净"
+        ],
+        "pinyin": "",
+        "prompt": "холодильник",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "cbd2fee27f0a7facbc167b2af1736ad7d800849f513fca8b5c7b19d67fa6f889",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

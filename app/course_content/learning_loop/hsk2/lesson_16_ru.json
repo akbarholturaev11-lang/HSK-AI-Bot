@@ -1,0 +1,55 @@
+{
+  "digest": "21cb3666ac3b75721d3bdcc97654e661045a12441cee4f4c5225f42045b948fa",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "db40d1222d682bb4164a2fd935fc4c2a39189fa7519bb5f449e39e2805f319b6",
+  "tasks": [
+    {
+      "exposure_id": "word.aff9160ab4b991b545fefbd0bd4a8679b8f30ae3430d2fe14332801e8a0c71a1",
+      "item_id": "hsk2.word_16.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_16.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shēngrì",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "день рождения",
+            "zh": "生日"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "接",
+          "快乐",
+          "给",
+          "生日"
+        ],
+        "pinyin": "",
+        "prompt": "день рождения",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "db40d1222d682bb4164a2fd935fc4c2a39189fa7519bb5f449e39e2805f319b6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

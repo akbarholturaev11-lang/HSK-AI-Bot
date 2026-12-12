@@ -1,0 +1,55 @@
+{
+  "digest": "c5b1012adadb1e32d01f0709c601deba619e19b053bd9b53e139a72d61dfdb89",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b5c6735e47f1228718d4ce98853b4e2ae60aab9eda069120693547d97facbdc4",
+  "tasks": [
+    {
+      "exposure_id": "word.bfd82d43441515f3b5dcfa3e1edb00acd39496c096ff03cfc3cd4e765e8f3d2e",
+      "item_id": "hsk3.word_108.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_108.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "duōme",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "чӣ қадар, то чӣ андоза",
+            "zh": "多么"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "真正",
+          "解决",
+          "试",
+          "多么"
+        ],
+        "pinyin": "",
+        "prompt": "чӣ қадар, то чӣ андоза",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "b5c6735e47f1228718d4ce98853b4e2ae60aab9eda069120693547d97facbdc4",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

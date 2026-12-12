@@ -1,0 +1,55 @@
+{
+  "digest": "bec730525bd0f3bf2603e37873825663c518c57ba2e23e7a1b54b35db7509707",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "021552c1bd31f115c83905bbe22e50d320504d91a5e2994162a3f45bee42a8da",
+  "tasks": [
+    {
+      "exposure_id": "word.77b41c5662f235ebc9586ff7d8f35961f7db6b0b0e9ba69444641e88b03571ae",
+      "item_id": "hsk4.word_35.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_35.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zérèn",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "ответственность",
+            "zh": "责任"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "知识",
+          "责任",
+          "甚至",
+          "不得不"
+        ],
+        "pinyin": "",
+        "prompt": "ответственность",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "021552c1bd31f115c83905bbe22e50d320504d91a5e2994162a3f45bee42a8da",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

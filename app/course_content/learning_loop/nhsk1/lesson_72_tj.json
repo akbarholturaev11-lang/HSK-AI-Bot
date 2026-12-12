@@ -1,0 +1,55 @@
+{
+  "digest": "3eca53d996a9e5bb4f34d44fd88b3324266bddcba8fcb6c1d8c7e0cc3948e07c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "6b397e49d3f5eaf3a7a6fcde19a2fa9e6d95e0bac38ff3f1d6547ada441d316d",
+  "tasks": [
+    {
+      "exposure_id": "word.8a7c505f44b12ae34efcd14845ed85b5b157c56f8cfa5ea1f4d648dcdbd79f0a",
+      "item_id": "nhsk1.word_72.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_72.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dìdi",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "бародари хурдӣ",
+            "zh": "弟弟"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "医",
+          "起床",
+          "睡觉",
+          "弟弟"
+        ],
+        "pinyin": "",
+        "prompt": "бародари хурдӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "6b397e49d3f5eaf3a7a6fcde19a2fa9e6d95e0bac38ff3f1d6547ada441d316d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

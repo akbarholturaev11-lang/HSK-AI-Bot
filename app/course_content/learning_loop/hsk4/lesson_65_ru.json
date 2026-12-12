@@ -1,0 +1,55 @@
+{
+  "digest": "8b1bdc6d581b4e034ffd38b83ceeb74834055e228250f10ed09e43166318bed9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "ae9a9e203394ac4c237703e85f9625921d7a7865c56fad53f047429d67b58832",
+  "tasks": [
+    {
+      "exposure_id": "word.8d113b21284ad33fc635a57ec954300bc7fe296393ab93338a7b4c2295d31d3c",
+      "item_id": "hsk4.word_65.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_65.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qīnqi",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "родственник",
+            "zh": "亲戚"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "伤心",
+          "亲戚",
+          "巧克力",
+          "使"
+        ],
+        "pinyin": "",
+        "prompt": "родственник",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "ae9a9e203394ac4c237703e85f9625921d7a7865c56fad53f047429d67b58832",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

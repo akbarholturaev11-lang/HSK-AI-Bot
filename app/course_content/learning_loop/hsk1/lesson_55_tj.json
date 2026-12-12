@@ -1,0 +1,55 @@
+{
+  "digest": "57ab5589c92f0a224ba87c8c52749cdae98ca7b78c093df032d40e05a7b6e5f2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "fb667c1322c5c8aa251353e7dab43909554793d748407f35f7f2a30bbc03e303",
+  "tasks": [
+    {
+      "exposure_id": "word.b3ec981f641627a629ae1bd12a3100655a2d693b7bf3d6e3c77f2fee589abc03",
+      "item_id": "hsk1.word_55.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.word_55.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiānsheng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "ҷаноб",
+            "zh": "先生"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "开",
+          "回来",
+          "车",
+          "先生"
+        ],
+        "pinyin": "",
+        "prompt": "ҷаноб",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "fb667c1322c5c8aa251353e7dab43909554793d748407f35f7f2a30bbc03e303",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

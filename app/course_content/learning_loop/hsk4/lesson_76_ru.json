@@ -1,0 +1,55 @@
+{
+  "digest": "adb978e82ea8e41b5fe983700da30778a2af198ddb5303a81a265dbb24789fee",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "4e03f59a283465e4335f0e814de15ff29bd0769326938729d3ea8e771558dcb9",
+  "tasks": [
+    {
+      "exposure_id": "word.cfdcb6785465eeb5f193427d83f63e3906e85183090751c83b2e4a68cc5ff60e",
+      "item_id": "hsk4.word_76.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_76.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hàn",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "пот",
+            "zh": "汗"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "赢",
+          "轻松",
+          "随便",
+          "汗"
+        ],
+        "pinyin": "",
+        "prompt": "пот",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "4e03f59a283465e4335f0e814de15ff29bd0769326938729d3ea8e771558dcb9",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

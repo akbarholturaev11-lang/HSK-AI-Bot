@@ -1,0 +1,55 @@
+{
+  "digest": "31c4122e9247c956b55a49ede20746f2d973dd9353247ea8efc2879d4d6f8dd8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "1f5bd192d3965795e714cd565d34c8757e2f2dbdbdee39b95668a869c2a7c2ff",
+  "tasks": [
+    {
+      "exposure_id": "word.9221cd0ae31b89c239ead4035e237ad01e264db2e0de1d28273b8f73c2561f48",
+      "item_id": "hsk1.word_37.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.word_37.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hòumiàn",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "қафо, паси",
+            "zh": "后面"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "前面",
+          "后面",
+          "本",
+          "里"
+        ],
+        "pinyin": "",
+        "prompt": "қафо, паси",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "1f5bd192d3965795e714cd565d34c8757e2f2dbdbdee39b95668a869c2a7c2ff",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

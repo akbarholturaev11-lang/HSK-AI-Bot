@@ -1,0 +1,55 @@
+{
+  "digest": "a26d12f00364997bb8c591252c57753dda9dab090a6a2db33a362c4e610978e2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "75f0cc3399278bc5cdc140faf72b5b39f7bda5d2efb744eb328ca981e94f0f43",
+  "tasks": [
+    {
+      "exposure_id": "word.426fe9fed2f005e474d046e5a38057b9606e32e9d5924989db7b1ac3e4a98710",
+      "item_id": "hsk3.word_73.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_73.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shūshu",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "амак",
+            "zh": "叔叔"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "像",
+          "刮风",
+          "盘子",
+          "叔叔"
+        ],
+        "pinyin": "",
+        "prompt": "амак",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "75f0cc3399278bc5cdc140faf72b5b39f7bda5d2efb744eb328ca981e94f0f43",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,9 +1,46 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "hsk4.word_136.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk4.word_136.v1",
+      "model": {
+        "pinyin": "cūxīn",
+        "ru": "невнимательный",
+        "tj": "бепарво",
+        "uz": "beparvo",
+        "zh": "粗心"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk4:136:section:1:card:1",
+        "lesson:hsk4:136:section:1:card:2",
+        "lesson:hsk4:136:section:1:card:3",
+        "lesson:hsk4:136:section:1:card:4",
+        "lesson:hsk4:136:section:1:card:5",
+        "lesson:hsk4:136:section:1:card:6",
+        "lesson:hsk4:136:section:1:card:7",
+        "lesson:hsk4:136:section:1:card:8",
+        "lesson:hsk4:136:section:1:card:9"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «невнимательный».",
+        "tj": "Калимаи чиниро бо маънои «бепарво» мешиносам.",
+        "uz": "«beparvo» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "hsk4.word_136.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 136,
     "level": "hsk4",
     "next_question": null,
@@ -14,7 +51,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "69223ae1cb7c0c0ebe98e4e823ab552e910001e71484643992800c59b6b21f09",
+  "digest": "301b52e2a15727122544a8877b731541eb62b954e516f95aa3eb49c65673faa6",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

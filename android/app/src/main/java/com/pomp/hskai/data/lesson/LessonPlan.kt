@@ -80,7 +80,25 @@ object LessonPlan {
         return planned.copy(
             learningLoop = learningLoop(plan["learning_loop"], planned, probe),
             learningLoopProbe = probe,
+            segmentStarts = segmentStarts(plan["learning_loop"], planned),
         )
+    }
+
+    private fun segmentStarts(element: JsonElement?, lesson: Lesson): List<Int> {
+        val loop = element as? JsonObject ?: return emptyList()
+        if ((loop["delivery_version"] as? JsonPrimitive)?.contentOrNull() != "paced_words_v1") return emptyList()
+        val refs = loop["segment_starts"] as? JsonArray ?: return emptyList()
+        if (refs.size !in 1..32) return emptyList()
+        val cards = lesson.cards
+        val starts = mutableListOf<Int>()
+        for (entry in refs) {
+            val ref = (entry as? JsonPrimitive)?.contentOrNull() ?: return emptyList()
+            if (!ref.startsWith("lesson:${lesson.level}:${lesson.order}:section:")) return emptyList()
+            val index = cards.indexOfFirst { it.materialRef == ref }
+            if (index <= (starts.lastOrNull() ?: 0)) return emptyList()
+            starts.add(index)
+        }
+        return starts
     }
 
     private val ITEM_ID = Regex("^[a-zA-Z0-9_.:-]{1,120}$")

@@ -1,0 +1,55 @@
+{
+  "digest": "e402272e22f8ac34816ca37c147bd56eb9b1905a2721cc5fb511d40afb5e49b2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d564b50470c5a79faa790041b96fbff697c5e6dd387006847214abfff2ac1a2e",
+  "tasks": [
+    {
+      "exposure_id": "word.396fa0ac3943b297ee1d7a1edac849185bcace665e32e72acf51c75332841652",
+      "item_id": "hsk4.word_34.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_34.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhīshi",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "bilim",
+            "zh": "知识"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "工资",
+          "奖金",
+          "知识",
+          "方法"
+        ],
+        "pinyin": "",
+        "prompt": "bilim",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "d564b50470c5a79faa790041b96fbff697c5e6dd387006847214abfff2ac1a2e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

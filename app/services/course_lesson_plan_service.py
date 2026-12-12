@@ -257,13 +257,13 @@ async def learning_loop_plan_context(session, *, user_id, receipt_id, content, s
     if authorized is not True:
         return None  # OFF/control callers never touch history SQL.
     from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
-    from app.services.course_learning_loop_service import EXPERIMENT_ID, _payload_word
+    from app.services.course_learning_loop_service import RUN_SOURCE, _payload_word
     purpose = _payload_word(session.get_bind().dialect.name, "purpose")
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
         raise ValueError("aware planning time required")
     rows = (await session.execute(select(Event.event_name, Event.session_id, Event.payload_json)
-        .where(Event.user_id == user_id, Event.source == EXPERIMENT_ID,
+        .where(Event.user_id == user_id, Event.source == RUN_SOURCE,
             Event.event_name.in_(("learning_loop_receipt_shown", "learning_loop_receipt_answered")),
             # Probe diagnostics cannot evict scene/mission history before the
             # bounded read. Missing legacy purpose still gets Python validation.
@@ -425,6 +425,43 @@ def _anchor(sections: list[tuple[int, str]]) -> dict | None:
     return {"section_no": regular[-1], "position": "end"}
 
 
+def _study_segments(lesson, level, order, omit, minutes, goal, goals):
+    """Split the delivered sequence without renumbering a single card.
+
+    The first segment starts at deck entry. Subsequent segments start on
+    material refs, so client-only basics, picture decks and repairs cannot
+    move a boundary past its original card. Keep final checks together.
+    """
+    omitted = {(item["section_no"], item["card_no"]) for item in omit}
+    # The daily preference is a pacing target, never a hard timer. Keep the
+    # established goal adjustment and a minimum coherent group of four.
+    target = max(4, round(minutes + _mix(goal, goals, GOAL_UNIT_SHIFT, 0.0)))
+    blocks = []
+    cost = len(lesson.get("basics") or [])
+    for si, section in enumerate(lesson.get("sections") or [], 1):
+        number = section.get("section_no") or si
+        purpose = section.get("section_purpose")
+        if purpose in EXIT_PURPOSES:
+            break
+        for ci, card in enumerate(section.get("cards") or [], 1):
+            if (number, ci) in omitted:
+                continue
+            # Keep each new word together with its immediate guided practice.
+            if not blocks or ci == 1 or purpose != "intro" or card.get("type") == "active_word":
+                blocks.append([f"lesson:{level}:{order}:section:{number}:card:{ci}", 0])
+            blocks[-1][1] += 1
+    starts = []
+    for index, (ref, size) in enumerate(blocks):
+        if index and cost >= 2 and cost + size > target:
+            starts.append(ref)
+            cost = 0
+        cost += size
+    # A final isolated card belongs with the preceding group.
+    if starts and cost == 1:
+        starts.pop()
+    return starts
+
+
 def build_lesson_plan(
     lesson: dict,
     *,
@@ -447,6 +484,7 @@ def build_lesson_plan(
     protected = 0
     teaching_refs = []
     probe_anchor = None
+    checkpoint_retrieval = None
     loop_requested = isinstance(learning_loop, LearningLoopPlanContext) and learning_loop.authorized is True
     optional: list[dict] = []
     for index, section in enumerate(lesson.get("sections") or [], start=1):
@@ -473,6 +511,13 @@ def build_lesson_plan(
                         # A probe follows the part's last protected teaching
                         # card, which is never omitted, and precedes exit checks.
                         probe_anchor = teaching_refs[-1]
+                        # Checkpoints have a protected dialog quiz instead of
+                        # a retention_review section. Count that real recall
+                        # opportunity without inserting or trimming a card.
+                        if (lesson.get("checkpoint") is True and purpose == "dialog"
+                                and card.get("type") in {"quick_quiz", "gap_fill", "dialog_cloze", "listening_choice"}
+                                and type(card.get("correct_index")) is int):
+                            checkpoint_retrieval = probe_anchor
     protected += len(((lesson.get("exit_ticket") or {}).get("cards")) or [])
 
     cap = PICTURE_CAP_BY_MINUTES.get(int(minutes or 0), PICTURE_CAP_BY_MINUTES[DEFAULT_MINUTES])
@@ -527,6 +572,8 @@ def build_lesson_plan(
             retrieval_ref = f"lesson:{level}:{lesson_order}:section:{review['section_no']}:card:{review['card_no']}"
             # Existing picture consumers already understand end-of-section.
             anchor = {"section_no": review["section_no"], "position": "end"}
+        if context.treatment and retrieval_ref is None:
+            retrieval_ref = checkpoint_retrieval
         loop["retrieval_ref"] = retrieval_ref
         item = _loop_item(context, weights) if context.treatment else None
         if not context.treatment:
@@ -540,7 +587,8 @@ def build_lesson_plan(
         elif inserts >= slot_limit:
             loop["non_delivery"] = "reserved_slots"
         elif remaining >= 1:
-            loop.update(items=[item], non_delivery=None, anchor={"after_ref": retrieval_ref})
+            after = probe_anchor if retrieval_ref == checkpoint_retrieval else retrieval_ref
+            loop.update(items=[item], non_delivery=None, anchor={"after_ref": after})
             remaining -= 1
             inserts += 1
             if item["family"] == "mission":
@@ -596,6 +644,11 @@ def build_lesson_plan(
     if loop is not None:
         loop["used_units"] = round(budget - protected - remaining, 4)
         loop["used_insert_slots"] = inserts
+        if context.treatment and context.content is not None:
+            from app.services.course_learning_loop_service import DELIVERY_VERSION
+            loop["delivery_version"] = DELIVERY_VERSION
+            loop["segment_starts"] = _study_segments(
+                lesson, level, lesson_order, omit, effective_minutes, goal, goals)
         plan["learning_loop"] = loop
     return plan
 

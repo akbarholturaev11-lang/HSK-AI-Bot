@@ -1,0 +1,55 @@
+{
+  "digest": "4e9d5d384c1b7d6fb62d3ca44460165bd2f27b91a294f3e6895f278c9b003cd2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "6a1519087997b5d21b0c8ba1f578c54d05ead2c526f3b7d71f1acb4eb3c4e1bc",
+  "tasks": [
+    {
+      "exposure_id": "word.4f306d3a6dbe8ac73861d0b286d680666c2ed9c94fa017f2f8f62256506103bd",
+      "item_id": "nhsk1.word_71.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_71.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dàxué",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "донишгоҳ",
+            "zh": "大学"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "大学",
+          "读",
+          "车",
+          "学"
+        ],
+        "pinyin": "",
+        "prompt": "донишгоҳ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "6a1519087997b5d21b0c8ba1f578c54d05ead2c526f3b7d71f1acb4eb3c4e1bc",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

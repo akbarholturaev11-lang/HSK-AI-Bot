@@ -1,0 +1,55 @@
+{
+  "digest": "0e046d37617be9041f6f0b447f435ba1b1ed1ec8a4506f0eaf99e710867e24c0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e87bf9b238a45bef1bee1cc98dbc3177b7cc8a4cd41ba9de6a22ea776f225fa3",
+  "tasks": [
+    {
+      "exposure_id": "word.8869063e2845e49d3117ea9159eafabce8d4ae28b11f4a1dffca887222031a47",
+      "item_id": "nhsk1.word_63.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.word_63.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhèxiē",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "эти",
+            "zh": "这些"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "那些",
+          "这些",
+          "块",
+          "这儿"
+        ],
+        "pinyin": "",
+        "prompt": "эти",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e87bf9b238a45bef1bee1cc98dbc3177b7cc8a4cd41ba9de6a22ea776f225fa3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

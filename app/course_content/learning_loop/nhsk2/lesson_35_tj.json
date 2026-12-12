@@ -1,0 +1,55 @@
+{
+  "digest": "4a0ae3a28f36cb9c7960b830a3ef9d807a4fb70a7c6e585955345bb7cb3f3272",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "8cdad551a263e4e536812f4ba5326fa7db4789e134a3423ac91f4aea5b53c024",
+  "tasks": [
+    {
+      "exposure_id": "word.93139b6fbbaa8ea762ddc223766299123001dc0350eb00041f96cd5b4b43b9fc",
+      "item_id": "nhsk2.word_35.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_35.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "àihào",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "шавқ; дӯст доштан",
+            "zh": "爱好"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "开始",
+          "游泳",
+          "爱好",
+          "游"
+        ],
+        "pinyin": "",
+        "prompt": "шавқ; дӯст доштан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "8cdad551a263e4e536812f4ba5326fa7db4789e134a3423ac91f4aea5b53c024",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

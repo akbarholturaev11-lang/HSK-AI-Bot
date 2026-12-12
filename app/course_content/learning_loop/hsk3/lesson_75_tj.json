@@ -1,0 +1,55 @@
+{
+  "digest": "8e34b992d407946b1211ba9c0114e2c651d8af063aee0fd051a36b7d2be4b5d0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "569b609215d5eb5b4861df361e064750b3aee3e1ede04ce554dab42c3d7f8072",
+  "tasks": [
+    {
+      "exposure_id": "word.afbd7393e188afbe857978161849904456c365d055b35e77de5a36d329661c66",
+      "item_id": "hsk3.word_75.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_75.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "càidān",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "меню",
+            "zh": "菜单"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "菜单",
+          "香蕉",
+          "简单",
+          "声音"
+        ],
+        "pinyin": "",
+        "prompt": "меню",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "569b609215d5eb5b4861df361e064750b3aee3e1ede04ce554dab42c3d7f8072",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

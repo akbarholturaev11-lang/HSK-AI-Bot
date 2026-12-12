@@ -1,0 +1,55 @@
+{
+  "digest": "a56b070ca7ad857123f28802cecb6250e6998ac82a467c583db71f05256c6f2f",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "553bb401341f5365480d1170019100cf252b6e4e4ea8f32db093ef1dbbccf10f",
+  "tasks": [
+    {
+      "exposure_id": "word.098debad7928323d882fc4183b605e515bb314d224e108449d6ba0d3399e4472",
+      "item_id": "nhsk2.word_25.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_25.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiǔdiàn",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "меҳмонхона",
+            "zh": "酒店"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "奶茶",
+          "走",
+          "酒店",
+          "跟"
+        ],
+        "pinyin": "",
+        "prompt": "меҳмонхона",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "553bb401341f5365480d1170019100cf252b6e4e4ea8f32db093ef1dbbccf10f",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

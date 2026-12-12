@@ -1,0 +1,55 @@
+{
+  "digest": "54fd5f8cf4081b9f818ba19417e8bf75549185342b53906253cf93f4b33249c4",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "207874854ddea2a0d4ee4007c5ccfc917c0072e3d52b9e1ec839da037c293f74",
+  "tasks": [
+    {
+      "exposure_id": "word.ab2cc0b74b4fa88f363a5ad7d6fee65745333ecddcf44ace5c7ed71e338484b1",
+      "item_id": "nhsk2.word_61.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_61.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xīnnián",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "Yangi yil",
+            "zh": "新年"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "教",
+          "新年",
+          "希望",
+          "花"
+        ],
+        "pinyin": "",
+        "prompt": "Yangi yil",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "207874854ddea2a0d4ee4007c5ccfc917c0072e3d52b9e1ec839da037c293f74",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

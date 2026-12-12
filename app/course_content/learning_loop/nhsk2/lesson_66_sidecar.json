@@ -1,9 +1,51 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "unsupported_task",
+    "available_task_ids": [
+      "nhsk2.word_66.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk2.word_66.v1",
+      "model": {
+        "pinyin": "bāo",
+        "ru": "сумка; пакет; заворачивать",
+        "tj": "халта; баста; бастан",
+        "uz": "sumka; o‘ram; o‘ramoq",
+        "zh": "包"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk2:66:section:1:card:1",
+        "lesson:nhsk2:66:section:1:card:2",
+        "lesson:nhsk2:66:section:1:card:3",
+        "lesson:nhsk2:66:section:1:card:4",
+        "lesson:nhsk2:66:section:1:card:5",
+        "lesson:nhsk2:66:section:1:card:6",
+        "lesson:nhsk2:66:section:1:card:7",
+        "lesson:nhsk2:66:section:1:card:8",
+        "lesson:nhsk2:66:section:1:card:9",
+        "lesson:nhsk2:66:section:1:card:10",
+        "lesson:nhsk2:66:section:1:card:11",
+        "lesson:nhsk2:66:section:2:card:1",
+        "lesson:nhsk2:66:section:2:card:2",
+        "lesson:nhsk2:66:section:2:card:3"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «сумка; пакет; заворачивать».",
+        "tj": "Калимаи чиниро бо маънои «халта; баста; бастан» мешиносам.",
+        "uz": "«sumka; o‘ram; o‘ramoq» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "nhsk2.word_66.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 66,
     "level": "nhsk2",
     "next_question": null,
@@ -14,7 +56,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "cf470c7ee20b3a029169a619a5e8f5de13ce6eff31a3e3bd81ef4c8846efa492",
+  "digest": "2493313784ac2527207bbda8ff55d095a282a636d8315a5be52f152a7e43f6da",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

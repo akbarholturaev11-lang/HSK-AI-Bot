@@ -1,0 +1,55 @@
+{
+  "digest": "d19d812d0be493bd2ad6796592b3b0290cee0acffbcf5efb0bec7ace1048c82b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "5b688c6d5763393f9e4ac8f448d5e788f6ecf57a2cfd82df69a52d2a9293969c",
+  "tasks": [
+    {
+      "exposure_id": "word.3f13a220673393e54fd47b48b85072bbdc793e781bc376c8e4ab6d0a53c9f1d9",
+      "item_id": "hsk3.word_36.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_36.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "chídào",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "опаздывать",
+            "zh": "迟到"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "欢迎",
+          "结婚",
+          "迟到",
+          "感兴趣"
+        ],
+        "pinyin": "",
+        "prompt": "опаздывать",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "5b688c6d5763393f9e4ac8f448d5e788f6ecf57a2cfd82df69a52d2a9293969c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

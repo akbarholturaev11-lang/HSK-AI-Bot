@@ -1,0 +1,55 @@
+{
+  "digest": "32d0e462bfe000a154354243541ad001cd195f27d0c455bb56d73940f4b95fda",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "25b275561f6278464fa0769a72b118454b035bf79fa43a7e5554c43a8f04c8de",
+  "tasks": [
+    {
+      "exposure_id": "word.a7c4f0d2a73a959b353a9bc2da6074424dbd6bf354b3b64c593d3db976f230d4",
+      "item_id": "hsk2.word_61.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.word_61.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lùkǒu",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "чорроҳа",
+            "zh": "路口"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "宾馆",
+          "一直",
+          "路口",
+          "往"
+        ],
+        "pinyin": "",
+        "prompt": "чорроҳа",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "25b275561f6278464fa0769a72b118454b035bf79fa43a7e5554c43a8f04c8de",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

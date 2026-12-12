@@ -10,7 +10,7 @@ from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
 from app.db.models.course_xp_event import CourseXpEvent as XP
 from app.db.models.user import User
 from app.services.course_learning_loop_service import (
-    ASSIGNED_EVENT, ASSIGNMENT_KEY, EXPERIMENT_ID, Assignment, assignment_bucket,
+    ASSIGNED_EVENT, ASSIGNMENT_KEY, EXPERIMENT_ID, RUN_SOURCE, Assignment, assignment_bucket,
 )
 from tests import test_course_learning_loop_service as fixtures
 from tests import test_course_learning_loop_postgres as pg_fixtures
@@ -26,7 +26,7 @@ class QualifiedDayTests(unittest.IsolatedAsyncioTestCase):
         bucket = assignment_bucket(uid)
         a = Assignment(arm="treatment" if bucket < 50 else "control", bucket=bucket,
             cohort=cohort, ab_enrolled_at=at, activated_at=at, client=client, access_state="free")
-        db.add(Event(user_id=uid, source=EXPERIMENT_ID, event_name=ASSIGNED_EVENT,
+        db.add(Event(user_id=uid, source=RUN_SOURCE, event_name=ASSIGNED_EVENT,
             dedupe_key=ASSIGNMENT_KEY, payload_json=a.model_dump_json(), created_at=at))
         return a.arm
 
@@ -43,7 +43,7 @@ class QualifiedDayTests(unittest.IsolatedAsyncioTestCase):
                 await self.xp(db, 1, STAMP + timedelta(hours=hours), str(i))
             for i, kind in enumerate(("reward_chest", "challenge_win", "challenge_tie", "learning_loop_receipt_answered")):
                 await self.xp(db, 1, STAMP + timedelta(hours=48), 'bonus-' + str(i), kind)
-            db.add(Event(user_id=1, source=EXPERIMENT_ID, event_name="learning_loop_receipt_answered",
+            db.add(Event(user_id=1, source=RUN_SOURCE, event_name="learning_loop_receipt_answered",
                 dedupe_key="probe", payload_json='{"correct":true}', created_at=STAMP + timedelta(hours=72)))
             await db.commit()
             report = await qualified_day_report(db, since=None, now=STAMP + timedelta(hours=360))
@@ -97,7 +97,7 @@ class QualifiedDayTests(unittest.IsolatedAsyncioTestCase):
                 bucket = assignment_bucket(uid)
                 a = Assignment(arm="treatment" if bucket < 50 else "control", bucket=bucket,
                     cohort="new", ab_enrolled_at=start, activated_at=start, client="iphone_pwa", access_state="free")
-                events.append(dict(user_id=uid, source=EXPERIMENT_ID, event_name=ASSIGNED_EVENT,
+                events.append(dict(user_id=uid, source=RUN_SOURCE, event_name=ASSIGNED_EVENT,
                     dedupe_key=ASSIGNMENT_KEY, payload_json=a.model_dump_json(), created_at=start))
             await db.execute(insert(Event), events)
             # More than 5,000 XP rows on just one day must still count one day.

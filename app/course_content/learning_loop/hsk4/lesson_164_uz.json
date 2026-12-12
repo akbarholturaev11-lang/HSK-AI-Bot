@@ -1,0 +1,55 @@
+{
+  "digest": "cd8fc3a92754a901c3e444cd74ad9cb11496815997cc7b90f23b6f758a4c26bd",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "429f119d7529e9330a13af4065686fcbfa113279dd16b8bf95acdfcde7ce5e21",
+  "tasks": [
+    {
+      "exposure_id": "word.377cfcc487c05e14e421e3ba41e9d6f10d98fb8c0783a31ecb1b224f7a90d76e",
+      "item_id": "hsk4.word_164.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_164.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xìngbié",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "jins",
+            "zh": "性别"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "出生",
+          "学期",
+          "护照",
+          "性别"
+        ],
+        "pinyin": "",
+        "prompt": "jins",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "429f119d7529e9330a13af4065686fcbfa113279dd16b8bf95acdfcde7ce5e21",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

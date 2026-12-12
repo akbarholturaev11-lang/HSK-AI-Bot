@@ -1,0 +1,55 @@
+{
+  "digest": "862145f5ca245d00fd9cff5665c9b5ac8dc70a98b6734d9b7497a56b3109b9f7",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c49114aa25234e7b8260cfdbe7c1fd05fb88777d7514c2617d18b91ad260d9b5",
+  "tasks": [
+    {
+      "exposure_id": "word.b21a767ac35bfde9a5e33b64339ad8c0d576d2436d15b6723e324312f68722c1",
+      "item_id": "hsk4.word_136.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_136.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "cūxīn",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "бепарво",
+            "zh": "粗心"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "害羞",
+          "笨",
+          "粗心",
+          "骄傲"
+        ],
+        "pinyin": "",
+        "prompt": "бепарво",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c49114aa25234e7b8260cfdbe7c1fd05fb88777d7514c2617d18b91ad260d9b5",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "7e7350ff5f83db95e28a62ebd1deddbc4db064750cc68ceb8c2fbed05885428f",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e11d3f8fe9e12b54a6967f3e50e9e3473e037b3bfaa0668df378b55fe77392e9",
+  "tasks": [
+    {
+      "exposure_id": "word.df246f431379a8b4ca7d15a9fc101ebd6cc2bc875ef79531982ffacfd2808e4e",
+      "item_id": "hsk4.word_71.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_71.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "kēxué",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "илм",
+            "zh": "科学"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "科学",
+          "因此",
+          "证明",
+          "往往"
+        ],
+        "pinyin": "",
+        "prompt": "илм",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e11d3f8fe9e12b54a6967f3e50e9e3473e037b3bfaa0668df378b55fe77392e9",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

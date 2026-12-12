@@ -1,9 +1,48 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "hsk2.word_55.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk2.word_55.v1",
+      "model": {
+        "pinyin": "dù",
+        "ru": "градус (единица температуры)",
+        "tj": "дараҷа (воҳиди ҳарорат)",
+        "uz": "daraja (harorat o'lchovi)",
+        "zh": "度"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk2:55:section:1:card:1",
+        "lesson:hsk2:55:section:1:card:2",
+        "lesson:hsk2:55:section:1:card:3",
+        "lesson:hsk2:55:section:1:card:4",
+        "lesson:hsk2:55:section:1:card:5",
+        "lesson:hsk2:55:section:1:card:6",
+        "lesson:hsk2:55:section:1:card:7",
+        "lesson:hsk2:55:section:1:card:8",
+        "lesson:hsk2:55:section:1:card:9",
+        "lesson:hsk2:55:section:2:card:1",
+        "lesson:hsk2:55:section:2:card:2"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «градус (единица температуры)».",
+        "tj": "Калимаи чиниро бо маънои «дараҷа (воҳиди ҳарорат)» мешиносам.",
+        "uz": "«daraja (harorat o'lchovi)» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "hsk2.word_55.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 55,
     "level": "hsk2",
     "next_question": null,
@@ -14,7 +53,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "193e3ab46eddfc3c33498620b374c3db83cc2a66cb926d780708639813df69c7",
+  "digest": "e7efc9d60e31cfe6083fe3fb45930d841f5fd812079e946f28312f0e1fc0acb4",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

@@ -1,0 +1,55 @@
+{
+  "digest": "78f2705f2516697199cf824a8246709cab66d0729908468391696fe3fb6fafcb",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "57d25ec1ae8bd1972753454469bfcec05ed6844540b5f9c985c50aa61356e12c",
+  "tasks": [
+    {
+      "exposure_id": "word.1636cd8528fc080963287d2b5e7b5756283d6b2a80ba7a554b4e182bab07ac6b",
+      "item_id": "hsk4.word_122.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_122.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hézi",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "қуттӣ",
+            "zh": "盒子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "抱歉",
+          "盒子",
+          "空",
+          "脏"
+        ],
+        "pinyin": "",
+        "prompt": "қуттӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "57d25ec1ae8bd1972753454469bfcec05ed6844540b5f9c985c50aa61356e12c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

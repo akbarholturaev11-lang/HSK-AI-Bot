@@ -63,3 +63,25 @@ Control SHALL keep the pinned existing composition. Treatment requires committed
 - **WHEN** both arms receive the same probe
 - **THEN** the comparison is labelled existing-plus-probes versus loop-plus-probes
 - **AND** a client-supplied arm field cannot enable treatment, and reminder, paywall and reward policies stay equal
+
+### Requirement: Complete practice and variable study segments
+The existing planner SHALL pace the full protected sequence for treatment using the learner's goal and daily minutes. All seven levels MUST have an admitted exercise per canonical part in the reviewed release. Exercise availability SHALL NOT force delivery without capacity.
+
+#### Scenario: An approved dialogue cannot be used
+- **WHEN** a part lacks an admitted scene and contains a reviewed taught word
+- **THEN** the compiler supplies a source-bound recognition mission in UZ, RU and TJ without adding a common probe
+- **AND** an unreviewed, changed or ambiguous item cannot be offered
+
+#### Scenario: The learner changes minutes
+- **WHEN** a learner changes the daily target or goal during a course
+- **THEN** the remaining cards are grouped at the new pace with stable source references, required order and final checks
+- **AND** crossing a segment boundary never completes a canonical part, awards XP or changes access
+
+#### Scenario: Paused or control
+- **WHEN** the experiment is off, the capability is absent or the account belongs to control
+- **THEN** no treatment segmentation or new mission is delivered and assignment and activation time are preserved within the run
+
+#### Scenario: First activation after the closed pilot
+- **WHEN** the owner first enables A/B for paced_words_v1
+- **THEN** the server starts a fresh window with unchanged account buckets and excludes pilot facts
+- **AND** later pauses and resumes preserve that window

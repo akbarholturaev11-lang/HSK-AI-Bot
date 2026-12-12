@@ -1,0 +1,55 @@
+{
+  "digest": "3c5c0c61a49d0c5b648ac9c4371eeddc8a7e9676919fd0791a754978c0d521b1",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e6f4406dc052b8500cfc331d8c89f8c1cf7ebd9d5d8d7ae211c642b66eda4424",
+  "tasks": [
+    {
+      "exposure_id": "word.4316bf588d9c8af7eb13f817d4e9c724e76f80623ec21c9c6fcee8702b2d6224",
+      "item_id": "hsk4.word_103.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_103.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zuòyòng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "роль, функция",
+            "zh": "作用"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "勺（子）",
+          "作用",
+          "无法",
+          "保护"
+        ],
+        "pinyin": "",
+        "prompt": "роль, функция",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e6f4406dc052b8500cfc331d8c89f8c1cf7ebd9d5d8d7ae211c642b66eda4424",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

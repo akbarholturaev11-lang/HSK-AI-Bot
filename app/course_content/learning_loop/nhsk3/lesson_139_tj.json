@@ -1,0 +1,55 @@
+{
+  "digest": "cbb436b7f7c9ae8450d4c1d245a9505a9f5609dad9ab599e1bb7942b239cfa01",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "01ef4ac4dde4a9b3c015713796caa26023f98743cc45b652e2d94ef95c6c9f0d",
+  "tasks": [
+    {
+      "exposure_id": "word.73069aff800a54861b1963a91332656fb6374d15197f015ba88eb6c69561b8f5",
+      "item_id": "nhsk3.word_139.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_139.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiànmiàn",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "вохӯрдан",
+            "zh": "见面"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "起",
+          "总",
+          "见面",
+          "收"
+        ],
+        "pinyin": "",
+        "prompt": "вохӯрдан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "01ef4ac4dde4a9b3c015713796caa26023f98743cc45b652e2d94ef95c6c9f0d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

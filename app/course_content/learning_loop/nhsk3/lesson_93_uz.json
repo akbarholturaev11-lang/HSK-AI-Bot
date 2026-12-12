@@ -1,0 +1,55 @@
+{
+  "digest": "893221b932518d93d324018a375149369ab8cdc510c6b28a77d47e74521c9907",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "70beaf05d4edf2559ff0140c490ebd6bca9056361ccbc4753bbc383b2e4a2d52",
+  "tasks": [
+    {
+      "exposure_id": "word.9cdaa74484f48a13d8e59a7f894b7d9a5de08748b6cfa7b82de965e2b9e8e56d",
+      "item_id": "nhsk3.word_93.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_93.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dōngtiān",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "qish",
+            "zh": "冬天"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "常常",
+          "变化",
+          "冬天",
+          "关注"
+        ],
+        "pinyin": "",
+        "prompt": "qish",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "70beaf05d4edf2559ff0140c490ebd6bca9056361ccbc4753bbc383b2e4a2d52",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

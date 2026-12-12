@@ -20,7 +20,7 @@ from app.services.course_learning_loop_result_service import (
     attach_learning_loop_result, collection_change,
     demonstration_key,
 )
-from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID, allocation_counts
+from app.services.course_learning_loop_service import CourseLearningLoopService, EXPERIMENT_ID, RUN_SOURCE, allocation_counts
 from tests import test_course_exercise_receipts as fixtures
 
 
@@ -261,7 +261,7 @@ class LearningLoopResultTests(unittest.IsolatedAsyncioTestCase):
             original = json.loads(raw)
             for index in range(2005):
                 fact = {**original, "can_do": f"synthetic.task.{index}.v1"}
-                db.add(Event(user_id=2, source=EXPERIMENT_ID, event_name=DEMONSTRATED_EVENT,
+                db.add(Event(user_id=2, source=RUN_SOURCE, event_name=DEMONSTRATED_EVENT,
                     dedupe_key=demonstration_key(fact), payload_json=json.dumps(fact), created_at=self.stamp))
             await db.commit()
         statements = []

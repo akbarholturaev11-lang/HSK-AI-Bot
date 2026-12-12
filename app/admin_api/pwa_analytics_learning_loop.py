@@ -21,7 +21,7 @@ from app.admin_api.pwa_analytics_learning_loop_safety import (
 )
 from app.admin_api.pwa_learning_loop_analysis import allocation_integrity
 from app.services.course_learning_loop_service import (
-    ASSIGNED_EVENT, ASSIGNMENT_KEY, EXPERIMENT_ID, EXPERIMENT_DURATION, Assignment, _utc, assignment_bucket,
+    ASSIGNED_EVENT, ASSIGNMENT_KEY, RUN_SOURCE, EXPERIMENT_DURATION, Assignment, _utc, assignment_bucket,
 )
 
 PAGE_SIZE = 128
@@ -89,7 +89,7 @@ async def qualified_day_report(db, *, since, now, formal_t0=None):
     formal_counts = {arm: {cohort: {phase: {mode: {"scored": 0, "correct": 0} for mode in PROBE_MODES}
         for phase in PROBE_WINDOWS} for cohort in ("new", "existing")} for arm in groups}
     invalid_window = 0
-    base = (Event.source == EXPERIMENT_ID, Event.event_name == ASSIGNED_EVENT,
+    base = (Event.source == RUN_SOURCE, Event.event_name == ASSIGNED_EVENT,
             Event.created_at <= now)
     if since is not None:
         base += (Event.created_at >= _utc(since),)
@@ -251,7 +251,7 @@ async def _probe_page(db, assignments, *, now, formal=False):
         Event.event_name.label("stage"), Event.created_at.label("accepted"),
         *(_evidence_value(db, key, kind).label(key) for key, kind in fields.items()))
         .select_from(Event).join(members, members.c.owner == Event.user_id)
-        .where(Event.source == EXPERIMENT_ID, Event.event_name.in_((PLAN_EVENT, *PROBE_STAGES)),
+        .where(Event.source == RUN_SOURCE, Event.event_name.in_((PLAN_EVENT, *PROBE_STAGES)),
                Event.created_at >= members.c.enrolled, Event.created_at <= now)
         .cte("probe_evidence").prefix_with("MATERIALIZED", dialect="postgresql"))
     e = evidence.c

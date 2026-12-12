@@ -1,0 +1,55 @@
+{
+  "digest": "5a102975c53c6dc314d45d05795e86148d1c0c9c6780f2ff168d906f50e7e60b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b0d87bdecdcdcdcd0a4754cfdb0bf08815f4a877318006b66cbb8e2e2d91817b",
+  "tasks": [
+    {
+      "exposure_id": "word.1da745538ff5417db8c6697b286c51089abe1886cc9fb4f336c4dcf15725a3d7",
+      "item_id": "nhsk2.word_3.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_3.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yǐjīng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "уже",
+            "zh": "已经"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "不好意思",
+          "介绍",
+          "那",
+          "已经"
+        ],
+        "pinyin": "",
+        "prompt": "уже",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "b0d87bdecdcdcdcd0a4754cfdb0bf08815f4a877318006b66cbb8e2e2d91817b",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

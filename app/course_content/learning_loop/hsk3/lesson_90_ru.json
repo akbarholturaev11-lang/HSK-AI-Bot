@@ -1,0 +1,55 @@
+{
+  "digest": "1ef940eebb9339f02448702bde154133816bd8d7eb51624fc1eee7ac4803a340",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "9aa81eac9e37337316572ebedb8aafff8d405e056777e7da1931d60200b60a97",
+  "tasks": [
+    {
+      "exposure_id": "word.81f48830e4a0e72e31e784a78308068a7e37d771ce22f898543f3a4260aeb503",
+      "item_id": "hsk3.word_90.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_90.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bànfǎ",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "способ, метод",
+            "zh": "办法"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "爱好",
+          "为了",
+          "办法",
+          "饱"
+        ],
+        "pinyin": "",
+        "prompt": "способ, метод",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "9aa81eac9e37337316572ebedb8aafff8d405e056777e7da1931d60200b60a97",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

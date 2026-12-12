@@ -1,0 +1,55 @@
+{
+  "digest": "9d9c05f555eb84545db02571f6714c571952ddb432d884da6e1250ee26e86a67",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c18dfcc33ca02ca88acb7541b910d69b6f56d8890b4b241163aa5fd252820d34",
+  "tasks": [
+    {
+      "exposure_id": "word.ff56bce2c2f855158119d0590c0467173e21f3f32c327988ed2789352370273e",
+      "item_id": "hsk4.word_137.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_137.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "nàozhōng",
+            "source_ref": "active_words.5",
+            "speaker": "B",
+            "translation": "соати зангдор",
+            "zh": "闹钟"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "弹钢琴",
+          "棒",
+          "闹钟",
+          "父亲"
+        ],
+        "pinyin": "",
+        "prompt": "соати зангдор",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.5"
+      ],
+      "source_sha": "c18dfcc33ca02ca88acb7541b910d69b6f56d8890b4b241163aa5fd252820d34",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

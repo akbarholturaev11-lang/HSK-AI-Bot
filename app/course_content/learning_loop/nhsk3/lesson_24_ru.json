@@ -1,0 +1,55 @@
+{
+  "digest": "ed1af7546861aa81b68388e1e94407f9aeaf04c5b1a7867087657d1c47dfaac3",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "92b1f66fb70b1d0f40197a484d6d5f58c6e2be5e7ec5c2b2ec7573db248b671a",
+  "tasks": [
+    {
+      "exposure_id": "word.13725b2fd7c0bcd8bd7b12feea3504188bfef94c1b8fa404cd5ac753939e717d",
+      "item_id": "nhsk3.word_24.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_24.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "huánjìng",
+            "source_ref": "active_words.5",
+            "speaker": "B",
+            "translation": "окружающая среда; обстановка",
+            "zh": "环境"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "环境",
+          "咱们",
+          "花园",
+          "初中"
+        ],
+        "pinyin": "",
+        "prompt": "окружающая среда; обстановка",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.5"
+      ],
+      "source_sha": "92b1f66fb70b1d0f40197a484d6d5f58c6e2be5e7ec5c2b2ec7573db248b671a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

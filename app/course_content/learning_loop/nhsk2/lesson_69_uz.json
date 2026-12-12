@@ -1,0 +1,55 @@
+{
+  "digest": "a23ef393244ef60e885565db0b6df1b6509e37977b012a2352498a38a1fe9187",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "255286bfec3122dfb68af9e284dd569ecb7a0aa8bb7829189f3789a39f22827f",
+  "tasks": [
+    {
+      "exposure_id": "word.1e08d202c317f56ece21bd3e7e71fff8ee98d22c94a8912874c1928f5068768b",
+      "item_id": "nhsk2.word_69.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_69.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qiánmian",
+            "source_ref": "active_words.5",
+            "speaker": "B",
+            "translation": "old tomon",
+            "zh": "前面"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "站",
+          "前面",
+          "眼睛",
+          "包"
+        ],
+        "pinyin": "",
+        "prompt": "old tomon",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.5"
+      ],
+      "source_sha": "255286bfec3122dfb68af9e284dd569ecb7a0aa8bb7829189f3789a39f22827f",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

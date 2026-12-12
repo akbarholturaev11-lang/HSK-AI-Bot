@@ -1,9 +1,43 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "hsk1.word_59.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk1.word_59.v1",
+      "model": {
+        "pinyin": "dōngxi",
+        "ru": "вещь, предмет",
+        "tj": "чиз, асбоб",
+        "uz": "narsa, buyum",
+        "zh": "东西"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk1:59:section:2:card:1",
+        "lesson:hsk1:59:section:2:card:2",
+        "lesson:hsk1:59:section:2:card:3",
+        "lesson:hsk1:59:section:2:card:4",
+        "lesson:hsk1:59:section:2:card:5",
+        "lesson:hsk1:59:section:2:card:6"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «вещь, предмет».",
+        "tj": "Калимаи чиниро бо маънои «чиз, асбоб» мешиносам.",
+        "uz": "«narsa, buyum» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "hsk1.word_59.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 59,
     "level": "hsk1",
     "next_question": null,
@@ -14,7 +48,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "3d470a6c5b97d90341d711bfd5c51b1c9dcead233f1771178370388311c27208",
+  "digest": "b53dea738a1300e56c98175e927ec9eae2052d10862edd96272801b8e3b0f062",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

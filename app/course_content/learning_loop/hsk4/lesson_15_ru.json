@@ -1,0 +1,55 @@
+{
+  "digest": "da20db293fdf0ed84fb7c0901166d0b85c8692db498696a28de910ad14cb9784",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "f088b2bff469421b839d1bf0e99dcd11254c24f022b757ef94ecaa5bf6f53124",
+  "tasks": [
+    {
+      "exposure_id": "word.2a6f05e6b85eba76bd3ff00d2f643fedbd883826310b658bccd860b6b7c082cd",
+      "item_id": "hsk4.word_15.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_15.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhōuwéi",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "вокруг, окружающие",
+            "zh": "周围"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "理解",
+          "交流",
+          "却",
+          "周围"
+        ],
+        "pinyin": "",
+        "prompt": "вокруг, окружающие",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "f088b2bff469421b839d1bf0e99dcd11254c24f022b757ef94ecaa5bf6f53124",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

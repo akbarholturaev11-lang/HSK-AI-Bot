@@ -1,0 +1,55 @@
+{
+  "digest": "50e8d546bf7279c17197b2e90ed36f4682463eb673db99c71fd56a4b6238b0f9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "334806a33b247c4415c6e5c40a220e9aeb47ab2291ceaac74898a5efbb09c4ab",
+  "tasks": [
+    {
+      "exposure_id": "word.cae55ecc84c5df94d8b9838335bce6b416ce91c72a2b52d00b93932d5a6c3c94",
+      "item_id": "hsk4.word_14.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_14.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yǒuyì",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "дружба",
+            "zh": "友谊"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "丰富",
+          "友谊",
+          "无聊",
+          "讨厌"
+        ],
+        "pinyin": "",
+        "prompt": "дружба",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "334806a33b247c4415c6e5c40a220e9aeb47ab2291ceaac74898a5efbb09c4ab",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

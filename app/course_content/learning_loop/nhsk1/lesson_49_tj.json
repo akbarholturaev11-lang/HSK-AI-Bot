@@ -1,0 +1,55 @@
+{
+  "digest": "79e280b578ff9d65ce2c745d0021b88b4fe7169911e6d8c9ba586a796de6dd5a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "f29dd5ee1bfc85af632bcab585d0c310338a1984be2f29da3043d77a6a04180d",
+  "tasks": [
+    {
+      "exposure_id": "word.9a2ac0771c3246a28e9f836b0e048a98d95ba235ea6d6ffbd41b46e4e07b8ca9",
+      "item_id": "nhsk1.word_49.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_49.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhuōzi",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "миз",
+            "zh": "桌子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "没",
+          "桌子",
+          "看见",
+          "猫"
+        ],
+        "pinyin": "",
+        "prompt": "миз",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "f29dd5ee1bfc85af632bcab585d0c310338a1984be2f29da3043d77a6a04180d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

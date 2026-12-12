@@ -1,0 +1,55 @@
+{
+  "digest": "d5db9934724334f58f1aac986d60b8aed6699747efa6c8b28da449ac04c4e126",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "05824192e40b0558e58b463e64b3d61db2a88e05dd216b94c4cb325c2cad5416",
+  "tasks": [
+    {
+      "exposure_id": "word.8ca5b159d256b78cbf3202107d675d98cbaf5368139719c604a675d5e42a4aa6",
+      "item_id": "nhsk3.word_136.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_136.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qiántiān",
+            "source_ref": "active_words.15",
+            "speaker": "B",
+            "translation": "парерӯз",
+            "zh": "前天"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "向",
+          "前天",
+          "楼梯",
+          "害怕"
+        ],
+        "pinyin": "",
+        "prompt": "парерӯз",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.15"
+      ],
+      "source_sha": "05824192e40b0558e58b463e64b3d61db2a88e05dd216b94c4cb325c2cad5416",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

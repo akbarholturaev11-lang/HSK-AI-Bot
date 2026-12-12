@@ -1,0 +1,55 @@
+{
+  "digest": "d02cb6963a7a21d2f2a8a7519f24f5e3cd94a1a11e6be7eadb4102d2f655b17b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "6f73babe8d2841f2820b0d195ee7abdbc51078cd670b5f37d84104f1eee38e37",
+  "tasks": [
+    {
+      "exposure_id": "word.164d647d93320ffb6b4d79b04110b1dea172c92851a6fa9f3b53cc5d2c511118",
+      "item_id": "hsk3.word_83.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_83.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiēdào",
+            "source_ref": "active_words.18",
+            "speaker": "B",
+            "translation": "ko'cha",
+            "zh": "街道"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "水平",
+          "世界",
+          "留学",
+          "街道"
+        ],
+        "pinyin": "",
+        "prompt": "ko'cha",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.18"
+      ],
+      "source_sha": "6f73babe8d2841f2820b0d195ee7abdbc51078cd670b5f37d84104f1eee38e37",
+      "version": 1
+    }
+  ],
+  "version": 2
+}
