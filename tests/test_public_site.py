@@ -482,6 +482,30 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn(path, SITEMAP_PATHS)
         self.assertIn(NEWS_PATHS["en"], SITEMAP_PATHS)
 
+    async def test_verified_google_play_news_is_localized_and_indexable(self):
+        from app.public_site.content import PUBLIC_RELEASES, NEWS_PATHS
+        record = next(r for r in PUBLIC_RELEASES
+                      if r["id"] == "hsk-ai-google-play-first-public-release-66")
+        self.assertEqual(record["version"], "1.7.35")
+        self.assertEqual(record["kind"], "major")
+        for lang in ("ru", "uz", "tg"):
+            path = NEWS_PATHS[lang] + record["date"] + "-" + record["id"] + "/"
+            response = await self.client.get(path)
+            self.assertEqual(response.status_code, 200)
+            parsed = Tags(response.text)
+            self.assertTrue(parsed.find("a", href=record["source_url"]))
+            self.assertTrue(parsed.find("details", **{"class": "mobile-nav"}))
+            self.assertTrue(parsed.find("a", **{"data-site-lang": lang, "href": path}))
+            self.assertFalse(any("/go/telegram?page=" in link.get("href", "")
+                                 for link in parsed.find("a")))
+            self.assertNotIn(f'<h2>{record["copy"][lang]["title"]}</h2>', response.text)
+            self.assertEqual(parsed.find("link", rel="canonical")[0]["href"], ORIGIN + path)
+            self.assertEqual({a["hreflang"] for a in parsed.find("link", rel="alternate") if "hreflang" in a}, {"ru", "uz", "tg"})
+            self.assertIn(path, SITEMAP_PATHS)
+            tagged = Tags((await self.client.get(path + "?utm_source=instagram")).text)
+            self.assertTrue(tagged.find("a", **{"data-site-lang": lang,
+                                               "href": path + "?utm_source=instagram"}))
+
     def test_release_catalog_localization_dedupe_and_public_corrections(self):
         from copy import deepcopy
         from app.public_site.content import build_release_pages, NEWS_PATHS
@@ -513,6 +537,17 @@ class PublicSiteTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(pages["/release-notes/"]["noindex"])
         self.assertEqual(len(pages["/release-notes/"]["entries"]), 1)
         self.assertEqual(len(pages), 4)
+        store = dict(record, source_url="https://play.google.com/store/apps/details?id=com.pomp.hskai")
+        self.assertIn(NEWS_PATHS["uz"] + "2026-01-01-test-update/", build_release_pages([store]))
+        for invalid in (
+            "https://play.google.com/store/apps/details?id=another.package",
+            store["source_url"] + "&token=private",
+            store["source_url"].replace("play.google.com", "play.google.com.invalid"),
+            "https://user:password@play.google.com/store/apps/details?id=com.pomp.hskai",
+            "https://example.com/release?token=private",
+        ):
+            with self.subTest(source_url=invalid), self.assertRaises(ValueError):
+                build_release_pages([dict(store, source_url=invalid)])
 
     async def test_branded_homepage_is_distinct_and_canonical(self):
         home = await self.client.get("/")

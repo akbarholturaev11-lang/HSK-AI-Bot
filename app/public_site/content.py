@@ -522,9 +522,9 @@ for _path, _page in PAGES.items():
         _page["sections"].extend(PUBLIC_STANDARD_TERMS[_page["lang"]][2:5])
 
 NAV_LABELS = {
-    "tg": {"courses": "Курсҳои HSK", "features": "Имкониятҳо", "guide": "Роҳнамо", "download": "Боргирӣ", "language": "Забон", "more": "Меню", "home": "Саҳифаи асосӣ"},
-    "ru": {"courses": "Курсы HSK", "features": "Возможности", "guide": "Руководство", "download": "Скачать", "language": "Язык", "more": "Меню", "home": "Главная"},
-    "uz": {"courses": "HSK kurslari", "features": "Imkoniyatlar", "guide": "Qo‘llanma", "download": "Yuklab olish", "language": "Til", "more": "Menyu", "home": "Bosh sahifa"},
+    "tg": {"courses": "Курсҳои HSK", "features": "Имкониятҳо", "guide": "Роҳнамо", "download": "Боргирӣ", "language": "Забон", "more": "Меню", "home": "Саҳифаи асосӣ", "skip": "Гузаштан ба муҳтавои асосӣ"},
+    "ru": {"courses": "Курсы HSK", "features": "Возможности", "guide": "Руководство", "download": "Скачать", "language": "Язык", "more": "Меню", "home": "Главная", "skip": "Перейти к основному содержимому"},
+    "uz": {"courses": "HSK kurslari", "features": "Imkoniyatlar", "guide": "Qo‘llanma", "download": "Yuklab olish", "language": "Til", "more": "Menyu", "home": "Bosh sahifa", "skip": "Asosiy mazmunga o‘tish"},
 }
 
 RELATED_LINKS = {
@@ -625,6 +625,31 @@ REFERENCE_LINK_LABELS = {
 # Web releases are identified by source revision rather than an invented app version.
 PUBLIC_RELEASES = (
     {
+        "id": "hsk-ai-google-play-first-public-release-66",
+        "date": "2026-12-12",
+        "kind": "major",
+        "version": "1.7.35",
+        "platform": "Android · Google Play",
+        "source_url": "https://play.google.com/store/apps/details?id=com.pomp.hskai",
+        "copy": {
+            "uz": {
+                "title": "HSK AI Google Play’da mavjud",
+                "summary": "Android uchun HSK AI’ni rasmiy Google Play sahifasidan o‘rnatish mumkin.",
+                "body": "HSK AI’ning ochiq Google Play sahifasi 2026-yil 12-dekabrda hisobga kirmasdan tekshirildi. Sahifada o‘rnatish tugmasi, 1.7.35 versiya va birinchi Google Play relizi haqidagi izoh mavjud. Do‘konda oxirgi yangilanish sanasi 3-dekabr deb ko‘rsatilgan. Ushbu xabar sanasi mavjudlik tekshirilgan sanani bildiradi. O‘rnatish imkoniyati Google Play hisobingiz, mamlakat va qurilma mosligiga bog‘liq.",
+            },
+            "ru": {
+                "title": "HSK AI доступен в Google Play",
+                "summary": "HSK AI для Android можно установить с официальной страницы Google Play.",
+                "body": "Открытая страница HSK AI в Google Play проверена 12 декабря 2026 года без входа в аккаунт. На ней есть кнопка установки, версия 1.7.35 и описание первого выпуска в Google Play. Магазин указывает 3 декабря как дату последнего обновления. Дата этой новости обозначает дату проверки доступности. Возможность установки зависит от аккаунта Google Play, страны и совместимости устройства.",
+            },
+            "tg": {
+                "title": "HSK AI дар Google Play дастрас аст",
+                "summary": "HSK AI барои Android-ро аз саҳифаи расмии Google Play насб кардан мумкин аст.",
+                "body": "Саҳифаи кушодаи HSK AI дар Google Play 12 декабри соли 2026 бе ворид шудан ба ҳисоб санҷида шуд. Дар он тугмаи насб, версияи 1.7.35 ва шарҳи нашри аввал дар Google Play мавҷуд аст. Дӯкон 3 декабрро ҳамчун санаи навсозии охирин нишон медиҳад. Санаи ин хабар санаи санҷиши дастрасиро ифода мекунад. Имкони насб аз ҳисоби Google Play, кишвар ва мувофиқати дастгоҳ вобаста аст.",
+            },
+        },
+    },
+    {
         "id": "iphone-pwa-repeat-launch",
         "date": "2026-12-11",
         "kind": "minor",
@@ -701,8 +726,11 @@ def build_release_pages(records):
                    for k in ("version", "platform", "source_url")):
             raise ValueError("Missing public release evidence")
         source = urlsplit(release["source_url"])
+        public_play_listing = release["source_url"] == (
+            "https://play.google.com/store/apps/details?id=com.pomp.hskai"
+        )
         if (source.scheme != "https" or not source.hostname
-                or source.username or source.password or source.query):
+                or source.username or source.password or (source.query and not public_play_listing)):
             raise ValueError("Release evidence must be a public HTTPS URL")
         for lang in locales:
             copy = release["copy"][lang]

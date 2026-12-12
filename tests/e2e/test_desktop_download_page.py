@@ -696,6 +696,30 @@ def test_localized_search_intent_pilot_browser_contract(
         context.close()
 
 @pytest.mark.parametrize("enabled", [True, False])
+def test_news_switches_language_without_leaving_the_article(desktop_download_url, browser, enabled):
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    article = "news/2026-12-12-hsk-ai-google-play-first-public-release-66/"
+    context, page, errors = _page(
+        browser, java_script_enabled=enabled, viewport={"width": 390, "height": 844},
+    )
+    try:
+        page.goto(f"{origin}/uz/{article}")
+        page.keyboard.press("Tab")
+        playwright.expect(page.locator(".skip-link")).to_be_focused()
+        page.keyboard.press("Enter")
+        assert page.evaluate("document.activeElement.id") == "main-content"
+        page.locator(".language-switch summary").click()
+        page.locator('.language-menu [data-site-lang="tg"]').click()
+        playwright.expect(page).to_have_url(f"{origin}/tj/{article}")
+        page.locator(".mobile-nav summary").click()
+        assert page.locator('.mobile-nav-links [data-site-nav="download"]').get_attribute("href") == "/download?lang=tj"
+        assert page.evaluate("document.documentElement.scrollWidth") == 390
+        assert not errors, errors
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("enabled", [True, False])
 def test_localized_home_movie_and_actions(desktop_download_url, browser, enabled):
     origin = desktop_download_url.rsplit("/", 1)[0]
     context, page, errors = _page(browser, java_script_enabled=enabled, viewport={"width": 390, "height": 844})
