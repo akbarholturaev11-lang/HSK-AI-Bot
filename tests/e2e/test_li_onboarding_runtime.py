@@ -347,6 +347,27 @@ def test_li_cached_public_tracks_show_version_while_fresh_refresh_is_stalled():
         browser.close()
 
 
+def test_li_detached_book_image_late_events_do_not_crash_or_change_new_screen():
+    with pw.sync_playwright() as playwright:
+        browser = getattr(playwright, os.environ.get("PWA_E2E_ENGINE", "chromium")).launch()
+        page, captured = _page(browser, pwa=True, guest=True)
+        page.evaluate("""() => {
+          const container = document.createElement('div');
+          container.innerHTML = window.books();
+          document.body.appendChild(container);
+          const image = container.querySelector('img');
+          if (!image || typeof image.onload !== 'function' || typeof image.onerror !== 'function')
+            throw new Error('Book image handlers missing');
+          image.remove();
+          image.dispatchEvent(new Event('load'));
+          image.dispatchEvent(new Event('error'));
+          container.remove();
+        }""")
+        assert not captured["pageerrors"]
+        assert captured["post"] == []
+        browser.close()
+
+
 def test_li_cached_public_tracks_do_not_refetch_on_rapid_back_navigation():
     # Network-limited Safari should not start a fresh metadata fetch on
     # every revisit. This is PUBLIC preview cache only, not auth/Pro/progress.
@@ -444,8 +465,11 @@ def test_authenticated_li_flow_persists_choices_and_real_launch(pwa):
         assert captured["trial_start"] == []
         assert not captured["pageerrors"]
         page.locator("#footer .cta").click()
-        assert ("/iphone-pwa/course?" if pwa else "/course-v3.html?") in page.url
+        # WebKit can return from click before location.assign commits navigation.
+        course_path = "/iphone-pwa/course" if pwa else "/course-v3.html"
+        page.wait_for_url(lambda url: url.startswith(ORIGIN + course_path + "?"), timeout=10000)
         assert "onboarded=1" in page.url
+        assert page.locator("body").inner_text() == "COURSE PAGE"
         browser.close()
 
 

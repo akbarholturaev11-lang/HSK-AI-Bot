@@ -212,3 +212,16 @@ def test_reload_without_a_link_only_continues_a_verified_session():
         landing.wait_left("/iphone-pwa/course")
         assert landing.redeems == []
         landing.close()
+
+
+def test_verified_subscription_skips_install_guide_and_resumes_server_destination():
+    with pw.sync_playwright() as playwright:
+        landing = Landing(playwright, ios=True, redeem=lambda _: (
+            200, {"ok": True, "status": "complete", "resume_subscription": True}))
+        try:
+            landing.open()
+            landing.wait_left("/iphone-pwa")
+            assert len(landing.redeems) == 1
+            assert not landing.sessions
+        finally:
+            landing.close()

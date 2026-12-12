@@ -14,9 +14,13 @@ import json
 import re
 import unittest
 from types import SimpleNamespace
+from html.parser import HTMLParser
+from urllib.parse import parse_qs, urlsplit
+from starlette.datastructures import QueryParams
 
 from app.public_site.app_downloads_render import (
     downloads_section,
+    download_pwa_href,
     format_size,
     structured_data,
 )
@@ -74,6 +78,33 @@ class SectionTests(unittest.TestCase):
         self.assertIn('href="/iphone-pwa"', html)
         self.assertIn("1.1.1 (3)", html)
         self.assertIn("3.7 MB", html)
+
+    def test_script_free_pwa_handoff_keeps_only_safe_public_labels(self):
+        class Links(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.urls = []
+            def handle_starttag(self, tag, attrs):
+                if tag == "a":
+                    self.urls.append(dict(attrs).get("href"))
+        params = QueryParams("lang=tj&utm_source=instagram&utm_campaign=launch"
+                             "&ref=a1b2c3d4&request=private&initData=private"
+                             "&utm_content=%22%3E%3Cscript%3E")
+        parsed = Links()
+        parsed.feed(downloads_section(_status(), origin=ORIGIN, query_params=params))
+        pwa = urlsplit(parsed.urls[0])
+        self.assertEqual(pwa.path, "/iphone-pwa")
+        self.assertEqual(parse_qs(pwa.query), {
+            "lang": ["tj"], "utm_source": ["instagram"],
+            "utm_campaign": ["launch"], "utm_content": ["script"],
+        })
+        self.assertEqual(parsed.urls[1:], ["/downloads/macos", "/downloads/windows", "/downloads/android"])
+        self.assertEqual(download_pwa_href(QueryParams(
+            "lang=ru&lang=uz&utm_source=ig&utm_source=yt&ref=private")), "/iphone-pwa")
+        self.assertEqual(download_pwa_href(QueryParams("lang=xx&source=%20%20")), "/iphone-pwa")
+        self.assertEqual(download_pwa_href(QueryParams("utm_campaign=" + "a" * 100)),
+                         "/iphone-pwa?utm_campaign=" + "a" * 80)
+        self.assertEqual(download_pwa_href(None), "/iphone-pwa")
 
     def test_an_unpublished_platform_is_shown_as_unavailable_not_linked(self):
         html = downloads_section(

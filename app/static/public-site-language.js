@@ -35,6 +35,10 @@
       if (!dest) return;
       var old = new URL(link.href, window.location.href);
       var next = new URL(dest, window.location.origin);
+      var platform = old.searchParams.get("platform");
+      if (key === "download" && (platform === "android" || platform === "ios")) {
+        next.searchParams.set("platform", platform);
+      }
       // Keep only existing, explicitly allowlisted campaign tags. Do not copy
       // sign-in tokens, account identifiers, or arbitrary query parameters.
       ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","source"].forEach(function (name) {
@@ -52,7 +56,8 @@
     var preferred = new URL(HOME[remembered], window.location.origin);
     var incoming = new URL(window.location.href);
     ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","source"].forEach(function (key) {
-      if (incoming.searchParams.has(key)) preferred.searchParams.set(key, incoming.searchParams.get(key));
+      var values = incoming.searchParams.getAll(key);
+      if (values.length === 1 && /^[\p{L}\p{N}_ .:+-]{1,80}$/u.test(values[0])) preferred.searchParams.set(key, values[0]);
     });
     window.location.replace(preferred.pathname + preferred.search);
     return;
@@ -78,7 +83,7 @@
     });
   }, true);
   document.addEventListener("keydown", function (event) {
-    if (!compactHeader() || event.key !== "Escape") return;
+    if (event.key !== "Escape") return;
     document.querySelectorAll(headerMenus).forEach(function (menu) {
       if (menu.open) {
         menu.open = false;

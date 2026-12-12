@@ -26,6 +26,7 @@ from fastapi.responses import JSONResponse, FileResponse, RedirectResponse, Resp
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 
 from app.services.native_oauth_service import NativeOAuthError, available_providers
+from app.services.monitoring.backend import report_server_failure
 from app.services.identity_link_service import IdentityLinkError
 from app.services.desktop_auth_service import DesktopAuthError
 from app.services.pwa_auth_service import (
@@ -422,6 +423,7 @@ class PwaTelegramClaim(BaseModel):
 
 
 class PwaHandoffStart(BaseModel):
+    intent: Literal["trial", "pro"] | None = None
     model_config = ConfigDict(extra="forbid")
     language: Literal["uz", "ru", "tj"] | None = None
     source: Literal["profile", "home_prompt", "lesson_end_promo", "ad_promo"] = "profile"
@@ -696,6 +698,55 @@ def _error(exc: PwaAuthError) -> JSONResponse:
     )
 
 
+_PURPOSE_COOKIE = "__Host-hskai-pwa-purpose"
+_SUBSCRIPTION_PATHS = {
+    "trial": "/iphone-pwa/onboarding/li?offer=trial",
+    "pro": "/iphone-pwa/checkout",
+}
+
+
+def _purpose_value(intent, cookie):
+    # Navigation only. Never accepted as identity, eligibility or a payment.
+    return intent + "." + (hashlib.sha256(cookie.encode()).hexdigest() if cookie else "guest")
+
+
+def _purpose(request, cookie):
+    saved = request.cookies.get(_PURPOSE_COOKIE)
+    return next((key for key in _SUBSCRIPTION_PATHS if saved == _purpose_value(key, cookie)), None)
+
+
+def _save_purpose(response, intent=None, cookie=None):
+    if not intent:
+        _clear_cookie(response, _PURPOSE_COOKIE)
+    else:
+        response.set_cookie(
+            _PURPOSE_COOKIE, _purpose_value(intent, cookie), max_age=PWA_OAUTH_AGE_SECONDS,
+            path="/", secure=True, httponly=True,
+            # Apple sign-in returns via a cross-site form POST.
+            samesite="lax" if cookie else "none",
+        )
+    return response
+
+
+def bind_login_purpose(request, response, cookie):
+    if _PURPOSE_COOKIE in request.cookies:
+        _save_purpose(response, _purpose(request, None), cookie)
+
+
+async def _resume_subscription(db, user, cookie, intent, *, resume_li=False):
+    from sqlalchemy import select
+    from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+
+    completed = await db.scalar(select(CourseMiniAppProfile.onboarding_completed_at)
+                                .where(CourseMiniAppProfile.user_id == user.id))
+    ready = completed is not None and not resume_li
+    target = _SUBSCRIPTION_PATHS[intent] if ready else "/iphone-pwa/onboarding/li"
+    response = RedirectResponse(target, status_code=303, headers=_NO_STORE)
+    if resume_li:
+        _clear_cookie(response, _PWA_LI_RESUME_COOKIE)
+    return _save_purpose(response, None if ready else intent, cookie)
+
+
 def _clear_cookie(response: JSONResponse, name: str) -> None:
     response.delete_cookie(name, path="/", secure=True, httponly=True, samesite="lax")
 
@@ -727,10 +778,27 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             # Redirect on the server so the login welcome screen never flashes
             # before its JavaScript notices the valid HttpOnly cookie.
             cookie = request.cookies.get(PWA_SESSION_COOKIE)
+            values = request.query_params.getlist("intent")
+            explicit = bool(values) or request.query_params.get("auth") == "cancelled"
+            chosen = values[0] if len(values) == 1 and values[0] in _SUBSCRIPTION_PATHS else None
+            if request.query_params.get("auth") == "cancelled":
+                chosen = None
+
+            def guest(response):
+                if explicit or (_PURPOSE_COOKIE in request.cookies and not _purpose(request, None)):
+                    _save_purpose(response, chosen)
+                return response
+
             if cookie:
                 try:
                     async with session_factory() as db:
-                        await PwaAuthService(db, settings_obj).actor(cookie)
+                        user, _ = await PwaAuthService(db, settings_obj).actor(cookie)
+                        intent = chosen if explicit else _purpose(request, cookie)
+                        if intent:
+                            return await _resume_subscription(
+                                db, user, cookie, intent,
+                                resume_li=request.cookies.get(_PWA_LI_RESUME_COOKIE) == "1",
+                            )
                 except PwaAuthError:
                     # Expired/revoked sessions still see the real login page;
                     # never treat an unverified cookie as a signed-in learner.
@@ -749,6 +817,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                             _PWA_LI_RESUME_COOKIE, path="/", secure=True,
                             httponly=True, samesite="lax",
                         )
+                    if _PURPOSE_COOKIE in request.cookies:
+                        _save_purpose(response)
                     return response
             # Gradual opt-in cutover: the Li panda entry is a public visual
             # shell, not a login or an entitlement. Returning verified actors
@@ -777,11 +847,11 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     ):
                         public_params.append((key, value))
                 suffix = "?" + urlencode(public_params) if public_params else ""
-                return RedirectResponse(
+                return guest(RedirectResponse(
                     "/iphone-pwa/onboarding/li" + suffix, status_code=303,
                     headers={**_NO_STORE, "Referrer-Policy": "no-referrer"},
-                )
-            return FileResponse(
+                ))
+            return guest(FileResponse(
                 "app/static/iphone-pwa-login.html", media_type="text/html",
                 headers={**_NO_STORE,
                     "Content-Security-Policy": (
@@ -792,7 +862,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     ),
                     "X-Content-Type-Options": "nosniff",
                 },
-            )
+            ))
         except PwaAuthError as exc:
             return _error(exc)
 
@@ -807,9 +877,11 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
         try:
             require_pwa_enabled(settings_obj)
             async with session_factory() as db:
-                await PwaAuthService(db, settings_obj).actor(
-                    request.cookies.get(PWA_SESSION_COOKIE)
-                )
+                cookie = request.cookies.get(PWA_SESSION_COOKIE)
+                user, _ = await PwaAuthService(db, settings_obj).actor(cookie)
+                intent = _purpose(request, cookie)
+                if intent:
+                    return await _resume_subscription(db, user, cookie, intent)
             return _pwa_inline_html(request, "app/static/course-v3.html", {
                 "Referrer-Policy": "no-referrer",
                 "X-Content-Type-Options": "nosniff",
@@ -1423,6 +1495,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     )
                 return JSONResponse({
                     "ok": True, "saved": completed,
+                    **({"resume_subscription": True} if _purpose(request, request.cookies.get(PWA_SESSION_COOKIE)) else {}),
                     "level": str(user.level or "").strip().lower(),
                     "profile": ({
                         "goal": profile.goal,
@@ -1478,6 +1551,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     preferred_focus=payload.preferred_focus,
                     analytics_client="iphone_pwa",
                 )
+            if result.get("ok") and _purpose(request, request.cookies.get(PWA_SESSION_COOKIE)):
+                result = {**result, "resume_subscription": True}
             status = (200 if result.get("ok") else
                       409 if result.get("error") == "course_level_change_requires_placement"
                       else 400)
@@ -2394,6 +2469,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 getattr(exc, "code", "pwa_telegram_unavailable"),
                 status_code=getattr(exc, "status_code", 503),
             ))
+        except Exception:
+            report_server_failure("auth_session", "server_exception", "v3_pwa_auth_telegram_start")
+            return _error(PwaAuthError("pwa_telegram_unavailable", status_code=503))
 
     @router.post("/api/v3/pwa-auth/telegram/claim")
     async def telegram_claim(request: Request):
@@ -2412,6 +2490,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     PWA_SESSION_COOKIE, token, max_age=PWA_SESSION_AGE_SECONDS,
                     path="/", secure=True, httponly=True, samesite="lax",
                 )
+                bind_login_purpose(request, response, token)
                 _clear_cookie(response, PWA_TELEGRAM_COOKIE)
                 # The other unfinished login provider must not replace an
                 # approved Telegram actor from a stale browser callback.
@@ -2471,6 +2550,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             async with session_factory() as db:
                 link_id, secret, user = await PwaAuthService(db, settings_obj).issue_handoff(
                     telegram_id=telegram_id, language=payload.language,
+                    intent=payload.intent,
                 )
             await _handoff_event(
                 "pwa_handoff_issued", user=user, link_request_id=link_id,
@@ -2487,6 +2567,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             )
         except PwaAuthError as exc:
             return _error(exc)
+        except Exception:
+            report_server_failure("distribution_handoff", "server_exception", "v3_pwa_auth_handoff_start")
+            return _error(PwaAuthError("pwa_handoff_unavailable", status_code=503))
 
     @router.post("/api/v3/pwa-auth/handoff/redeem")
     async def handoff_redeem(request: Request):
@@ -2503,7 +2586,15 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 "pwa_handoff_completed", user=user, link_request_id=link_id,
                 source="pwa_handoff",
             )
-            response = JSONResponse({"ok": True, "status": "complete"}, headers=_NO_STORE)
+            # Inspect the purpose only after successful one-time redemption.
+            match = re.fullmatch(r"(trial|pro)_[A-Za-z0-9_-]{43}", payload.token)
+            intent = match[1] if match else None
+            result = {"ok": True, "status": "complete"}
+            if intent:
+                result["resume_subscription"] = True
+            response = JSONResponse(result, headers=_NO_STORE)
+            if intent or _PURPOSE_COOKIE in request.cookies:
+                _save_purpose(response, intent, cookie or request.cookies.get(PWA_SESSION_COOKIE))
             if cookie is not None:
                 response.set_cookie(
                     PWA_SESSION_COOKIE, cookie, max_age=PWA_SESSION_AGE_SECONDS,
@@ -2519,6 +2610,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             return response
         except PwaAuthError as exc:
             return _error(exc)
+        except Exception:
+            report_server_failure("distribution_handoff", "server_exception", "v3_pwa_auth_handoff_redeem")
+            return _error(PwaAuthError("pwa_handoff_unavailable", status_code=503))
 
     @router.get("/iphone-pwa/handoff")
     async def handoff_page(request: Request):
@@ -2582,6 +2676,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 status_code=503 if getattr(exc, "status_code", 503) == 503 else 422,
             ))
         except Exception:
+            report_server_failure("auth_session", "server_exception", "v3_pwa_auth_start")
             return _error(PwaAuthError("pwa_signin_unavailable", status_code=503))
 
     @router.get("/api/v3/pwa-auth/session")
@@ -2609,6 +2704,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 await PwaAuthService(db, settings_obj).logout(cookie, csrf)
             response = JSONResponse({"ok": True}, headers=_NO_STORE)
             _clear_cookie(response, PWA_SESSION_COOKIE)
+            _save_purpose(response)
             return response
         except PwaAuthError as exc:
             return _error(exc)

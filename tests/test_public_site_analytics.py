@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from types import SimpleNamespace
 import unittest
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request as FastAPIRequest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.dialects import postgresql
 from starlette.requests import Request
@@ -95,6 +95,38 @@ class PublicSiteAnalyticsTests(unittest.IsolatedAsyncioTestCase):
         params = session.statement.compile().params
         self.assertIn(date(2026, 10, 20) - timedelta(days=6), params.values())
         self.assertIn(date(2026, 10, 20) - timedelta(days=29), params.values())
+
+    async def test_short_link_redirect_does_not_count_and_destination_uses_existing_aggregate(self):
+        factory = SessionFactory()
+        app = FastAPI()
+        app.include_router(create_public_site_router(
+            settings_obj=SimpleNamespace(PUBLIC_SITE_URL=ORIGIN, INDEXNOW_KEY=""),
+            session_factory=factory,
+        ))
+        # Isolate the same counting contract as main.desktop_download_page;
+        # production download rendering is covered by the existing download tests.
+        @app.api_route("/download", methods=["GET", "HEAD"])
+        async def download(request: FastAPIRequest):
+            if request.method == "GET":
+                await record_attributed_source_visit(request, factory)
+            return {"ok": True}
+
+        async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
+            for path, source in (("/insta/tj/pro", "instagram"), ("/tiktok/uz", "tiktok"),
+                                 ("/yt", "youtube"), ("/fb", "other"),
+                                 ("/threads", "other"), ("/tg/tj", "other")):
+                factory.session.statement = None
+                factory.session.committed = False
+                redirect = await client.get(path, follow_redirects=False)
+                self.assertEqual(redirect.status_code, 302)
+                self.assertIsNone(factory.session.statement)
+                self.assertFalse(factory.session.committed)
+                self.assertEqual((await client.head(path, follow_redirects=True)).status_code, 200)
+                self.assertIsNone(factory.session.statement)
+                self.assertEqual((await client.get(redirect.headers["location"])).status_code, 200)
+                self.assertTrue(factory.session.committed)
+                self.assertEqual(factory.session.statement.compile().params["source"], source)
+                self.assertEqual(factory.session.statement.compile().params["visits"], 1)
 
     async def test_only_tagged_homepages_are_counted(self):
         factory = SessionFactory()

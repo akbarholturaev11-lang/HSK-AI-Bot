@@ -6,6 +6,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import pytest
@@ -37,6 +38,23 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802 - stdlib handler contract
         path = urlsplit(self.path).path
+        # Exercise the real shared renderer with isolated local assets. The
+        # public-site ASGI tests separately verify routing and response headers.
+        from app.public_site.content import PAGES, REFERENCE_PAGES
+        from app.public_site.render import render_page, render_reference_page
+
+        if path in PAGES:
+            html = render_page(
+                path, SimpleNamespace(PUBLIC_SITE_URL="https://hskai.app")
+            )
+            self._send_bytes(html.encode("utf-8"), content_type="text/html; charset=utf-8")
+            return
+        if path in REFERENCE_PAGES:
+            html = render_reference_page(
+                path, SimpleNamespace(PUBLIC_SITE_URL="https://hskai.app")
+            )
+            self._send_bytes(html.encode("utf-8"), content_type="text/html; charset=utf-8")
+            return
         if path == "/api/v3/apps/public-status":
             origin = f"http://127.0.0.1:{self.server.server_port}"
             payload = {
@@ -83,8 +101,13 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
         # Production FastAPI maps these public aliases, so the static browser
         # fixture must serve them too (otherwise mobile header CSS is absent).
         aliases = {
+            "/public-assets/site.css": "/public-site.css",
             "/public-assets/navigation.css": "/public-site-navigation.css",
             "/public-assets/language.js": "/public-site-language.js",
+            "/public-assets/media.js": "/public-site-media.js",
+            "/public-assets/pro-panda.js": "/assets/characters/hsk-pro-panda.js",
+            **{"/public-assets/" + file.name: "/assets/site-preview/" + file.name
+               for file in (STATIC_ROOT / "assets/site-preview").glob("product-*")},
             "/public-assets/logo.png": "/assets/hsk-ai-logo-256.png",
         }
         self.path = aliases.get(urlsplit(self.path).path, self.path)
@@ -156,7 +179,8 @@ def test_macos_download_keeps_default_action_and_opens_accessible_uz_guide(
     playwright.expect(dialog).to_be_visible()
     assert dialog.get_attribute("data-platform") == "macos"
     assert dialog.get_by_role("heading", name="Yuklab bo‘lgach, shunday oching").count() == 1
-    assert dialog.get_by_role("progressbar", name="Fayl yuklanmoqda").count() == 1
+    assert dialog.get_by_role("progressbar").count() == 0
+    playwright.expect(dialog.locator(".quick-guide-kicker")).to_be_hidden()
     assert dialog.get_by_role("button", name="Qo‘llanmani yopish").count() == 1
     assert "Applications" in dialog.inner_text()
 
@@ -344,6 +368,29 @@ def test_referral_keeps_separate_ios_bot_action_but_primary_is_pwa(
     context.close()
 
 
+@pytest.mark.parametrize("locale,width,height", [
+    ("uz", 390, 844), ("ru", 320, 568), ("tj", 375, 667),
+    ("tj", 568, 320), ("uz", 1280, 720),
+])
+def test_subscription_offers_fit_separate_screens(
+    desktop_download_url, browser, locale, width, height,
+):
+    context, page, errors = _page(browser, viewport={"width": width, "height": height})
+    base = desktop_download_url.rsplit("/", 1)[0]
+    page.goto(f"{base}/{locale}/guide/subscription/")
+    pro = page.locator(".offer-pro")
+    assert pro.bounding_box()["y"] == pytest.approx(height, abs=1)
+    for offer in (page.locator(".offer-trial"), pro):
+        if offer is pro:
+            pro.evaluate("section => section.scrollIntoView({block: 'start'})")
+            assert page.locator(".site-article").bounding_box()["y"] >= height - 1
+        for selector in (".offer-visual", "h2", "p", ".install-link"):
+            playwright.expect(offer.locator(selector)).to_be_in_viewport(ratio=1)
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+    assert not errors
+    context.close()
+
+
 @pytest.mark.parametrize("platform,language", [("macos", "uz"), ("windows", "ru"), ("macos", "tj")])
 def test_trial_invite_code_can_be_copied_before_provider_signup(
     desktop_download_url, browser, platform, language,
@@ -493,3 +540,220 @@ def test_iphone_pwa_link_keeps_selected_locale_and_allowlisted_attribution(deskt
     playwright.expect(page.locator(".site-header .mobile-nav summary")).to_have_attribute("aria-label", "Menyu")
     assert errors == []
     context.close()
+
+
+@pytest.mark.parametrize("width", (390, 1280))
+@pytest.mark.parametrize("javascript_enabled", (True, False))
+def test_official_tajik_social_links_remain_correct_and_visible(
+    desktop_download_url, browser, width, javascript_enabled
+):
+    # Real rendered download footer, including the crawler/no-JS case.
+    # Do not follow links or contact social networks during CI.
+    context, page, errors = _page(
+        browser,
+        viewport={"width": width, "height": 844},
+        java_script_enabled=javascript_enabled,
+    )
+    try:
+        response = page.goto(
+            f"{desktop_download_url}?platform=android&lang=tj",
+            wait_until="load",
+        )
+        assert response is not None and response.status == 200
+        footer = page.locator(".official-footer-links")
+        for label, expected in (
+            ("Instagram TJ", "https://instagram.com/hskai.tj"),
+            ("TikTok TJ", "https://tiktok.com/@hskai.tj"),
+            ("YouTube TJ", "https://youtube.com/@hskai-tj"),
+        ):
+            link = footer.get_by_role("link", name=label, exact=True)
+            playwright.expect(link).to_have_count(1)
+            playwright.expect(link).to_be_visible()
+            playwright.expect(link).to_have_attribute("href", expected)
+        assert not errors, errors
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("width", (390, 1280))
+@pytest.mark.parametrize("javascript_enabled", (True, False))
+def test_reference_and_news_browser_contract(
+    desktop_download_url, browser, width, javascript_enabled
+):
+    """The shared reference/news renderer stays readable in all supported locales."""
+    from app.public_site.content import NEWS_PATHS, REFERENCE_PAGES
+
+    context, page, errors = _page(
+        browser, viewport={"width": width, "height": 844},
+        java_script_enabled=javascript_enabled,
+    )
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    # No real external navigation or tracking from this isolated browser.
+    context.route("**/*", lambda route: route.continue_()
+                  if route.request.url.startswith(origin + "/") else route.abort())
+    try:
+        for path in ("/knowledge/", *NEWS_PATHS.values()):
+            expected = REFERENCE_PAGES[path]
+            response = page.goto(origin + path, wait_until="load")
+            assert response is not None and response.status == 200
+            playwright.expect(page.locator("html")).to_have_attribute("lang", expected["lang"])
+            heading = page.get_by_role("heading", level=1)
+            playwright.expect(heading).to_have_count(1)
+            playwright.expect(heading).to_be_visible()
+            playwright.expect(heading).to_have_text(expected["h1"])
+            playwright.expect(page.locator("main .intro")).to_be_visible()
+            assert page.locator('link[rel="canonical"]').get_attribute("href") == "https://hskai.app" + path
+            assert page.locator('meta[name="robots"]').get_attribute("content") == (
+                "noindex,follow" if expected.get("noindex") else "index,follow"
+            )
+            for lang, target in expected.get("alternates", {}).items():
+                assert page.locator(f'link[rel="alternate"][hreflang="{lang}"]').get_attribute("href") == (
+                    "https://hskai.app" + target
+                )
+            if path == "/knowledge/":
+                for section in ("product", "learning", "platforms", "facts"):
+                    playwright.expect(page.locator("#" + section)).to_be_visible()
+                playwright.expect(page.locator('main a[href="/download"]')).to_be_visible()
+            elif expected.get("noindex"):
+                # Empty release catalog: neutral text, no fake release/date/source.
+                assert page.locator("main time").count() == 0
+                assert page.locator("main .intro").inner_text() == expected["intro"]
+            for href in ("/ru/", "/uz/", "/tj/", "/privacy", "/terms"):
+                playwright.expect(page.locator(f'footer a[href="{href}"]')).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
+        assert not errors, errors
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("width", (390, 1280))
+@pytest.mark.parametrize("javascript_enabled", (True, False))
+def test_localized_search_intent_pilot_browser_contract(
+    desktop_download_url, browser, width, javascript_enabled
+):
+    """Nine existing localized acquisition pages retain useful content and usable links."""
+    from app.public_site.content import PAGES, PAGE_TRANSLATIONS
+
+    markers = {
+        "ru": ("Китайский алфавит: иероглифы и пиньинь", "не заменяют официальный пробный экзамен HSK"),
+        "uz": ("Xitoy tili alifbosi: pinyin va iyeroglif", "rasmiy HSK sinov imtihonining o‘rnini bosmaydi"),
+        "tj": ("Алифбои забони хитоӣ: пинйин ва иероглиф", "ҷойи имтиҳони расмии озмоишии HSK-ро намегиранд"),
+    }
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    context, page, errors = _page(
+        browser, viewport={"width": width, "height": 844},
+        java_script_enabled=javascript_enabled,
+    )
+    context.route("**/*", lambda route: route.continue_()
+                  if route.request.url.startswith(origin + "/") else route.abort())
+    try:
+        for locale, (alphabet, exam_boundary) in markers.items():
+            for slug in ("learn-chinese", "hsk", "ai-chinese-teacher"):
+                path = f"/{locale}/{slug}/"
+                expected = PAGES[path]
+                response = page.goto(origin + path, wait_until="load")
+                assert response is not None and response.status == 200
+                playwright.expect(page.locator("html")).to_have_attribute("lang", expected["lang"])
+                heading = page.get_by_role("heading", level=1)
+                playwright.expect(heading).to_have_count(1)
+                playwright.expect(heading).to_be_visible()
+                playwright.expect(heading).to_have_text(expected["h1"])
+                assert page.title() == expected["title"]
+                assert page.locator('meta[name="description"]').get_attribute("content") == expected["description"]
+                assert page.locator('link[rel="canonical"]').get_attribute("href") == "https://hskai.app" + path
+                assert page.locator('meta[name="robots"]').get_attribute("content") == "index,follow"
+                alternates = PAGE_TRANSLATIONS[expected["translation_group"]]
+                for lang, target in alternates.items():
+                    assert page.locator(f'link[rel="alternate"][hreflang="{lang}"]').get_attribute("href") == (
+                        "https://hskai.app" + target
+                    )
+                article = page.locator("article.site-article")
+                if slug == "learn-chinese":
+                    playwright.expect(article.get_by_role("heading", name=alphabet, exact=True)).to_be_visible()
+                elif slug == "hsk":
+                    playwright.expect(article.get_by_text(exam_boundary, exact=False)).to_be_visible()
+                    playwright.expect(page.locator(".intro")).to_contain_text("N1–N3")
+                    sample = article.locator("#hsk1 span[lang='zh-Hans']")
+                    playwright.expect(sample).to_have_count(3)
+                    for index in range(3):
+                        playwright.expect(sample.nth(index)).to_be_visible()
+                else:
+                    # Each AI page contains a worked Chinese sentence, not a live response.
+                    playwright.expect(article.get_by_text("我学中文。", exact=False).first).to_be_visible()
+                download = page.locator("main .article-action a.install-link")
+                playwright.expect(download).to_be_visible()
+                playwright.expect(download).to_have_attribute("href", f"/download?lang={locale}")
+                cards = page.locator("main .related-links a")
+                assert cards.count() > 0
+                for index in range(cards.count()):
+                    link = cards.nth(index)
+                    playwright.expect(link).to_be_visible()
+                    target = link.get_attribute("href")
+                    assert target in PAGES and target.startswith(f"/{locale}/"), (path, target)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
+        assert not errors, errors
+    finally:
+        context.close()
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_news_switches_language_without_leaving_the_article(desktop_download_url, browser, enabled):
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    article = "news/2026-12-12-hsk-ai-google-play-first-public-release-66/"
+    context, page, errors = _page(
+        browser, java_script_enabled=enabled, viewport={"width": 390, "height": 844},
+    )
+    try:
+        page.goto(f"{origin}/uz/{article}")
+        page.keyboard.press("Tab")
+        playwright.expect(page.locator(".skip-link")).to_be_focused()
+        page.keyboard.press("Enter")
+        assert page.evaluate("document.activeElement.id") == "main-content"
+        page.locator(".language-switch summary").click()
+        page.locator('.language-menu [data-site-lang="tg"]').click()
+        playwright.expect(page).to_have_url(f"{origin}/tj/{article}")
+        page.locator(".mobile-nav summary").click()
+        assert page.locator('.mobile-nav-links [data-site-nav="download"]').get_attribute("href") == "/download?lang=tj"
+        assert page.evaluate("document.documentElement.scrollWidth") == 390
+        assert not errors, errors
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_localized_home_movie_and_actions(desktop_download_url, browser, enabled):
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    context, page, errors = _page(browser, java_script_enabled=enabled, viewport={"width": 390, "height": 844})
+    try:
+        for locale in ("ru", "uz", "tj"):
+            page.goto(f"{origin}/{locale}/")
+            video = page.locator("video[data-product-video]")
+            assert video.count() == 1
+            assert not page.locator("video[controls]").count()
+            assert video.get_attribute("loop") is not None
+            for i, platform in enumerate(("android", "ios")):
+                for section in (".home-hero", ".final-acquisition"):
+                    action = page.locator(section + " a.install-link").nth(i)
+                    playwright.expect(action).to_be_visible()
+                    assert action.get_attribute("href") == f"/download?lang={locale}&platform={platform}"
+            assert video.bounding_box()["y"] > page.locator(".platform-actions").first.bounding_box()["y"]
+            if enabled:
+                page.wait_for_function("document.querySelector('video').currentTime > 0")
+                # The static fixture does not support byte-range seeks. Play through
+                # the actual scene boundaries and verify the wrap to the course map.
+                video.evaluate("v => v.playbackRate = 3")
+                for scene in ("word", "voice", "dialogue", "ai", "map"):
+                    page.wait_for_function("name => document.body.dataset.scene === name", arg=scene, timeout=8000)
+                video.press("Space")
+                assert video.evaluate("v => v.paused && v.muted")
+                page.evaluate("window.scrollTo(0,document.body.scrollHeight)")
+                page.evaluate("window.scrollTo(0,0)")
+                assert video.evaluate("v => v.paused")
+            else:
+                assert video.get_attribute("src") is None
+        if enabled:
+            page.emulate_media(reduced_motion="reduce")
+            page.goto(origin + "/uz/")
+            assert video.get_attribute("src") is None
+        assert not errors, errors
+    finally:
+        context.close()
