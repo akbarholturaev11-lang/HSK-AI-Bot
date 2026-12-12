@@ -1,0 +1,55 @@
+{
+  "digest": "7ce268c7919e47c535f047d9c8498f98f90c956b08df9ec787eb216112c1b825",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "bc9ce6f0f111a0addab59a651eb9cb61d5150fdd6a6655287ad81e8e4674db3f",
+  "tasks": [
+    {
+      "exposure_id": "word.c4719f0a0bef71f7c5dc41e4ce8cba7e4769731696219007d2e847c2fc16caad",
+      "item_id": "nhsk2.word_4.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_4.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yìsi",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "маъно; фикр",
+            "zh": "意思"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "意思",
+          "有时",
+          "介绍",
+          "懂"
+        ],
+        "pinyin": "",
+        "prompt": "маъно; фикр",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bc9ce6f0f111a0addab59a651eb9cb61d5150fdd6a6655287ad81e8e4674db3f",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

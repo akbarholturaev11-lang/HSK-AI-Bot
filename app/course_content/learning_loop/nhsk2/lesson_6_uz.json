@@ -1,0 +1,55 @@
+{
+  "digest": "b6101752cd97c69c0726a9a6739787d2d4f668c5086ef902b3e29cd54004e568",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "1f767a068437d08f03f086d425323767c1a877d49c40726232955ab86cd82550",
+  "tasks": [
+    {
+      "exposure_id": "word.f21f54892bb9592b0abc316292680824f433764f1d60f4211c261115a538a979",
+      "item_id": "nhsk2.word_6.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_6.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "chēzhàn",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "bekat; stansiya",
+            "zh": "车站"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "远",
+          "车站",
+          "公交车",
+          "但"
+        ],
+        "pinyin": "",
+        "prompt": "bekat; stansiya",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "1f767a068437d08f03f086d425323767c1a877d49c40726232955ab86cd82550",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

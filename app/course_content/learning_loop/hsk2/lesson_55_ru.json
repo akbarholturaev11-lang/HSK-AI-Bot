@@ -1,0 +1,55 @@
+{
+  "digest": "159451cf629e481bd74f1f24eb3afc4c757cfeef9d1fbdbd8f2efa1fe503212e",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "fe8ab5f7bf34c7f4c019ded7f650bca07ba62e7ceb3944501766b26ba64bb3bf",
+  "tasks": [
+    {
+      "exposure_id": "word.463b6e86c98863f99bbf29c44ab9120d04d3f7a3f9b514a4440cc0f73c34e92d",
+      "item_id": "hsk2.word_55.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_55.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dù",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "градус (единица температуры)",
+            "zh": "度"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "度",
+          "穿",
+          "零",
+          "进"
+        ],
+        "pinyin": "",
+        "prompt": "градус (единица температуры)",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "fe8ab5f7bf34c7f4c019ded7f650bca07ba62e7ceb3944501766b26ba64bb3bf",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

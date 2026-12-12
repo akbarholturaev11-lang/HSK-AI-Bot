@@ -1,0 +1,55 @@
+{
+  "digest": "60a419cdcfb56898851b68fb5cbde41bc6891d5b659eae0084f9a621469cf955",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a3eb46124ae08be3af244c126018b61f1a5b5d7a4de5c080a75c1ed0acfadf2e",
+  "tasks": [
+    {
+      "exposure_id": "word.e4d0dd81f710ed64c5dde03dca0a3c612dc72c730bd6fd00be826972cd190278",
+      "item_id": "hsk2.word_60.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_60.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bīnguǎn",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "гостиница",
+            "zh": "宾馆"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "班",
+          "长",
+          "宾馆",
+          "笑"
+        ],
+        "pinyin": "",
+        "prompt": "гостиница",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "a3eb46124ae08be3af244c126018b61f1a5b5d7a4de5c080a75c1ed0acfadf2e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

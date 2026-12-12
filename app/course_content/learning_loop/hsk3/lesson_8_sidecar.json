@@ -1,9 +1,49 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "hsk3.word_8.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk3.word_8.v1",
+      "model": {
+        "pinyin": "mìshū",
+        "ru": "секретарь",
+        "tj": "котиб",
+        "uz": "kotib, sekretar",
+        "zh": "秘书"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk3:8:section:1:card:1",
+        "lesson:hsk3:8:section:1:card:2",
+        "lesson:hsk3:8:section:1:card:3",
+        "lesson:hsk3:8:section:1:card:4",
+        "lesson:hsk3:8:section:1:card:5",
+        "lesson:hsk3:8:section:1:card:6",
+        "lesson:hsk3:8:section:1:card:7",
+        "lesson:hsk3:8:section:1:card:8",
+        "lesson:hsk3:8:section:1:card:9",
+        "lesson:hsk3:8:section:1:card:10",
+        "lesson:hsk3:8:section:1:card:11",
+        "lesson:hsk3:8:section:2:card:1"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «секретарь».",
+        "tj": "Калимаи чиниро бо маънои «котиб» мешиносам.",
+        "uz": "«kotib, sekretar» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "hsk3.word_8.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 8,
     "level": "hsk3",
     "next_question": null,
@@ -14,7 +54,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "cc653837c500d76085cfc4899816d953b3976c965bdd56b7089bed65cf652fa2",
+  "digest": "6d74efacd7af4d9d0b748fd6b6fd47385a04ab51a4f7b83de49c8193c25b6812",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

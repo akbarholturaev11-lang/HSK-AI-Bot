@@ -1,0 +1,55 @@
+{
+  "digest": "9e72971e82f7f739c1b129d8bd088bcc094ecc423be97561ca82feb3a23616ef",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "8b125e65596a9b7743d154325570231d708decffa6b59c48c6ab98e189c25199",
+  "tasks": [
+    {
+      "exposure_id": "word.7bdaf5de35bf0c2d6a5d9c693e123331cf083d4ee9c08dd54e52f1e50895a9a7",
+      "item_id": "hsk3.word_100.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_100.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "ěrduo",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "quloq",
+            "zh": "耳朵"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "耳朵",
+          "马",
+          "短",
+          "脸"
+        ],
+        "pinyin": "",
+        "prompt": "quloq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "8b125e65596a9b7743d154325570231d708decffa6b59c48c6ab98e189c25199",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

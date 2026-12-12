@@ -1,0 +1,55 @@
+{
+  "digest": "028673361ac713212c575b98f3fb208e3a0359431c62675a4afe3e47f8fbcd59",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b3e311d739a6e7c6f97c6be6d55a61b8ead51cf46a932363887d42fc87ac8417",
+  "tasks": [
+    {
+      "exposure_id": "word.e00b97c437e22c893b0c30cf8313b3557fa513d196654e9ee1885253c94825aa",
+      "item_id": "hsk3.word_81.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_81.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shìjiè",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "dunyo",
+            "zh": "世界"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "举行",
+          "街道",
+          "世界",
+          "节日"
+        ],
+        "pinyin": "",
+        "prompt": "dunyo",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "b3e311d739a6e7c6f97c6be6d55a61b8ead51cf46a932363887d42fc87ac8417",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

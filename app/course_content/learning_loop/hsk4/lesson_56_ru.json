@@ -1,0 +1,55 @@
+{
+  "digest": "46223239ec5dfecd3ac96777884e7960de6137eb841cd54c6dd55c2385aa7af0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "62375d24887eccf8be38296abe3928ce449f3ece47453cba9d3c286c8b6fb995",
+  "tasks": [
+    {
+      "exposure_id": "word.0a3dcfdd258b6658fe1d63a98cb15e2f5491703babcecb4f16cfaf8b73eae178",
+      "item_id": "hsk4.word_56.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_56.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "kōngqì",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "воздух",
+            "zh": "空气"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "窗户",
+          "严重",
+          "咳嗽",
+          "空气"
+        ],
+        "pinyin": "",
+        "prompt": "воздух",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "62375d24887eccf8be38296abe3928ce449f3ece47453cba9d3c286c8b6fb995",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

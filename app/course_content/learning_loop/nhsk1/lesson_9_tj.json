@@ -1,0 +1,55 @@
+{
+  "digest": "c02d90c61f26d017c1beaa71f00b4f81d1f871f72ba55e3192b58776f11fb162",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "1fd3cee25bf24edb273992c2a8f125346f2e3f2eabb7f0d87cbf710779d1697b",
+  "tasks": [
+    {
+      "exposure_id": "word.6a68d149c2bd7a05b501284607126255837737262042efff9af46e362ebecb7b",
+      "item_id": "nhsk1.word_9.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_9.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "rènshi",
+            "source_ref": "active_words.13",
+            "speaker": "B",
+            "translation": "шинохтан; шинос шудан",
+            "zh": "认识"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "请问",
+          "你",
+          "认识",
+          "名字"
+        ],
+        "pinyin": "",
+        "prompt": "шинохтан; шинос шудан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.13"
+      ],
+      "source_sha": "1fd3cee25bf24edb273992c2a8f125346f2e3f2eabb7f0d87cbf710779d1697b",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

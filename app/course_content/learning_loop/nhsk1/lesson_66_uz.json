@@ -1,0 +1,55 @@
+{
+  "digest": "4842db828413a4ccd9fa7ae9d318e979700e6ff4513b58e5f1206f012937efa4",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "583d6ca7f8360c9df392b3f919421dc8bad612769238cd2d6aef8d2af948b6f2",
+  "tasks": [
+    {
+      "exposure_id": "word.66c07a83660d628c753691418bd2dd997a4a1d052152b96f0507fa863ea108fa",
+      "item_id": "nhsk1.word_66.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_66.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yuán",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "yuan",
+            "zh": "元"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "元",
+          "穿",
+          "贵",
+          "怎么样"
+        ],
+        "pinyin": "",
+        "prompt": "yuan",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "583d6ca7f8360c9df392b3f919421dc8bad612769238cd2d6aef8d2af948b6f2",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

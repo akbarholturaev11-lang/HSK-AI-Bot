@@ -1,0 +1,55 @@
+{
+  "digest": "ce58fde1549ed337ed5a5f2c8e9180450e60f52b798fb1c0c058304813f124c3",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "033b0b39245f1f4a8d583953c6b192ec39d1d91830036bbc4e985dd50374ee89",
+  "tasks": [
+    {
+      "exposure_id": "word.c6756f8f7c3fd5d22c1bf40165abf9f0887f405358b3d1b356e8cf940b299555",
+      "item_id": "nhsk1.word_47.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.word_47.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yīyuàn",
+            "source_ref": "active_words.21",
+            "speaker": "B",
+            "translation": "больница",
+            "zh": "医院"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "医院",
+          "现在",
+          "上午",
+          "早上"
+        ],
+        "pinyin": "",
+        "prompt": "больница",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.21"
+      ],
+      "source_sha": "033b0b39245f1f4a8d583953c6b192ec39d1d91830036bbc4e985dd50374ee89",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

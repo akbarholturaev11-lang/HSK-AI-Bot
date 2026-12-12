@@ -1,0 +1,55 @@
+{
+  "digest": "ac52efbe318032375986464bd08ef30df45e8df1c3b7c8e08a99ec352a22e772",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e993181177ff12bcd6425e6781882e540a1be6013f03127609c4eb0cafb11508",
+  "tasks": [
+    {
+      "exposure_id": "word.d79cfb9c101631568758c2b1167faae45d659d84594f5f9d2c6e1f21b186e003",
+      "item_id": "hsk4.word_111.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_111.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "láizì",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "аз ... омадан",
+            "zh": "来自"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "遍",
+          "来自",
+          "演出",
+          "大概"
+        ],
+        "pinyin": "",
+        "prompt": "аз ... омадан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e993181177ff12bcd6425e6781882e540a1be6013f03127609c4eb0cafb11508",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

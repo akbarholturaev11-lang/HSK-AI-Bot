@@ -1,0 +1,55 @@
+{
+  "digest": "8c612e06f7523b805348b5f78581ed368c4bb1f0005240d7911c480ee83a9d93",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "5070b1ce31f7b3426e942aa1ffe142dc24c938ffcea4d6751a19564e627216d0",
+  "tasks": [
+    {
+      "exposure_id": "word.ccc9011429a95625d8d60a1148951148dc5089d62b8932aae28039597d5eaec7",
+      "item_id": "hsk4.word_30.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_30.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tíxǐng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "напоминать",
+            "zh": "提醒"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "保证",
+          "提前",
+          "乱",
+          "提醒"
+        ],
+        "pinyin": "",
+        "prompt": "напоминать",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "5070b1ce31f7b3426e942aa1ffe142dc24c938ffcea4d6751a19564e627216d0",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

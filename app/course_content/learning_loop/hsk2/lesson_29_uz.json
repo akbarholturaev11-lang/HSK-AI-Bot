@@ -1,0 +1,55 @@
+{
+  "digest": "4320e3858b4e397245a0100d7c968533d1dc564d22fa60ae50ce530f5f70a603",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "cc901b549986b6f5a3ea4df9697de4452aa4e041c4558c036bc2748a01f3bba4",
+  "tasks": [
+    {
+      "exposure_id": "word.5c498c2f54fc9298aa64495b4543c450ed71c989c36b51c40cf8ef04c2abd913",
+      "item_id": "hsk2.word_29.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_29.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiějie",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "opa",
+            "zh": "姐姐"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "游泳",
+          "公斤",
+          "姐姐",
+          "经常"
+        ],
+        "pinyin": "",
+        "prompt": "opa",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "cc901b549986b6f5a3ea4df9697de4452aa4e041c4558c036bc2748a01f3bba4",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

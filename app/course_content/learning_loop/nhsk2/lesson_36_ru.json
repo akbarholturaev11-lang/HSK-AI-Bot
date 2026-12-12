@@ -1,0 +1,55 @@
+{
+  "digest": "4dc78d5bef71476676358521f9559e40d3b26810a585aa44b0127038d9695982",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c7099bc73096c8d4da4689767a05ed410251b01cb54eb5f0baa40d12fdb9b1b8",
+  "tasks": [
+    {
+      "exposure_id": "word.1134322b03f9794a470734a7c712c99b5075892309c49797f471a92857d95d89",
+      "item_id": "nhsk2.word_36.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_36.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lánqiú",
+            "source_ref": "active_words.4",
+            "speaker": "B",
+            "translation": "баскетбол",
+            "zh": "篮球"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "从",
+          "篮球",
+          "足球",
+          "往"
+        ],
+        "pinyin": "",
+        "prompt": "баскетбол",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.4"
+      ],
+      "source_sha": "c7099bc73096c8d4da4689767a05ed410251b01cb54eb5f0baa40d12fdb9b1b8",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

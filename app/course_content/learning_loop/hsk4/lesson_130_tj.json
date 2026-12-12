@@ -1,0 +1,55 @@
+{
+  "digest": "78d20d0724ee7ce3332dbcf81f771df7dcd5f21b0d095e41d33c6504f234479c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "96068deb74b53f717e931262ad1913b37febf0c35ce24450c43c435f499efe0d",
+  "tasks": [
+    {
+      "exposure_id": "word.7de362a01589d60a6c6f2f23e2d69b6443b89360793d9012196e3d77a44b0a02",
+      "item_id": "hsk4.word_130.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_130.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "fùqin",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "падар",
+            "zh": "父亲"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "父亲",
+          "闹钟",
+          "醒",
+          "响"
+        ],
+        "pinyin": "",
+        "prompt": "падар",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "96068deb74b53f717e931262ad1913b37febf0c35ce24450c43c435f499efe0d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

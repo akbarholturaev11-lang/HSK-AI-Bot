@@ -1,0 +1,55 @@
+{
+  "digest": "ea1d9e2119f96695d6a5774f9b67e060b2763732c458990fd95555a486bff4f0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "39811f4d33eb18d8b115d61780eea0d815502268b51a9ad398ef75c536893a44",
+  "tasks": [
+    {
+      "exposure_id": "word.4e22e7cff1609eefb634d67295887d0b314d9cf373456553aba2a2ccde157231",
+      "item_id": "hsk3.word_102.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_102.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "niǎo",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "qush",
+            "zh": "鸟"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "过",
+          "鸟",
+          "秋(天)",
+          "哭"
+        ],
+        "pinyin": "",
+        "prompt": "qush",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "39811f4d33eb18d8b115d61780eea0d815502268b51a9ad398ef75c536893a44",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

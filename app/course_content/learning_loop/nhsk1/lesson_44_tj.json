@@ -1,0 +1,55 @@
+{
+  "digest": "3ef0f03f4c069a93afd020208e0181ef74ec19aafd1e9a5df88e06a7311e9226",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "cf543da5a2a7fc2f7630882870bdb0952b325b9bfbb575caf511d1bafca18741",
+  "tasks": [
+    {
+      "exposure_id": "word.659cfd6d35e44af144ca69258767db73d7b4f487a564b97bd6ff8d59a1aef99f",
+      "item_id": "nhsk1.word_44.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_44.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lǐ",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "дарун; дохил",
+            "zh": "里"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "在",
+          "下课",
+          "里",
+          "家"
+        ],
+        "pinyin": "",
+        "prompt": "дарун; дохил",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "cf543da5a2a7fc2f7630882870bdb0952b325b9bfbb575caf511d1bafca18741",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

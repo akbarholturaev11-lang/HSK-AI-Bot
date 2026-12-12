@@ -1,0 +1,55 @@
+{
+  "digest": "c69e556c5566a5ee7662dafc9869d1430d769aa5da1a48a52d55d68df58eb5ff",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "030be5fcd4de3dc3c83008961a1c30738afadeb984dfd5ff1e893457f56e134b",
+  "tasks": [
+    {
+      "exposure_id": "word.93fa57d000f08eb4aacfdd02c39fc2820429201f73da47694841bc752adee2df",
+      "item_id": "nhsk1.word_19.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_19.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "érzi",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "o‘g‘il",
+            "zh": "儿子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "女儿",
+          "孩子",
+          "和",
+          "儿子"
+        ],
+        "pinyin": "",
+        "prompt": "o‘g‘il",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "030be5fcd4de3dc3c83008961a1c30738afadeb984dfd5ff1e893457f56e134b",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "5fe70fa035b3728eb62c6bb86ba2862b2cc8d18af419bde227cfd2b8b2d83d77",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "81da0e1e0501f17fe120b71eb928ccff31d371bbb7a1ff06637c604e53a61622",
+  "tasks": [
+    {
+      "exposure_id": "word.1c61d976bfb5f2169865be06c30958b681b0ef60550eb1eb985b1d599d4294d1",
+      "item_id": "hsk2.word_28.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.word_28.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yóuyǒng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "шино кардан",
+            "zh": "游泳"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "打篮球",
+          "因为",
+          "游泳",
+          "所以"
+        ],
+        "pinyin": "",
+        "prompt": "шино кардан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "81da0e1e0501f17fe120b71eb928ccff31d371bbb7a1ff06637c604e53a61622",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

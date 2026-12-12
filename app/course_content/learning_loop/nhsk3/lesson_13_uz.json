@@ -1,0 +1,55 @@
+{
+  "digest": "d0f6f7ee2ee53709fee5bb11b6b45137bc66a87865901cfa2b0c2b9e4edb36ee",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b61c229e57efd9ce9f962bb9d1d1b46b6da1609f7fa4133bfec9009e95e5e7a8",
+  "tasks": [
+    {
+      "exposure_id": "word.88954d71b1814bca95eaf49590a96b680dcefa6b50392b0f332eec30b2aeae7a",
+      "item_id": "nhsk3.word_13.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_13.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jī",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "tovuq",
+            "zh": "鸡"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "记",
+          "用",
+          "张",
+          "鸡"
+        ],
+        "pinyin": "",
+        "prompt": "tovuq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "b61c229e57efd9ce9f962bb9d1d1b46b6da1609f7fa4133bfec9009e95e5e7a8",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

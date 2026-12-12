@@ -1,0 +1,55 @@
+{
+  "digest": "63a7831dbb9008fb4e87bfb7faf03d5fc81de620b3511a63b0992db4baa09f68",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "eb6113febd5403a5b8b08c01d9153e6701ea59477e631afacd32e396fa3a6594",
+  "tasks": [
+    {
+      "exposure_id": "word.e7bbc751007d3ea511840f98946afc948db3664db42f38647e684d61d829b24a",
+      "item_id": "nhsk1.word_13.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_13.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "máng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "банд",
+            "zh": "忙"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "忙",
+          "对",
+          "还",
+          "吗"
+        ],
+        "pinyin": "",
+        "prompt": "банд",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "eb6113febd5403a5b8b08c01d9153e6701ea59477e631afacd32e396fa3a6594",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

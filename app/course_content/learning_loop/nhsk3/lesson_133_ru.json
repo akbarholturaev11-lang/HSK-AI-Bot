@@ -1,0 +1,55 @@
+{
+  "digest": "13e679563a7a1e860c3f5d8cfe702d92c28647cd4c6924d980e10a7e2deadf11",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d04e24aa6d137e6742dc65e4e683cb6da3ea75a62d954752fb420e735a548ad9",
+  "tasks": [
+    {
+      "exposure_id": "word.aac1101451ce01744889d1e2f0c5306195ea713c2b314d29a2da1e5fa08f255a",
+      "item_id": "nhsk3.word_133.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_133.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "guójiā",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "страна",
+            "zh": "国家"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "国家",
+          "比如",
+          "留学",
+          "查"
+        ],
+        "pinyin": "",
+        "prompt": "страна",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "d04e24aa6d137e6742dc65e4e683cb6da3ea75a62d954752fb420e735a548ad9",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

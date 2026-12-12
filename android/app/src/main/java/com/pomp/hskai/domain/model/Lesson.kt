@@ -20,6 +20,8 @@ data class Lesson(
     val learningLoop: LearningLoopPlanItem? = null,
     /** Learning Loop (4.1): the common probe both arms get, after its teaching card. */
     val learningLoopProbe: LearningLoopPlanItem? = null,
+    /** Local deck offsets after the first group. Never course-map positions. */
+    val segmentStarts: List<Int> = emptyList(),
 ) {
     val cards: List<LessonCard> get() = sections.flatMap { it.cards }
 

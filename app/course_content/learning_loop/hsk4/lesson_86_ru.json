@@ -1,0 +1,55 @@
+{
+  "digest": "9960894de0b0b74516ad484a0ba20934f96cbc3014624079da8f28790107c9f9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "587a8ba2313c653d6e2b38d6ca87125c7d78b3f6ea34cafbf3c3bfad6cb27011",
+  "tasks": [
+    {
+      "exposure_id": "word.0d5f6e4c3b7c3566f959cd83a4dae838c4d177c482236d6d39b44dd77abbf556",
+      "item_id": "hsk4.word_86.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_86.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhíyè",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "профессия",
+            "zh": "职业"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "职业",
+          "建议",
+          "将来",
+          "关键"
+        ],
+        "pinyin": "",
+        "prompt": "профессия",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "587a8ba2313c653d6e2b38d6ca87125c7d78b3f6ea34cafbf3c3bfad6cb27011",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

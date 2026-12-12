@@ -1,0 +1,55 @@
+{
+  "digest": "0349c37c4373b140e3d9887b0b8a6a4ece93f1322ca300e7d78b75bbb64ef66c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "596c8a775de22bfc558226efc688710ca4b9ffe9941dc643d12f8e57f1744d07",
+  "tasks": [
+    {
+      "exposure_id": "word.9221cd0ae31b89c239ead4035e237ad01e264db2e0de1d28273b8f73c2561f48",
+      "item_id": "nhsk2.word_47.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_47.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hòumian",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "қафо; тарафи қафо",
+            "zh": "后面"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "门",
+          "开学",
+          "笔",
+          "后面"
+        ],
+        "pinyin": "",
+        "prompt": "қафо; тарафи қафо",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "596c8a775de22bfc558226efc688710ca4b9ffe9941dc643d12f8e57f1744d07",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "1b919c935ff8ab007346b0be9db0370211cd2461788680e031a993b28cbb0436",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "dbf07bd25a3aa71d5532ab4c2a70977ae044ac6a00c6e832c85c3333cec050d0",
+  "tasks": [
+    {
+      "exposure_id": "word.a21282fbdd961dcd1d92b34fab7f1fcbfdd5770968c27f37d19a6d6cc2620a21",
+      "item_id": "nhsk3.word_80.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_80.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zuòyè",
+            "source_ref": "active_words.6",
+            "speaker": "B",
+            "translation": "вазифаи хонагӣ",
+            "zh": "作业"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "作业",
+          "认真",
+          "数学",
+          "黑板"
+        ],
+        "pinyin": "",
+        "prompt": "вазифаи хонагӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.6"
+      ],
+      "source_sha": "dbf07bd25a3aa71d5532ab4c2a70977ae044ac6a00c6e832c85c3333cec050d0",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

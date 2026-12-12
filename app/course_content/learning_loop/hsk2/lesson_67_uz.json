@@ -1,0 +1,55 @@
+{
+  "digest": "7ed45a6c25a619f4309746410a664e0a618a137d5022c44fbaa9df06941a56f8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0c2b2b9ab36a6cc9a8b8ea13213cd5d05ffe505a49c9acb11a1eb442f4c5d0e7",
+  "tasks": [
+    {
+      "exposure_id": "word.79466e9900bac9c6cd37ce80d4efa6e30516efffe3b5ca56866cb041f8ddc771",
+      "item_id": "hsk2.word_67.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_67.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "suīrán",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "garchi, garchanda",
+            "zh": "虽然"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "虽然",
+          "商店",
+          "但是",
+          "有意思"
+        ],
+        "pinyin": "",
+        "prompt": "garchi, garchanda",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0c2b2b9ab36a6cc9a8b8ea13213cd5d05ffe505a49c9acb11a1eb442f4c5d0e7",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

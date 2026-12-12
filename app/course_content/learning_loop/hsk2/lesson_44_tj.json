@@ -1,0 +1,55 @@
+{
+  "digest": "8662a77ea50b32664f0bcad3bf6c86398396236a8e770305f09340923b0cd105",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "9113a53b705e4a4e57227859a64cef420b95f210fbb590652ec85bff59e95173",
+  "tasks": [
+    {
+      "exposure_id": "word.7116b84b1bed1691d2420b76cf3e2d9647066204ab4f8c62e5d07b8dd377fada",
+      "item_id": "hsk2.word_44.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.word_44.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tiàowǔ",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "рақс кардан",
+            "zh": "跳舞"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "从",
+          "错",
+          "第一",
+          "跳舞"
+        ],
+        "pinyin": "",
+        "prompt": "рақс кардан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "9113a53b705e4a4e57227859a64cef420b95f210fbb590652ec85bff59e95173",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

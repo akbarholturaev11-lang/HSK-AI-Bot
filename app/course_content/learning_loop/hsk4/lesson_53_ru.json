@@ -1,0 +1,55 @@
+{
+  "digest": "b1f78d15a24a5d12e21f4da770da7067680de5fe044f01a0bdcc99ccc933287b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "9df7b834150ee7b7edf51f7ce2c143b473b91289e90fcaa664bdcab03c6eba1d",
+  "tasks": [
+    {
+      "exposure_id": "word.a95d77161abb4210e1b323b39fbac13550940d1d265bd8afc4c6ce665ec7e0c9",
+      "item_id": "hsk4.word_53.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_53.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiàngdī",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "снижать",
+            "zh": "降低"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "举办",
+          "例如",
+          "各",
+          "降低"
+        ],
+        "pinyin": "",
+        "prompt": "снижать",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "9df7b834150ee7b7edf51f7ce2c143b473b91289e90fcaa664bdcab03c6eba1d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

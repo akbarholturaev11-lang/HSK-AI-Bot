@@ -1,0 +1,55 @@
+{
+  "digest": "95f16fa99c7be790ff8bb8d6c59fb6462f639202701785c044f00503abc22099",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "3680396d4084ab4a4810b05618f446b7ca80978166ed6d9d115f08b6312592ff",
+  "tasks": [
+    {
+      "exposure_id": "word.8e14d6b829608891b059d9decfbb5716ad6c1a2452bfd777c4d53781d4aef44d",
+      "item_id": "hsk3.word_89.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_89.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "línjū",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "ҳамсоя",
+            "zh": "邻居"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "一共",
+          "请假",
+          "邻居",
+          "后来"
+        ],
+        "pinyin": "",
+        "prompt": "ҳамсоя",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "3680396d4084ab4a4810b05618f446b7ca80978166ed6d9d115f08b6312592ff",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

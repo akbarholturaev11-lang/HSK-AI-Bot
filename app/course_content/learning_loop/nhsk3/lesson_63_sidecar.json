@@ -1,9 +1,48 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "no_coherent_scene",
+    "available_task_ids": [
+      "nhsk3.word_63.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.word_63.v1",
+      "model": {
+        "pinyin": "fāngfǎ",
+        "ru": "способ; метод",
+        "tj": "усул",
+        "uz": "usul",
+        "zh": "方法"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:63:section:1:card:1",
+        "lesson:nhsk3:63:section:1:card:2",
+        "lesson:nhsk3:63:section:1:card:3",
+        "lesson:nhsk3:63:section:1:card:4",
+        "lesson:nhsk3:63:section:1:card:5",
+        "lesson:nhsk3:63:section:1:card:6",
+        "lesson:nhsk3:63:section:1:card:7",
+        "lesson:nhsk3:63:section:1:card:8",
+        "lesson:nhsk3:63:section:1:card:9",
+        "lesson:nhsk3:63:section:1:card:10",
+        "lesson:nhsk3:63:section:1:card:11"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «способ; метод».",
+        "tj": "Калимаи чиниро бо маънои «усул» мешиносам.",
+        "uz": "«usul» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "nhsk3.word_63.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 63,
     "level": "nhsk3",
     "next_question": null,
@@ -14,7 +53,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "ae47e815e115c7d6762d9ca101d2a5a4aab37139ccd54572506f678d0cd0d32a",
+  "digest": "359d60175e2e9994a078669fac6eff26bed3b864659ba8ea2678fcc797a255bb",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

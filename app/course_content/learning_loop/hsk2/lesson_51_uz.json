@@ -1,0 +1,55 @@
+{
+  "digest": "f86782b8db14ce83660e73db0d589979e5fb6ac90e9cee315ce4318f0105e9f0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "6464c58797b33f998d3531c79f12d06e64caa7d1a01fff6d0948d475c88f6b5a",
+  "tasks": [
+    {
+      "exposure_id": "word.5472a3e872300cd0643660084593eeefd1645ca86beb3ca885263478a96bbd2b",
+      "item_id": "hsk2.word_51.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_51.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yòubian",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "o'ng tomon",
+            "zh": "右边"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "比",
+          "右边",
+          "说话",
+          "便宜"
+        ],
+        "pinyin": "",
+        "prompt": "o'ng tomon",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "6464c58797b33f998d3531c79f12d06e64caa7d1a01fff6d0948d475c88f6b5a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

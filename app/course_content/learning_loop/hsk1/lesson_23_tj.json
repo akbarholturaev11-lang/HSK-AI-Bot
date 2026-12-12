@@ -1,0 +1,55 @@
+{
+  "digest": "7c87dc9dec5f940e57929499ea1ed0d84d9c2bfacc07cc504832a65ebcb53b60",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d6a20f11729935c65c8d75795ded569f701aebd18ff9ee4dd81f8c17098c4e72",
+  "tasks": [
+    {
+      "exposure_id": "word.740c0a75e0b93b8eafaf3ff17f4eee55fccb2acdb52646ac15d41e63c63e838b",
+      "item_id": "hsk1.word_23.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.word_23.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zuótiān",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "дирӯз",
+            "zh": "昨天"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "昨天",
+          "星期",
+          "明天",
+          "月"
+        ],
+        "pinyin": "",
+        "prompt": "дирӯз",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "d6a20f11729935c65c8d75795ded569f701aebd18ff9ee4dd81f8c17098c4e72",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "7c9863d3bea88d969e83d042651deeb1a1eb5070ea06cf4b860486d277076f67",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7f549e8f7ec59a5fe7948145c351a0e8fa63159523f63bc41a7680fb340c4923",
+  "tasks": [
+    {
+      "exposure_id": "word.135bfc3fb047c293e70691c3f3d8d1bb0bed1e6bd078e98ed53602608f226844",
+      "item_id": "hsk2.word_52.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.word_52.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qùnián",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "соли гузашта",
+            "zh": "去年"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "可能",
+          "姓",
+          "说话",
+          "去年"
+        ],
+        "pinyin": "",
+        "prompt": "соли гузашта",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7f549e8f7ec59a5fe7948145c351a0e8fa63159523f63bc41a7680fb340c4923",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

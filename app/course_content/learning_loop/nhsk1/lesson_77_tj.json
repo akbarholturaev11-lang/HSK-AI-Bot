@@ -1,0 +1,55 @@
+{
+  "digest": "ea5febfeccc1b7f45f7d49c45dd2a79dfbb9d18036739c71ebcdcb078fa8635a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "69799e1b425f5e4dbf6d137008fe3611b27232ac71bc647c4552e7c2deb8907b",
+  "tasks": [
+    {
+      "exposure_id": "word.123f896e201860aa3dc2f1ba162be858914d713d7501006e7b07db3a1966cb1b",
+      "item_id": "nhsk1.word_77.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_77.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tiānqì",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "обу ҳаво",
+            "zh": "天气"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "下雨",
+          "小朋友",
+          "这里",
+          "天气"
+        ],
+        "pinyin": "",
+        "prompt": "обу ҳаво",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "69799e1b425f5e4dbf6d137008fe3611b27232ac71bc647c4552e7c2deb8907b",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

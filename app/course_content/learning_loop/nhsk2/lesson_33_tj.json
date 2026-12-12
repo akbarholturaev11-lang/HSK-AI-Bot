@@ -1,0 +1,55 @@
+{
+  "digest": "1262b9b8a095a2748fcd0299bc5b1215501a01c800c55b97c316031aee77e248",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "aef2f5c1184657905e1c670c134e6ef952cca86ddf6a0a7ee002cd732720409a",
+  "tasks": [
+    {
+      "exposure_id": "word.a97e02ffe72b3237eb053089230efd6c248de305479b9b3793459015ba7e089e",
+      "item_id": "nhsk2.word_33.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_33.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zúqiú",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "футбол",
+            "zh": "足球"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "篮球",
+          "踢",
+          "运动",
+          "足球"
+        ],
+        "pinyin": "",
+        "prompt": "футбол",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "aef2f5c1184657905e1c670c134e6ef952cca86ddf6a0a7ee002cd732720409a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "38a42cac94b13f83809e36e5a67c36498a64965aef54e356c1cfdd9a36e25b4f",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c62aff1e72b6de2533625bb1036fbd769c490d88adf65cfac68c6113432427f3",
+  "tasks": [
+    {
+      "exposure_id": "word.3d07fbd9bc9f2b57f94bc958daaba705811bcda797a4b21b831ff46bf193fb72",
+      "item_id": "hsk4.word_105.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_105.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yèzi",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "лист",
+            "zh": "叶子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "使用",
+          "叶子",
+          "教育",
+          "语言"
+        ],
+        "pinyin": "",
+        "prompt": "лист",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c62aff1e72b6de2533625bb1036fbd769c490d88adf65cfac68c6113432427f3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

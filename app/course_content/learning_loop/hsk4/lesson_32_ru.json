@@ -1,0 +1,55 @@
+{
+  "digest": "8ec23d843eb1dc6f8d7bbd6b8ca57453e780caa8fb3c43d6d3ed0436822ec037",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c3cc2152978e0d213348a16101fabe763a208d751197c7ba3f5c9120dde496a8",
+  "tasks": [
+    {
+      "exposure_id": "word.bc88010b3f95a8c6677fce0be1bc541b814f716ed28f48dfe802cf55cda196a6",
+      "item_id": "hsk4.word_32.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_32.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jīngyàn",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "опыт",
+            "zh": "经验"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "成功",
+          "按照",
+          "一切",
+          "经验"
+        ],
+        "pinyin": "",
+        "prompt": "опыт",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c3cc2152978e0d213348a16101fabe763a208d751197c7ba3f5c9120dde496a8",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

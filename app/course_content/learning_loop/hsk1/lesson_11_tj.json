@@ -1,0 +1,55 @@
+{
+  "digest": "76d32ce20645f29d995eb26a3a69212233affeb0759bef35f9d68dccbabb8cb0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "74e55663cc0e392d02a37a5707b563ec1cab2e006b2a00009b00727abc3225d9",
+  "tasks": [
+    {
+      "exposure_id": "word.f50e53e37b830b0c269ad61e5b0f3e9dc25a911ec4da70b19b59a6b500bbb6fe",
+      "item_id": "hsk1.word_11.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.word_11.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "guó",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "кишвар, давлат",
+            "zh": "国"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "呢",
+          "哪",
+          "国",
+          "汉语"
+        ],
+        "pinyin": "",
+        "prompt": "кишвар, давлат",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "74e55663cc0e392d02a37a5707b563ec1cab2e006b2a00009b00727abc3225d9",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

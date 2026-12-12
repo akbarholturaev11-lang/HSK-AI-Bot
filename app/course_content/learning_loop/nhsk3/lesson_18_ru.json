@@ -1,0 +1,55 @@
+{
+  "digest": "1f0b210dd114fc486f3f20ba27a9978fd3d701bf30eae964decb91c4253382a0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a7779645a1d4664aebe58bb060d22355b3356ca149b823110704a2175e4c5219",
+  "tasks": [
+    {
+      "exposure_id": "word.f485b485c80f02e5f515e9c6c19f78f653f599f0049f796077dbf169f15f1857",
+      "item_id": "nhsk3.word_18.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_18.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "kōngtiáo",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "кондиционер",
+            "zh": "空调"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "空调",
+          "小区",
+          "挺",
+          "环境"
+        ],
+        "pinyin": "",
+        "prompt": "кондиционер",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "a7779645a1d4664aebe58bb060d22355b3356ca149b823110704a2175e4c5219",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

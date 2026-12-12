@@ -1,0 +1,55 @@
+{
+  "digest": "2e094db7958a1aaed4a607bac544c335851faf852ffbe7bf8a9081e2e8b6de08",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "35fe465f4a672b8694c03f3ea0731592d7c3e2100de7652851391217780f0189",
+  "tasks": [
+    {
+      "exposure_id": "word.e54385c68165a00efe2cb9255f4d100837afcf437cb5c34718fddd84dd1a599e",
+      "item_id": "hsk4.word_153.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_153.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "měirényú",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "suv parisi",
+            "zh": "美人鱼"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "公里",
+          "美人鱼",
+          "仍然",
+          "排列"
+        ],
+        "pinyin": "",
+        "prompt": "suv parisi",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "35fe465f4a672b8694c03f3ea0731592d7c3e2100de7652851391217780f0189",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

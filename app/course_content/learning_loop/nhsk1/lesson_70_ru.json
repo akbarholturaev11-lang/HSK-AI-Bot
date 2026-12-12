@@ -1,0 +1,55 @@
+{
+  "digest": "703e666bc008ad180e3c84a7c032d4804b3fc8682e3345efa09ffba5ef5a7647",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "ac00b286f1228d78100fd9a3bb27c0c7aa868df8fbadb27de5628ad5ad899b93",
+  "tasks": [
+    {
+      "exposure_id": "word.a7039bbeacf531420804f047243f06f54e97534c5238beb36282688c3dd82324",
+      "item_id": "nhsk1.word_70.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.word_70.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "chē",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "машина; транспорт",
+            "zh": "车"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "在",
+          "车",
+          "找",
+          "正在"
+        ],
+        "pinyin": "",
+        "prompt": "машина; транспорт",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "ac00b286f1228d78100fd9a3bb27c0c7aa868df8fbadb27de5628ad5ad899b93",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

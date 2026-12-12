@@ -1,0 +1,55 @@
+{
+  "digest": "88f1421d5f0a2a4ee4d10e18738bd91d2086c19bfb2f9f515c7346c6b4cb06b8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "17c3f07ed28377c4d1ad468faf4e55fe8f9521d0686bdeadd42d31e95d1c71a3",
+  "tasks": [
+    {
+      "exposure_id": "word.cf134a1c165dbd536fee282e1396919dabdd8068d064768fa8fda9e6feab001b",
+      "item_id": "hsk4.word_40.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_40.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "pútao",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "ангур",
+            "zh": "葡萄"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "邀请",
+          "葡萄",
+          "现金",
+          "效果"
+        ],
+        "pinyin": "",
+        "prompt": "ангур",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "17c3f07ed28377c4d1ad468faf4e55fe8f9521d0686bdeadd42d31e95d1c71a3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

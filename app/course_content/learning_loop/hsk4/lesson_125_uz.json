@@ -1,0 +1,55 @@
+{
+  "digest": "631ba5220b51771b3554945d0344be8a076f75e62809f675f9877246dd70412e",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "210be674f2859364a6c360fd83d481bb73e4a5a9326bdb264b03c367f702fd45",
+  "tasks": [
+    {
+      "exposure_id": "word.b2f58dbf5bea88c633f6833099dcd0d12a4f4b8459e22d10ea6e82a4694678c7",
+      "item_id": "hsk4.word_125.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_125.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "sùliàodài",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "plastik paket",
+            "zh": "塑料袋"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "鼓励",
+          "塑料袋",
+          "于是",
+          "暖"
+        ],
+        "pinyin": "",
+        "prompt": "plastik paket",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "210be674f2859364a6c360fd83d481bb73e4a5a9326bdb264b03c367f702fd45",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "aa4b47979ea447f84aa24baaa38584e07a6d13a73209e15c074d764f61b934d0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "43faf24e57e2efaa9657d9c1c11b13730251155b64e777dca169fdfa5631359e",
+  "tasks": [
+    {
+      "exposure_id": "word.9a3fd5cdc81fa2e2952b0b4976f57839284ea6a17210c8004e20cb2e521e5fe0",
+      "item_id": "hsk4.word_41.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_41.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wèidào",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "вкус",
+            "zh": "味道"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "味道",
+          "艺术",
+          "优点",
+          "广告"
+        ],
+        "pinyin": "",
+        "prompt": "вкус",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "43faf24e57e2efaa9657d9c1c11b13730251155b64e777dca169fdfa5631359e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

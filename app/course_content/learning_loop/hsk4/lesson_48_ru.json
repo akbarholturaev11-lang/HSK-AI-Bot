@@ -1,0 +1,55 @@
+{
+  "digest": "6a8dbfcaed69ed42edd4c08e08d20131b7429cbbb171850c71e2449353aba802",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "892381aa0cea84aacc1294703bebcaf6393aaa639bf71d7852bef28d2d0660eb",
+  "tasks": [
+    {
+      "exposure_id": "word.72ad0eab3207a13e421db3838b49680d758bd93876b49932acebc9a2fed8dd24",
+      "item_id": "hsk4.word_48.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_48.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "pífū",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "кожа",
+            "zh": "皮肤"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "尝",
+          "轻",
+          "好处",
+          "皮肤"
+        ],
+        "pinyin": "",
+        "prompt": "кожа",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "892381aa0cea84aacc1294703bebcaf6393aaa639bf71d7852bef28d2d0660eb",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

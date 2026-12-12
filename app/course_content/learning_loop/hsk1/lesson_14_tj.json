@@ -1,0 +1,55 @@
+{
+  "digest": "0892af0bf7e6dcad6af872ac1155547bcc5fdf9bfbe7acc6e6811b006773fed7",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "963f602b89147150fa547c84bc7f34ec60b0b5ba2cb852c0c1c076d39670ed4f",
+  "tasks": [
+    {
+      "exposure_id": "word.d049cf060ea02bf978c5184aae4257f97e1025c9d066db904d8d4af84587b02e",
+      "item_id": "hsk1.word_14.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.word_14.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "nǚ'ér",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "духтар (фарзанд)",
+            "zh": "女儿"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "家",
+          "有",
+          "女儿",
+          "口"
+        ],
+        "pinyin": "",
+        "prompt": "духтар (фарзанд)",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "963f602b89147150fa547c84bc7f34ec60b0b5ba2cb852c0c1c076d39670ed4f",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "4b543493fd493221dfcbd9beee7948f16d1ab775cd2930f1020cd8b988660375",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0543344ed6bdeae6d6517d91ed2cd049e08e8319bcf9b54395a52563e5faa78d",
+  "tasks": [
+    {
+      "exposure_id": "word.9cddd02594ba7d3dd00c6d76b31525496b3f00519303c445d9ed497ce120f904",
+      "item_id": "hsk4.word_126.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_126.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shùliàng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "миқдор",
+            "zh": "数量"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "温度",
+          "减少",
+          "拒绝",
+          "数量"
+        ],
+        "pinyin": "",
+        "prompt": "миқдор",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0543344ed6bdeae6d6517d91ed2cd049e08e8319bcf9b54395a52563e5faa78d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

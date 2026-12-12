@@ -151,6 +151,33 @@ class LessonLearningLoopUiTest {
         assertEquals(1, spoken.count { it == Triple(LessonViewModel.LOOP_PART_CONTINUATION, 0, true) })
     }
 
+    @Test fun pacedLessonUsesTheExistingCounterWithoutRestartingTheCourseBar() {
+        val state = lessonState.copy(lesson = lessonState.lesson!!.copy(segmentStarts = listOf(4, 8)))
+        assertEquals(lessonState.progress, state.progress, 0.0001f)
+        compose.setContent {
+            PompHskAiTheme {
+                Box(Modifier.width(320.dp)) {
+                    LessonTopBar(progress = state.progress, onOpenPinyinSettings = {},
+                        counter = state.studyCounter, onOpenWriter = {})
+                }
+            }
+        }
+        compose.onNodeWithText("2/3 · 1/4").assertIsDisplayed()
+    }
+
+    @Test fun wordMissionUsesRecognitionAndKeepsThePrivateModelHidden() {
+        val base = mission("uz", tiles = false)
+        loop.value = base.copy(receipt = base.receipt.copy(
+            question = LoopQuestionDto(prompt = "maktab", options = listOf("猫", "学校", "水")),
+            presentation = base.receipt.presentation!!.copy(setting = "classroom", turns = emptyList()),
+        ))
+        render()
+        waitForText("学校")
+        compose.onNodeWithText("学校").performClick()
+        compose.runOnIdle { assertEquals(1, answers.single().first) }
+        assertTrue(compose.onAllNodesWithText("xuéxiào").fetchSemanticsNodes().isEmpty())
+    }
+
     @Test fun aMissionWaitsNeutrallyAndAnUncheckedAnswerStillMovesOn() {
         loop.value = mission("uz", tiles = false).copy(checking = true, selectedIndex = 0)
         render()

@@ -1,0 +1,55 @@
+{
+  "digest": "410935da0feeb46d7b54e3b662ab638ac75c6d2b942069df5a9ae27f7dbef247",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "24acdd5d2d8e8d96cb8201da81d733d01229916242df3e9acab762ebff142846",
+  "tasks": [
+    {
+      "exposure_id": "word.28f936c2ae757c359ef8082d06144211f4e16e11e1de7381568f7547c2d08644",
+      "item_id": "hsk4.word_139.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_139.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hàomǎ",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "номер",
+            "zh": "号码"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "传真",
+          "号码",
+          "参观",
+          "激动"
+        ],
+        "pinyin": "",
+        "prompt": "номер",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "24acdd5d2d8e8d96cb8201da81d733d01229916242df3e9acab762ebff142846",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

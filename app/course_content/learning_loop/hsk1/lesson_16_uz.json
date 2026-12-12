@@ -1,0 +1,55 @@
+{
+  "digest": "06f4f25d92628e3baebc7e0be4b564a6d6cb9945e466f731976b557214e00662",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "93183a28125fb35b692878d3dcfe8997616c02de4810c53a5ea66c75a415a5a0",
+  "tasks": [
+    {
+      "exposure_id": "word.0978453e6034d9a666f96e29a31290fc4f2b7185065c5256399d9617c6e382e0",
+      "item_id": "hsk1.word_16.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.word_16.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jīnnián",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "bu yil",
+            "zh": "今年"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "大",
+          "多",
+          "了",
+          "今年"
+        ],
+        "pinyin": "",
+        "prompt": "bu yil",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "93183a28125fb35b692878d3dcfe8997616c02de4810c53a5ea66c75a415a5a0",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "fb5c2b73bdb9961ff617a68bffe07636a957c8a72ea559eb3f97efbe7b788599",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "973691a3567a70e58513928d89dfea7d2ec18410e8ac69791fb52d1173fd3a0a",
+  "tasks": [
+    {
+      "exposure_id": "word.1f22c98419d4e248b7cad43342932770e6d1ec9e1d6eb7deb090440f4b7b806b",
+      "item_id": "hsk4.word_23.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_23.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhèngshì",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "официальный",
+            "zh": "正式"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "咱们",
+          "正式",
+          "安排",
+          "首先"
+        ],
+        "pinyin": "",
+        "prompt": "официальный",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "973691a3567a70e58513928d89dfea7d2ec18410e8ac69791fb52d1173fd3a0a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

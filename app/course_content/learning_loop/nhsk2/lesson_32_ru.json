@@ -1,0 +1,55 @@
+{
+  "digest": "f85c09394d976697b4821a7757db2a8733b1a196c9703c3bf78d2a047f939dbf",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "3c03cb7f2ec7d80c9fa9d50e987f3d2b0b2fa35be526df9eabead66200950cf9",
+  "tasks": [
+    {
+      "exposure_id": "word.1257c76c5f053f63104f95179c5312dee95bf2de4a7d58b2704850d1bcb79084",
+      "item_id": "nhsk2.word_32.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_32.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "cóng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "начиная с",
+            "zh": "从"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "跑",
+          "打",
+          "往",
+          "从"
+        ],
+        "pinyin": "",
+        "prompt": "начиная с",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "3c03cb7f2ec7d80c9fa9d50e987f3d2b0b2fa35be526df9eabead66200950cf9",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "4f011c7565bf73401492105da6e48aa0cd9e1ad4604b147dae944e1d0a3bcc6a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b659ee14eddc6f210a789695d3fa00dca8e1c92fb931b9f10ee627da700cd741",
+  "tasks": [
+    {
+      "exposure_id": "word.d85e11171b48af764846aa8be9413cbb7061e18606ae876e15b2a638a25106ed",
+      "item_id": "hsk4.word_176.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_176.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "mínzú",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "миллат, қавм",
+            "zh": "民族"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "合格",
+          "打扮",
+          "民族",
+          "干杯"
+        ],
+        "pinyin": "",
+        "prompt": "миллат, қавм",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "b659ee14eddc6f210a789695d3fa00dca8e1c92fb931b9f10ee627da700cd741",
+      "version": 1
+    }
+  ],
+  "version": 2
+}
