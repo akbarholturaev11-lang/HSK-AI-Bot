@@ -2489,7 +2489,7 @@ var PWA_COURSE_POST_PATHS={
   "/api/v3/ad/view":"/api/v3/pwa/ad/view",
   "/api/v3/course-tracks/switch":"/api/v3/pwa/course-tracks/switch",
   "/api/v3/course-tracks/promo-shown":"/api/v3/pwa/course-tracks/promo-shown",
-  "/api/miniapp/gamification":"/api/v3/pwa/gamification",
+  "/api/miniapp/gamification":"/api/v3/pwa/gamification","/api/miniapp/reward-chest/open":"/api/v3/pwa/reward-chest/open",
   "/api/v3/limits/status":"/api/v3/pwa/limits/status",
   "/api/v3/lesson/start":"/api/v3/pwa/lesson/start","/api/v3/lesson/skip-test":"/api/v3/pwa/lesson/skip-test","/api/v3/lesson/unlock":"/api/v3/pwa/lesson/unlock",
   "/api/v3/lesson/complete":"/api/v3/pwa/lesson/complete",
@@ -3406,7 +3406,7 @@ var App={
   /* Sovg'a sandig'i: yo'ldagi chest bosilganda */
   openChest:function(){
     var ct=chestT();var rc=(MAP&&MAP.progress&&MAP.progress.reward_chest)||null;
-    if(!INIT_DATA){App.renderChestOverlay(15);return}
+    if(!INIT_DATA&&!PWA_COURSE_HOST){App.renderChestOverlay(15);return}
     if(!rc||!rc.ready){
       var prog=rc?Math.min(100,Math.round((rc.progress||0)/80*100)):0,leftXp=rc?(rc.next_xp||0):0;
       App.openSheet('<div class="shead"><div class="chest-fig" style="margin:0 auto 6px">'+chestSvg()+'</div>'

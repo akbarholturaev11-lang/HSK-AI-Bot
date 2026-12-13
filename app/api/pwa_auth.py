@@ -535,6 +535,10 @@ class PwaGamificationRequest(BaseModel):
     timezone_offset_minutes: int
 
 
+class PwaRewardChestRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
 class PwaExitOfferAction(BaseModel):
     model_config = ConfigDict(extra="forbid")
     action: Literal["view", "claim"]
@@ -2754,6 +2758,33 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 member.pop("username", None)
                 member["league"] = CourseGamificationService.league_for_xp(member["total_xp"])
             return JSONResponse({"ok": True, **result}, headers=_NO_STORE)
+        except PwaAuthError as exc:
+            return _error(exc)
+
+    @router.post("/api/v3/pwa/reward-chest/open")
+    async def pwa_reward_chest_open(request: Request):
+        """Open the same server-owned XP chest as the Mini App and Android.
+
+        Readiness, the XP amount and the once-per-milestone dedupe stay in
+        CourseGamificationService; the browser never shows a local reward.
+        """
+        try:
+            require_same_origin(request, settings_obj)
+            if request.headers.get("X-Telegram-Init-Data"):
+                raise PwaAuthError("pwa_request_invalid", status_code=422)
+            await _small_json(request, PwaRewardChestRequest, max_bytes=64)
+            from app.services.course_gamification_service import CourseGamificationService
+
+            async with session_factory() as db:
+                actor, _ = await PwaAuthService(db, settings_obj).mutation_actor(
+                    request.cookies.get(PWA_SESSION_COOKIE),
+                    request.headers.get("X-HSK-PWA-CSRF"),
+                )
+                result = await CourseGamificationService(db).open_reward_chest(actor)
+                await db.commit()
+            return JSONResponse(
+                result, status_code=200 if result.get("ok") else 400, headers=_NO_STORE,
+            )
         except PwaAuthError as exc:
             return _error(exc)
 

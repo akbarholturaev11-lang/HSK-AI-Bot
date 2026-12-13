@@ -3821,8 +3821,8 @@
           "reason": "Shared gamification records exist; V10 has no dedicated XP/streak/league section metric."
         },
         "iphone_pwa": {
-          "status": "not_instrumented",
-          "reason": "No verified V10 PWA XP/streak/league projection."
+          "status": "partial",
+          "reason": "Session-authenticated PWA lessons and the reward chest write the shared gamification records (the chest through CourseGamificationService, NXT-019); V10 has no PWA-scoped XP/streak/league metric."
         },
         "macos": {
           "status": "not_instrumented",
@@ -4397,6 +4397,7 @@
     {
       "path": "app/api/pwa_auth.py",
       "flows": [
+        "learning_rewards",
         "client_activity",
         "distribution_handoff",
         "onboarding_activation",
@@ -5849,6 +5850,10 @@
       {
         "target": "/api/v3/pwa/ad/view",
         "reason": "2026-12-13 (NXT-019): the existing route only passes client=pwa to record_view so the view row names its platform; auth, validation, the account-wide cap and backend 5xx reporting are unchanged; course_ads server monitoring stays partial."
+      },
+      {
+        "target": "/api/v3/pwa/reward-chest/open",
+        "reason": "2026-12-13 (NXT-019): new session-authenticated PWA route that calls the existing CourseGamificationService.open_reward_chest used by the Mini App and Android; readiness, XP amount and dedupe stay server-owned, backend 5xx reporting applies; learning_rewards server monitoring stays partial."
       }
     ]
   }

@@ -428,6 +428,7 @@ ROUTE_MAP = {
     "/api/v3/pwa/push/revoke": ("app_shell", "v3_pwa_push_revoke"),
     "/api/v3/pwa/push/status": ("app_shell", "v3_pwa_push_status"),
     "/api/v3/pwa/push/subscribe": ("app_shell", "v3_pwa_push_subscribe"),
+    "/api/v3/pwa/reward-chest/open": ("learning_rewards", "v3_pwa_reward_chest_open"),
     "/api/v3/pwa/subscription/discount-start": ("subscription_entries", "v3_pwa_subscription_discount_start"),
     "/api/v3/pwa/subscription/event": ("subscription_entries", "v3_pwa_subscription_event"),
     "/api/v3/pwa/subscription/exit-offer": ("subscription_entries", "v3_pwa_subscription_exit_offer"),
