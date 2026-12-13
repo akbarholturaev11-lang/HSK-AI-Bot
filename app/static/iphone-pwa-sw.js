@@ -185,6 +185,13 @@ function bumpAppBadge() {
   }).catch(function () {});
 }
 
+// D34: a Smart review reminder opens Practice. Only these exact same-origin
+// targets are honoured; anything else opens the course notices as before.
+var PUSH_TARGETS = ["/iphone-pwa/course?notice=1", "/iphone-pwa/course?tab=mashq"];
+function pushTarget(value) {
+  return PUSH_TARGETS.indexOf(value) >= 0 ? value : PUSH_TARGETS[0];
+}
+
 self.addEventListener("push", function (event) {
   var data = {};
   try {
@@ -208,13 +215,14 @@ self.addEventListener("push", function (event) {
     tag: tag,
     icon: "/assets/hsk-ai-logo-256.png",
     badge: "/assets/hsk-ai-logo-256.png",
-    data: { url: "/iphone-pwa/course?notice=1" }
+    data: { url: pushTarget(data.url) }
   }), bumpAppBadge()]));
 });
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  var target = new URL("/iphone-pwa/course?notice=1", self.location.origin);
+  var stored = event.notification && event.notification.data;
+  var target = new URL(pushTarget(stored && stored.url), self.location.origin);
   event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true })
     .then(function (clients) {
       for (var i = 0; i < clients.length; i += 1) {
