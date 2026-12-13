@@ -8715,8 +8715,8 @@ function pwaSwitchRow(icon,label,on,action,opts){
     +'<span class="toggle'+(on?" on":"")+'" aria-hidden="true"></span></button>';
 }
 function updateNotificationSettingsRows(current,html){
-  var template=document.createElement("template");template.innerHTML=html;
-  Array.from(template.content.firstElementChild.children).forEach(function(next,i){
+  var fragment=document.createRange().createContextualFragment(html);
+  Array.from(fragment.firstElementChild.children).forEach(function(next,i){
     var row=current.children[i],label=row.querySelector(".pwa-sheet-label"),nextLabel=next.querySelector(".pwa-sheet-label");
     ["aria-checked","aria-disabled","disabled","onclick"].forEach(function(attr){
       var value=next.getAttribute(attr);
