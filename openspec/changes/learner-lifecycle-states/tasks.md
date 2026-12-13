@@ -20,5 +20,6 @@ Context and catalog: [ADAPTIVE_LEARNING_RETENTION_CONTEXT.md](../../../docs/lear
 
 - [x] 3.1 Synthetic scale run (20k accounts, 1M course events, 300k usage rows) within the 5 s statement limit; record timings.
   Evidence (synthetic PostgreSQL 15: 20k accounts, 1M course events, 300k usage rows, 50k Voice sessions): lifecycle 0.17–0.22 s; `return_retention` all time 1.5–2.7 s for four windows; whole all-time Course section 2.7–3.8 s (1.7–1.9 s without ALR-02); monthly 1.5–1.6 s; weekly 0.7–0.8 s. Limits: 5 s per statement, 8 s per section.
-- [ ] 3.2 Focused Admin analytics regressions, analytics-integrity list on PostgreSQL, i18n guards, OpenSpec strict validation; record results here and in the context file.
+- [x] 3.2 Focused Admin analytics regressions, analytics-integrity list on PostgreSQL, i18n guards, OpenSpec strict validation; record results here and in the context file.
+  Evidence (2026-12-13, local): the 61 analytics-integrity modules pass on PostgreSQL 15 (fresh database each) and the monitoring chain proof is valid (26 pairs); all Admin PWA SQLite tests (763) and the Admin browser checks pass; coverage checker, i18n `--check`, i18n baseline guard and OpenSpec 2.0.0 strict validation pass.
 - [ ] 3.3 Promote through a pull request with required CI green (after `course-srs-review-evidence`).
