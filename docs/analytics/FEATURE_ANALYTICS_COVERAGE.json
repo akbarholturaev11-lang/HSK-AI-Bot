@@ -1715,6 +1715,36 @@
     },
     {
       "section": "course",
+      "key": "lifecycle",
+      "kind": "metric",
+      "filters": [
+        "overall"
+      ],
+      "platforms": {
+        "android": {
+          "status": "not_instrumented",
+          "reason": "ALR-02: one snapshot over the verified return evidence (D5) of every client; client tags exist only on some rows and from their boundaries, so there is no platform lifecycle."
+        },
+        "telegram": {
+          "status": "not_instrumented",
+          "reason": "ALR-02: one snapshot over the verified return evidence (D5) of every client; client tags exist only on some rows and from their boundaries, so there is no platform lifecycle."
+        },
+        "iphone_pwa": {
+          "status": "not_instrumented",
+          "reason": "ALR-02: one snapshot over the verified return evidence (D5) of every client; client tags exist only on some rows and from their boundaries, so there is no platform lifecycle."
+        },
+        "macos": {
+          "status": "not_instrumented",
+          "reason": "ALR-02: one snapshot over the verified return evidence (D5) of every client; client tags exist only on some rows and from their boundaries, so there is no platform lifecycle."
+        },
+        "windows": {
+          "status": "not_instrumented",
+          "reason": "ALR-02: one snapshot over the verified return evidence (D5) of every client; client tags exist only on some rows and from their boundaries, so there is no platform lifecycle."
+        }
+      }
+    },
+    {
+      "section": "course",
       "key": "session_seconds",
       "kind": "metric",
       "filters": [
