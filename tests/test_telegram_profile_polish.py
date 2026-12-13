@@ -66,3 +66,21 @@ async def _signed_actor_owns_save_and_payload_is_normalized():
     user_repo.get_by_telegram_id_for_update.assert_awaited_once_with(TEST_ID)
     profile_repo.get_or_create.assert_awaited_once_with(17)
     session.commit.assert_awaited_once()
+
+
+class TelegramProfileMonitoringTests(IsolatedAsyncioTestCase):
+    async def test_profile_failure_uses_existing_content_free_server_diagnostics(self):
+        from unittest.mock import MagicMock
+        from app.services.monitoring.backend import DiagnosticMiddleware, platform_for_route
+
+        async def unreachable(_scope, _receive, _send):
+            raise RuntimeError("synthetic storage failure")
+
+        reporter = MagicMock()
+        middleware = DiagnosticMiddleware(unreachable, reporter_obj=reporter)
+        scope = {"type": "http", "path": "/api/v3/profile"}
+        with self.assertRaises(RuntimeError):
+            await middleware(scope, None, None)
+        reporter.report.assert_called_once_with(
+            "app_shell", "server_exception", "v3_telegram_profile", platform_for_route(scope["path"]),
+        )
