@@ -50,7 +50,7 @@ class MiniAppLessonRankUpTests(unittest.TestCase):
             'returnDest==="checkpoint_next"?"App.openCheckpointNext()"',
             COURSE,
         )
-        self.assertIn("if(App.showSalesBridge())return;", COURSE)
+        self.assertIn("if(window._pendingCheckpointSalesBridge&&App.showSalesBridge())return;", COURSE)
 
     def test_rank_up_is_immediate_not_blocked_by_leaderboard_refresh(self):
         handler = COURSE.split("  showRankUp:function(returnDest){", 1)[1].split(

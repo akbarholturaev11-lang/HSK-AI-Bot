@@ -408,7 +408,7 @@ def test_course_v3_opens_static_map_and_query_lesson_sheet(page):
     )
     expect(page.locator("#s-course")).to_contain_text("HSK 1")
     expect(page.locator("#s-course")).to_contain_text("你好")
-    expect(page.locator("#sheet")).to_contain_text("你好")
+    expect(page.locator("#sheet")).to_contain_text("你 · 好 · 您")
     expect(page.locator("#sheet")).to_contain_text("Yangi so'zlar")
 
 
@@ -1647,7 +1647,7 @@ def test_course_v3_sales_treatment_primary_opens_outcome_checkout(page):
         }"""
     )
     assert shown is True
-    expect(page.locator("#sheet")).to_have_class(re.compile(r"\bon\b"))
+    expect(page.locator("#levelup.sales-bridge")).to_have_class(re.compile(r"\bon\b"))
     page.locator("#lu-cta").click()
 
     paywall = page.locator("#paywall")
@@ -2136,7 +2136,21 @@ def test_pronunciation_skip_during_the_success_animation_advances_once(page):
     assert page.evaluate("() => i") == 1
 
 
+def test_dictionary_late_examples_update_open_word(page):
+    pending = []
+    page.route("**/hsk-extra.js*", lambda route: pending.append(route))
+    page.goto(app_url("/hsk-lugat.html?lang=uz&char=%E4%BD%A0&level=hsk1"), wait_until="domcontentloaded")
+    expect(page.locator("#detail-hanzi")).to_have_text("你")
+    assert len(pending) == 1
+    pending[0].fulfill(content_type="application/javascript",
+                       body='var EXAMPLES={"你":{zh:"你好！",p:"Nǐ hǎo!"}};')
+    expect(page.locator("#example-zh")).to_have_text("你好！")
+
+
 def test_course_v3_support_pages_render_real_static_data(page):
+    mock_telegram_ready(page)
+    page.route("**/api/voice-practice/me*", lambda route: json_response(route, {"ok": True, "level": "hsk1"}))
+    page.route("**/api/v3/practice/daily-gate", lambda route: json_response(route, {"ok": True, "allowed": True}))
     # Yodlash bo'limi usul tanlanmagan bo'lsa avval "Qaysi usul?" so'raydi va
     # o'sha qadamda belgi ko'rinmaydi. Tanlov saqlangan (qaytgan) user'ni taqlid
     # qilib, deck to'g'ridan belgini o'rgatishdan boshlaydi.
@@ -5906,13 +5920,24 @@ def test_onboarding_hides_disabled_hsk30_even_with_saved_draft(page, status):
         localStorage.setItem('hsk_v3_onb_track', 'hsk30');
         localStorage.setItem('hsk_v3_onb_level', 'nhsk2');
     """)
-    page.route("**/api/v3/course-tracks", lambda route: json_response(route, {
-        "ok": True,
-        "tracks": {"hsk30": {"access": {"feature_enabled": False, "allowed": False}}},
-        "hsk30_unlock": {"payment_enabled": True, "price_tjs": 10, "price_display": "$1.08"},
-    }, status=status))
+    attempts = []
+    def tracks(route):
+        attempts.append(route.request.url)
+        json_response(route, {
+            "ok": True,
+            "tracks": {"hsk30": {"access": {"feature_enabled": False, "allowed": False}}},
+            "hsk30_unlock": {"payment_enabled": True, "price_tjs": 10, "price_display": "$1.08"},
+        }, status=status if len(attempts) == 1 else 200)
+
+    page.route("**/api/v3/course-tracks", tracks)
     page.goto(app_url("/course_v3_onboarding.html?lang=uz"), wait_until="networkidle")
     page.locator("#cta").click()
+    if status == 503:
+        expect(page.locator(".track-switch")).not_to_be_visible()
+        expect(page.locator("#cta")).to_be_enabled()
+        page.locator("#cta").click()
+        page.wait_for_function("document.querySelector('.track-switch') !== null")
+        assert len(attempts) == 2
     expect(page.locator('.track-switch [data-track="hsk30"]')).not_to_be_visible()
     expect(page.locator('.track-switch [data-track="hsk20"]')).to_have_attribute("aria-pressed", "true")
     expect(page.locator('.book-preview img')).to_have_attribute("src", re.compile("hsk20-course-books"))

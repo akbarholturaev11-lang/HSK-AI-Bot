@@ -83,8 +83,8 @@ def test_fresh_streak_appears_after_the_result_then_continues(page, checkpoint, 
     if checkpoint:
         # This free-user map protects part 4. The celebration must retain
         # the existing next-lesson access boundary.
-        expect(page.locator('#paywall')).to_have_class(re.compile(r'\bon\b'))
-        expect(page.locator('#paywall')).to_contain_text("darslaring tugadi")
+        expect(page.locator('.caa-ov.limit')).to_have_class(re.compile(r'\bon\b'))
+        expect(page.locator('.caa-ov.limit')).to_contain_text("darslaring tugadi")
     else:
         expect(page.locator('#s-course')).to_be_visible()
     assert len(completed) == 1
