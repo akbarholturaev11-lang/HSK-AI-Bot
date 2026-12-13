@@ -30,7 +30,9 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
         )[0]
         self.assertIn("(!INIT_DATA&&!PWA_COURSE_HOST)", refresh)
         self.assertIn("_fetchCourseMap(level", refresh)
-        self.assertIn("if(MAP===snapshot", refresh)
+        self.assertIn("if(PROGRESS_REFRESH_QUEUED||MAP!==snapshot)return false", refresh)
+        self.assertIn("PWA_COURSE_HOST", refresh)
+        self.assertIn('err.message==="pwa_actor_changed"?{_status:401}', refresh)
 
     def test_bfcache_checkout_restore_unblocks_navigation_and_access_refresh(self):
         handler = COURSE.split('window.addEventListener("pageshow",function(e){', 1)[1].split(

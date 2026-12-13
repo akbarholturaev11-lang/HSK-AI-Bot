@@ -136,7 +136,7 @@ fun IdentitiesSheet(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Image(
-                                painterResource(profileAvatarDrawable(avatarKey.ifEmpty { PROFILE_AVATARS.first() })),
+                                painterResource(profileAvatarDrawable(avatarKey) ?: R.drawable.profile_avatar_panda_idle),
                                 contentDescription = null,
                                 modifier = Modifier.size(126.dp),
                             )
@@ -159,7 +159,7 @@ fun IdentitiesSheet(
                                 .semantics { contentDescription = label },
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Image(painter = painterResource(profileAvatarDrawable(key)), contentDescription = null,
+                                Image(painter = painterResource(checkNotNull(profileAvatarDrawable(key))), contentDescription = null,
                                     modifier = Modifier.size(54.dp))
                             }
                         }
@@ -318,10 +318,4 @@ private fun IdentityNotice(text: String) {
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         )
     }
-}
-
-private fun profileAvatarDrawable(key: String): Int = when (key) {
-    "panda_streak" -> R.drawable.widget_panda_streak
-    "panda_worried" -> R.drawable.widget_panda_worried
-    else -> R.drawable.widget_panda_cheer
 }

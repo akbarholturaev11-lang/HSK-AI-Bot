@@ -311,12 +311,16 @@ def test_learner_profile_order_and_shared_editor(engine, pwa):
           // Compare real mascot markup with the other preset and confirm a preview is not a save.
           const preview=document.querySelector("#pwa-avatar-preview");
           const before=preview.innerHTML;
-          document.querySelector('.pwa-avatar-pick [data-avatar="panda_cheer"]').click();
+          const selected=document.querySelector('.pwa-avatar-pick [aria-checked="true"]');
+          selected.focus();
+          selected.dispatchEvent(new KeyboardEvent("keydown",{key:"Home",bubbles:true,cancelable:true}));
+          const arrowFocus=document.activeElement.dataset.avatar==="panda_cheer";
+          const oneTabStop=document.querySelectorAll('.pwa-avatar-pick button[tabindex="0"]').length===1;
           return {matrix,withoutLoop,name:document.querySelector(".profile-display-name").textContent,
             preset:initial,previewUpdates:preview.innerHTML!==before,
-            savedPreset:PROF.avatar_key};
+            savedPreset:PROF.avatar_key,arrowFocus,oneTabStop};
         }""", {"pwa": pwa})
         assert result == {"matrix": {"TRIAL_ACTIVE": True, "FREE": True, "PRO_ACTIVE": True},
                           "withoutLoop": True, "name": "Test Learner", "preset": "panda_streak",
-                          "previewUpdates": True, "savedPreset": "panda_streak"}
+                          "previewUpdates": True, "savedPreset": "panda_streak", "arrowFocus": True, "oneTabStop": True}
         browser.close()

@@ -603,13 +603,6 @@ private fun ProfileHero(
     }
 }
 
-private fun profileAvatarDrawable(key: String): Int? = when (key) {
-    "panda_cheer" -> R.drawable.widget_panda_cheer
-    "panda_streak" -> R.drawable.widget_panda_streak
-    "panda_worried" -> R.drawable.widget_panda_worried
-    else -> null
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AvatarNoteSheet(onDismiss: () -> Unit) {
