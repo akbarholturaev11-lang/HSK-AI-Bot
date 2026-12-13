@@ -204,3 +204,111 @@ class ProvenanceGuardTests(unittest.TestCase):
         self.assertGreaterEqual(len(calls), 7)
         missing = [(path, line) for path, line, keywords in calls if "source" not in keywords]
         self.assertEqual(missing, [])
+
+
+READER_NOW = datetime(2026, 12, 13, 12, tzinfo=timezone.utc)
+
+
+class KnowledgeRetentionReaderCases:
+    """The Admin reader on fixed evidence. Mixed into SQLite and PostgreSQL
+    cases; `self.factory` is the session factory of either."""
+
+    async def _evidence_rows(self, *rows):
+        from app.db.models.user import User
+        from tests.test_course_word_mastery_service import learner
+
+        async with self.factory() as session:
+            for uid in {row[1] for row in rows}:
+                if await session.get(User, uid) is None:
+                    session.add(learner(uid))
+            await session.flush()
+            for days_ago, uid, skill, source, box, timing, correct, wrong in rows:
+                session.add(Evidence(review_day=(READER_NOW - timedelta(days=days_ago)).date(), user_id=uid,
+                                     skill=skill, source=source, box_before=box, timing=timing,
+                                     correct_count=correct, wrong_count=wrong))
+            await session.commit()
+
+    async def _read(self, since=READER_NOW - timedelta(days=30)):
+        from app.admin_api.pwa_analytics_learning import knowledge_retention
+
+        async with self.factory() as session:
+            return await knowledge_retention(session, since=since, now=READER_NOW)
+
+    async def test_reader_reports_recall_by_interval_learner_and_source(self):
+        await self._evidence_rows(
+            (1, 1, "recognition", "practice", 1, "due", 4, 1),
+            (2, 1, "recognition", "practice", 3, "due", 2, 0),
+            (1, 1, "pronunciation", "practice", 1, "due", 1, 0),
+            (3, 2, "recognition", "voice", 1, "due", 1, 1),
+            (3, 2, "recognition", "practice", 0, "new", 3, 2),
+            (4, 1, "recognition", "practice", 2, "late", 1, 1),
+            (4, 2, "recognition", "mistake_review", 4, "break", 0, 1),
+            (20, 1, "recognition", "practice", 2, "early", 2, 0),
+            # Outside the 30-day window: before it and after `now`.
+            (40, 3, "recognition", "practice", 1, "due", 5, 0),
+            (-1, 3, "recognition", "practice", 1, "due", 5, 0),
+        )
+        value = await self._read()
+
+        self.assertEqual(value["on_time"], {"reviews": 10, "correct": 8, "percent": 80.0, "learners": 2})
+        # Learner 2 has two on-time reviews: below the minimum of five.
+        self.assertEqual(value["learner_mean"], {"learners": 1, "min_reviews": 5, "percent": 87.5})
+        self.assertEqual(value["by_interval"], [
+            {"reviews": 8, "correct": 6, "percent": 75.0, "box": 1, "days": 1, "learners": 2},
+            {"reviews": 0, "correct": 0, "percent": None, "box": 2, "days": 3, "learners": 0},
+            {"reviews": 2, "correct": 2, "percent": 100.0, "box": 3, "days": 7, "learners": 1},
+            {"reviews": 0, "correct": 0, "percent": None, "box": 4, "days": 21, "learners": 0},
+        ])
+        self.assertEqual(value["late_return"], {"reviews": 3, "correct": 1, "percent": 33.33})
+        self.assertEqual(value["new_words"], {"reviews": 5, "correct": 3, "percent": 60.0})
+        self.assertEqual(value["early_share"], {"early": 2, "known_reviews": 15, "percent": 13.33})
+        self.assertEqual(value["by_source"], [
+            {"reviews": 0, "correct": 0, "percent": None, "source": "mistake_review", "graded_by": "server"},
+            {"reviews": 8, "correct": 7, "percent": 87.5, "source": "practice", "graded_by": "client"},
+            {"reviews": 2, "correct": 1, "percent": 50.0, "source": "voice", "graded_by": "server"},
+        ])
+        self.assertEqual(value["learners"], 2)
+        # Collection start is the first retained day of the whole table.
+        self.assertEqual(value["collected_since"], (READER_NOW - timedelta(days=40)).date().isoformat())
+        self.assertEqual(value["retention_days"], REVIEW_EVIDENCE_RETENTION_DAYS)
+
+        all_time = await self._read(since=None)
+        self.assertEqual(all_time["on_time"]["reviews"], 15)
+        self.assertEqual(all_time["learners"], 3)
+
+    async def test_reader_has_no_data_instead_of_zero(self):
+        self.assertIsNone(await self._read())
+        await self._evidence_rows((40, 1, "recognition", "practice", 1, "due", 1, 0))
+        self.assertIsNone(await self._read())
+        # Only new words: evidence exists, but no on-time recall to report.
+        await self._evidence_rows((1, 1, "recognition", "practice", 0, "new", 0, 2))
+        value = await self._read()
+        self.assertEqual(value["on_time"], {"reviews": 0, "correct": 0, "percent": None, "learners": 0})
+        self.assertEqual(value["learner_mean"], {"learners": 0, "min_reviews": 5, "percent": None})
+        self.assertEqual(value["early_share"], {"early": 0, "known_reviews": 0, "percent": None})
+
+    async def test_course_projection_states_are_overall_only(self):
+        from app.admin_api.pwa_analytics_states import metric_states
+
+        await self._evidence_rows((1, 1, "recognition", "practice", 1, "due", 1, 0))
+        value = await self._read()
+        self.assertEqual(metric_states("course", "overall", {"knowledge_retention": value})["knowledge_retention"],
+                         {"state": "available", "reason": None})
+        self.assertEqual(metric_states("course", "overall", {"knowledge_retention": None})["knowledge_retention"],
+                         {"state": "unavailable", "reason": "no_data"})
+        for platform in ("android", "telegram", "iphone_pwa", "macos", "windows"):
+            self.assertEqual(metric_states("course", platform, {"knowledge_retention": value})["knowledge_retention"],
+                             {"state": "unavailable", "reason": "not_instrumented"}, platform)
+
+
+class KnowledgeRetentionReaderTests(KnowledgeRetentionReaderCases, MasteryTestCase):
+    async def test_learning_metrics_carries_the_reader(self):
+        from app.admin_api import pwa_analytics_learning as learning
+
+        await self._evidence_rows((1, 1, "recognition", "practice", 1, "due", 3, 1))
+        async with self.factory() as session:
+            with patch.object(learning, "knowledge_retention", wraps=learning.knowledge_retention) as reader:
+                metrics = await learning.learning_metrics(session, period="monthly",
+                                                         since=READER_NOW - timedelta(days=30), now=READER_NOW)
+        reader.assert_awaited_once()
+        self.assertEqual(metrics["knowledge_retention"]["on_time"]["percent"], 75.0)

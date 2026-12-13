@@ -30,6 +30,7 @@ from app.services import course_review_evidence as evidence
 from app.services.course_v3_word_index import word_position
 from app.services.course_word_mastery_service import CourseWordMasteryService, local_today
 from tests.test_course_learning_loop_postgres import URL
+from tests.test_course_review_evidence import KnowledgeRetentionReaderCases
 from tests.test_course_word_mastery_service import learner
 
 MIGRATION = Path(__file__).resolve().parents[1] / "alembic/versions/0166_course_word_review_daily.py"
@@ -44,8 +45,9 @@ def load_migration():
     return migration
 
 
-@unittest.skipUnless(URL, "requires isolated local LEARNING_LOOP_TEST_DATABASE_URL")
-class ReviewEvidencePostgresTests(unittest.IsolatedAsyncioTestCase):
+class PostgresSchema(unittest.IsolatedAsyncioTestCase):
+    """A disposable schema with learners 1 and 2 on a loopback `*_test` database."""
+
     async def asyncSetUp(self):
         parsed = make_url(URL)
         if parsed.host != "127.0.0.1" or "_test" not in (parsed.database or ""):
@@ -69,6 +71,9 @@ class ReviewEvidencePostgresTests(unittest.IsolatedAsyncioTestCase):
             await conn.execute(text("DROP SCHEMA " + self.schema + " CASCADE"))
         await self.engine.dispose()
 
+
+@unittest.skipUnless(URL, "requires isolated local LEARNING_LOOP_TEST_DATABASE_URL")
+class ReviewEvidencePostgresTests(PostgresSchema):
     async def apply(self, db, words, *, user_id=1, correct=True, source="practice"):
         user = await db.get(User, user_id)
         return await CourseWordMasteryService(db).apply_results(
@@ -231,6 +236,16 @@ class ReviewEvidencePostgresTests(unittest.IsolatedAsyncioTestCase):
         async with self.sessions() as db:
             kept = set(await db.scalars(select(Daily.review_day).distinct()))
         self.assertEqual(kept, {cutoff, cutoff + timedelta(days=1)})
+
+
+
+@unittest.skipUnless(URL, "requires isolated local LEARNING_LOOP_TEST_DATABASE_URL")
+class KnowledgeRetentionReaderPostgresTests(KnowledgeRetentionReaderCases, PostgresSchema):
+    """The Admin reader's grouped SQL, FILTER counts and numeric mean on PostgreSQL."""
+
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.factory = self.sessions
 
 
 if __name__ == "__main__":

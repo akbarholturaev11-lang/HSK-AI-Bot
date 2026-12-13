@@ -1685,6 +1685,36 @@
     },
     {
       "section": "course",
+      "key": "knowledge_retention",
+      "kind": "metric",
+      "filters": [
+        "overall"
+      ],
+      "platforms": {
+        "android": {
+          "status": "not_instrumented",
+          "reason": "ALR-01: read from course_word_review_daily, which has no platform dimension; graded reviews from every client feed one Overall series."
+        },
+        "telegram": {
+          "status": "not_instrumented",
+          "reason": "ALR-01: read from course_word_review_daily, which has no platform dimension; graded reviews from every client feed one Overall series."
+        },
+        "iphone_pwa": {
+          "status": "not_instrumented",
+          "reason": "ALR-01: read from course_word_review_daily, which has no platform dimension; graded reviews from every client feed one Overall series."
+        },
+        "macos": {
+          "status": "not_instrumented",
+          "reason": "ALR-01: read from course_word_review_daily, which has no platform dimension; graded reviews from every client feed one Overall series."
+        },
+        "windows": {
+          "status": "not_instrumented",
+          "reason": "ALR-01: read from course_word_review_daily, which has no platform dimension; graded reviews from every client feed one Overall series."
+        }
+      }
+    },
+    {
+      "section": "course",
       "key": "session_seconds",
       "kind": "metric",
       "filters": [
@@ -4617,7 +4647,7 @@
     },
     {
       "path": "app/services/voice_practice_service.py",
-      "reason": "UIUX-008 returns an unclear result for an empty or noisy pronunciation transcript before scoring, so such a try writes no word mastery or mistake. Scored attempts, quota accounting and the voice_started/voice_completed session events are unchanged; no analytics event writer sits on the changed path. 2026-12-01 (NXT-001 4.5): upload turns, pronunciation scoring and Live turn evaluation commit before each AI call, and an upload turn writes its transcription usage row after the reply call instead of before it. The same ai_usage_events rows (source, model, tokens, cost, owner) are written; a failed reply still writes none. Access decisions, quotas, the voice_started/voice_completed events and responses are unchanged; tests/test_voice_practice_ai_transaction.py checks the stored rows on SQLite and PostgreSQL."
+      "reason": "UIUX-008 returns an unclear result for an empty or noisy pronunciation transcript before scoring, so such a try writes no word mastery or mistake. Scored attempts, quota accounting and the voice_started/voice_completed session events are unchanged; no analytics event writer sits on the changed path. 2026-12-01 (NXT-001 4.5): upload turns, pronunciation scoring and Live turn evaluation commit before each AI call, and an upload turn writes its transcription usage row after the reply call instead of before it. The same ai_usage_events rows (source, model, tokens, cost, owner) are written; a failed reply still writes none. Access decisions, quotas, the voice_started/voice_completed events and responses are unchanged; tests/test_voice_practice_ai_transaction.py checks the stored rows on SQLite and PostgreSQL. 2026-12-13 (ALR-01): the existing word-mastery write call passes its grading source (voice, server-graded) to CourseWordMasteryService. The source is stored only in the bounded SRS evidence table course_word_review_daily (read by Course > Knowledge Retention, Overall only), never in an event; every voice_practice event, its payload, client attribution, schedule rule, XP and access are unchanged."
     },
     {
       "path": "app/api/course_adaptive.py",
@@ -4625,11 +4655,11 @@
     },
     {
       "path": "app/services/course_mistake_service.py",
-      "reason": "NXT-001 2.11: when the PWA sends local_grading, the response also carries each question's grading key (mistake_drill_factory.public_question); an answer may carry local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The mistake_review_started, answered and completed events, the server re-grading against the stored snapshot, targets, boxes and XP are unchanged; Telegram and old requests get no key."
+      "reason": "NXT-001 2.11: when the PWA sends local_grading, the response also carries each question's grading key (mistake_drill_factory.public_question); an answer may carry local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The mistake_review_started, answered and completed events, the server re-grading against the stored snapshot, targets, boxes and XP are unchanged; Telegram and old requests get no key. 2026-12-13 (ALR-01): the existing word-mastery write call passes its grading source (mistake_review, server-graded) to CourseWordMasteryService. The source is stored only in the bounded SRS evidence table course_word_review_daily (read by Course > Knowledge Retention, Overall only), never in an event; every mistake_review and adaptive_review event, its payload, client attribution, schedule rule, XP and access are unchanged."
     },
     {
       "path": "app/api/android_features.py",
-      "reason": "NXT-001 3.7: the Android Mistakes review start request may send local_grading, passed to the existing CourseMistakeService.start_review so each question carries its grading key; the answer request may send local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The same verified Bearer actor, the analytics_client android, the mistake_review_started, answered and completed event writers, server re-grading against the stored snapshot, targets, boxes and XP are unchanged; an older Android build that omits both fields gets today's response. tests/test_android_mistake_review_local_grading.py covers the pass-through, the absent-field default and the unchanged verdict. 2026-12-02 Profile inbox: read-only owned course/account/payment history, shared with PWA; no delivery ACK, new event, payment writer, attribution or KPI change. Inbox visits have no verified usage KPI and remain unavailable. Native/PWA isolation and no-ACK regressions cover this boundary."
+      "reason": "NXT-001 3.7: the Android Mistakes review start request may send local_grading, passed to the existing CourseMistakeService.start_review so each question carries its grading key; the answer request may send local_correct, which is never used and only logged as a diagnostic when it differs from the server's verdict. The same verified Bearer actor, the analytics_client android, the mistake_review_started, answered and completed event writers, server re-grading against the stored snapshot, targets, boxes and XP are unchanged; an older Android build that omits both fields gets today's response. tests/test_android_mistake_review_local_grading.py covers the pass-through, the absent-field default and the unchanged verdict. 2026-12-02 Profile inbox: read-only owned course/account/payment history, shared with PWA; no delivery ACK, new event, payment writer, attribution or KPI change. Inbox visits have no verified usage KPI and remain unavailable. Native/PWA isolation and no-ACK regressions cover this boundary. 2026-12-13 (ALR-01): the existing word-mastery write call passes its grading source (practice, client-graded) to CourseWordMasteryService. The source is stored only in the bounded SRS evidence table course_word_review_daily (read by Course > Knowledge Retention, Overall only), never in an event; every Android practice event, its payload, client attribution, schedule rule, XP and access are unchanged."
     },
     {
       "path": "app/services/course_gamification_service.py",
@@ -4674,6 +4704,14 @@
     {
       "path": "android/app/src/main/java/com/pomp/hskai/feature/profile/ProfileScreen.kt",
       "reason": "Profile adds one first-party Website navigation row for Android Direct and Play, with a disabled/loading state during one request. It reuses AuthRepository and the existing external opener. This action neither starts a lesson, registers a learner, grants Trial/Pro nor changes existing Profile/app-shell activity events or counters. ProfileSettingsUxTest verifies the shared row; AuthRepositoryTest and PostgreSQL handoff tests verify canonical ownership. No separate website-navigation conversion metric is claimed."
+    },
+    {
+      "path": "app/services/course_word_mastery_service.py",
+      "reason": "2026-12-13 (ALR-01): after the existing schedule flush, apply_results also adds per-learner daily review counts (skill, grading source, box before, timing; no word or answer) to course_word_review_daily in a savepoint. A failure there is reported as srs_review_evidence and never changes the schedule result or return value. No course_miniapp_events or conversion_funnel_events row, payload, attribution or KPI input changes; Course > Knowledge Retention (Overall only) reads the new table. tests/test_course_review_evidence.py and tests/test_course_review_evidence_postgres.py."
+    },
+    {
+      "path": "app/services/course_knowledge_collection_service.py",
+      "reason": "2026-12-13 (ALR-01): the existing word-mastery write call passes its grading source (learning_loop, server-graded) to CourseWordMasteryService. The source is stored only in the bounded SRS evidence table course_word_review_daily (read by Course > Knowledge Retention, Overall only), never in an event; every lessons-flow and Learning Loop event, its payload, client attribution, schedule rule, XP and access are unchanged."
     }
   ],
   "monitoring": {

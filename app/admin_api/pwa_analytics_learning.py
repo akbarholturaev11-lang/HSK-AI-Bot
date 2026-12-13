@@ -11,6 +11,10 @@ from app.db.models.conversion_funnel_event import ConversionFunnelEvent as Funne
 from app.db.models.course_miniapp_event import (
     SMART_PRACTICE_SCORED, SMART_PRACTICE_STARTED, CourseMiniAppEvent as Event,
 )
+from app.db.models.course_word_mastery import WORD_MASTERY_INTERVALS
+from app.db.models.course_word_review_daily import (
+    REVIEW_EVIDENCE_RETENTION_DAYS, SERVER_GRADED_SOURCES, CourseWordReviewDaily as Review,
+)
 from app.db.models.message import Message
 from app.db.models.user import User
 from app.db.models.payment import Payment
@@ -151,6 +155,80 @@ async def return_retention(db, *, since, now):
     return await _cohort_returns(db, evidence, since=since, now=now)
 
 
+# ALR-01: a learner enters the learner-weighted mean only after this many
+# on-time reviews, so one lucky answer does not weigh as much as a month.
+KNOWLEDGE_MIN_REVIEWS = 5
+KNOWN_TIMINGS = ('early', 'due', 'late', 'break')
+
+
+def _recall(correct, wrong, **extra):
+    reviews = correct + wrong
+    return {'reviews': reviews, 'correct': correct, 'percent': ratio(correct, reviews), **extra}
+
+
+def _graded_by(source):
+    if source == 'practice':
+        return 'client'
+    return 'server' if source in SERVER_GRADED_SOURCES else 'unknown'
+
+
+async def knowledge_retention(db, *, since, now):
+    """ALR-01 Knowledge Retention from the bounded SRS review evidence.
+
+    Headline: recall at on-time scheduled reviews (box 1 or higher, timing
+    `due`). Review days are the learner's local days; the window uses UTC
+    dates, so a day at either edge can shift by one. Grouped counts only: no
+    learner identity or word leaves the queries. None when the period has no
+    evidence, never a fabricated zero.
+    """
+    window = [Review.review_day <= now.date(), *([Review.review_day >= since.date()] if since else [])]
+    groups = (await db.execute(select(Review.source, Review.box_before, Review.timing,
+        func.sum(Review.correct_count), func.sum(Review.wrong_count)).where(*window)
+        .group_by(Review.source, Review.box_before, Review.timing))).all()
+    if not groups:
+        return None
+    on_time = and_(Review.timing == 'due', Review.box_before >= 1)
+    learners = (await db.execute(select(func.count(func.distinct(Review.user_id)),
+        func.count(func.distinct(Review.user_id)).filter(on_time),
+        *(func.count(func.distinct(Review.user_id)).filter(Review.timing == 'due', Review.box_before == box)
+          for box in range(1, len(WORD_MASTERY_INTERVALS)))).where(*window))).one()
+    # First retained day of the whole table (the key leads with the day): how
+    # much history a long window can hold, at most the retention period.
+    first_day = await db.scalar(select(func.min(Review.review_day)))
+    per_learner = (select(func.sum(Review.correct_count).label('correct'), func.sum(Review.wrong_count).label('wrong'))
+        .where(*window, on_time).group_by(Review.user_id)
+        .having(func.sum(Review.correct_count + Review.wrong_count) >= KNOWLEDGE_MIN_REVIEWS).subquery())
+    weighted, mean = (await db.execute(select(func.count(),
+        func.avg(100.0 * per_learner.c.correct / (per_learner.c.correct + per_learner.c.wrong))))).one()
+
+    def total(match):
+        correct = sum(int(c or 0) for source, box, timing, c, w in groups if match(source, box, timing))
+        wrong = sum(int(w or 0) for source, box, timing, c, w in groups if match(source, box, timing))
+        return correct, wrong
+
+    def due(box=None, source=None):
+        return total(lambda s, b, t: t == 'due' and b >= 1 and (box is None or b == box)
+                     and (source is None or s == source))
+
+    known = sum(total(lambda s, b, t: t in KNOWN_TIMINGS))
+    early = sum(total(lambda s, b, t: t == 'early'))
+    sources = sorted({source for source, *_ in groups})
+    return {
+        'on_time': _recall(*due(), learners=learners[1]),
+        'learner_mean': {'learners': weighted, 'min_reviews': KNOWLEDGE_MIN_REVIEWS,
+                         'percent': round(float(mean), 2) if weighted and mean is not None else None},
+        'by_interval': [_recall(*due(box=box), box=box, days=WORD_MASTERY_INTERVALS[box], learners=learners[1 + box])
+                        for box in range(1, len(WORD_MASTERY_INTERVALS))],
+        'late_return': _recall(*total(lambda s, b, t: t in ('late', 'break'))),
+        'new_words': _recall(*total(lambda s, b, t: t == 'new')),
+        'early_share': {'early': early, 'known_reviews': known, 'percent': ratio(early, known)},
+        'by_source': [_recall(*due(source=source), source=source, graded_by=_graded_by(source))
+                      for source in sources],
+        'learners': learners[0], 'collected_since': first_day.isoformat() if first_day else None,
+        'retention_days': REVIEW_EVIDENCE_RETENTION_DAYS,
+    }
+
+
 def foundation_summary(rows, *, now):
     if rows is None:
         return None
@@ -217,7 +295,8 @@ async def learning_metrics(db, *, period, since, now):
     completed_lessons=int(await db.scalar(select(func.count()).select_from(completed)) or 0)
     result=await overall_activity_metrics(db,since=since,now=now)
     result.update({'retention':await retention(db,since=since,now=now),
-        'return_retention':await return_retention(db,since=since,now=now),'features':features,
+        'return_retention':await return_retention(db,since=since,now=now),
+        'knowledge_retention':await knowledge_retention(db,since=since,now=now),'features':features,
         'feature_denominators':{'paid':denominators[0],'free':denominators[1]},'activation':activation,
         'direct_activation':direct_activation,'completed_user_lessons':completed_lessons,
         'foundation':foundation,'chat':{'messages':messages,'accounts':chat_users,'average':round(messages/chat_users,2) if chat_users else None},
