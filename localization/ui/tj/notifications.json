@@ -138,6 +138,19 @@
     "smart.msg.long_break.v9.title": "🔄 Бе фишор, рост",
     "smart.msg.long_break.v9.body": "Ҳамаашро якбора ҷуброн кардан лозим нест. Танҳо дарси {lesson}, аз ҳамон идома медиҳем.",
     "smart.msg.long_break.v10.title": "再见? Не, ҳоло хайрбод намегӯем!",
-    "smart.msg.long_break.v10.body": "Мо ҳоло ҳам ба шумо бовар дорем. Дарси {lesson}-ро кушоед, якҷоя идома медиҳем."
+    "smart.msg.long_break.v10.body": "Мо ҳоло ҳам ба шумо бовар дорем. Дарси {lesson}-ро кушоед, якҷоя идома медиҳем.",
+    "reminder.reviewWords": "🔁 Такрори калимаҳо",
+    "smart.msg.review.v1.title": "🐼 Панда калимаҳоро шумурд",
+    "smart.msg.review.v1.body": "{words} калима интизори такрор аст. Якчанд дақиқа дар машқ — ва онҳо дар ёд мемонанд.",
+    "smart.msg.review.v2.title": "🔁 Вақти такрор расид",
+    "smart.msg.review.v2.body": "Имрӯз навбати {words} калима аст. То фаромӯш нашудаанд, як назар мекунем?",
+    "smart.msg.review.v3.title": "🧠 Машқи хотира",
+    "smart.msg.review.v3.body": "{words} калима шуморо интизор аст. Ба машқ дароед ва онҳоро мустаҳкам кунед.",
+    "smart.msg.review.v4.title": "🎋 Бамбук ҳам аз такрор мерӯяд",
+    "smart.msg.review.v4.body": "{words} калима барои такрор тайёр аст. Машқи кӯтоҳ — фоидаи калон.",
+    "smart.msg.review.v5.title": "📬 Калимаҳоятон баргаштанд",
+    "smart.msg.review.v5.body": "{words} калимаи пештар омӯхтаатон такрор мехоҳад. Як кӯшиш мекунем?",
+    "smart.msg.review.v6.title": "⏰ Ҳозир беҳтарин вақт аст",
+    "smart.msg.review.v6.body": "Агар {words} калимаро ҳозир такрор кунед, онҳо дертар дар ёд мемонанд."
   }
 }
