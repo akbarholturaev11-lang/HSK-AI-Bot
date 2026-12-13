@@ -388,6 +388,8 @@ def create_miniapp_practice_router(
                             {"hanzi": entry.hanzi, "correct": entry.correct}
                             for entry in payload.results
                         ],
+                        # Bu mashqlarni klient baholaydi.
+                        source="practice",
                     )
                 await session.commit()
             return _service_response(
@@ -538,6 +540,8 @@ def create_miniapp_practice_router(
                             {"hanzi": entry.hanzi, "correct": entry.correct}
                             for entry in payload.results
                         ],
+                        # Bu mashqlarni klient baholaydi.
+                        source="practice",
                     )
                 await session.commit()
             return _service_response(

@@ -1630,6 +1630,7 @@ class VoicePracticeService:
                 user,
                 skill="pronunciation",
                 results=[{"hanzi": target, "correct": bool(correct)}],
+                source="voice",
             )
             await self.session.commit()
         except Exception:  # noqa: BLE001 — jadval yozuvi mashqni yiqitmasin
