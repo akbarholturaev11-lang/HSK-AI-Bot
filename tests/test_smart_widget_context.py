@@ -16,7 +16,7 @@ from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.desktop import DesktopDevice, DesktopSession
 from app.db.models.smart_reminder import SmartReminderAttempt, SmartReminderJob, SmartReminderPreference
 from app.db.models.user import User
-from app.services.smart_reminder_policy import HabitCalibration, PolicyContext, VerifiedStudy, day_window
+from app.services.smart_reminder_policy import APPROVED_HABIT_CALIBRATION, HabitCalibration, PolicyContext, VerifiedStudy, day_window
 from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderError
 from app.services.smart_widget_context import WidgetContextRequest, project_widget, widget_cache_reason
 from app.services.smart_widget_context_service import SmartWidgetContextService
@@ -190,7 +190,7 @@ class WidgetSourceChecks:
         finally: event.remove(self.engine.sync_engine,"before_cursor_execute",capture)
         self.assertEqual((result["time_source"],result["time_local"],result["time_reason"]),
             ("habit","02:00","observed_learning_interval_provisional"))
-        self.assertEqual(result["calibration_version"],"smart-habit-interval-v1")
+        self.assertEqual(result["calibration_version"],APPROVED_HABIT_CALIBRATION.version)
         self.assertEqual(result["verified_today_xp"],0)
         self.assertFalse(any(q.lstrip().upper().startswith(("INSERT","UPDATE","DELETE")) for q in sql))
         self.assertEqual(sum("FROM "+CourseXpEvent.__tablename__ in q for q in sql),2)
