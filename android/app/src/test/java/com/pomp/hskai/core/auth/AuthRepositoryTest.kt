@@ -809,6 +809,14 @@ class AuthRepositoryTest {
         for (url in listOf("https://hskai.app.evil/uz/", "https://evil@hskai.app/uz/", "https://hskai.app:444/uz/", "http://hskai.app/uz/", "https://hskai.app/privacy", "https://hskai.app/terms", "https://hskai.app/account-deletion", "https://hskai.app/iphone-pwa/checkout", "https://hskai.app/api/v3/auth", "https://hskai.app/uz/#t=secret")) assertNull(url, websiteDestination(url))
     }
 
+    @Test fun `website proof accepts existing bounded Cyrillic campaign labels`() {
+        val encoded = java.net.URLEncoder.encode("ё".repeat(80), "UTF-8")
+        val labels = listOf("source", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content")
+        val url = websiteUrl + labels.joinToString("") { "&$it=$encoded" }
+        assertTrue(url.length > 1600)
+        assertTrue(isWebsiteHandoffUrl(url))
+    }
+
     private fun pendingLink() = PendingLink(
         linkRequestId = "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
         displayCode = "HSK4827X",

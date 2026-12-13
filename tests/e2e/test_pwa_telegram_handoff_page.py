@@ -10,6 +10,7 @@ import json
 import mimetypes
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 import pytest
 
@@ -259,5 +260,19 @@ def test_native_website_account_switch_uses_existing_explicit_confirmation():
             landing.page.locator("#primary").click()
             landing.wait_left("/ru/")
             assert landing.redeems[1]["body"]["switch"] is True
+        finally:
+            landing.close()
+
+
+def test_native_website_preserves_existing_cyrillic_campaign_budget():
+    with pw.sync_playwright() as playwright:
+        landing = Landing(playwright, redeem=lambda _: (200, {"ok": True, "website_path": "/ru/"}))
+        tags = {key: "ё" * 80 for key in
+                ("source", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content")}
+        try:
+            landing.open("#t=web.L3J1Lw." + SECRET + "&lang=tj&" + urlencode(tags))
+            landing.page.wait_for_url(ORIGIN + "/ru/?*")
+            assert parse_qs(urlsplit(landing.page.url).query) == {key: [value] for key, value in tags.items()}
+            assert not landing.sessions
         finally:
             landing.close()

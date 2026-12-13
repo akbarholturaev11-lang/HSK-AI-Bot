@@ -242,6 +242,13 @@ class AndroidWebsiteHandoffTests(HandoffFixture):
         self.assertEqual((await self.redeem(tampered)).status_code,401)
         reply=await self.redeem(token)
         self.assertEqual(reply.json()['website_path'],'/uz/guide/')
+        # All six existing 80-character Cyrillic labels remain valid even
+        # though the encoded first-party handoff URL exceeds 1600 characters.
+        labels=['source','utm_source','utm_medium','utm_campaign','utm_term','utm_content']
+        long_reply=await self.issue('/uz/?'+'&'.join(key+'='+'ё'*80 for key in labels))
+        self.assertEqual(long_reply.status_code,200,long_reply.text)
+        self.assertGreater(len(long_reply.json()['url']),1600)
+        self.assertLessEqual(len(long_reply.json()['url']),8192)
 
     async def test_same_account_reuses_cookie_and_other_account_requires_explicit_switch(self):
         other=await self.secret(1001)

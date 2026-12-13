@@ -761,7 +761,8 @@ internal fun isWebsiteHandoffUrl(value: String): Boolean = runCatching {
     uri.scheme == "https" && uri.rawAuthority == "hskai.app" &&
         uri.rawPath == "/iphone-pwa/handoff" && uri.rawQuery == null &&
         Regex("t=web\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}&lang=(uz|ru|tj)(?:&(?:source|utm_source|utm_medium|utm_campaign|utm_term|utm_content)=[A-Za-z0-9_%+.-]*)*")
-            .matches(uri.rawFragment.orEmpty()) && value.length <= 1600
+            // Existing six 80-character labels grow under UTF-8 percent encoding.
+            .matches(uri.rawFragment.orEmpty()) && value.length <= 8192
 }.getOrDefault(false)
 
 /** Only the requested provider's authorization endpoint may leave this app. */
