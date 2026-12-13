@@ -4,6 +4,8 @@ import com.pomp.hskai.core.auth.AuthProvider
 import com.pomp.hskai.core.auth.AuthRepository
 import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.core.storage.CredentialStore
+import com.pomp.hskai.data.api.WebsiteHandoffRequest
+import com.pomp.hskai.data.api.WebsiteHandoffResponse
 import com.pomp.hskai.data.api.AndroidAuthApi
 import com.pomp.hskai.data.api.BootstrapResponse
 import com.pomp.hskai.data.api.IdentitiesResponse
@@ -241,6 +243,9 @@ class LinkViewModelTest {
             override suspend fun clearEverything() = clearSession()
         }
         private val authApi = object : AndroidAuthApi {
+            override suspend fun websiteHandoff(authorization: String, body: WebsiteHandoffRequest): Response<WebsiteHandoffResponse> =
+                error("Unexpected website handoff")
+
             override suspend fun startLink(body: LinkStartRequest): Response<LinkStartResponse> {
                 telegramStarts++
                 lastTelegramStart = body

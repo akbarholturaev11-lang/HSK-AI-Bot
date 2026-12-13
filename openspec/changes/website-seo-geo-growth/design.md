@@ -1,5 +1,17 @@
 # Design
 
+## Android website account continuity, owner clarification 2026-12-13
+
+The owner requires Android-to-website sign-in for both Direct and Play. Implement generic first-party website navigation through the existing one-use PWA handoff and canonical native bearer session. This is account continuity only. Preserve existing Play consumption-only checkout controls, native Direct checkout, explicit trial/payment confirmation and all identity-link rules.
+
+Affected clients: Android Direct and Play share the sender, Profile action and current-session fence; browser PWA shares redemption, HttpOnly cookie and mismatch controls; Telegram Mini App keeps its existing signed-data issuance, iPhone promo gate and activation measurement; frozen macOS/Windows retain their existing auth contracts without new Desktop work. The native transfer does not change lessons, progress, entitlement or payment authority.
+
+Use the existing DesktopLinkRequest table and keyed handoff secret. An Android-specific flow binds the approved canonical user and original verified Android session in the existing proof snapshot field. At redemption recheck source session, device, ownership, expiry, revocation and blocked-user state before minting a PWA session. Google-only accounts must work without a Telegram ID. Reuse shared short TTL, bounded issuance, newest-wins behavior, row locking, browser cookie, fragment cleanup, same-origin exchange and mismatch confirmation. Never revoke the original Android session when issuing the browser cookie.
+
+Bind the requested public website destination to the one-use proof. Allow only the actual public inventory, with existing safe public campaign labels. Reject external origins, credentials, private API/account routes, arbitrary return URLs and private checkout redirects. Native opening uses the shared authenticated client and checks that its source account is still current before launching the browser. Preserve ordinary external links and required legal access. Both flavors use this account path without adding a Play purchase button or payment steering.
+
+Affected clients are Android Direct/Play and the existing PWA handoff shell. Existing Telegram issuance remains signed and controlled by its iPhone routing switch. Android website sign-in uses Android and PWA authentication availability, with no new iPhone-promo dependency. Desktop authentication remains unchanged. Add focused source-revocation, Google-only, mismatch/switch, expiry, replay/concurrent redemption, destination validation, native lifecycle/account-switch and both-flavor navigation tests. Reuse authenticated auth diagnostics and declare analytics/monitoring coverage without treating a website open as an install or conversion. Physical-browser acceptance remains separately recorded.
+
 ## Owner clarification and implementation scope, 2026-12-12
 
 On the subscription guide, show the navigation, heading and Trial together on the first screen. Pro starts on the next screen with its own complete illustration, terms and action. Allow either section to grow for larger text and preserve scrolling to the full guide.

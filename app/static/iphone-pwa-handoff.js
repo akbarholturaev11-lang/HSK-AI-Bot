@@ -16,7 +16,8 @@
     var at = part.indexOf("=");
     if (at > 0) values[part.slice(0, at)] = part.slice(at + 1);
   });
-  var token = /^[A-Za-z0-9_-]{32,200}$/.test(values.t || "") ? values.t : "";
+  var token = /^(?:[A-Za-z0-9_-]{32,200}|web\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43})$/.test(values.t || "") &&
+    values.t.length <= 200 ? values.t : "";
   var lang = ["uz", "ru", "tj"].indexOf(values.lang) >= 0 ? values.lang : "ru";
 
   var status = document.getElementById("status");
@@ -49,6 +50,19 @@
   }
   function openCourse() { window.location.replace("/iphone-pwa/course"); }
   function openSignIn() { window.location.replace("/iphone-pwa?login=1&lang=" + lang); }
+  function openWebsite(path) {
+    // The redeemed proof binds the server-owned public path. Campaign labels
+    // are display attribution only, never identity or a redirect destination.
+    if (!/^\/(?!\/)[a-z0-9/_-]*\/$/.test(path) && path !== "/") return failed();
+    var tags = [];
+    ["source", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].forEach(function (key) {
+      try {
+        var value = decodeURIComponent((values[key] || "").replace(/\+/g, " "));
+        if (/^[\p{L}\p{N}_ .:+-]{1,80}$/u.test(value)) tags.push(key + "=" + encodeURIComponent(value));
+      } catch (_) {}
+    });
+    window.location.replace(path + (tags.length ? "?" + tags.join("&") : ""));
+  }
   function failed() {
     token = "";
     show("handoff.failed", false, ["handoff.signIn", openSignIn], null);
@@ -91,6 +105,7 @@
     }).then(function (reply) {
       if (reply.status === 200 && reply.data.ok === true) {
         token = "";
+        if (typeof reply.data.website_path === "string") return openWebsite(reply.data.website_path);
         if (reply.data.resume_subscription === true) return window.location.replace("/iphone-pwa");
         return continueSignedIn();
       }

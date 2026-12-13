@@ -163,6 +163,7 @@ fun ProfileScreen(
     onToggleNotifications: (Boolean) -> Unit,
     onOpenWidget: () -> Unit,
     onOpenSupport: (String) -> Unit,
+    websiteOpening: Boolean = false,
     onReportProblem: (Bitmap?) -> Unit = {},
     reportVisible: Boolean = false,
     onSettingsVisibilityChange: (Boolean) -> Unit = {},
@@ -384,6 +385,7 @@ fun ProfileScreen(
                 else { setSettingsOpen(false); onOpenGoal() }
             },
             onOpenSupport = onOpenSupport,
+            websiteOpening = websiteOpening,
             onReportProblem = { visibleDialogView ->
                 // Capture the visible inline Settings page before leaving it.
                 scope.launch {
@@ -825,6 +827,7 @@ private fun ProfileSettingsScreen(
     onOpenWidget: () -> Unit,
     onOpenGoal: () -> Unit,
     onOpenSupport: (String) -> Unit,
+    websiteOpening: Boolean,
     onReportProblem: (View) -> Unit,
     shakeToReport: Boolean,
     onSetShakeToReport: (Boolean) -> Unit,
@@ -935,6 +938,10 @@ private fun ProfileSettingsScreen(
                         }
                         item {
                             SettingsGroup(stringResource(R.string.hsk_course_help)) {
+                                ProfileSettingsItem(Icons.Filled.Language, stringResource(R.string.hsk_common_action_openWebsite),
+                                    if (websiteOpening) stringResource(R.string.hsk_common_state_loading) else null,
+                                    !websiteOpening) { onOpenSupport("https://hskai.app/${account.language.backendCode}/") }
+                                ProfileSettingsDivider()
                                 ProfileSettingsItem(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.profile_support),
                                     null, supportUrl.isNotBlank()) { onOpenSupport(supportUrl) }
                                 ProfileSettingsDivider()

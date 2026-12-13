@@ -63,7 +63,7 @@ class Landing:
             self.sessions.append(path)
             status, reply = self.session_reply()
             return route.fulfill(status=status, json=reply)
-        if bare in ("/iphone-pwa/course", "/iphone-pwa"):
+        if bare in ("/iphone-pwa/course", "/iphone-pwa", "/uz/guide/", "/ru/"):
             self.visited.append(path)
             return route.fulfill(body="<!doctype html><title>next</title>",
                                  content_type="text/html")
@@ -159,7 +159,7 @@ def test_another_learner_signed_in_here_is_never_replaced_silently():
         landing.open()
         landing.page.locator("#primary").wait_for(state="visible")
         assert "boshqa hisob" in landing.status()
-        assert landing.page.locator("#primary").inner_text() == "Telegram hisobiga o‘tish"
+        assert landing.page.locator("#primary").inner_text() == "Ilovadagi hisobga o‘tish"
         assert landing.page.locator("#secondary").inner_text() == "Shu hisobda qolish"
         assert landing.visited == []
         landing.page.locator("#primary").click()
@@ -223,5 +223,41 @@ def test_verified_subscription_skips_install_guide_and_resumes_server_destinatio
             landing.wait_left("/iphone-pwa")
             assert len(landing.redeems) == 1
             assert not landing.sessions
+        finally:
+            landing.close()
+
+
+@pytest.mark.parametrize("language,path", [("uz", "/uz/guide/"), ("ru", "/ru/")])
+def test_native_website_transfer_cleans_proof_and_preserves_only_campaign_labels(language, path):
+    with pw.sync_playwright() as playwright:
+        landing = Landing(playwright, redeem=lambda _: (
+            200, {"ok": True, "status": "complete", "website_path": path}))
+        proof = "web.L3V6Lw." + SECRET
+        try:
+            landing.open("#t=" + proof + "&lang=" + language +
+                         "&utm_source=android&utm_campaign=website&next=https%3A%2F%2Fevil.test&access_token=secret")
+            landing.wait_left(path + "?utm_source=android&utm_campaign=website")
+            assert landing.redeems[0]["body"] == {"token": proof}
+            assert landing.redeems[0]["page"] == ORIGIN + "/iphone-pwa/handoff"
+            assert landing.redeems[0]["referer"] is None
+            assert not landing.sessions
+            assert landing.page.evaluate("localStorage.length") == 0
+        finally:
+            landing.close()
+
+
+def test_native_website_account_switch_uses_existing_explicit_confirmation():
+    with pw.sync_playwright() as playwright:
+        def redeem(body):
+            return ((200, {"ok": True, "website_path": "/ru/"}) if body.get("switch")
+                    else (409, {"ok": False, "error": "pwa_handoff_account_mismatch"}))
+        landing = Landing(playwright, redeem=redeem)
+        try:
+            landing.open("#t=web.L3J1Lw." + SECRET + "&lang=ru")
+            landing.page.locator("#primary").wait_for(state="visible")
+            assert "приложения" in landing.status()
+            landing.page.locator("#primary").click()
+            landing.wait_left("/ru/")
+            assert landing.redeems[1]["body"]["switch"] is True
         finally:
             landing.close()

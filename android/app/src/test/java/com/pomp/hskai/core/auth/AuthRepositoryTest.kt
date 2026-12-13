@@ -3,6 +3,8 @@ package com.pomp.hskai.core.auth
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.storage.CredentialStore
+import com.pomp.hskai.data.api.WebsiteHandoffRequest
+import com.pomp.hskai.data.api.WebsiteHandoffResponse
 import com.pomp.hskai.data.api.AndroidAuthApi
 import com.pomp.hskai.data.api.BootstrapResponse
 import com.pomp.hskai.data.api.BootstrapUser
@@ -68,6 +70,9 @@ private fun <T> errorResponse(code: Int, body: String): Response<T> =
     Response.error(code, body.toResponseBody("application/json".toMediaType()))
 
 private open class FakeAuthApi : AndroidAuthApi {
+    override suspend fun websiteHandoff(authorization: String, body: WebsiteHandoffRequest): Response<WebsiteHandoffResponse> =
+        error("Unexpected website handoff")
+
     override suspend fun startLink(body: LinkStartRequest): Response<LinkStartResponse> =
         throw NotImplementedError()
 
@@ -730,6 +735,78 @@ class AuthRepositoryTest {
         assertEquals(false, poll.await().success())
         assertNull(store.storedRefresh)
         assertEquals(AuthState.Unauthenticated, repository.state.value)
+    }
+
+    private val websiteUrl = "https://hskai.app/iphone-pwa/handoff#t=web.L3V6Lw." + "s".repeat(43) + "&lang=uz"
+
+    @Test fun `website transfer uses current bearer and opens only server proof`() = runTest {
+        var received: WebsiteHandoffRequest? = null
+        val api = object : FakeAuthApi() {
+            override suspend fun refresh(body: RefreshRequest) = Response.success(
+                RefreshResponse(true, "native-access", 900, "rotated"))
+            override suspend fun websiteHandoff(authorization: String, body: WebsiteHandoffRequest): Response<WebsiteHandoffResponse> {
+                assertEquals("Bearer native-access", authorization)
+                received = body
+                return Response.success(WebsiteHandoffResponse(true, websiteUrl, 120))
+            }
+        }
+        val repo = repository(api, FakeCredentialStore("refresh"))
+        val opened = mutableListOf<String>()
+        assertTrue(repo.openWebsite("https://hskai.app/uz/?utm_source=android") { opened.add(it) } is ApiResult.Success)
+        assertEquals("/uz/?utm_source=android", received!!.destination)
+        assertEquals(listOf(websiteUrl), opened)
+        assertEquals("native-access", repo.accessToken().success())
+    }
+
+    @Test fun `late website transfer cannot open after logout or account replacement`() = runTest {
+        for (replace in listOf(false, true)) {
+            val started = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val finish = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val api = object : FakeAuthApi() {
+                override suspend fun refresh(body: RefreshRequest) = Response.success(RefreshResponse(true, "old-access", 900, "rotated"))
+                override suspend fun websiteHandoff(authorization: String, body: WebsiteHandoffRequest): Response<WebsiteHandoffResponse> {
+                    started.complete(Unit); finish.await()
+                    return Response.success(WebsiteHandoffResponse(true, websiteUrl, 120))
+                }
+                override suspend fun linkStatus(body: LinkStatusRequest) = Response.success(LinkStatusResponse(
+                    ok = true, status = "linked", accessToken = "new-access", refreshToken = "new-refresh", accessExpiresIn = 900))
+            }
+            val repo = repository(api, FakeCredentialStore("refresh"))
+            var opened = false
+            val request = async { repo.openWebsite("https://hskai.app/uz/") { opened = true; true } }
+            started.await()
+            if (replace) repo.pollLink(pendingLink()) else repo.logout()
+            finish.complete(Unit)
+            assertTrue(request.await() is ApiResult.Failure)
+            assertTrue(!opened)
+            if (replace) assertEquals("new-access", repo.accessToken().success())
+        }
+    }
+
+    @Test fun `website failure or untrusted proof never opens ordinary browser fallback`() = runTest {
+        for (url in listOf("https://evil.test/", websiteUrl + "&next=evil", websiteUrl.replace("https:", "http:"))) {
+            val api = object : FakeAuthApi() {
+                override suspend fun refresh(body: RefreshRequest) = Response.success(RefreshResponse(true, "access", 900, "rotated"))
+                override suspend fun websiteHandoff(authorization: String, body: WebsiteHandoffRequest) = Response.success(WebsiteHandoffResponse(true, url, 120))
+            }
+            val repo = repository(api, FakeCredentialStore("refresh"))
+            var opened = false
+            assertTrue(repo.openWebsite("https://hskai.app/uz/") { opened = true; true } is ApiResult.Failure)
+            assertTrue(!opened)
+            assertEquals("access", repo.accessToken().success())
+        }
+        val api = object : FakeAuthApi() {
+            override suspend fun refresh(body: RefreshRequest) = Response.success(RefreshResponse(true, "access", 900, "rotated"))
+            override suspend fun websiteHandoff(authorization: String, body: WebsiteHandoffRequest): Response<WebsiteHandoffResponse> = errorResponse(503, "{}")
+        }
+        var opened = false
+        assertTrue(repository(api, FakeCredentialStore("refresh")).openWebsite("https://hskai.app/") { opened = true; true } is ApiResult.Failure)
+        assertTrue(!opened)
+    }
+
+    @Test fun `only first party public pages receive account transfer`() {
+        for (url in listOf("https://hskai.app", "https://hskai.app/", "https://hskai.app/tj/news/", "https://hskai.app/ru/guide/subscription/", "https://hskai.app/knowledge/")) assertTrue(websiteDestination(url) != null)
+        for (url in listOf("https://hskai.app.evil/uz/", "https://evil@hskai.app/uz/", "https://hskai.app:444/uz/", "http://hskai.app/uz/", "https://hskai.app/privacy", "https://hskai.app/terms", "https://hskai.app/account-deletion", "https://hskai.app/iphone-pwa/checkout", "https://hskai.app/api/v3/auth", "https://hskai.app/uz/#t=secret")) assertNull(url, websiteDestination(url))
     }
 
     private fun pendingLink() = PendingLink(

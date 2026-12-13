@@ -56,8 +56,11 @@ LINK_FLOWS = frozenset({TELEGRAM_FLOW}) | OAUTH_FLOWS
 # Telegram Mini App -> learner PWA one-time handoff. Deliberately NOT a member
 # of LINK_FLOWS: `start_link` can never create such a row, the bot can never
 # approve it and no provider callback matches it. Only PwaAuthService issues
-# and redeems it, for an already verified Telegram learner.
+# and redeems it, for an already verified learner. Android website transfers
+# additionally bind the native source session and revalidate it at redemption.
 MINIAPP_HANDOFF_FLOW = "miniapp"
+ANDROID_WEBSITE_HANDOFF_FLOW = "android_pwa"
+BROWSER_HANDOFF_FLOWS = (MINIAPP_HANDOFF_FLOW, ANDROID_WEBSITE_HANDOFF_FLOW)
 
 # "signin" rows may be exchanged for a session. "link" rows only attach an
 # identity to an already authenticated user and must NEVER mint tokens.
@@ -431,7 +434,7 @@ class DesktopAuthService:
                 # This limiter protects the anonymous public start. Handoffs
                 # are issued to verified learners under their own per-account
                 # limit and must not be able to throttle everyone's sign-in.
-                DesktopLinkRequest.flow != MINIAPP_HANDOFF_FLOW,
+                DesktopLinkRequest.flow.not_in(BROWSER_HANDOFF_FLOWS),
             )
         )
         if int(global_result.scalar() or 0) >= global_limit:

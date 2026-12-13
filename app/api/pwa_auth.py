@@ -2582,14 +2582,18 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     current_cookie=request.cookies.get(PWA_SESSION_COOKIE),
                     switch=payload.switch,
                 )
-            await _handoff_event(
-                "pwa_handoff_completed", user=user, link_request_id=link_id,
-                source="pwa_handoff",
-            )
+            website_path = PwaAuthService.website_destination(payload.token)
+            if website_path is None:
+                await _handoff_event(
+                    "pwa_handoff_completed", user=user, link_request_id=link_id,
+                    source="pwa_handoff",
+                )
             # Inspect the purpose only after successful one-time redemption.
             match = re.fullmatch(r"(trial|pro)_[A-Za-z0-9_-]{43}", payload.token)
             intent = match[1] if match else None
             result = {"ok": True, "status": "complete"}
+            if website_path is not None:
+                result["website_path"] = website_path
             if intent:
                 result["resume_subscription"] = True
             response = JSONResponse(result, headers=_NO_STORE)
@@ -2600,8 +2604,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     PWA_SESSION_COOKIE, cookie, max_age=PWA_SESSION_AGE_SECONDS,
                     path="/", secure=True, httponly=True, samesite="lax",
                 )
-                # An unfinished provider sign-in in this browser must not
-                # replace the handed-over learner from a stale callback.
+            # Clear stale provider proofs even when reusing the same owner's cookie.
+            if cookie is not None or any(key in request.cookies for key in (PWA_TELEGRAM_COOKIE, PWA_OAUTH_COOKIE)):
                 _clear_cookie(response, PWA_TELEGRAM_COOKIE)
                 response.delete_cookie(
                     PWA_OAUTH_COOKIE, path="/", secure=True,

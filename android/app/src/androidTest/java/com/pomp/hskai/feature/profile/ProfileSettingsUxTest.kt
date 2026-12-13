@@ -71,6 +71,8 @@ class ProfileSettingsUxTest {
         onSettingsVisibilityChange: (Boolean) -> Unit = {},
         studySettings: ProfileSettingsState = ProfileSettingsState(),
         onStudyToggle: (Boolean) -> Unit = {},
+        onOpenSupport: (String) -> Unit = {},
+        websiteOpening: Boolean = false,
     ) {
         ProfileScreen(
             account = LinkedAccount("Test learner", AppLanguage.UZBEK, "hsk1", "pro", true),
@@ -80,7 +82,8 @@ class ProfileSettingsUxTest {
             settings = studySettings, courseProgress = null, courseUser = null,
             dailyXp = 10, dailyGoal = 20, notificationsEnabled = true,
             onOpenFriends = {}, onOpenGoal = {}, onOpenLanguage = {}, onToggleNotifications = onStudyToggle,
-            onOpenWidget = {}, onOpenSupport = {}, onRefresh = onRefresh,
+            onOpenWidget = {}, onOpenSupport = onOpenSupport, onRefresh = onRefresh,
+            websiteOpening = websiteOpening,
             onLogout = {}, onUnlinkDevice = {}, onSaveProfile = onSave,
             onSelectLanguage = onSelectLanguage, onSelectGoal = onSelectGoal,
             onSettingsVisibilityChange = onSettingsVisibilityChange,
@@ -100,6 +103,21 @@ class ProfileSettingsUxTest {
         compose.onNodeWithText(text(R.string.hsk_course_notif)).performClick()
         compose.onNode(isToggleable()).assertIsEnabled().performClick()
         compose.runOnIdle { assertEquals(listOf(false), choices) }
+    }
+
+    @Test fun websiteEntryUsesTheSameAccountNavigationInBothFlavors() {
+        val opened = mutableListOf<String>()
+        compose.setContent { PompHskAiTheme { Profile(onOpenSupport = opened::add) } }
+        compose.onNodeWithContentDescription(text(R.string.profile_mini_settings)).performClick()
+        compose.onNodeWithTag("profile-settings-scroll").performScrollToNode(
+            androidx.compose.ui.test.hasText(text(R.string.hsk_common_action_openWebsite)))
+        val folder = File(context.getExternalFilesDir(null), "profile-settings-qa").apply { mkdirs() }
+        val bitmap = compose.onNodeWithTag("profile-settings-surface").captureToImage().asAndroidBitmap()
+        File(folder, "website-${com.pomp.hskai.BuildConfig.FLAVOR}.png").outputStream().use {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+        }
+        compose.onNodeWithText(text(R.string.hsk_common_action_openWebsite)).assertIsEnabled().performClick()
+        compose.runOnIdle { assertEquals(listOf("https://hskai.app/uz/"), opened) }
     }
 
     @Test fun settingsNavigateInlineAndRestoreTheHostBottomBar() {

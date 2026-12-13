@@ -7,8 +7,12 @@ callback is permitted to approve a PWA sign-in. Feature is disabled by default.
 
 from __future__ import annotations
 
+import base64
 import hmac
+import re
 import secrets
+from collections import Counter
+from urllib.parse import parse_qsl, urlencode, urlsplit
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -17,10 +21,12 @@ from sqlalchemy import func, select, text, update, or_
 from app.db.models.desktop import DesktopDevice, DesktopLinkRequest, DesktopSession
 from app.db.models.user import User
 from app.db.models.user_identity import UserIdentity
-from app.public_site.render import public_origin
+from app.public_site.render import attribution, public_origin
+from app.public_site.content import HOME_PATHS, PAGES, REFERENCE_PAGES
 from app.services.desktop_app_promo_settings_service import get_desktop_app_promo_settings
 from app.services.desktop_auth_service import (
-    MINIAPP_HANDOFF_FLOW, DesktopAuthError, DesktopAuthService,
+    MINIAPP_HANDOFF_FLOW, ANDROID_WEBSITE_HANDOFF_FLOW, BROWSER_HANDOFF_FLOWS,
+    DesktopAuthError, DesktopAuthService,
 )
 from app.services.native_oauth_service import NativeOAuthService, redirect_base_url
 from app.services.user_access_state_service import UserAccessState, UserAccessStateService
@@ -225,6 +231,54 @@ class PwaAuthService:
         user = await UserRepository(self.session).get_by_telegram_id(int(telegram_id))
         if user is None or UserAccessStateService.classify(user) == UserAccessState.BLOCKED:
             raise PwaAuthError("pwa_handoff_user_unavailable", status_code=403)
+        return await self._issue_browser_handoff(user, language=language, intent=intent)
+
+    @staticmethod
+    def website_destination(secret: str) -> str | None:
+        if not secret.startswith("web."):
+            return None
+        match = re.fullmatch(r"web\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]{43}", secret)
+        try:
+            path = base64.b64decode(match[1] + "=" * (-len(match[1]) % 4),
+                                   altchars=b"-_", validate=True).decode("ascii") if match else ""
+        except (ValueError, UnicodeError):
+            path = ""
+        if path not in PAGES and path not in REFERENCE_PAGES:
+            raise PwaAuthError("pwa_handoff_invalid")
+        return path
+
+    async def issue_android_website_handoff(self, *, access_token: str, destination: str) -> str:
+        """Native bearer authority, with a source-session proof rechecked at redemption."""
+        require_pwa_enabled(self.settings)
+        context = await self.desktop.authenticate(access_token)
+        user = context.user
+        if (context.device.platform != "android"
+                or UserAccessStateService.classify(user) == UserAccessState.BLOCKED):
+            raise PwaAuthError("pwa_handoff_user_unavailable", status_code=403)
+        try:
+            parsed = urlsplit(destination)
+        except ValueError:
+            raise PwaAuthError("pwa_handoff_destination_invalid", status_code=422) from None
+        if any(ord(char) < 32 or ord(char) == 127 for char in destination):
+            raise PwaAuthError("pwa_handoff_destination_invalid", status_code=422)
+        if (parsed.scheme or parsed.netloc or parsed.fragment
+                or (parsed.path not in PAGES and parsed.path not in REFERENCE_PAGES)):
+            raise PwaAuthError("pwa_handoff_destination_invalid", status_code=422)
+        language = user.language if user.language in {"uz", "ru", "tj"} else "ru"
+        path = (HOME_PATHS["tg" if language == "tj" else language]
+                if parsed.path == "/" else parsed.path)
+        pairs = parse_qsl(parsed.query, keep_blank_values=True)
+        counts = Counter(key for key, _ in pairs)
+        tags = attribution({key: value for key, value in pairs
+                            if counts[key] == 1})
+        _, secret, _ = await self._issue_browser_handoff(
+            user, language=language, source_session_id=context.session.id, destination=path,
+        )
+        return (f"{pwa_origin(self.settings)}/iphone-pwa/handoff"
+                f"#t={secret}&lang={language}" + ("&" + urlencode(tags) if tags else ""))
+
+    async def _issue_browser_handoff(self, user, *, language=None, intent=None,
+                                     source_session_id=None, destination=None):
         # Serialize one learner's issuance without holding their user row:
         # redemption locks request -> user, so a user lock here could deadlock.
         if self.session.get_bind().dialect.name == "postgresql":
@@ -236,7 +290,7 @@ class PwaAuthService:
         now = _now()
         own = (
             DesktopLinkRequest.platform == PWA_PLATFORM,
-            DesktopLinkRequest.flow == MINIAPP_HANDOFF_FLOW,
+            DesktopLinkRequest.flow.in_(BROWSER_HANDOFF_FLOWS),
             DesktopLinkRequest.approved_user_id == user.id,
         )
         recent = await self.session.scalar(
@@ -259,7 +313,12 @@ class PwaAuthService:
         secret = secrets.token_urlsafe(32)
         # Bind the optional navigation purpose inside the existing one-time
         # HMAC. Editing it invalidates redemption, including account switches.
-        if intent in {"trial", "pro"}:
+        if destination is not None:
+            encoded = base64.urlsafe_b64encode(destination.encode("ascii")).decode().rstrip("=")
+            secret = f"web.{encoded}.{secret}"
+            if len(secret) > 200:
+                raise PwaAuthError("pwa_handoff_destination_invalid", status_code=422)
+        elif intent in {"trial", "pro"}:
             secret = intent + "_" + secret
         row = DesktopLinkRequest(
             id=str(uuid4()),
@@ -270,7 +329,8 @@ class PwaAuthService:
             installation_key_hash=self.desktop._hash("installation", secrets.token_urlsafe(32)),
             platform=PWA_PLATFORM, app_version="1.0.0",
             language=language if language in {"uz", "ru", "tj"} else None,
-            flow=MINIAPP_HANDOFF_FLOW, intent="signin", status="approved",
+            flow=ANDROID_WEBSITE_HANDOFF_FLOW if source_session_id else MINIAPP_HANDOFF_FLOW,
+            bind_session_id=source_session_id, intent="signin", status="approved",
             approved_user_id=user.id, approved_telegram_id=user.telegram_id,
             approved_at=now,
             expires_at=now + timedelta(seconds=PWA_HANDOFF_TTL_SECONDS),
@@ -301,24 +361,42 @@ class PwaAuthService:
         )).scalar_one_or_none()
         if (
             row is None or row.platform != PWA_PLATFORM
-            or row.flow != MINIAPP_HANDOFF_FLOW or row.intent != "signin"
+            or row.flow not in BROWSER_HANDOFF_FLOWS or row.intent != "signin"
             or row.status != "approved" or row.consumed_at is not None
-            or not row.approved_user_id or not row.approved_telegram_id
+            or not row.approved_user_id
+            or (row.flow == MINIAPP_HANDOFF_FLOW and not row.approved_telegram_id)
         ):
             # Unknown, already used and superseded links are indistinguishable.
             raise PwaAuthError("pwa_handoff_invalid")
         if (_aware(row.expires_at) or _now()) <= _now():
             raise PwaAuthError("pwa_handoff_expired", status_code=410)
-        await self._require_handoff_routing()
+        native_destination = self.website_destination(secret)
+        if (row.flow == ANDROID_WEBSITE_HANDOFF_FLOW) != (native_destination is not None):
+            raise PwaAuthError("pwa_handoff_invalid")
+        if row.flow == MINIAPP_HANDOFF_FLOW:
+            await self._require_handoff_routing()
         user = (await self.session.execute(
             select(User).where(User.id == row.approved_user_id)
             .with_for_update().execution_options(populate_existing=True)
         )).scalar_one_or_none()
         if (
             user is None or UserAccessStateService.classify(user) == UserAccessState.BLOCKED
-            or int(user.telegram_id or 0) != int(row.approved_telegram_id)
+            or (row.flow == MINIAPP_HANDOFF_FLOW
+                and int(user.telegram_id or 0) != int(row.approved_telegram_id))
         ):
             raise PwaAuthError("pwa_handoff_owner_invalid", status_code=403)
+        if row.flow == ANDROID_WEBSITE_HANDOFF_FLOW:
+            source = (await self.session.execute(
+                select(DesktopSession, DesktopDevice)
+                .join(DesktopDevice, DesktopDevice.id == DesktopSession.device_id)
+                .where(DesktopSession.id == row.bind_session_id,
+                       DesktopDevice.user_id == user.id, DesktopDevice.platform == "android")
+                .with_for_update().execution_options(populate_existing=True)
+            )).one_or_none()
+            if (source is None or source[0].revoked_at is not None
+                    or source[1].revoked_at is not None
+                    or (_aware(source[0].expires_at) or _now()) <= _now()):
+                raise PwaAuthError("pwa_handoff_source_unavailable", status_code=403)
         current_user = None
         if current_cookie:
             try:
@@ -358,7 +436,7 @@ class PwaAuthService:
         # installed/browser sessions, Telegram, Android, or Desktop sessions.
         # Do it in the same transaction as the newly minted session.
         previous_sessions = []
-        if row.bind_session_id:
+        if row.bind_session_id and row.flow != ANDROID_WEBSITE_HANDOFF_FLOW:
             previous_sessions.append(DesktopSession.id == row.bind_session_id)
         if isinstance(replace_cookie, str) and 32 <= len(replace_cookie) <= 200:
             previous_sessions.append(

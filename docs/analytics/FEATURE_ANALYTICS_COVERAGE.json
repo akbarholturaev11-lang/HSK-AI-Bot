@@ -3250,7 +3250,7 @@
       "platforms": {
         "android": {
           "status": "partial",
-          "reason": "Basic Statistics reads APK and Play stages; an opened listing is not an install, and there is no duplicate V10 funnel."
+          "reason": "Basic Statistics reads APK and Play stages; an opened listing is not an install, and there is no duplicate V10 funnel. Native website sign-in continuity has no separate conversion counter and never increments the iPhone activation funnel."
         },
         "telegram": {
           "status": "partial",
@@ -4258,7 +4258,8 @@
     {
       "path": "app/api/android_auth.py",
       "flows": [
-        "client_activity"
+        "client_activity",
+        "distribution_handoff"
       ]
     },
     {
@@ -4596,7 +4597,7 @@
     },
     {
       "path": "app/services/pwa_auth_service.py",
-      "reason": "Website subscription continuation scopes the existing single-use Mini App secret to Trial or Pro before hashing. The authenticated handoff is still counted once by the existing issue and redeem writers. No navigation creates a conversion, payment or trial event. Replay and actor mismatch are exercised in test_pwa_telegram_handoff."
+      "reason": "Android Direct and Play website navigation reuses a verified native session and the existing one-use PWA exchange. It emits no new install, signup, iPhone handoff, trial or payment event. Native transfers deliberately skip the iPhone activation/cooldown writers, whose existing Mini App meanings and counters remain unchanged. Current-session/revoked-source/mismatch/replay tests are in test_pwa_telegram_handoff; existing auth diagnostics record fixed route failures without URLs or proofs."
     },
     {
       "path": "app/api/pwa_auth.py",
@@ -4661,6 +4662,10 @@
     {
       "path": "app/services/course_lesson_plan_service.py",
       "reason": "Learning Loop 4.1 (2026-12-07): the optional lesson_plan may place one common probe (identity, purpose, part and anchor only; no prompt, options or key) in both arms, reserving one unit and one optional slot under D2. In the only slot the treatment records non_delivery reserved_slots and nothing is appended; a probe that does not fit is recorded as probe_non_delivery in the plan, and a control context without a fitting probe keeps the exact base plan. The planner writes no event, fact, XP or progress; lesson start, completion, grading and every analytics event are unchanged. tests/test_course_lesson_plan_service.py covers both arms on all real probe parts. 4.3: explicitly identified probe shown/answer diagnostics are excluded in SQL before the existing 24-fact history limit, so the common assessment cannot evict scene/mission history or create treatment novelty history. Existing owner/time/source/rubric restrictions and one-query bound remain; the PostgreSQL history chain covers a newer 40-probe stream."
+    },
+    {
+      "path": "app/api/android_auth.py",
+      "reason": "Android Direct and Play website navigation reuses a verified native session and the existing one-use PWA exchange. It emits no new install, signup, iPhone handoff, trial or payment event. Native transfers deliberately skip the iPhone activation/cooldown writers, whose existing Mini App meanings and counters remain unchanged. Current-session/revoked-source/mismatch/replay tests are in test_pwa_telegram_handoff; existing auth diagnostics record fixed route failures without URLs or proofs."
     }
   ],
   "monitoring": {

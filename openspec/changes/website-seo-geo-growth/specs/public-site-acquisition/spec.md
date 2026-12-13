@@ -36,6 +36,11 @@ Public pages SHALL provide distinct, accurate, accessible human-readable content
 - **THEN** the existing platform-specific destination and permitted language handoff remain functional, including actual Android availability and iPhone browser PWA without a false native App Store claim
 
 ### Requirement: Subscription entry and account continuity
+
+#### Scenario: Android Direct or Play opens the public website
+- **WHEN** a signed-in Android learner opens the first-party website using the existing app navigation
+- **THEN** both distributions SHALL use a short-lived, single-use transfer bound to the canonical user, verified native source session and allowlisted public destination; redemption SHALL recheck source session/device and blocked state, support Google-only accounts, reuse the same browser account or require explicit mismatch choice, and never expose native credentials, merge providers, count an installation or create a Play purchase action
+
 Public Trial/Pro links SHALL preserve the requested subscription purpose through existing verified sign-in; permitted authenticated client entries SHALL resume the intended subscription flow for the same canonical source account without unnecessary reauthentication. Opening a link SHALL NOT activate Trial, purchase Pro, merge identities or silently switch a different authenticated browser account.
 #### Scenario: Anonymous or authenticated public visitor
 - **WHEN** a visitor follows a Trial or Pro link

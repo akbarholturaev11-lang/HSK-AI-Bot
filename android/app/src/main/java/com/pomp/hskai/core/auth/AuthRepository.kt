@@ -17,6 +17,7 @@ import com.pomp.hskai.data.api.OAuthAssertRequest
 import com.pomp.hskai.data.api.OAuthStartRequest
 import com.pomp.hskai.data.api.RefreshRequest
 import com.pomp.hskai.data.api.RevokeRequest
+import com.pomp.hskai.data.api.WebsiteHandoffRequest
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -472,6 +473,40 @@ class AuthRepository(
 
     internal data class AuthenticatedSession(val token: String, val generation: Long)
 
+    /** Transfers this verified account to the public site, in either Android flavor. */
+    suspend fun openWebsite(url: String, launch: (String) -> Boolean): ApiResult<Unit> {
+        val destination = websiteDestination(url) ?: return ApiResult.Failure(ApiError.Unknown)
+        val session = when (val proof = authenticatedSession()) {
+            is ApiResult.Failure -> return proof
+            is ApiResult.Success -> proof.value
+        }
+        val result = apiCall(DiagTags.LOGIN, session.token) {
+            api.websiteHandoff("Bearer ${session.token}", WebsiteHandoffRequest(destination))
+        }
+        currentCoroutineContext().ensureActive()
+        if (!sessionIsCurrent(session.generation)) return ApiResult.Failure(ApiError.SessionExpired)
+        return when (result) {
+            is ApiResult.Failure -> {
+                if (result.error is ApiError.SessionExpired) invalidateSessionIfCurrent(session.generation)
+                result
+            }
+            is ApiResult.Success -> {
+                val body = result.value
+                if (!body.ok || body.expiresIn !in 1..120 || !isWebsiteHandoffUrl(body.url)) {
+                    ApiResult.Failure(ApiError.Unknown)
+                } else {
+                    var opened = false
+                    val current = withCurrentSession(session.generation) { opened = launch(body.url) }
+                    when {
+                        !current -> ApiResult.Failure(ApiError.SessionExpired)
+                        !opened -> ApiResult.Failure(ApiError.Unknown)
+                        else -> ApiResult.Success(Unit)
+                    }
+                }
+            }
+        }
+    }
+
     internal suspend fun authenticatedSession(): ApiResult<AuthenticatedSession> {
         val token = when (val result = accessToken()) {
             is ApiResult.Failure -> return result
@@ -708,6 +743,26 @@ class AuthRepository(
 internal fun isUsablePendingProof(requestId: String, pollingSecret: String, expiresIn: Int): Boolean =
     Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}").matches(requestId) &&
         pollingSecret.length in 32..512 && !pollingSecret.any(Char::isWhitespace) && expiresIn in 1..1800
+
+/** Legal, provider, API and checkout links keep their own transport. The server
+ * checks the actual public-page inventory before issuing a one-time proof. */
+internal fun websiteDestination(value: String): String? = runCatching {
+    val uri = URI(value)
+    if (uri.scheme != "https" || uri.rawAuthority != "hskai.app" || uri.rawFragment != null) return@runCatching null
+    val path = uri.rawPath.orEmpty().ifEmpty { "/" }
+    if (path != "/" && path !in setOf("/knowledge/", "/release-notes/") &&
+        !Regex("/(uz|ru|tj)/(?:[a-z0-9-]+/)*").matches(path.orEmpty())) return@runCatching null
+    val destination = path + (uri.rawQuery?.let { "?" + it } ?: "")
+    destination.takeIf { it.length <= 1024 }
+}.getOrNull()
+
+internal fun isWebsiteHandoffUrl(value: String): Boolean = runCatching {
+    val uri = URI(value)
+    uri.scheme == "https" && uri.rawAuthority == "hskai.app" &&
+        uri.rawPath == "/iphone-pwa/handoff" && uri.rawQuery == null &&
+        Regex("t=web\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{43}&lang=(uz|ru|tj)(?:&(?:source|utm_source|utm_medium|utm_campaign|utm_term|utm_content)=[A-Za-z0-9_%+.-]*)*")
+            .matches(uri.rawFragment.orEmpty()) && value.length <= 1600
+}.getOrDefault(false)
 
 /** Only the requested provider's authorization endpoint may leave this app. */
 internal fun isProviderAuthorizationUrl(provider: AuthProvider, value: String): Boolean = runCatching {
