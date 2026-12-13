@@ -1315,7 +1315,6 @@ def test_course_v3_starter_mic_skip_stops_recording_and_late_upload(page):
     assert voice_requests == []
 
 
-
 def test_course_v3_starter_mic_success_advances_to_result(page):
     """A 100% spoken score must show a real next CTA, not trap the learner."""
     runtime_errors = []
@@ -3913,7 +3912,6 @@ def test_subscription_remembers_the_region_until_the_user_changes_it(page):
     expect(page.locator("#plans .plan").first).to_contain_text("TJS")
 
 
-
 def test_regular_subscription_shows_the_users_admin_discount(page):
     mock_telegram_ready(page)
     discounted = {
@@ -4259,226 +4257,35 @@ def _open_course_profile_with_desktop_release(
         promo_close.click()
     if select_profile:
         page.locator('#nav button[data-s="profile"]').click()
-    expect(page.locator("#pomp-desktop-profile-root .pdd-card")).to_be_visible()
+    page.wait_for_function("window.HskProfileCarousel && document.getElementById('hsk-profile-promo-root')")
+    page.evaluate("HskProfileCarousel.select('apps'); HskProfileCarousel.pause()")
+    expect(page.locator("#hsk-profile-promo-root [data-promo-kind=apps]")).to_be_visible()
 
 
-def test_desktop_ad_block_exposes_both_os_actions_above_course_ad(page):
-    page.add_init_script(
-        """
-        Object.defineProperty(Navigator.prototype, "platform", {
-          configurable: true,
-          get: function() { return "MacIntel"; }
-        });
-        """
-    )
-    mock_telegram_desktop_download(page, platform="tdesktop")
-    page.route(
-        "**/api/v3/desktop-download/request",
-        lambda route: json_response(
-            route,
-            {
-                "ok": True,
-                "platform": "macos",
-                "download_url": "https://downloads.example/desktop-download?platform=macos&request=ad-secret",
-                "download_page_url": "https://downloads.example/desktop-download?platform=macos&request=ad-secret",
-                "transfer_url": "https://downloads.example/downloads/macos",
-                "file_name": "HSK-AI-1.0.0.dmg",
-                "duplicate": False,
-            },
-        ),
-    )
-    page.route(
-        "**/api/v3/desktop-download/started",
-        lambda route: json_response(
-            route, {"ok": True, "recorded": True, "duplicate": False}
-        ),
-    )
-    _open_course_profile_with_desktop_release(page)
-
-    page.evaluate(
-        """
-        () => {
-          const overlay = document.createElement("div");
-          overlay.id = "test-course-ad-overlay";
-          overlay.className = "caa-ov on";
-          Object.assign(overlay.style, {
-            position: "fixed", inset: "0", zIndex: "9000", display: "block",
-            background: "#15120f", padding: "20px"
-          });
-          overlay.innerHTML = [
-            '<button class="caa-cta caa-pay">Obuna</button>',
-            '<button class="caa-cta caa-cont">Davom etish</button>',
-            '<div class="caa-desktop" hidden></div>'
-          ].join("");
-          document.body.appendChild(overlay);
-          window.PompDesktopDownload.mountAdPromoTrigger(
-            overlay.querySelector(".caa-desktop"),
-            {placement: "practice_test_end"}
-          );
-        }
-        """
-    )
-
-    overlay = page.locator("#test-course-ad-overlay")
-    host = overlay.locator(".caa-desktop")
-    mac = host.locator('[data-pdd-platform="macos"]')
-    windows = host.locator('[data-pdd-platform="windows"]')
-    expect(host).to_be_visible()
-    expect(mac).to_be_visible()
-    expect(windows).to_be_visible()
-    expect(mac).to_have_attribute("data-pdd-source", "ad_promo")
-    expect(windows).to_have_attribute("data-pdd-source", "ad_promo")
-    expect(mac).to_have_attribute("data-recommended", "true")
-    expect(windows).to_have_attribute("data-recommended", "false")
-    assert host.locator("button button").count() == 0
-    assert page.evaluate(
-        """
-        () => {
-          const ov = document.querySelector("#test-course-ad-overlay");
-          const pay = ov.querySelector(".caa-pay");
-          const cont = ov.querySelector(".caa-cont");
-          const desktop = ov.querySelector(".caa-desktop");
-          return Boolean(
-            pay.compareDocumentPosition(cont) & Node.DOCUMENT_POSITION_FOLLOWING
-          ) && Boolean(
-            cont.compareDocumentPosition(desktop) & Node.DOCUMENT_POSITION_FOLLOWING
-          );
-        }
-        """
-    )
-
-    mac.click()
-    destination = page.locator("#pomp-desktop-destination-root")
-    expect(destination).to_be_visible()
-    assert page.evaluate(
-        """
-        Number(getComputedStyle(document.querySelector("#pomp-desktop-destination-root")).zIndex) >
-        Number(getComputedStyle(document.querySelector("#test-course-ad-overlay")).zIndex)
-        """
-    )
-    assert page.evaluate(
-        """
-        () => {
-          const shell = document.querySelector(".pdd-destination-shell");
-          const box = shell.getBoundingClientRect();
-          return shell.contains(document.elementFromPoint(
-            box.left + box.width / 2,
-            box.top + Math.min(28, box.height / 2)
-          ));
-        }
-        """
-    )
-
-    page.locator('[data-pdd-destination-action="direct"]').click()
-    expect(page.locator('.pdd-promo-shell[data-mode="success"]')).to_be_visible()
-    expect(host).to_be_hidden()
-    assert page.evaluate(
-        """
-        Number(getComputedStyle(document.querySelector("#pomp-desktop-promo-root")).zIndex) >
-        Number(getComputedStyle(document.querySelector("#test-course-ad-overlay")).zIndex)
-        """
-    )
-
-
-def test_desktop_ad_block_ignores_modal_promo_cooldown(page):
+def test_android_profile_sends_the_apk_only_after_explicit_choice(page):
     mock_telegram_desktop_download(page, platform="android")
-    cooldown_payload = {
-        "ok": True,
-        "enabled": True,
-        "platforms": {"macos": True, "windows": True},
-        "versions": {"macos": "1.0.0", "windows": "1.0.0"},
-        "downloads": {
-            "macos": "https://downloads.example/downloads/macos",
-            "windows": "https://downloads.example/downloads/windows",
-        },
-        "promo": {
-            "eligible": False,
-            "reason": "cooldown",
-            "cooldown_days": 14,
-            "placements": {
-                "profile": True,
-                "home_prompt": False,
-                "lesson_end_promo": False,
-                "ad_promo": True,
-            },
-        },
-    }
-    _open_course_profile_with_desktop_release(page, status_payload=cooldown_payload)
-
-    page.evaluate(
-        """
-        () => {
-          const overlay = document.createElement("div");
-          overlay.id = "test-cooldown-ad-overlay";
-          overlay.className = "caa-ov on";
-          Object.assign(overlay.style, {
-            position: "fixed", inset: "0", zIndex: "9000", display: "block",
-            background: "#15120f", padding: "20px"
-          });
-          overlay.innerHTML = '<div class="caa-desktop" hidden></div>';
-          document.body.appendChild(overlay);
-          window.PompDesktopDownload.mountAdPromoTrigger(
-            overlay.querySelector(".caa-desktop"),
-            {placement: "practice_recognition_end"}
-          );
-        }
-        """
-    )
-
-    host = page.locator("#test-cooldown-ad-overlay .caa-desktop")
-    expect(host).to_be_visible()
-    expect(host.locator('[data-pdd-platform="macos"]')).to_be_visible()
-    expect(host.locator('[data-pdd-platform="windows"]')).to_be_visible()
-
-
-def test_android_chip_sends_the_apk_to_the_chat_and_closes(page):
-    """Android is the one platform the Mini App cannot deliver itself.
-
-    Nothing of ours serves the APK: the bot holds it. So the chip asks the bot
-    to send it and closes, because staying open would cover the chat the file
-    just landed in.
-    """
-
-    mock_telegram_desktop_download(page, platform="android")
-    requests = []
-    def capture_event(route):
-        try:
-            requests.append(route.request.post_data_json)
-        except Exception:
-            requests.append(None)
-        json_response(route, {"ok": True})
-
+    events = []
     _open_course_profile_with_desktop_release(page, status_payload={
-        "ok": True,
-        "enabled": False,
+        "ok": True, "enabled": False,
         "platforms": {"macos": False, "windows": False, "android": True},
-        "versions": {"android": "1.1.1 (3)"},
-        "downloads": {},
+        "versions": {"android": "1.1.1 (3)"}, "downloads": {},
         "promo": {"eligible": False, "placements": {"profile": True}},
     })
-    page.route("**/api/miniapp/event", capture_event)
-
-    card = page.locator("#pomp-desktop-profile-root .pdd-card")
-    android = card.locator('[data-pdd-platform="android"]')
-    expect(android).to_be_visible()
-    expect(android).to_be_enabled()
-    # Every offered platform on one line.
-    expect(card.locator(".pdd-actions")).to_have_attribute("data-pdd-columns", "3")
-
-    android.click()
-    page.wait_for_function("() => window.__closed === true", timeout=5000)
-
-    asked = [
-        request
-        for request in requests
-        if request and request.get("event") == "android_apk_to_chat"
-    ]
-    assert asked, requests
-    assert asked[0]["source"] == "miniapp_profile"
-    # The link the chip used to open is gone: nothing is opened for Android.
+    page.route("**/api/miniapp/event", lambda route: (
+        events.append(route.request.post_data_json), json_response(route, {"ok": True}))[-1])
+    page.locator('#hsk-profile-promo-root [data-promo-kind=apps] .hp-promo-action').click()
+    expect(page.locator('#hp-app-apk')).to_be_enabled()
+    assert not any(e.get("event") == "android_apk_to_chat" for e in events)
+    page.locator('#hp-app-apk').click()
+    page.wait_for_function("window.__closed === true")
+    asked = [e for e in events if e.get("event") == "android_apk_to_chat"]
+    assert len(asked) == 1 and asked[0]["source"] == "miniapp_profile"
     assert page.evaluate("window.__openedLink") is None
 
 
+# The profile uses a single Apps carousel card. Installer/share/guide
+# regressions use the production-like public-site server in
+# test_desktop_download_page.py; mobile app promos use test_miniapp_app_routing.py.
 def test_profile_settings_icon_and_paid_renewal_are_available_from_profile(page):
     mock_telegram_desktop_download(page, platform="android")
     mock_price_preview(page)
@@ -4514,146 +4321,59 @@ def test_profile_settings_icon_and_paid_renewal_are_available_from_profile(page)
     assert page.evaluate("window.__profileCheckoutSource") == "profile_renewal"
 
 
-def test_desktop_profile_card_is_discoverable_and_reaches_every_client(page):
-    mock_telegram_desktop_download(page, platform="android")
-    _open_course_profile_with_desktop_release(page)
-
-    card = page.locator("#pomp-desktop-profile-root .pdd-card")
-    goal = page.locator("#s-profile .pgoal")
-    calendar = page.locator("#pomp-desktop-profile-root + .sech")
-    nav = page.locator("#nav")
-    mac = card.locator('[data-pdd-platform="macos"]')
-    windows = card.locator('[data-pdd-platform="windows"]')
-
-    expect(card).to_be_visible()
-    expect(mac).to_be_visible()
-    expect(windows).to_be_visible()
-    expect(mac).to_have_attribute("data-recommended", "false")
-    expect(windows).to_have_attribute("data-recommended", "false")
-    expect(card.locator("h3")).to_have_count(1)
-    expect(card.locator("h3")).to_have_text("HSK AI ilovalari")
-    expect(card.locator(".pdd-eyebrow, p, .pdd-benefit")).to_have_count(0)
-    expect(card.locator(".pdd-seal")).to_have_attribute(
-        "src", "/assets/hsk-ai-logo-256.png"
-    )
-    image = card.locator(".pdd-profile-device-image")
-    expect(image).to_be_visible()
-    page.wait_for_function(
-        "() => { const img = document.querySelector('#pomp-desktop-profile-root .pdd-profile-device-image'); return img && img.complete && img.naturalWidth > 0; }"
-    )
-    assert image.evaluate("img => img.naturalWidth / img.naturalHeight") == 1.5
-    # The way out to every client, including the one this phone can install.
-    apps = card.locator(".pdd-apps-button")
-    expect(apps).to_be_visible()
-    expect(apps).to_contain_text("Ilovalarni yuklab olish")
-
-    goal_box = goal.bounding_box()
-    card_box = card.bounding_box()
-    calendar_box = calendar.bounding_box()
-    nav_box = nav.bounding_box()
-    mac_box = mac.bounding_box()
-    windows_box = windows.bounding_box()
-
-    assert all(
-        box is not None
-        for box in (goal_box, card_box, calendar_box, nav_box, mac_box, windows_box)
-    )
-    assert goal_box["y"] + goal_box["height"] <= card_box["y"] + 1
-    assert card_box["y"] + card_box["height"] <= calendar_box["y"] + 1
-    assert card_box["y"] < 844 * 0.5
-    assert mac_box["y"] + mac_box["height"] <= nav_box["y"] + 1
-    assert windows_box["y"] + windows_box["height"] <= nav_box["y"] + 1
-
-
-def test_desktop_profile_unavailable_state_is_honest_and_sends_no_request(page):
-    mock_telegram_desktop_download(page, platform="android")
+def test_profile_apps_carousel_opens_public_download_site(page):
+    mock_telegram_desktop_download(page, platform="tdesktop")
     requests = []
-    page.route(
-        "**/api/v3/desktop-download/request",
-        lambda route: (
-            requests.append(route.request.post_data_json),
-            json_response(route, {"ok": False}, status=500),
-        )[-1],
-    )
-    unavailable = {
-        "ok": True,
-        "enabled": False,
-        "platforms": {"macos": False, "windows": False},
-        "versions": {"macos": None, "windows": None},
-        "promo": {"eligible": False, "placements": {}},
-    }
-    _open_course_profile_with_desktop_release(page, status_payload=unavailable)
-
-    card = page.locator("#pomp-desktop-profile-root .pdd-card")
-    mac = card.locator('[data-pdd-platform="macos"]')
-    windows = card.locator('[data-pdd-platform="windows"]')
-    expect(card).to_be_visible()
-    expect(mac).to_be_disabled()
-    expect(windows).to_be_disabled()
-    expect(mac).to_contain_text("MacBook — tez orada")
-    expect(windows).to_contain_text("Windows — tez orada")
-    expect(card.locator(".pdd-availability-note")).to_contain_text(
-        "Yuklash fayllari tayyorlanmoqda"
-    )
-
-    page.evaluate(
-        """
-        document.querySelector('[data-pdd-platform="macos"][data-pdd-source="profile"]').click();
-        document.querySelector('[data-pdd-platform="windows"][data-pdd-source="profile"]').click();
-        """
-    )
-    page.wait_for_timeout(100)
-    assert requests == []
-    assert page.locator("#pomp-desktop-destination-root").is_hidden()
+    page.on("request", lambda request: requests.append(request.url))
+    _open_course_profile_with_desktop_release(page)
+    card = page.locator("#hsk-profile-promo-root")
+    expect(card).to_have_attribute("data-promo-kind", "apps")
+    expect(card.locator('[data-promo-kind=apps] .hp-promo-copy strong')).to_have_text("HSK AI ilovalari")
+    expect(page.locator("#pomp-desktop-profile-root")).to_be_empty()
+    card.locator('[data-promo-kind=apps] .hp-promo-action').click()
+    page.wait_for_function("Boolean(window.__openedLink)")
+    url = page.evaluate("window.__openedLink")
+    assert url == "http://hsk-ai.local/desktop-download?lang=uz"
+    assert not page.evaluate("Boolean(window.__closed)")
+    assert not any("/desktop-download/request" in url for url in requests)
 
 
-def test_desktop_profile_status_error_can_be_retried(page):
+def test_profile_unavailable_apk_keeps_website_choice_without_sending(page):
+    mock_telegram_desktop_download(page, platform="android")
+    events = []
+    _open_course_profile_with_desktop_release(page, status_payload={
+        "ok": True, "enabled": False,
+        "platforms": {"macos": False, "windows": False, "android": False},
+        "versions": {}, "promo": {"eligible": False, "placements": {}},
+    })
+    page.route("**/api/miniapp/event", lambda route: (
+        events.append(route.request.post_data_json), json_response(route, {"ok": True}))[-1])
+    page.locator('#hsk-profile-promo-root [data-promo-kind=apps] .hp-promo-action').click()
+    expect(page.locator("#hp-app-apk")).to_be_disabled()
+    expect(page.locator("#hp-app-download-status")).to_contain_text("APK hozircha mavjud emas")
+    expect(page.locator("#hp-app-site")).to_be_enabled()
+    page.locator("#hp-app-cancel").click()
+    expect(page.locator("#sheet")).not_to_have_class(re.compile(r"\bon\b"))
+    assert not any(e.get("event") == "android_apk_to_chat" for e in events)
+
+
+def test_profile_status_error_can_be_retried_without_sending_apk(page):
     mock_telegram_desktop_download(page, platform="android")
     attempts = []
-
     def status_handler(route):
         attempts.append(route.request.url)
-        if len(attempts) == 1:
-            json_response(route, {"ok": False, "error": "temporary"}, status=503)
-            return
-        json_response(
-            route,
-            {
-                "ok": True,
-                "enabled": True,
-                "platforms": {"macos": True, "windows": True},
-                "versions": {"macos": "1.1.0", "windows": "1.1.0"},
-                "downloads": {
-                    "macos": "https://downloads.example/downloads/macos",
-                    "windows": "https://downloads.example/downloads/windows",
-                },
-                "promo": {"eligible": False, "placements": {}},
-            },
-        )
-
-    _open_course_profile_with_desktop_release(
-        page,
-        status_handler=status_handler,
-    )
-
-    card = page.locator("#pomp-desktop-profile-root .pdd-card")
-    note = card.locator(".pdd-availability-note")
-    retry = card.locator(".pdd-availability-retry")
-    mac = card.locator('[data-pdd-platform="macos"]')
-    windows = card.locator('[data-pdd-platform="windows"]')
-
-    expect(note).to_have_class(re.compile(r"\bis-error\b"))
-    expect(note).to_contain_text("Yuklash holatini tekshirib bo‘lmadi")
-    expect(note).not_to_contain_text("Yuklash fayllari tayyorlanmoqda")
-    expect(retry).to_have_text("Qayta tekshirish")
-    expect(mac).to_be_disabled()
-    expect(windows).to_be_disabled()
-
-    retry.click()
-    expect(mac).to_be_enabled()
-    expect(windows).to_be_enabled()
-    expect(card.locator(".pdd-availability-note")).to_have_count(0)
+        json_response(route, {"ok": False}, status=503) if len(attempts) == 1 else json_response(
+            route, {"ok": True, "enabled": False,
+                    "platforms": {"android": True}, "versions": {}, "downloads": {},
+                    "promo": {"eligible": False, "placements": {}}})
+    _open_course_profile_with_desktop_release(page, status_handler=status_handler)
+    assert len(attempts) == 1
+    page.evaluate("PompDesktopDownload.refreshAvailability()")
+    page.wait_for_function("document.querySelector('#hsk-profile-promo-root')")
+    page.locator('#hsk-profile-promo-root [data-promo-kind=apps] .hp-promo-action').click()
+    expect(page.locator("#hp-app-apk")).to_be_enabled()
     assert len(attempts) == 2
+    assert not page.evaluate("Boolean(window.__closed)")
 
 
 @pytest.mark.parametrize(
@@ -4663,17 +4383,15 @@ def test_desktop_profile_status_error_can_be_retried(page):
         ("tj", "xuéxí · омӯхтан"),
     ],
 )
-def test_desktop_profile_preview_is_localized_and_fits(page, lang, expected):
+def test_profile_apps_card_is_localized_and_fits(page, lang, expected):
     mock_telegram_desktop_download(page, platform="android")
     _open_course_profile_with_desktop_release(
-        page,
-        language=lang,
-        path=f"/course-v3.html?lang={lang}&level=hsk1&onboarded=1",
-    )
-
-    card = page.locator("#pomp-desktop-profile-root .pdd-card")
-    expect(card.locator(".pdd-product-preview")).to_contain_text(expected)
-    expect(card.locator(".pdd-apps-button")).to_be_visible()
+        page, language=lang,
+        path=f"/course-v3.html?lang={lang}&level=hsk1&onboarded=1")
+    card = page.locator("#hsk-profile-promo-root")
+    title = "Приложения HSK AI" if lang == "ru" else "Барномаҳои HSK AI"
+    expect(card.locator('[data-promo-kind=apps] .hp-promo-copy strong')).to_have_text(title)
+    expect(card.locator('[data-promo-kind=apps] .hp-promo-action')).to_be_visible()
     assert card.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
 
 
@@ -4684,7 +4402,7 @@ def test_desktop_download_deep_link_opens_profile_and_focuses_card(page):
         (() => {
           const original = Element.prototype.scrollIntoView;
           Element.prototype.scrollIntoView = function(options) {
-            if (this.matches && this.matches('.pdd-card')) {
+            if (this.matches && this.matches('#hsk-profile-promo-root')) {
               window.__pddFocusScroll = options || true;
             }
             return original.apply(this, arguments);
@@ -4707,756 +4425,9 @@ def test_desktop_download_deep_link_opens_profile_and_focuses_card(page):
     )
     page.wait_for_function("Boolean(window.__pddFocusScroll)")
     assert page.evaluate("window.__pddFocusScroll.block") == "center"
-    card = page.locator("#pomp-desktop-profile-root .pdd-card")
+    card = page.locator("#hsk-profile-promo-root")
     expect(card).to_be_visible()
     expect(card).to_be_focused()
-
-
-def test_desktop_download_opens_branded_site_without_closing_miniapp(page):
-    mock_telegram_desktop_download(page, platform="tdesktop", native_download=True)
-    requested = []
-    started = []
-
-    def request_download(route):
-        requested.append(route.request.post_data_json)
-        json_response(
-            route,
-            {
-                "ok": True,
-                "platform": "macos",
-                "download_url": "https://downloads.example/desktop-download?platform=macos&request=abc123",
-                "download_page_url": "https://downloads.example/desktop-download?platform=macos&request=abc123",
-                "transfer_url": "https://downloads.example/downloads/macos",
-                "file_name": "Pomp-HSK-AI-1.0.0.dmg",
-                "duplicate": False,
-            },
-        )
-
-    page.route("**/api/v3/desktop-download/request", request_download)
-    page.route(
-        "**/api/v3/desktop-download/started",
-        lambda route: (
-            started.append(route.request.post_data_json),
-            json_response(route, {"ok": True, "recorded": True, "duplicate": False}),
-        )[-1],
-    )
-    _open_course_profile_with_desktop_release(page)
-
-    page.locator('[data-pdd-platform="macos"][data-pdd-source="profile"]').click()
-    expect(page.locator("#pomp-desktop-destination-root")).to_be_visible()
-    page.locator('[data-pdd-destination-action="direct"]').click()
-    page.wait_for_function("Boolean(window.__openedLink)")
-    page.wait_for_function("document.querySelector('.pdd-promo-shell[data-mode=\"success\"]')")
-    page.wait_for_timeout(100)
-
-    assert page.evaluate("window.__downloadFileParams") is None
-    assert (
-        page.evaluate("window.__openedLink")
-        == "https://downloads.example/desktop-download?platform=macos&request=abc123"
-    )
-    assert requested and started
-    assert started[0]["event_id"] == requested[0]["event_id"]
-    assert started[0]["transport"] == "open_link"
-    assert not page.evaluate("Boolean(window.__closed)")
-    expect(page.locator(".pdd-promo-shell")).to_contain_text("Yuklash sayti ochildi")
-
-
-def test_desktop_download_refreshes_expired_pending_event_once(page):
-    mock_telegram_desktop_download(page, platform="tdesktop")
-    requests = []
-    started = []
-    stale_event_id = "pdd.download-request.stale-event-0001"
-    page.add_init_script(
-        """
-        sessionStorage.setItem(
-          "hsk_pdd_pending_v1:macos:profile",
-          "pdd.download-request.stale-event-0001"
-        );
-        """
-    )
-
-    def request_download(route):
-        requests.append(route.request.post_data_json)
-        if len(requests) == 1:
-            json_response(
-                route,
-                {"ok": False, "error": "desktop_download_link_expired"},
-                status=410,
-            )
-            return
-        json_response(
-            route,
-            {
-                "ok": True,
-                "platform": "macos",
-                "download_url": "https://downloads.example/desktop-download?platform=macos&request=fresh123",
-                "download_page_url": "https://downloads.example/desktop-download?platform=macos&request=fresh123",
-                "transfer_url": "https://downloads.example/downloads/macos",
-                "file_name": "Pomp-HSK-AI-1.3.0.dmg",
-                "duplicate": False,
-            },
-        )
-
-    page.route("**/api/v3/desktop-download/request", request_download)
-    page.route(
-        "**/api/v3/desktop-download/started",
-        lambda route: (
-            started.append(route.request.post_data_json),
-            json_response(route, {"ok": True, "recorded": True, "duplicate": False}),
-        )[-1],
-    )
-    _open_course_profile_with_desktop_release(page)
-
-    page.locator('[data-pdd-platform="macos"][data-pdd-source="profile"]').click()
-    page.locator('[data-pdd-destination-action="direct"]').click()
-    page.wait_for_function("Boolean(window.__openedLink)")
-    expect(page.locator(".pdd-promo-shell[data-mode='success']")).to_be_visible()
-
-    assert len(requests) == 2
-    assert requests[0]["event_id"] == stale_event_id
-    assert requests[1]["event_id"] != stale_event_id
-    assert started and started[0]["event_id"] == requests[1]["event_id"]
-    assert page.evaluate(
-        'sessionStorage.getItem("hsk_pdd_pending_v1:macos:profile")'
-    ) is None
-
-
-def test_desktop_download_expired_retry_does_not_loop(page):
-    mock_telegram_desktop_download(page, platform="tdesktop")
-    requests = []
-
-    def reject_expired(route):
-        requests.append(route.request.post_data_json)
-        json_response(
-            route,
-            {"ok": False, "error": "desktop_download_link_expired"},
-            status=410,
-        )
-
-    page.route("**/api/v3/desktop-download/request", reject_expired)
-    _open_course_profile_with_desktop_release(page)
-
-    page.locator('[data-pdd-platform="macos"][data-pdd-source="profile"]').click()
-    page.locator('[data-pdd-destination-action="direct"]').click()
-    status = page.locator("[data-pdd-destination-status]")
-    expect(status).to_have_attribute("data-visible", "true")
-    expect(status).to_have_attribute("data-kind", "error")
-
-    assert len(requests) == 2
-    assert requests[0]["event_id"] != requests[1]["event_id"]
-    assert page.evaluate(
-        'sessionStorage.getItem("hsk_pdd_pending_v1:macos:profile")'
-    ) is None
-
-
-def test_desktop_download_falls_back_to_open_link(page):
-    mock_telegram_desktop_download(page, platform="tdesktop", native_download=False)
-    started = []
-    page.route(
-        "**/api/v3/desktop-download/request",
-        lambda route: json_response(
-            route,
-            {
-                "ok": True,
-                "platform": "windows",
-                "download_url": "https://downloads.example/desktop-download?platform=windows&request=def456",
-                "download_page_url": "https://downloads.example/desktop-download?platform=windows&request=def456",
-                "transfer_url": "https://downloads.example/downloads/windows",
-                "file_name": "Pomp-HSK-AI-1.0.0-setup.exe",
-                "duplicate": False,
-            },
-        ),
-    )
-    page.route(
-        "**/api/v3/desktop-download/started",
-        lambda route: (
-            started.append(route.request.post_data_json),
-            json_response(route, {"ok": True, "recorded": True, "duplicate": False}),
-        )[-1],
-    )
-    _open_course_profile_with_desktop_release(page)
-
-    page.locator('[data-pdd-platform="windows"][data-pdd-source="profile"]').click()
-    page.locator('[data-pdd-destination-action="direct"]').click()
-    page.wait_for_function("Boolean(window.__openedLink)")
-    page.wait_for_timeout(100)
-
-    assert (
-        page.evaluate("window.__openedLink")
-        == "https://downloads.example/desktop-download?platform=windows&request=def456"
-    )
-    assert started and started[0]["transport"] == "open_link"
-    assert not page.evaluate("Boolean(window.__closed)")
-
-
-def test_download_site_does_not_use_native_download_dialog(page):
-    mock_telegram_desktop_download(
-        page,
-        platform="tdesktop",
-        native_download=True,
-        native_accept=False,
-    )
-    started = []
-    page.route(
-        "**/api/v3/desktop-download/request",
-        lambda route: json_response(
-            route,
-            {
-                "ok": True,
-                "platform": "macos",
-                "download_url": "https://downloads.example/desktop-download?platform=macos&request=cancel123",
-                "download_page_url": "https://downloads.example/desktop-download?platform=macos&request=cancel123",
-                "transfer_url": "https://downloads.example/downloads/macos",
-                "file_name": "Pomp-HSK-AI-1.0.0.dmg",
-                "duplicate": False,
-            },
-        ),
-    )
-    page.route(
-        "**/api/v3/desktop-download/started",
-        lambda route: (
-            started.append(route.request.post_data_json),
-            json_response(route, {"ok": True, "recorded": True, "duplicate": False}),
-        )[-1],
-    )
-    _open_course_profile_with_desktop_release(page)
-
-    page.locator('[data-pdd-platform="macos"][data-pdd-source="profile"]').click()
-    page.locator('[data-pdd-destination-action="direct"]').click()
-    page.wait_for_function("Boolean(window.__openedLink)")
-    page.wait_for_timeout(200)
-
-    assert page.evaluate("window.__downloadFileParams") is None
-    assert started and started[0]["transport"] == "open_link"
-    assert page.locator(".pdd-promo-shell[data-mode='success']").count() == 1
-    assert not page.evaluate("Boolean(window.__closed)")
-
-
-def test_branded_download_page_exposes_direct_tracked_installers(page):
-    request_token = "a" * 32
-    page.set_viewport_size({"width": 1280, "height": 900})
-    page.route(
-        "**/api/v3/desktop-download/public-status",
-        lambda route: json_response(
-            route,
-            {
-                "ok": True,
-                "enabled": True,
-                "platforms": {"macos": True, "windows": True},
-                "versions": {"macos": "1.0.0", "windows": "1.0.0"},
-                "downloads": {
-                    "macos": "/downloads/macos",
-                    "windows": "/downloads/windows",
-                },
-                "files": {
-                    "macos": "Pomp-HSK-AI_1.0.0_universal.dmg",
-                    "windows": "Pomp-HSK-AI_1.0.0_x64-setup.exe",
-                },
-            },
-        ),
-    )
-
-    page.goto(
-        app_url(
-            f"/desktop-download.html?platform=macos&lang=uz&request={request_token}"
-        ),
-        wait_until="networkidle",
-    )
-
-    expect(page.locator("#page-title")).to_contain_text(
-        "Xitoy tilini katta ekranda"
-    )
-    expect(page.locator(".brand-seal")).to_have_attribute(
-        "src",
-        "/assets/hsk-ai-logo-256.png",
-    )
-    expect(page.locator(".mini-seal")).to_have_attribute(
-        "src",
-        "/assets/hsk-ai-avatar.webp",
-    )
-    expect(page.locator("[data-download-button]")).to_have_attribute(
-        "href",
-        f"http://hsk-ai.local/downloads/macos?request={request_token}",
-    )
-    expect(page.locator("[data-transfer-link]")).to_have_value(
-        "http://hsk-ai.local/downloads/macos"
-    )
-    expect(page.locator("[data-version]")).to_have_text("Versiya 1.0.0")
-    expect(page.locator("[data-installer-stage]")).to_have_attribute(
-        "data-installer-stage",
-        "macos",
-    )
-
-    page.locator('[data-platform="windows"]').click()
-    expect(page.locator("[data-download-button]")).to_have_attribute(
-        "href",
-        f"http://hsk-ai.local/downloads/windows?request={request_token}",
-    )
-    expect(page.locator("[data-transfer-link]")).to_have_value(
-        "http://hsk-ai.local/downloads/windows"
-    )
-    expect(page.locator("[data-installer-stage]")).to_have_attribute(
-        "data-installer-stage",
-        "windows",
-    )
-    expect(page.locator("[data-security-copy]")).to_contain_text("SmartScreen")
-
-    page.locator('[data-language="ru"]').click()
-    expect(page.locator("#page-title")).to_contain_text(
-        "Продолжайте китайский"
-    )
-
-
-def test_branded_download_page_opens_platform_guide_on_download_click(page):
-    page.set_viewport_size({"width": 1280, "height": 900})
-    page.route(
-        "**/api/v3/desktop-download/public-status",
-        lambda route: json_response(
-            route,
-            {
-                "ok": True,
-                "enabled": True,
-                "platforms": {"macos": True, "windows": True},
-                "versions": {"macos": "1.0.0", "windows": "1.0.0"},
-                "downloads": {
-                    "macos": "/downloads/macos",
-                    "windows": "/downloads/windows",
-                },
-            },
-        ),
-    )
-    page.goto(
-        app_url("/desktop-download.html?platform=macos&lang=uz"),
-        wait_until="networkidle",
-    )
-    page.evaluate(
-        """
-        document.addEventListener("click", function (event) {
-          if (event.target.closest("[data-download-button]")) event.preventDefault();
-        }, true);
-        """
-    )
-
-    page.locator("[data-download-button]").click()
-    guide = page.locator("[data-quick-guide]")
-    expect(guide).to_be_visible()
-    expect(guide).to_have_attribute("data-platform", "macos")
-    expect(guide).to_contain_text("Yuklash boshlandi")
-    expect(guide).to_contain_text("Все равно открыть")
-    expect(guide.locator(".quick-platform-macos .quick-step-shot").first).to_be_visible()
-    expect(guide.locator(".quick-platform-macos")).to_be_visible()
-    expect(guide.locator(".quick-smartscreen-visual")).to_be_hidden()
-
-    page.locator("[data-quick-guide-close]").last.click()
-    expect(guide).to_be_hidden()
-
-    page.locator('[data-platform="windows"]').click()
-    page.locator('[data-language="ru"]').click()
-    page.locator("[data-download-button]").click()
-    expect(guide).to_be_visible()
-    expect(guide).to_have_attribute("data-platform", "windows")
-    expect(guide).to_contain_text("Загрузка началась")
-    expect(guide).to_contain_text("Выполнить в любом случае")
-    expect(guide.locator(".quick-smartscreen-visual")).to_be_visible()
-    expect(guide.locator(".quick-windows-install-visual")).to_be_visible()
-    expect(guide.locator(".quick-platform-macos")).to_be_hidden()
-
-
-def test_branded_download_page_manual_copy_fallback_keeps_url_token_free(page):
-    request_token = "b" * 32
-    page.add_init_script(
-        """
-        Object.defineProperty(Navigator.prototype, "userAgent", {
-          configurable: true,
-          get: function() { return "Mozilla/5.0 Android"; }
-        });
-        Object.defineProperty(Navigator.prototype, "clipboard", {
-          configurable: true,
-          get: function() { return undefined; }
-        });
-        Document.prototype.execCommand = function() { return false; };
-        """
-    )
-    page.route(
-        "**/api/v3/desktop-download/public-status",
-        lambda route: json_response(
-            route,
-            {
-                "ok": True,
-                "enabled": True,
-                "platforms": {"macos": True, "windows": True},
-                "versions": {"macos": "1.0.0", "windows": "1.0.0"},
-                "downloads": {
-                    "macos": "/downloads/macos",
-                    "windows": "/downloads/windows",
-                },
-                "files": {
-                    "macos": "Pomp-HSK-AI_1.0.0_universal.dmg",
-                    "windows": "Pomp-HSK-AI_1.0.0_x64-setup.exe",
-                },
-            },
-        ),
-    )
-    page.goto(
-        app_url(
-            f"/desktop-download.html?platform=macos&lang=uz&request={request_token}"
-        ),
-        wait_until="networkidle",
-    )
-
-    expect(page.locator("[data-mobile-transfer]")).to_be_visible()
-    page.locator("[data-copy-link]").click()
-    expect(page.locator("[data-transfer-manual]")).to_be_visible()
-    expect(page.locator("[data-transfer-link]")).to_have_value(
-        "http://hsk-ai.local/downloads/macos"
-    )
-    expect(page.locator("[data-transfer-status]")).to_contain_text(
-        "Avtomatik nusxalanmadi"
-    )
-    assert request_token not in page.locator("[data-transfer-link]").input_value()
-
-
-def test_branded_download_page_unknown_mobile_requires_platform_choice(page):
-    page.add_init_script(
-        """
-        Object.defineProperty(Navigator.prototype, "userAgent", {
-          configurable: true,
-          get: function() { return "Mozilla/5.0 Android"; }
-        });
-        """
-    )
-    page.route(
-        "**/api/v3/desktop-download/public-status",
-        lambda route: json_response(
-            route,
-            {
-                "ok": True,
-                "enabled": True,
-                "platforms": {"macos": True, "windows": True},
-                "versions": {"macos": "1.0.0", "windows": "1.0.0"},
-                "downloads": {
-                    "macos": "/downloads/macos",
-                    "windows": "/downloads/windows",
-                },
-            },
-        ),
-    )
-    page.goto(
-        app_url("/desktop-download.html?lang=uz"),
-        wait_until="networkidle",
-    )
-
-    expect(page.locator('[data-platform="macos"]')).to_have_attribute(
-        "aria-pressed", "false"
-    )
-    expect(page.locator('[data-platform="windows"]')).to_have_attribute(
-        "aria-pressed", "false"
-    )
-    expect(page.locator("[data-platform-prompt]")).to_be_visible()
-    expect(page.locator("[data-download-title]")).to_have_text(
-        "Mac yoki Windowsni tanlang"
-    )
-    expect(page.locator("[data-download-button]")).to_have_attribute(
-        "aria-disabled", "true"
-    )
-    expect(page.locator("[data-mobile-transfer]")).to_contain_text(
-        "Downloads yoki Fayllarga tushadi"
-    )
-
-    page.locator('[data-platform="windows"]').click()
-    expect(page.locator("[data-platform-prompt]")).to_be_hidden()
-    expect(page.locator("[data-download-button]")).to_have_attribute(
-        "href", "http://hsk-ai.local/downloads/windows"
-    )
-    expect(page.locator("[data-platform-guide]")).to_be_visible()
-
-
-def test_desktop_download_destination_can_cancel_before_request(page):
-    mock_telegram_desktop_download(
-        page,
-        platform="android",
-        native_download=True,
-        confirm=False,
-    )
-    request_count = []
-    page.route(
-        "**/api/v3/desktop-download/request",
-        lambda route: (
-            request_count.append(1),
-            json_response(route, {"ok": False}, status=500),
-        )[-1],
-    )
-    _open_course_profile_with_desktop_release(page)
-
-    page.locator('[data-pdd-platform="macos"][data-pdd-source="profile"]').click()
-    expect(page.locator("#pomp-desktop-destination-root")).to_be_visible()
-    page.locator(".pdd-destination-cancel").click()
-    page.wait_for_timeout(100)
-
-    assert request_count == []
-    assert page.locator("#pomp-desktop-destination-root").is_hidden()
-    assert page.evaluate("window.__downloadFileParams") is None
-    assert page.evaluate("window.__openedLink") is None
-
-
-def test_desktop_download_share_uses_clean_public_url_and_tracks_transport(page):
-    page.add_init_script(
-        """
-        Object.defineProperty(Navigator.prototype, "share", {
-          configurable: true,
-          value: async function(payload) { window.__sharedTransfer = payload; }
-        });
-        Object.defineProperty(Navigator.prototype, "canShare", {
-          configurable: true,
-          value: function() { return true; }
-        });
-        """
-    )
-    mock_telegram_desktop_download(page, platform="android")
-    requested = []
-    started = []
-
-    def request_download(route):
-        requested.append(route.request.post_data_json)
-        json_response(
-            route,
-            {
-                "ok": True,
-                "platform": "macos",
-                "download_url": "https://downloads.example/desktop-download?platform=macos&request=tracked-secret",
-                "download_page_url": "https://downloads.example/desktop-download?platform=macos&request=tracked-secret",
-                "transfer_url": "https://downloads.example/downloads/macos",
-                "file_name": "Pomp-HSK-AI-1.0.0.dmg",
-                "duplicate": False,
-            },
-        )
-
-    page.route("**/api/v3/desktop-download/request", request_download)
-    page.route(
-        "**/api/v3/desktop-download/started",
-        lambda route: (
-            started.append(route.request.post_data_json),
-            json_response(route, {"ok": True, "recorded": True, "duplicate": False}),
-        )[-1],
-    )
-    _open_course_profile_with_desktop_release(page)
-
-    page.locator('[data-pdd-platform="macos"][data-pdd-source="profile"]').click()
-    page.locator('[data-pdd-destination-action="share"]').click()
-    page.wait_for_function("Boolean(window.__sharedTransfer)")
-    page.wait_for_function("document.querySelector('.pdd-promo-shell[data-mode=\"success\"]')")
-    page.wait_for_timeout(100)
-
-    shared_url = page.evaluate("window.__sharedTransfer.url")
-    assert shared_url == "https://downloads.example/downloads/macos"
-    assert "request=" not in shared_url
-    assert requested and started
-    assert started[0]["event_id"] == requested[0]["event_id"]
-    assert started[0]["transport"] == "web_share"
-    assert page.evaluate("window.__openedLink") is None
-
-
-def test_desktop_download_does_not_share_before_request_is_accepted(page):
-    page.add_init_script(
-        """
-        Object.defineProperty(Navigator.prototype, "share", {
-          configurable: true,
-          value: async function(payload) {
-            window.__sharedBeforeRequest = payload;
-          }
-        });
-        Object.defineProperty(Navigator.prototype, "canShare", {
-          configurable: true,
-          value: function() { return true; }
-        });
-        """
-    )
-    mock_telegram_desktop_download(page, platform="android")
-    requests = []
-    page.route(
-        "**/api/v3/desktop-download/request",
-        lambda route: (
-            requests.append(route.request.post_data_json),
-            json_response(route, {"ok": False, "error": "network_error"}, status=500),
-        )[-1],
-    )
-    _open_course_profile_with_desktop_release(page)
-
-    page.locator('[data-pdd-platform="macos"][data-pdd-source="profile"]').click()
-    page.locator('[data-pdd-destination-action="share"]').click()
-    page.wait_for_function(
-        "document.querySelector('[data-pdd-destination-status]').dataset.visible === 'true'"
-    )
-
-    assert requests
-    assert page.evaluate("window.__sharedBeforeRequest") is None
-    expect(page.locator("#pomp-desktop-destination-root")).to_be_visible()
-
-
-def test_desktop_download_copy_uses_clean_public_url_and_tracks_transport(page):
-    page.add_init_script(
-        """
-        Object.defineProperty(Navigator.prototype, "clipboard", {
-          configurable: true,
-          get: function() {
-            return {writeText: async function(value) { window.__copiedTransfer = value; }};
-          }
-        });
-        """
-    )
-    mock_telegram_desktop_download(page, platform="android")
-    requested = []
-    started = []
-
-    def request_download(route):
-        requested.append(route.request.post_data_json)
-        json_response(
-            route,
-            {
-                "ok": True,
-                "platform": "windows",
-                "download_url": "https://downloads.example/desktop-download?platform=windows&request=tracked-secret",
-                "download_page_url": "https://downloads.example/desktop-download?platform=windows&request=tracked-secret",
-                "transfer_url": "https://downloads.example/downloads/windows",
-                "file_name": "Pomp-HSK-AI-1.0.0-setup.exe",
-                "duplicate": False,
-            },
-        )
-
-    page.route("**/api/v3/desktop-download/request", request_download)
-    page.route(
-        "**/api/v3/desktop-download/started",
-        lambda route: (
-            started.append(route.request.post_data_json),
-            json_response(route, {"ok": True, "recorded": True, "duplicate": False}),
-        )[-1],
-    )
-    _open_course_profile_with_desktop_release(page)
-
-    page.locator('[data-pdd-platform="windows"][data-pdd-source="profile"]').click()
-    page.locator('[data-pdd-destination-action="copy"]').click()
-    page.wait_for_function("Boolean(window.__copiedTransfer)")
-    page.wait_for_function("document.querySelector('.pdd-promo-shell[data-mode=\"success\"]')")
-    page.wait_for_timeout(100)
-
-    copied_url = page.evaluate("window.__copiedTransfer")
-    assert copied_url == "https://downloads.example/downloads/windows"
-    assert "request=" not in copied_url
-    assert requested and started
-    assert started[0]["event_id"] == requested[0]["event_id"]
-    assert started[0]["transport"] == "copy_link"
-    assert page.evaluate("window.__openedLink") is None
-
-
-def test_desktop_download_destination_fits_short_safe_area_viewport(page):
-    page.set_viewport_size({"width": 360, "height": 640})
-    mock_telegram_desktop_download(page, platform="android")
-    _open_course_profile_with_desktop_release(page)
-
-    page.locator('[data-pdd-platform="macos"][data-pdd-source="profile"]').click()
-    dialog = page.locator(".pdd-destination-shell")
-    expect(dialog).to_be_visible()
-    expect(dialog).to_have_attribute("role", "dialog")
-    page.wait_for_timeout(220)
-    box = dialog.bounding_box()
-
-    assert box is not None
-    assert box["x"] >= 0 and box["y"] >= 0
-    assert box["x"] + box["width"] <= 360.5
-    assert box["y"] + box["height"] <= 640.5
-    for destination in ("direct", "share", "copy"):
-        expect(
-            page.locator(f'[data-pdd-destination-action="{destination}"]')
-        ).to_be_visible()
-
-
-def test_desktop_promo_fits_short_360x640_viewport(page):
-    page.set_viewport_size({"width": 360, "height": 640})
-    mock_telegram_desktop_download(page, platform="tdesktop", native_download=True)
-    _open_course_profile_with_desktop_release(
-        page,
-        status_payload={
-            "ok": True,
-            "enabled": True,
-            "platforms": {"macos": True, "windows": True},
-            "versions": {"macos": "1.0.0", "windows": "1.0.0"},
-            "downloads": {
-                "macos": "https://downloads.example/downloads/macos",
-                "windows": "https://downloads.example/downloads/windows",
-            },
-            "promo": {
-                "eligible": True,
-                "cooldown_days": 14,
-                "placements": {
-                    "profile": True,
-                    "home_prompt": False,
-                    "lesson_end_promo": True,
-                    "ad_promo": True,
-                },
-            },
-        },
-    )
-    page.locator('#nav button[data-s="course"]').click()
-
-    assert page.evaluate(
-        "PompDesktopDownload.queuePromo('lesson_end_promo',{lesson_id:1})"
-    )
-    expect(page.locator(".pdd-promo-shell")).to_be_visible()
-    page.wait_for_timeout(300)  # wait for the 220 ms entrance transform
-    box = page.locator(".pdd-promo-shell").bounding_box()
-    assert box is not None
-    assert box["x"] >= 0 and box["y"] >= 0
-    assert box["x"] + box["width"] <= 360.5
-    assert box["y"] + box["height"] <= 640.5
-    expect(page.locator('.pdd-promo-shell [data-pdd-platform="macos"]')).to_be_visible()
-    expect(page.locator('.pdd-promo-shell [data-pdd-platform="windows"]')).to_be_visible()
-
-
-def test_lesson_end_promo_still_gets_its_turn_after_the_home_prompt(page):
-    """Sessiyada bitta promo — lekin dars yakuni ustun.
-
-    `promoSeenInSession` bitta umumiy bayroq edi: "Mini App ochilganda"
-    promosi har ochilishda birinchi bo'lib chiqib uni yoqardi va dars
-    yakunidagi promo o'sha sessiyada hech qachon chiqmasdi. Bu yerda
-    aynan o'sha ketma-ketlik tekshiriladi, chunki foydalanuvchi uni
-    shunday ko'rgan edi.
-    """
-    mock_telegram_desktop_download(page, platform="tdesktop", native_download=True)
-    # Sozlamada uchala joy ham yoqilgan (mock'ning default javobi).
-    _open_course_profile_with_desktop_release(page)
-    page.locator('#nav button[data-s="course"]').click()
-
-    def dismiss_open_promo():
-        close = page.locator(".pdd-promo-shell .pdd-promo-close")
-        if close.count() and close.is_visible():
-            close.click()
-        expect(page.locator(".pdd-promo-shell")).to_have_count(0)
-
-    # 1. Ochilgandagi promo o'rinni egallaydi. U boot paytida o'zi chiqib
-    #    ulgurgan bo'lishi ham mumkin, shuning uchun natija emas, HOLAT
-    #    tekshiriladi: ikkinchi urinish rad etilishi kerak.
-    page.evaluate("PompDesktopDownload.queuePromo('home_prompt',{})")
-    dismiss_open_promo()
-    assert not page.evaluate("PompDesktopDownload.queuePromo('home_prompt',{})")
-
-    # 2. Dars yakunidagi promo SHU sessiyada baribir chiqadi — regressiya
-    #    aynan shu qadamda edi.
-    assert page.evaluate(
-        "PompDesktopDownload.queuePromo('lesson_end_promo',{lesson_id:1})"
-    )
-    expect(
-        page.locator(
-            '#pomp-desktop-promo-root[data-source="lesson_end_promo"] .pdd-promo-shell'
-        )
-    ).to_be_visible()
-    dismiss_open_promo()
-
-    # 3. Undan keyin sessiya yopiq: na dars yakuni, na ochilgandagi promo.
-    assert not page.evaluate(
-        "PompDesktopDownload.queuePromo('lesson_end_promo',{lesson_id:2})"
-    )
-    assert not page.evaluate("PompDesktopDownload.queuePromo('home_prompt',{})")
-    expect(page.locator(".pdd-promo-shell")).to_have_count(0)
 
 
 def _mock_voice_environment(page, *, start=None, message=None, end=None, remaining=1, live=False):

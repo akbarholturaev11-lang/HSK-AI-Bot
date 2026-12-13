@@ -4750,6 +4750,10 @@
     {
       "path": "app/services/learner_pwa_push.py",
       "reason": "2026-12-13 (D36, ALR-04): adds only the constant `_PRACTICE_PUSH_PATH` (`/iphone-pwa/course?tab=mashq`), used by the Smart PWA dispatcher for review reminders. Learner push enqueue, outbox, consent, delivery attempts, the existing notice target and every notification event are unchanged."
+    },
+    {
+      "path": "app/static/course_v3_data/desktop-download.js",
+      "reason": "NXT-001 follow-up. Preserve focus on the Apps carousel after the explicit download deep link's initial profile is replaced by its async details. Restore only when the previous focused card was detached and body has focus. The existing app handoff, provider calls, telemetry, attribution and counters are unchanged. Browser tests cover initial focus and the current profile choices."
     }
   ],
   "monitoring": {
@@ -5842,6 +5846,10 @@
         "target": "app/services/tts_service.py",
         "reason": "NXT-001. Discard idle per-phrase synchronization entries after all waiters finish. Existing provider outcomes, failures and billing remain unchanged. The concurrent synthesis regression verifies one paid fallback.",
         "sha256": "1af677b87b19f5fe530c966ee9c3bf4a4856ccc33e3e6a5387033a13e8f30459"
+      },
+      {
+        "target": "app/static/course_v3_data/desktop-download.js",
+        "reason": "NXT-001 follow-up. Preserve focus on the Apps carousel after the explicit download deep link's initial profile is replaced by its async details. Restore only when the previous focused card was detached and body has focus. The existing app handoff, provider calls, telemetry, attribution and counters are unchanged. Browser tests cover initial focus and the current profile choices."
       }
     ]
   }

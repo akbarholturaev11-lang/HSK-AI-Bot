@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "SOURCE_CLASSIFIED_ALL_EXPLICIT_LANG_EQUALS_BRANCH_LINES_NOT_RUNTIME_VALIDATION",
   "source": "app/static/course-v3.html",
-  "source_revision": "f72ae20379971aa330f679ed19109dfa3a86f8ee",
+  "source_revision": "737fba7e421e0837d70aef29a48118d999ccfe70",
   "counting_note": "60 unique physical source lines cover all 126 current literal-locale predicates. Removed the Telegram photo explanation. Re-anchored all remaining predicates by exact source line.",
   "coverage_note": "Current PWA implementation source only: all LANG ==/=== 'uz'|'ru'|'tj' predicates are classified; added PWA unavailable-practice error fallback is canonical; lesson/grade/Pro/auth unaffected. All other localized source expressions, dynamic content and rendered UI require separate QA.",
   "classifications": [

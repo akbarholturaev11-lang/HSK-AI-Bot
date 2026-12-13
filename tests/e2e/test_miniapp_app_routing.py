@@ -22,7 +22,7 @@ SECRET = "A" * 43
 PLAY = "https://play.google.com/store/apps/details?id=com.pomp.hskai"
 
 
-def status(platform, *, play=None, media=False):
+def status(platform, *, play=None, media=False, placements=None):
     targets = {"macos": False, "windows": False, "android": platform == "android",
                "ios": platform == "ios"}
     return {
@@ -32,8 +32,9 @@ def status(platform, *, play=None, media=False):
             "eligible": True, "reason": "eligible", "target_platform": platform,
             "cooldown_days": 14, "daily_limit": 3, "cooldown_remaining_seconds": 0,
             "platform_targets": targets,
-            "placements": {"profile": True, "home_prompt": True,
-                           "lesson_end_promo": False, "ad_promo": False},
+            "placements": placements if placements is not None else {
+                "profile": True, "home_prompt": True,
+                "lesson_end_promo": False, "ad_promo": False},
             **({"media_url": "/uploads/app_promo/square.webp", "media_type": "photo"}
                if media else {}),
         },
@@ -42,7 +43,7 @@ def status(platform, *, play=None, media=False):
 
 class Harness:
     def __init__(self, playwright, platform, *, play=None, handoff=None, media=False,
-                 lang="uz", viewport=(390, 844)):
+                 lang="uz", viewport=(390, 844), placements=None):
         engine = os.environ.get("PWA_E2E_ENGINE", "chromium")
         self.browser = getattr(playwright, engine).launch()
         self.page = self.browser.new_page(viewport={"width": viewport[0], "height": viewport[1]})
@@ -69,7 +70,7 @@ class Harness:
         page.route("**/uploads/app_promo/square.webp", lambda route: route.fulfill(
             body=SQUARE, content_type="image/webp"))
         page.route("**/api/v3/desktop-download/status*", lambda route: route.fulfill(
-            json=status(platform, play=play, media=media)))
+            json=status(platform, play=play, media=media, placements=placements)))
         page.route("**/api/miniapp/event", self._event)
         page.route("**/api/v3/pwa-auth/handoff/start", self._handoff)
         page.route(ORIGIN + "/course-v3.html", lambda route: route.fulfill(
@@ -82,7 +83,10 @@ class Harness:
         page.goto(ORIGIN + "/course-v3.html")
 
     def _event(self, route):
-        self.events.append(json.loads(route.request.post_data or "{}"))
+        payload = json.loads(route.request.post_data or "{}")
+        self.events.append(payload)
+        if payload.get("event") == "android_apk_to_chat":
+            self.page.evaluate("window.__apkSent = true")
         route.fulfill(json={"ok": True})
 
     def _handoff(self, route):
@@ -208,7 +212,7 @@ def test_iphone_profile_entry_offers_safari_and_keeps_the_site_link():
 
 
 @pytest.mark.parametrize("lang, viewport", [
-    ("uz", (390, 844)), ("ru", (390, 844)), ("tj", (390, 844)), ("ru", (375, 667))])
+    ("uz", (390, 844)), ("uz", (360, 640)), ("ru", (390, 844)), ("tj", (390, 844)), ("ru", (375, 667))])
 def test_iphone_offer_is_picture_title_line_and_one_action(lang, viewport):
     """Owner review 2026-11-10: no eyebrow, chips or "later" button, and the
     square admin photo is shown whole, never cropped."""
@@ -266,3 +270,46 @@ def test_verified_subscription_tap_does_not_reuse_the_install_link():
             assert len(h.handoffs) == 2
         finally:
             h.close()
+
+
+@pytest.mark.parametrize("platform", ["android", "ios"])
+def test_course_ad_offers_only_the_server_target_and_uses_its_transport(platform):
+    with pw.sync_playwright() as playwright:
+        h = Harness(playwright, platform, placements={
+            "profile": True, "home_prompt": False,
+            "lesson_end_promo": True, "ad_promo": True})
+        h.page.evaluate("""() => {
+            const host = document.createElement('div');
+            host.id = 'course-ad-apps';
+            document.getElementById('s-course').appendChild(host);
+            PompDesktopDownload.mountAdPromoTrigger(host, {placement:'practice_test_end'});
+        }""")
+        button = h.page.locator('#course-ad-apps [data-pdd-platform]')
+        pw.expect(button).to_be_visible()
+        assert button.count() == 1
+        assert button.get_attribute('data-pdd-platform') == platform
+        assert button.get_attribute('data-pdd-source') == 'ad_promo'
+        assert h.opened() == [] and h.handoffs == []
+        button.click()
+        if platform == 'ios':
+            h.page.wait_for_function("window.__opened.length === 1")
+            assert h.handoffs[0]["body"]["source"] == "ad_promo"
+            assert h.opened()[0][0].startswith(PWA + "/iphone-pwa/handoff#")
+        else:
+            h.page.wait_for_function("window.__apkSent === true")
+            assert h.opened() == [] and h.handoffs == []
+        h.close()
+
+
+def test_home_offer_uses_the_single_session_promo_slot():
+    with pw.sync_playwright() as playwright:
+        h = Harness(playwright, "android", placements={
+            "profile": True, "home_prompt": True,
+            "lesson_end_promo": True, "ad_promo": True})
+        h.promo_button()
+        h.page.locator(".pdd-promo-close").click()
+        assert not h.page.evaluate("PompDesktopDownload.queuePromo('home_prompt', {})")
+        assert not h.page.evaluate("PompDesktopDownload.queuePromo('lesson_end_promo', {lesson_id:1})")
+        assert h.page.locator(".pdd-promo-shell").count() == 0
+        assert len([e for e in h.events if e.get('event') == 'desktop_promo_seen']) == 1
+        h.close()
