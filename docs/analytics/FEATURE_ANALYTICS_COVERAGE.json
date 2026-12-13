@@ -5833,6 +5833,22 @@
       {
         "target": "/api/miniapp/mistakes/review/answer",
         "reason": "2026-12-13 (NXT-019): the existing route still grades every answer on the server and only logs a device/server verdict mismatch through the shared drills diagnostic; response, auth and backend 5xx reporting are unchanged; mistake_review server monitoring stays partial."
+      },
+      {
+        "target": "/api/v3/ad/view",
+        "reason": "2026-12-13 (NXT-019): the existing signed Mini App route only passes client=miniapp to record_view so the view row names its platform; Telegram initData auth, validation, the account-wide cap and backend 5xx reporting are unchanged; course_ads server monitoring stays partial."
+      },
+      {
+        "target": "/api/v3/android/ad/view",
+        "reason": "2026-12-13 (NXT-019): the existing route only passes client=android to record_view so the view row names its platform; auth, the ad choice, the account-wide cap and backend 5xx reporting are unchanged; course_ads server monitoring stays partial."
+      },
+      {
+        "target": "/api/v3/pwa/ad",
+        "reason": "2026-12-13 (NXT-019): the existing route now asks for the pwa client rule instead of the Mini App one; settings saved before the split keep serving the PWA, auth, the account-wide cap and backend 5xx reporting are unchanged; course_ads server monitoring stays partial."
+      },
+      {
+        "target": "/api/v3/pwa/ad/view",
+        "reason": "2026-12-13 (NXT-019): the existing route only passes client=pwa to record_view so the view row names its platform; auth, validation, the account-wide cap and backend 5xx reporting are unchanged; course_ads server monitoring stays partial."
       }
     ]
   }
