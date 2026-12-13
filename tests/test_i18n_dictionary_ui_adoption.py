@@ -86,7 +86,7 @@ class DictionaryUIAdoptionTests(unittest.TestCase):
         self.assertIn('if(typeof value==="string"&&value)messages[lang][key]=value', html)
         # 2026-11-05: non-blocking strokes/examples loader (+6 lines).
         # 2026-11-22: opaque dragged word page for swipe-back (+11 CSS lines).
-        self.assertEqual(len(html.split("\n")), 1947)
+        self.assertEqual(len(html.split("\n")), 1949)
         for marker in (
             "function initFastWriter(fastParams){",
             "function normalizeLevel(value){",
