@@ -3858,15 +3858,15 @@
       "platforms": {
         "android": {
           "status": "partial",
-          "reason": "Native ad view telemetry exists; no scoped V10 ad metric has a chain test."
+          "reason": "Native ad view telemetry exists and course_ad_views rows carry client=android (NXT-019); no scoped V10 ad metric has a chain test."
         },
         "telegram": {
           "status": "partial",
-          "reason": "Ad outcomes are recorded by Mini App ad handlers; V10 does not expose a platform-scoped ad measure."
+          "reason": "Ad outcomes are recorded by Mini App ad handlers and course_ad_views rows carry client=miniapp (NXT-019); V10 does not expose a platform-scoped ad measure."
         },
         "iphone_pwa": {
-          "status": "not_instrumented",
-          "reason": "No verified platform-specific PWA V10 ad attribution."
+          "status": "partial",
+          "reason": "Session-authenticated PWA ad routes write course_ad_views with client=pwa and Admin shows per-platform view counts (NXT-019); V10 does not expose a platform-scoped ad measure."
         },
         "macos": {
           "status": "not_instrumented",
