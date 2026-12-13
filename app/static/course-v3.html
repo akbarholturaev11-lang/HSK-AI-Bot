@@ -6600,7 +6600,7 @@ function adaptivePick(k){
   adaptiveSubmit(card,{selected_index:k});
 }
 function adaptiveSubmit(card,answer){
-  var body={plan_id:card.plan,item_id:card.item.id};for(var key in answer)body[key]=answer[key];var local=localGrade(card.item.question,"selected_tokens" in answer?answer.selected_tokens:answer.selected_index):null;if(local){body.local_correct=local.correct;adaptiveFeedback(local)} /* 2.11: feedback at once; the answer is recorded in the background, a failure goes to the outbox. */
+  var body={plan_id:card.plan,item_id:card.item.id};for(var key in answer)body[key]=answer[key];var local=localGrade(card.item.question,"selected_tokens" in answer?answer.selected_tokens:answer.selected_index);if(local){body.local_correct=local.correct;adaptiveFeedback(local)} /* 2.11: feedback at once; the answer is recorded in the background, a failure goes to the outbox. */
   var ctrl=window.AbortController?new AbortController():null;
   var timer=setTimeout(function(){if(ctrl)ctrl.abort()},8000);
   _apiPost("/api/v3/adaptive/answer",body,{signal:ctrl&&ctrl.signal})
@@ -8711,7 +8711,7 @@ function settingsRowsHtml(){
     +pwaPushSettingsRowHtml()
     +'<button class="srow" onclick="App.goalPicker()"><i class="ti ti-target"></i> '+p.goalSet+'<span class="sv">'+dailyGoal+' XP <i class="ti ti-chevron-right"></i></span></button>'
     +signInMethodsRowsHtml()
-    +(PWA_COURSE_HOST && window.HskPwaShake ? window.HskPwaShake.settingsRowHtml() : "")
+    +(window.HskPwaShake ? window.HskPwaShake.settingsRowHtml() : "")
     +'<button class="srow" onclick="App.openHelp()"><i class="ti ti-help-circle"></i> '+courseMessage("help",t.help)+'<span class="sv"><i class="ti ti-chevron-right"></i></span></button>'
     +pwaLogoutSettingsRowHtml()
     +'</div>'+socialLinksHtml();
@@ -11001,7 +11001,7 @@ var NavBack={
   MIN:88,    /* The browser PWA uses a shorter, position-aware horizontal threshold. */
   SYS_EDGE:16, /* Browser PWA: left strip where iOS/Android start their own history swipe. */
   /* Qatlamlar ustkisidan boshlab tekshiriladi. */
-  LAYERS:[{id:"pwa-shake",target:function(){return PWA_COURSE_HOST&&window.HskPwaShake&&HskPwaShake.backTarget()},close:function(){HskPwaShake.close()}},
+  LAYERS:[{id:"pwa-shake",target:function(){return window.HskPwaShake&&HskPwaShake.backTarget()},close:function(){HskPwaShake.close()}},
     {id:"pwa-checkout-layer",target:function(){return $("#pwa-checkout-layer")},close:pwaCheckoutBack,inner:function(){try{var f=PWA_CHECKOUT_FRAME.contentWindow.hskPwaCheckoutBackCloses;return typeof f==="function"&&!f()}catch(e){return false}}}, /* A step inside checkout goes back in place: the layer does not slide away. */
     {id:"pwa-practice-layer",target:function(){return PWA_COURSE_HOST&&RESOURCE.practiceBackTarget()},close:function(){RESOURCE.practiceBack()},inner:function(){return RESOURCE.practiceBackStays()}},
     {id:"pwa-inbox",target:function(){return PWA_COURSE_HOST&&window.HskPwaInbox&&HskPwaInbox.backTarget&&HskPwaInbox.backTarget()},close:function(){HskPwaInbox.back()}},
@@ -11252,6 +11252,6 @@ window.addEventListener("pageshow",function(ev){
   HskPwaFeedback.openRelease({canOpen:function(){return SCREEN==="course"&&document.visibilityState==="visible"&&!NavBack.blocked()&&!NavBack.top()&&
     !document.querySelector("#hsk-launch-splash:not(.is-done),#hsk-pwa-notice-root:not([hidden]),#tour.on,#sheet.on,#flow.on")}});
 },6000)},{once:true});</script>
-<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261105-cde548d60e7a"></script><script>if(location.pathname==="/iphone-pwa/course"){var hskPwaInvite=document.createElement("script");hskPwaInvite.src="/course_v3_data/iphone-pwa-invite.js?v=20261105-f6bf81e66fe4";document.head.appendChild(hskPwaInvite)}</script><script>if(location.pathname==="/iphone-pwa/course"&&new URLSearchParams(location.search).get("pwa_perf")==="1"){var hskPwaPerfScript=document.createElement("script");hskPwaPerfScript.src="/course_v3_data/iphone-pwa-perf.js?v=20261105-0dbef5d08a9d";document.head.appendChild(hskPwaPerfScript)}</script>
+<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261213-ecaf0256b199"></script><script>if(location.pathname==="/iphone-pwa/course"){var hskPwaInvite=document.createElement("script");hskPwaInvite.src="/course_v3_data/iphone-pwa-invite.js?v=20261105-f6bf81e66fe4";document.head.appendChild(hskPwaInvite)}</script><script>if(location.pathname==="/iphone-pwa/course"&&new URLSearchParams(location.search).get("pwa_perf")==="1"){var hskPwaPerfScript=document.createElement("script");hskPwaPerfScript.src="/course_v3_data/iphone-pwa-perf.js?v=20261105-0dbef5d08a9d";document.head.appendChild(hskPwaPerfScript)}</script>
 </body>
 </html>
