@@ -165,6 +165,9 @@ class CourseReminderService:
 
     async def send_weekly_progress_reports(self, bot: Bot) -> None:
         now_utc = datetime.now(timezone.utc)
+        # reminder_tz_offset is in whole hours, so the minute is invariant.
+        if now_utc.minute > 2:
+            return
 
         result = await self.session.execute(
             select(CourseProgress, User)
