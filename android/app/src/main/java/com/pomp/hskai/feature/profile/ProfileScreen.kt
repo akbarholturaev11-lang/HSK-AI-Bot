@@ -246,7 +246,7 @@ fun ProfileScreen(
 
     if (!settingsOpen) {
         LaunchedEffect(Unit) { onLoadWords(false) }
-        // Paid Pro keeps the carousel at the bottom; everyone else meets it
+        // Paid Pro sees the carousel after Friends; everyone else meets it
         // first, under the name, opening on the Pro card (owner, 2026-12-07).
         val paidPro = account.isPaid || state.profile?.subscription?.isPaid == true
         val promo: @Composable () -> Unit = {
@@ -305,7 +305,7 @@ fun ProfileScreen(
                     )
                 }
                 if (!paidPro) item(key = "profile-promo") { promo() }
-                if (paidPro) state.words?.let { words ->
+                state.words?.let { words ->
                     item(key = "profile-words") {
                         ProfileLearningWords(
                             words = words, loading = state.wordsLoading,
@@ -315,14 +315,7 @@ fun ProfileScreen(
                 }
                 item(key = "profile-weekly-streak") { StreakCalendar(progress = courseProgress, dailyXp = dailyXp) }
                 item(key = "profile-friends") { ProfileFriendsLink(onOpenFriends = onOpenFriends) }
-                if (!paidPro) state.words?.let { words ->
-                    item(key = "profile-words") {
-                        ProfileLearningWords(
-                            words = words, loading = state.wordsLoading,
-                            onRefresh = { onLoadWords(true) }, onReview = onOpenWordReview,
-                        )
-                    }
-                }
+                if (paidPro) item(key = "profile-promo") { promo() }
                 item {
                     Achievements(
                         completedLessons = courseProgress?.completedLessons
@@ -330,8 +323,6 @@ fun ProfileScreen(
                         streak = courseProgress?.streak ?: state.profile?.stats?.streak ?: 0,
                     )
                 }
-
-                if (paidPro) item(key = "profile-promo") { promo() }
 
                 // Compiled only into the `direct` build; the Play flavour has a
                 // no-op here, because Play updates the app itself.

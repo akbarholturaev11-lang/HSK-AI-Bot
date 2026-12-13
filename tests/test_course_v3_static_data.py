@@ -966,15 +966,17 @@ class CourseV3StaticMapTests(unittest.TestCase):
         main = Path("app/main.py").read_text(encoding="utf-8")
 
         # One compact slot (owner, 2026-12-07): under the name for non-paid users, starting on the Pro
-        # card before the first carousel mount; at the bottom after achievements for paid users.
+        # card before the first carousel mount; after Friends for paid users.
         self.assertIn('id="hsk-profile-promo-root"', course)
         self.assertNotIn("+proProfileCard()", course)
         render = course[course.index("function renderProfile()"):course.index("function salesValueCopy()")]
         self.assertIn("var promoFirst=!paid,promo='<div id=\"hsk-profile-promo-root\">'", render)
-        self.assertLess(render.index('+(promoFirst?promo:"")'), render.index('+(paid?loopWordsHtml():"")'))
-        self.assertLess(render.index('+(paid?loopWordsHtml():"")'), render.index("p.calTitle", render.index('+(paid?loopWordsHtml():"")')))
-        self.assertLess(render.index("+friendsLink"), render.index('+(!paid?loopWordsHtml():"")'))
-        self.assertLess(render.index("p.ach"), render.index('+(promoFirst?"":promo)'))
+        loop = render.index("+loopWordsHtml()")
+        streak = render.index("p.calTitle", loop)
+        self.assertLess(render.index('+(promoFirst?promo:"")'), loop)
+        self.assertLess(loop, streak)
+        self.assertLess(streak, render.index("+friendsLink"))
+        self.assertLess(render.index("+friendsLink"), render.index('+(promoFirst?"":promo)'))
         self.assertIn('HskProfileCarousel.select("pro")}window.HskProfileCarousel.mount()', render)
         self.assertIn("if(track&&track.isConnected&&track.clientWidth)advance(n);else current=n", carousel)
         self.assertIn('id="pomp-desktop-profile-root"', course)

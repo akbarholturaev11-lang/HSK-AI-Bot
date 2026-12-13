@@ -172,7 +172,7 @@ def test_profile_has_no_detail_bound_rings_after_the_redesign():
     assert "function profileAccuracyHtml(" not in HTML
     assert "accuracy-ring" not in HTML and "hsk-pwa-profile-stats-error" not in HTML
     render = HTML.split("function renderProfile(){", 1)[1].split("function salesValueCopy(){", 1)[0]
-    assert "+(paid?loopWordsHtml()" in render and "PROFILE_DETAIL.stats" not in render
+    assert "+loopWordsHtml()" in render and "PROFILE_DETAIL.stats" not in render
 
 
 def test_optional_prefetch_runs_after_map_first_paint_and_does_not_change_telegram():
@@ -289,13 +289,25 @@ def test_learner_profile_order_and_shared_editor(engine, pwa):
               .map(s=>document.querySelector(s))
               .every((el,i,nodes)=>el && (!i || (nodes[i-1].compareDocumentPosition(el)&4)));
           const streak="#s-profile .p45-profile-streak-heading, #s-profile .card2";
-          const free=order([".profile-display-name","#hsk-profile-promo-root",streak,".profile-friends-link"]);
-          MAP.user.state="PRO_ACTIVE";
+          const promo="#hsk-profile-promo-root", words="#loop-words-root", friends=".profile-friends-link";
+          const hero=".profile-display-name";
+          const matrix={};
+          for (const state of ["TRIAL_ACTIVE","FREE","PRO_ACTIVE"]) {
+            MAP.user.state=state;
+            // Trial course access is not paid billing status.
+            MAP.user.is_paid=state!=="FREE";
+            renderProfile();
+            matrix[state]=order(state==="PRO_ACTIVE"
+              ?[hero,words,streak,friends,promo]:[hero,promo,words,streak,friends])
+              && document.querySelectorAll(promo).length===1;
+          }
+          LOOP_CAPABLE=false;
           renderProfile();
-          const pro=order([".profile-display-name","#loop-words-root",streak,".profile-friends-link"]);
+          const withoutLoop=!document.querySelector(words)&&order([hero,streak,friends,promo]);
           document.querySelector("#s-profile button.pav").click();
-          return {free,pro,name:document.querySelector(".profile-display-name").textContent,
+          return {matrix,withoutLoop,name:document.querySelector(".profile-display-name").textContent,
             preset:document.querySelector('.pwa-avatar-pick [aria-checked="true"]').dataset.avatar};
         }""", {"pwa": pwa})
-        assert result == {"free": True, "pro": True, "name": "Test Learner", "preset": "panda_streak"}
+        assert result == {"matrix": {"TRIAL_ACTIVE": True, "FREE": True, "PRO_ACTIVE": True},
+                          "withoutLoop": True, "name": "Test Learner", "preset": "panda_streak"}
         browser.close()
