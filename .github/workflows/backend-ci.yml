@@ -536,7 +536,10 @@ jobs:
       - name: Install WebKit for iPhone Safari payment and limit regression
         run: python -m playwright install --with-deps webkit
       - name: Verify PWA first paint and the cross-engine learner profile
-        run: python -m pytest -q tests/e2e/test_pwa_progressive_shell.py
+        run: |
+          python -m pytest -q tests/e2e/test_pwa_progressive_shell.py
+          PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_pwa_progressive_shell.py
+      - name: Verify Li Panda onboarding, OAuth return, and iPhone install guide in WebKit
         env:
           PWA_E2E_ENGINE: webkit
         run: python -m pytest -q tests/e2e/test_li_onboarding_runtime.py tests/e2e/test_li_onboarding_install.py
