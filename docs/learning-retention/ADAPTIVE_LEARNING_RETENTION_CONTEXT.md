@@ -73,7 +73,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-00 | P0 | Verify production Postgres volume headroom | Platform-wide write outage risk (see above). | done (owner grew the volume to 1 GB, 2026-12-13) |
 | ALR-02 | P0 | Learner lifecycle read model (new, current, at-risk, dormant, reactivated) + reactivation rate and D14/D30 in Admin (OpenSpec `learner-lifecycle-states`) | Retention analysis and reminder strategy need it; derived from the existing D5 verified return evidence, so no new capture. | done (merged `e4f5b6e65`) |
 | ALR-03 | P1 | Interval calibration of the Leitner schedule from ALR-01 data (target recall band per box; lapse to box−1 vs box 0) | Only after ≥4 weeks of ALR-01 evidence; FSRS/HLR only if it shows a measurable gain. | planned (data-gated) |
-| ALR-04 | P1 | Smart Reminder content from real state: due review words open Practice (Master Plan D34, OpenSpec `smart-reminder-due-review`); unfinished lesson already named by `{lesson}` | Brief 3.5; reuses the D33 situation path and the existing verified-study outcome. | done (merged `b0e9be0f8`; Android needs an APK release; owner device check open) |
+| ALR-04 | P1 | Smart Reminder content from real state: due review words open Practice (Master Plan D36, OpenSpec `smart-reminder-due-review`); unfinished lesson already named by `{lesson}` | Brief 3.5; reuses the D33 situation path and the existing verified-study outcome. | done (merged `b0e9be0f8`; Android needs an APK release; owner device check open) |
 | ALR-05 | P1 | Streak freeze / easy return after a break | Brief 3.6; needs owner decision on how a freeze is earned and its Pro/Free policy. | blocked (owner decision) |
 | ALR-06 | P1 | One streak source for admin views (course streak, not legacy bot streak) | Single source of truth; admin card shows a different streak than the learner. | planned |
 | ALR-07 | P1 | Knowledge progress outside the experiment (mastered/fading words, weekly change) | Brief 3.8; reuse the Loop collection projection after the experiment decision, not a second page. | blocked (Loop evaluation) |
@@ -81,7 +81,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-09 | P2 | Reminder message A/B or bandit | Only after enough reminder outcome volume; reuse existing analysis facts. | planned (data-gated) |
 | ALR-10 | P3 | Fake-reward cleanup (energy, XP chest) | Owner decision; touches visible UI on all clients. | blocked (owner decision) |
 | ALR-11 | P3 | Social/competition follow-up | Already the Learning Loop's next priority; not duplicated here. | owned by Learning Loop |
-| ALR-12 | P1 | Adaptive win-back cadence and rhythm segments (Master Plan D35): try hardest while a learner is disengaging, fewer contacts once lapsed, no fixed cap but anti-annoyance guards, habit-building motivation for intermittent learners | Owner direction 2026-12-13; touches the one-job-per-day ledger and D03/D31, so it needs its own design and measurement. | planned (after ALR-04) |
+| ALR-12 | P1 | Adaptive win-back cadence and rhythm segments (Master Plan D37): try hardest while a learner is disengaging, fewer contacts once lapsed, no fixed cap but anti-annoyance guards, habit-building motivation for intermittent learners | Owner direction 2026-12-13; touches the one-job-per-day ledger and D03/D31, so it needs its own design and measurement. | planned (after ALR-04) |
 
 ## Decisions
 
@@ -134,7 +134,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 ## Session log (newest first)
 
 - 2026-12-13 — ALR-04 merged (#418, `b0e9be0f8`), deployed. Next: ALR-12 phase 1.
-- 2026-12-13 — ALR-04 implemented and verified locally (server, Telegram, PWA worker, Android); owner gave D35 (ALR-12).
+- 2026-12-13 — ALR-04 implemented and verified locally (server, Telegram, PWA worker, Android); owner gave D37 (ALR-12).
 - 2026-12-13 — ALR-02 merged (#416, `e4f5b6e65`); ALR-00 closed (volume 1 GB). Next: ALR-04.
 - 2026-12-13 — ALR-01 merged (#415, `862d7f91f`).
 - 2026-12-13 — ALR-02 implemented locally (readers, panel, D14/D30, tests, scale run); PR after ALR-01.

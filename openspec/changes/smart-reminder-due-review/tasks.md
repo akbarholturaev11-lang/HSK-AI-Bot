@@ -1,6 +1,6 @@
 # Tasks
 
-Decision: Master Plan D34 (owner, 2026-12-13). Catalog: ALR-04. A checkbox records verified local evidence only.
+Decision: Master Plan D36 (owner, 2026-12-13). Catalog: ALR-04. A checkbox records verified local evidence only.
 
 ## 1. Server
 

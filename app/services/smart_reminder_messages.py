@@ -25,7 +25,7 @@ from app.services.notification_template_service import KEY_SMART_STUDY, Notifica
 POOLS = {"daily": 8, "streak": 6, "comeback": 8, "long_break": 10, "review": 6}
 COMEBACK_AFTER_DAYS = 2
 LONG_BREAK_AFTER_DAYS = 8
-# D34: a review reminder needs this many distinct due words; the count shown
+# D36: a review reminder needs this many distinct due words; the count shown
 # is capped so the query stays bounded.
 REVIEW_MIN_WORDS = 3
 REVIEW_COUNT_CAP = 99
@@ -75,14 +75,14 @@ def is_key(value) -> bool:
 
 
 def opens_practice(key) -> bool:
-    """D34: only a stored `review` variant opens Practice; everything else,
+    """D36: only a stored `review` variant opens Practice; everything else,
     custom Admin text included, keeps the lesson destination."""
     return is_key(key) and key.startswith("review.")
 
 
 def situation(facts: MessageFacts, *, allow_review: bool = True) -> str:
     """First match wins; the boundaries only switch tone, copy names no days.
-    `review` (D34) replaces only the generic `daily`, on a channel that can
+    `review` (D36) replaces only the generic `daily`, on a channel that can
     open Practice."""
     gap = ((facts.today - facts.last_study_day).days
            if facts.today and facts.last_study_day else None)
@@ -134,7 +134,7 @@ async def load_facts(session, user_id: int, *, now: datetime) -> MessageFacts:
 
 
 async def due_word_count(session, user_id: int, *, today: date) -> int:
-    """Distinct words due on the learner's local day, any skill (D34), capped."""
+    """Distinct words due on the learner's local day, any skill (D36), capped."""
     due = (select(CourseWordMastery.zh).where(
         CourseWordMastery.user_id == user_id, CourseWordMastery.due_on <= today)
         .distinct().limit(REVIEW_COUNT_CAP).subquery())
