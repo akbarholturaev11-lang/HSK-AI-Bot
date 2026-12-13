@@ -58,10 +58,18 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual((d.reason, d.weekly_intents), ('shadow_candidate', min(sent_days, 6)))
                 self.assertIsNone(d.unsuccessful_count)
 
-    def test_break_reminders_wait_for_the_personal_gap(self):
+    def test_reminders_never_wait_for_the_personal_gap(self):
+        # D38 / NXT-016: a twice-weekly learner (gap 3.5 days) who studied
+        # yesterday is invited today; before D38 the in-between days stayed
+        # silent. The gap is still reported for diagnostics.
         twice_weekly = cadence.history((1, 4, 8, 11, 15))
         d = self.decision(studies=twice_weekly)
-        self.assertEqual((d.reason, d.observed_gap_days), ('personal_cadence_cooldown', Fraction(7, 2)))
+        self.assertEqual((d.reason, d.observed_gap_days), ('shadow_candidate', Fraction(7, 2)))
+        every_third_day = cadence.history((2, 5, 8, 11))
+        self.assertEqual(self.decision(studies=every_third_day).reason, 'shadow_candidate')
+        # A study day today still suppresses today's reminder.
+        self.assertEqual(self.decision(studies=twice_weekly, observed_activity_at=cadence.NOW).reason,
+                         'personal_cadence_cooldown')
 
     def test_no_negative_history_or_failure_inference(self):
         d = self.decision(intents=(cadence.intent(3, external=True, state='unknown'),))
