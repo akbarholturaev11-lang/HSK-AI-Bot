@@ -1691,9 +1691,52 @@ def test_paywall_replaces_the_lesson_sheet_and_checkout_remains_clickable(page, 
     page.locator('#s-course .node[data-lesson-order="1"]').click()
     expect(sheet).to_have_class(re.compile(r"\bon\b"))
     page.evaluate("App.openPaywall({lessonIdx:0,lesson:allLessons()[0]})")
+    # NXT-019: v3_locked_lesson opens the shared inline Pro sheet on Telegram
+    # (covered below). If that sheet cannot load, checkout stays reachable
+    # through the subscription page, which is what this test checks.
+    page.route("**/course_v3_data/iphone-pwa-inline-pro.js*", lambda route: route.abort())
     paywall.locator(".caa-ls-pay").click()
     expect(page).to_have_url(re.compile(r"/subscription\.html\?.*source=v3_locked_lesson"))
     assert parse_qs(urlparse(page.url).query)["lang"] == [language]
+    assert not errors
+
+
+@pytest.mark.parametrize("language", ["uz", "ru", "tj"])
+def test_telegram_locked_lesson_checkout_opens_the_shared_inline_pro_sheet(page, language):
+    errors = []
+    opened = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on(
+        "request",
+        lambda request: opened.append(request)
+        if request.url.endswith("/api/subscription-miniapp/inline-opened")
+        else None,
+    )
+    page.route("**/api/**", lambda route: json_response(route, {"ok": True}))
+    mock_price_preview(page)
+    mock_telegram_ready(page, user_id=4242)
+    mock_learning_audio(page)
+    mock_course_map(page, language=language)
+    page.goto(app_url(f"/course-v3.html?lang={language}&level=hsk1&lesson=1&onboarded=1"), wait_until="networkidle")
+    paywall = page.locator(".caa-ov")
+    page.evaluate("App.openPaywall({lessonIdx:0,lesson:allLessons()[0]})")
+    expect(paywall).to_have_class(re.compile(r"\bon\b"))
+    paywall.locator(".caa-ls-pay").click()
+
+    sheet = page.locator("#hsk-inline-pro")
+    expect(sheet).to_be_visible()
+    expect(paywall).not_to_have_class(re.compile(r"\bon\b"))
+    assert re.search(r"/course-v3\.html\?", page.url)
+    for _ in range(50):
+        if opened:
+            break
+        page.wait_for_timeout(100)
+    assert len(opened) == 1
+    request = opened[0]
+    assert request.headers["x-telegram-init-data"] == "query_id=smoke"
+    payload = request.post_data_json
+    assert payload["source"] == "v3_locked_lesson"
+    assert payload["attempt_id"].startswith("inline-")
     assert not errors
 
 
