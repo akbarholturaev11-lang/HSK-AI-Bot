@@ -66,21 +66,25 @@ async def render_telegram_content(session, actor, job, *, open_proof=None, now=N
     maximum = CAPTION_MAX if media_type != "none" and media_path else TEXT_MAX
     if not text.strip() or len(text.encode("utf-16-le")) // 2 > maximum:
         raise SmartReminderError("telegram_template_invalid", 409)
-    url = course_study_miniapp_url(lang=lang, level=job["course_key"], lesson=lesson,
-                                 tab="course", source=KEY_SMART_STUDY, autostart=False)
+    # D34: a review reminder opens Practice. No `lesson` parameter there: the
+    # Mini App would open that lesson's sheet over the requested tab.
+    practice = resolved.opens_practice
+    url = course_study_miniapp_url(lang=lang, level=job["course_key"], lesson=None if practice else lesson,
+                                 tab="mashq" if practice else "course", source=KEY_SMART_STUDY, autostart=False)
     parsed = urlsplit(url)
     query = parse_qs(parsed.query)
-    expected = {"lang": lang, "level": job["course_key"], "lesson": str(lesson),
-                "tab": "course", "source": KEY_SMART_STUDY}
+    expected = ({"lang": lang, "level": job["course_key"], "tab": "mashq", "source": KEY_SMART_STUDY} if practice else
+                {"lang": lang, "level": job["course_key"], "lesson": str(lesson), "tab": "course", "source": KEY_SMART_STUDY})
     if (parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password or
             parsed.fragment or set(query) != {*expected, "v"} or
             any(query.get(k) != [v] for k, v in expected.items())):
         raise SmartReminderError("telegram_content_target_invalid", 409)
     if isinstance(open_proof, str) and re.fullmatch(r"[0-9a-f]{64}", open_proof):
         url += "#" + urlencode({"smart_job": job["id"], "smart_proof": open_proof})
+    button = (notification_message("reminder.reviewWords", lang) if practice else
+              notification_message("reminder.continueLessonNumber", lang, lesson=lesson))
     markup = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
-        text=notification_message("reminder.continueLessonNumber", lang, lesson=lesson),
-        web_app=WebAppInfo(url=url))]])
+        text=button, web_app=WebAppInfo(url=url))]])
     return TelegramContent(lang, text, lesson, markup, media_type, media_path,
                            resolved.content_key, resolved.streak)
 

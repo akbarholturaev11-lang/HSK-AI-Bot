@@ -157,10 +157,12 @@ object StudyNotifications {
         val body = server?.body ?: localized.getString(bodyRes)
         val art = if (server?.worried() == true) Reminder.STREAK_AT_RISK else reminder
 
-        // Tapping opens the lesson the server says is next. Resolving the link
-        // is not authorisation: the app still checks entitlement before the
-        // lesson renders.
-        val intent = WidgetIntents.open(context, "notification").apply {
+        // Tapping opens the lesson the server says is next, or Practice when
+        // the server's copy says due words await review (D34). Resolving the
+        // link is not authorisation: the app still checks entitlement before
+        // the screen renders.
+        val destination = if (server?.opensPractice() == true) AppDestination.Practice() else null
+        val intent = WidgetIntents.open(context, "notification", destination = destination).apply {
             putExtra(WidgetIntents.EVENT_ID, java.util.UUID.randomUUID().toString())
             // Explicit nulls also clear prior optional metadata when a legacy
             // notification replaces this PendingIntent. Never put proof in URI.

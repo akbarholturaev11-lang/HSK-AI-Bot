@@ -8,12 +8,13 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.db.base import Base
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+from app.db.models.course_word_mastery import CourseWordMastery
 from app.db.models.notification_template import NotificationTemplate
 from app.db.models.user import User
 from app.services.notification_template_service import KEY_SMART_STUDY
 from app.services.smart_reminder_messages import (
-    ATTEMPT, JOB, POOLS, MessageFacts, choose, is_key, last_sent_days, library_text, load_facts,
-    resolve_for_feed, situation, smart_study_content,
+    ATTEMPT, JOB, POOLS, REVIEW_MIN_WORDS, MessageFacts, choose, is_key, last_sent_days, library_text,
+    load_facts, opens_practice, resolve_for_feed, situation, smart_study_content,
 )
 
 TODAY = date(2026, 11, 22)
@@ -30,6 +31,29 @@ class PureSelectionTests(unittest.TestCase):
             with self.subTest(days_ago=days_ago, streak=streak):
                 self.assertEqual(situation(self.facts(days_ago, streak)), expected)
         self.assertEqual(situation(MessageFacts()), "daily")
+
+    def test_review_replaces_only_daily_and_needs_due_words_and_a_practice_channel(self):
+        def facts(days_ago, streak, words):
+            return MessageFacts(TODAY, None if days_ago is None else TODAY - timedelta(days=days_ago), streak, words)
+        cases = ((None, 0, 3, "review"), (1, 1, 5, "review"), (1, 1, 2, "daily"), (1, 2, 9, "streak"),
+                 (3, 0, 9, "comeback"), (9, 0, 9, "long_break"), (0, 0, REVIEW_MIN_WORDS, "review"))
+        for days_ago, streak, words, expected in cases:
+            with self.subTest(days_ago=days_ago, streak=streak, words=words):
+                self.assertEqual(situation(facts(days_ago, streak, words)), expected)
+        self.assertEqual(situation(facts(None, 0, 40), allow_review=False), "daily")
+
+    def test_only_review_keys_open_practice(self):
+        self.assertTrue(opens_practice("review.v6"))
+        for key in ("daily.v1", "streak.v2", "review.v7", "review", None, "custom"):
+            self.assertFalse(opens_practice(key), key)
+
+    def test_review_copy_fills_the_word_count_and_names_no_lesson(self):
+        for lang in ("uz", "ru", "tj"):
+            text = library_text("review.v1", lang, streak=0, words=7)
+            with self.subTest(lang=lang):
+                self.assertIn("7", text)
+                self.assertNotIn("{words}", text)
+                self.assertNotIn("{lesson}", text)
 
     def test_no_repeat_until_the_whole_pool_was_used_then_least_recent(self):
         for pool, size in POOLS.items():
@@ -142,6 +166,58 @@ class StorageChecks:
                                                "content_key": first.content_key, "streak": 4})
             feed = await resolve_for_feed(s, again.params(5), "ru")
             self.assertEqual(feed["text"], library_text(first.content_key, "ru", streak=4))
+
+    async def due(self, s, user_id, *words, days_ago=0, skill="recognition", box=1):
+        for zh in words:
+            s.add(CourseWordMastery(user_id=user_id, skill=skill, zh=zh, box=box,
+                                    due_on=TODAY - timedelta(days=days_ago), correct_count=1, wrong_count=0,
+                                    last_result_at=self.now))
+        await s.flush()
+
+    async def test_due_words_are_distinct_local_day_owner_scoped_and_capped(self):
+        from app.services import smart_reminder_messages as messages
+        async with self.sessions.begin() as s:
+            s.add(CourseMiniAppProfile(user_id=1, current_streak=0, timezone_offset_minutes=0,
+                                       last_activity_date=TODAY - timedelta(days=1)))
+            await self.due(s, 1, "你", "好", days_ago=2)
+            await self.due(s, 1, "你", skill="pronunciation")          # same word, other skill
+            await self.due(s, 1, "我", days_ago=-1)                    # due tomorrow
+            await self.due(s, 2, "他", "她", "它")                      # another account
+            self.assertEqual((await load_facts(s, 1, now=self.now)).due_words, 2)
+            await self.due(s, 1, "们")
+            self.assertEqual((await load_facts(s, 1, now=self.now)).due_words, 3)
+            original = messages.REVIEW_COUNT_CAP
+            messages.REVIEW_COUNT_CAP = 2
+            try:
+                self.assertEqual((await load_facts(s, 1, now=self.now)).due_words, 2)
+            finally:
+                messages.REVIEW_COUNT_CAP = original
+
+    async def test_review_key_is_stored_with_the_count_and_refused_where_practice_cannot_open(self):
+        async with self.sessions.begin() as s:
+            s.add(CourseMiniAppProfile(user_id=1, current_streak=0, timezone_offset_minutes=0,
+                                       last_activity_date=TODAY - timedelta(days=1)))
+            await self.due(s, 1, "你", "好", "我", "们")
+            old_apk = await self.job(s, 1, TODAY - timedelta(days=1), started=False)
+            plain = await smart_study_content(s, 1, await self.row(s, old_apk), "uz", now=self.now, allow_review=False)
+            self.assertTrue(plain.content_key.startswith("daily."))
+            job_id = await self.job(s, 1, TODAY, started=False)
+            review = await smart_study_content(s, 1, await self.row(s, job_id), "ru", now=self.now)
+            self.assertTrue(review.content_key.startswith("review."))
+            self.assertTrue(review.opens_practice)
+            self.assertIn("4", review.text)
+            self.assertEqual(review.params(5), {"template_service": KEY_SMART_STUDY, "lesson": 5,
+                                                "content_key": review.content_key, "streak": 0, "words": 4})
+            feed = await resolve_for_feed(s, review.params(5), "tj")
+            self.assertEqual(feed["text"], library_text(review.content_key, "tj", streak=0, words=4))
+            # The stored review key on a device that cannot open Practice: default text, no key.
+            fallback = await smart_study_content(s, 1, await self.row(s, job_id), "uz", now=self.now, allow_review=False)
+            self.assertIsNone(fallback.content_key)
+            self.assertFalse(fallback.opens_practice)
+            # Reviewed elsewhere before a retry: no stale count is promised.
+            await s.execute(CourseWordMastery.__table__.delete())
+            stale = await smart_study_content(s, 1, await self.row(s, job_id), "uz", now=self.now)
+            self.assertIsNone(stale.content_key)
 
     async def test_admin_custom_text_wins_per_language_and_disabled_stops(self):
         async with self.sessions.begin() as s:

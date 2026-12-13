@@ -138,6 +138,19 @@
     "smart.msg.long_break.v9.title": "🔄 Bosimsiz, rostdan",
     "smart.msg.long_break.v9.body": "Hammasini birdan quvib yetish shart emas. Shunchaki {lesson}-dars, o‘shandan davom etamiz.",
     "smart.msg.long_break.v10.title": "再见? Yo‘q, hali xayrlashmaymiz!",
-    "smart.msg.long_break.v10.body": "Biz hali ham sizga ishonamiz. {lesson}-darsni oching, birga davom etamiz."
+    "smart.msg.long_break.v10.body": "Biz hali ham sizga ishonamiz. {lesson}-darsni oching, birga davom etamiz.",
+    "reminder.reviewWords": "🔁 So‘zlarni takrorlash",
+    "smart.msg.review.v1.title": "🐼 Panda so‘zlarni sanab chiqdi",
+    "smart.msg.review.v1.body": "{words} ta so‘z takrorni kutmoqda. Mashqda bir necha daqiqa — va ular esda qoladi.",
+    "smart.msg.review.v2.title": "🔁 Takror vaqti keldi",
+    "smart.msg.review.v2.body": "Bugun {words} ta so‘zning navbati. Unutilmasidan oldin bir ko‘rib qo‘yamizmi?",
+    "smart.msg.review.v3.title": "🧠 Xotira mashqi",
+    "smart.msg.review.v3.body": "{words} ta so‘z sizni kutyapti. Mashqqa kiring va ularni mustahkamlang.",
+    "smart.msg.review.v4.title": "🎋 Bambuk ham takrordan o‘sadi",
+    "smart.msg.review.v4.body": "{words} ta so‘z takrorga tayyor. Qisqa mashq — katta foyda.",
+    "smart.msg.review.v5.title": "📬 So‘zlaringiz qaytib keldi",
+    "smart.msg.review.v5.body": "Avval o‘rgangan {words} ta so‘zingiz takror so‘rayapti. Bir urinib ko‘ramizmi?",
+    "smart.msg.review.v6.title": "⏰ Hozir eng qulay payt",
+    "smart.msg.review.v6.body": "{words} ta so‘zni hozir takrorlasangiz, ular uzoqroq esda qoladi."
   }
 }

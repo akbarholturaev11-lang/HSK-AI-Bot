@@ -23,7 +23,8 @@ class NotificationCatalogTests(unittest.TestCase):
 
     def test_all_fixed_copy_matches_generated_artifact(self):
         catalogs = read_sources()
-        self.assertEqual(len(catalogs["uz"]), 136)
+        # 136 + D34 review copy (six variants x title/body) and its Telegram button.
+        self.assertEqual(len(catalogs["uz"]), 149)
         self.assertEqual(generate(check=True), [])
         tree = ast.parse((ROOT / TARGET).read_text(encoding="utf-8"))
         self.assertEqual(len(tree.body), 1)

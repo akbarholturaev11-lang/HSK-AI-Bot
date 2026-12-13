@@ -85,13 +85,17 @@ class SmartMessageCatalogTests(unittest.TestCase):
                     texts = [catalog[k] for k in expected if k.endswith("." + part)]
                     self.assertEqual(len(set(texts)), len(texts), "every variant must be unique")
         for key in sorted(expected):
-            allowed = {"lesson", "streak"} if key.startswith("smart.msg.streak.") else {"lesson"}
+            # D34: review copy names the due-word count and never a lesson (it opens Practice).
+            allowed = ({"lesson", "streak"} if key.startswith("smart.msg.streak.") else
+                       {"words"} if key.startswith("smart.msg.review.") else {"lesson"})
             limit = TITLE_MAX if key.endswith(".title") else BODY_MAX
             fields = {frozenset(re.findall(r"\{([^{}]*)\}", NOTIFICATION_MESSAGES[lang][key]))
                       for lang in ("uz", "ru", "tj")}
             with self.subTest(key=key):
                 self.assertEqual(len(fields), 1, "placeholders differ between languages")
                 self.assertLessEqual(set(next(iter(fields))), allowed)
+                if key.startswith("smart.msg.review.") and key.endswith(".body"):
+                    self.assertEqual(set(next(iter(fields))), {"words"})
                 for lang in ("uz", "ru", "tj"):
                     text = NOTIFICATION_MESSAGES[lang][key]
                     self.assertTrue(text.strip())

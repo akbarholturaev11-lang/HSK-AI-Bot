@@ -138,6 +138,19 @@
     "smart.msg.long_break.v9.title": "🔄 Без давления, честно",
     "smart.msg.long_break.v9.body": "Не нужно навёрстывать всё сразу. Просто урок {lesson}, с него и продолжим.",
     "smart.msg.long_break.v10.title": "再见? Нет, не прощаемся!",
-    "smart.msg.long_break.v10.body": "Мы всё ещё в вас верим. Откройте урок {lesson}, и продолжим вместе."
+    "smart.msg.long_break.v10.body": "Мы всё ещё в вас верим. Откройте урок {lesson}, и продолжим вместе.",
+    "reminder.reviewWords": "🔁 Повторить слова",
+    "smart.msg.review.v1.title": "🐼 Панда пересчитала слова",
+    "smart.msg.review.v1.body": "Ждут повторения: {words}. Пара минут в практике — и они останутся с вами.",
+    "smart.msg.review.v2.title": "🔁 Пора повторить",
+    "smart.msg.review.v2.body": "Сегодня на очереди слова — {words}. Освежим их, пока не забылись?",
+    "smart.msg.review.v3.title": "🧠 Тренировка памяти",
+    "smart.msg.review.v3.body": "Слова ждут вас: {words}. Загляните в практику и закрепите их.",
+    "smart.msg.review.v4.title": "🎋 Бамбук растёт от повторения",
+    "smart.msg.review.v4.body": "Готовы к повторению: {words}. Короткая практика — большая польза.",
+    "smart.msg.review.v5.title": "📬 Ваши слова вернулись",
+    "smart.msg.review.v5.body": "Выученные раньше слова просят повторения ({words}). Попробуем?",
+    "smart.msg.review.v6.title": "⏰ Сейчас самое время",
+    "smart.msg.review.v6.body": "Повторите сейчас — и слова запомнятся надолго. Ждут: {words}."
   }
 }
