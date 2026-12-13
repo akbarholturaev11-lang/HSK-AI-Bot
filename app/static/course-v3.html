@@ -1666,6 +1666,13 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 @media (prefers-reduced-motion: reduce) {
   .nav button { transition: none; }
 }
+/* NXT-022 (both course hosts): one short press response for the main actions that had none, and a quick colour change when a tab is chosen. Transform and colour only, so a new tap simply takes over; nothing moves under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .fbtn, button.cta, .nav .center .fab, .p45-progress-chip, .profile-friends-link, .profile-pro-link { transition: transform 120ms ease-out; }
+  .fbtn:not(:disabled):active, button.cta:not(:disabled):active, .p45-progress-chip:active, .profile-friends-link:active, .profile-pro-link:active { transform: scale(.98); }
+  .nav .center:active .fab { transform: scale(.94); }
+  .nav button:not(.center) { transition: color 150ms ease-out, transform 120ms ease-out; }
+}
 /* Optical glass depth: specular edge and touch-positioned highlight.
    This is a WebKit-compatible approximation, not Apple's native renderer. */
 .nav {
@@ -4331,6 +4338,18 @@ function foundationEntryHtml(){
   })[LANG];m.go=done?m.review:m.start;
   return '<div class="foundation-entry"><span class="fi han">零</span><span class="ft"><b>'+esc(m.h)+(done?' <i class="ti ti-circle-check" style="color:var(--jade)"></i>':'')+'</b><small>'+esc(m.p)+'</small></span><button onclick="startFoundationFromMap(true)">'+esc(m.go)+'</button></div>';
 }
+/* NXT-022 (both course hosts): when the server's map raises the verified XP or streak (a finished lesson), the course chips count up once from the value this page last showed, as soon as the course is in view again. The chip always holds the real value; the count only replays the change. First paint, a drop, reduced motion or a newer render show the value at once; nothing is stored or sent. */
+var CHIP_SHOWN={},CHIP_PENDING=null,CHIP_RUN=0,CHIP_WAIT=null;
+function countVerifiedChips(){var next={};["xp","streak"].forEach(function(kind){var to=Number(MAP&&MAP.progress&&MAP.progress[kind]||0),from=CHIP_SHOWN[kind];CHIP_SHOWN[kind]=to;if(typeof from==="number"&&to>from)next[kind]=CHIP_PENDING&&CHIP_PENDING[kind]?CHIP_PENDING[kind][0]:from});
+  CHIP_RUN++;CHIP_PENDING=Object.keys(next).length?next:null;clearTimeout(CHIP_WAIT);if(CHIP_PENDING)playChipCount(Date.now())}
+function playChipCount(since){if(!CHIP_PENDING)return;var reduce=false;try{reduce=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+  if(reduce||!window.requestAnimationFrame||Date.now()-since>120000){CHIP_PENDING=null;return}
+  if(SCREEN!=="course"||document.hidden||document.querySelector("#flow.on,#sheet.on,#paywall.on,#levelup.on,#hsk-inline-pro:not([hidden])")){CHIP_WAIT=setTimeout(function(){playChipCount(since)},500);return}
+  var run=CHIP_RUN,jobs=CHIP_PENDING;CHIP_PENDING=null;
+  Object.keys(jobs).forEach(function(kind){var el=document.querySelector('#s-course [data-progress="'+kind+'"]'),icon=el&&el.querySelector("i"),node=icon&&icon.nextSibling;if(!node||node.nodeType!==3)return;
+    var from=jobs[kind],to=CHIP_SHOWN[kind],ms=Math.min(700,240+(to-from)*8),t0=null,fmt=function(v){return " "+(kind==="xp"?v.toLocaleString("ru"):String(v))};
+    node.nodeValue=fmt(from);
+    requestAnimationFrame(function step(now){if(run!==CHIP_RUN||!node.isConnected)return;if(t0===null)t0=now;var p=Math.min(1,(now-t0)/ms);node.nodeValue=fmt(Math.round(from+(to-from)*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(step)})})}
 function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
   if(MAP&&MAP.course_access_locked)return;
   /* Daraja yagona manbadan (botdagi user.level) keladi — mini app ichida daraja
@@ -4403,6 +4422,7 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
   h+='<div style="height:14px"></div></div></div>'+courseRailHtml();
   /* PWA launch: the skeleton gives way in place. The path is drawn and the current lesson is scrolled into view before the first paint, so nothing jumps; the swap fades in 200 ms (none with reduced motion). */  var courseRoot=$("#s-course"),settling=PWA_COURSE_HOST&&!!courseRoot.querySelector(":scope>.pwa-initial-shell");courseRoot.innerHTML=h;
   if(settling&&SCREEN==="course"&&courseRoot.classList.contains("on")){drawTrails();scrollToCurrentNode();var settled=Array.prototype.slice.call(courseRoot.children);settled.forEach(function(n){n.classList.add("pwa-course-settle")});setTimeout(function(){settled.forEach(function(n){n.classList.remove("pwa-course-settle")})},220)}else if(SCREEN==="course")requestAnimationFrame(drawTrails);
+  countVerifiedChips();
 }
 function secNames(){var m=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.m.copy3",{ru:["Новые слова","Закрепление","Аудирование","В речи","Диалог","Повторение"],uz:["Yangi so'zlar","Mustahkamlash","Tinglash","Gapda ishlatish","Qisqa dialog","Review"],tj:["Калимаҳои нав","Мустаҳкамкунӣ","Шунидан","Дар ҷумла","Гуфтугӯ","Такрор"]});return m[LANG]||m.ru}
 /* Tugun ostidagi kichik yorliq: qism raqami yoki checkpoint belgisi. */

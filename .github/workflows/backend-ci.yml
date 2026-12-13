@@ -258,6 +258,8 @@ jobs:
           node tests/test_pwa_notices_ui.js
           node tests/test_pwa_feedback_ui.js
           node tests/test_pwa_shake_report_ui.js
+      - name: Verify shared web microinteractions (NXT-022)
+        run: node tests/test_web_microinteractions.js
       - name: Verify in-lesson adaptive review never changes official lesson results
         env:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
