@@ -98,13 +98,14 @@
     root.innerHTML='<div class="hp-promo-track">'+order.map(function(kind,i){
       var s=slideInfo(kind);
       return '<article class="hp-promo-slide hp-promo-'+s.tone+'" data-promo-kind="'+kind+'" role="group" aria-roledescription="'+esc(copy.slide)+'" aria-label="'+esc((i+1)+' / '+order.length+'. '+s.title)+'">'
-        +'<div class="hp-promo-content"><span class="hp-promo-icon" aria-hidden="true"><i data-promo-icon="'+s.icon+'"></i></span>'
+        +'<div class="hp-promo-content"><span class="hp-promo-icon" aria-hidden="true"><i class="ti ti-'+s.icon+'"></i></span>'
         +'<div class="hp-promo-copy"><strong>'+esc(s.title)+'</strong><p>'+esc(s.body||"")+'</p></div>'
-        +'</div>'
+        +'<i class="ti ti-chevron-right hp-promo-chevron" aria-hidden="true"></i></div>'
         +'<div class="hp-promo-footer"><button type="button" class="hp-promo-action"'+(s.provider&&busy()?' disabled':'')+'>'+esc(s.cta)+'</button></div></article>';
-    }).join("")+'</div>'+(order.length>1?'<div class="hp-promo-dots" role="group" aria-label="'+esc(copy.carousel)+'">'+order.map(function(kind,i){
+    }).join("")+'</div><div class="hp-promo-dots" role="group" aria-label="'+esc(copy.carousel)+'">'+order.map(function(kind,i){
       return '<button type="button" data-promo-dot="'+i+'" aria-label="'+esc(slideInfo(kind).title)+'"></button>';
-    }).join("")+'</div>':"");
+    }).join("")+'</div>';
+    root.style.setProperty("--hp-dots-width",(pwa?order.length*44+8:(order.length>1?19+(order.length-1)*11+12:0))+"px");
     track=root.querySelector(".hp-promo-track");
     var mountedTrack=track,mountedRoot=root;
     track.querySelectorAll(".hp-promo-slide").forEach(function(slide){

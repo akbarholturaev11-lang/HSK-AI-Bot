@@ -319,7 +319,6 @@ def test_profile_pro_is_first_and_current_hsk30_has_no_repeat_card(browser):
     assert page.locator(".hp-promo-slide").first.get_attribute("data-promo-kind") == "pro"
     assert page.locator("#hsk-profile-promo-root").get_attribute("data-promo-kind") == "pro"
     assert page.locator('.hp-promo-slide[data-promo-kind="hsk30"]').count() == 0
-    assert page.locator("#hsk-profile-promo-root .hp-promo-dots").count() == 0
     page.locator('.hp-promo-slide[data-promo-kind="pro"] .hp-promo-action').click()
     frame = trial_frame(page)
     assert fixture.starts == [] and fixture.onboarding_writes == []
