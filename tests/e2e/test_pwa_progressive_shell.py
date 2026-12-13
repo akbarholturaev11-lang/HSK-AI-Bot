@@ -172,7 +172,7 @@ def test_profile_has_no_detail_bound_rings_after_the_redesign():
     assert "function profileAccuracyHtml(" not in HTML
     assert "accuracy-ring" not in HTML and "hsk-pwa-profile-stats-error" not in HTML
     render = HTML.split("function renderProfile(){", 1)[1].split("function salesValueCopy(){", 1)[0]
-    assert "+loopWordsHtml()" in render and "PROFILE_DETAIL.stats" not in render
+    assert "+(paid?loopWordsHtml()" in render and "PROFILE_DETAIL.stats" not in render
 
 
 def test_optional_prefetch_runs_after_map_first_paint_and_does_not_change_telegram():
@@ -264,4 +264,38 @@ def test_first_pwa_course_map_recovers_transient_failure_but_never_retries_auth(
             {"name": "pwa_course_map_retry", "kind": "network", "attempt": 1},
             {"name": "pwa_course_map_failed", "kind": "network", "attempt": 2},
         ]
+        browser.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "webkit"])
+@pytest.mark.parametrize("pwa", [True, False])
+def test_learner_profile_order_and_shared_editor(engine, pwa):
+    with pw.sync_playwright() as playwright:
+        browser = getattr(playwright, engine).launch()
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        target = ORIGIN + ("/iphone-pwa/course" if pwa else "/course-v3.html")
+        page.route("**/*", lambda route: route.fulfill(body="", content_type="text/plain"))
+        page.route(target, lambda route: route.fulfill(body=HTML, content_type="text/html; charset=utf-8"))
+        page.goto(target, wait_until="domcontentloaded")
+        page.wait_for_function("typeof renderProfile === 'function'")
+        result = page.evaluate("""({pwa}) => {
+          PWA_COURSE_HOST=pwa; INIT_DATA=pwa?"":"signed-fixture";
+          SCREEN="course";  // The render is real; no Learning Loop API is needed here.
+          LOOP_CAPABLE=true;
+          MAP={user:{state:"TRIAL_ACTIVE"},progress:{}};
+          PROF={display_name:"Test Learner",avatar_key:"panda_streak"};
+          renderProfile();
+          const order=(selectors)=>selectors
+              .map(s=>document.querySelector(s))
+              .every((el,i,nodes)=>el && (!i || (nodes[i-1].compareDocumentPosition(el)&4)));
+          const streak="#s-profile .p45-profile-streak-heading, #s-profile .card2";
+          const free=order([".profile-display-name","#hsk-profile-promo-root",streak,".profile-friends-link"]);
+          MAP.user.state="PRO_ACTIVE";
+          renderProfile();
+          const pro=order([".profile-display-name","#loop-words-root",streak,".profile-friends-link"]);
+          document.querySelector("#s-profile button.pav").click();
+          return {free,pro,name:document.querySelector(".profile-display-name").textContent,
+            preset:document.querySelector('.pwa-avatar-pick [aria-checked="true"]').dataset.avatar};
+        }""", {"pwa": pwa})
+        assert result == {"free": True, "pro": True, "name": "Test Learner", "preset": "panda_streak"}
         browser.close()

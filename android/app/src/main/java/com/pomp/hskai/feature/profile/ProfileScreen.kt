@@ -38,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
@@ -84,20 +85,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import coil.compose.AsyncImage
 import com.pomp.hskai.BuildConfig
 import com.pomp.hskai.R
 import com.pomp.hskai.core.auth.AuthProvider
@@ -119,7 +120,6 @@ import com.pomp.hskai.feature.update.AppUpdateCard
 import com.pomp.hskai.core.navigation.AppDestination
 import com.pomp.hskai.core.navigation.DeepLinkRouter
 import com.pomp.hskai.core.navigation.PracticeTool
-import com.pomp.hskai.core.network.MediaUrl
 import com.pomp.hskai.core.settings.AppSettings
 import com.pomp.hskai.core.settings.AppThemeMode
 import com.pomp.hskai.data.api.AndroidHintDto
@@ -225,6 +225,7 @@ fun ProfileScreen(
     var profileHsk30BookOpen by remember { mutableStateOf(false) }
     var profileHsk30LevelOpen by remember { mutableStateOf(false) }
     var identitiesOpen by remember { mutableStateOf(false) }
+    var avatarEditorOpen by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         // A provider/browser round trip must not cancel the active link proof.
@@ -300,27 +301,28 @@ fun ProfileScreen(
                     ProfileHero(
                         account = account,
                         state = state,
-                        courseUser = courseUser,
-                        onOpenAccount = {
-                            identitiesOpen = true
-                            onLoadIdentities()
-                        },
+                        onOpenAccount = { avatarEditorOpen = true },
                     )
                 }
                 if (!paidPro) item(key = "profile-promo") { promo() }
-                item { ProfileFriendsLink(onOpenFriends = onOpenFriends) }
-                // The unexplained accuracy rings gave way to the words block.
-                state.words?.let { words ->
+                if (paidPro) state.words?.let { words ->
                     item(key = "profile-words") {
                         ProfileLearningWords(
-                            words = words,
-                            loading = state.wordsLoading,
-                            onRefresh = { onLoadWords(true) },
-                            onReview = onOpenWordReview,
+                            words = words, loading = state.wordsLoading,
+                            onRefresh = { onLoadWords(true) }, onReview = onOpenWordReview,
                         )
                     }
                 }
-                item { StreakCalendar(progress = courseProgress, dailyXp = dailyXp) }
+                item(key = "profile-weekly-streak") { StreakCalendar(progress = courseProgress, dailyXp = dailyXp) }
+                item(key = "profile-friends") { ProfileFriendsLink(onOpenFriends = onOpenFriends) }
+                if (!paidPro) state.words?.let { words ->
+                    item(key = "profile-words") {
+                        ProfileLearningWords(
+                            words = words, loading = state.wordsLoading,
+                            onRefresh = { onLoadWords(true) }, onReview = onOpenWordReview,
+                        )
+                    }
+                }
                 item {
                     Achievements(
                         completedLessons = courseProgress?.completedLessons
@@ -466,8 +468,9 @@ fun ProfileScreen(
         )
     }
 
-    if (identitiesOpen) {
+    if (identitiesOpen || avatarEditorOpen) {
         IdentitiesSheet(
+            profileOnly = avatarEditorOpen,
             state = identities,
             profile = state.profile,
             savingProfile = profileSaving,
@@ -479,7 +482,7 @@ fun ProfileScreen(
             onExternalLaunchFailed = onIdentityExternalLaunchFailed,
             onCancelConnection = onCancelIdentityConnection,
             onReopenTelegram = onReopenIdentityTelegram,
-            onDismiss = { identitiesOpen = false },
+            onDismiss = { identitiesOpen = false; avatarEditorOpen = false },
         )
     }
 
@@ -557,63 +560,55 @@ private fun profileExpiryText(raw: String): String {
 private fun ProfileHero(
     account: LinkedAccount,
     state: ProfileUiState,
-    courseUser: CourseUser?,
     onOpenAccount: () -> Unit,
 ) {
     val profile = state.profile
-    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val customAvatar = profileAvatarDrawable(profile?.user?.avatarKey.orEmpty())
-            val photo = courseUser?.avatarUrl?.let { MediaUrl.resolve(it, BuildConfig.API_ORIGIN) }
-            Surface(
-                onClick = onOpenAccount,
-                color = PompColors.Cinnabar,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.size(60.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    when {
-                        customAvatar != null -> Image(
-                            painter = painterResource(customAvatar),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize().padding(3.dp),
-                        )
-                        photo != null -> AsyncImage(
-                            model = photo,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        else -> Text(
-                            text = profile?.user?.avatar?.takeIf { it.isNotBlank() }
-                                ?: account.displayName.take(2).uppercase().ifBlank { "HSK" },
-                            style = MaterialTheme.typography.titleLarge,
-                            color = PompColors.Paper,
-                        )
+    val customAvatar = profileAvatarDrawable(profile?.user?.avatarKey.orEmpty())
+    val editLabel = stringResource(R.string.profile_account_avatar)
+    val nickname = profile?.user?.name?.takeIf { it.isNotBlank() }
+        ?: account.displayName.takeIf { it.isNotBlank() }
+        ?: "HSK AI"
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Surface(
+            onClick = onOpenAccount,
+            color = PompColors.Cinnabar,
+            shape = RoundedCornerShape(25.dp),
+            modifier = Modifier.size(104.dp).testTag("profile-edit-avatar")
+                .semantics { contentDescription = editLabel },
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (customAvatar != null) {
+                    Image(painterResource(customAvatar), null, Modifier.fillMaxSize().padding(6.dp))
+                } else {
+                    Text(
+                        profile?.user?.avatar?.takeIf { it.isNotBlank() }
+                            ?: account.displayName.split(" ").filter { it.isNotBlank() }.take(2)
+                                .joinToString("") { it.take(1).uppercase() }.ifBlank { "HSK" },
+                        color = PompColors.Paper, style = MaterialTheme.typography.headlineSmall,
+                    )
+                }
+                Surface(
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(5.dp).size(24.dp),
+                    color = PompColors.CardSurface,
+                    shape = RoundedCornerShape(8.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Edit, null, tint = PompColors.Ink, modifier = Modifier.size(14.dp))
                     }
                 }
             }
-            val nickname = profile?.user?.name?.takeIf { it.isNotBlank() }
-                ?: account.displayName.takeIf { it.isNotBlank() }
-                ?: profile?.user?.telegramUsername?.takeIf { it.isNotBlank() }
-                ?: "HSK AI"
-            Column(
-                modifier = Modifier.padding(start = 12.dp).weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Text(
-                    text = nickname,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PompColors.Ink,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            AccessPill(
-                isPaid = profile?.subscription?.isPaid == true || account.isPaid,
-                trialActive = state.trial?.active == true,
-                modifier = Modifier.padding(start = 12.dp).testTag("profile-access-badge"),
-            )
+        }
+        Text(nickname, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PompColors.Ink,
+            maxLines = 2, overflow = TextOverflow.Ellipsis)
+        AccessPill(
+            isPaid = profile?.subscription?.isPaid == true || account.isPaid,
+            trialActive = state.trial?.active == true,
+            modifier = Modifier.testTag("profile-access-badge"),
+        )
     }
 }
 

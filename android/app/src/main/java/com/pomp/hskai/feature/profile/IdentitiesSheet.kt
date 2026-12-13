@@ -87,6 +87,7 @@ fun IdentitiesSheet(
     onReopenTelegram: () -> Unit = {},
     profileError: ApiError? = null,
     onExternalLaunchFailed: (String) -> Unit = {},
+    profileOnly: Boolean = false,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
@@ -95,11 +96,11 @@ fun IdentitiesSheet(
     var avatarKey by remember(user?.avatarKey) { mutableStateOf(user?.avatarKey.orEmpty()) }
 
     DisposableEffect(Unit) {
-        onDispose { onCancelConnection() }
+        onDispose { if (!profileOnly) onCancelConnection() }
     }
 
     LaunchedEffect(state.pendingBrowserUrl) {
-        state.pendingBrowserUrl?.takeIf { it.isNotEmpty() }?.let {
+        state.pendingBrowserUrl?.takeIf { !profileOnly && it.isNotEmpty() }?.let {
             val opened = if (state.busyProvider == AuthProvider.TELEGRAM) {
                 isTelegramIdentityLinkUrl(it) && openTelegram(context, it)
             } else openCustomTab(context, it)
@@ -112,9 +113,9 @@ fun IdentitiesSheet(
         sheetState = sheetState,
         containerColor = PompColors.Paper,
     ) {
-        Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 20.dp, vertical = 8.dp).testTag("profile-account")) {
+        Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 20.dp, vertical = 8.dp).testTag(if (profileOnly) "profile-avatar-editor" else "profile-account")) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.profile_account_title), color = PompColors.Ink,
+                Text(stringResource(if (profileOnly) R.string.profile_account_avatar else R.string.profile_account_title), color = PompColors.Ink,
                     style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f))
                 IconButton(onClick = onDismiss) {
@@ -126,11 +127,11 @@ fun IdentitiesSheet(
                     .testTag("profile-account-scroll"),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(stringResource(R.string.profile_account_avatar), color = PompColors.InkSecondary,
+                if (!profileOnly) Text(stringResource(R.string.profile_account_avatar), color = PompColors.InkSecondary,
                     style = MaterialTheme.typography.labelLarge)
                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     PROFILE_AVATARS.forEachIndexed { index, key ->
-                        val selected = avatarKey == key || (avatarKey.isBlank() && index == 0)
+                        val selected = avatarKey == key
                         val label = stringResource(R.string.profile_account_avatar_option, index + 1)
                         Surface(
                             color = if (selected) PompColors.CinnabarSoft else PompColors.CardSurface,
@@ -158,43 +159,45 @@ fun IdentitiesSheet(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 profileError?.let { IdentityNotice(stringResource(it.messageRes)) }
-                Text(stringResource(R.string.profile_account_sign_in_methods), color = PompColors.InkSecondary,
-                    style = MaterialTheme.typography.labelLarge)
-                Surface(color = PompColors.CardSurface, shape = RoundedCornerShape(20.dp),
-                    border = BorderStroke(1.dp, PompColors.Divider), modifier = Modifier.fillMaxWidth()) {
-                    Column {
-                        TelegramAccountRow(state, user?.telegramUsername, onConnect)
-                        listOf(AuthProvider.GOOGLE, AuthProvider.APPLE).forEach { provider ->
-                            if (provider in state.available || state.identities.any { it.provider == provider }) {
-                                HorizontalDivider(color = PompColors.Divider, modifier = Modifier.padding(horizontal = 16.dp))
-                                ProviderAccountRow(provider, state, onConnect, onDisconnect)
+                if (!profileOnly) {
+                    Text(stringResource(R.string.profile_account_sign_in_methods), color = PompColors.InkSecondary,
+                        style = MaterialTheme.typography.labelLarge)
+                    Surface(color = PompColors.CardSurface, shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, PompColors.Divider), modifier = Modifier.fillMaxWidth()) {
+                        Column {
+                            TelegramAccountRow(state, user?.telegramUsername, onConnect)
+                            listOf(AuthProvider.GOOGLE, AuthProvider.APPLE).forEach { provider ->
+                                if (provider in state.available || state.identities.any { it.provider == provider }) {
+                                    HorizontalDivider(color = PompColors.Divider, modifier = Modifier.padding(horizontal = 16.dp))
+                                    ProviderAccountRow(provider, state, onConnect, onDisconnect)
+                                }
                             }
                         }
                     }
-                }
-                if (state.isLoading) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(Modifier.size(24.dp), color = PompColors.Cinnabar, strokeWidth = 2.dp)
-                    }
-                }
-                // This notice explains a disabled safety action, rather than
-                // repeating general account/provider implementation details.
-                if (!state.isLoading && state.identities.size == 1 && !state.telegramLinked) {
-                    IdentityNotice(stringResource(R.string.error_oauth_last_identity))
-                }
-                if (state.telegramApprovalUrl != null && state.busyProvider == AuthProvider.TELEGRAM) {
-                    IdentityNotice(stringResource(R.string.profile_telegram_link_waiting))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = onReopenTelegram, modifier = Modifier.weight(1f).testTag("telegram-link-reopen")) {
-                            Text(stringResource(R.string.auth_open_telegram_again))
-                        }
-                        TextButton(onClick = onCancelConnection, modifier = Modifier.testTag("telegram-link-cancel")) {
-                            Text(stringResource(R.string.action_cancel))
+                    if (state.isLoading) {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(Modifier.size(24.dp), color = PompColors.Cinnabar, strokeWidth = 2.dp)
                         }
                     }
+                    // This notice explains a disabled safety action, rather than
+                    // repeating general account/provider implementation details.
+                    if (!state.isLoading && state.identities.size == 1 && !state.telegramLinked) {
+                        IdentityNotice(stringResource(R.string.error_oauth_last_identity))
+                    }
+                    if (state.telegramApprovalUrl != null && state.busyProvider == AuthProvider.TELEGRAM) {
+                        IdentityNotice(stringResource(R.string.profile_telegram_link_waiting))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = onReopenTelegram, modifier = Modifier.weight(1f).testTag("telegram-link-reopen")) {
+                                Text(stringResource(R.string.auth_open_telegram_again))
+                            }
+                            TextButton(onClick = onCancelConnection, modifier = Modifier.testTag("telegram-link-cancel")) {
+                                Text(stringResource(R.string.action_cancel))
+                            }
+                        }
+                    }
+                    state.sessionsRevoked?.let { IdentityNotice(stringResource(R.string.profile_identity_unlinked)) }
+                    state.error?.let { IdentityNotice(stringResource(it.messageRes)) }
                 }
-                state.sessionsRevoked?.let { IdentityNotice(stringResource(R.string.profile_identity_unlinked)) }
-                state.error?.let { IdentityNotice(stringResource(it.messageRes)) }
             }
             val hasChanges = displayName.trim() != user?.name.orEmpty().trim() || avatarKey != user?.avatarKey.orEmpty()
             Button(

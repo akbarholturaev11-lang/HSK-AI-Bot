@@ -89,10 +89,12 @@ class LaunchMarkContractTests(unittest.TestCase):
                    for p in ANDROID.rglob("*.kt")
                    if p.name not in {"HskLaunchMark.kt", "ProPanda.kt", "HskProGlint.kt"}}
         self.assertEqual([], [name for name, text in sources.items() if "HskLaunchMark(" in text])
-        # Already wired on main in PR #348. Preserve that approved consumer;
-        # reject an accidental rollout of this separate component elsewhere.
-        self.assertEqual(["feature/limit/SectionLimitOverlay.kt"],
-                         [name for name, text in sources.items() if "ProPanda(" in text])
+        self.assertEqual(
+            {"feature/limit/SectionLimitOverlay.kt", "feature/onboarding/LiTrialIntroduction.kt"},
+            {name for name, text in sources.items() if "ProPanda(" in text},
+        )
+        self.assertIn('HSKProPanda.mount(panda,{pose:pose,burst:pose==="celebrate"})', INLINE_PRO)
+
 
 
 class ProPandaContractTests(unittest.TestCase):
