@@ -618,7 +618,11 @@ def test_reference_and_news_browser_contract(
                 # Empty release catalog: neutral text, no fake release/date/source.
                 assert page.locator("main time").count() == 0
                 assert page.locator("main .intro").inner_text() == expected["intro"]
-            for href in ("/ru/", "/uz/", "/tj/", "/privacy", "/terms"):
+            language_footer = page.locator("footer .footer-languages") if expected["lang"] in ("ru", "uz", "tg") else page.locator("footer")
+            for language, home in (("ru", "/ru/"), ("uz", "/uz/"), ("tg", "/tj/")):
+                target = expected.get("alternates", {}).get(language, home)
+                playwright.expect(language_footer.locator(f'a[href="{target}"]')).to_be_visible()
+            for href in ("/privacy", "/terms"):
                 playwright.expect(page.locator(f'footer a[href="{href}"]')).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
         assert not errors, errors
