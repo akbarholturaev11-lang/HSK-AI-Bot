@@ -7,4 +7,4 @@ Unify the selected surfaces. Keep checkout and capability-gated Telegram/PWA beh
 - Keep the existing carousel and Learning Loop component; no duplicate entitlement fetch, persistent client storage or request per preset.
 - Reuse existing motion/accessibility behavior. Do not replace the startup audio/haptic sequence or block first paint.
 ## Risks / Trade-offs
-Keep the paid state authoritative, keep changes within the profile/hub surfaces, and use rollback by reverting this branch. No analytics event or monitoring schema changes.
+Keep the paid state authoritative, keep changes within the profile/hub surfaces, and use rollback by reverting this branch. No analytics event or monitoring schema changes. Map the Telegram save to the existing app_shell server diagnostics; body, name and avatar choices are not diagnostic payloads.
