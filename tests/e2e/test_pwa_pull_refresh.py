@@ -417,3 +417,58 @@ def test_telegram_course_swipe_refreshes_in_place_and_only_owns_course_gesture(b
     page.wait_for_function("calls.length === 3")
     assert page.evaluate("calls") == ["disable", "course", "enable"]
     assert page.url.endswith("/course-v3.html")
+
+
+def seed_today(fixture):
+    fixture.data["today"] = {
+        "goal_xp": 50, "done_xp": 5,
+        "tasks": [{"type": "continue_lesson", "available": True, "done": False, "ref": "hsk1:2"}],
+    }
+
+
+def test_missing_today_never_displays_stale_xp_or_steps_and_manual_retry_recovers(browser):
+    fixture = RefreshPage()
+    seed_today(fixture)
+    page = fixture.open(browser)
+    card = page.locator("#s-course .tplan")
+    assert card.locator(".tplan-h b").inner_text() == "5"
+    saved = fixture.data.pop("today")
+    before = len(fixture.reads)
+    assert page.evaluate("refreshCourseProgress(true)") is False
+    assert fixture.reads[before:] == ["map", "map"]
+    assert card.locator(".tplan-h b, .tnode").count() == 0
+    assert page.locator("#s-course .crail .rl-task").count() == 0
+    assert page.evaluate("MAP.today") is None
+    assert page.locator("#goalring").is_visible()
+    saved["done_xp"] = 30
+    saved["tasks"][0]["done"] = True
+    fixture.data["today"] = saved
+    before = len(fixture.reads)
+    card.locator(".tplan-retry").click()
+    card.locator(".tnode.done").wait_for()
+    assert card.locator(".tplan-h b").inner_text() == "30"
+    assert fixture.reads[before:] == ["map"]
+    assert not page.errors
+
+
+def test_transient_today_refresh_failure_retries_once_and_recovers_automatically(browser):
+    fixture = RefreshPage()
+    seed_today(fixture)
+    page = fixture.open(browser)
+    path = "**/api/v3/pwa/map?*"
+    reads = []
+
+    def respond(route):
+        reads.append(route.request.method)
+        if len(reads) == 1:
+            route.abort("internetdisconnected")
+            return
+        fixture.data["today"]["done_xp"] = 25
+        fixture.reply("map", route)
+
+    page.route(path, respond)
+    assert page.evaluate("refreshCourseProgress(true)") is True
+    assert reads == ["POST", "POST"]
+    assert page.locator("#s-course .tplan .tplan-h b").inner_text() == "25"
+    assert page.locator("#s-course .tplan-retry").count() == 0
+    assert not page.errors

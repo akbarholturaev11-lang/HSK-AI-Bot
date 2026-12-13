@@ -2889,21 +2889,45 @@ function refreshCourseProgress(afterWrite){
   if((!INIT_DATA&&!PWA_COURSE_HOST)||!MAP||!Array.isArray(MAP.units))return Promise.resolve(false);
   if(PROGRESS_REFRESH){if(afterWrite)PROGRESS_REFRESH_QUEUED=true;return PROGRESS_REFRESH}
   var snapshot=MAP,level=MAP.level||getSelectedLevel();
-  var controller=window.AbortController?new AbortController():null,timer;
-  var deadline=new Promise(function(resolve){timer=setTimeout(function(){if(controller)controller.abort();resolve(null)},10000)});
-  PROGRESS_REFRESH=Promise.race([_fetchCourseMap(level,controller?controller.signal:undefined),deadline])
-    .then(function(d){
-      if(MAP===snapshot&&isHsk30AccessError(d,level)){showCourseMapFailure({hsk30Gate:true,level:d.level||level,deniedMap:d});return false}
-      if(PROGRESS_REFRESH_QUEUED||MAP!==snapshot||!d||d._parseFail||d._status>=400||d.authenticated===false||!d.units||d.level!==level)return false;
-      if(d.user)scheduleShortAccessRefresh(d.user);MAP.pro_expiry_notice=d.pro_expiry_notice||null;MAP.pro_expiry_title=d.pro_expiry_title||null;if(!MAP.pro_expiry_notice&&$("#sheet").classList.contains("pro-expiry-sheet"))App.closeSheet();if(Object.prototype.hasOwnProperty.call(d,"today"))MAP.today=d.today;
-      if(d.progress)MAP.progress=d.progress;if(d.lesson_limit)MAP.lesson_limit=d.lesson_limit;
-      if(d.foundation){var foundationChanged=foundationIsComplete()!==d.foundation.completed;MAP.foundation=d.foundation;if(foundationChanged)MAP.units=d.units;}
-      if(d.study_setup)adoptStudySetup(d);
-      ratingLoaded=false;
-      renderCourse();if(!PWA_COURSE_HOST||SCREEN==="profile")renderProfile();maybeShowProExpiryNotice();
-      return true;
-    }).catch(function(){return false}).then(function(updated){
-      clearTimeout(timer);PROGRESS_REFRESH=null;
+  function readMap(){
+    var controller=window.AbortController?new AbortController():null,timer;
+    var deadline=new Promise(function(resolve){
+      timer=setTimeout(function(){if(controller)controller.abort();resolve(null)},10000);
+    });
+    return Promise.race([_fetchCourseMap(level,controller?controller.signal:undefined),deadline])
+      .catch(function(err){return err&&err.message==="pwa_actor_changed"?{_status:401}:null})
+      .finally(function(){clearTimeout(timer)});
+  }
+  function accept(d,mayRetry){
+    if(PROGRESS_REFRESH_QUEUED||MAP!==snapshot)return false;
+    if(isHsk30AccessError(d,level)){showCourseMapFailure({hsk30Gate:true,level:d.level||level,deniedMap:d});return false}
+    var valid=!!(d&&!d._parseFail&&!(d._status>=400)&&d.authenticated!==false&&Array.isArray(d.units)&&d.level===level);
+    var hasToday=valid&&d.today&&Array.isArray(d.today.tasks);
+    var needsToday=!!(snapshot.today&&snapshot.today.tasks&&snapshot.today.tasks.length)||snapshot.todayRefreshFailed===true;
+    if(needsToday&&!hasToday){
+      if(!snapshot.todayRefreshFailed){snapshot.today=null;snapshot.todayRefreshFailed=true;renderCourse()}
+      // Limit recovery to one read after a transient failure or an omitted block.
+      // A different level or an authentication error is not a retryable refresh.
+      if(mayRetry&&(!d||d._status>=500||(d._parseFail&&d._status<400)||valid)){
+        return new Promise(function(resolve){setTimeout(resolve,350)}).then(function(){
+          if(PROGRESS_REFRESH_QUEUED||MAP!==snapshot)return false;
+          return readMap().then(function(next){return accept(next,false)});
+        });
+      }
+    }
+    if(!valid)return false;
+    if(d.user)scheduleShortAccessRefresh(d.user);MAP.pro_expiry_notice=d.pro_expiry_notice||null;MAP.pro_expiry_title=d.pro_expiry_title||null;if(!MAP.pro_expiry_notice&&$("#sheet").classList.contains("pro-expiry-sheet"))App.closeSheet();
+    if(hasToday){MAP.today=d.today;MAP.todayRefreshFailed=false}
+    if(d.progress)MAP.progress=d.progress;if(d.lesson_limit)MAP.lesson_limit=d.lesson_limit;
+    if(d.foundation){var foundationChanged=foundationIsComplete()!==d.foundation.completed;MAP.foundation=d.foundation;if(foundationChanged)MAP.units=d.units;}
+    if(d.study_setup)adoptStudySetup(d);
+    ratingLoaded=false;
+    renderCourse();if(!PWA_COURSE_HOST||SCREEN==="profile")renderProfile();maybeShowProExpiryNotice();
+    return !MAP.todayRefreshFailed;
+  }
+  PROGRESS_REFRESH=readMap().then(function(data){return accept(data,true)})
+    .catch(function(){return false}).then(function(updated){
+      PROGRESS_REFRESH=null;
       if(PROGRESS_REFRESH_QUEUED){PROGRESS_REFRESH_QUEUED=false;return refreshCourseProgress()}
       return updated;
     });
@@ -5696,7 +5720,13 @@ function todayGoBtnHtml(plan,extraCls){
   return '<button class="tgo'+(extraCls?" "+extraCls:"")+'" onclick="'+todayTaskAction(plan.tasks[nx])+'">'
     +esc(courseMessage("today.go",todayT().go))+' <i class="ti ti-arrow-right"></i></button>';
 }
+function todayPlanRetryHtml(){
+  return '<div class="tplan-unavailable"><div role="status">'+esc(todayT().today)+'</div>'
+    +'<button type="button" class="tgo tplan-retry" onclick="refreshCourseProgress()">'
+    +esc(courseMessage("courseLoadError.btn",""))+'</button></div>';
+}
 function todayPlanHtml(){
+  if(MAP&&MAP.todayRefreshFailed)return '<div class="tplan"><div class="tplan-c">'+todayPlanRetryHtml()+'</div></div>';
   var plan=MAP&&MAP.today;
   if(!plan||!plan.tasks||!plan.tasks.length)return "";
   var t=todayT(),nx=todayPlanNextIdx(plan);
@@ -5728,7 +5758,9 @@ function todayPlanHtml(){
 function courseRailHtml(){
   var plan=MAP&&MAP.today,t=todayT();
   var blocks="";
-  if(plan&&plan.tasks&&plan.tasks.length&&!foundationMustComeFirst()){
+  if(MAP&&MAP.todayRefreshFailed&&!foundationMustComeFirst()){
+    blocks+='<div class="rl-card">'+todayPlanRetryHtml()+'</div>';
+  }else if(plan&&plan.tasks&&plan.tasks.length&&!foundationMustComeFirst()){
     var rows=plan.tasks.map(function(task){
       var action=todayTaskAction(task);
       var cls="rl-task"+(task.done?" done":"")+(task.available?"":" lock");
