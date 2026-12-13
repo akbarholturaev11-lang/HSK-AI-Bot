@@ -66,7 +66,7 @@ async def render_telegram_content(session, actor, job, *, open_proof=None, now=N
     maximum = CAPTION_MAX if media_type != "none" and media_path else TEXT_MAX
     if not text.strip() or len(text.encode("utf-16-le")) // 2 > maximum:
         raise SmartReminderError("telegram_template_invalid", 409)
-    # D34: a review reminder opens Practice. No `lesson` parameter there: the
+    # D36: a review reminder opens Practice. No `lesson` parameter there: the
     # Mini App would open that lesson's sheet over the requested tab.
     practice = resolved.opens_practice
     url = course_study_miniapp_url(lang=lang, level=job["course_key"], lesson=None if practice else lesson,

@@ -85,7 +85,7 @@ class SmartMessageCatalogTests(unittest.TestCase):
                     texts = [catalog[k] for k in expected if k.endswith("." + part)]
                     self.assertEqual(len(set(texts)), len(texts), "every variant must be unique")
         for key in sorted(expected):
-            # D34: review copy names the due-word count and never a lesson (it opens Practice).
+            # D36: review copy names the due-word count and never a lesson (it opens Practice).
             allowed = ({"lesson", "streak"} if key.startswith("smart.msg.streak.") else
                        {"words"} if key.startswith("smart.msg.review.") else {"lesson"})
             limit = TITLE_MAX if key.endswith(".title") else BODY_MAX

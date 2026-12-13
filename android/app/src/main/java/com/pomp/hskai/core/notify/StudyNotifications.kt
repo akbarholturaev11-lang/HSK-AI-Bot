@@ -158,7 +158,7 @@ object StudyNotifications {
         val art = if (server?.worried() == true) Reminder.STREAK_AT_RISK else reminder
 
         // Tapping opens the lesson the server says is next, or Practice when
-        // the server's copy says due words await review (D34). Resolving the
+        // the server's copy says due words await review (D36). Resolving the
         // link is not authorisation: the app still checks entitlement before
         // the screen renders.
         val destination = if (server?.opensPractice() == true) AppDestination.Practice() else null

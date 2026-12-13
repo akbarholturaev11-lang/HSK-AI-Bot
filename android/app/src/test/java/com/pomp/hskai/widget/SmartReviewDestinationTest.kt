@@ -8,7 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** D34: only a `review` reminder opens Practice; every other tap keeps its old target. */
+/** D36: only a `review` reminder opens Practice; every other tap keeps its old target. */
 class SmartReviewDestinationTest {
     @Test fun onlyReviewCopyOpensPractice() {
         assertTrue(SmartStudyMessage(situation = "review", title = "t", body = "b").opensPractice())

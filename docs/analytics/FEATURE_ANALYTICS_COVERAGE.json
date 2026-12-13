@@ -4745,7 +4745,7 @@
     },
     {
       "path": "app/services/learner_pwa_push.py",
-      "reason": "2026-12-13 (D34, ALR-04): adds only the constant `_PRACTICE_PUSH_PATH` (`/iphone-pwa/course?tab=mashq`), used by the Smart PWA dispatcher for review reminders. Learner push enqueue, outbox, consent, delivery attempts, the existing notice target and every notification event are unchanged."
+      "reason": "2026-12-13 (D36, ALR-04): adds only the constant `_PRACTICE_PUSH_PATH` (`/iphone-pwa/course?tab=mashq`), used by the Smart PWA dispatcher for review reminders. Learner push enqueue, outbox, consent, delivery attempts, the existing notice target and every notification event are unchanged."
     }
   ],
   "monitoring": {
