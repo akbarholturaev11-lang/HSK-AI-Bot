@@ -5775,6 +5775,18 @@
       {
         "target": "/api/v3/pwa/feedback/release/respond",
         "reason": "2026-12-04: records submitted_platform=iphone_pwa on ReleaseFeedbackResponse rating submissions and post-commit Admin notifications; cookie/CSRF auth, discount rules and backend 5xx reporting remain unchanged; feedback server monitoring stays partial."
+      },
+      {
+        "target": "/api/v3/android/practice/report",
+        "reason": "2026-12-13 (ALR-01): the existing practice report call passes source=practice (client-graded) to CourseWordMasteryService. The SRS review evidence written after the schedule runs in its own savepoint and reports its own failures as lessons/server_exception at site srs_review_evidence (real PostgreSQL failure-to-Inbox chain in tests/test_monitoring_server_chain.py). The route's auth, response, schedule result, error handling and backend 5xx reporting are unchanged; practice server monitoring stays partial."
+      },
+      {
+        "target": "/api/v3/practice/report",
+        "reason": "2026-12-13 (ALR-01): the existing practice report call passes source=practice (client-graded) to CourseWordMasteryService. The SRS review evidence written after the schedule runs in its own savepoint and reports its own failures as lessons/server_exception at site srs_review_evidence (real PostgreSQL failure-to-Inbox chain in tests/test_monitoring_server_chain.py). The route's auth, response, schedule result, error handling and backend 5xx reporting are unchanged; practice server monitoring stays partial."
+      },
+      {
+        "target": "/api/v3/pwa/practice/report",
+        "reason": "2026-12-13 (ALR-01): the existing practice report call passes source=practice (client-graded) to CourseWordMasteryService. The SRS review evidence written after the schedule runs in its own savepoint and reports its own failures as lessons/server_exception at site srs_review_evidence (real PostgreSQL failure-to-Inbox chain in tests/test_monitoring_server_chain.py). The route's auth, response, schedule result, error handling and backend 5xx reporting are unchanged; practice server monitoring stays partial."
       }
     ]
   }
