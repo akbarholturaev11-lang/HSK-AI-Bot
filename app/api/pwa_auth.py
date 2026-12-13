@@ -291,19 +291,12 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
                 for tag in re.findall(rb'<link [^>]+href="/[^"]+\.css\?[^"]+"[^>]*>', source + _PWA_INLINE_PRO_HTML)
                 if b'media=' not in tag and b'rel="stylesheet"' in tag
             )
-            # Discover the public runtime before the large dictionary index.
-            # Both stay low priority so that initial styles win on a slow link.
-            runtime = _pwa_course_runtime()
-            if runtime is not None and source.count(runtime[0]) == 1:
-                early += (f'<link rel="preload" as="script" fetchpriority="low" '
-                          f'href="{_PWA_RUNTIME_URL}?v={runtime[2]}">').encode()
-            audio = b'<script defer fetchpriority="low" src="/audio/words/'
-            source = source.replace(b'<script defer src="/audio/words/', audio)
-            source = source.replace(audio, early + audio, 1)
+            source = source.replace(b'<script defer src="/audio/words/', early + b'<script defer src="/audio/words/', 1)
             # The new upstream shell is already in shared HTML. Inject CSS
             # only for independent Rating/Friends/Profile loading boundaries.
             source = source.replace(b"</head>", _PWA_PROGRESSIVE_SECTIONS_CSS + b"</head>", 1)
             source = source.replace(b"</body>", _pwa_install_guide_html() + b"</body>", 1)
+            runtime = _pwa_course_runtime()
             if runtime is not None and source.count(runtime[0]) == 1:
                 tag = (f'<script src="{_PWA_RUNTIME_URL}?v={runtime[2]}" '
                        'fetchpriority="low" '
