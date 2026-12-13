@@ -81,7 +81,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-09 | P2 | Reminder message A/B or bandit | Only after enough reminder outcome volume; reuse existing analysis facts. | planned (data-gated) |
 | ALR-10 | P3 | Fake-reward cleanup (energy, XP chest) | Owner decision; touches visible UI on all clients. | blocked (owner decision) |
 | ALR-11 | P3 | Social/competition follow-up | Already the Learning Loop's next priority; not duplicated here. | owned by Learning Loop |
-| ALR-12 | P1 | Adaptive win-back cadence and rhythm segments (Master Plan D37): try hardest while a learner is disengaging, fewer contacts once lapsed, no fixed cap but anti-annoyance guards, habit-building motivation for intermittent learners | Owner direction 2026-12-13; touches the one-job-per-day ledger and D03/D31, so it needs its own design and measurement. | planned (after ALR-04) |
+| ALR-12 | P1 | Adaptive win-back (Master Plan D37): phase 1 rhythm-aware `slipping`/`habit` copy (OpenSpec `smart-reminder-adaptive-winback`); ALR-12b per-situation readout in the anonymous monthly aggregate; phase 2 second same-day contact for slipping learners | Owner direction 2026-12-13; phase 2 touches the one-job-per-day ledger and D03/D31, so it waits for ALR-12b data and owner numbers. | in progress (phase 1 implemented locally) |
 
 ## Decisions
 
@@ -133,6 +133,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 
 ## Session log (newest first)
 
+- 2026-12-13 — ALR-12 phase 1 implemented locally; D34/D35 renumbered to D36/D37 (numbers were taken).
 - 2026-12-13 — ALR-04 merged (#418, `b0e9be0f8`), deployed. Next: ALR-12 phase 1.
 - 2026-12-13 — ALR-04 implemented and verified locally (server, Telegram, PWA worker, Android); owner gave D37 (ALR-12).
 - 2026-12-13 — ALR-02 merged (#416, `e4f5b6e65`); ALR-00 closed (volume 1 GB). Next: ALR-04.
