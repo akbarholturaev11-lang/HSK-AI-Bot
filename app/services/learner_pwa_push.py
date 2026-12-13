@@ -39,6 +39,8 @@ _MAX_ATTEMPTS = 4
 _LEASE_SECONDS = 45
 _MAX_BATCH = 50
 _PUSH_PATH = "/iphone-pwa/course?notice=1"
+# D36: the service worker opens only these two exact targets.
+_PRACTICE_PUSH_PATH = "/iphone-pwa/course?tab=mashq"
 _NO_STORE_EVENT = {"course", "account", "payment"}
 ACCOUNT_RESTRICTION_KEY = "pwa_account_restriction"
 _ACCOUNT_RESTRICTION_TTL = timedelta(minutes=15)

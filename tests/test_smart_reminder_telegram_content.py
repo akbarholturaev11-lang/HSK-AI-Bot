@@ -130,6 +130,33 @@ class ContentChecks:
                     self.assertEqual(result.text, library_text(result.content_key, lang,
                                                                streak=result.streak).format(lesson=5))
 
+    async def test_review_reminder_opens_practice_without_a_lesson_and_keeps_the_proof(self):
+        from datetime import datetime, timezone
+        from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+        from app.db.models.course_word_mastery import CourseWordMastery
+        now = datetime(2026, 11, 22, 14, tzinfo=timezone.utc)
+        async with self.sessions.begin() as s:
+            await s.execute(update(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id == 1).values(
+                current_streak=0, timezone_offset_minutes=0, last_activity_date=date(2026, 11, 21)))
+            s.add_all([CourseWordMastery(user_id=1, skill="recognition", zh=zh, box=2, due_on=date(2026, 11, 22),
+                                         correct_count=2, wrong_count=0, last_result_at=now) for zh in ("你", "好", "我")])
+        for lang in ("uz", "ru", "tj"):
+            async with self.sessions.begin() as s:
+                await SmartReminderPreferencesService(s).read(self.actor)
+                await s.execute(update(User).where(User.id == 1).values(language=lang))
+                result = await render_telegram_content(s, self.actor, JOB_ROW, open_proof="a" * 64, now=now)
+            with self.subTest(lang=lang):
+                self.assertTrue(result.content_key.startswith("review."))
+                self.assertIn("3", result.text)
+                button = result.markup.inline_keyboard[0][0]
+                self.assertEqual(button.text, notification_message("reminder.reviewWords", lang))
+                url = urlsplit(button.web_app.url)
+                query = parse_qs(url.query)
+                self.assertEqual(query["tab"], ["mashq"])
+                self.assertNotIn("lesson", query)
+                self.assertEqual(query["source"], [KEY_SMART_STUDY])
+                self.assertIn("smart_proof=" + "a" * 64, url.fragment)
+
     async def test_disabled_template_after_claim_cancels_prepared_without_transport(self):
         lease = await self.planned()
         async with self.sessions.begin() as s:

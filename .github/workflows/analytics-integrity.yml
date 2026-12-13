@@ -13,7 +13,10 @@ jobs:
   analytics-integrity:
     if: github.event.deleted != true
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Job budget for ~60 modules on a fresh PostgreSQL service. On 2026-12-13
+    # main took 10-14 minutes and one main run was cancelled at 15 with no
+    # failing test. Per-test and statement timeouts are unchanged.
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:16

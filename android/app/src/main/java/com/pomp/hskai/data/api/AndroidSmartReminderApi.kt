@@ -132,6 +132,8 @@ interface AndroidSmartReminderApi {
     @SerialName("capability_generation") val capabilityGeneration: Int,
     @SerialName("preference_revision") val preferenceRevision: Int,
     @SerialName("grant_epoch") val grantEpoch: Int,
+    /** D36: this build opens Practice from a `review` reminder. */
+    @EncodeDefault @SerialName("practice_target") val practiceTarget: Boolean = true,
 )
 @Serializable data class SmartStudyGrant(
     val ok: Boolean = false, val version: Int = 0,
@@ -164,6 +166,9 @@ interface AndroidSmartReminderApi {
 
     /** The worried panda while a streak or a break is at stake. */
     fun worried(): Boolean = situation in setOf("streak", "comeback", "long_break")
+
+    /** D36: due words await review; the notification opens Practice. */
+    fun opensPractice(): Boolean = situation == "review"
 
     private companion object {
         const val MAX_TITLE = 120

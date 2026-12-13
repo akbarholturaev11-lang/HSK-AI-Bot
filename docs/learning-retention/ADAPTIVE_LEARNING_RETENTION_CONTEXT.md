@@ -59,6 +59,8 @@ Real-device acceptance for every row is the owner's and is not claimed here.
   session's permission mode. Owner action: check the volume and grow it or
   remove bulk data before it fills. Any new table in this direction must be
   storage-bounded by design until then.
+- 2026-12-13: the owner grew the Postgres volume to 1 GB. At the recorded
+  ~130 MB/month it would fill again around May 2027; new tables stay bounded.
 
 ## Task catalog (priority by evidence)
 
@@ -68,10 +70,10 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ID | Pri | Task | Why now | Status |
 |---|---|---|---|---|
 | ALR-01 | P0 | SRS review evidence + Knowledge Retention metric (OpenSpec `course-srs-review-evidence`) | Measurement-first: evidence is lost every day it is not captured; every later SRS/adaptive decision (interval calibration, FSRS/HLR comparison, difficulty fit) depends on it. Storage-bounded daily per-learner aggregates. | done (merged `862d7f91f`; production observation open) |
-| ALR-00 | P0 | Verify production Postgres volume headroom | Platform-wide write outage risk (see above). | blocked (owner access) |
-| ALR-02 | P0 | Learner lifecycle read model (new, current, at-risk, dormant, reactivated) + reactivation rate and D14/D30 in Admin (OpenSpec `learner-lifecycle-states`) | Retention analysis and reminder strategy need it; derived from the existing D5 verified return evidence, so no new capture. | in progress |
+| ALR-00 | P0 | Verify production Postgres volume headroom | Platform-wide write outage risk (see above). | done (owner grew the volume to 1 GB, 2026-12-13) |
+| ALR-02 | P0 | Learner lifecycle read model (new, current, at-risk, dormant, reactivated) + reactivation rate and D14/D30 in Admin (OpenSpec `learner-lifecycle-states`) | Retention analysis and reminder strategy need it; derived from the existing D5 verified return evidence, so no new capture. | done (merged `e4f5b6e65`) |
 | ALR-03 | P1 | Interval calibration of the Leitner schedule from ALR-01 data (target recall band per box; lapse to box−1 vs box 0) | Only after ≥4 weeks of ALR-01 evidence; FSRS/HLR only if it shows a measurable gain. | planned (data-gated) |
-| ALR-04 | P1 | Smart Reminder content from real state: due review words, unfinished lesson | Brief 3.5; reuse existing content/situation path, measure by verified study after attempt. | planned |
+| ALR-04 | P1 | Smart Reminder content from real state: due review words open Practice (Master Plan D36, OpenSpec `smart-reminder-due-review`); unfinished lesson already named by `{lesson}` | Brief 3.5; reuses the D33 situation path and the existing verified-study outcome. | done (merged `b0e9be0f8`; Android needs an APK release; owner device check open) |
 | ALR-05 | P1 | Streak freeze / easy return after a break | Brief 3.6; needs owner decision on how a freeze is earned and its Pro/Free policy. | blocked (owner decision) |
 | ALR-06 | P1 | One streak source for admin views (course streak, not legacy bot streak) | Single source of truth; admin card shows a different streak than the learner. | planned |
 | ALR-07 | P1 | Knowledge progress outside the experiment (mastered/fading words, weekly change) | Brief 3.8; reuse the Loop collection projection after the experiment decision, not a second page. | blocked (Loop evaluation) |
@@ -79,6 +81,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-09 | P2 | Reminder message A/B or bandit | Only after enough reminder outcome volume; reuse existing analysis facts. | planned (data-gated) |
 | ALR-10 | P3 | Fake-reward cleanup (energy, XP chest) | Owner decision; touches visible UI on all clients. | blocked (owner decision) |
 | ALR-11 | P3 | Social/competition follow-up | Already the Learning Loop's next priority; not duplicated here. | owned by Learning Loop |
+| ALR-12 | P1 | Adaptive win-back (Master Plan D37): phase 1 rhythm-aware `slipping`/`habit` copy (OpenSpec `smart-reminder-adaptive-winback`); ALR-12b per-situation readout in the anonymous monthly aggregate; phase 2 second same-day contact for slipping learners | Owner direction 2026-12-13; phase 2 touches the one-job-per-day ledger and D03/D31, so it waits for ALR-12b data and owner numbers. | in progress (phase 1 implemented locally) |
 
 ## Decisions
 
@@ -115,7 +118,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
   server-graded voice, mistake review and Learning Loop); adaptive in-lesson
   review (UIUX-007, flag off) keeps its own state and is not in this
   evidence; Admin window uses UTC dates against learner-local days (±1 day).
-- ALR-02 (branch `codex/learner-lifecycle-20261213`, stacked on ALR-01):
+- ALR-02 merged into `main` (PR #416, `e4f5b6e65`), deployed:
   Course › Overall › "Learner state (now)": new / current (declining subset)
   / reactivated / at risk / dormant, DAU/WAU/MAU, DAU/MAU, weekly
   current-user retention and reactivation rate; D14/D30 rows in the cohort
@@ -130,6 +133,10 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 
 ## Session log (newest first)
 
+- 2026-12-13 — ALR-12 phase 1 implemented locally; D34/D35 renumbered to D36/D37 (numbers were taken).
+- 2026-12-13 — ALR-04 merged (#418, `b0e9be0f8`), deployed. Next: ALR-12 phase 1.
+- 2026-12-13 — ALR-04 implemented and verified locally (server, Telegram, PWA worker, Android); owner gave D37 (ALR-12).
+- 2026-12-13 — ALR-02 merged (#416, `e4f5b6e65`); ALR-00 closed (volume 1 GB). Next: ALR-04.
 - 2026-12-13 — ALR-01 merged (#415, `862d7f91f`).
 - 2026-12-13 — ALR-02 implemented locally (readers, panel, D14/D30, tests, scale run); PR after ALR-01.
 - 2026-12-13 — ALR-01 capture, retention, monitoring, Admin reader and panel implemented; SQLite, PostgreSQL 15, monitoring chain, coverage checker, V10 regression, i18n and Admin browser checks pass locally. Merged `origin/main` `da408a7f5` into the branch.

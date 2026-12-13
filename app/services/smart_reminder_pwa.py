@@ -16,7 +16,7 @@ from app.db.models.smart_reminder import SmartReminderAttempt, SmartReminderPref
 from app.db.models.user import User
 from app.services.course_notification_service import CourseNotificationService
 from app.services.learner_pwa_push import (
-    PushKeys, SubscribeRequest, _PUSH_PATH, _validate_subscription, sender_config,
+    PushKeys, SubscribeRequest, _PRACTICE_PUSH_PATH, _PUSH_PATH, _validate_subscription, sender_config,
 )
 from app.services.learner_pwa_push_copy import fallback_copy, push_copy
 from app.services.notification_template_service import KEY_SMART_STUDY, NotificationTemplateService
@@ -212,7 +212,8 @@ class SmartReminderPwaService:
             title, body = push_copy(text, title=title, body=body)
             public_payload = json.dumps({
                 "title": title, "body": body, "lang": language,
-                "url": _PUSH_PATH, "tag": "hsk-smart-" + job_id.replace("-", "")[:20],
+                "url": _PRACTICE_PUSH_PATH if resolved and resolved.opens_practice else _PUSH_PATH,
+                "tag": "hsk-smart-" + job_id.replace("-", "")[:20],
             }, ensure_ascii=False, separators=(",", ":"))
             endpoint_payload = raw
         status = None
