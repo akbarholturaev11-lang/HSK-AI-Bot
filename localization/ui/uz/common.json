@@ -134,6 +134,7 @@
     "pwaAuth.telegramPending": "Telegram botida ushbu brauzerga kirishni tasdiqlang, so‘ng HSK AI sahifasiga qayting.",
     "pwaAuth.welcome": "Xush kelibsiz",
     "smartPreferences.deletionPending": "Hisobni o‘chirish so‘rovi ko‘rib chiqilmoqda. Hozir dars eslatmalarini o‘zgartirib bo‘lmaydi.",
-    "state.loading": "Yuklanmoqda…"
+    "state.loading": "Yuklanmoqda…",
+    "action.openWebsite": "Saytni ochish"
   }
 }

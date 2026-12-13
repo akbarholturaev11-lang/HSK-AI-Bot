@@ -508,7 +508,7 @@ function saveProfile(){
     // the durable selection rather than blindly repeating a destructive save.
     return statusApi().then(function(saved){
       if(!matchesSaved(p,saved))throw error;
-      return {ok:true,reconciled:true,level:saved.level,
+      return {ok:true,reconciled:true,level:saved.level,resume_subscription:saved.resume_subscription,
               tab:"course",foundation_required:!!saved.foundation_required};
     });
   }).then(function(value){
@@ -516,6 +516,7 @@ function saveProfile(){
     clearDraft();
     requestBusy=false;
     document.querySelectorAll("#stage .li-inline-pending").forEach(function(node){node.remove()});
+    if(hostPwa&&value.resume_subscription===true){location.replace("/iphone-pwa");return;}
     // Installation is a presentation-only prompt after a confirmed PWA
     // onboarding save, never a permission/Pro/account-grant operation.
     // A returning signed-in learner or Telegram Mini App must not see it.
@@ -650,8 +651,8 @@ function showLiveBooks(){
     '<span class="li-skel li-book-placeholder" aria-hidden="true"></span>'+
     '<img src="/assets/'+source+'?v=20261003c" alt="'+alt+
     '" width="340" height="255" loading="eager" decoding="async" fetchpriority="high"'+
-    ' onload="this.parentElement.dataset.imageReady=\'true\'"'+
-    ' onerror="this.hidden=true;this.parentElement.dataset.imageError=\'true\'">'+
+    ' onload="if(this.parentElement)this.parentElement.dataset.imageReady=\'true\'"'+
+    ' onerror="this.hidden=true;if(this.parentElement)this.parentElement.dataset.imageError=\'true\'">'+
     '<div class="li-book-fallback">'+originalBooks()+'</div></div>';
 }
 global.books=showLiveBooks;

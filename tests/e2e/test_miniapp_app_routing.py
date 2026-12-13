@@ -245,3 +245,24 @@ def test_iphone_offer_is_picture_title_line_and_one_action(lang, viewport):
         assert box["shell"]["left"] >= 0 and box["shell"]["right"] <= width + 0.5
         assert not box["focusRing"]
         h.close()
+
+
+def test_verified_subscription_tap_does_not_reuse_the_install_link():
+    with pw.sync_playwright() as playwright:
+        h = Harness(playwright, "ios")
+        try:
+            h.page.evaluate("""() => {
+                const link = document.createElement('a');
+                link.href = 'https://hskai.app/iphone-pwa?intent=pro&lang=uz&user_id=12';
+                link.textContent = 'Pro';
+                document.body.prepend(link);
+            }""")
+            h.page.locator('a').first.click()
+            h.page.wait_for_function("window.__opened.length === 1")
+            assert h.handoffs[0]["body"] == {"language": "uz", "source": "profile", "intent": "pro"}
+            assert h.opened()[0][0] == f"{PWA}/iphone-pwa/handoff#t={SECRET}&lang=uz"
+            h.page.locator('a').first.click()
+            h.page.wait_for_function("window.__opened.length === 2")
+            assert len(h.handoffs) == 2
+        finally:
+            h.close()

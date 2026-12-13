@@ -138,7 +138,12 @@ class AnalyticsCoverageGuardTests(unittest.TestCase):
         cell["chain_test"] = original
         with TemporaryDirectory() as directory:
             root = Path(directory)
-            for path in {row["path"] for row in registry["critical_paths"]} | {original.split("::")[0]}:
+            # Schema validation also requires every exact-path exemption to exist.
+            # Event-only exemptions have no source path to copy.
+            source_paths = {row["path"] for row in registry["critical_paths"]}
+            source_paths.update(row["path"] for row in registry["exemptions"] if "path" in row)
+            source_paths.add(original.split("::")[0])
+            for path in source_paths:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text((checker.ROOT / path).read_text(encoding="utf-8"), encoding="utf-8")
             with self.assertRaisesRegex(checker.CoverageError, "not run by .github/workflows/analytics-integrity.yml"):

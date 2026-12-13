@@ -8,6 +8,7 @@
     <string name="hsk_common_action_exit" formatted="false">Выйти</string>
     <string name="hsk_common_action_finish" formatted="false">Завершить</string>
     <string name="hsk_common_action_logout" formatted="false">Выйти</string>
+    <string name="hsk_common_action_openWebsite" formatted="false">Открыть сайт</string>
     <string name="hsk_common_action_start" formatted="false">Начать</string>
     <string name="hsk_common_auth_expires" formatted="false">На подтверждение входа осталось {time}</string>
     <string name="hsk_common_bot_accountDeletion_accountVerified" formatted="false">Аккаунт подтверждён.</string>
