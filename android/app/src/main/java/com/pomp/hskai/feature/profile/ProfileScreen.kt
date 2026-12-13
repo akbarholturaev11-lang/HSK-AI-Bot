@@ -84,7 +84,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -97,7 +96,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import coil.compose.AsyncImage
 import com.pomp.hskai.BuildConfig
 import com.pomp.hskai.R
 import com.pomp.hskai.core.auth.AuthProvider
@@ -119,7 +117,6 @@ import com.pomp.hskai.feature.update.AppUpdateCard
 import com.pomp.hskai.core.navigation.AppDestination
 import com.pomp.hskai.core.navigation.DeepLinkRouter
 import com.pomp.hskai.core.navigation.PracticeTool
-import com.pomp.hskai.core.network.MediaUrl
 import com.pomp.hskai.core.settings.AppSettings
 import com.pomp.hskai.core.settings.AppThemeMode
 import com.pomp.hskai.data.api.AndroidHintDto
@@ -300,7 +297,6 @@ fun ProfileScreen(
                     ProfileHero(
                         account = account,
                         state = state,
-                        courseUser = courseUser,
                         onOpenAccount = {
                             identitiesOpen = true
                             onLoadIdentities()
@@ -557,13 +553,11 @@ private fun profileExpiryText(raw: String): String {
 private fun ProfileHero(
     account: LinkedAccount,
     state: ProfileUiState,
-    courseUser: CourseUser?,
     onOpenAccount: () -> Unit,
 ) {
     val profile = state.profile
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             val customAvatar = profileAvatarDrawable(profile?.user?.avatarKey.orEmpty())
-            val photo = courseUser?.avatarUrl?.let { MediaUrl.resolve(it, BuildConfig.API_ORIGIN) }
             Surface(
                 onClick = onOpenAccount,
                 color = PompColors.Cinnabar,
@@ -576,12 +570,6 @@ private fun ProfileHero(
                             painter = painterResource(customAvatar),
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize().padding(3.dp),
-                        )
-                        photo != null -> AsyncImage(
-                            model = photo,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
                         )
                         else -> Text(
                             text = profile?.user?.avatar?.takeIf { it.isNotBlank() }

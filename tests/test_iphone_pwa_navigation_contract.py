@@ -162,15 +162,18 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
 
     def test_browser_profile_reads_account_owned_stats_and_no_telegram_avatar(self):
         self.assertIn('"/api/miniapp/profile":"/api/v3/pwa/profile"', COURSE)
-        self.assertIn("function avatarImgHtml(tgId){return !PWA_COURSE_HOST&&tgId?", COURSE)
-        self.assertRegex(COURSE, r'function myAvatarImgHtml\(\)\{\s*if\(PWA_COURSE_HOST\)return "";')
+        self.assertNotIn("/api/v3/avatar/", COURSE)
+        self.assertNotIn("photo_url", COURSE)
+        self.assertNotIn("avatarEdit", COURSE)
+        self.assertNotIn("get_user_profile_photos", Path("app/main.py").read_text())
         # PWA profile header: own preset avatar editor, never the Telegram photo.
         pwa_header = COURSE.split("+'<div class=\"phero\">'+(PWA_COURSE_HOST", 1)[1].split("\n      :'<div class=\"pav", 1)[0]
         self.assertIn('onclick="App.pwaProfileEdit()"', pwa_header)
         self.assertNotIn("myAvatarImgHtml", pwa_header)
         self.assertIn('@router.post("/api/v3/pwa/profile")', AUTH)
         self.assertIn('async def pwa_profile(request: Request)', AUTH)
-        self.assertIn('get_profile_payload(actor)', AUTH)
+        self.assertIn('actor, include_accuracy=request.headers.get("X-HSK-Profile") != "compact"', AUTH)
+        self.assertIn('"X-HSK-Profile":"compact"', COURSE)
         self.assertIn('result["user"].pop("telegram_username", None)', AUTH)
 
     def test_telegram_avatar_edit_not_advertised_on_iphone(self):

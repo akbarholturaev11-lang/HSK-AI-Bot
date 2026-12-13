@@ -4,7 +4,6 @@ import json
 import logging
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
 
 from sqlalchemy import select
 
@@ -185,16 +184,6 @@ class DesktopCourseService:
             "".join(part[:1].upper() for part in display_name.split()[:2]) or "阿"
         )[:2]
 
-    def _avatar_url(self, user) -> str:
-        telegram_id = int(getattr(user, "telegram_id", 0) or 0)
-        if telegram_id <= 0:
-            return ""
-        raw_base = str(getattr(self.settings, "MINI_APP_BASE_URL", "") or "").strip()
-        parsed = urlsplit(raw_base)
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            return ""
-        return f"{parsed.scheme}://{parsed.netloc}/api/v3/avatar/{telegram_id}"
-
     @staticmethod
     def _read_json(path: Path, *, error_code: str) -> dict[str, Any]:
         try:
@@ -327,7 +316,7 @@ class DesktopCourseService:
         data["user"] = {
             "name": display_name,
             "avatar": self._initials(display_name),
-            "avatar_url": self._avatar_url(user),
+            "avatar_url": "",
             "language": language,
             "is_paid": is_paid,
             "access_state": access_state,

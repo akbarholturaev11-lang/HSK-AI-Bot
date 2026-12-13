@@ -4,6 +4,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Headers
 import retrofit2.http.PATCH
 import retrofit2.http.Path
 import retrofit2.http.POST
@@ -24,11 +25,13 @@ interface AndroidFeatureApi {
         @Query("channel") channel: String,
     ): Response<AndroidInboxResponse>
 
+    @Headers("X-HSK-Profile: compact")
     @GET("api/v3/android/profile")
     suspend fun profile(
         @Header("Authorization") authorization: String,
     ): Response<AndroidProfileResponse>
 
+    @Headers("X-HSK-Profile: compact")
     @PATCH("api/v3/android/profile")
     suspend fun updateProfile(
         @Header("Authorization") authorization: String,

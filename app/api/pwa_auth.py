@@ -275,6 +275,23 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
             else:
                 logging.getLogger(__name__).warning("pwa_telegram_sdk_tag_changed")
             source = _pwa_character_scripts_after_shell(source)
+            # Keep the original stylesheet order. WebKit otherwise queues
+            # shell styles behind the large deferred Mandarin audio index.
+            for asset in (b"course_v3_data/desktop-download", b"course_v3_data/profile-carousel",
+                          b"course_v3_data/rating-podium", b"course_v3_data/iphone-pwa-shake-report",
+                          b"assets/characters/hsk-lesson-presentation", b"assets/characters/hsk-character-motion"):
+                href = b'href="/' + asset + b'.css?'
+                source = source.replace(
+                    href, b"""media="print" onload="this.onload=null;this.media='all'" """ + href, 1,
+                )
+            # Preload the exact versioned URLs, without a second stylesheet
+            # or a separate list of version tokens.
+            early = b"".join(
+                tag.replace(b'rel="stylesheet"', b'rel="preload" as="style"')
+                for tag in re.findall(rb'<link [^>]+href="/[^"]+\.css\?[^"]+"[^>]*>', source + _PWA_INLINE_PRO_HTML)
+                if b'media=' not in tag and b'rel="stylesheet"' in tag
+            )
+            source = source.replace(b'<script defer src="/audio/words/', early + b'<script defer src="/audio/words/', 1)
             # The new upstream shell is already in shared HTML. Inject CSS
             # only for independent Rating/Friends/Profile loading boundaries.
             source = source.replace(b"</head>", _PWA_PROGRESSIVE_SECTIONS_CSS + b"</head>", 1)
@@ -1349,7 +1366,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 actor, _ = await PwaAuthService(db, settings_obj).actor(
                     request.cookies.get(PWA_SESSION_COOKIE),
                 )
-                result = await StudyMiniAppService(db).get_profile_payload(actor)
+                result = await StudyMiniAppService(db).get_profile_payload(
+                    actor, include_accuracy=request.headers.get("X-HSK-Profile") != "compact",
+                )
                 if result.get("ok"):
                     # Provider usernames are not PWA profile identities.
                     if isinstance(result.get("user"), dict):
