@@ -4,24 +4,11 @@
    decision 14): one exact distance arms it, an arc around the icon fills
    with the pull and takes the accent colour when armed, and the released
    ring spins until the page's regions have settled. The page reloads only
-   when the server copy of its HTML is newer. Inert outside the course
-   routes and whenever any layer, lesson or sheet is open.
-   NXT-019: the Telegram Mini App course gets the same gesture. Telegram
-   turns a downward swipe into minimising the app, so the gesture is only
-   enabled where Bot API 7.7+ lets the page switch those swipes off; the
-   header's close button still closes the app. Older clients keep the
-   Telegram menu's own reload. */
+   when the server copy of its HTML is newer. Inert outside the PWA course
+   route and whenever any layer, lesson or sheet is open. */
 (function (root) {
   "use strict";
-  var path = root.location && root.location.pathname;
-  if (path !== "/iphone-pwa/course") {
-    var tg = root.Telegram && root.Telegram.WebApp;
-    if ((path !== "/course-v3.html" && path !== "/course-v3") || root.parent !== root || !tg || !tg.initData) return;
-    try {
-      if (typeof tg.isVersionAtLeast !== "function" || !tg.isVersionAtLeast("7.7") || typeof tg.disableVerticalSwipes !== "function") return;
-      tg.disableVerticalSwipes();
-    } catch (_) { return; }
-  }
+  if (!root.location || root.location.pathname !== "/iphone-pwa/course") return;
   // THRESHOLD is finger travel. The ring follows the finger at FOLLOW, at
   // most MAX px, and moves half of that (as before).
   var TABS = {course: 1, rating: 1, profile: 1}, THRESHOLD = 140, FOLLOW = 0.6, MAX = 120;

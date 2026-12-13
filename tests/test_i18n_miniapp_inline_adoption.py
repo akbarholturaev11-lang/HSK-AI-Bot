@@ -113,7 +113,7 @@ result.absent=vm.runInNewContext('(window.HSKAILocaleMap||function(_,fallback){r
         # 2026-12-07: Learning Loop 4.1 common probe card (meaning question moved into a shared helper; 128 predicates).
         # Paced Learning Loop counters and resume refs leave all 61 locale branch lines byte-identical.
         # 2026-12-13: NXT-019/NXT-022 shared web parity and microinteractions (no locale predicates added).
-        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 11275)
+        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 11277)
 
     def test_graded_placement_blocks_remain_byte_identical(self):
         proof = json.loads((ROOT / "localization/review/miniapp_inline_map_migration.json").read_text())

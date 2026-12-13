@@ -898,6 +898,32 @@ def test_daily_plan_lesson_completion_refreshes_server_plan(page):
     assert completed[0]['lesson_id'] == 1
 
 
+def test_telegram_course_uses_the_shared_liquid_glass_navigation(page):
+    """NXT-019: the Telegram host paints the same glass bottom bar as the PWA."""
+    mock_price_preview(page)
+    mock_telegram_ready(page)
+    mock_course_map(page)
+    mock_learning_audio(page)
+
+    page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
+
+    nav = page.evaluate(
+        """() => {
+            const root = document.documentElement.classList;
+            const style = getComputedStyle(document.querySelector('.nav'));
+            return {
+                web: root.contains('hsk-web'),
+                pwa: root.contains('hsk-pwa-browser'),
+                background: style.backgroundColor,
+                filter: style.backdropFilter || style.webkitBackdropFilter || '',
+            };
+        }"""
+    )
+    assert nav["web"] and not nav["pwa"], "Telegram stays its own host"
+    assert nav["background"] == "rgba(253, 249, 240, 0.87)"
+    assert "blur(26px)" in nav["filter"]
+
+
 def test_course_v3_wide_screen_uses_a_side_rail_instead_of_stretching(page):
     """Telegram Desktop: bo'sh joy yon ustunga ketadi, kartalar cho'zilmaydi.
 

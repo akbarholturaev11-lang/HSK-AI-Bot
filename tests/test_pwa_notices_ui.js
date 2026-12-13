@@ -14,7 +14,12 @@ assert(shell.includes('PWA_COURSE_HOST?\'<button class="pwa-notices-button"'));
 assert(shell.includes('pwaPushSettingsRowHtml()'));
 assert(!shell.includes('class="pwa-feedback-button"'),"profile feedback shortcut is removed");
 assert(css.includes("#hsk-pwa-notice-root [hidden] {display:none!important}"));
-assert(css.includes("html.hsk-pwa-browser .nav"));
+// NXT-019: the glass bottom bar and cards are shared by both course hosts.
+assert(css.includes("html.hsk-web .nav {"));
+assert(!css.includes("html.hsk-pwa-browser .nav"),"no PWA-only copy of the shared nav glass");
+assert(css.includes("html.hsk-web .row-card,"));
+assert(/prefers-reduced-transparency: reduce\) \{\n  html\.hsk-web \.row-card,/.test(css),"shared cards drop blur when transparency is reduced");
+assert(css.includes("html.hsk-web .nav,html.hsk-pwa-browser .pwa-notices-button,"),"shared nav drops blur when transparency is reduced");
 assert(!source.includes("X-Telegram-Init-Data"));
 assert(!source.includes("PWA_SESSION_COOKIE"));
 
