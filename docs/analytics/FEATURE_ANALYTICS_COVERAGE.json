@@ -4742,6 +4742,10 @@
     {
       "path": "app/services/course_knowledge_collection_service.py",
       "reason": "2026-12-13 (ALR-01): the existing word-mastery write call passes its grading source (learning_loop, server-graded) to CourseWordMasteryService. The source is stored only in the bounded SRS evidence table course_word_review_daily (read by Course > Knowledge Retention, Overall only), never in an event; every lessons-flow and Learning Loop event, its payload, client attribution, schedule rule, XP and access are unchanged."
+    },
+    {
+      "path": "app/services/learner_pwa_push.py",
+      "reason": "2026-12-13 (D34, ALR-04): adds only the constant `_PRACTICE_PUSH_PATH` (`/iphone-pwa/course?tab=mashq`), used by the Smart PWA dispatcher for review reminders. Learner push enqueue, outbox, consent, delivery attempts, the existing notice target and every notification event are unchanged."
     }
   ],
   "monitoring": {
