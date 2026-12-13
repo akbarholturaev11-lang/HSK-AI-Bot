@@ -162,6 +162,42 @@ class ServerMonitoringChainTests(unittest.IsolatedAsyncioTestCase):
                     failure="server_exception", site="learning_loop_retention", sessions=sessions,
                     reporter=reporter, trigger=retention_failure, inbox_route="/api/admin/v1/inbox/list")
 
+    async def test_srs_review_evidence_failures_reach_inbox_without_private_content(self):
+        from app.db.models.user import User
+        from app.services import course_review_evidence as evidence
+        from app.services.course_word_mastery_service import CourseWordMasteryService
+
+        for trigger in ("capture", "retention"):
+            with self.subTest(trigger=trigger):
+                async with pg_sessions(PG_URL) as sessions:
+                    reporter = reporter_for(sessions)
+
+                    async def capture_failure():
+                        # A CHECK violation inside the savepoint: the review itself stays written.
+                        async with sessions() as db:
+                            with patch.object(evidence, "normalize_source", return_value="private"), \
+                                 self.assertLogs(evidence.logger, level="WARNING") as logs:
+                                written = await CourseWordMasteryService(db).apply_results(
+                                    await db.get(User, 1), skill="recognition", source="practice",
+                                    results=[{"hanzi": "你", "correct": True}])
+                            await db.commit()
+                        self.assertEqual(written, 1)
+                        self.assertNotIn("你", " ".join(logs.output))
+                        self.assertNotIn("private", " ".join(logs.output))
+
+                    async def retention_failure():
+                        with patch.object(evidence, "purge_expired_review_evidence",
+                                          side_effect=RuntimeError("private answer/token")), \
+                             self.assertLogs(evidence.logger, level="WARNING") as logs:
+                            self.assertIsNone(await evidence.cleanup_review_evidence_retention(sessions))
+                        self.assertNotIn("private", " ".join(logs.output))
+
+                    with patch.object(backend, "reporter", reporter):
+                        await assert_monitoring_chain(self, platform="server", feature="lessons",
+                            failure="server_exception", site="srs_review_evidence", sessions=sessions,
+                            reporter=reporter, trigger=capture_failure if trigger == "capture" else retention_failure,
+                            inbox_route="/api/admin/v1/inbox/list")
+
     async def test_learning_loop_receipt_failure_falls_back_and_reaches_inbox(self):
         from app.api.course_exercise_receipts import create_course_exercise_receipts_router
         from app.services.course_exercise_receipt_service import LearningLoopModeCache
