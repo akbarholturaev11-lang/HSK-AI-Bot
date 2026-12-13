@@ -84,18 +84,6 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Implementation: [OpenSpec tasks](openspec/changes/course-interactive-flashcards/tasks.md), PR #326 / #328.
 - Main audit (2026-12-02): Egasi 2026-12-02 da bajarilgan deb tasdiqladi. PR #326/#328 merged; `app/static/course-v3.html` (picture_review/cardPictureReview), Android `data/lesson/LessonPlan.kt` (PictureReviewCard) va backend plan checklist 1–3.4 mavjud. 3.5/4.1/4.2 hali checklistda ochiq; production QA/rollout bajarilgan deb uydirmang. Qayta implementatsiya qilmang.
 
-### NXT-005 — UIUX-012: Checkout'dan chiqishda aniq 20% taklif UX'ni yakunlash
-- Status: PLANNED (qisman bajarilgan; yakuniy UX/eligibility ochiq)
-- Added: 2026-11-18
-- Priority: UI/UX rejadagi 3
-- Goal: Eligible foydalanuvchi checkout'ni yopmoqchi bo‘lsa bir marta markaziy 20% taklif berish, rad etgach esa keyingi X'da bevosita chiqish.
-- Existing: `app/services/pwa_exit_offer_service.py` va Android Lava'da 20% exit-offer ning qismi bor; PWA inline checkout X hozir to‘g‘ridan-to‘g‘ri qaytishga ulanadi, Android Direct manual X ham bevosita yopadi.
-- Remaining: PWA va Android qo‘llaydigan checkout yo‘llarida bir xil bir-attempt X → offer → X dismiss → keyingi X exit oqimi; qadamli Back va checkout tanlovlari saqlansin; real server quote bilan chegirma aktivatsiyasi; owner tasdiqlagan **never paid OR never redeemed discount** tarixiy eligibility va repeat-attempt semantikasi, invoice/paid/refund test matritsasi; RU/TJ/UZ va accessibility.
-- Risks / open questions: Hozirgi 24 soatlik/consumed offer modeli talab etilgan eligibility bilan bir xil emas. `OR` iqtisodiy jihatdan avval to‘lagan, lekin chegirma ishlatmaganlarga ham 20% berishi mumkin — owner qarori o‘zgarmasdan `AND`ga aylantirilmasin. Play payment policy, double offer va pending invoice saqlansin.
-- Acceptance: [UIUX-012](HSK_AI_UI_UX_IMPROVEMENTS.md) dagi 1–8 qabul ssenariysi va server-paid tasdiqlari o‘tsin.
-- Implementation: Mavjud checkout/offer kodi; yangi to‘liq UX hali tasdiqlanmagan.
-- Main audit (2026-12-02): `app/static/course_v3_data/iphone-pwa-inline-pro.js` requestDismiss/claimExit mavjud; X exit holatida butun oynani yopadi, server `pwa_exit_offer_service.py` 24 soatlik/consumed modeli saqlangan. To‘liq talab bajarilgan emas.
-
 ### NXT-006 — UIUX-002: Alohida XP va Streak ekranlari
 - Status: IN_PROGRESS (PWA BAJARILDI; Android qolgan)
 - Added: 2026-11-18
