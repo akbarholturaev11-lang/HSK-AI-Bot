@@ -4742,6 +4742,10 @@
     {
       "path": "app/services/course_knowledge_collection_service.py",
       "reason": "2026-12-13 (ALR-01): the existing word-mastery write call passes its grading source (learning_loop, server-graded) to CourseWordMasteryService. The source is stored only in the bounded SRS evidence table course_word_review_daily (read by Course > Knowledge Retention, Overall only), never in an event; every lessons-flow and Learning Loop event, its payload, client attribution, schedule rule, XP and access are unchanged."
+    },
+    {
+      "path": "app/services/tts_service.py",
+      "reason": "NXT-001. Discard idle per-phrase synchronization entries after all waiters finish. Existing provider outcomes, failures and billing remain unchanged. The concurrent synthesis regression verifies one paid fallback."
     }
   ],
   "monitoring": {
@@ -5829,6 +5833,11 @@
       {
         "target": "/api/v3/pwa/profile",
         "reason": "NXT-001. Opt-in compact read skips answer history. Existing profile errors, auth and telemetry remain unchanged."
+      },
+      {
+        "target": "app/services/tts_service.py",
+        "reason": "NXT-001. Discard idle per-phrase synchronization entries after all waiters finish. Existing provider outcomes, failures and billing remain unchanged. The concurrent synthesis regression verifies one paid fallback.",
+        "sha256": "1af677b87b19f5fe530c966ee9c3bf4a4856ccc33e3e6a5387033a13e8f30459"
       }
     ]
   }
