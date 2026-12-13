@@ -2618,14 +2618,9 @@ def test_rating_profile_opens_exact_user_chat_and_shows_challenge_cooldown(page)
             },
         ),
     )
-    page.route(
-        "**/api/v3/avatar/22",
-        lambda route: route.fulfill(
-            status=200,
-            content_type="image/webp",
-            body=(STATIC_ROOT / "assets/hsk-ai-avatar.webp").read_bytes(),
-        ),
-    )
+    avatar_requests = []
+    page.on("request", lambda request: avatar_requests.append(request.url)
+            if "/api/v3/avatar/" in request.url else None)
     page.add_init_script(
         "localStorage.setItem('hsk_v3_onb','1'); localStorage.setItem('hsk_v3_level','hsk1');"
     )
@@ -2649,6 +2644,9 @@ def test_rating_profile_opens_exact_user_chat_and_shows_challenge_cooldown(page)
         }"""
     )
 
+    expect(page.locator("#upov .uphero .av")).to_have_text("A")
+    expect(page.locator("#upov .uphero .av img")).to_have_count(0)
+    assert avatar_requests == []
     chat_button = page.locator("#upov .upacts .b-tg")
     expect(chat_button).to_have_attribute("aria-label", "Yozish")
     chat_button.click()

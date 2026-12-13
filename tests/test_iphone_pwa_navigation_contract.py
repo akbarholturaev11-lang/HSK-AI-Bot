@@ -160,6 +160,17 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
         self.assertIn('LD[locale].micDeny=copy["pronunciation.micDeny"]', COURSE)
         self.assertIn('if(PWA_COURSE_HOST)Object.keys(LD)', COURSE)
 
+    def test_dictionary_word_index_uses_one_cache_key(self):
+        import re
+        root = Path("app/static")
+        versions = []
+        for name in ("course-v3.html", "hsk-lugat.html", "course_v3_recognition.html",
+                     "course_v3_pronunciation.html"):
+            matches = re.findall(r"hsk-words\.js\?v=([a-zA-Z0-9._-]+)", (root / name).read_text())
+            self.assertTrue(matches, name)
+            versions.extend(matches)
+        self.assertEqual(len(set(versions)), 1)
+
     def test_browser_profile_reads_account_owned_stats_and_no_telegram_avatar(self):
         self.assertIn('"/api/miniapp/profile":"/api/v3/pwa/profile"', COURSE)
         self.assertNotIn("/api/v3/avatar/", COURSE)
