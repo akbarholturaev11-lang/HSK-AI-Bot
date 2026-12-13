@@ -24,5 +24,6 @@ Decision: Master Plan D34 (owner, 2026-12-13). Catalog: ALR-04. A checkbox recor
 
 - [x] 3.1 Smart suites, notification catalogs, analytics coverage and monitoring checks, i18n guards, OpenSpec strict validation.
   Evidence: SQLite 969 Smart/notification/PWA tests and 108 push/widget tests; PostgreSQL 15 all 42 `tests/test_smart_reminder_*.py` modules (fresh `smart_reminder_qa_*` database each); coverage checker (pull_request mode); OpenSpec 2.0.0 strict.
-- [ ] 3.2 Pull request with required CI green.
+- [x] 3.2 Pull request with required CI green.
+  Evidence: PR #418 merged into `main` as `b0e9be0f8` (2026-12-13) with all required checks green on head `87f1c4483`; the production deploy succeeded with no Smart content errors in its logs. Android users see the change only after an APK release (D28).
 - [ ] 3.3 Owner devices: review reminder on Telegram, iPhone PWA and the new APK opens Practice (recorded separately from server evidence).
