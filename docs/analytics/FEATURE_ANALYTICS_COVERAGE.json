@@ -4670,6 +4670,10 @@
     {
       "path": "app/services/desktop_auth_service.py",
       "reason": "The existing anonymous public-start limiter excludes both verified Mini App and Android website transfer rows. Both transfers use the existing bounded per-account handoff limiter instead. No activity writer, session event payload, KPI, client attribution or event denominator changes. The native source proof is consumed only by PwaAuthService, never by native polling; isolated PostgreSQL handoff concurrency and existing anonymous sign-in isolation tests retain these boundaries."
+    },
+    {
+      "path": "android/app/src/main/java/com/pomp/hskai/feature/profile/ProfileScreen.kt",
+      "reason": "Profile adds one first-party Website navigation row for Android Direct and Play, with a disabled/loading state during one request. It reuses AuthRepository and the existing external opener. This action neither starts a lesson, registers a learner, grants Trial/Pro nor changes existing Profile/app-shell activity events or counters. ProfileSettingsUxTest verifies the shared row; AuthRepositoryTest and PostgreSQL handoff tests verify canonical ownership. No separate website-navigation conversion metric is claimed."
     }
   ],
   "monitoring": {
@@ -5587,7 +5591,7 @@
       },
       {
         "target": "android/app/src/main/java/com/pomp/hskai/feature/profile",
-        "reason": "Profile adds a 48dp notification entry and read-only inbox UI using the tagged notifications API (notifications/android coverage). Existing app-shell account/settings calls are unchanged; no broader app-shell coverage is claimed. InboxNavigationTest and InboxViewModelTest protect empty/error/retry/navigation and retained rows. 2026-12-04: AccountDeletionDialog and DisconnectConfirmDialog move onto the shared HskCenteredModal UI wrapper without changing auth, deletion/disconnect API calls, error handling or account state; AccountDeletionDialogTest verifies the 2-step confirmation flow. 2026-12-07 (Learning Loop 3.4, owner decision): the unexplained accuracy rings give way to a read-only words block (LearningLoopRepository collection over the existing bearer adapter; any failure keeps the block hidden), the separate Pro button is removed and the promo carousel sits first for learners who are not paid Pro (opening on the Pro card) and at the bottom for paid Pro. Checkout sources (profile_subscription/profile_renewal), auth, account and settings calls are unchanged; no broader app-shell coverage is claimed. ProfileLearningWordsTest and the installed Profile words/carousel tests cover it."
+        "reason": "Profile adds a Website navigation row for both native distributions. The request, server failure and decoding failures use AuthRepository with the existing tagged auth_session/android LOGIN reporter and fixed server route catalog. The UI only reflects in-flight state and dispatches the requested public navigation; existing account/settings, notifications and app-shell failure signals are unchanged. ProfileSettingsUxTest and AuthRepositoryTest cover navigation and late responses. No broader app-shell monitoring coverage or new KPI is claimed."
       },
       {
         "target": "/api/v3/android/mistakes/review/start",
