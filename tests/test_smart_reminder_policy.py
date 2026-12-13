@@ -18,7 +18,9 @@ from app.services.course_miniapp_analytics_service import CourseMiniAppAnalytics
 from app.services.daily_plan_service import plan_key
 from app.services.entitlements import actions as A
 from app.services.entitlements.limits_config import LimitConfigService
-from app.services.smart_reminder_policy import HabitCalibration, PolicyContext, VerifiedStudy, evaluate
+from app.services.smart_reminder_policy import (
+    APPROVED_HABIT_CALIBRATION, HabitCalibration, PolicyContext, VerifiedStudy, evaluate,
+)
 from app.services.smart_reminder_policy_context import SmartReminderPolicyContextService, TERMINAL_EVENTS
 from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderError
 from tests import test_smart_reminder_legacy_backfill as fixtures
@@ -136,6 +138,45 @@ class PurePolicyTests(unittest.TestCase):
         for limit in ("uncorroborated_study", "unsupported_study_type", "observation_window_over_limit"):
             d = evaluate(context(studies=samples(), coverage_limits=(limit,)), calibration=SIMULATION)
             self.assertEqual((d.time_local, d.time_reason), (time(14), "history_coverage_limited"))
+
+    def adaptive(self, *clocks):
+        """D38 preset over study days listed oldest first, one per day."""
+        days = len(clocks)
+        studies = tuple(VerifiedStudy(f"adaptive-{n}", "lesson",
+            (context().observed_at - timedelta(days=days - n)).replace(hour=h, minute=m), "old", 20)
+            for n, (h, m) in enumerate(clocks))
+        return evaluate(context(studies=studies), calibration=APPROVED_HABIT_CALIBRATION)
+
+    def test_d38_habit_is_learned_from_two_study_days(self):
+        one = self.adaptive((20, 10))
+        self.assertEqual((one.time_local, one.time_reason), (time(14), "sparse_learning_days"))
+        two = self.adaptive((20, 10), (20, 40))
+        self.assertEqual((two.time_source, two.time_reason), ("habit", "observed_learning_interval_provisional"))
+        self.assertIn(two.time_local, (time(20, 10), time(20, 40)))
+        apart = self.adaptive((9, 0), (20, 0))      # two days, no shared hour: keep the saved time
+        self.assertEqual(apart.time_source, "saved")
+
+    def test_d38_a_changed_routine_wins_within_the_latest_seven_study_days(self):
+        old = [(21, 0)] * 10
+        self.assertEqual(self.adaptive(*old).time_local, time(21))
+        self.assertEqual(self.adaptive(*old, (8, 0), (8, 5), (8, 10)).time_local, time(21))   # 4 of 7 still evening
+        moved = self.adaptive(*old, (8, 0), (8, 5), (8, 10), (8, 0))                            # 4 of 7 now morning
+        self.assertEqual((moved.time_source, moved.time_local), ("habit", time(8, 0)))  # medoid tie: newest day
+
+    def test_d38_tie_takes_the_newest_cluster_and_scatter_keeps_the_fallback(self):
+        self.assertEqual(self.adaptive((21, 0), (21, 0), (8, 0), (8, 0)).time_local, time(8))
+        self.assertEqual(self.adaptive((8, 0), (8, 0), (21, 0), (21, 0)).time_local, time(21))
+        scattered = self.adaptive((2, 0), (5, 0), (8, 0), (11, 0), (14, 0), (17, 0), (20, 0))
+        self.assertEqual((scattered.time_source, scattered.time_reason), ("saved", "sparse_matching_days"))
+        thin = self.adaptive((21, 0), (21, 0), (2, 0), (5, 0), (8, 0), (11, 0), (14, 0))     # 2 of 7
+        self.assertEqual((thin.time_source, thin.time_reason), ("saved", "habit_low_concentration"))
+
+    def test_d38_fields_are_validated_and_default_to_the_old_rule(self):
+        with self.assertRaises(ValueError):
+            HabitCalibration("qa", 3, recent_study_days=2)
+        with self.assertRaises(ValueError):
+            HabitCalibration("qa", 3, prefer_recent=1)
+        self.assertEqual((SIMULATION.recent_study_days, SIMULATION.prefer_recent), (None, False))
 
     def test_manual_time_wins_over_habit(self):
         d = evaluate(context(studies=samples(), time_mode="manual_locked", manual_time=time(3)), calibration=SIMULATION)

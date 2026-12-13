@@ -50,7 +50,7 @@ class AndroidStudyClaim(BaseModel):
     capability_generation: Counter
     preference_revision: Counter
     grant_epoch: Counter
-    # D34: a build that opens Practice from the notification says so; older
+    # D36: a build that opens Practice from the notification says so; older
     # builds omit it and never receive `review` copy.
     practice_target: StrictBool | None = None
 
@@ -401,7 +401,7 @@ class SmartReminderAndroidService:
         """Server-rendered copy for compatible APKs; older APKs ignore it (D33).
 
         Returns (message or None, inbox params) for the claim and the receipt.
-        `practice`: the claiming build opens Practice for `review` copy (D34).
+        `practice`: the claiming build opens Practice for `review` copy (D36).
         """
         from app.db.models.user import User
         from app.services.learner_pwa_push_copy import fallback_copy, push_copy

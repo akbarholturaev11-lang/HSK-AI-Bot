@@ -185,7 +185,7 @@ function bumpAppBadge() {
   }).catch(function () {});
 }
 
-// D34: a Smart review reminder opens Practice. Only these exact same-origin
+// D36: a Smart review reminder opens Practice. Only these exact same-origin
 // targets are honoured; anything else opens the course notices as before.
 var PUSH_TARGETS = ["/iphone-pwa/course?notice=1", "/iphone-pwa/course?tab=mashq"];
 function pushTarget(value) {
