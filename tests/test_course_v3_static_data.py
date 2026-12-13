@@ -971,7 +971,9 @@ class CourseV3StaticMapTests(unittest.TestCase):
         self.assertNotIn("+proProfileCard()", course)
         render = course[course.index("function renderProfile()"):course.index("function salesValueCopy()")]
         self.assertIn("var promoFirst=!paid,promo='<div id=\"hsk-profile-promo-root\">'", render)
-        self.assertLess(render.index('+(promoFirst?promo:"")'), render.index("+loopWordsHtml()"))
+        self.assertLess(render.index('+(promoFirst?promo:"")'), render.index('+(paid?loopWordsHtml():"")'))
+        self.assertLess(render.index('+(paid?loopWordsHtml():"")'), render.index("p.calTitle", render.index('+(paid?loopWordsHtml():"")')))
+        self.assertLess(render.index("+friendsLink"), render.index('+(!paid?loopWordsHtml():"")'))
         self.assertLess(render.index("p.ach"), render.index('+(promoFirst?"":promo)'))
         self.assertIn('HskProfileCarousel.select("pro")}window.HskProfileCarousel.mount()', render)
         self.assertIn("if(track&&track.isConnected&&track.clientWidth)advance(n);else current=n", carousel)

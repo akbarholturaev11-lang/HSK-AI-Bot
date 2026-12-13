@@ -102,7 +102,11 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
         self.assertIn('if(!INIT_DATA&&!PWA_COURSE_HOST)return Promise.resolve(null)', COURSE)
         self.assertIn('_apiPost("/api/v3/preferences",body,opts)', COURSE)
         self.assertIn('MAP!==preferenceMap||PWA_COURSE_USER_ID!==preferenceOwner', COURSE)
-        self.assertIn('if(!saved||saved.ok!==true){dailyGoal=previous;', COURSE)
+        picker = COURSE.split("  pickGoal:function(v){", 1)[1].split("  /* Birinchi darsdan", 1)[0]
+        self.assertIn("Number(saved.profile.daily_goal_xp)!==v", picker)
+        self.assertNotIn("dailyGoal=v", picker)
+        self.assertIn("renderCourse();refreshCourseProgress(true)", picker)
+        self.assertNotIn("pwa-set-profile", COURSE)
 
     def test_slow_network_cannot_restore_an_older_hsk_level(self):
         logic = COURSE.split("function loadLevel(lv){", 1)[1].split(

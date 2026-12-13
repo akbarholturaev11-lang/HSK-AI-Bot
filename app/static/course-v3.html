@@ -949,7 +949,12 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 @keyframes skWeekFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .sk-panda{position:absolute;right:-52px;bottom:-8px;width:86px;height:86px}
 /* daily goal ring (header) */
-.goalring{position:relative;width:40px;height:40px;flex-shrink:0;cursor:pointer}
+.goalring{position:relative;width:44px;height:44px;flex-shrink:0;cursor:pointer;border:0;background:transparent;padding:2px;color:inherit}
+.goalring:focus-visible,.settings-section .srow:focus-visible,.daily-xp-options .opt-row:focus-visible{outline:2px solid var(--cin2);outline-offset:-2px}
+html .settings-section .srow{min-height:48px;white-space:normal;text-align:start}
+html #hsk-pwa-settings-rows .settings-section .srow>i.ti:first-child,html #sheet .settings-section .srow>i.ti:first-child{background:transparent}
+.daily-xp-options .opt-row{min-height:48px}
+#sheet.pwa-settings-sheet .settings-section{margin:0 0 12px}
 .goalring svg{width:100%;height:100%;display:block}
 .goalring .gr-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--cin)}
 .goalring.full .gr-ic{animation:grBounce .6s cubic-bezier(.2,1.6,.4,1)}
@@ -2903,7 +2908,7 @@ function refreshCourseProgress(afterWrite){
       return updated;
     });
   return PROGRESS_REFRESH;
-}/* Pull-to-refresh (task 2.10, design decision 14; iphone-pwa-refresh.js). The tab's regions re-request their data in place behind their existing skeletons; the header, bell, settings and nav stay real. Success renders the new content; a failure puts the previous content back with one toast. Returns null when the page cannot refresh in place (the caller reloads). */function pwaPtrHold(region,parent,hide,skeleton,cls,align){  if(!skeleton||!hide.length)return null;var y=align&&align.getClientRects().length?align.getBoundingClientRect().top:null;  var s=document.createElement("div");s.className="pwa-initial-shell pwa-ptr-skel"+(cls?" "+cls:"");s.setAttribute("role","status");s.setAttribute("aria-busy","true");  s.setAttribute("aria-label",commonMessage("state.loading",({ru:"Загрузка…",tj:"Боргирӣ…",uz:"Yuklanmoqda…"}[LANG]||"Загрузка…")));s.innerHTML=skeleton;  hide.forEach(function(n){n.setAttribute("data-pwa-ptr-hold","")});parent.appendChild(s);var first=s.firstElementChild;if(y!==null&&first){var d=y-first.getBoundingClientRect().top;if(Math.abs(d)>=1)first.style.marginTop=parseFloat(getComputedStyle(first).marginTop)+d+"px"}  return function(){if(!s.isConnected)return false;s.remove();region.querySelectorAll("[data-pwa-ptr-hold]").forEach(function(n){n.removeAttribute("data-pwa-ptr-hold")});return true};}function pwaPtrHoldCourse(){  var region=$("#s-course"),left=region.querySelector(":scope>.cleft"),top=left&&left.querySelector(":scope>.ctop"),hide=[];if(!top)return null;  Array.prototype.forEach.call(region.children,function(n){if(n!==left)hide.push(n)});  Array.prototype.forEach.call(left.children,function(n){if(n!==top)hide.push(n)});  Array.prototype.forEach.call(top.children,function(n){if(!n.classList.contains("htop"))hide.push(n)});  var sk=PWA_PTR_COURSE_SKELETON,plan=top.querySelector(":scope>.tplan"),main=left.querySelector(":scope>.cmain>*");if(!sk)return null;plan=plan&&plan.getClientRects().length?plan:null;  /* the copy starts with the block the screen starts with: the plan card when it shows, then the foundation card when it is there, then lessons */  var html=(plan?sk.plan:"")+(left.querySelector(":scope>.cmain>.foundation-entry")?sk.found:"")+sk.path;return pwaPtrHold(region,left,hide,html,"",plan||main);}function pwaPtrHoldProfile(){  var region=$("#s-profile"),hide=[];if(!region.querySelector(":scope>.phero"))return null;  Array.prototype.forEach.call(region.children,function(n){if(!n.matches(".htop,.phero"))hide.push(n)});  return pwaPtrHold(region,region,hide,PWA_PTR_PROFILE_SKELETON,"pwa-profile-shell");}function pwaPtrRating(){  if(ratingTabCur==="friends"){    if(!referralMeta.loaded||referralMeta.loading)return Promise.resolve(true);    var ref=referralMeta;referralMeta=Object.assign({},ref,{loading:true});_renderRatingContent();    return loadReferrals().then(function(){_renderRatingContent();return true},function(){referralMeta=ref;_renderRatingContent();return false});  }  if(!ratingMeta.loaded||ratingMeta.loading||ratingPending)return Promise.resolve(true);  var meta=ratingMeta;ratingMeta=Object.assign({},meta,{loading:true});ratingPending=true;_renderRatingContent();  return loadLatestRating().then(function(){ratingPending=false;_renderRatingContent();return true},function(){ratingPending=false;ratingMeta=meta;_renderRatingContent();return false});}function pwaPullRefresh(tab){  if(!PWA_COURSE_HOST||!MAP||!Array.isArray(MAP.units)||PWA_COURSE_LOAD_FAILED||MAP.course_access_locked||SCREEN!==tab)return null;  var jobs=[];  if(tab==="rating")jobs.push(pwaPtrRating());  else if(tab==="course"||tab==="profile"){    var release=tab==="profile"?pwaPtrHoldProfile():pwaPtrHoldCourse();    jobs.push(refreshCourseProgress().then(function(ok){var held=release?release():true;return !!ok||!held}));    if(tab==="profile"){jobs.push(loadProfileDetail(true));if(LOOP_WORDS.state==="ready")jobs.push(loopWordsLoad())};  }else return null;  return Promise.all(jobs).then(function(results){var ok=results.indexOf(false)<0;if(!ok)toast(courseMessage("courseLoadError.body",""),2600);return ok});}
+}/* Pull-to-refresh (task 2.10, design decision 14; iphone-pwa-refresh.js). The tab's regions re-request their data in place behind their existing skeletons; the header, bell, settings and nav stay real. Success renders the new content; a failure puts the previous content back with one toast. Returns null when the page cannot refresh in place (the caller reloads). */function pwaPtrHold(region,parent,hide,skeleton,cls,align){  if(!skeleton||!hide.length)return null;var y=align&&align.getClientRects().length?align.getBoundingClientRect().top:null;  var s=document.createElement("div");s.className="pwa-initial-shell pwa-ptr-skel"+(cls?" "+cls:"");s.setAttribute("role","status");s.setAttribute("aria-busy","true");  s.setAttribute("aria-label",commonMessage("state.loading",({ru:"Загрузка…",tj:"Боргирӣ…",uz:"Yuklanmoqda…"}[LANG]||"Загрузка…")));s.innerHTML=skeleton;  hide.forEach(function(n){n.setAttribute("data-pwa-ptr-hold","")});parent.appendChild(s);var first=s.firstElementChild;if(y!==null&&first){var d=y-first.getBoundingClientRect().top;if(Math.abs(d)>=1)first.style.marginTop=parseFloat(getComputedStyle(first).marginTop)+d+"px"}  return function(){if(!s.isConnected)return false;s.remove();region.querySelectorAll("[data-pwa-ptr-hold]").forEach(function(n){n.removeAttribute("data-pwa-ptr-hold")});return true};}function pwaPtrHoldCourse(){  var region=$("#s-course"),left=region.querySelector(":scope>.cleft"),top=left&&left.querySelector(":scope>.ctop"),hide=[];if(!top)return null;  Array.prototype.forEach.call(region.children,function(n){if(n!==left)hide.push(n)});  Array.prototype.forEach.call(left.children,function(n){if(n!==top)hide.push(n)});  Array.prototype.forEach.call(top.children,function(n){if(!n.classList.contains("htop"))hide.push(n)});  var sk=PWA_PTR_COURSE_SKELETON,plan=top.querySelector(":scope>.tplan"),main=left.querySelector(":scope>.cmain>*");if(!sk)return null;plan=plan&&plan.getClientRects().length?plan:null;  /* the copy starts with the block the screen starts with: the plan card when it shows, then the foundation card when it is there, then lessons */  var html=(plan?sk.plan:"")+(left.querySelector(":scope>.cmain>.foundation-entry")?sk.found:"")+sk.path;return pwaPtrHold(region,left,hide,html,"",plan||main);}function pwaPtrHoldProfile(){  var region=$("#s-profile"),hide=[];if(!region.querySelector(":scope>.phero"))return null;  Array.prototype.forEach.call(region.children,function(n){if(!n.matches(".htop,.phero"))hide.push(n)});  return pwaPtrHold(region,region,hide,PWA_PTR_PROFILE_SKELETON,"pwa-profile-shell");}function pwaPtrRating(){  if(ratingTabCur==="friends"){    if(!referralMeta.loaded||referralMeta.loading)return Promise.resolve(true);    var ref=referralMeta;referralMeta=Object.assign({},ref,{loading:true});_renderRatingContent();    return loadReferrals().then(function(){_renderRatingContent();return true},function(){referralMeta=ref;_renderRatingContent();return false});  }  if(!ratingMeta.loaded||ratingMeta.loading||ratingPending)return Promise.resolve(true);  var meta=ratingMeta;ratingMeta=Object.assign({},meta,{loading:true});ratingPending=true;_renderRatingContent();  return loadLatestRating().then(function(){ratingPending=false;_renderRatingContent();return true},function(){ratingPending=false;ratingMeta=meta;_renderRatingContent();return false});}function pwaPullRefresh(tab){  if((!PWA_COURSE_HOST&&!INIT_DATA)||!MAP||!Array.isArray(MAP.units)||PWA_COURSE_LOAD_FAILED||MAP.course_access_locked||SCREEN!==tab)return null;  var jobs=[];  if(tab==="rating")jobs.push(pwaPtrRating());  else if(tab==="course"||tab==="profile"){    var release=PWA_COURSE_HOST?(tab==="profile"?pwaPtrHoldProfile():pwaPtrHoldCourse()):null;    jobs.push(refreshCourseProgress().then(function(ok){var held=release?release():true;return !!ok||!!release&&!held}));    if(tab==="profile"){jobs.push(loadProfileDetail(true));if(LOOP_WORDS.state==="ready")jobs.push(loopWordsLoad())};  }else return null;  return Promise.all(jobs).then(function(results){var ok=results.indexOf(false)<0;if(!ok)toast(courseMessage("courseLoadError.body",""),2600);return ok});}
 function notifTimesHtml(){var legacy={uz:{head:"Bot quyidagi holatlarda xabar yuboradi:",items:["Reytingda kimdir sizdan o'zib ketsa","Kun tugayotganda darsni hali bajarmagan bo'lsangiz","Ketma-ket kunlar seriyangiz uzilish xavfida bo'lsa"]},ru:{head:"Бот пришлёт уведомление, когда:",items:["кто-то обгоняет вас в рейтинге","день заканчивается, а урок ещё не пройден","ваша серия дней под угрозой"]},tj:{head:"Бот вақте огоҳӣ мефиристад, ки:",items:["касе дар рейтинг аз шумо пеш меравад","рӯз ба охир мерасаду дарс иҷро нашудааст","силсилаи рӯзҳои пайдарпайи шумо дар хатар аст"]}}[LANG]||{head:"",items:[]};var c={head:courseMessage("notifTimes.head",legacy.head),items:[courseMessage("notifTimes.item0",legacy.items[0]),courseMessage("notifTimes.item1",legacy.items[1]),courseMessage("notifTimes.item2",legacy.items[2])]};return '<b style="color:var(--ink);font-weight:500">'+esc(c.head)+'</b>'+c.items.map(function(x){return '<div style="margin-top:3px">• '+esc(x)+'</div>'}).join("");}
 var SHEET_RETURN_FOCUS=null;
 function setSheetBackgroundInert(value){
@@ -3508,9 +3513,9 @@ var App={
       }).catch(function(){});
       return;
     }
-    SETTINGS_SHEET=true;App.openSheet(settingsSheetHtml());
+    SETTINGS_SHEET=true;pwaOpenSettingsSheet(settingsSheetHtml());
     if(!COURSE_TRACK_STATE){
-      courseTrackStatus(false).then(function(){if(SETTINGS_SHEET)App.openSheet(settingsSheetHtml())}).catch(function(){});
+      courseTrackStatus(false).then(function(){if(SETTINGS_SHEET)pwaOpenSettingsSheet(settingsSheetHtml())}).catch(function(){});
     }
   },
   logoutPwa:function(){
@@ -3656,28 +3661,31 @@ var App={
     App.openSheet('<div class="shead"><div class="tr" style="font-size:16px;color:var(--ink)">'+esc(courseMessage("lessonSettings.title",LANG==="ru"?"Настройки урока":LANG==="tj"?"Танзимоти дарс":"Dars sozlamalari"))+'</div><div class="tr">'+esc(t.h)+'</div></div>'+row("all",t.all)+row("new",t.nw)+row("off",t.off)+'<button class="opt-row lesson-exit" onclick="App.requestExitFlow()"><i class="ti ti-logout"></i> '+esc(courseMessage("lessonSettings.exit",LANG==="ru"?"Выйти":LANG==="tj"?"Баромадан":"Chiqish"))+'</button>' );
   },
   setPinyin:function(v){try{localStorage.setItem("hsk_v3_pinyin",v)}catch(e){}App.closeSheet();applyPinyinMode()},
-  goalPicker:function(){var p=pl();var opts=[20,30,40,50,80];
+  goalPicker:function(){
+    var p=pl(),opts=[20,30,40,50,80];PWA_XP_FROM_SHEET=!!(PWA_XP_FROM_SHEET&&SCREEN!=="course");
     if(opts.indexOf(dailyGoal)<0)opts=opts.concat([dailyGoal]).sort(function(a,b){return a-b});
-    App.openSheet('<div class="shead"><div class="tr" style="font-size:16px;color:var(--ink)">'+p.goalSet+'</div></div>'
-      +opts.map(function(v){return '<button class="opt-row'+(v===dailyGoal?" on":"")+'" onclick="App.pickGoal('+v+')"><i class="ti ti-target"></i> '+v+' XP'+(v===dailyGoal?'<span class="chk"><i class="ti ti-check"></i></span>':'')+'</button>'}).join(""))},
-  /* Tanlov endi SERVERDA saqlanadi — ilgari u faqat shu sessiyada yashardi. */
+    pwaOpenSettingsSheet(pwaSheetHead(p.goalSet)+'<div class="pwa-sheet-list daily-xp-options">'
+      +opts.map(function(v){return '<button type="button" class="opt-row'+(v===dailyGoal?" on":"")+'" aria-pressed="'+String(v===dailyGoal)+'" onclick="App.pickGoal('+v+')"><i class="ti ti-target" aria-hidden="true"></i> '+v+' XP'+(v===dailyGoal?'<span class="chk" aria-hidden="true"><i class="ti ti-check"></i></span>':'')+'</button>'}).join("")+'</div>');
+  },
   pickGoal:function(v){
-    if(PWA_COURSE_HOST){
-      if(App._goalSavePending)return;
-      App.closeSheet();
-      if(v===dailyGoal)return;
-      App._goalSavePending=savePreferences({daily_goal_xp:v}).then(function(saved){
-        if(!saved||!saved.ok||!saved.profile||Number(saved.profile.daily_goal_xp)!==v){
-          toast(serverSaveErrorText(),2200);return;
-        }
-        if(SCREEN==="settings")renderPwaSettings();
-        refreshCourseProgress(true);
-      }).finally(function(){App._goalSavePending=null});
-      return;
-    }
-    var back=SETTINGS_SHEET,previous=dailyGoal;dailyGoal=v;renderProfile();
-    if(back)App.openSettings();else App.closeSheet();
-    savePreferences({daily_goal_xp:v}).then(function(saved){       if(!saved||saved.ok!==true){dailyGoal=previous;toast(serverSaveErrorText(),2200)}       renderProfile();if(SETTINGS_SHEET)App.openSettings()     })},
+    if(App._goalSavePending)return;
+    var fromStudy=PWA_XP_FROM_SHEET&&SCREEN!=="course",startScreen=SCREEN,sheetTitle=$("#hsk-sheet-title");
+    PWA_XP_FROM_SHEET=false;
+    if(v===dailyGoal){App.closeSheet();if(fromStudy)pwaReturnToStudySheet();return}
+    var options=document.querySelectorAll(".daily-xp-options button");
+    options.forEach(function(button){button.disabled=true});
+    App._goalSavePending=savePreferences({daily_goal_xp:v}).then(function(saved){
+      if(!saved||!saved.ok||!saved.profile||Number(saved.profile.daily_goal_xp)!==v){
+        toast(serverSaveErrorText(),2200);return;
+      }
+      if($("#hsk-sheet-title")===sheetTitle&&$("#sheet").classList.contains("on")){
+        App.closeSheet();if(fromStudy&&SCREEN===startScreen)pwaReturnToStudySheet();
+      }
+      if(SCREEN==="settings")renderPwaSettings();
+      if(SCREEN==="profile")renderProfile();
+      renderCourse();refreshCourseProgress(true);
+    }).finally(function(){App._goalSavePending=null;options.forEach(function(button){button.disabled=false})});
+  },
   /* Birinchi darsdan keyingi ikki savol: vaqt -> fokus. Ikkinchi savol
      birinchisi saqlangach ochiladi, shunda bir vaqtda bitta savol turadi. */
   pwaStudySheet:function(){
@@ -3720,20 +3728,20 @@ var App={
   /* Settings -> edit one onboarding answer and come back, no question chain. */
   pwaStudyEdit:function(kind){STUDY_EDIT_FROM_SETTINGS=true;if(kind==="goal")askStudyGoal();else if(kind==="time")askStudyTime();else askStudyFocus()},
   pickStudyGoal:function(k){App.closeSheet();
-    if(STUDY_EDIT_FROM_SETTINGS){STUDY_EDIT_FROM_SETTINGS=false;savePreferences({goal:k}).then(function(saved){if(!saved||saved.ok!==true)toast(serverSaveErrorText(),2200);renderAll();pwaReturnToStudySheet()});return}
+    if(STUDY_EDIT_FROM_SETTINGS){STUDY_EDIT_FROM_SETTINGS=false;savePreferences({goal:k}).then(function(saved){if(!saved||saved.ok!==true)toast(serverSaveErrorText(),2200);renderAll();if(saved&&saved.ok)refreshCourseProgress(true);pwaReturnToStudySheet()});return}
     savePreferences({goal:k}).then(function(){
       /* Maqsaddan keyin qolgan savollar; hammasi javoblangan bo'lsa to'xtaydi. */
       if(STUDY_SETUP&&!STUDY_SETUP.preferred_focus)setTimeout(askStudyTime,220);
       else renderAll();
     })},
   pickStudyTime:function(v){App.closeSheet();
-    if(STUDY_EDIT_FROM_SETTINGS){STUDY_EDIT_FROM_SETTINGS=false;savePreferences({daily_minutes:v}).then(function(saved){if(!saved||saved.ok!==true)toast(serverSaveErrorText(),2200);else markStudySetupTimeAnswered();renderAll();pwaReturnToStudySheet()});return}
+    if(STUDY_EDIT_FROM_SETTINGS){STUDY_EDIT_FROM_SETTINGS=false;savePreferences({daily_minutes:v}).then(function(saved){if(!saved||saved.ok!==true)toast(serverSaveErrorText(),2200);else markStudySetupTimeAnswered();renderAll();if(saved&&saved.ok)refreshCourseProgress(true);pwaReturnToStudySheet()});return}
     savePreferences({daily_minutes:v}).then(function(saved){
       if(saved&&saved.ok){markStudySetupTimeAnswered();setTimeout(askStudyFocus,220);return}
       toast(serverSaveErrorText(),2200);askStudyTime();
     })},
   pickStudyFocus:function(k){App.closeSheet();
-    if(STUDY_EDIT_FROM_SETTINGS){STUDY_EDIT_FROM_SETTINGS=false;savePreferences({preferred_focus:k}).then(function(saved){if(!saved||saved.ok!==true)toast(serverSaveErrorText(),2200);renderAll();pwaReturnToStudySheet()});return}
+    if(STUDY_EDIT_FROM_SETTINGS){STUDY_EDIT_FROM_SETTINGS=false;savePreferences({preferred_focus:k}).then(function(saved){if(!saved||saved.ok!==true)toast(serverSaveErrorText(),2200);renderAll();if(saved&&saved.ok)refreshCourseProgress(true);pwaReturnToStudySheet()});return}
     savePreferences({preferred_focus:k}).then(function(saved){
       if(saved&&saved.ok){renderAll();return}
       toast(serverSaveErrorText(),2200);askStudyFocus();
@@ -4040,7 +4048,7 @@ if(PWA_COURSE_HOST)window.addEventListener("hsk-pwa-push-changed",function(ev){
   if(sheet&&sheet.classList.contains("on")&&sheet.classList.contains("pwa-settings-sheet")&&$("#sheet .pwa-sheet-row[role=switch]"))App.pwaNotifSheet(true);
   if(ev&&ev.detail&&ev.detail.failed)toast(courseMessage("pwaPush.error",""),2200);
 });
-function pwaReturnToStudySheet(){if(PWA_COURSE_HOST&&SCREEN==="settings"){renderPwaSettings();App.pwaStudySheet()}else refreshSettingsRows()}
+function pwaReturnToStudySheet(){if(SCREEN==="settings")renderPwaSettings();if(SCREEN==="settings"||SCREEN==="profile")App.pwaStudySheet()}
 function askPendingStudySetup(){
   STUDY_EDIT_FROM_SETTINGS=false;
   if(!STUDY_SETUP)return;
@@ -5745,10 +5753,10 @@ function courseRailHtml(){
 }
 function goalRingHtml(){
   var dx=dailyXpVal(),r=Math.min(dx/dailyGoal,1),off=(100.5-100.5*r).toFixed(1);
-  return '<span class="goalring'+(r>=1?" full":"")+'" id="goalring" onclick="App.show(\'profile\')">'
+  return '<button type="button" class="goalring'+(r>=1?" full":"")+'" id="goalring" aria-label="'+esc(pl().goalSet)+'" onclick="PWA_XP_FROM_SHEET=false;App.goalPicker()">'
     +'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--line)" stroke-width="5"/>'
     +'<circle cx="20" cy="20" r="16" fill="none" stroke="'+(r>=1?"var(--gold)":"var(--cin)")+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="'+off+'" transform="rotate(-90 20 20)"/></svg>'
-    +'<span class="gr-ic"><i class="ti ti-'+(r>=1?"check":"target-arrow")+'"></i></span></span>';
+    +'<span class="gr-ic"><i class="ti ti-'+(r>=1?"check":"target-arrow")+'"></i></span></button>';
 }
 /* Dars tugagach kurs ekraniga qaytganda XP raqamlari halqaga "uchib" boradi */
 function flyXp(xp){
@@ -8638,24 +8646,19 @@ function pwaSettingsRow(icon,label,value,action,extra){
 }
 function pwaSettingsRowsHtml(){
   var t=T(),s=studySetupT(),st=STUDY_SETUP||(MAP&&MAP.study_setup)||{};
-  var name=String(PROF.display_name||PROF.name||courseMessage("you",t.you));
   var goal=(s.goals||{})[String(st.goal||"")]||"";
-  return '<button class="pwa-set-profile" type="button" onclick="App.pwaProfileEdit()">'
-      +'<span class="pav pwa-pav'+(PROF.avatar_key?' art':'')+'" aria-hidden="true">'+(PROF.avatar_key?pwaAvatarArt(PROF.avatar_key):esc(PROF.avatar||"阿"))+'</span>'
-      +'<span class="pwa-set-profile-text"><strong>'+esc(name)+'</strong><small>'+esc(courseMessage("pwaProfile.edit",""))+'</small></span>'
-      +'<i class="ti ti-chevron-right" aria-hidden="true"></i></button>'
-    +'<div class="set">'
+  return '<div class="set settings-section">'
     +'<button class="srow" onclick="App.langPicker()"><i class="ti ti-language"></i> '+courseMessage("lang",t.lang)+'<span class="sv">'+LANG.toUpperCase()+' <i class="ti ti-chevron-right"></i></span></button>'
     +courseVersionSettingsRowHtml()
     +pwaSettingsRow("school",courseMessage("pwaSettings.sectionStudy",""),goal,"App.pwaStudySheet()")
     +pwaSettingsRow("bell",commonMessage("desktopA11y.notifications",""),"","App.pwaNotifSheet()")
     +'</div>'
-    +'<div class="set">'
+    +'<div class="set settings-section">'
     +signInMethodsRowsHtml()
     +(window.HskPwaShake ? window.HskPwaShake.settingsRowHtml() : "")
     +'<button class="srow" onclick="App.openHelp()"><i class="ti ti-help-circle"></i> '+courseMessage("help",t.help)+'<span class="sv"><i class="ti ti-chevron-right"></i></span></button>'
     +'</div>'
-    +'<div class="set">'+pwaLogoutSettingsRowHtml()+'</div>'
+    +'<div class="set settings-section">'+pwaLogoutSettingsRowHtml()+'</div>'
     +socialLinksHtml();
 }
 function pwaSheetHead(title){
@@ -8680,14 +8683,14 @@ function pwaAvatarArt(key){
 }
 function settingsRowsHtml(){
   if(PWA_COURSE_HOST)return pwaSettingsRowsHtml();
-  var t=T(),p=pl();
-  return '<div class="set" style="margin:0">'
+  var t=T(),setup=STUDY_SETUP||(MAP&&MAP.study_setup)||{};
+  return '<div class="set settings-section">'
     +'<button class="srow" onclick="App.langPicker()"><i class="ti ti-language"></i> '+courseMessage("lang",t.lang)+'<span class="sv">'+LANG.toUpperCase()+' <i class="ti ti-chevron-right"></i></span></button>'
     +courseVersionSettingsRowHtml()
     +(!PWA_COURSE_HOST?'<button class="srow" onclick="App.notifToggle()"><i class="ti ti-bell"></i> '+courseMessage("notif",t.notif)+'<span class="toggle '+(notifOn?"on":"")+'"></span></button>'
       +(notifOn?'<div class="srow-note">'+notifTimesHtml()+'</div>':''):"")
     +pwaPushSettingsRowHtml()
-    +'<button class="srow" onclick="App.goalPicker()"><i class="ti ti-target"></i> '+p.goalSet+'<span class="sv">'+dailyGoal+' XP <i class="ti ti-chevron-right"></i></span></button>'
+    +pwaSettingsRow("school",courseMessage("pwaSettings.sectionStudy",""),(studySetupT().goals||{})[setup.goal]||"","App.pwaStudySheet()")
     +signInMethodsRowsHtml()
     +(PWA_COURSE_HOST && window.HskPwaShake ? window.HskPwaShake.settingsRowHtml() : "")
     +'<button class="srow" onclick="App.openHelp()"><i class="ti ti-help-circle"></i> '+courseMessage("help",t.help)+'<span class="sv"><i class="ti ti-chevron-right"></i></span></button>'
@@ -11222,7 +11225,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-47bb033cfb83"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/iphone-pwa-refresh.js?v=20261124-e3bd876f2144"></script>
+<script src="/course_v3_data/iphone-pwa-refresh.js?v=20261214-a8b1f874aa5d"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>
 <script>if(location.pathname==="/iphone-pwa/course")window.addEventListener("load",function(){setTimeout(function(){
