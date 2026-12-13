@@ -15,24 +15,33 @@ from sqlalchemy import func, select, update
 
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.db.models.course_word_mastery import CourseWordMastery
+from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.smart_reminder import SmartReminderAttempt, SmartReminderJob
 from app.services.course_daily_window import local_day_key
+from app.services.learning_signals import LEARNING_ACTIVITY_TYPES
 from app.services.notification_i18n import notification_message
 from app.services.notification_template_service import KEY_SMART_STUDY, NotificationTemplateService
 
 
 # Situation -> number of catalog variants `smart.msg.<situation>.v<n>.title|body`.
-POOLS = {"daily": 8, "streak": 6, "comeback": 8, "long_break": 10, "review": 6}
+POOLS = {"daily": 8, "streak": 6, "comeback": 8, "long_break": 10, "review": 6, "slipping": 6, "habit": 8}
 COMEBACK_AFTER_DAYS = 2
 LONG_BREAK_AFTER_DAYS = 8
 # D36: a review reminder needs this many distinct due words; the count shown
 # is capped so the query stays bounded.
 REVIEW_MIN_WORDS = 3
 REVIEW_COUNT_CAP = 99
+# D37 (ALR-12): rhythm from verified study days of the last four weeks. A
+# habit of HABIT_DAYS a week that drops by SLIP_DROP days is slipping; a
+# learner who never reaches REGULAR_DAYS a week is intermittent.
+RHYTHM_DAYS = 28
+HABIT_DAYS = 3
+SLIP_DROP = 2
+REGULAR_DAYS = 4
 TITLE_MAX = 60
 BODY_MAX = 160
 logger = logging.getLogger(__name__)
-_KEY = re.compile(r"(daily|streak|comeback|long_break|review)\.v([1-9][0-9]?)")
+_KEY = re.compile(r"(daily|streak|comeback|long_break|review|slipping|habit)\.v([1-9][0-9]?)")
 _MAX_KEYS = 256
 JOB = SmartReminderJob.__table__
 ATTEMPT = SmartReminderAttempt.__table__
@@ -44,6 +53,7 @@ class MessageFacts:
     last_study_day: date | None = None
     streak: int = 0
     due_words: int = 0
+    study_days: tuple[date, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -80,21 +90,54 @@ def opens_practice(key) -> bool:
     return is_key(key) and key.startswith("review.")
 
 
+def _gap(facts: MessageFacts) -> int | None:
+    return ((facts.today - facts.last_study_day).days
+            if facts.today and facts.last_study_day else None)
+
+
+def rhythm(facts: MessageFacts) -> str:
+    """D37: `lapsed`, `slipping`, `regular`, `intermittent` or `new`.
+
+    Weeks are rolling seven-day spans back from today (week 0 includes today).
+    The earlier baseline is the stronger of last week and the average of the
+    two weeks before it, so a drop over two weeks is still seen.
+    """
+    gap = _gap(facts)
+    if gap is not None and gap >= LONG_BREAK_AFTER_DAYS:
+        return "lapsed"
+    if facts.today is None:
+        return "new"
+    days = {day for day in facts.study_days if 0 <= (facts.today - day).days < RHYTHM_DAYS}
+    weeks = [sum(1 for day in days if 7 * n <= (facts.today - day).days < 7 * (n + 1)) for n in range(4)]
+    baseline = max(weeks[1], (weeks[2] + weeks[3] + 1) // 2)
+    if baseline >= HABIT_DAYS and weeks[0] <= baseline - SLIP_DROP:
+        return "slipping"
+    if max(weeks[0], baseline) >= REGULAR_DAYS:
+        return "regular"
+    return "intermittent" if len(days) >= 2 else "new"
+
+
 def situation(facts: MessageFacts, *, allow_review: bool = True) -> str:
     """First match wins; the boundaries only switch tone, copy names no days.
-    `review` (D36) replaces only the generic `daily`, on a channel that can
-    open Practice."""
-    gap = ((facts.today - facts.last_study_day).days
-           if facts.today and facts.last_study_day else None)
+
+    D37 adds `slipping` (a habit that is fading, caught before it is a
+    comeback) and `habit` (an intermittent learner, instead of `comeback` or
+    `daily`). A streak at risk keeps its copy; `review` (D36) keeps replacing
+    the generic text on a channel that can open Practice.
+    """
+    gap = _gap(facts)
     if gap is not None and gap >= LONG_BREAK_AFTER_DAYS:
         return "long_break"
-    if gap is not None and gap >= COMEBACK_AFTER_DAYS:
-        return "comeback"
     if gap == 1 and facts.streak >= 2:
         return "streak"
+    kind = rhythm(facts)
+    if kind == "slipping" and gap is not None and gap >= 1:
+        return "slipping"
+    if gap is not None and gap >= COMEBACK_AFTER_DAYS:
+        return "habit" if kind == "intermittent" else "comeback"
     if allow_review and facts.due_words >= REVIEW_MIN_WORDS:
         return "review"
-    return "daily"
+    return "habit" if kind == "intermittent" else "daily"
 
 
 def choose(pool: str, *, user_id: int, local_day: date, last_sent: dict[str, date]) -> str:
@@ -130,7 +173,19 @@ async def load_facts(session, user_id: int, *, now: datetime) -> MessageFacts:
     last = row["last_activity_date"]
     live = last is not None and last in (today, today - timedelta(days=1))
     return MessageFacts(today, last, max(0, int(row["current_streak"] or 0)) if live else 0,
-                        await due_word_count(session, user_id, today=today))
+                        await due_word_count(session, user_id, today=today),
+                        await study_days(session, user_id, today=today))
+
+
+async def study_days(session, user_id: int, *, today: date) -> tuple[date, ...]:
+    """Local days with positive learning XP in the last four weeks (D37), at
+    most RHYTHM_DAYS rows. Rewards and challenges outcomes are not study."""
+    rows = (await session.scalars(select(CourseXpEvent.activity_date).where(
+        CourseXpEvent.user_id == user_id, CourseXpEvent.activity_type.in_(LEARNING_ACTIVITY_TYPES),
+        CourseXpEvent.xp > 0, CourseXpEvent.activity_date > today - timedelta(days=RHYTHM_DAYS),
+        CourseXpEvent.activity_date <= today,
+    ).distinct().order_by(CourseXpEvent.activity_date).limit(RHYTHM_DAYS))).all()
+    return tuple(rows)
 
 
 async def due_word_count(session, user_id: int, *, today: date) -> int:

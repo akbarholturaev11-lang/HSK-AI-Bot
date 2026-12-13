@@ -9,12 +9,14 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app.db.base import Base
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.db.models.course_word_mastery import CourseWordMastery
+from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.notification_template import NotificationTemplate
 from app.db.models.user import User
 from app.services.notification_template_service import KEY_SMART_STUDY
 from app.services.smart_reminder_messages import (
-    ATTEMPT, JOB, POOLS, REVIEW_MIN_WORDS, MessageFacts, choose, is_key, last_sent_days, library_text,
-    load_facts, opens_practice, resolve_for_feed, situation, smart_study_content,
+    ATTEMPT, JOB, POOLS, REVIEW_MIN_WORDS, RHYTHM_DAYS, MessageFacts, choose, is_key, last_sent_days,
+    library_text, load_facts, opens_practice, resolve_for_feed, rhythm, situation, smart_study_content,
+    study_days,
 )
 
 TODAY = date(2026, 11, 22)
@@ -41,6 +43,50 @@ class PureSelectionTests(unittest.TestCase):
             with self.subTest(days_ago=days_ago, streak=streak, words=words):
                 self.assertEqual(situation(facts(days_ago, streak, words)), expected)
         self.assertEqual(situation(facts(None, 0, 40), allow_review=False), "daily")
+
+    def rhythm_facts(self, gap=None, *, ago=(), streak=0, due=0):
+        last = None if gap is None else TODAY - timedelta(days=gap)
+        return MessageFacts(TODAY, last, streak, due, tuple(TODAY - timedelta(days=n) for n in ago))
+
+    def test_rhythm_boundaries(self):
+        last_week = (7, 8, 9)
+        cases = (
+            ((1,) + last_week, "slipping"),            # 3 days last week, 1 now: drop of 2
+            ((1, 2) + last_week, "intermittent"),      # 3 -> 2 is ordinary noise, never 4 a week
+            ((1, 2, 3, 4), "regular"),                 # 4 days this week
+            ((1,) + last_week + (10,), "slipping"),    # 4 -> 1
+            ((1, 15, 16, 17, 18, 22, 23, 24, 25, 26), "slipping"),  # two-week drop: average of weeks 2-3
+            ((2, 9, 16, 23), "intermittent"),          # once a week
+            ((3,), "new"),                             # one study day
+            ((), "new"),
+            ((1, 28, 29, 30, 31), "new"),              # older than 28 days is ignored
+            ((-1, -2, 1), "new"),                      # future days are ignored
+        )
+        for ago, expected in cases:
+            with self.subTest(ago=ago):
+                self.assertEqual(rhythm(self.rhythm_facts(min((n for n in ago if n >= 0), default=None), ago=ago)), expected)
+        self.assertEqual(rhythm(self.rhythm_facts(8, ago=(8, 9, 10))), "lapsed")
+        self.assertEqual(rhythm(MessageFacts()), "new")
+
+    def test_rhythm_situations_and_their_precedence(self):
+        slipping = (8, 9, 10)
+        cases = (
+            (self.rhythm_facts(9, ago=(9, 10, 11, 12)), "long_break"),
+            (self.rhythm_facts(1, ago=(1, 2) + slipping + (11,), streak=2), "streak"),     # a live streak wins
+            (self.rhythm_facts(1, ago=(1,) + slipping), "slipping"),
+            (self.rhythm_facts(3, ago=(3,) + slipping), "slipping"),                        # before comeback
+            (self.rhythm_facts(3, ago=(3, 10, 17)), "habit"),                               # intermittent comeback
+            (self.rhythm_facts(3, ago=(3,)), "comeback"),                                   # new learner
+            (self.rhythm_facts(3, ago=(3, 4, 5, 6)), "comeback"),                           # regular learner
+            (self.rhythm_facts(1, ago=(1, 9, 16), due=REVIEW_MIN_WORDS), "review"),         # due words first
+            (self.rhythm_facts(1, ago=(1, 9, 16)), "habit"),
+            (self.rhythm_facts(1, ago=(1, 9, 16), due=9), "habit"),                          # where Practice cannot open
+            (self.rhythm_facts(1, ago=(1, 2, 3, 4)), "daily"),
+        )
+        for index, (facts, expected) in enumerate(cases):
+            with self.subTest(case=index):
+                allow = not (index == 9)
+                self.assertEqual(situation(facts, allow_review=allow), expected)
 
     def test_only_review_keys_open_practice(self):
         self.assertTrue(opens_practice("review.v6"))
@@ -218,6 +264,36 @@ class StorageChecks:
             await s.execute(CourseWordMastery.__table__.delete())
             stale = await smart_study_content(s, 1, await self.row(s, job_id), "uz", now=self.now)
             self.assertIsNone(stale.content_key)
+
+    async def xp(self, s, user_id, days_ago, *, kind="lesson", xp=10, ref=None):
+        day = TODAY - timedelta(days=days_ago)
+        s.add(CourseXpEvent(user_id=user_id, activity_type=kind, activity_ref=ref or f"{kind}:{user_id}:{days_ago}:{xp}",
+                            xp=xp, activity_date=day, week_start=day - timedelta(days=day.weekday())))
+        await s.flush()
+
+    async def test_study_days_are_owner_scoped_learning_only_and_bounded(self):
+        async with self.sessions.begin() as s:
+            for n, days_ago in enumerate((0, 1, 1, 8, RHYTHM_DAYS - 1, RHYTHM_DAYS, -1)):
+                await self.xp(s, 1, days_ago, ref=f"lesson:{n}")              # two units on one day count once
+            await self.xp(s, 1, 1, kind="training", ref="t1")                 # same day, other unit
+            await self.xp(s, 1, 2, kind="reward_chest")                       # a reward is not study
+            await self.xp(s, 1, 3, xp=0)                                      # no positive XP
+            await self.xp(s, 2, 4)                                            # another account
+            days = await study_days(s, 1, today=TODAY)
+        self.assertEqual(days, tuple(TODAY - timedelta(days=n) for n in (RHYTHM_DAYS - 1, 8, 1, 0)))
+
+    async def test_a_fading_habit_gets_slipping_copy_with_the_lesson(self):
+        async with self.sessions.begin() as s:
+            s.add(CourseMiniAppProfile(user_id=1, current_streak=0, timezone_offset_minutes=0,
+                                       last_activity_date=TODAY - timedelta(days=3)))
+            for days_ago in (3, 8, 9, 10, 11):
+                await self.xp(s, 1, days_ago)
+            job_id = await self.job(s, 1, TODAY, started=False)
+            content = await smart_study_content(s, 1, await self.row(s, job_id), "uz", now=self.now)
+            self.assertTrue(content.content_key.startswith("slipping."))
+            self.assertIn("{lesson}", content.text)
+            self.assertFalse(content.opens_practice)
+            self.assertEqual((await self.row(s, job_id))["content_key"], content.content_key)
 
     async def test_admin_custom_text_wins_per_language_and_disabled_stops(self):
         async with self.sessions.begin() as s:
