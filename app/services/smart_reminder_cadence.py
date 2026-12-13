@@ -222,6 +222,14 @@ def evaluate_cadence(context: CadenceContext, *, calibration: CadenceCalibration
         return result('learning_coverage_unknown')
     if shown and shown[0] < since:
         return result("outcome_window_incomplete")
+    if observed and not complete:
+        # D38 / NXT-016: an ordinary reminder never waits for the learner's
+        # personal study gap; every local day without study is eligible (D32),
+        # still at most one a day (D03) and seven a week (D31). The gap stays
+        # in the decision for diagnostics only.
+        if last_study is not None and last_study.astimezone(zone).date() == today:
+            return result('personal_cadence_cooldown')
+        return result('shadow_candidate')
     if gap is None:
         # Day-one baseline at the actual saved/manual time. D18's three days
         # qualify a learned rhythm, not permission to send an ordinary reminder.
