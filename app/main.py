@@ -6428,6 +6428,8 @@ async def miniapp_mistake_review_start(request: Request):
             formats=payload.get("formats") if isinstance(payload.get("formats"), list) else None,
             language=str(payload.get("language") or "") or None,
             analytics_client="telegram",
+            # NXT-019: the shared mistakes page grades on the device on both hosts.
+            local_grading=payload.get("local_grading") is True,
         )
     status_code = (
         200
@@ -6464,6 +6466,12 @@ async def miniapp_mistake_review_answer(request: Request):
             question_id=str(payload.get("question_id") or ""),
             selected_index=payload.get("selected_index"),
             analytics_client="telegram",
+        )
+    local_correct = payload.get("local_correct")
+    if isinstance(local_correct, bool):
+        from app.services import mistake_drill_factory as drills
+        drills.log_local_grading_mismatch(
+            "telegram", "mistakes", str(payload.get("question_id") or ""), local_correct, result,
         )
     return JSONResponse(status_code=200 if result.get("ok") else 400, content=result)
 
