@@ -66,7 +66,7 @@ class AndroidSmartReminderApiTest {
             val fields=json.parseToJsonElement(claim.body.readUtf8()).jsonObject
             assertEquals(setOf("version","request_id","local_epoch","capability_generation","preference_revision","grant_epoch","practice_target"),fields.keys)
             assertEquals(1,fields["version"]!!.jsonPrimitive.int)
-            assertTrue(fields["practice_target"]!!.jsonPrimitive.boolean) // D34: this build opens Practice
+            assertTrue(fields["practice_target"]!!.jsonPrimitive.boolean) // D36: this build opens Practice
             server.enqueue(MockResponse().setBody("""{"ok":true,"version":1}"""))
             api.receipt("Bearer synthetic",job,SmartStudyReceipt(grantId=job,receiptId=job,localEpoch=job,outcome="client_outcome_unknown"))
             val receipt=server.takeRequest()

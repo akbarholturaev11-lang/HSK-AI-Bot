@@ -58,7 +58,7 @@ async function click(data) {
   assert.equal(focused,1);
   assert.deepEqual(navigated,['https://hsk.test/iphone-pwa/course?notice=1']);
   assert.equal(opened.length,1);
-  // D34: the Practice target survives the push and the click; nothing else does.
+  // D36: the Practice target survives the push and the click; nothing else does.
   assert.equal((await push({title:'🔁', body:'x', url:'/iphone-pwa/course?tab=mashq'})).data.url,'/iphone-pwa/course?tab=mashq');
   for (const url of ['/iphone-pwa/course?tab=mashq&x=1', 'https://hsk.test/iphone-pwa/course?tab=mashq', '/iphone-pwa/course?tab=voice', 5]) {
     assert.equal((await push({title:'🔁', body:'x', url})).data.url,'/iphone-pwa/course?notice=1');

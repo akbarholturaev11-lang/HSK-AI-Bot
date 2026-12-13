@@ -6,7 +6,7 @@
 
 ## Decisions
 
-1. **Precedence (D34).** `long_break` → `comeback` → `streak` → `review` → `daily`. `review` needs `due_words ≥ 3` and a channel that can open Practice. Below streak/reactivation, above the generic habit, as Master Plan §4.1 orders `due_review`.
+1. **Precedence (D36).** `long_break` → `comeback` → `streak` → `review` → `daily`. `review` needs `due_words ≥ 3` and a channel that can open Practice. Below streak/reactivation, above the generic habit, as Master Plan §4.1 orders `due_review`.
 2. **Due words.** Distinct `zh` in `course_word_mastery` for the account with `due_on ≤` the learner's local day (profile offset, as `load_facts` already computes it), any skill, counted through a subquery capped at 99. Practice selects due words first, so the destination serves them.
 3. **Destination follows the stored key.** `opens_practice(key)` is true only for `review.*`. Custom Admin text (no key) and every other situation keep the lesson. A retry reuses the stored key, so copy and destination never diverge.
 4. **Telegram.** `course_study_miniapp_url(tab="mashq", lesson=None)`: a `lesson` parameter would make the Mini App open the lesson sheet and override the tab. The URL guard checks the exact parameters for each destination; the open proof stays in the fragment and is navigation-independent.
