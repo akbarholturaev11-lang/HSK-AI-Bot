@@ -650,6 +650,10 @@ async def _desktop_auth_retention_scheduler() -> None:
             # retention bound, including when the experiment is OFF.
             from app.services.course_exercise_receipt_service import cleanup_receipt_retention
             await cleanup_receipt_retention(async_session_maker)
+            # SRS review evidence keeps 90 days; its own failure is reported
+            # inside and never skips the cleanups below.
+            from app.services.course_review_evidence import cleanup_review_evidence_retention
+            await cleanup_review_evidence_retention(async_session_maker)
             if getattr(settings, "ADMIN_PWA_ENABLED", False):
                 # Required 30-day private screenshot deletion; bounded to at
                 # most 1000 expired reports per hour, independent of Push.

@@ -2179,6 +2179,8 @@ def create_android_features_router(
                             {"hanzi": entry.hanzi, "correct": entry.correct}
                             for entry in payload.results
                         ],
+                        # Bu mashqlarni klient baholaydi.
+                        source="practice",
                     )
                 await session.commit()
             return JSONResponse(

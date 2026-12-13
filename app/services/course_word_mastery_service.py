@@ -31,6 +31,11 @@ from app.db.models.course_word_mastery import (
     CourseWordMastery,
 )
 from app.repositories.course_progress_repo import CourseProgressRepository
+from app.services.course_review_evidence import (
+    normalize_source,
+    record_review_evidence,
+    review_timing,
+)
 from app.services.course_daily_window import local_day_key
 from app.services.course_v3_word_index import (
     normalize_level,
@@ -302,13 +307,19 @@ class CourseWordMasteryService:
         results: list,
         timezone_offset_minutes: int = 0,
         level: str | None = None,
+        source: str | None = None,
     ) -> int:
         """Mashq natijasini yozadi. Yozilgan so'zlar sonini qaytaradi.
 
         Bu HECH QACHON mashqni yiqitmaydi: xato bo'lsa jimgina 0 qaytadi va
         o'quvchi baribir o'z natijasini ko'radi.
+
+        `source` — javobni kim baholagani (`practice`, `voice`,
+        `mistake_review`, `learning_loop`). U faqat takror dalillariga
+        (`course_word_review_daily`) yoziladi va jadvalni o'zgartirmaydi.
         """
         skill = normalize_skill(skill)
+        source = normalize_source(source)
         user_id = int(getattr(user, "id", 0) or 0)
         if not user_id or not results:
             return 0
@@ -329,11 +340,14 @@ class CourseWordMasteryService:
         if not merged:
             return 0
 
+        # Takror dalili: `(oldingi box, vaqti)` -> `[to'g'ri, xato]`.
+        buckets: dict[tuple[int, str], list[int]] = {}
         try:
             rows = await self._all_rows(user_id, skill, words=merged)
             for zh, correct in merged.items():
                 row = rows.get(zh)
                 if row is None:
+                    bucket = (0, "new")
                     row = CourseWordMastery(
                         user_id=user_id,
                         skill=skill,
@@ -347,11 +361,24 @@ class CourseWordMasteryService:
                     # Yangi yozuv har doim "muddati kelgan" holatda boshlanadi,
                     # shuning uchun birinchi to'g'ri javob uni 1-boxga ko'taradi.
                     self.session.add(row)
+                else:
+                    # Holat jadval yangilanishidan OLDIN olinadi.
+                    bucket = (int(row.box or 0), review_timing(row.due_on, today))
                 self._schedule(row, correct=correct, today=today)
+                buckets.setdefault(bucket, [0, 0])[0 if correct else 1] += 1
             await self.session.flush()
         except Exception:  # noqa: BLE001 — natija yozuvi mashqni yiqitmasin
             logger.exception("Word mastery write failed for user %s", user_id)
             return 0
+        # Kuzatuv: o'z savepoint'ida, natijaga ta'sir qilmaydi.
+        await record_review_evidence(
+            self.session,
+            user_id=user_id,
+            review_day=today,
+            skill=skill,
+            source=source,
+            buckets=buckets,
+        )
         return len(merged)
 
     # ---------- endpointlar uchun ----------
@@ -379,7 +406,9 @@ class CourseWordMasteryService:
             return {"skill": skill, "day": local_today(0).isoformat(), "words": []}
         return {"skill": skill, "day": day, "words": words}
 
-    async def record_drill(self, user, *, skill: str, results: list) -> int:
+    async def record_drill(
+        self, user, *, skill: str, results: list, source: str | None = None
+    ) -> int:
         """Natijalarni yozadi, mintaqani o'zi aniqlab."""
         skill = normalize_skill(skill)
         try:
@@ -388,5 +417,9 @@ class CourseWordMasteryService:
             logger.exception("Context lookup failed for user %s", getattr(user, "id", None))
             offset = 0
         return await self.apply_results(
-            user, skill=skill, results=results, timezone_offset_minutes=offset
+            user,
+            skill=skill,
+            results=results,
+            timezone_offset_minutes=offset,
+            source=source,
         )
