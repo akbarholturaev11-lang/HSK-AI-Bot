@@ -1523,6 +1523,8 @@ async def _admin_miniapp_management_payload(session) -> dict:
         "limits_config": await LimitConfigService(session).get_payload(),
         # Reklama joylari: dars yakuni va ekran markazi, har biri alohida.
         "ad_placements": (await AdPlacementService(session).get_settings()).public_payload(),
+        # NXT-019: last 7 days of views per placement and platform (totals only).
+        "ad_view_stats": await AdPlacementService(session).view_stats(),
         "sales_experiment": sales_experiment,
         "desktop_app_promo": desktop_app_promo.payload(),
         "channels": {

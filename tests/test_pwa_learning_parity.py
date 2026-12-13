@@ -175,6 +175,8 @@ class PwaLearningParityTests(unittest.IsolatedAsyncioTestCase):
                 rows = (await db.execute(select(CourseAdView))).scalars().all()
                 self.assertEqual(len(rows), 1)
                 self.assertEqual(rows[0].user_id, 1)
+                # NXT-019: the browser view is attributed to the PWA, not the Mini App.
+                self.assertEqual(rows[0].client, 'pwa')
 
     async def test_compact_context_feedback_reuses_bot_record_reward_and_admin_categories(self):
         headers = await self.login()

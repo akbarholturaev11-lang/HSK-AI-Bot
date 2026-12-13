@@ -2105,8 +2105,30 @@
       audience:"free_only",
       daily_cap:1,
       skip_after_seconds:5,
-      clients:["miniapp","android","desktop"]
+      clients:["miniapp","pwa","android","desktop"]
     };
+    /* NXT-019: platformalar alohida yoqiladi va alohida sanaladi.
+       Kunlik chegara esa akkaunt bo'yicha umumiy qoladi. */
+    const AD_CLIENTS=[
+      ["miniapp","Telegram Mini App"],
+      ["pwa","iPhone PWA"],
+      ["android","Android"],
+      ["desktop","Desktop"]
+    ];
+    function adViewStatsHtml(stats){
+      const places=(stats&&stats.placements)||{};
+      const rows=[...AD_CLIENTS,["unknown","Номаълум (эски ёзувлар)"]].map(([k,l])=>{
+        let views=0,done=0;
+        AD_PLACEMENTS.forEach(([p])=>{const c=(places[p]||{})[k]||{};views+=Number(c.views)||0;done+=Number(c.completed)||0;});
+        return {k,l,views,done};
+      }).filter(r=>r.k!=="unknown"||r.views>0);
+      return `<div class="mcard" style="margin-top:10px"><b style="font-size:13px">📊 Охирги ${Number(stats&&stats.days)||7} кун: кўрсатишлар</b>
+        <table style="width:100%;margin-top:8px;font-size:13px;border-collapse:collapse">
+          <thead><tr><th style="text-align:left;padding:4px 0">Платформа</th><th style="text-align:right">Кўрсатилди</th><th style="text-align:right">Охиригача</th></tr></thead>
+          <tbody>${rows.map(r=>`<tr><td style="padding:4px 0">${esc(r.l)}</td><td style="text-align:right">${r.views}</td><td style="text-align:right">${r.done}</td></tr>`).join("")}</tbody>
+        </table>
+        <div class="hint">Кунлик чеклов ҳар бир ўқувчи учун барча платформаларда умумий ҳисобланади.</div></div>`;
+    }
     let adRulesInitiallyCustom=false;
     function adRulesAreCustom(cfg){
       return AD_PLACEMENTS.some(([key])=>{
@@ -2158,7 +2180,8 @@
       if(choice) choice.innerHTML=AD_PLACEMENTS.map(([k,l,n])=>adPlacementCard(k,l,n,cfg[k])).join("");
       const lesson=cfg.lesson_end||{}, center=cfg.screen_center||{};
       const fields=["enabled","audience","daily_cap","skip_after_seconds"];
-      const different=fields.some(k=>String(lesson[k]??"")!==String(center[k]??""));
+      const different=fields.some(k=>String(lesson[k]??"")!==String(center[k]??""))
+        ||JSON.stringify([...(lesson.clients||[])].sort())!==JSON.stringify([...(center.clients||[])].sort());
       adRulesInitiallyCustom=adRulesAreCustom(cfg);
       const current=adRulesInitiallyCustom?lesson:AD_DEFAULT_RULES;
       const audience=current.audience==="everyone"?"everyone":"free_only";
@@ -2168,6 +2191,8 @@
         ? `<div class="hint" style="margin-top:10px">⚠️ Ҳозир икки жойнинг қоидалари фарқ қилади. Қўлда созламаларни сақласангиз, иккала жойга бир хил аудитория, кунлик чегара ва ёпиш вақти ўрнатилади. Стандартни танласангиз, ҳар бир жой кунига 1 мартадан кўрсатилади.</div>`
         : "";
       const enabled=AD_PLACEMENTS.map(([k,l])=>`<label style="display:flex;align-items:center;gap:9px;padding:7px 0"><input type="checkbox" id="adOn_${k}"${cfg[k]&&cfg[k].enabled===false?"":" checked"}> <span>${esc(l)} фаол</span></label>`).join("");
+      const currentClients=Array.isArray(current.clients)?current.clients:AD_DEFAULT_RULES.clients;
+      const clientBoxes=AD_CLIENTS.map(([k,l])=>`<label style="display:flex;align-items:center;gap:9px;padding:7px 0"><input type="checkbox" id="adClient_${k}"${currentClients.includes(k)?" checked":""}> <span>${esc(l)}</span></label>`).join("");
       showPanel("⚙️ Реклама созламалари",
         "Стандарт созлама тайёр. Фақат ўзгартирмоқчи бўлсангиз, қўлда созлашни ёқинг.",`<div class="panel">
         <div class="mcard">
@@ -2183,6 +2208,7 @@
           <div id="adCustomSettings" ${adRulesInitiallyCustom?"":"hidden"}>
             <p class="ncnote" style="margin-bottom:11px">Қуйидаги қийматлар иккала жойдаги барча рекламаларга тааллуқли. Жойларни алоҳида ёқиш ёки ўчириш мумкин.</p>
             <div style="margin-bottom:14px">${enabled}</div>
+            <div class="frow"><label>Қайси платформаларда кўрсатилсин?</label>${clientBoxes}</div>
             <div class="frow"><label>Кимларга кўрсатилсин?</label><select id="adAudience" class="select">
               <option value="free_only"${audience==="free_only"?" selected":""}>Фақат бепул фойдаланувчиларга</option>
               <option value="everyone"${audience==="everyone"?" selected":""}>Ҳаммага</option>
@@ -2196,6 +2222,7 @@
             ${summary}
           </div>
         </div>
+        ${adViewStatsHtml(d.ad_view_stats)}
       </div>`);
       adRulesModeUI();
     }
@@ -3292,6 +3319,8 @@
         if(!Number.isInteger(cap)||cap<0||cap>50||!Number.isInteger(skip)||skip<0||skip>60){
           toast("Кунлик сон 0–50, ёпиш вақти 0–60 оралиғида бўлиши керак"); return;
         }
+        const chosenClients=AD_CLIENTS.map(([k])=>k).filter(k=>$("adClient_"+k)&&$("adClient_"+k).checked);
+        if(custom&&!chosenClients.length){ toast("Камида битта платформани танланг"); return; }
         if(!custom&&adRulesInitiallyCustom&&!confirm("Эски махсус созламалар ўрнига стандарт созламалар ўрнатилади. Давом этасизми?")) return;
         const placements={};
         AD_PLACEMENTS.forEach(([key])=>{
@@ -3300,11 +3329,11 @@
             audience,
             daily_cap:cap,
             skip_after_seconds:skip,
-            clients:custom?((caPlaceRules[key]&&caPlaceRules[key].clients)||AD_DEFAULT_RULES.clients):AD_DEFAULT_RULES.clients
+            clients:custom?chosenClients:AD_DEFAULT_RULES.clients
           };
         });
         el.disabled=true;
-        return apiPost("/api/admin-miniapp/ad-placements/save",{placements})
+        return apiPost("/api/admin-miniapp/ad-placements/save",{version:2,placements})
           .then(async()=>{closeAdRulesModal();await afterModule(custom?"Махсус реклама созламалари сақланди":"Стандарт реклама созламалари ўрнатилди");})
           .catch(x=>{toast(apiErr(x,"Сақланмади"));el.disabled=false;});
       }
