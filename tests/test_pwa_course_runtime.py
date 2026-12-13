@@ -40,11 +40,16 @@ class CourseRuntimeTests(unittest.IsolatedAsyncioTestCase):
                'onload="clearTimeout(window.hskCourseRuntimeTimer);window.hskCourseRuntimeBroken=false" '
                'onerror="clearTimeout(window.hskCourseRuntimeTimer);hskCourseRuntimeFailed()"></script>').encode()
         self.assertIn(tag, after.body)
-        self.assertEqual(after.body.split(pwa_auth._PWA_RUNTIME_RECOVERY)[0], before.body.split(block)[0])
+        hint = (f'<link rel="preload" as="script" fetchpriority="low" '
+                f'href="{pwa_auth._PWA_RUNTIME_URL}?v={version}">').encode()
+        self.assertEqual(after.body.count(hint), 1)
+        self.assertLess(after.body.index(hint), after.body.index(b'/audio/words/index.js'))
+        markup = after.body.replace(hint, b"")
+        self.assertEqual(markup.split(pwa_auth._PWA_RUNTIME_RECOVERY)[0], before.body.split(block)[0])
         # All non-script markup is identical. Exact script code is checked
         # above; browser tests verify its order and dependent-module recovery.
         strip = lambda body: re.sub(rb'<script\b[^>]*>.*?</script>', b'', body, flags=re.S)
-        self.assertEqual(strip(after.body), strip(before.body))
+        self.assertEqual(strip(markup), strip(before.body))
         self.assertEqual(after.headers["cache-control"], "private, no-cache")
         self.assertNotEqual(after.headers["etag"], before.headers["etag"])
         self.assertLess(len(gzip.compress(after.body)), len(gzip.compress(before.body)) * .25)
