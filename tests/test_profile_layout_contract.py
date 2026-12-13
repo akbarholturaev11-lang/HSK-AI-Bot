@@ -21,8 +21,9 @@ def test_single_display_name_and_subscription_badge_after_avatar():
     assert profile.count("profile-access-badge") == 1
     assert 'class="pun"' not in profile
     assert "text = stringResource(R.string.hsk_common_navigation_profile)" in ANDROID
-    hero = ANDROID.split("private fun ProfileHero(", 1)[1].split("private fun profileAvatarDrawable", 1)[0]
+    hero = ANDROID.split("private fun ProfileHero(", 1)[1].split("\n@OptIn", 1)[0]
     assert hero.count("AccessPill(") == 1
+    assert hero.index('testTag("profile-edit-avatar")') < hero.index("Text(nickname") < hero.index("AccessPill(")
     assert 'text = "@$username"' not in hero
 
 
@@ -57,5 +58,6 @@ def test_accuracy_compact_and_profile_surfaces_soft():
     assert "ProfileAccuracyRings(" not in ANDROID
     assert "profile_accuracy_note" not in WORDS
     assert "profile_accuracy_count" not in WORDS
-    assert "PompColors.PaperRaised.copy(alpha = 0.72f)" in WORDS
+    assert "color = PompColors.PaperRaised" in WORDS
+    assert "Brush.linearGradient(listOf(PompColors.JadeSoft, PompColors.PaperRaised, PompColors.GoldSoft" in WORDS
     assert "profile-hero-content" in WEB
