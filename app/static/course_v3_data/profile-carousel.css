@@ -9,12 +9,9 @@
 .hp-promo-copy{flex:1;min-width:0}
 .hp-promo-copy strong{display:block;font-size:18px;font-weight:750;line-height:1.25}
 .hp-promo-copy p{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.72);margin:6px 0 0;max-width:95%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hp-promo-chevron{color:rgba(255,255,255,.55);font-size:20px}
 .hp-promo-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hp-promo-action{min-height:40px;max-width:78%;padding:9px 13px;border:0;border-radius:11px;background:var(--gold,#efb22a);color:#31240d;font:700 12px/1.3 inherit;cursor:pointer;text-align:left}
 .hp-promo-dots{display:flex;align-items:center;gap:5px;flex-shrink:0}
-.hp-promo-dots button{display:block;border:0;padding:0;width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.35);cursor:pointer}
-.hp-promo-dots button.on{width:19px;background:#efb22a}
 #sheet.profile-apps-choice{align-items:center;padding:calc(14px + var(--safe-t)) 14px calc(14px + var(--safe-b))}
 #sheet.profile-apps-choice .si{border-radius:22px;max-width:380px;width:100%;padding:24px 18px 18px;max-height:90dvh;overflow:auto}
 #sheet.profile-apps-choice .grip{display:none}
@@ -53,6 +50,15 @@
 .hp-promo-pro .hp-promo-icon{color:#FFCB69;background:rgba(255,217,151,.11)}
 .hp-promo-pro .hp-promo-action{background:#FFBD23;color:#211B15}
 
+/* Reuse the bundled Tabler subset so Mini App cards do not rely on the CDN. */
+@font-face{font-family:"tabler-icons-pwa";font-style:normal;font-weight:400;font-display:block;src:url("/course_v3_data/hsk-pwa-icons.woff2?v=227bf3c7252f") format("woff2");unicode-range:U+30-39,U+5f,U+61-7a,U+ea02,U+ea04-ea06,U+ea19,U+ea1f,U+ea24,U+ea2b,U+ea35,U+ea38-ea3a,U+ea46,U+ea51,U+ea53,U+ea5e-ea5f,U+ea61-ea62,U+ea67,U+ea6b-ea6c,U+ea70,U+ea78,U+ea7a,U+ea8a,U+ea8f-ea90,U+ea95-ea96,U+ea99-ea9a,U+eaa4-eaa6,U+eab0,U+eabd-eabf,U+eac3-eac5,U+eac7,U+eadd-eade,U+eae0-eae2,U+eae7-eae8,U+eaeb,U+eaed,U+eaef-eaf0,U+eaf9,U+eb04,U+eb09-eb0a,U+eb13,U+eb17,U+eb1e,U+eb20-eb21,U+eb2e,U+eb31,U+eb33,U+eb35,U+eb45-eb46,U+eb48,U+eb4b,U+eb4d,U+eb51,U+eb55,U+eb64-eb65,U+eb68-eb6d,U+eb6f-eb70,U+eb72,U+eb86-eb87,U+eb8d-eb8e,U+eba6-eba8,U+ebaa,U+ebb6-ebb7,U+ebbc,U+ebbe,U+ebcc,U+ebd3,U+ebd6,U+ebea,U+ebec,U+ebf2,U+ec0b,U+ec16-ec17,U+ec1f,U+ec26,U+ec2c,U+ec44,U+ec9e,U+eca3,U+ecb9,U+ecd8,U+ece9,U+ecf7,U+ecfa,U+ed07,U+ed11-ed12,U+ed22,U+ed27,U+ed2c,U+ed38,U+ed46,U+ed49-ed4a,U+ed76,U+edfd,U+ee8c,U+ee9b,U+eecf,U+eed5,U+ef00,U+ef08,U+ef1e,U+ef21,U+ef27,U+ef2c-ef2d,U+ef77,U+ef86,U+efc2-efc3,U+efc5,U+eff2,U+f02c,U+f07e,U+f09f,U+f132,U+f1c3,U+f1ce,U+f1f4,U+f1fe,U+f201,U+f225-f226,U+f25a,U+f2c8,U+f2da,U+f319,U+f510,U+f51a,U+f55a,U+f567,U+f572,U+f575,U+f6d7,U+f704,U+f7bd,U+f91d,U+fa0d,U+fc15,U+fd7e,U+fdaa,U+feba,U+fee7,U+ff11,U+ff38}
+.hp-promo-icon [data-promo-icon]{font-family:"tabler-icons-pwa";font-style:normal;line-height:1}
+.hp-promo-icon [data-promo-icon="star"]::before{content:"\eb2e"}
+.hp-promo-icon [data-promo-icon="devices"]::before{content:"\eb87"}
+.hp-promo-icon [data-promo-icon="book-2"]::before{content:"\efc5"}
+.hp-promo-icon [data-promo-icon="brand-google"]::before{content:"\ec1f"}
+.hp-promo-icon [data-promo-icon="brand-apple"]::before{content:"\ec17"}
+
 /* Compact carousel: preserves slide actions, artwork, dots, and swipe gestures. */
 .hp-promo{min-height:150px;padding:14px;gap:10px;margin:12px 16px;border-radius:15px}
 .hp-promo-content{gap:10px}
@@ -60,19 +66,23 @@
 .hp-promo-copy strong{font-size:16px;line-height:1.23}
 .hp-promo-copy p{font-size:12px;margin-top:4px;line-height:1.35}
 .hp-promo-action{min-height:36px;padding:8px 12px;font-size:12px}
-.hp-promo-chevron{font-size:18px}
 
 /* Full-width cards follow the finger; the browser owns momentum and snapping. */
 .hp-promo{display:block;padding:0;gap:0;touch-action:auto;isolation:isolate}
 .hp-promo-track{display:flex;width:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;user-select:none;border-radius:inherit}
+.hp-promo-track:has(+.hp-promo-dots){border-bottom-right-radius:0;border-bottom-left-radius:0}
 .hp-promo-track::-webkit-scrollbar{display:none}
 .hp-promo-slide{box-sizing:border-box;position:relative;isolation:isolate;flex:0 0 100%;min-width:0;min-height:150px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;scroll-snap-align:start;scroll-snap-stop:always}
 .hp-promo-slide .hp-promo-content,.hp-promo-slide .hp-promo-footer{animation:none}
-.hp-promo-slide .hp-promo-footer{padding-right:var(--hp-dots-width,0px)}
+.hp-promo-slide .hp-promo-footer{min-height:44px}
 .hp-promo-slide .hp-promo-action{max-width:100%;flex-shrink:1;overflow-wrap:anywhere}
-.hp-promo>.hp-promo-dots{position:absolute;right:14px;bottom:25px;z-index:2}
-.hp-promo>.hp-promo-dots button{position:relative;min-height:6px}
-.hp-promo>.hp-promo-dots button::after{content:"";position:absolute;inset:-12px -2px}
+.hp-promo>.hp-promo-dots{height:44px;justify-content:center;gap:0;background:var(--hsk-card-surface,var(--paper));border-top:1px solid var(--line)}
+.hp-promo>.hp-promo-dots button{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;background:transparent;border-radius:8px;cursor:pointer}
+.hp-promo>.hp-promo-dots button::after{content:"";width:6px;height:6px;border-radius:99px;background:var(--ink2)}
+.hp-promo>.hp-promo-dots button.on::after{width:19px;background:var(--cin2)}
+.hp-promo-slide .hp-promo-copy p{display:block;overflow:visible;-webkit-line-clamp:unset;max-width:100%;color:rgba(255,255,255,.86);overflow-wrap:anywhere}
+.hp-promo-slide .hp-promo-copy strong{overflow-wrap:anywhere}
+.hp-promo-slide .hp-promo-action{min-height:44px}
 .hp-promo-slide.hp-promo-link-google{background:radial-gradient(ellipse at 100% 100%,rgba(93,151,181,.28),transparent 62%),linear-gradient(115deg,#20302c,#243c3d)}
 .hp-promo-slide.hp-promo-link-apple{background:radial-gradient(ellipse at 100% 100%,rgba(177,168,196,.22),transparent 62%),linear-gradient(115deg,#252329,#39343d)}
 .hp-promo-link-google .hp-promo-icon{color:#c4e3f5;background:rgba(190,218,231,.12)}
@@ -92,24 +102,18 @@ html.hsk-pwa-browser #s-profile .pwa-profile-shell .profile-compact-ach .arow{he
 html.hsk-pwa-browser #s-profile .profile-friends-link{min-height:44px;margin:var(--hsk-space-3) var(--hsk-space-4) 0;padding:var(--hsk-space-2) var(--hsk-space-3);gap:var(--hsk-space-2)}
 html.hsk-pwa-browser #s-profile .profile-friends-link span{min-width:0;overflow-wrap:anywhere}
 html.hsk-pwa-browser #s-profile .profile-friends-link:focus-visible,html.hsk-pwa-browser #s-profile .profile-pro-link:focus-visible{outline:2px solid var(--cin2);outline-offset:2px}
-html.hsk-pwa-browser #hsk-profile-promo-root,html.hsk-pwa-browser .pwa-profile-promo-slot{box-sizing:border-box;min-height:150px;margin:var(--hsk-space-3) var(--hsk-space-4);border:1px solid var(--line);border-radius:var(--hsk-radius-medium)}
+html.hsk-pwa-browser #hsk-profile-promo-root,html.hsk-pwa-browser .pwa-profile-promo-slot{box-sizing:border-box;min-height:194px;margin:var(--hsk-space-3) var(--hsk-space-4);border:1px solid var(--line);border-radius:var(--hsk-radius-medium)}
 html.hsk-pwa-browser .pwa-profile-promo-slot{display:flex;flex-direction:column;justify-content:space-between;padding:var(--hsk-space-4);background:var(--hsk-card-surface)}
 html.hsk-pwa-browser #hsk-profile-promo-root:not(.hp-promo){display:flex;align-items:center;background:var(--hsk-card-surface)}
 html.hsk-pwa-browser #hsk-profile-promo-root .profile-pro-link{margin:var(--hsk-space-4);min-height:44px;padding:var(--hsk-space-3);gap:var(--hsk-space-2);white-space:normal}
 html.hsk-pwa-browser #hsk-profile-promo-root .hp-promo-slide{min-height:150px;padding:14px;gap:var(--hsk-space-2)}
 html.hsk-pwa-browser #hsk-profile-promo-root .hp-promo-content{gap:var(--hsk-space-2)}
 html.hsk-pwa-browser #hsk-profile-promo-root .hp-promo-slide.hp-promo-pro .hp-promo-copy p{display:block;overflow:visible;-webkit-line-clamp:unset;max-width:100%;margin-top:var(--hsk-space-1)}
-html.hsk-pwa-browser #hsk-profile-promo-root .hp-promo-footer{min-height:44px;padding-right:var(--hp-dots-width,140px)}
 html.hsk-pwa-browser #hsk-profile-promo-root .hp-promo-action{min-height:44px;padding:var(--hsk-space-2) var(--hsk-space-3)}
-html.hsk-pwa-browser #hsk-profile-promo-root>.hp-promo-dots{position:absolute;right:14px;bottom:14px;justify-content:flex-end;gap:0;padding:0}
-html.hsk-pwa-browser #hsk-profile-promo-root>.hp-promo-dots button{display:grid;place-items:center;flex:0 0 44px;width:44px;min-height:44px;background:transparent;border-radius:var(--hsk-radius-small)}
-html.hsk-pwa-browser #hsk-profile-promo-root>.hp-promo-dots button::after{position:static;inset:auto;content:"";width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.55)}
-html.hsk-pwa-browser #hsk-profile-promo-root>.hp-promo-dots button.on::after{width:19px;background:var(--gold)}
 html.hsk-pwa-browser #s-profile .pwa-profile-ach-text{height:32px}
 html.hsk-pwa-browser #s-profile .profile-identity-row{gap:var(--hsk-space-1) var(--hsk-space-2)}
 html.hsk-pwa-browser #s-profile .profile-display-name{max-width:100%;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 html.hsk-pwa-browser #s-profile .profile-access-badge{min-width:0;max-width:100%;flex-shrink:1;white-space:normal;overflow-wrap:anywhere;gap:var(--hsk-space-1)}
 
-/* Additional account-link slides may need their own controls row. Keep all
-   actions and 44px dot targets visible without enlarging the usual compact card. */
-html.hsk-pwa-browser #hsk-profile-promo-root:has([data-promo-dot="3"]) .hp-promo-footer{padding-right:0;padding-bottom:44px}
+/* Keep the neutral loading slot and a one-card profile the same height. */
+html.hsk-pwa-browser #hsk-profile-promo-root .hp-promo-slide:only-child{min-height:192px}

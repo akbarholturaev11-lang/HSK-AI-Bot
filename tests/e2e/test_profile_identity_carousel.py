@@ -163,17 +163,29 @@ def test_incomplete_identity_discovery_does_not_offer_linking(page, which, paylo
 ])
 def test_link_cards_are_localized_and_fit_narrow_mobile_viewports(page, language, title, action):
     page.set_viewport_size({"width": 320, "height": 600})
+    page.route("https://cdnjs.cloudflare.com/**", lambda route: route.abort())
     errors = _open_profile(page, language=language)
     card = _select(page, "link-google")
     expect(card.locator("strong")).to_have_text(title)
     button = card.locator(".hp-promo-action")
     expect(button).to_have_text(action)
+    assert card.locator('[data-promo-icon="brand-google"]').evaluate(
+        """async icon => {
+          const style=getComputedStyle(icon,'::before');
+          const faces=await document.fonts.load('22px "tabler-icons-pwa"',style.content.slice(1,-1));
+          return faces.some(face=>face.status==='loaded');
+        }"""
+    )
     assert card.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
     assert card.locator("strong").evaluate("node => node.scrollWidth <= node.clientWidth + 1")
     button_box = button.bounding_box()
     dots_box = page.locator(ROOT + " > .hp-promo-dots").bounding_box()
     assert button_box and dots_box
-    assert button_box["x"] + button_box["width"] <= dots_box["x"] - 4
+    assert button_box["height"] >= 44
+    assert dots_box["y"] >= button_box["y"] + button_box["height"]
+    for dot in page.locator(ROOT + " [data-promo-dot]").all():
+        hit = dot.bounding_box()
+        assert hit and hit["width"] >= 44 and hit["height"] >= 44
     assert not errors
 
 

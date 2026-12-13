@@ -298,12 +298,11 @@ private fun ProfilePromoCard(
                             color = Color.White.copy(alpha = 0.82f), minLines = 3, maxLines = 3, overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Text("›", color = Color.White.copy(alpha = 0.65f), fontSize = 24.sp)
                 }
                 Button(
                     enabled = actionEnabled,
                     onClick = { if (kind == ProfilePromoPage.PRO && canTrial) onStartTrial() else openCard() },
-                    modifier = Modifier.heightIn(min = 40.dp).testTag("profile-promo-action-${kind.key}"),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("profile-promo-action-${kind.key}"),
                     shape = RoundedCornerShape(11.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = PromoGold, contentColor = PromoPaper),
                 ) {

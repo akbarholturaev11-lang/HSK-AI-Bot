@@ -518,6 +518,8 @@ jobs:
         run: python -m pytest -q tests/e2e/test_hsk30_rejection_recovery.py -k expiry_sheet_precedes_locked_hsk30
       - name: Verify mobile-only public site navigation and iOS PWA download/referrals
         run: python -m pytest -q tests/e2e/test_desktop_download_page.py
+      - name: Verify Mini App profile slides fit and display offline icons
+        run: python -m pytest -q tests/e2e/test_profile_identity_carousel.py -k fit_narrow_mobile_viewports
       - name: Verify real browser iPhone PWA glass dialogs at mobile widths
         run: python -m pytest -q tests/e2e/test_iphone_pwa_glass.py
       - name: Verify inline PWA Pro terms, manual choice and 20 percent exit offer
