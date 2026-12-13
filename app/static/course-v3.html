@@ -3660,7 +3660,7 @@ var App={
   },
   pwaSaveProfile:function(){
     var d=App.pwaProfileDraft(),btn=$("#pwa-profile-save");if(!btn||btn.disabled||!d.name||App._profileSaving)return;
-    var owner=localUserScope();App._profileSaving=true;btn.disabled=true;
+    var owner=localUserScope(),fields=Array.from(document.querySelectorAll("#pwa-profile-name,.pwa-avatar-pick [data-avatar]"));App._profileSaving=true;btn.disabled=true;fields.forEach(function(field){field.disabled=true});
     _apiPost(PWA_COURSE_HOST?"/api/v3/pwa/profile":"/api/v3/profile",{display_name:d.name,avatar_key:d.avatar})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
       .then(function(o){
@@ -3672,7 +3672,7 @@ var App={
         haptic("ok");
       })
       .catch(function(){toast(serverSaveErrorText(),2200)})
-      .finally(function(){App._profileSaving=false;App.pwaProfileDirty()});
+      .finally(function(){App._profileSaving=false;fields.forEach(function(field){field.disabled=false});App.pwaProfileDirty()});
   },
   avatarEdit:function(){var t=T();var note=courseMessage("avatarEdit.note",LANG==="ru"?"Аватар берётся из вашего профиля Telegram":LANG==="tj"?"Аватар аз профили Telegram шумо гирифта мешавад":"Avatar Telegram profilingizdan olinadi");App.openSheet('<div class="shead"><div class="pav" style="margin:0 auto;cursor:default">'+(PROF.avatar||"阿")+myAvatarImgHtml()+'</div><div class="tr" style="margin-top:10px">'+esc(note)+'</div></div><button class="scta ghost" onclick="App.closeSheet()">OK</button>')},
   /* Duolingo uslubi: pinyin ko'rsatish sozlamasi (dars oqimida) */

@@ -323,4 +323,12 @@ def test_learner_profile_order_and_shared_editor(engine, pwa):
         assert result == {"matrix": {"TRIAL_ACTIVE": True, "FREE": True, "PRO_ACTIVE": True},
                           "withoutLoop": True, "name": "Test Learner", "preset": "panda_streak",
                           "previewUpdates": True, "savedPreset": "panda_streak", "arrowFocus": True, "oneTabStop": True}
+        page.evaluate("""() => { _apiPost = () => new Promise(resolve => { window.finishProfileSave=resolve; });
+            App.pwaSaveProfile(); }""")
+        assert page.locator("#pwa-profile-name").is_disabled()
+        assert page.locator(".pwa-avatar-pick [aria-checked=true]").is_disabled()
+        page.evaluate("finishProfileSave({ok:false,json:()=>Promise.resolve({ok:false})})")
+        page.wait_for_function("!document.getElementById('pwa-profile-name').disabled")
+        assert page.locator(".pwa-avatar-pick [aria-checked=true]").get_attribute("data-avatar") == "panda_cheer"
+        assert page.evaluate("PROF.avatar_key") == "panda_streak"
         browser.close()
