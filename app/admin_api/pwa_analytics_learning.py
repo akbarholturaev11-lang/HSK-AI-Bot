@@ -1,7 +1,7 @@
 """Source-bound learning projections, with bounded detailed-history calculations."""
 from datetime import timedelta
 
-from sqlalchemy import and_, func, or_, select, union
+from sqlalchemy import and_, case, func, or_, select, union, union_all
 
 from app.admin_api.pwa_analytics import _known, home_overview_metrics
 from app.admin_api.pwa_metrics import _window, overall_activity_metrics
@@ -105,12 +105,12 @@ def returned_accounts(account, *conditions, evidence):
     return (selects[0] if len(selects)==1 else union(*selects)).subquery()
 
 
-async def _cohort_returns(db, evidence, *, since, now):
+async def _cohort_returns(db, evidence, *, since, now, windows=(1,7)):
     """Accounts registered in the matured cohort, and those with evidence in
-    their D1 (24-48 h) or D7 (168-192 h) window. One query per window.
+    their Dn window (24n to 24n+24 h after registration). One query per window.
     `evidence(low, high)` returns EXISTS clauses correlated to `User`."""
     result={}
-    for days in (1,7):
+    for days in windows:
         end=now-timedelta(days=days+1)
         start=end-(now-since) if since else None
         cohort=(User.created_at<=end,*([User.created_at>start] if start else []))
@@ -152,7 +152,77 @@ async def return_retention(db, *, since, now):
             Voice.started_at>=low, Voice.ended_at.is_not(None), Voice.ended_at<high,
             Voice.ended_at<=now).correlate(User).exists()
         return owned, legacy, voice_turn, legacy_turn, voice
-    return await _cohort_returns(db, evidence, since=since, now=now)
+    # ALR-02: D14 and D30 on this cross-app series only; the legacy course-open
+    # series and the platform return series keep D1 and D7.
+    return await _cohort_returns(db, evidence, since=since, now=now, windows=RETURN_WINDOWS)
+
+
+# ALR-02: lifecycle from the same D5 evidence over rolling 24-hour days.
+RETURN_WINDOWS = (1, 7, 14, 30)
+LIFECYCLE_DAYS = 30
+LIFECYCLE_STATES = ('new', 'current', 'reactivated', 'at_risk', 'dormant')
+
+
+def _verified_use(now, low):
+    """(account, time) rows of D5 evidence in [low, now], one UNION ALL
+    branch per owner path, so each is a range scan without an OR join."""
+    names=RETURN_OPEN_EVENTS+RETURN_LEARNING_EVENTS
+    event=(Event.event_name.in_(names), Event.created_at>=low, Event.created_at<=now)
+    turn=(AIUsageEvent.source.in_(VOICE_TURN_USAGE_SOURCES), AIUsageEvent.created_at>=low, AIUsageEvent.created_at<=now)
+    voice=(Voice.turn_count>0, Voice.started_at>=low, Voice.ended_at.is_not(None), Voice.ended_at<=now)
+    return union_all(
+        select(Event.user_id.label('account'), Event.created_at.label('at')).where(Event.user_id.is_not(None), *event),
+        select(User.id, Event.created_at).select_from(Event).join(User, and_(Event.user_id.is_(None),
+            Event.telegram_id==User.telegram_id, Event.telegram_id>0)).where(*event),
+        select(AIUsageEvent.user_id, AIUsageEvent.created_at).where(AIUsageEvent.user_id.is_not(None), *turn),
+        select(User.id, AIUsageEvent.created_at).select_from(AIUsageEvent).join(User, and_(
+            AIUsageEvent.user_id.is_(None), AIUsageEvent.user_telegram_id==User.telegram_id,
+            AIUsageEvent.user_telegram_id>0)).where(*turn),
+        select(Voice.user_id, Voice.ended_at).where(Voice.user_id.is_not(None), *voice),
+        select(User.id, Voice.ended_at).select_from(Voice).join(User, and_(Voice.user_id.is_(None),
+            Voice.user_telegram_id==User.telegram_id, Voice.user_telegram_id>0)).where(*voice),
+    ).subquery('verified_use')
+
+
+async def learner_lifecycle(db, *, now):
+    """ALR-02: every account registered by `now` in exactly one state, from
+    verified use (D5) in the last 30 rolling 24-hour days. Day k of a row is
+    the k with now-(k+1)*24h <= t < now-k*24h (t = now is day 0); week 0 is
+    days 0-6, week 1 days 7-13, week 2 days 14-20. One statement: distinct
+    (account, day) pairs, per-account day counts, one aggregate over users."""
+    day=timedelta(days=1)
+    use=_verified_use(now, now-LIFECYCLE_DAYS*day)
+    bucket=case(*[(use.c.at>=now-(k+1)*day, k) for k in range(LIFECYCLE_DAYS)])
+    days=select(use.c.account, bucket.label('k')).distinct().subquery('use_days')
+    def count_days(low, high):
+        return func.sum(case((and_(days.c.k>=low, days.c.k<high), 1), else_=0))
+    per=select(days.c.account, count_days(0,1).label('d0'), count_days(0,7).label('w0'),
+        count_days(7,14).label('w1'), count_days(14,21).label('w2')).group_by(days.c.account).subquery('use_weeks')
+    d0, w0, w1, w2=(func.coalesce(per.c[name], 0) for name in ('d0','w0','w1','w2'))
+    new=User.created_at>now-7*day
+    older=~new
+    settled=User.created_at<=now-14*day
+    used=per.c.account.is_not(None)
+    count=lambda *conditions: func.count(User.id).filter(and_(*conditions))
+    row=(await db.execute(select(func.count(User.id), count(new),
+        count(older, w0>0, w1>0), count(older, w0>0, w1>0, w0<w1), count(older, w0>0, w1==0),
+        count(older, w0==0, used), count(older, ~used),
+        count(d0>0), count(w0>0), count(used),
+        count(settled, w1>0, w2>0), count(settled, w1>0, w2>0, w0>0),
+        count(settled, w1==0), count(settled, w1==0, w0>0))
+        .select_from(User).outerjoin(per, per.c.account==User.id).where(User.created_at<=now))).one()
+    (accounts, new_n, current, declining, reactivated, at_risk, dormant, dau, wau, mau,
+     current_base, current_kept, lapsed_base, lapsed_back)=(int(value or 0) for value in row)
+    states=dict(zip(LIFECYCLE_STATES, (new_n, current, reactivated, at_risk, dormant)))
+    return {
+        'accounts': accounts,
+        'states': {key: {'accounts': value, 'percent': ratio(value, accounts)} for key, value in states.items()},
+        'declining': {'accounts': declining, 'percent': ratio(declining, current)},
+        'active': {'dau': dau, 'wau': wau, 'mau': mau, 'dau_mau_percent': ratio(dau, mau)},
+        'current_retention': {'eligible': current_base, 'retained': current_kept, 'percent': ratio(current_kept, current_base)},
+        'reactivation': {'eligible': lapsed_base, 'returned': lapsed_back, 'percent': ratio(lapsed_back, lapsed_base)},
+        'window_days': LIFECYCLE_DAYS, 'as_of': now.isoformat(),
+    }
 
 
 # ALR-01: a learner enters the learner-weighted mean only after this many
@@ -296,7 +366,8 @@ async def learning_metrics(db, *, period, since, now):
     result=await overall_activity_metrics(db,since=since,now=now)
     result.update({'retention':await retention(db,since=since,now=now),
         'return_retention':await return_retention(db,since=since,now=now),
-        'knowledge_retention':await knowledge_retention(db,since=since,now=now),'features':features,
+        'knowledge_retention':await knowledge_retention(db,since=since,now=now),
+        'lifecycle':await learner_lifecycle(db,now=now),'features':features,
         'feature_denominators':{'paid':denominators[0],'free':denominators[1]},'activation':activation,
         'direct_activation':direct_activation,'completed_user_lessons':completed_lessons,
         'foundation':foundation,'chat':{'messages':messages,'accounts':chat_users,'average':round(messages/chat_users,2) if chat_users else None},

@@ -786,6 +786,13 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                         await expect(knowledge.locator('tbody tr').first.locator('td')).to_have_text([labels['analyticsKnowOnTime'],'5','80%'])
                         await expect(knowledge.locator('tbody tr').nth(1).locator('td')).to_have_text([labels['analyticsKnowAfter'].replace('{days}','1'),'4','75%'])
                         await expect(page.locator('.stats-category-metrics .metric',has_text=labels['analyticsKnowledgeRetention'])).to_contain_text('80%')
+                        # ALR-02: five states plus the declining subset, and D14/D30 cohort rows (Overall).
+                        lifecycle=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsLifecycle']))
+                        await expect(lifecycle.locator('tbody tr')).to_have_count(6)
+                        await expect(lifecycle.locator('tbody tr').first.locator('td').first).to_have_text(labels['analyticsLifecyclenew'])
+                        await expect(lifecycle.locator('.stat-info-row',has_text=labels['analyticsStickiness'])).to_have_count(1)
+                        for key in ('analyticsReturnD14','analyticsReturnD30'):
+                            await expect(page.locator('.analytics-panel tr',has_text=labels[key])).to_have_count(1)
                     if section=='funnel':
                         # Overall shows the iPhone PWA Pro attempts beside the shared funnel.
                         title=await page.evaluate(f"window.HSKAI_ADMIN_I18N.{language}.analyticsPwaPro")

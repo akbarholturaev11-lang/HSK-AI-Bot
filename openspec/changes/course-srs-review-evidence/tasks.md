@@ -29,7 +29,8 @@ Context and catalog: [ADAPTIVE_LEARNING_RETENTION_CONTEXT.md](../../../docs/lear
 
 - [x] 4.1 Run the focused SRS/practice/voice/mistake/Loop regressions, the analytics coverage checker, monitoring coverage, i18n guards and strict OpenSpec validation; record results here and in the context file.
   Evidence (2026-12-13, local): full unit suite 5941 passed, 2 failed — both fail on `origin/main` `da408a7f5` too (rank_up checkout copy; `test_pwa_course_runtime` changed-anchor is order-dependent through `_PWA_RUNTIME_CACHE`). The 59 analytics-integrity modules pass on PostgreSQL 15 (fresh database each) and the monitoring chain proof is valid (26 pairs). Focused writer regressions pass after one test double gained the `source` argument. Coverage checker (pull_request mode), i18n `--check` and baseline guard, and OpenSpec 2.0.0 strict validation pass. Admin browser modules (analytics, UI cleanup, settings, MCP consent) pass.
-- [ ] 4.2 Promote through a pull request with the required CI green; record the merged commit. Production evidence (first rows, reader values) is observed after deployment and recorded as such.
+- [x] 4.2 Promote through a pull request with the required CI green; record the merged commit. Production evidence (first rows, reader values) is observed after deployment and recorded as such.
+  Evidence: PR #415 merged into `main` as `862d7f91f` (2026-12-13) with all required checks green on head `f2c19894a` (the Android emulator job passed on its third attempt; its first two failures were the repo-wide emulator flakiness also seen on main and other branches). Production observation (first rows, reader values) is still open.
 
 ## Workflow follow-up
 

@@ -67,9 +67,9 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 
 | ID | Pri | Task | Why now | Status |
 |---|---|---|---|---|
-| ALR-01 | P0 | SRS review evidence + Knowledge Retention metric (OpenSpec `course-srs-review-evidence`) | Measurement-first: evidence is lost every day it is not captured; every later SRS/adaptive decision (interval calibration, FSRS/HLR comparison, difficulty fit) depends on it. Storage-bounded daily per-learner aggregates. | in progress |
+| ALR-01 | P0 | SRS review evidence + Knowledge Retention metric (OpenSpec `course-srs-review-evidence`) | Measurement-first: evidence is lost every day it is not captured; every later SRS/adaptive decision (interval calibration, FSRS/HLR comparison, difficulty fit) depends on it. Storage-bounded daily per-learner aggregates. | done (merged `862d7f91f`; production observation open) |
 | ALR-00 | P0 | Verify production Postgres volume headroom | Platform-wide write outage risk (see above). | blocked (owner access) |
-| ALR-02 | P0 | Learner lifecycle read model (new, current, at-risk, dormant, reactivated) + reactivation rate and D14/D30 in Admin | Retention analysis and reminder strategy need it; derivable from existing server XP days, so no data is lost by waiting. D30 needs owner re-approval (removed 2026-11-09). | planned |
+| ALR-02 | P0 | Learner lifecycle read model (new, current, at-risk, dormant, reactivated) + reactivation rate and D14/D30 in Admin (OpenSpec `learner-lifecycle-states`) | Retention analysis and reminder strategy need it; derived from the existing D5 verified return evidence, so no new capture. | in progress |
 | ALR-03 | P1 | Interval calibration of the Leitner schedule from ALR-01 data (target recall band per box; lapse to box−1 vs box 0) | Only after ≥4 weeks of ALR-01 evidence; FSRS/HLR only if it shows a measurable gain. | planned (data-gated) |
 | ALR-04 | P1 | Smart Reminder content from real state: due review words, unfinished lesson | Brief 3.5; reuse existing content/situation path, measure by verified study after attempt. | planned |
 | ALR-05 | P1 | Streak freeze / easy return after a break | Brief 3.6; needs owner decision on how a freeze is earned and its Pro/Free policy. | blocked (owner decision) |
@@ -90,12 +90,19 @@ Status: **done** (merged and tested), **in progress**, **planned**,
   by FK cascade, 90-day retention. Per-item FSRS fitting is out of scope until
   storage headroom and volume are verified.
 
+- 2026-12-13 — ALR-02 reads the existing D5 verified return evidence (the
+  `return_retention` definition), not XP days or `users.last_active_at`, so
+  Admin has one definition of verified use. States are a snapshot at report
+  time over 30 rolling 24-hour days; D14/D30 are added to the cross-app
+  return series only. D30 was removed from the analytics integrity plan's
+  scope on 2026-11-09; the owner's 2026-12-13 brief asks for it again.
+
 ## Current state
 
-- 2026-12-13: audit matrix and catalog written. ALR-01 implemented and
-  verified locally on branch `codex/adaptive-retention-audit-20261213`
-  (OpenSpec tasks 1.1–3.2 checked with evidence); not yet merged, deployed
-  or observed in production.
+- 2026-12-13: audit matrix and catalog written. ALR-01 merged into `main`
+  (PR #415, `862d7f91f`) with required CI green; deployment and production
+  observation (first evidence rows, Knowledge Retention values) not yet
+  recorded.
 - ALR-01 shape: `course_word_review_daily` (migration `0166`) holds per-learner
   daily counts by skill, grading source, box before the review and timing
   (new/early/due/late/break); 90-day retention in the hourly loop; failures
@@ -108,6 +115,14 @@ Status: **done** (merged and tested), **in progress**, **planned**,
   server-graded voice, mistake review and Learning Loop); adaptive in-lesson
   review (UIUX-007, flag off) keeps its own state and is not in this
   evidence; Admin window uses UTC dates against learner-local days (±1 day).
+- ALR-02 (branch `codex/learner-lifecycle-20261213`, stacked on ALR-01):
+  Course › Overall › "Learner state (now)": new / current (declining subset)
+  / reactivated / at risk / dormant, DAU/WAU/MAU, DAU/MAU, weekly
+  current-user retention and reactivation rate; D14/D30 rows in the cohort
+  table. One statement, no correlated subquery. Synthetic scale (20k
+  accounts, 1M course events, 300k usage rows, 50k Voice sessions): lifecycle
+  0.17–0.22 s; all-time Course section 2.7–3.8 s with ALR-02 vs 1.7–1.9 s
+  without (limits 5 s per statement, 8 s per section).
 - How to measure after deployment: first rows within a day of practice; the
   on-time recall per interval is the input for ALR-03 after ≥4 weeks. Watch
   Postgres volume (ALR-00) — the table is bounded but the volume itself is
@@ -115,5 +130,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 
 ## Session log (newest first)
 
+- 2026-12-13 — ALR-01 merged (#415, `862d7f91f`).
+- 2026-12-13 — ALR-02 implemented locally (readers, panel, D14/D30, tests, scale run); PR after ALR-01.
 - 2026-12-13 — ALR-01 capture, retention, monitoring, Admin reader and panel implemented; SQLite, PostgreSQL 15, monitoring chain, coverage checker, V10 regression, i18n and Admin browser checks pass locally. Merged `origin/main` `da408a7f5` into the branch.
 - 2026-12-13 — Audit of 3.1–3.9 on `03f4377e5`; catalog created; ALR-01 started.
