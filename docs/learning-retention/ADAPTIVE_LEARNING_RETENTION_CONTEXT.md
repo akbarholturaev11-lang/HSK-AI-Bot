@@ -81,6 +81,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-09 | P2 | Reminder message A/B or bandit | Only after enough reminder outcome volume; reuse existing analysis facts. | planned (data-gated) |
 | ALR-10 | P3 | Fake-reward cleanup (energy, XP chest) | Owner decision; touches visible UI on all clients. | blocked (owner decision) |
 | ALR-11 | P3 | Social/competition follow-up | Already the Learning Loop's next priority; not duplicated here. | owned by Learning Loop |
+| ALR-12 | P1 | Adaptive win-back cadence and rhythm segments (Master Plan D35): try hardest while a learner is disengaging, fewer contacts once lapsed, no fixed cap but anti-annoyance guards, habit-building motivation for intermittent learners | Owner direction 2026-12-13; touches the one-job-per-day ledger and D03/D31, so it needs its own design and measurement. | planned (after ALR-04) |
 
 ## Decisions
 
