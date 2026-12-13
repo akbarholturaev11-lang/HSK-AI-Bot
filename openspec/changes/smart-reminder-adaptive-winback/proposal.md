@@ -10,7 +10,7 @@ Phase 1 (this change; no ledger, cadence or schema change):
 
 - A rhythm read from verified study days of the last 28 local days (the same positive XP sources Smart already trusts): regular, intermittent, slipping, lapsed, new.
 - Two situations: `slipping` (a learner with a habit last week who studies less this week) and `habit` (an intermittent learner), each with UZ/RU/TJ variants that open the next lesson.
-- Admin › Notifications › Smart: outcome by situation over the last 30 days — reminders that reached a channel and how many were followed by verified study — from the existing jobs and analysis events.
+- Measurement stays possible without new capture: every job keeps its `content_key` and Smart analysis keeps raw `verified_study_after_attempt` facts for 90 days (D21). The Admin readout by situation is a follow-up change (ALR-12b): the readout reads only anonymous monthly aggregates by design, so it needs a situation dimension there (migration), which can be backfilled from the 90-day raw facts.
 - Cadence stays as it is: up to one reminder per local day (D03) and seven per week (D31); lapsed learners keep the daily reminder (D32), which D37 allows ("1 ta bo'ladi").
 
 Phase 2 (later change, needs its own approval of numbers): a second same-day contact for slipping learners only, behind a flag, shadow-measured first, with back-off on OFF, bot block and ignored contacts. It changes the one-job-per-day ledger.
@@ -19,7 +19,7 @@ Phase 2 (later change, needs its own approval of numbers): a second same-day con
 
 ### New Capabilities
 
-- `smart-reminder-adaptive-winback`: rhythm-aware reminder situations and their per-situation outcome readout.
+- `smart-reminder-adaptive-winback`: rhythm-aware reminder situations.
 
 ### Modified Capabilities
 
@@ -27,7 +27,6 @@ None.
 
 ## Impact
 
-- Backend: `smart_reminder_messages.py` (rhythm and situations), `app/admin_api/pwa_notifications.py` (readout), notification catalogs.
-- Admin PWA: one compact table in the Smart drawer, UZ/RU/TJ labels.
+- Backend: `smart_reminder_messages.py` (rhythm and situations), notification catalogs.
 - Learner clients: no code change; Telegram, iPhone PWA and Android already render any server situation (older APKs show the copy with the normal panda).
 - Rollback: revert; stored `slipping`/`habit` keys then fall back to the default text.

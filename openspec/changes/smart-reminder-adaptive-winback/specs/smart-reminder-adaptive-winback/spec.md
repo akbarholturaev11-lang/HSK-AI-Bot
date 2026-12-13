@@ -18,12 +18,3 @@ A Smart study reminder SHALL classify the learner's rhythm from verified study d
 
 - **WHEN** the last study day was eight or more days ago
 - **THEN** the reminder keeps the `long_break` copy and the ordinary daily cadence
-
-### Requirement: Outcome by situation
-
-The Admin PWA Smart readout SHALL show, for the last 30 local days, the number of reminders that reached a channel per situation and how many of them were followed by verified study, and SHALL mark the readout as off when analysis observation is disabled.
-
-#### Scenario: Owner compares messages
-
-- **WHEN** the owner opens the Smart notification drawer
-- **THEN** each situation shows reminders, verified study after the reminder and its share, with Admin custom text as its own row
