@@ -8,6 +8,7 @@
     <string name="hsk_common_action_exit" formatted="false">Chiqish</string>
     <string name="hsk_common_action_finish" formatted="false">Yakunlash</string>
     <string name="hsk_common_action_logout" formatted="false">Chiqish</string>
+    <string name="hsk_common_action_openWebsite" formatted="false">Saytni ochish</string>
     <string name="hsk_common_action_start" formatted="false">Boshlash</string>
     <string name="hsk_common_auth_expires" formatted="false">Kirishni tasdiqlash uchun {time} qoldi</string>
     <string name="hsk_common_bot_accountDeletion_accountVerified" formatted="false">Hisob tasdiqlandi.</string>

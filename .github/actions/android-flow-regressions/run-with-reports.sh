@@ -47,6 +47,16 @@ capture_reports() {
     mkdir -p "$destination" || capture_status=$?
     if [[ $capture_status -eq 0 ]]; then
         adb pull "/sdcard/Pictures/hsk-inbox-qa/$distribution/." "$destination/" || capture_status=$?
+        # Connected tests can finish successfully while ADB loses its transport.
+        # Recover only that observed offline state. Required images and the
+        # original Gradle result remain authoritative.
+        if [[ $capture_status -ne 0 ]] &&
+                [[ "$(timeout 5s adb get-state 2>&1)" == *"device offline"* ]]; then
+            if timeout 5s adb reconnect offline && timeout 20s adb wait-for-device; then
+                capture_status=0
+                adb pull "/sdcard/Pictures/hsk-inbox-qa/$distribution/." "$destination/" || capture_status=$?
+            fi
+        fi
     fi
     if [[ $test_status -ne 0 || $capture_status -ne 0 ]]; then
         capture_host_diagnostics "$destination" || true

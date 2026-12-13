@@ -79,7 +79,7 @@ EXPECTED_GENERATED_CALLS = {
     "hsk_course_android_profile_avatar_edit_note": 1,
     "hsk_course_help": 2,  # Shared limit-gate headphones use the same canonical Help label.
     "hsk_common_action_logout": 1,
-    "hsk_common_state_loading": 2,  # Includes the native Profile Inbox.
+    "hsk_common_state_loading": 3,  # Includes the native Profile Inbox and Website entry.
     # The AI Voice V8 screen replaced the call screen that used these two.
     "hsk_course_voice_page_what_to_say": 0,
     "hsk_course_lesson_flow_retry": 12,  # Native Li trial uses its existing onboarding-specific retry resource.

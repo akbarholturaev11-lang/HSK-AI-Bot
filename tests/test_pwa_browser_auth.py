@@ -567,6 +567,41 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
                 params={"state": state, "code": "auth-code"},
             )
 
+    async def test_public_offer_survives_login_and_required_onboarding_once(self):
+        from datetime import datetime, timezone
+        from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+
+        guest = await self.client.get("/iphone-pwa?lang=uz&intent=pro&return_url=https://invalid.example")
+        self.assertIn("HttpOnly", guest.headers["set-cookie"])
+        self.assertIn("Secure", guest.headers["set-cookie"])
+        await self.callback(await self.begin())
+        pending = await self.client.get("/iphone-pwa")
+        self.assertEqual(pending.headers["location"], "/iphone-pwa/onboarding/li")
+        status = await self.client.get("/api/v3/pwa/onboarding/status")
+        self.assertTrue(status.json()["resume_subscription"])
+        async with self.sessions() as db:
+            db.add(CourseMiniAppProfile(user_id=1, onboarding_completed_at=datetime.now(timezone.utc)))
+            await db.commit()
+        resumed = await self.client.get("/iphone-pwa/course")
+        self.assertEqual(resumed.headers["location"], "/iphone-pwa/checkout")
+        self.assertNotIn("__Host-hskai-pwa-purpose", self.client.cookies)
+        for query, target in (
+            ("", "/iphone-pwa/course"),
+            ("?intent=trial", "/iphone-pwa/onboarding/li?offer=trial"),
+            ("?intent=pro", "/iphone-pwa/checkout"),
+            ("?intent=pro&intent=trial", "/iphone-pwa/course"),
+            ("?intent=https://invalid.example", "/iphone-pwa/course"),
+        ):
+            response = await self.client.get("/iphone-pwa" + query)
+            self.assertEqual(response.headers["location"], target)
+        self.assertEqual((await self.client.get("/api/v3/pwa-auth/session")).json()["user_id"], 1)
+
+    async def test_cancelled_public_offer_is_not_resumed(self):
+        await self.client.get("/iphone-pwa?intent=trial")
+        await self.client.get("/iphone-pwa?auth=cancelled")
+        await self.callback(await self.begin())
+        self.assertEqual((await self.client.get("/iphone-pwa")).headers["location"], "/iphone-pwa/course")
+
     async def test_pwa_course_goal_is_saved_to_verified_canonical_profile(self):
         from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 

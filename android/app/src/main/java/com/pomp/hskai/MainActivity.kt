@@ -418,6 +418,24 @@ private fun AppRoot(
                 return
             }
             val sessionOwner = rememberSessionViewModelStoreOwner()
+            var websiteOpening by remember(sessionOwner) { mutableStateOf(false) }
+            val openSignedInExternal: (String) -> Unit = { url ->
+                if (com.pomp.hskai.core.auth.websiteDestination(url) == null) {
+                    openExternal(localeHost, url)
+                } else if (!websiteOpening) {
+                    websiteOpening = true
+                    scope.launch {
+                        try {
+                            when (val result = authRepository.openWebsite(url) { openExternal(localeHost, it) }) {
+                                is ApiResult.Success -> Unit
+                                is ApiResult.Failure -> android.widget.Toast.makeText(
+                                    localeHost, result.error.messageRes, android.widget.Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        } finally { websiteOpening = false }
+                    }
+                }
+            }
             val onboardingViewModel: OnboardingViewModel = viewModel(
                 viewModelStoreOwner = sessionOwner,
                 factory = OnboardingViewModel.Factory(
@@ -1866,7 +1884,8 @@ private fun AppRoot(
                                     }
                                     widgetSetupOpen = true
                                 },
-                                onOpenSupport = { url -> openExternal(context, url) },
+                                onOpenSupport = openSignedInExternal,
+                                websiteOpening = websiteOpening,
                                 onReportProblem = openBugReport,
                                 reportVisible = bugReportOpen || bugReportIntroVisible,
                                 onSettingsVisibilityChange = { profileSettingsOpen = it },
@@ -2055,7 +2074,7 @@ private fun AppRoot(
                             state = adState,
                             onContinue = adViewModel::onContinue,
                             onClose = { adRequest = null },
-                            onOpenLink = { url -> openExternal(context, url) },
+                            onOpenLink = openSignedInExternal,
                         )
                     }
                 } }
