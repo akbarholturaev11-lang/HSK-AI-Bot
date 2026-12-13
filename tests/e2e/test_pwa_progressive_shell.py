@@ -276,6 +276,8 @@ def test_learner_profile_order_and_shared_editor(engine, pwa):
         target = ORIGIN + ("/iphone-pwa/course" if pwa else "/course-v3.html")
         page.route("**/*", lambda route: route.fulfill(body="", content_type="text/plain"))
         page.route(target, lambda route: route.fulfill(body=HTML, content_type="text/html; charset=utf-8"))
+        page.route("**/hsk-character-pack.js?*", lambda route: route.fulfill(
+            path=str(Path("app/static/assets/characters/hsk-character-pack.js")), content_type="application/javascript"))
         page.goto(target, wait_until="domcontentloaded")
         page.wait_for_function("typeof renderProfile === 'function'")
         result = page.evaluate("""({pwa}) => {
@@ -305,9 +307,16 @@ def test_learner_profile_order_and_shared_editor(engine, pwa):
           renderProfile();
           const withoutLoop=!document.querySelector(words)&&order([hero,streak,friends,promo]);
           document.querySelector("#s-profile button.pav").click();
+          const initial=document.querySelector('.pwa-avatar-pick [aria-checked="true"]').dataset.avatar;
+          // Compare real mascot markup with the other preset and confirm a preview is not a save.
+          const preview=document.querySelector("#pwa-avatar-preview");
+          const before=preview.innerHTML;
+          document.querySelector('.pwa-avatar-pick [data-avatar="panda_cheer"]').click();
           return {matrix,withoutLoop,name:document.querySelector(".profile-display-name").textContent,
-            preset:document.querySelector('.pwa-avatar-pick [aria-checked="true"]').dataset.avatar};
+            preset:initial,previewUpdates:preview.innerHTML!==before,
+            savedPreset:PROF.avatar_key};
         }""", {"pwa": pwa})
         assert result == {"matrix": {"TRIAL_ACTIVE": True, "FREE": True, "PRO_ACTIVE": True},
-                          "withoutLoop": True, "name": "Test Learner", "preset": "panda_streak"}
+                          "withoutLoop": True, "name": "Test Learner", "preset": "panda_streak",
+                          "previewUpdates": True, "savedPreset": "panda_streak"}
         browser.close()

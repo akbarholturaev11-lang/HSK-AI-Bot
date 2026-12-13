@@ -127,6 +127,22 @@ fun IdentitiesSheet(
                     .testTag("profile-account-scroll"),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                if (profileOnly) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().height(148.dp).testTag("profile-avatar-preview"),
+                        color = PompColors.GoldSoft,
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, PompColors.Divider),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Image(
+                                painterResource(profileAvatarDrawable(avatarKey.ifEmpty { PROFILE_AVATARS.first() })),
+                                contentDescription = null,
+                                modifier = Modifier.size(126.dp),
+                            )
+                        }
+                    }
+                }
                 if (!profileOnly) Text(stringResource(R.string.profile_account_avatar), color = PompColors.InkSecondary,
                     style = MaterialTheme.typography.labelLarge)
                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {

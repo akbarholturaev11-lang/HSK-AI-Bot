@@ -566,9 +566,9 @@ private fun ProfileHero(
     ) {
         Surface(
             onClick = onOpenAccount,
-            color = PompColors.Cinnabar,
-            shape = RoundedCornerShape(25.dp),
-            modifier = Modifier.size(104.dp).testTag("profile-edit-avatar")
+            color = if (customAvatar != null) PompColors.GoldSoft else PompColors.Cinnabar,
+            shape = RoundedCornerShape(28.dp),
+            modifier = Modifier.size(124.dp).testTag("profile-edit-avatar")
                 .semantics { contentDescription = editLabel },
         ) {
             Box(contentAlignment = Alignment.Center) {

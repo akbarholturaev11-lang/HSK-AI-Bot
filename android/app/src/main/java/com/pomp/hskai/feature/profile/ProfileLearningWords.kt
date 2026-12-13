@@ -1,6 +1,9 @@
 package com.pomp.hskai.feature.profile
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,10 +24,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +56,9 @@ internal fun ProfileLearningWords(
     onReview: () -> Unit,
 ) {
     val view = remember(words) { profileWordsView(words) }
+    val target = if (view.total > 0) (view.seen.toFloat() / view.total).coerceIn(0f, 1f) else 0f
+    val fill = remember { Animatable(0f) }
+    LaunchedEffect(target) { fill.animateTo(target, animationSpec = tween(durationMillis = 550)) }
     Column(modifier = Modifier.fillMaxWidth().testTag("profile-words")) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -73,13 +81,15 @@ internal fun ProfileLearningWords(
             }
         }
         Surface(
-            color = PompColors.PaperRaised.copy(alpha = 0.72f),
+            color = PompColors.PaperRaised,
             shape = RoundedCornerShape(16.dp),
             border = BorderStroke(1.dp, PompColors.Divider),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.padding(14.dp),
+                modifier = Modifier.background(
+                    Brush.linearGradient(listOf(PompColors.JadeSoft, PompColors.PaperRaised, PompColors.GoldSoft.copy(alpha = 0.65f))),
+                ).padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -107,10 +117,10 @@ internal fun ProfileLearningWords(
                 )
                 if (view.total > 0) {
                     LinearProgressIndicator(
-                        progress = { view.seen.toFloat() / view.total },
+                        progress = { fill.value },
                         color = PompColors.Jade,
                         trackColor = PompColors.Divider,
-                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                        modifier = Modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(5.dp)),
                         gapSize = 0.dp,
                         drawStopIndicator = {},
                     )
