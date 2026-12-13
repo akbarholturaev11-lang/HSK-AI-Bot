@@ -561,17 +561,19 @@ async def _background_scheduler(bot: Bot) -> None:
             async with async_session_maker() as session:
                 await ExpiryReminderService(session).send_expiry_reminders(bot)
             async with async_session_maker() as session:
+                # D38: only the rating message is left here; every study
+                # reminder (daily goal, streak, unfinished lesson, D1
+                # recovery) is Smart's.
                 await MotivationReminderService(session).send_due_reminders(bot)
             async with async_session_maker() as session:
                 android_push = AndroidRealtimePushService(session, settings)
                 await android_push.send_release_if_needed()
-                await android_push.send_due_study()
             async with async_session_maker() as session:
                 # Telefon 10 daqiqada tasdiqlamagan bildirishnomalar Telegram'ga.
                 await NotificationDeliveryService(session, settings).send_due_fallbacks(bot)
             async with async_session_maker() as session:
-                await CourseReminderService(session).send_due_reminders(bot)
-            async with async_session_maker() as session:
+                # D38: the legacy daily course reminder is gone (Smart is the
+                # only study reminder); the weekly progress report stays.
                 await CourseReminderService(session).send_weekly_progress_reports(bot)
             async with async_session_maker() as session:
                 await BotFeedbackService(session).send_due_price_discount_offers(bot)

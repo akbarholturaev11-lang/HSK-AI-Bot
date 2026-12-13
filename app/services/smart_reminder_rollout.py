@@ -4,8 +4,10 @@ Accounts are split into four stable cohorts by canonical account ID. Each stage
 opens one more cohort after 48 observed healthy hours. Inside an open cohort the
 admission step moves an account from the legacy study senders to Smart:
 
-1. hold: the sticky routing row vetoes every server legacy study sender;
-2. drain: wait 24 hours so already started legacy work cannot double today;
+1. hold: the sticky routing row vetoes any remaining legacy study sender;
+2. drain: none since D38 (2026-12-14) — the server legacy study senders are
+   removed, so nothing started earlier can double today; review follows on the
+   next admission pass, so a new learner is covered from the first day;
 3. review: an evidence-bound automatic review enables the existing Smart path.
 
 Admission writes no consent. Smart is ON by default (D34): it admits accounts
@@ -51,7 +53,7 @@ logger = logging.getLogger(__name__)
 
 COHORT_COUNT = 4
 STAGE_DURATION = timedelta(hours=48)
-LEGACY_DRAIN = timedelta(hours=24)
+LEGACY_DRAIN = timedelta(0)  # D38: no server legacy study sender is left to drain.
 REVIEW_TTL = timedelta(days=7)
 RENEW_BEFORE = timedelta(days=2)
 MIN_REVIEW_WINDOW = timedelta(minutes=2)

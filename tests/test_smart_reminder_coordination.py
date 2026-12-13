@@ -234,12 +234,11 @@ class SourceChecks:
             service=CourseReminderService(s)
             with patch("app.services.course_reminder_service.datetime",wraps=datetime) as clock:
                 clock.now.return_value=self.tick
-                with patch.object(CourseReminderService,"_build_reminder_text",AsyncMock(return_value=("Synthetic continue",{}))), patch(
-                        "app.services.course_reminder_service.CourseProgressSummaryService") as summary:
+                with patch("app.services.course_reminder_service.CourseProgressSummaryService") as summary:
                     summary.return_value.summarize_completed_range=AsyncMock(return_value={"lessons":2,"vocab":3,"dialogues":1})
-                    await service.send_due_reminders(bot)
                     await service.send_weekly_progress_reports(bot)
-            self.assertEqual(bot.send_message.await_count,2)
+            # D38: the legacy daily study sender is gone; only the weekly report sends.
+            self.assertEqual(bot.send_message.await_count,1)
         # The comparison itself consumed no legacy cursor and sent nothing.
 
     async def test_worker_enabled_only_evaluates_existing_jobs_with_zero_attempts(self):
