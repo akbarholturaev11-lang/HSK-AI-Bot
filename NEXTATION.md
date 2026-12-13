@@ -212,7 +212,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Implementation: Faqat egasi tasdiqlagan kelgusi ish. Admin PR #390 reja darajasida D27 bilan moslashtiriladi; kod, deploy, reklama aktivatsiyasi yoki xarajat uchun ruxsat berilmagan. Boshlashdan oldin current main asosida lean OpenSpec va admin rejasiga moslik auditi.
 
 ### NXT-019 — Telegram Mini App va PWA: yagona web funksional/UI parity
-- Status: IN_PROGRESS (2026-12-13: shared web parity PR branch `feat/nxt-019-022-shared-web-parity-20261214`; ads/analytics platform split, Android va real device QA ochiq)
+- Status: IN_PROGRESS (2026-12-13: PR #422 — shared web parity, Liquid Glass `html.hsk-web`, PWA server reward chest, ads platform split va per-platform statistika; feature matrix [OpenSpec design](openspec/changes/miniapp-pwa-shared-web-parity/design.md). Ochiq: Telegram pull-to-refresh, real Telegram iOS/Android/Desktop va Safari PWA device QA, egasi qabuli)
 - Added: 2026-12-05
 - Priority: normal (egasi alohida boshlaydi; NXT-001/NXT-017 va faol admin ishlariga xalaqit bermasin)
 - Goal: Mavjud Mini App'ni PWA darajasiga yetkazish, ikkalasini bitta umumiy web-mahsulot sifatida rivojlantirish. PWA'ni Telegram ichiga ko‘chirish, auth almashtirish yoki yangi alohida frontend yaratish emas.
@@ -258,7 +258,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Implementation: Faqat egasi tasdiqlagan kelgusi ish; NXT-020 bilan bog‘liq, ammo research Phase A mustaqil va arzon boshlanishi mumkin (alohida owner start). Kod, outreach, analytics migration, content policy, production deployment yoki xarajat hozir o‘zgartirilmaydi.
 
 ### NXT-022 — Unified Microinteraction System (HSK AI)
-- Status: IN_PROGRESS (2026-12-13: PWA + Mini App press/tab/verified counter shu PR'da; Android alohida, device QA ochiq)
+- Status: IN_PROGRESS (2026-12-13: PR #422 — web press/tab/verified counter va Android Play/Direct tab rangi, javob bosilishi, markaziy tab, verified XP/Streak counter; TalkBack/VoiceOver va device QA, egasi qabuli ochiq)
 - Added: 2026-12-13
 - Priority: normal (UI/UX; functional feedback and accessibility before decoration)
 - Goal: Mavjud dizayn, layout va biznes/ta'lim mantiqini saqlagan holda foydali mikrointeraksiyalar orqali interfeysni tezkor, tushunarli va izchil qilish.
