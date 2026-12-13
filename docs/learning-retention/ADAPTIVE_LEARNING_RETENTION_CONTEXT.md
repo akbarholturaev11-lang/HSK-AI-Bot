@@ -81,8 +81,9 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-09 | P2 | Reminder message A/B or bandit | Only after enough reminder outcome volume; reuse existing analysis facts. | planned (data-gated) |
 | ALR-10 | P3 | Fake-reward cleanup (energy, XP chest) | Owner decision; touches visible UI on all clients. | blocked (owner decision) |
 | ALR-11 | P3 | Social/competition follow-up | Already the Learning Loop's next priority; not duplicated here. | owned by Learning Loop |
-| ALR-12 | P1 | Adaptive win-back (Master Plan D37): phase 1 rhythm-aware `slipping`/`habit` copy (OpenSpec `smart-reminder-adaptive-winback`); ALR-12b per-situation readout in the anonymous monthly aggregate; phase 2 second same-day contact for slipping learners | Owner direction 2026-12-13; phase 2 touches the one-job-per-day ledger and D03/D31, so it waits for ALR-12b data and owner numbers. | phase 1 done (merged `58922b987`); ALR-12b and phase 2 planned |
-| ALR-13 | P0 | Smart as the only study reminder, day-one coverage and fast, continuous adaptation (Master Plan D38; OpenSpec `smart-reminder-adaptive-core`, `smart-reminder-sole-sender`; NXT-016) | Owner direction 2026-12-14; legacy senders duplicated Smart and D1 recovery blocked it for 48 hours. | adaptive core done (merged `8642d144a`); sole sender in review |
+| ALR-12 | P1 | Adaptive win-back (Master Plan D37): phase 1 rhythm-aware `slipping`/`habit` copy (OpenSpec `smart-reminder-adaptive-winback`); ALR-12b per-situation readout in the anonymous monthly aggregate; phase 2 second same-day contact for slipping learners | Owner direction 2026-12-13; phase 2 touches the one-job-per-day ledger and D03/D31, so it waits for ALR-12b data and owner numbers. | phase 1 done (merged `58922b987`); ALR-12b in progress (parked behind ALR-14 on branch `codex/smart-situation-readout-20261214`); phase 2 planned |
+| ALR-13 | P0 | Smart as the only study reminder, day-one coverage and fast, continuous adaptation (Master Plan D38; OpenSpec `smart-reminder-adaptive-core`, `smart-reminder-sole-sender`; NXT-016) | Owner direction 2026-12-14; legacy senders duplicated Smart and D1 recovery blocked it for 48 hours. | done: adaptive core (merged `8642d144a`), sole sender (merged `fc080d1e7`) |
+| ALR-14 | P0 | Smart coverage gaps found in production (read-only check 2026-12-14): (a) the observed cadence refused learners with any uncorroborated history row — voice, mistake review, challenge or another level's lesson (151 accounts in three days, 131 idle a week+) and froze their habit time (OpenSpec `smart-reminder-partial-evidence`); (b) Android-only learners held for Smart get no study reminder: 43 Android-only accounts active in 30 days are held since 2026-11-22, no Android Smart job was ever created, and the app stays server-only once held | D32/D38: Smart must cover every account; these learners were silent. | (a) in progress; (b) needs an owner decision on the Android path |
 
 ## Decisions
 
@@ -134,6 +135,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 
 ## Session log (newest first)
 
+- 2026-12-14 — #423 merged and deployed. Read-only production check found ALR-14 (a) and (b); ALR-12b parked, ALR-14 (a) fixed locally first.
 - 2026-12-14 — D38: #419 (ALR-12 phase 1) and #420 (adaptive habit, no gap wait) merged and deployed; Smart sole-sender PR next.
 - 2026-12-13 — ALR-12 phase 1 implemented locally; D34/D35 renumbered to D36/D37 (numbers were taken).
 - 2026-12-13 — ALR-04 merged (#418, `b0e9be0f8`), deployed. Next: ALR-12 phase 1.
