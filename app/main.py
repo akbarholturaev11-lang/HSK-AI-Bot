@@ -3758,6 +3758,8 @@ async def v3_course_lesson_complete(request: Request):
             session, user, payload, lesson_order=lesson_order,
             lesson_session_id=lesson_session_id,
             lesson_mistakes=lesson_mistakes, telegram_id=telegram_id, analytics_client="telegram",
+            # NXT-019: the shared web lesson result is the same on both hosts.
+            include_learning_result=True,
             learning_loop_capability=request.headers.get("X-HSK-Course-Capabilities"),
         )
 
@@ -6506,7 +6508,22 @@ async def subscription_miniapp_overview(request: Request):
             campaign_id=_positive_int(payload.get("campaign_id")),
             feedback_id=_positive_int(payload.get("feedback_id")),
         )
-        if result.get("ok"):
+        inline_preview = payload.get("inline_preview") is True
+        if result.get("ok") and inline_preview:
+            # NXT-019: the shared inline Pro sheet only asks for prices here;
+            # its real opening is recorded by /inline-opened below.
+            user = await UserRepository(session).get_by_telegram_id(telegram_id)
+            if (
+                user is not None
+                and str(payload.get("mode") or "") == "subscription"
+                and payload.get("source") in {"v3_locked_lesson", "v3_mistake_review"}
+            ):
+                from app.services.entitlements.state import EntitlementState, resolve_state
+                result["learning_pro_eligible"] = (
+                    not result.get("pending_payment")
+                    and resolve_state(user) in {EntitlementState.FREE, EntitlementState.EXPIRED}
+                )
+        elif result.get("ok"):
             user = await UserRepository(session).get_by_telegram_id(telegram_id)
             source = _checkout_text(payload.get("source") or payload.get("mode") or "subscription_miniapp", 80)
             attempt_id = _checkout_attempt_id(payload.get("attempt_id"))
@@ -6557,6 +6574,60 @@ async def subscription_miniapp_overview(request: Request):
             feedback_id=_positive_int(payload.get("feedback_id")),
         )
     return result
+
+
+_MINIAPP_INLINE_PRO_SOURCES = frozenset({
+    "v3_locked_lesson", "v3_pronunciation_limit", "v3_recognition_limit",
+    "v3_memorize_limit", "v3_test_limit", "v3_mistake_review",
+    "v3_voice_limit", "v3_qa_limit",
+})
+
+
+@app.post("/api/subscription-miniapp/inline-opened")
+async def subscription_miniapp_inline_opened(request: Request):
+    """NXT-019: the shared inline Pro sheet opened inside the Telegram Mini App.
+
+    It records exactly what opening /subscription.html records for Telegram
+    (the entry and one ``checkout_opened`` per attempt), so limit screens that
+    now open inline keep the Telegram funnel whole. No new event names.
+    """
+    telegram_id = extract_verified_webapp_user_id(
+        request.headers.get("X-Telegram-Init-Data", ""),
+        settings.BOT_TOKEN,
+    )
+    if not telegram_id:
+        return JSONResponse(status_code=401, content={"ok": False, "error": "invalid_telegram_init_data"})
+    try:
+        payload = await request.json()
+    except ValueError:
+        payload = None
+    if not isinstance(payload, dict):
+        return JSONResponse(status_code=422, content={"ok": False, "error": "invalid_request"})
+    source = payload.get("source")
+    attempt_id = _checkout_attempt_id(payload.get("attempt_id"))
+    if source not in _MINIAPP_INLINE_PRO_SOURCES or not attempt_id or len(attempt_id) < 5:
+        return JSONResponse(status_code=422, content={"ok": False, "error": "invalid_request"})
+    opening = {"attempt_id": attempt_id, "mode": "subscription",
+               "campaign_id": None, "feedback_id": None, "transport": "telegram"}
+    funnel = ConversionFunnelService()
+    recorded = False
+    async with async_session_maker() as session:
+        user = await UserRepository(session).get_by_telegram_id(telegram_id)
+        if user is None:
+            return JSONResponse(status_code=404, content={"ok": False, "error": "access_start_first"})
+        # Same attempt, same payload: a retried tap stays one opening.
+        if await funnel._checkout_opening_stored(user, telegram_id, opening) is not False:
+            return JSONResponse({"ok": True, "recorded": False}, headers={"Cache-Control": "no-store"})
+        pending = await PaymentRepository(session).get_latest_pending_by_user(user)
+        await SubscriptionEntryAnalyticsService(session).record_entry(
+            telegram_id=telegram_id, user=user, source=source, mode="subscription",
+            client="telegram",
+        )
+    if pending is None:
+        recorded = await funnel.record_checkout_opened(
+            user=user, telegram_id=telegram_id, source=source, payload=opening,
+        )
+    return JSONResponse({"ok": True, "recorded": bool(recorded)}, headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/subscription-miniapp/payment-status")
