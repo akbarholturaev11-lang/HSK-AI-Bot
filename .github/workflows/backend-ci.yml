@@ -233,7 +233,9 @@ jobs:
             tests.test_native_oauth_lifecycle \
             tests.test_identity_link_service
       - name: Test isolated iPhone PWA browser and Telegram sign-in
-        run: python -m unittest tests.test_pwa_browser_auth tests.test_pwa_initial_shell tests.test_pwa_telegram_bot tests.test_pwa_shake_report tests.test_pwa_telegram_handoff tests.test_app_routing_settings
+        env:
+          BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
+        run: python -m unittest tests.test_pwa_browser_auth tests.test_telegram_profile_polish tests.test_pwa_initial_shell tests.test_pwa_telegram_bot tests.test_pwa_shake_report tests.test_pwa_telegram_handoff tests.test_app_routing_settings
       - name: Verify Mini App app offer events reach the iPhone and Android cooldowns
         env:
           BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
@@ -531,8 +533,6 @@ jobs:
       - name: Verify approved optimized Safari tutorial video if published
         run: python -m unittest tests.test_li_install_video_asset
 
-      - name: Verify PWA static first paint with stalled API (Mini App unchanged)
-        run: python -m pytest -q tests/e2e/test_pwa_progressive_shell.py
       - name: Verify Li onboarding honest loading, error retry and server-backed book choice
         run: python -m pytest -q tests/e2e/test_li_onboarding_loading.py
       - name: Verify 23-state Li runtime, platform ownership, real choices and trial boundaries
@@ -541,6 +541,10 @@ jobs:
         run: python -m pytest -q tests/e2e/test_li_onboarding_install.py
       - name: Install WebKit for iPhone Safari payment and limit regression
         run: python -m playwright install --with-deps webkit
+      - name: Verify PWA first paint and the cross-engine learner profile
+        run: |
+          python -m pytest -q tests/e2e/test_pwa_progressive_shell.py
+          PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_pwa_progressive_shell.py
       - name: Verify Li Panda onboarding, OAuth return, and iPhone install guide in WebKit
         env:
           PWA_E2E_ENGINE: webkit

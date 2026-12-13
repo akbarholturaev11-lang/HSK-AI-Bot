@@ -25,7 +25,7 @@ button{font-family:inherit;border:none;background:none;color:inherit}
 
 /* ---- top bar ---- */
 .top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px 6px;flex:0 0 auto}
-.ic{width:36px;height:36px;border-radius:50%;background:rgba(251,247,239,.82);border:1px solid rgba(120,95,60,.3);color:#5b4a33;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto}
+.ic{width:36px;height:36px;border-radius:50%;background:transparent;border:0;color:#5b4a33;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto}
 .tinfo{flex:1;min-width:0;text-align:center}
 .tinfo .tn{font-size:15px;font-weight:600;color:#3c2f1d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tinfo .tc{font-size:12px;color:#5b4a33;margin-top:1px}
@@ -70,10 +70,10 @@ button{font-family:inherit;border:none;background:none;color:inherit}
 .tip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--cin2);background:var(--cinbg);border:1px solid rgba(194,64,58,.2);border-radius:999px;padding:7px 14px}
 .tip[hidden]{display:none}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.sq{width:48px;height:48px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--ink2);font-size:21px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.sq{width:48px;height:48px;border-radius:16px;background:transparent;border:0;color:var(--ink2);font-size:21px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .micwrap{flex:1;display:flex;justify-content:center}
-.mic{position:relative;width:78px;height:78px;border-radius:50%;background:var(--cin);color:#fff;border:3px solid rgba(251,247,239,.7);font-size:31px;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
-.mic.rec{background:var(--cin2);transform:scale(1.06)}
+.mic{position:relative;width:78px;height:78px;border-radius:50%;background:transparent;color:var(--cin2);border:0;font-size:31px;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.mic.rec{background:var(--cin2);color:#fff;transform:scale(1.06)}
 .mic.rec:after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--cin);animation:pr 1.2s ease-out infinite}
 @keyframes pr{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.5);opacity:0}}
 .mic[disabled]{opacity:.45}
@@ -87,7 +87,7 @@ button{font-family:inherit;border:none;background:none;color:inherit}
 .kb textarea:focus{outline:none;border-color:rgba(194,64,58,.5)}
 .kbsend{width:46px;height:46px;border-radius:14px;background:var(--cin);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .kbsend[disabled]{opacity:.4}
-.kbclose{width:46px;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink2);font-size:20px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.kbclose{width:46px;height:46px;border-radius:14px;background:transparent;border:0;color:var(--ink2);font-size:20px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 
 /* ---- bottom sheet (settings / hints) ---- */
 .sheet{position:absolute;inset:0;z-index:20;display:none}

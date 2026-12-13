@@ -361,6 +361,7 @@ ROUTE_MAP = {
     "/api/v3/native/course-tracks": ("course_track_selection", "v3_native_course_tracks"),
     "/api/v3/native/course-tracks/promo-shown": ("course_track_selection", "v3_native_course_tracks_promo_shown"),
     "/api/v3/native/course-tracks/switch": ("course_track_selection", "v3_native_course_tracks_switch"),
+    "/api/v3/profile": ("app_shell", "v3_telegram_profile"),
     "/api/v3/notify": ("notifications", "v3_notify"),
     "/api/v3/practice/ad-gate": ("practice", "v3_practice_ad_gate"),
     "/api/v3/practice/complete": ("practice", "v3_practice_complete"),

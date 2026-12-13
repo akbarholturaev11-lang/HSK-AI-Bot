@@ -573,18 +573,23 @@ private fun ExamTag(text: String, background: Color, border: Color, content: Col
 }
 
 @Composable
+internal fun PracticeHubBack(onBack: () -> Unit) {
+    HskGlassIconButton(
+        icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+        contentDescription = stringResource(R.string.practice_back_to_tools),
+        onClick = onBack,
+        size = 40.dp,
+        iconSize = 20.dp,
+        tint = PompColors.InkSecondary,
+    )
+}
+
+@Composable
 private fun PracticeHeader(group: PracticeGroup?, onBack: () -> Unit, hints: List<AndroidHintDto>, onDismissHint: (String) -> Unit) {
     val titleRes = if (group == null) R.string.hsk_common_navigation_practice else R.string.hsk_course_test_center
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (group != null) {
-            HskGlassIconButton(
-                icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                contentDescription = stringResource(R.string.practice_back_to_tools),
-                onClick = onBack,
-                size = 40.dp,
-                iconSize = 20.dp,
-                tint = PompColors.InkSecondary,
-            )
+            PracticeHubBack(onBack)
             Spacer(Modifier.width(8.dp))
         }
         HskSectionTitle(stringResource(titleRes))
