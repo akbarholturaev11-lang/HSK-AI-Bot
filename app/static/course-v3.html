@@ -2720,7 +2720,7 @@ function loadTelegramInlinePro(){
   }
   TG_INLINE_PRO_LOAD=Promise.all([
     add("link",{rel:"stylesheet",href:"/course_v3_data/iphone-pwa-inline-pro.css?v=20261129-82a16923d205"}),
-    window.HSKSubscriptionPresentation?null:add("script",{src:"/course_v3_data/hsk-subscription-presentation.js?v=20261128-fb4f323eb5f7"})
+    /* split URL: the PWA server injects this script only when its literal URL is absent */window.HSKSubscriptionPresentation?null:add("script",{src:"/course_v3_data/hsk-subscription-presentation"+".js?v=20261128-fb4f323eb5f7"})
   ]).then(function(){
     return add("script",{src:"/course_v3_data/iphone-pwa-inline-pro.js?v=20261213-674f7c7c9ffc"});
   }).then(function(){
