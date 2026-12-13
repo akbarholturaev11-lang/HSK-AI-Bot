@@ -233,6 +233,8 @@ jobs:
             tests.test_native_oauth_lifecycle \
             tests.test_identity_link_service
       - name: Test isolated iPhone PWA browser and Telegram sign-in
+        env:
+          BOT_TOKEN: "9123456:synthetic-test-only-unusable-secret"
         run: python -m unittest tests.test_pwa_browser_auth tests.test_telegram_profile_polish tests.test_pwa_initial_shell tests.test_pwa_telegram_bot tests.test_pwa_shake_report tests.test_pwa_telegram_handoff tests.test_app_routing_settings
       - name: Verify Mini App app offer events reach the iPhone and Android cooldowns
         env:
