@@ -4746,6 +4746,10 @@
     {
       "path": "app/services/learner_pwa_push.py",
       "reason": "2026-12-13 (D34, ALR-04): adds only the constant `_PRACTICE_PUSH_PATH` (`/iphone-pwa/course?tab=mashq`), used by the Smart PWA dispatcher for review reminders. Learner push enqueue, outbox, consent, delivery attempts, the existing notice target and every notification event are unchanged."
+    },
+    {
+      "path": "app/services/motivation_reminder_service.py",
+      "reason": "2026-12-14 (D38): the D1 recovery, unfinished-lesson, daily-goal and streak senders are removed, so `motivation_lesson_unfinished_sent` and `d1_recovery_*` are no longer written. Their stored rows keep feeding the existing Admin experiment readout and Smart's 48-hour D1 holdout read, which ends with no new assignments. The rating message and its notification events are unchanged; Smart is the only study reminder."
     }
   ],
   "monitoring": {
