@@ -92,9 +92,28 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 
 ## Current state
 
-- 2026-12-13: audit matrix and catalog written; ALR-01 planned and in
-  progress on branch `codex/adaptive-retention-audit-20261213`.
+- 2026-12-13: audit matrix and catalog written. ALR-01 implemented and
+  verified locally on branch `codex/adaptive-retention-audit-20261213`
+  (OpenSpec tasks 1.1–3.2 checked with evidence); not yet merged, deployed
+  or observed in production.
+- ALR-01 shape: `course_word_review_daily` (migration `0166`) holds per-learner
+  daily counts by skill, grading source, box before the review and timing
+  (new/early/due/late/break); 90-day retention in the hourly loop; failures
+  report `lessons/server_exception` at `srs_review_evidence` and never change
+  the schedule. Admin: Course › Overall › Knowledge Retention card and panel
+  (on-time recall overall and per 1/3/7/21-day interval, learner mean ≥5
+  reviews, late return, new words, early share, per source with client/server
+  grading). Platform filters show it as not instrumented.
+- Known limits: practice answers are client-graded (shown separately from
+  server-graded voice, mistake review and Learning Loop); adaptive in-lesson
+  review (UIUX-007, flag off) keeps its own state and is not in this
+  evidence; Admin window uses UTC dates against learner-local days (±1 day).
+- How to measure after deployment: first rows within a day of practice; the
+  on-time recall per interval is the input for ALR-03 after ≥4 weeks. Watch
+  Postgres volume (ALR-00) — the table is bounded but the volume itself is
+  unverified.
 
 ## Session log (newest first)
 
+- 2026-12-13 — ALR-01 capture, retention, monitoring, Admin reader and panel implemented; SQLite, PostgreSQL 15, monitoring chain, coverage checker, V10 regression, i18n and Admin browser checks pass locally. Merged `origin/main` `da408a7f5` into the branch.
 - 2026-12-13 — Audit of 3.1–3.9 on `03f4377e5`; catalog created; ALR-01 started.
