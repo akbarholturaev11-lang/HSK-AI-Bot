@@ -1595,11 +1595,8 @@ private fun V8Footer(
                 V8CircleButton(
                     size = barHeight,
                     label = stringResource(R.string.hsk_course_voice_v8_end_label),
-                    background = Brush.linearGradient(listOf(Color.White, Color.White)),
-                    borderColor = Color.White,
-                    highlight = false,
                     onClick = onClose,
-                ) { V8Glyph(V8Icon.CLOSE, 22.dp, Color.Black) }
+                ) { V8Glyph(V8Icon.CLOSE, 22.dp, Color.White) }
             } else {
                 // #send
                 val enabled = ready && !busy
@@ -1633,9 +1630,6 @@ private fun V8CircleButton(
     onClick: () -> Unit,
     pressed: Boolean? = null,
     dimmed: Boolean = false,
-    background: Brush = cssAngleBrush(140f, listOf(Color(0xFF303030), Color(0xFF171717))),
-    borderColor: Color = Color(0xFF3A3A3A),
-    highlight: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     Box(
@@ -1643,15 +1637,7 @@ private fun V8CircleButton(
             .size(size)
             .graphicsLayer { alpha = if (dimmed) 0.48f else 1f }
             .clip(CircleShape)
-            .background(background)
-            .border(1.dp, borderColor, CircleShape)
-            .then(if (highlight) Modifier.insetTopHighlight(0.1f, CircleShape) else Modifier)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                role = Role.Button,
-                onClick = onClick,
-            )
+            .clickable(role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = label
                 if (pressed != null) {
@@ -2160,14 +2146,7 @@ private fun V8DismissX(label: String, onClick: () -> Unit) {
         Modifier
             .size(34.dp)
             .clip(CircleShape)
-            .background(Color(0xFF303033))
-            .border(1.dp, Color(0xFF444444), CircleShape)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                role = Role.Button,
-                onClick = onClick,
-            )
+            .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) { V8Glyph(V8Icon.DISMISS, 16.dp, Color.White) }

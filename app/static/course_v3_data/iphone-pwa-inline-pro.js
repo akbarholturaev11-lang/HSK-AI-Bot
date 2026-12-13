@@ -171,7 +171,12 @@
     panda.hidden=!pose;
     if (!pose || panda.dataset.pose===pose) return;
     panda.dataset.pose=pose;
-    panda.innerHTML=pandaSvg(pose);
+    if(window.HSKProPanda&&pose!=="gift"){
+      window.HSKProPanda.mount(panda,{pose:pose,burst:pose==="celebrate"});
+    }else{
+      // Keep the existing art usable if the optional asset has not loaded.
+      panda.innerHTML=pandaSvg(pose);
+    }
   }
   // The course page's verified actor (this window, or the course around a
   // practice frame). Its owner check stays: an owner change leaves the course.
@@ -845,7 +850,10 @@
     var wasClosed=!root||root.hidden, shown=openSheet(opts);
     // NXT-001: focus after the first render. Focusing first made the browser
     // lay the sheet out twice before its first frame.
-    if (wasClosed&&state&&!root.hidden) sheet.focus({preventScroll:true});
+    if (wasClosed&&state&&!root.hidden) {
+      sheet.focus({preventScroll:true});
+      if(window.HSKProPanda) window.HSKProPanda.glint(heading);
+    }
     return shown;
   }
   function openSheet(opts) {

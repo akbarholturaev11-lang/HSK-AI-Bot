@@ -35,7 +35,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -78,7 +77,7 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.components.HskBrandLoader
-import com.pomp.hskai.core.design.components.HskGlassIconButton
+import com.pomp.hskai.core.design.components.HskSectionTitle
 import com.pomp.hskai.core.design.components.HskGlassSurface
 import com.pomp.hskai.core.design.components.HskCoachBeside
 import com.pomp.hskai.core.design.components.HskPrimaryButton
@@ -253,25 +252,9 @@ internal fun MistakesOverviewScreen(
 
 @Composable
 private fun MistakesHeader(onBack: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(11.dp),
-        modifier = Modifier.padding(bottom = 6.dp),
-    ) {
-        HskGlassIconButton(
-            icon = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = stringResource(R.string.practice_back_to_tools),
-            onClick = onBack,
-            size = 32.dp,
-            iconSize = 18.dp,
-            tint = PompColors.InkSecondary,
-        )
-        Text(
-            text = stringResource(R.string.mistakes_title),
-            fontSize = 23.sp,
-            fontWeight = FontWeight.Bold,
-            color = PompColors.Ink,
-        )
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PracticeHubBack(onBack)
+        HskSectionTitle(stringResource(R.string.mistakes_title))
     }
 }
 

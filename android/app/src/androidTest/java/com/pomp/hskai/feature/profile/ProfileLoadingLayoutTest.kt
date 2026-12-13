@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pomp.hskai.R
@@ -82,5 +83,8 @@ class ProfileLoadingLayoutTest {
         compose.onAllNodes(inlineLoader, useUnmergedTree = true).fetchSemanticsNodes().let {
             assertTrue("the loader leaves with the data", it.isEmpty())
         }
+        compose.onNodeWithTag("profile-edit-avatar").performClick()
+        compose.onNodeWithTag("profile-avatar-editor").assertExists()
+        compose.onNodeWithTag("profile-account").assertDoesNotExist()
     }
 }

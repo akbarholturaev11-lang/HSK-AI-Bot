@@ -2461,6 +2461,8 @@ async def hsk_profile_apps_artwork():
 
 
 COURSE_CHARACTER_ASSETS = {
+    "hsk-pro-panda.css": "text/css",
+    "hsk-pro-panda.js": "application/javascript",
     "hsk-character-pack.css": "text/css",
     "hsk-character-motion.css": "text/css",
     "hsk-lesson-presentation.css": "text/css",
@@ -3162,6 +3164,37 @@ async def v3_invite_payload(request: Request, lang: str = "uz"):
             "required": REFERRAL_TRIAL_REQUIRED_ACTIVE,
             "referrals": referrals,
         })
+
+
+@app.post("/api/v3/profile")
+async def v3_profile_update(request: Request):
+    """Save the same account profile shown on the signed Telegram course map."""
+    from app.api.pwa_auth import PwaProfileUpdate, _small_json
+    from app.services.pwa_auth_service import PwaAuthError
+
+    init_data = request.headers.get("X-Telegram-Init-Data", "")
+    telegram_id = extract_verified_webapp_user_id(init_data, settings.BOT_TOKEN) if init_data else None
+    if not telegram_id:
+        return JSONResponse(status_code=401, content={"ok": False})
+    try:
+        payload = await _small_json(request, PwaProfileUpdate)
+    except PwaAuthError as exc:
+        return JSONResponse(status_code=exc.status_code, content={"ok": False})
+    name = " ".join(payload.display_name.split())
+    if not name:
+        return JSONResponse(status_code=422, content={"ok": False})
+    async with async_session_maker() as session:
+        user = await UserRepository(session).get_by_telegram_id_for_update(telegram_id)
+        if not user:
+            return JSONResponse(status_code=404, content={"ok": False})
+        profile = await CourseMiniAppProfileService(session).get_or_create(user.id)
+        profile.display_name = name
+        profile.avatar_key = payload.avatar_key
+        await session.commit()
+    return JSONResponse(
+        {"ok": True, "display_name": name, "avatar_key": payload.avatar_key},
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.post("/api/v3/notify")
