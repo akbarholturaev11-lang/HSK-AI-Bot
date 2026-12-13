@@ -1690,6 +1690,14 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     renderGrammar(currentWord);
   }
 
+  // A slow examples bundle may arrive after the learner opens a word.
+  // Refresh only the current detail, without restarting audio or handwriting.
+  if(window.HSK_EXTRA_WAITERS && !window.HSK_EXTRA_DONE){
+    window.HSK_EXTRA_WAITERS.push(function(){
+      if(currentWord){ renderExample(currentWord); renderGrammar(currentWord); }
+    });
+  }
+
   function openDetail(word){
     scrollPos = listEl.scrollTop;
     var keepStrokeOrderOpen = !strokeModal.classList.contains('hidden');
