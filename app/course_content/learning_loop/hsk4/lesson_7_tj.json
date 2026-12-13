@@ -1,0 +1,55 @@
+{
+  "digest": "a4e8af7a2cb09fbd87afd744f13d7d1acfc96385b3fb41a7ce83fe13cec21991",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "988a9c73c016ec5691f97033a889371588e8cbf3767a1a6b5ff5b9aaa2336293",
+  "tasks": [
+    {
+      "exposure_id": "word.6faf787bde1574c8a3767a070967c2c479f91ac534c3fc008c91fda8c7a5fc1a",
+      "item_id": "hsk4.word_7.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_7.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yuányīn",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "сабаб",
+            "zh": "原因"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "自然",
+          "感动",
+          "原因",
+          "亮"
+        ],
+        "pinyin": "",
+        "prompt": "сабаб",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "988a9c73c016ec5691f97033a889371588e8cbf3767a1a6b5ff5b9aaa2336293",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

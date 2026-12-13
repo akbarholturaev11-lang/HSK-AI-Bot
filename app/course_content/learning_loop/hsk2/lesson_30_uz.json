@@ -1,0 +1,55 @@
+{
+  "digest": "b2a65a42512c50bdef5fa528a642de8594262a902a53487fbbc6089cfc21b36b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "641e24ea2fc6bea5eb15b3f6b7a74e93db6cff9b7970509760b8b1c51fd1a995",
+  "tasks": [
+    {
+      "exposure_id": "word.64c75e36021dd03687ed425839d887e26ab4f891db33f2183a57bbc940893319",
+      "item_id": "hsk2.word_30.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_30.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zìxíngchē",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "velosiped",
+            "zh": "自行车"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "外",
+          "自行车",
+          "羊肉",
+          "门"
+        ],
+        "pinyin": "",
+        "prompt": "velosiped",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "641e24ea2fc6bea5eb15b3f6b7a74e93db6cff9b7970509760b8b1c51fd1a995",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

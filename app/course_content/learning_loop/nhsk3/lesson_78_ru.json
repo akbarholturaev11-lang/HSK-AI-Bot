@@ -1,0 +1,55 @@
+{
+  "digest": "6f8749072cbff21848923f488dd21abb30af398b845e5f19d53e3297a6caa5b4",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "8c0307a781645070ad29af107b9c338d4110141286447f48877952c697f89558",
+  "tasks": [
+    {
+      "exposure_id": "word.bd61fed37c2cc004773c2d3e4f0fc5d75645b2a032211ea1b6a983af4f0cd2c1",
+      "item_id": "nhsk3.word_78.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_78.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jùzi",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "предложение",
+            "zh": "句子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "对话",
+          "页",
+          "明白",
+          "句子"
+        ],
+        "pinyin": "",
+        "prompt": "предложение",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "8c0307a781645070ad29af107b9c338d4110141286447f48877952c697f89558",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

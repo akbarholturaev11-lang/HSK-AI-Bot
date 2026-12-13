@@ -1,0 +1,55 @@
+{
+  "digest": "04612573deb6e466fe01a78f74278369993423dec1047d4fcdfe544c5e927d28",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0db3029cb9e9c24aa3d61d989a980d0ae1de07beae0cfd1f2c3798378600b202",
+  "tasks": [
+    {
+      "exposure_id": "word.c3cc8ee9638486aefa0e26c813538c8dcf56e0f4eb51345ec6f310896e318ee1",
+      "item_id": "hsk4.word_8.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_8.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "píqi",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "феъл, хулқ",
+            "zh": "脾气"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "互相",
+          "吸引",
+          "脾气",
+          "幽默"
+        ],
+        "pinyin": "",
+        "prompt": "феъл, хулқ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "0db3029cb9e9c24aa3d61d989a980d0ae1de07beae0cfd1f2c3798378600b202",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

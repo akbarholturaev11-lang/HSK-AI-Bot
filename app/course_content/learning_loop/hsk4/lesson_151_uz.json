@@ -1,0 +1,55 @@
+{
+  "digest": "26694d5b65eb33ae921e9ef460cb9047397187f7d7163d4776e8bda29ea0aa9f",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d990ead0307ff8ddaa7b0c15cfe0f2b9b93cfc7c1cb366ac62bfa7d039424d7a",
+  "tasks": [
+    {
+      "exposure_id": "word.37beb1feedab9132334dbbb748889c9ee8a7f0da4d39d5b90db7ef197669ec9b",
+      "item_id": "hsk4.word_151.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_151.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "sēnlín",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "o'rmon",
+            "zh": "森林"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "森林",
+          "竞争",
+          "社会",
+          "活泼"
+        ],
+        "pinyin": "",
+        "prompt": "o'rmon",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "d990ead0307ff8ddaa7b0c15cfe0f2b9b93cfc7c1cb366ac62bfa7d039424d7a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "73ff3cb1d39c9a3692d9ad4d3e10cf9d56c7e191b2b57412f3b15b2f965612f6",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "389a9c885718861c4ed02cb19dc3de51ff0477706d511189308f4c54898571a3",
+  "tasks": [
+    {
+      "exposure_id": "word.14004fa1bcf59f7e9e40825d05ca2b23c4627bb15b607cc2f32d7d71b396255a",
+      "item_id": "hsk4.word_51.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_51.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiǎoshuō",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "roman, hikoya",
+            "zh": "小说"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "小说",
+          "满",
+          "其中",
+          "会员卡"
+        ],
+        "pinyin": "",
+        "prompt": "roman, hikoya",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "389a9c885718861c4ed02cb19dc3de51ff0477706d511189308f4c54898571a3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

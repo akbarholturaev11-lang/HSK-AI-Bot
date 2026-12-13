@@ -1,0 +1,55 @@
+{
+  "digest": "8a01778286ef6d2337b39ec22375b018ed5873549fc23267e8b1fca4d3fa82c9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "06d13d5c044fa6e2560e0e212aabe8bed00c8d2b484f03dc7911eab3048821ca",
+  "tasks": [
+    {
+      "exposure_id": "word.a9adf0f3a93fb37f5a0d5135f3995b5000864853c51a9a60886295bb61753714",
+      "item_id": "hsk2.word_19.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.word_19.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "liǎng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "ду (бо калимаи ҳисоб)",
+            "zh": "两"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "两",
+          "帮",
+          "介绍",
+          "长"
+        ],
+        "pinyin": "",
+        "prompt": "ду (бо калимаи ҳисоб)",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "06d13d5c044fa6e2560e0e212aabe8bed00c8d2b484f03dc7911eab3048821ca",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "ada9245d4e992d8eeca4487a0d33c8434ae76f88a72216ac4301b5fbbc871023",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d8cee281139f2ea323b03a39d41dd2c56481f8ec85acfea896bac4759182f974",
+  "tasks": [
+    {
+      "exposure_id": "word.d1d92a3d178d1bbe49fa951759598c0573c2a3d02f6e8838a32a44e234dcd210",
+      "item_id": "hsk3.word_64.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_64.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hēibǎn",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "тахтаи синф",
+            "zh": "黑板"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "黑板",
+          "教",
+          "画",
+          "需要"
+        ],
+        "pinyin": "",
+        "prompt": "тахтаи синф",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "d8cee281139f2ea323b03a39d41dd2c56481f8ec85acfea896bac4759182f974",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

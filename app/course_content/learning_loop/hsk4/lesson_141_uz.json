@@ -1,0 +1,55 @@
+{
+  "digest": "0e5ecf1cb44f0e45fe289eb2f87d01f3972476e1f87803257e344b4983b73291",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "8d3ceba731acef14cedfd4bf80e041171d0d0cea8ee27cf525b436dd100e7258",
+  "tasks": [
+    {
+      "exposure_id": "word.7e9d036eb2a7ed9222ee4d36cd846c36012857ea572e10e377a8fd98522b90a0",
+      "item_id": "hsk4.word_141.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_141.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiāoqū",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "shahar cheti",
+            "zh": "郊区"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "到底",
+          "郊区",
+          "呀",
+          "失望"
+        ],
+        "pinyin": "",
+        "prompt": "shahar cheti",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "8d3ceba731acef14cedfd4bf80e041171d0d0cea8ee27cf525b436dd100e7258",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

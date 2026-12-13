@@ -1,0 +1,55 @@
+{
+  "digest": "6fa995aae4ae9576fc802d42613887275e2c8ad6437c3556d5a6a76633492043",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "3dd8f7b97371fd7f330983e547895d67ebdb0c363b9ded70f337e8b6e2e5c16e",
+  "tasks": [
+    {
+      "exposure_id": "word.1c0a96bad97a59f8671c4e372a090297c521fcb4c903c35e565998c08ef66433",
+      "item_id": "nhsk3.word_60.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_60.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tūrán",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "внезапно",
+            "zh": "突然"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "关心",
+          "住院",
+          "突然",
+          "注意"
+        ],
+        "pinyin": "",
+        "prompt": "внезапно",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "3dd8f7b97371fd7f330983e547895d67ebdb0c363b9ded70f337e8b6e2e5c16e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "49760bce7aba044aa9c38394671a751a9afa65eb929c317c06f81b0e9932cd86",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b1b374fbb5b5bfc1edfd56f37e70185d0bfce4ac347d3452bfc977f22fd92c6d",
+  "tasks": [
+    {
+      "exposure_id": "word.fa317b66e555fa27327e5be8eacba7625ec0df15176a3842904d19c7e558e8ec",
+      "item_id": "hsk3.word_48.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_48.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yǐngxiǎng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "таъсир; таъсир кардан",
+            "zh": "影响"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "影响",
+          "先",
+          "参加",
+          "中间"
+        ],
+        "pinyin": "",
+        "prompt": "таъсир; таъсир кардан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "b1b374fbb5b5bfc1edfd56f37e70185d0bfce4ac347d3452bfc977f22fd92c6d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

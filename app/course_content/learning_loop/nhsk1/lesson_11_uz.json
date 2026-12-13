@@ -1,0 +1,55 @@
+{
+  "digest": "a19837515d5d3467d242172f3de3768ae22502611a94420de23f9197b5c59d32",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "81781e80d084e392e56a54b87471ed4cf6f06e7dec789f7671ecf3448ac620d3",
+  "tasks": [
+    {
+      "exposure_id": "word.f50e53e37b830b0c269ad61e5b0f3e9dc25a911ec4da70b19b59a6b500bbb6fe",
+      "item_id": "nhsk1.word_11.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_11.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "guó",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "mamlakat",
+            "zh": "国"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "国",
+          "哪",
+          "她",
+          "女朋友"
+        ],
+        "pinyin": "",
+        "prompt": "mamlakat",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "81781e80d084e392e56a54b87471ed4cf6f06e7dec789f7671ecf3448ac620d3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

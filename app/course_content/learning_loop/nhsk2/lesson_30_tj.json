@@ -1,0 +1,55 @@
+{
+  "digest": "a8d429359a3c2d29d3b58fd0566bca2f039575d455978d5aa20d527ca5c7d1b8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a2c0e4cc4fe6ef457cfddc337afdeb6917bfbeba6e9a6d340a1baf853d7c7571",
+  "tasks": [
+    {
+      "exposure_id": "word.75293a92ec25ee09ea08cf688d1c459dcefc894d4fa04f97174814d32d6dead9",
+      "item_id": "nhsk2.word_30.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_30.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "chuáng",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "кат",
+            "zh": "床"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "舒服",
+          "地",
+          "肉",
+          "床"
+        ],
+        "pinyin": "",
+        "prompt": "кат",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a2c0e4cc4fe6ef457cfddc337afdeb6917bfbeba6e9a6d340a1baf853d7c7571",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

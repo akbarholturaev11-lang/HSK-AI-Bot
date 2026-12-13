@@ -1,0 +1,55 @@
+{
+  "digest": "5ff74e80e7a90f7c351cb8bafb631dae9f10319b94f86d9c2f20fdcc7e80bf43",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "20ea62a6c037c4f8482d2b9b675a03e1c3c918352dde6ffd03354b7942c71c11",
+  "tasks": [
+    {
+      "exposure_id": "word.9806bae0061b575faa1a9ee95cf3c463ed1d172d4610cdb687eb81e9cd36ffab",
+      "item_id": "hsk4.word_55.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_55.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qìhòu",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "iqlim",
+            "zh": "气候"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "估计",
+          "擦",
+          "气候",
+          "流血"
+        ],
+        "pinyin": "",
+        "prompt": "iqlim",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "20ea62a6c037c4f8482d2b9b675a03e1c3c918352dde6ffd03354b7942c71c11",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

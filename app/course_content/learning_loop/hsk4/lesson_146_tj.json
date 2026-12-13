@@ -1,0 +1,55 @@
+{
+  "digest": "fe7e6f56a930ad6dc4cbaf4dee57f1d160171f07bdf91e8731120c744377a550",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d163252fc2f54e9746193225a6e1985c2b7d0623eb58958f9e848dbfb50f0d2c",
+  "tasks": [
+    {
+      "exposure_id": "word.a179e5c3f52114ee71a8321d0d387d00d493f2bad57afaf3332e15bd79b2fea4",
+      "item_id": "hsk4.word_146.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_146.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lǐmào",
+            "source_ref": "active_words.17",
+            "speaker": "B",
+            "translation": "одоб",
+            "zh": "礼貌"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "导游",
+          "签证",
+          "礼貌",
+          "博士"
+        ],
+        "pinyin": "",
+        "prompt": "одоб",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.17"
+      ],
+      "source_sha": "d163252fc2f54e9746193225a6e1985c2b7d0623eb58958f9e848dbfb50f0d2c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

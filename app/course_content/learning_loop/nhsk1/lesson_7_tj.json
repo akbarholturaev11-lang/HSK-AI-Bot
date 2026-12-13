@@ -1,0 +1,55 @@
+{
+  "digest": "39dc344b9c9dc6609a15b3d669cce340197bc0496ae31abdda1c1de269e1e5d1",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a988c70f04f88459aad4950dd502549317fc2aa761f33a707182df311555ed85",
+  "tasks": [
+    {
+      "exposure_id": "word.2a74f90c3f96ff3218e6fa001b4f7f1483cf71e01c7bed5ea656c4512435f2d7",
+      "item_id": "nhsk1.word_7.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_7.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "méishì",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "ҳеҷ гап не; мушкиле нест",
+            "zh": "没事"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "是",
+          "对不起",
+          "没事",
+          "很"
+        ],
+        "pinyin": "",
+        "prompt": "ҳеҷ гап не; мушкиле нест",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "a988c70f04f88459aad4950dd502549317fc2aa761f33a707182df311555ed85",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

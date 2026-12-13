@@ -1,0 +1,55 @@
+{
+  "digest": "1a07f032a6e67b053a977e8013c4aef64cd27073fc7d21d18dc97c41963e7ceb",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "575c6de0b6bbf213d7a78c3b96b981b8727fe20401f6fcc0f439fe206fd5b1e0",
+  "tasks": [
+    {
+      "exposure_id": "word.ffd28454fe9833a6935e9037f4c3a1576f2ce17500aa3703c0f4645c2ff6632a",
+      "item_id": "hsk4.word_77.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_77.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zuòjiā",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "нависанда",
+            "zh": "作家"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "作家",
+          "当时",
+          "通过",
+          "篇"
+        ],
+        "pinyin": "",
+        "prompt": "нависанда",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "575c6de0b6bbf213d7a78c3b96b981b8727fe20401f6fcc0f439fe206fd5b1e0",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

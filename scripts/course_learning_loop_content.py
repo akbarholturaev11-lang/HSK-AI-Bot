@@ -21,6 +21,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from app.services.course_exercise_receipt_service import ReceiptSnapshot
 from app.services.course_learning_loop_content import (
+    WORD_REVIEW_PATH, review_fingerprints,
     CAST, LEVELS, LOCALES, LocalizedText, PartLearningLoopContent, Setting, canonical_json, content_digest,
 )
 from app.services.course_lesson_plan_service import CARD_SKILL, TRIMMABLE_PURPOSES, _protected
@@ -319,6 +320,74 @@ def build_probe_tasks(objective_id, words, pool, source_sha):
     return tasks, ids
 
 
+def word_reviews(root):
+    doc = json.loads((root / WORD_REVIEW_PATH).read_bytes())
+    if set(doc) != {"version", "scene", "statement", "entries"} or doc["version"] != 1:
+        raise ValueError("invalid word mission review")
+    for field in ("scene", "statement"):
+        checked_locale_copy(doc[field])
+    if any(value.count("{meaning}") != 1 for value in doc["statement"].values()):
+        raise ValueError("missing word mission meaning")
+    rows = {row["part"]: row for row in doc["entries"]}
+    targets = {(row["part"].split("/")[0], row["zh"]) for row in rows.values()}
+    if len(rows) != len(doc["entries"]) or len(rows) != len(targets):
+        raise ValueError("duplicate word mission review")
+    return rows, doc["scene"], doc["statement"]
+
+
+def word_mission(row, lesson, pool, data, scene, statement):
+    """Review is for an exact teaching part or its cumulative checkpoint.
+
+    Only the meaning and taught Hanzi choices are shown before grading. No new
+    common probes, dialogue turns or derived sentence keys are generated.
+    """
+    level, order = data["level"], data["lesson_order"]
+    index = row["index"]
+    required = mandatory_teaching_refs(lesson, level, order)
+    if (set(row) - {"display"} != {"part", "source_sha", "index", "zh", "distractors"}
+            or row["source_sha"] != data["source_sha"] or type(index) is not int
+            or row["part"] != f"{level}/{order}" or not 1 <= len(required) <= 24):
+        raise ValueError("stale word mission review")
+    words = dict(probe_words(lesson, level))
+    word = words.get(index)
+    if not word or word["zh"] != row["zh"] or not word.get("pinyin"):
+        raise ValueError("unverified word mission target")
+    taught = {card["word"]["zh"] for s in lesson["sections"] for card in s["cards"]
+              if card.get("type") == "active_word" and s["section_purpose"] not in TRIMMABLE_PURPOSES}
+    choices = {w["zh"]: w for w in pool}
+    if word["zh"] not in taught and (taught or word["zh"] not in choices):
+        raise ValueError("missing required word teaching")
+    choices.update({w["zh"]: w for w in words.values() if w["zh"] in taught})
+    meaning = checked_locale_copy(row.get("display", word["meaning"])).model_dump()
+    options = [word["zh"], *row["distractors"]]
+    if (not 3 <= len(options) <= 4 or len(set(options)) != len(options)
+            or not set(options) <= choices.keys()
+            or any(word["zh"] in text for text in meaning.values())
+            or any(_overlap(_senses(meaning[lang]), _senses(choices[z]["meaning"][lang]))
+                   for lang in LOCALES for z in row["distractors"])):
+        raise ValueError("ambiguous or untaught word mission choice")
+    objective = f"{level}.word_{order}.v1"
+    item = objective + ".mission"
+    options = shuffled(options, objective)
+    ref = f"active_words.{index}"
+    rubric = "word_recognition_v1"
+    data.update(content_version="learning_loop_words_v1", fallback_reason=None,
+        available_task_ids=[item], can_do={"id": objective, "task_ids": [item],
+        "statement": {lang: statement[lang].replace("{meaning}", meaning[lang]) for lang in LOCALES},
+        "scene": scene, "required_teaching_refs": required, "response_mode": "recognition_choice",
+        "rubric_version": rubric, "model": {"zh": word["zh"], "pinyin": word["pinyin"], **meaning}})
+    return [ReceiptSnapshot.model_validate({"version": 1, "item_id": item,
+        "exposure_id": "word." + content_digest(["meaning_to_word", word["zh"]]),
+        "purpose": "mission", "objective_id": objective, "response_mode": "recognition_choice",
+        "rubric_version": rubric, "source_sha": data["source_sha"], "source_refs": [ref],
+        "language": lang, "question": {"prompt": meaning[lang], "options": options,
+            "answer_index": options.index(word["zh"])},
+        "presentation": {"family": "mission", "scene_label": scene[lang], "setting": "classroom",
+            "partner": scene_partner(objective), "target_turn_index": 0, "turns": [
+                {"source_ref": ref, "speaker": "B", "zh": word["zh"], "pinyin": word["pinyin"],
+                 "translation": meaning[lang]}]}}) for lang in LOCALES]
+
+
 def compile_contents(root: Path, *, seed_loader=None):
     from scripts.gen_course_v3_from_seed import load_seed_lesson, segment_zh
     from app.services.course_v3_parts import total_parts
@@ -326,9 +395,13 @@ def compile_contents(root: Path, *, seed_loader=None):
     audit_canonical_grammar(root)  # fresh strict P3 source/locale/mirror proof
     seed_loader = seed_loader or load_seed_lesson
     reviews, review_sha = read_reviews(root, seed_loader)
+    vocabulary, label, statement = word_reviews(root)
+    word_sha, _ = review_fingerprints(root, words=True)
+    word_count = len(vocabulary)
     p3_sha = sha((root / P3_PATH).read_bytes())
     outputs, materials, questions, chosen = {}, {}, {}, {}
     reasons = Counter()
+    replaced = Counter()
     known = {"hsk20": set(), "hsk30": set()}
     probe_parts = 0
     for level in LEVELS:
@@ -348,6 +421,7 @@ def compile_contents(root: Path, *, seed_loader=None):
             source_sha = sha(raw)
             data = {"version": 1, "content_version": "learning_loop_content_v1", "level": level,
                 "track": track, "lesson_order": order, "source_sha": source_sha, "fallback_reason": "unreviewed"}
+            tasks = []
             candidates = reviews.get((level, lesson.get("source_lesson")), [])
             for row, lines, source_scene in candidates:
                 refs = admitted_window(lesson, lines, source_scene=source_scene)
@@ -371,11 +445,6 @@ def compile_contents(root: Path, *, seed_loader=None):
                     for lang in LOCALES for family in ("scene", "mission")]
                 probes, probe_ids = build_probe_tasks(row["id"], probe_words(original, level), pool, source_sha)
                 tasks += probes
-                for lang in LOCALES:
-                    payload = {"version": 2, "source_sha": source_sha, "review_sha": review_sha, "p3_sha": p3_sha,
-                        "tasks": [task.model_dump(mode="json") for task in tasks if task.language == lang]}
-                    payload["digest"] = content_digest(payload)
-                    outputs[f"{level}/lesson_{order}_{lang}.json"] = payload
                 probe_parts += bool(probe_ids)
                 data.update(fallback_reason=None, available_task_ids=[row["id"] + ".scene", row["id"] + ".mission"],
                     probe_task_ids=probe_ids,
@@ -386,25 +455,43 @@ def compile_contents(root: Path, *, seed_loader=None):
                 questions[(level, order)] = row["next_question"]
                 chosen[(level, order)] = row["id"] + ".mission"
                 break
+            fingerprint = review_sha
             if data["fallback_reason"]:
-                reasons[data["fallback_reason"]] += 1
+                row = vocabulary.pop(f"{level}/{order}", None)
+                if row is not None:
+                    replaced[data["fallback_reason"]] += 1
+                    tasks = word_mission(row, lesson, pool, data, label, statement)
+                    fingerprint = word_sha
+                else:
+                    reasons[data["fallback_reason"]] += 1
+            if tasks:
+                for lang in LOCALES:
+                    payload = {"version": 2, "source_sha": source_sha, "review_sha": fingerprint, "p3_sha": p3_sha,
+                        "tasks": [task.model_dump(mode="json") for task in tasks if task.language == lang]}
+                    payload["digest"] = content_digest(payload)
+                    outputs[f"{level}/lesson_{order}_{lang}.json"] = payload
             materials[(level, order)] = data
             known[track].update(words)
             for _, word in probe_words(original, level):
                 if word["zh"] not in pooled:
                     pooled.add(word["zh"])
                     pool.append(word)
+    if vocabulary:
+        raise ValueError("word review outside source gaps")
     for (level, order), data in materials.items():
         nxt = materials.get((level, order + 1))
-        if nxt and nxt.get("can_do"):
+        if nxt and (level, order+1) in chosen:
             data.update(next_question=questions[(level, order+1)], next_task_id=chosen[(level, order+1)],
                         next_source_sha=nxt["source_sha"])
         material = PartLearningLoopContent.model_validate(data)
         body = material.model_dump(mode="json")
         outputs[f"{level}/lesson_{order}_sidecar.json"] = {
-            "content": body, "digest": content_digest(body), "review_sha": review_sha, "p3_sha": p3_sha}
+            "content": body, "digest": content_digest(body),
+            "review_sha": word_sha if material.content_version == "learning_loop_words_v1" else review_sha, "p3_sha": p3_sha}
     manifest = {"version": 1, "parts": len(materials), "reviewed_objectives": sum(map(len, reviews.values())),
-        "available_parts": len(chosen), "probe_parts": probe_parts, "fallback_parts": dict(sorted(reasons.items())),
+        "available_parts": len(chosen) + word_count, "dialogue_parts": len(chosen), "word_parts": word_count,
+        "word_review_sha": word_sha, "replaced_gaps": dict(sorted(replaced.items())),
+        "probe_parts": probe_parts, "fallback_parts": dict(sorted(reasons.items())),
         "review_sha": review_sha, "p3_sha": p3_sha,
         "files": {path: content_digest(value) for path, value in sorted(outputs.items())}}
     outputs["manifest.json"] = manifest

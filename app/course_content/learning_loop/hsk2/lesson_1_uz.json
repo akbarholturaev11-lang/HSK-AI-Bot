@@ -1,0 +1,55 @@
+{
+  "digest": "a38d3352bd97e815f3e771347b2f9d90a3c020603cf815c9a9d1c38db997cdff",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "017df2fd51acbbcc73200218a02f6884829d87d32712e806af1067f8478125b2",
+  "tasks": [
+    {
+      "exposure_id": "word.cc81a9e959b9f81a1c0d54e6ba049a697a79e1e5f453b5246633d70ca3d1e43e",
+      "item_id": "hsk2.word_1.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_1.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lǚyóu",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "sayohat qilmoq",
+            "zh": "旅游"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "最",
+          "旅游",
+          "觉得",
+          "为什么"
+        ],
+        "pinyin": "",
+        "prompt": "sayohat qilmoq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "017df2fd51acbbcc73200218a02f6884829d87d32712e806af1067f8478125b2",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

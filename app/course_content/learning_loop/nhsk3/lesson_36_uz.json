@@ -1,0 +1,55 @@
+{
+  "digest": "319d090dcc91ee323eaef4c0cd5e3d3adb2d3e5a32a2cb8f2de87a7a997c0e11",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "aae7590c05bffe33e84fea8fcd652d3646601064d97b1a52d0da3421ce02c7bd",
+  "tasks": [
+    {
+      "exposure_id": "word.04f99def6e8935757305180c7252aeff7965171fe8d64c1ff0d316dbed1ce7fa",
+      "item_id": "nhsk3.word_36.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_36.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tàiyáng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "quyosh",
+            "zh": "太阳"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "太阳",
+          "树",
+          "水平",
+          "比较"
+        ],
+        "pinyin": "",
+        "prompt": "quyosh",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "aae7590c05bffe33e84fea8fcd652d3646601064d97b1a52d0da3421ce02c7bd",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "aec7527f80a43715910091baa88fd68b46851fc1f4f273c95dc34f245fc7a8fb",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "59242436db0b91123ad5da65be191ad53cdbd265663219462024d63b526e58ff",
+  "tasks": [
+    {
+      "exposure_id": "word.8e1e1103d1c01d8568305dbf4014cec66caa9a4297d0b4999ee9a6e6586a4dd8",
+      "item_id": "nhsk2.word_68.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_68.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yǎnjing",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "чашм",
+            "zh": "眼睛"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "跳舞",
+          "女孩儿",
+          "姓",
+          "眼睛"
+        ],
+        "pinyin": "",
+        "prompt": "чашм",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "59242436db0b91123ad5da65be191ad53cdbd265663219462024d63b526e58ff",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

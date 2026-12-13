@@ -1,0 +1,55 @@
+{
+  "digest": "e8f243213f7e319a4cfc7a38ebd01ab47a6f0abefec379050f58588b935d864e",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d2e2d9e3adfe6464f7c0840bbb32984e5a603f06b7bc67cde99ddf7ba11784e9",
+  "tasks": [
+    {
+      "exposure_id": "word.9593090e4d04e792109e7f715827e31c7ceb596a46751aeac4a2ff14251540d1",
+      "item_id": "hsk2.word_53.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_53.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "piányi",
+            "source_ref": "active_words.6",
+            "speaker": "B",
+            "translation": "дешёвый",
+            "zh": "便宜"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "便宜",
+          "孩子",
+          "唱歌",
+          "男"
+        ],
+        "pinyin": "",
+        "prompt": "дешёвый",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.6"
+      ],
+      "source_sha": "d2e2d9e3adfe6464f7c0840bbb32984e5a603f06b7bc67cde99ddf7ba11784e9",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

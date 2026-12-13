@@ -1,0 +1,55 @@
+{
+  "digest": "f70414ae39d258448f225b7e57c2c0c0d87cd59e1908d556f4e535448b2caf76",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "be89d8ef3e6068d07e9e37bf9d7b48fd4d8af45cc413097fafced3cf14c5fc01",
+  "tasks": [
+    {
+      "exposure_id": "word.7fc852bcbe4d9540be067c64e0bf095aa68990ed54bf4729cc73bf76600ac00a",
+      "item_id": "nhsk3.word_94.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_94.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "chūntiān",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "bahor",
+            "zh": "春天"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "夏天",
+          "凉快",
+          "春天",
+          "四季"
+        ],
+        "pinyin": "",
+        "prompt": "bahor",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "be89d8ef3e6068d07e9e37bf9d7b48fd4d8af45cc413097fafced3cf14c5fc01",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "163729b1b03fe47564fe2999b45a6ade50a4d324bbdfffd768ac141c98cea71c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0f3aa91158cd3ba7bad406835ebe84e072d9e1ff9bbd1c5812ef2640ee240256",
+  "tasks": [
+    {
+      "exposure_id": "word.0720453558970de6aed2abe92c561af146c82f8a39e368f94e29895b913ce51d",
+      "item_id": "hsk4.word_39.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_39.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhìlěng",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "охлаждать",
+            "zh": "制冷"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "实在",
+          "光",
+          "台",
+          "制冷"
+        ],
+        "pinyin": "",
+        "prompt": "охлаждать",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "0f3aa91158cd3ba7bad406835ebe84e072d9e1ff9bbd1c5812ef2640ee240256",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

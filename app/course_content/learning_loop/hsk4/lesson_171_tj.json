@@ -1,0 +1,55 @@
+{
+  "digest": "d2be178e4163c9805d552e2c99d1d2cb709f11cea38e9a4ee5c5cb6c61a6fc05",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "09da66c5af0f807eb9fd8960eabea5d1ed788c83fe080ca832d10a29cab031f6",
+  "tasks": [
+    {
+      "exposure_id": "word.7b8b51cacfd98cdb8ec45316bc89d96d9848e699a5aa9e6ec3fdcdaf8994dc3a",
+      "item_id": "hsk4.word_171.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_171.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zuòwèi",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "ҷой, курсӣ",
+            "zh": "座位"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "禁止",
+          "座位",
+          "羽毛球",
+          "场"
+        ],
+        "pinyin": "",
+        "prompt": "ҷой, курсӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "09da66c5af0f807eb9fd8960eabea5d1ed788c83fe080ca832d10a29cab031f6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

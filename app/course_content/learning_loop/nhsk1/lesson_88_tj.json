@@ -1,0 +1,55 @@
+{
+  "digest": "b2be308c62c9c30d60aea812b495b3e5813d670a40fcf5d0c0d92c7e954df8b8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "50b987954a09a3f8d36db06b45e68e8cef85f44c0b4771419a4d07689e6b6429",
+  "tasks": [
+    {
+      "exposure_id": "word.7e55cceaf0b0e79c44ea680b5350abacc3a49550704535997dfc1830c5169ad8",
+      "item_id": "nhsk1.word_88.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_88.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yíbàn",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "ним",
+            "zh": "一半"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "茶",
+          "鸡蛋",
+          "一半",
+          "先生"
+        ],
+        "pinyin": "",
+        "prompt": "ним",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "50b987954a09a3f8d36db06b45e68e8cef85f44c0b4771419a4d07689e6b6429",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

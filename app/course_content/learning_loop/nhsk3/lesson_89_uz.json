@@ -1,0 +1,55 @@
+{
+  "digest": "7c6928bf87b29557e44b389f1eda3f486eca588e75103ac3cc6f4d620abfce5b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "853e390a127c13dcc7955e5186108dbefcad8d714bce4b3ec614165bfae78631",
+  "tasks": [
+    {
+      "exposure_id": "word.061da28906fdb796d3179a122199b6334454ca010b8d203917b7d097c487eb63",
+      "item_id": "nhsk3.word_89.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_89.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "gōngyuán",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "park",
+            "zh": "公园"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "街",
+          "公园",
+          "开花",
+          "船"
+        ],
+        "pinyin": "",
+        "prompt": "park",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "853e390a127c13dcc7955e5186108dbefcad8d714bce4b3ec614165bfae78631",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "30c1f70914a529576d47384203c38f5fab79d8fa4295302e9a0a523b47309d41",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "f6ab0c8f7a6d1a5195a20683a4a58adeaf05541e8418b158ce1745466f864aa7",
+  "tasks": [
+    {
+      "exposure_id": "word.ab29cc8fe092cc651e1aecdc225df39eb20234af860b13d632465e2c58249c81",
+      "item_id": "hsk4.word_108.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_108.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zǐxì",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "внимательный, тщательно",
+            "zh": "仔细"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "意见",
+          "仔细",
+          "达到",
+          "任务"
+        ],
+        "pinyin": "",
+        "prompt": "внимательный, тщательно",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "f6ab0c8f7a6d1a5195a20683a4a58adeaf05541e8418b158ce1745466f864aa7",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

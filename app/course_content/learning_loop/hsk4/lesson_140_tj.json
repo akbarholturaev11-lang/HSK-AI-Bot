@@ -1,0 +1,55 @@
+{
+  "digest": "504aece68ce49946f1597c52f2284b5cc3178f578ee8daf99c51fa0325a44177",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "96ba6124be1a7e41a830b80384b75fd3bc408390ecc6a6a0a557c0c13bae649e",
+  "tasks": [
+    {
+      "exposure_id": "word.30df8dd7e38e7c6d65372b40e13324d0a8353d0a23e582a539c2597d19d38775",
+      "item_id": "hsk4.word_140.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_140.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jìzhě",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "рӯзноманигор",
+            "zh": "记者"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "代表",
+          "小伙子",
+          "记者",
+          "恐怕"
+        ],
+        "pinyin": "",
+        "prompt": "рӯзноманигор",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "96ba6124be1a7e41a830b80384b75fd3bc408390ecc6a6a0a557c0c13bae649e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

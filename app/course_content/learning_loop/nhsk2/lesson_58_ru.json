@@ -1,0 +1,55 @@
+{
+  "digest": "4a4c4105792b0f7cd9ad03e83720b47c800f853f9dc1ffe4bced394da4b98beb",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "5eea1f60b9d2f4db0a55d24cc8bb4135cbc89f1a91e676081f7d5080a96c0edd",
+  "tasks": [
+    {
+      "exposure_id": "word.d13231e861f9c5c918042384b7d9d9f96944e5a24a58ba8dc1a1ff6acabd0e9e",
+      "item_id": "nhsk2.word_58.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_58.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dìtiě",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "метро",
+            "zh": "地铁"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "楼",
+          "地铁",
+          "从小",
+          "阴"
+        ],
+        "pinyin": "",
+        "prompt": "метро",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "5eea1f60b9d2f4db0a55d24cc8bb4135cbc89f1a91e676081f7d5080a96c0edd",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

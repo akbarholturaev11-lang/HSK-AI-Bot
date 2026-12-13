@@ -1,0 +1,55 @@
+{
+  "digest": "77165f469671fe1051f6b0f83c7e9a836c8642ee4f9dd9f7ea8333fe4d2d4cbd",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a95ebac5b45941ef4a8e590859de7a3bb66b4045641f4dc27fa0a109e7224870",
+  "tasks": [
+    {
+      "exposure_id": "word.0fa7c6ee7cd8e7684ebf7df19c08b5a726130963992b60f7a5def14f3c3281bb",
+      "item_id": "nhsk3.word_1.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_1.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shēngāo",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "қад; баландии қомат",
+            "zh": "身高"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "长",
+          "身高",
+          "像",
+          "以为"
+        ],
+        "pinyin": "",
+        "prompt": "қад; баландии қомат",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "a95ebac5b45941ef4a8e590859de7a3bb66b4045641f4dc27fa0a109e7224870",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

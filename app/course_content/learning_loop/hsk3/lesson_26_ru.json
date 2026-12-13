@@ -1,0 +1,55 @@
+{
+  "digest": "d94972d56f5df9cbb1c012de68ffb601e68071f753dbfb9e68992f1b1b9b7e5e",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "74a9780ffd627033d1840149d3186539bcd5863dd840e035644180b21c0983fd",
+  "tasks": [
+    {
+      "exposure_id": "word.0e0ddd3020101a8b4dba7f193c3abf55719c326fd171254c50f0acbca48019a2",
+      "item_id": "hsk3.word_26.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_26.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jìjié",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "сезон",
+            "zh": "季节"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "当然",
+          "春(天)",
+          "季节",
+          "感冒"
+        ],
+        "pinyin": "",
+        "prompt": "сезон",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "74a9780ffd627033d1840149d3186539bcd5863dd840e035644180b21c0983fd",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "9b8bc9a6cbd48c613929c3ba023dbec114e3af802273d3440ea7052d485d5ba2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b5b60f01db8cabed01b6c3003619911079eccf925cf801694e07c2755281d83a",
+  "tasks": [
+    {
+      "exposure_id": "word.d5304c5474d0a8224664a156cdf94eaa2c14eff996fd22dcf8310aa4a5deffdf",
+      "item_id": "hsk4.word_16.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_16.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jìngzi",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "ko'zgu",
+            "zh": "镜子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "当",
+          "理解",
+          "镜子",
+          "而"
+        ],
+        "pinyin": "",
+        "prompt": "ko'zgu",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "b5b60f01db8cabed01b6c3003619911079eccf925cf801694e07c2755281d83a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "3d93ae1351dee93ea4983e6464e4b81b17cec58e961afe627544d76a9b475293",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "46793ce3f6c00e1b47394086bdb3e2922abedfe53ada39e6e04ef70b6fa57b55",
+  "tasks": [
+    {
+      "exposure_id": "word.0bbef9d8c6509fdbdabbecaeaa61a35fbd342d1f331024fafe68e6885d2bb797",
+      "item_id": "hsk1.word_10.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.word_10.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "Hànyǔ",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "китайский язык",
+            "zh": "汉语"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "她",
+          "谁",
+          "汉语",
+          "的"
+        ],
+        "pinyin": "",
+        "prompt": "китайский язык",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "46793ce3f6c00e1b47394086bdb3e2922abedfe53ada39e6e04ef70b6fa57b55",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

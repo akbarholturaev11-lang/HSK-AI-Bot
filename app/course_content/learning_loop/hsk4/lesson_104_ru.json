@@ -1,0 +1,55 @@
+{
+  "digest": "98b48276ff87031e15a0c8ba656bc24f8a8a527eff7f7da94810d12194d5c61e",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7d5e65d9707bd0181732884ca9fa2d46919b896652510df62c3fac29b6e40166",
+  "tasks": [
+    {
+      "exposure_id": "word.c793c7ef8a0a6559ce35c85849cd7ee7e9c3edf1565f8e6f674f2099f3dd657c",
+      "item_id": "hsk4.word_104.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_104.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiángxì",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "подробный",
+            "zh": "详细"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "详细",
+          "解释",
+          "节",
+          "对于"
+        ],
+        "pinyin": "",
+        "prompt": "подробный",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7d5e65d9707bd0181732884ca9fa2d46919b896652510df62c3fac29b6e40166",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

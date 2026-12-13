@@ -1,0 +1,55 @@
+{
+  "digest": "40543c72342916a5fc8b2d242910a8e39fa1c272d49b9fd877fe90e946a2de53",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "6157f6e731a561166717ee2786460ff60f7d191db4fa063ce166e31231d25812",
+  "tasks": [
+    {
+      "exposure_id": "word.7686f62d59efc5240d6cfb72bd917e4217872d5f5cdee3818b4bc30d72b8b56a",
+      "item_id": "hsk3.word_72.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_72.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yuèliang",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "моҳ",
+            "zh": "月亮"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "像",
+          "节目",
+          "月亮",
+          "洗澡"
+        ],
+        "pinyin": "",
+        "prompt": "моҳ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "6157f6e731a561166717ee2786460ff60f7d191db4fa063ce166e31231d25812",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

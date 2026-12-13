@@ -1,0 +1,55 @@
+{
+  "digest": "7e2891d55ab78ed60587d4c74d8f591e9fc9770a920bb9d80fee02cd895ac4b3",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "ab83af4a26f6485ba3679dc6da9f0aa78aecb2c3594fe6cfd95bb10db67cbd7c",
+  "tasks": [
+    {
+      "exposure_id": "word.c0080183e9ae628c426ff2f7631b313fe8e024820e72f2f2857b06b68e82ad14",
+      "item_id": "hsk2.word_5.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_5.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "juéde",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "deb o'ylash, his qilish",
+            "zh": "觉得"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "最",
+          "觉得",
+          "旅游",
+          "眼睛"
+        ],
+        "pinyin": "",
+        "prompt": "deb o'ylash, his qilish",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "ab83af4a26f6485ba3679dc6da9f0aa78aecb2c3594fe6cfd95bb10db67cbd7c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

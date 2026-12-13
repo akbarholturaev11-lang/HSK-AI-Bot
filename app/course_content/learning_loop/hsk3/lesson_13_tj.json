@@ -1,0 +1,55 @@
+{
+  "digest": "2c6fac5616e16a6789b13e6c0e317c2ddc560ee51a46e249cdc76a7c31114cfa",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "ed478ee2ad1927b4d675a279fe0e4a02f91436ced7a9815245790faada31e7e5",
+  "tasks": [
+    {
+      "exposure_id": "word.999c11807793b24adf11e8d69ebb555207a181d17ac8e4308a39d23d76d278a5",
+      "item_id": "hsk3.word_13.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_13.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "pá shān",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "ба кӯҳ баромадан",
+            "zh": "爬山"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "还是",
+          "条",
+          "小心",
+          "爬山"
+        ],
+        "pinyin": "",
+        "prompt": "ба кӯҳ баромадан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "ed478ee2ad1927b4d675a279fe0e4a02f91436ced7a9815245790faada31e7e5",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

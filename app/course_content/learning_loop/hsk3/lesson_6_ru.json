@@ -1,0 +1,55 @@
+{
+  "digest": "b4075ad11bf15ff939337f4ba17b85568b6f3f33e589bafa6d4056276961da59",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "1e9d50ab57f197408fa150c9c124b6b611be2a0e5207824863a9d78a59740e0c",
+  "tasks": [
+    {
+      "exposure_id": "word.c602bfaf9ecea2c87c82d78cf106330ef55b4c5a72a9f281570bec6947a28a84",
+      "item_id": "hsk3.word_6.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_6.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "miànbāo",
+            "source_ref": "active_words.11",
+            "speaker": "B",
+            "translation": "хлеб, булка",
+            "zh": "面包"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "游戏",
+          "面包",
+          "周末",
+          "打算"
+        ],
+        "pinyin": "",
+        "prompt": "хлеб, булка",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.11"
+      ],
+      "source_sha": "1e9d50ab57f197408fa150c9c124b6b611be2a0e5207824863a9d78a59740e0c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "757789474b6f6e541a12d9c06c0fe05571bb187781a7ba892b33aee9ef258fab",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e7fcc4b1e17eed9a02ec699c29f10753a64c0afe8a8ec8811ddeeee76f84f98f",
+  "tasks": [
+    {
+      "exposure_id": "word.0271e2e8f603042244914cdf080017767c55ad78f1ae8541cb7cb762c4c9099f",
+      "item_id": "hsk3.word_76.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_76.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiāngjiāo",
+            "source_ref": "active_words.16",
+            "speaker": "B",
+            "translation": "банан",
+            "zh": "香蕉"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "打扫",
+          "月亮",
+          "干净",
+          "香蕉"
+        ],
+        "pinyin": "",
+        "prompt": "банан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.16"
+      ],
+      "source_sha": "e7fcc4b1e17eed9a02ec699c29f10753a64c0afe8a8ec8811ddeeee76f84f98f",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

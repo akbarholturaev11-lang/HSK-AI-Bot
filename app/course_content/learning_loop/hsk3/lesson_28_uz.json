@@ -1,0 +1,55 @@
+{
+  "digest": "efc46d38bb428fab06186b49989e549ff0fa2ce5d981febf519b752496591c4a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "2d8c24b98ffba1605f746ce0372e5469bc0e1ccd26042c869adbf5d2d31da4c2",
+  "tasks": [
+    {
+      "exposure_id": "word.8be17113183e3da4d3a1ea29ed59807a3f51f4a48e2433cad80b858a4d4585af",
+      "item_id": "hsk3.word_28.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_28.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zuìjìn",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "yaqinda, oxirgi paytlarda",
+            "zh": "最近"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "最近",
+          "张",
+          "裙子",
+          "越"
+        ],
+        "pinyin": "",
+        "prompt": "yaqinda, oxirgi paytlarda",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "2d8c24b98ffba1605f746ce0372e5469bc0e1ccd26042c869adbf5d2d31da4c2",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

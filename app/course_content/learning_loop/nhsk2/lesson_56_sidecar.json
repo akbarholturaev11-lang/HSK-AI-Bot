@@ -1,9 +1,43 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "nhsk2.word_56.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk2.word_56.v1",
+      "model": {
+        "pinyin": "yào",
+        "ru": "лекарство",
+        "tj": "дору",
+        "uz": "dori",
+        "zh": "药"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk2:56:section:2:card:1",
+        "lesson:nhsk2:56:section:2:card:2",
+        "lesson:nhsk2:56:section:2:card:3",
+        "lesson:nhsk2:56:section:2:card:4",
+        "lesson:nhsk2:56:section:2:card:5",
+        "lesson:nhsk2:56:section:2:card:6"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «лекарство».",
+        "tj": "Калимаи чиниро бо маънои «дору» мешиносам.",
+        "uz": "«dori» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "nhsk2.word_56.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 56,
     "level": "nhsk2",
     "next_question": null,
@@ -14,7 +48,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "b30ae0eab65da7181401bb3d7c5d34f30022ebe17d9ba719d40954ecc0fba970",
+  "digest": "37423907fd46b3d29da8eba0eb5392b02f015054d5772e01b8651a86433ed390",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

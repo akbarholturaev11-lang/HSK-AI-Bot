@@ -1,0 +1,55 @@
+{
+  "digest": "4f9457b32cd4f1253dd9a5c611ff8f29fe48c29f85e63095707add3eb04eb050",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0bdeafd1cd5bb971ab4338aa41e6da694939a37626c1b1239aed711bcf895f57",
+  "tasks": [
+    {
+      "exposure_id": "word.4a84a928460f6715d0af9fdea91c42b872fa4af7bd96f33e087cd77588318990",
+      "item_id": "hsk3.word_66.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_66.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yéye",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "bobo",
+            "zh": "爷爷"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "爷爷",
+          "礼物",
+          "终于",
+          "奶奶"
+        ],
+        "pinyin": "",
+        "prompt": "bobo",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0bdeafd1cd5bb971ab4338aa41e6da694939a37626c1b1239aed711bcf895f57",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

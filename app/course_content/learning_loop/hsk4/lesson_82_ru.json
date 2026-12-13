@@ -1,0 +1,55 @@
+{
+  "digest": "9b4dc618a73356c53e6a5bd8757c5add8f74dd4909368e45ddc479a7a72bb5ca",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "bf8e576b2160b2e9087dfa30eaa8452ab487fb50fb377777b2e51bb3e1f1d467",
+  "tasks": [
+    {
+      "exposure_id": "word.f6c4b745418fc5df17e41a3992739131a89d3cf7c53e6f7a424176835278b93d",
+      "item_id": "hsk4.word_82.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_82.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiéguǒ",
+            "source_ref": "active_words.20",
+            "speaker": "B",
+            "translation": "результат",
+            "zh": "结果"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "许多",
+          "结果",
+          "难道",
+          "饼干"
+        ],
+        "pinyin": "",
+        "prompt": "результат",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.20"
+      ],
+      "source_sha": "bf8e576b2160b2e9087dfa30eaa8452ab487fb50fb377777b2e51bb3e1f1d467",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

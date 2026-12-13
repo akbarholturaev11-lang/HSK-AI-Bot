@@ -1,0 +1,55 @@
+{
+  "digest": "bb5164c855a882aec3bc8c9cd4caf1ca77f4d8807a6f55d4f3670055ea5da125",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7209babc7a3d206afd077f36c98a68d218d3dd1eeb9274948aef7d7da45a1f82",
+  "tasks": [
+    {
+      "exposure_id": "word.c6cded6859eabbab57a00f5a09e2f213074862842391a0b9e76749ed3bb1b8fb",
+      "item_id": "hsk3.word_35.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_35.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yínháng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "бонк",
+            "zh": "银行"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "银行",
+          "以前",
+          "久",
+          "同事"
+        ],
+        "pinyin": "",
+        "prompt": "бонк",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "7209babc7a3d206afd077f36c98a68d218d3dd1eeb9274948aef7d7da45a1f82",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "247c91c05e941a01100618e9c75c5ec22ac153129065bb3cf90c895a552e1b81",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d13ee53dae991952c4957d377902de1a86e5e4f5a0d4a681f110ac274338aac9",
+  "tasks": [
+    {
+      "exposure_id": "word.c9355b042092cfae6869e7d0d441086de037c3b15f9e3562f82e0d5e2e109a8a",
+      "item_id": "hsk4.word_120.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_120.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "máojīn",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "дастмол",
+            "zh": "毛巾"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "毛巾",
+          "出差",
+          "牙膏",
+          "重"
+        ],
+        "pinyin": "",
+        "prompt": "дастмол",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "d13ee53dae991952c4957d377902de1a86e5e4f5a0d4a681f110ac274338aac9",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

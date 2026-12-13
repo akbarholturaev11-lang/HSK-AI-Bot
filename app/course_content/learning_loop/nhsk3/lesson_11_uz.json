@@ -1,0 +1,55 @@
+{
+  "digest": "90af151239f3226f21a3c5eb42a64d4f472f2635ab062e2636ccdc159a403faf",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b6a6ad7fb6c721809b0d0d4d41af5a4119712a57330675849fd59122378d282e",
+  "tasks": [
+    {
+      "exposure_id": "word.6018634c5ff9c8d8e07c8e056ab5d4473839d704b7081e3380d4d929d9ecd5f9",
+      "item_id": "nhsk3.word_11.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_11.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "sháozi",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "qoshiq",
+            "zh": "勺子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "员",
+          "双",
+          "勺子",
+          "筷子"
+        ],
+        "pinyin": "",
+        "prompt": "qoshiq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "b6a6ad7fb6c721809b0d0d4d41af5a4119712a57330675849fd59122378d282e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

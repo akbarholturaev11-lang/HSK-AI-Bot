@@ -1,0 +1,55 @@
+{
+  "digest": "b482a203aac19a042e717226a99d0aeed37a17670ec0289c51da63df2e014017",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "eba592fa206666af2548c70f5a7b673c3b781e1c2337003a91e2839d2776be51",
+  "tasks": [
+    {
+      "exposure_id": "word.694a65b3c3f09475b290fae286f4077fb1ff248e8bd5ee95818bf0d863bd7bd0",
+      "item_id": "nhsk1.word_86.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.word_86.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "gěi",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "давать",
+            "zh": "给"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "给",
+          "请",
+          "坐",
+          "杯"
+        ],
+        "pinyin": "",
+        "prompt": "давать",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "eba592fa206666af2548c70f5a7b673c3b781e1c2337003a91e2839d2776be51",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

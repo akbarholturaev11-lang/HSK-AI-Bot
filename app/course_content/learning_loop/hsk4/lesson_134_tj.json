@@ -1,0 +1,55 @@
+{
+  "digest": "ceb91e6f6c9fca470895e4aa24295addb395396738bdb54e624f4ecc962788b9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "8a5d33a02319796fd750111dd9e1746cca1016d554ae4669385133f80dd0cc11",
+  "tasks": [
+    {
+      "exposure_id": "word.3db845414fd5b2922736f42978918642579f5adb2e0b687a8e54c8e643691c8f",
+      "item_id": "hsk4.word_134.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_134.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "értóng",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "кӯдакон",
+            "zh": "儿童"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "骗",
+          "儿童",
+          "合适",
+          "整理"
+        ],
+        "pinyin": "",
+        "prompt": "кӯдакон",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "8a5d33a02319796fd750111dd9e1746cca1016d554ae4669385133f80dd0cc11",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

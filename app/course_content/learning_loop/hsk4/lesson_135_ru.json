@@ -1,0 +1,55 @@
+{
+  "digest": "7c54923adb60ef3fbe49f99da1007ddfe463b63855d3bfb2edf76a97577dc597",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "ecd2dbc07bbcd7c4732e8d5423638a0c98a155177d3b8eaef4ebed6389dd55bc",
+  "tasks": [
+    {
+      "exposure_id": "word.6f757c0c16182c6b30c99e688a01c2588db0bfd2116f1c0401951b918128142b",
+      "item_id": "hsk4.word_135.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_135.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zuǒyòu",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "примерно, около",
+            "zh": "左右"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "懒",
+          "假",
+          "左右",
+          "笨"
+        ],
+        "pinyin": "",
+        "prompt": "примерно, около",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "ecd2dbc07bbcd7c4732e8d5423638a0c98a155177d3b8eaef4ebed6389dd55bc",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "5b60ee60b23b86721c8cc7475ee2affccbbb0ff8fae6e41da0110c48a9d48159",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "6cce3a9aad413ef11dba76e3627875b0273b09f0dacb6eea32482b98460c2722",
+  "tasks": [
+    {
+      "exposure_id": "word.5151d62c9574c6b21f3dea4a1a2f63737bcc55f9d828d150aa7386fc3db6789e",
+      "item_id": "hsk3.word_109.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_109.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xìnyòngkǎ",
+            "source_ref": "active_words.4",
+            "speaker": "B",
+            "translation": "корти кредитӣ",
+            "zh": "信用卡"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "照相机",
+          "被",
+          "成绩",
+          "信用卡"
+        ],
+        "pinyin": "",
+        "prompt": "корти кредитӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.4"
+      ],
+      "source_sha": "6cce3a9aad413ef11dba76e3627875b0273b09f0dacb6eea32482b98460c2722",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

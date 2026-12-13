@@ -1,0 +1,55 @@
+{
+  "digest": "ec0785e30dc4939bfb298b983e365253999e8d1fd0d5a8c1db5fe0a504b5e31d",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "76b517402bf52a61b79833ca4ec1fb45b975e1d1d24bdb39e5ecadbcac6b7fa5",
+  "tasks": [
+    {
+      "exposure_id": "word.fa541427dd9bf52750625bc515db727c801ef117035334eb99539d9beaa589d3",
+      "item_id": "hsk3.word_38.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_38.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tóngshì",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "hamkasb",
+            "zh": "同事"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "久",
+          "银行",
+          "同事",
+          "以前"
+        ],
+        "pinyin": "",
+        "prompt": "hamkasb",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "76b517402bf52a61b79833ca4ec1fb45b975e1d1d24bdb39e5ecadbcac6b7fa5",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

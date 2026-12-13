@@ -440,6 +440,43 @@ class LearningLoopPlanTests(unittest.TestCase):
         self.assertEqual(checked, 746)
         self.assertGreater(offered, 0)
 
+    def test_treatment_pacing_preserves_all_746_required_sequences_at_every_goal_and_time(self):
+        from app.services.course_learning_loop_content import LEVELS, load_part_content
+        from app.services.course_learning_loop_service import DELIVERY_VERSION
+        checked = 0
+        for level in LEVELS:
+            for order in range(1, total_parts(level) + 1):
+                lesson = json.loads((plan_service.COURSE_V3_DATA_ROOT / level / f"lesson_{order:02}.json").read_bytes())
+                content = load_part_content(level=level, lesson_order=order)
+                ctx = plan_service.LearningLoopPlanContext(receipt_id=str(UUID(int=order)),
+                    content=content, source_sha=content.source_sha, authorized=True,
+                    admissible_task_ids=frozenset(content.available_task_ids))
+                required = content.can_do.required_teaching_refs
+                offerable = False
+                for goal in plan_service.GOAL_UNIT_SHIFT:
+                    sizes = {}
+                    for minutes in plan_service.UNITS_BY_MINUTES:
+                        plan = build_lesson_plan(lesson, level=level, lesson_order=order, minutes=minutes,
+                            goal=goal, learning_loop=ctx)
+                        loop = plan["learning_loop"]
+                        self.assertEqual(loop["delivery_version"], DELIVERY_VERSION)
+                        offerable |= bool(loop["items"])
+                        omitted = {(o["section_no"], o["card_no"]) for o in plan["omit"]}
+                        refs = [f"lesson:{level}:{order}:section:{sn}:card:{cn}"
+                            for sn, cn in _cards_by_ref(lesson) if (sn, cn) not in omitted]
+                        offsets = [0] + [refs.index(r) for r in loop["segment_starts"]] + [len(refs)]
+                        self.assertEqual(offsets, sorted(set(offsets)))
+                        groups = [refs[a:b] for a, b in zip(offsets, offsets[1:])]
+                        self.assertEqual([r for group in groups for r in group if r in required], required)
+                        sizes[minutes] = len(groups)
+                        if loop["items"]:
+                            self.assertIn(loop["retrieval_ref"], refs)
+                            self.assertIn(loop["anchor"]["after_ref"], refs)
+                    self.assertGreater(sizes[5], sizes[20], (level, order, goal))
+                self.assertTrue(offerable, (level, order))
+                checked += 1
+        self.assertEqual(checked, 746)
+
     def test_real_probe_parts_place_one_equal_probe_after_teaching_in_both_arms(self):
         import hashlib
         from app.services.course_learning_loop_content import LEVELS, load_part_content

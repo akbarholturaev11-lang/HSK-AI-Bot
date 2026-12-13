@@ -1,9 +1,51 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "no_coherent_scene",
+    "available_task_ids": [
+      "nhsk3.word_17.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.word_17.v1",
+      "model": {
+        "pinyin": "fángzi",
+        "ru": "дом, жильё",
+        "tj": "хона, манзил",
+        "uz": "uy, turar joy",
+        "zh": "房子"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:17:section:1:card:1",
+        "lesson:nhsk3:17:section:1:card:2",
+        "lesson:nhsk3:17:section:1:card:3",
+        "lesson:nhsk3:17:section:1:card:4",
+        "lesson:nhsk3:17:section:1:card:5",
+        "lesson:nhsk3:17:section:1:card:6",
+        "lesson:nhsk3:17:section:1:card:7",
+        "lesson:nhsk3:17:section:1:card:8",
+        "lesson:nhsk3:17:section:1:card:9",
+        "lesson:nhsk3:17:section:1:card:10",
+        "lesson:nhsk3:17:section:1:card:11",
+        "lesson:nhsk3:17:section:2:card:1",
+        "lesson:nhsk3:17:section:2:card:2",
+        "lesson:nhsk3:17:section:2:card:3"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «дом, жильё».",
+        "tj": "Калимаи чиниро бо маънои «хона, манзил» мешиносам.",
+        "uz": "«uy, turar joy» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "nhsk3.word_17.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 17,
     "level": "nhsk3",
     "next_question": null,
@@ -14,7 +56,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "6b9ab5dedbade809e34773fa120027523752180bd655a818a9e74875b62cd8da",
+  "digest": "f46e6e1c0a5898146e39aa009b1807e211d83428a1264b37c29058b73caa5ec4",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

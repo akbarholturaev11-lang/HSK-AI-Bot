@@ -1,0 +1,55 @@
+{
+  "digest": "a9c9cdad97f8ce12ade87a937d0e7fbb6acd73d245b7ea982c1d8e7988bcfcb5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d5b7285943c08e322fec03554c7359592e5f466309951aee2b34db817f1a2962",
+  "tasks": [
+    {
+      "exposure_id": "word.d099052eaca61b34dbe19767484b0a6b2a31f653cf862d4f6d8e9028ea2686e8",
+      "item_id": "hsk4.word_177.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_177.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yàoshi",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "kalit",
+            "zh": "钥匙"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "钥匙",
+          "存",
+          "究竟",
+          "笑话"
+        ],
+        "pinyin": "",
+        "prompt": "kalit",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "d5b7285943c08e322fec03554c7359592e5f466309951aee2b34db817f1a2962",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

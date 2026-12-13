@@ -1,0 +1,55 @@
+{
+  "digest": "7f9f195dac1fcb6e3eb480a0915488b63cec67c51aefb7b5f9f7f188e6544662",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "8e56af9ec542e3804c269f015d571fe3d0cb9a24c3ec2ea9038ef425d715e605",
+  "tasks": [
+    {
+      "exposure_id": "word.b235f6801f5d07749c49253e57b382adf80af4b30e67f3d6ef332e4063167152",
+      "item_id": "nhsk2.word_44.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_44.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "kāfēi",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "қаҳва",
+            "zh": "咖啡"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "高",
+          "离",
+          "门口",
+          "咖啡"
+        ],
+        "pinyin": "",
+        "prompt": "қаҳва",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "8e56af9ec542e3804c269f015d571fe3d0cb9a24c3ec2ea9038ef425d715e605",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

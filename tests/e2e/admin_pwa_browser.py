@@ -238,7 +238,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
     await complete_telegram_lesson_through_route(fixture.sessions)
     if learning_loop_only:
         from app.db.models.course_xp_event import CourseXpEvent
-        from app.services.course_learning_loop_service import Assignment, BusinessBaseline, assignment_bucket, ASSIGNMENT_KEY, EXPERIMENT_ID
+        from app.services.course_learning_loop_service import Assignment, BusinessBaseline, assignment_bucket, ASSIGNMENT_KEY, RUN_SOURCE
         from app.db.models.course_miniapp_event import CourseMiniAppEvent
         enrolled=datetime.now(timezone.utc)-timedelta(days=9)
         bucket=assignment_bucket(1)
@@ -253,7 +253,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                 .values(reviewed_at=datetime.now(timezone.utc)))
             db.add(Payment(user_id=1,plan_type='1_month',amount=20,currency='USD',payment_status='approved',
                 submitted_at=enrolled,reviewed_at=enrolled+timedelta(hours=1)))
-            db.add(CourseMiniAppEvent(user_id=1,event_name='learning_loop_assigned',source=EXPERIMENT_ID,
+            db.add(CourseMiniAppEvent(user_id=1,event_name='learning_loop_assigned',source=RUN_SOURCE,
                 dedupe_key=ASSIGNMENT_KEY,payload_json=assignment.model_dump_json(),created_at=enrolled))
             studied=enrolled+timedelta(hours=25)
             db.add(CourseXpEvent(user_id=1,activity_type='lesson',activity_ref='loop-browser-study',xp=1,
@@ -262,7 +262,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                 payload=dict(version=1,purpose='probe_immediate',probe_unit='1'*64,probe_window='immediate',
                     probe_anchor_us=int(enrolled.timestamp()*1000000),response_mode='recognition_choice')
                 if stage=='answered':payload.update(correct=True,unaided=True,verified=True)
-                db.add(CourseMiniAppEvent(user_id=1,event_name='learning_loop_receipt_'+stage,source=EXPERIMENT_ID,
+                db.add(CourseMiniAppEvent(user_id=1,event_name='learning_loop_receipt_'+stage,source=RUN_SOURCE,
                     dedupe_key='loop-browser-probe:'+stage,payload_json=json.dumps(payload,separators=(',',':')),created_at=studied))
             await db.commit()
     if learning_loop_final:

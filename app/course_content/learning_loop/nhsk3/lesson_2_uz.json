@@ -1,0 +1,55 @@
+{
+  "digest": "ce25d04aa6dac4aac258c0d3239154a69a8d03c402957693879841c60ee17c70",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7159926bd5b2be9c624bd704ece709cf1adca761d3e8e5c3a5fdf3c7cc0f7859",
+  "tasks": [
+    {
+      "exposure_id": "word.fe0056b45dcebbb39a9828d1579b8ad6091bc4d7b27c89d86a90dfcaee9e6a48",
+      "item_id": "nhsk3.word_2.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_2.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xíngli",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "bagaj; yuk",
+            "zh": "行李"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "米",
+          "接",
+          "瘦",
+          "行李"
+        ],
+        "pinyin": "",
+        "prompt": "bagaj; yuk",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "7159926bd5b2be9c624bd704ece709cf1adca761d3e8e5c3a5fdf3c7cc0f7859",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "0d6c2cce57295c83276b1026bc7537c4627aab0c767bcd0284dc5127cbd22d16",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "05c00a4e6ef7b8ddcfd0fd4c26c2961e9f73c793ca4bc9988c336592285c8c09",
+  "tasks": [
+    {
+      "exposure_id": "word.5ed8c038b2d9cd5ba6b4f2d119bcb31824de69b9063eef7879b2eb38fe454347",
+      "item_id": "nhsk2.word_64.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_64.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bān",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "sinf; guruh",
+            "zh": "班"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "那样",
+          "告诉",
+          "班",
+          "上网"
+        ],
+        "pinyin": "",
+        "prompt": "sinf; guruh",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "05c00a4e6ef7b8ddcfd0fd4c26c2961e9f73c793ca4bc9988c336592285c8c09",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

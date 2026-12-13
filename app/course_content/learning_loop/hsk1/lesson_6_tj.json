@@ -1,0 +1,55 @@
+{
+  "digest": "31f571629a8b6995ff5b6e860a7c2f2fe2601e6b717c56294207c3df9fa610cd",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "cb4d330ca77e83d63ab4348c4e8acd822bd2b080cc68b3f5d1606932c375031a",
+  "tasks": [
+    {
+      "exposure_id": "word.1e30116310233215be3d2760fd2da342ae3bb83624e96d02d019610dc0304cb6",
+      "item_id": "hsk1.word_6.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.word_6.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "míngzi",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "ном, исм",
+            "zh": "名字"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "再见",
+          "名字",
+          "我",
+          "什么"
+        ],
+        "pinyin": "",
+        "prompt": "ном, исм",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "cb4d330ca77e83d63ab4348c4e8acd822bd2b080cc68b3f5d1606932c375031a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

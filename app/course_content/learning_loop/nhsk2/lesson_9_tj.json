@@ -1,0 +1,55 @@
+{
+  "digest": "ba141cd6f8bdb87293ddbcc84aba8c1cece3ef89907260e159be45d7d758d198",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a405f9941d9d79664c65e8e83ed777f168e074baeda1f621a033567701e2b225",
+  "tasks": [
+    {
+      "exposure_id": "word.19141e3533049bf8fc7a4aed1ac312cf947acdacbcafd9de632aa95ddba647bc",
+      "item_id": "nhsk2.word_9.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_9.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiàoshì",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "синфхона",
+            "zh": "教室"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "教室",
+          "票",
+          "别",
+          "过来"
+        ],
+        "pinyin": "",
+        "prompt": "синфхона",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "a405f9941d9d79664c65e8e83ed777f168e074baeda1f621a033567701e2b225",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

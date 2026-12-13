@@ -1,0 +1,55 @@
+{
+  "digest": "e5ac1ec243e4240ad410d3eff94f5afba9e8d18343365576f3485f06d4c81d4c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "ea31abccffb3e29f3ee1578c431927faca1697beaf3bab1ef43e9eb59a92e064",
+  "tasks": [
+    {
+      "exposure_id": "word.3883a1aecb421a2eae3b688c9b3e5f5c2d2e75cdf837cbf68987c3bba2a9ba50",
+      "item_id": "hsk3.word_105.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_105.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dōng",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "sharq",
+            "zh": "东"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "被",
+          "东",
+          "难过",
+          "照相机"
+        ],
+        "pinyin": "",
+        "prompt": "sharq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "ea31abccffb3e29f3ee1578c431927faca1697beaf3bab1ef43e9eb59a92e064",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

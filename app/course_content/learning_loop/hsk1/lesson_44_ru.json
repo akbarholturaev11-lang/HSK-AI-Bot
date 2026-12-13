@@ -1,0 +1,55 @@
+{
+  "digest": "5c203e7c3c4d3161ac19c1370baf10ad15ebce5617950e91da447f979ddbe300",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "435ca9ec6b119a10bd8e7b2aadc804f64160e759c9baf3e35cb19b931c127c53",
+  "tasks": [
+    {
+      "exposure_id": "word.e806a36e0c829b77d1df9c5b9d81d1473b4f7cf08e8469dfef81a45cbf2ac9f7",
+      "item_id": "hsk1.word_44.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.word_44.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiànzài",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "сейчас, в данный момент",
+            "zh": "现在"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "吃饭",
+          "分",
+          "现在",
+          "电影"
+        ],
+        "pinyin": "",
+        "prompt": "сейчас, в данный момент",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "435ca9ec6b119a10bd8e7b2aadc804f64160e759c9baf3e35cb19b931c127c53",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

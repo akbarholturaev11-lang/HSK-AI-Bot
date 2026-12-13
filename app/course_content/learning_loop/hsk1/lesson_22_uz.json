@@ -1,0 +1,55 @@
+{
+  "digest": "a90b47338802c958adf77da2636093532708a9f598b2bf3bb29bb40702072817",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "2b29d4d9f135444fea06f4969541f748f4aef94b2d7f68bf7e5d8120ee72b700",
+  "tasks": [
+    {
+      "exposure_id": "word.3f0dd87e62c0c8e248def171d6b099d634c6efef5cc0549cf4d925fc2b4ead02",
+      "item_id": "hsk1.word_22.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.word_22.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jīntiān",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "bugun",
+            "zh": "今天"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "请",
+          "今天",
+          "号",
+          "问"
+        ],
+        "pinyin": "",
+        "prompt": "bugun",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "2b29d4d9f135444fea06f4969541f748f4aef94b2d7f68bf7e5d8120ee72b700",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

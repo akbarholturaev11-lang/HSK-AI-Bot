@@ -1,0 +1,55 @@
+{
+  "digest": "5788205e44ac199805b4553a4a8d277cd102f480e17ab9d9d81ccebc90415026",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b79108a5564f2f9045cdda2b807677fcb429fd3aadf976c5cd20a2bd220ce34f",
+  "tasks": [
+    {
+      "exposure_id": "word.ab8f4e977fd2608f78360c73d82813e6d8811e5887cb3ab6682d457a2830c756",
+      "item_id": "hsk3.word_98.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_98.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tèdiǎn",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "xususiyat",
+            "zh": "特点"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "奇怪",
+          "地",
+          "特点",
+          "种"
+        ],
+        "pinyin": "",
+        "prompt": "xususiyat",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "b79108a5564f2f9045cdda2b807677fcb429fd3aadf976c5cd20a2bd220ce34f",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

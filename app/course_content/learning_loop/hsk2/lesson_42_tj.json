@@ -1,0 +1,55 @@
+{
+  "digest": "09d6ae51e80ea92e5c9a7c29274b1d14b4ada601fda3091e86338d8652b2d30a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "dd89a504e10a1d1154b138580d08220fb1fe0398e2ded809cab620c11270b6f7",
+  "tasks": [
+    {
+      "exposure_id": "word.0b4eaa45a54421c10bbe207959870b96a91e6ca4848e7ec5baa84b2b36e9e02c",
+      "item_id": "hsk2.word_42.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.word_42.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wèntí",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "савол, мушкил",
+            "zh": "问题"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "欢迎",
+          "上班",
+          "问题",
+          "希望"
+        ],
+        "pinyin": "",
+        "prompt": "савол, мушкил",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "dd89a504e10a1d1154b138580d08220fb1fe0398e2ded809cab620c11270b6f7",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

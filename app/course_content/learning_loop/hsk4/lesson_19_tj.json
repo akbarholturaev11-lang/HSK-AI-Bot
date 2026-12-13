@@ -1,0 +1,55 @@
+{
+  "digest": "ee0c36486e9ed455543a20560e59f5e369b12709323d7dff5502a5e0c3de0dd1",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e6f67f6536c22b1d311422e56baa83bf450d967dbb7e7a0d2537fc2f1acb319c",
+  "tasks": [
+    {
+      "exposure_id": "word.e7026073f2354e42b26af53e943342d854affe6e809e31f91490cd49f94b8670",
+      "item_id": "hsk4.word_19.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_19.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xìnxīn",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "боварӣ",
+            "zh": "信心"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "紧张",
+          "挺",
+          "能力",
+          "信心"
+        ],
+        "pinyin": "",
+        "prompt": "боварӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e6f67f6536c22b1d311422e56baa83bf450d967dbb7e7a0d2537fc2f1acb319c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

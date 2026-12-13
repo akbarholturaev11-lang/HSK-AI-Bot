@@ -1,0 +1,55 @@
+{
+  "digest": "dd82ce633d6244406efc284bd7c5588aa3d6fee21bfa0a4dfc4174c20094a3d0",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "1b37499b3af56f4578df59d3e950c024d9bb2ff6be74db6eb7f4b0994048f457",
+  "tasks": [
+    {
+      "exposure_id": "word.fe7d8f15fa32dbd3305f3efc4cb9443323a6c31852cbbf0aa13abf8659cbecd3",
+      "item_id": "hsk4.word_26.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_26.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bùguǎn",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "независимо от",
+            "zh": "不管"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "不管",
+          "约会",
+          "准时",
+          "与"
+        ],
+        "pinyin": "",
+        "prompt": "независимо от",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "1b37499b3af56f4578df59d3e950c024d9bb2ff6be74db6eb7f4b0994048f457",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

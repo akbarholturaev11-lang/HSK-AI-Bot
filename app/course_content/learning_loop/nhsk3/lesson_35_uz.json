@@ -1,0 +1,55 @@
+{
+  "digest": "3c4d494b309d81ad67f6db6b3bd76044d354b838f8fad833f3bd1a8efad6cf59",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "98ddaa9ce61b0d10581d2c81fa4cbdca1c2186d3d219a626f2fe21408d8958bb",
+  "tasks": [
+    {
+      "exposure_id": "word.c03f76767e22aed3e48fba26ffce67d5e3709290d4548b973bc8017e5423c57f",
+      "item_id": "nhsk3.word_35.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_35.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "pāizhào",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "suratga olmoq",
+            "zh": "拍照"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "拍照",
+          "感兴趣",
+          "难看",
+          "大衣"
+        ],
+        "pinyin": "",
+        "prompt": "suratga olmoq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "98ddaa9ce61b0d10581d2c81fa4cbdca1c2186d3d219a626f2fe21408d8958bb",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

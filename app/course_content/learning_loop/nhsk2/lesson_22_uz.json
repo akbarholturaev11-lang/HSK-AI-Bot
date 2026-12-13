@@ -1,0 +1,55 @@
+{
+  "digest": "98188e724ebc908d40f5224b4596442557785c6cc915d92c8856f79ddcd76ca4",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e4d40b5200425f761fb8350128bf56bb305232428fb13a65e07be1c3637faadb",
+  "tasks": [
+    {
+      "exposure_id": "word.b9679b2907b4df200d6c3b6a4858caf2746b9d1d4d756abdc64f084f781a77d4",
+      "item_id": "nhsk2.word_22.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_22.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiàmian",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "past; pastki tomon",
+            "zh": "下面"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "面",
+          "下面",
+          "等",
+          "一会儿"
+        ],
+        "pinyin": "",
+        "prompt": "past; pastki tomon",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e4d40b5200425f761fb8350128bf56bb305232428fb13a65e07be1c3637faadb",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

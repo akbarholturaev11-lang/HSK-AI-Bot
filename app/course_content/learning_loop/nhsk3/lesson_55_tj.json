@@ -1,0 +1,54 @@
+{
+  "digest": "cc23235f884b7d44d8e06bbbb013e50f57eaeb9b55edd8d9e61f72524490a78a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "bec0019891fafb0f392b2aad8b4e2f55f118489eacfec8848245ddebd8b62bda",
+  "tasks": [
+    {
+      "exposure_id": "word.971a9c334257adaeaa8d9ecb10ca279defe20405f31073916e2f94147db8ceaf",
+      "item_id": "nhsk3.word_55.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_55.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "kāijī",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "дастгоҳро фурӯзон кардан",
+            "zh": "开机"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "声",
+          "而且",
+          "开机"
+        ],
+        "pinyin": "",
+        "prompt": "дастгоҳро фурӯзон кардан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "bec0019891fafb0f392b2aad8b4e2f55f118489eacfec8848245ddebd8b62bda",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

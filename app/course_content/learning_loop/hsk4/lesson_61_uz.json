@@ -1,0 +1,55 @@
+{
+  "digest": "3203be5a3eda2d7560fabe731542bef1262cfac4c50d1d19b74a2a0cf183968f",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0ac7dc3ffec1d6160cb7cc5ab883ccdff3be62d95003ca4f145b01e3c12fdcd0",
+  "tasks": [
+    {
+      "exposure_id": "word.7d9e550635ea2327d0c12315204ab948a6f692ef1c6ab55df67290bcc427b2af",
+      "item_id": "hsk4.word_61.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_61.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yàoshi",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "agar",
+            "zh": "要是"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "数字",
+          "要是",
+          "教授",
+          "说明"
+        ],
+        "pinyin": "",
+        "prompt": "agar",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0ac7dc3ffec1d6160cb7cc5ab883ccdff3be62d95003ca4f145b01e3c12fdcd0",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

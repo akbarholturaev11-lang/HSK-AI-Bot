@@ -1,0 +1,55 @@
+{
+  "digest": "a1c5617f9d6b03260e1e45223d2d582c48ab135df1859068c86707e041c65230",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "753c0f1d6c006d43100a90541ce6111ddaba41f0f1e70bf5649e1d5ccb1ddef0",
+  "tasks": [
+    {
+      "exposure_id": "word.b9a9a36da733fa57c9102c9033484c0d2d46e089f321dfff45030afa1f7d97e2",
+      "item_id": "hsk2.word_46.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_46.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jīdàn",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "яйцо",
+            "zh": "鸡蛋"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "鸡蛋",
+          "西瓜",
+          "哥哥",
+          "正在"
+        ],
+        "pinyin": "",
+        "prompt": "яйцо",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "753c0f1d6c006d43100a90541ce6111ddaba41f0f1e70bf5649e1d5ccb1ddef0",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

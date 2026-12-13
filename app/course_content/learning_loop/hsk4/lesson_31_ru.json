@@ -1,0 +1,55 @@
+{
+  "digest": "3f93da8549306182d59110260f88733dbb5b163c65606574537697989e4de0e1",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e6a92335dca3f1ea20df0ec003164d32e17970aec13b29e3a53d659131076ce5",
+  "tasks": [
+    {
+      "exposure_id": "word.39dcdf0fa08c5333657952ce6742f707c6eba6210450a8ff98f1063ad6d0f402",
+      "item_id": "hsk4.word_31.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_31.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shēngyi",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "бизнес, торговля",
+            "zh": "生意"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "积累",
+          "生意",
+          "并",
+          "谈"
+        ],
+        "pinyin": "",
+        "prompt": "бизнес, торговля",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "e6a92335dca3f1ea20df0ec003164d32e17970aec13b29e3a53d659131076ce5",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

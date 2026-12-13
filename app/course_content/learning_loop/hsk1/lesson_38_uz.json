@@ -1,0 +1,55 @@
+{
+  "digest": "0ab8473432dee43cf2615c7b3798cc2a7ce6c49569a32fde6675203d6b763731",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0c22afcdc389961afe86467618bd58a1bb6ee282372229217b15cbd91bb5040e",
+  "tasks": [
+    {
+      "exposure_id": "word.221b7354dc8349023fca135b4436605062dcba527a57860d2ecb5af0e7beafda",
+      "item_id": "hsk1.word_38.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.word_38.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "méiyǒu",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "yo‘q, mavjud emas",
+            "zh": "没有"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "能",
+          "后面",
+          "没有",
+          "这儿"
+        ],
+        "pinyin": "",
+        "prompt": "yo‘q, mavjud emas",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0c22afcdc389961afe86467618bd58a1bb6ee282372229217b15cbd91bb5040e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

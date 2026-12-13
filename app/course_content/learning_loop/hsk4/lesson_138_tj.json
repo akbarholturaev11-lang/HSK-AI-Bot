@@ -1,0 +1,55 @@
+{
+  "digest": "0a065fa1058702cb2c3061e114c2e5776e340691a5970e297b5eee0abf7a8522",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "393776f42149d2721bc8026269bc9114555dc1ac3803d9b6ada781706595827a",
+  "tasks": [
+    {
+      "exposure_id": "word.79cd136bd2e7f85b11d6c6c8a13ba86b2348dc2f69051d219aa05ffe24772a09",
+      "item_id": "hsk4.word_138.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_138.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qiānzhèng",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "раводид",
+            "zh": "签证"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "报名",
+          "签证",
+          "博士",
+          "表格"
+        ],
+        "pinyin": "",
+        "prompt": "раводид",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "393776f42149d2721bc8026269bc9114555dc1ac3803d9b6ada781706595827a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "fa6bc8fdb8a3d6a8c6361f7fe3a3e0fc310c490487869b4472a0b5c1d7d576d1",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "be0e1ad7efc3b607922296eb8a7ad58f567c123b17a5755a706220bd57d38b56",
+  "tasks": [
+    {
+      "exposure_id": "word.a598025dc0b56657628c334bf9506d0dd4f374ec6dcac1249bd470ac7ea1831e",
+      "item_id": "hsk1.word_32.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.word_32.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yǐzi",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "курсӣ",
+            "zh": "椅子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "狗",
+          "在",
+          "下面",
+          "椅子"
+        ],
+        "pinyin": "",
+        "prompt": "курсӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "be0e1ad7efc3b607922296eb8a7ad58f567c123b17a5755a706220bd57d38b56",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

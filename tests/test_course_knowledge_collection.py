@@ -17,7 +17,7 @@ from app.db.models.user import User
 from app.repositories.user_repo import UserRepository
 from app.services import course_knowledge_collection_service as collection
 from app.services.course_exercise_receipt_service import CourseExerciseReceiptService, ReceiptError, purge_expired_receipts
-from app.services.course_learning_loop_service import EXPERIMENT_ID, CourseLearningLoopService
+from app.services.course_learning_loop_service import EXPERIMENT_ID, RUN_SOURCE, CourseLearningLoopService
 from app.services.course_v3_parts import total_parts
 from tests import test_course_exercise_receipts as fixtures
 from tests.test_course_learning_loop_service import STAMP
@@ -363,7 +363,7 @@ class CollectionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_non_word_probe_history_cannot_consume_the_word_evidence_read_budget(self):
         await self.answer_word()
-        await self.add(*[Event(user_id=2, source=EXPERIMENT_ID, event_name="learning_loop_receipt_answered",
+        await self.add(*[Event(user_id=2, source=RUN_SOURCE, event_name="learning_loop_receipt_answered",
             dedupe_key=f"{EXPERIMENT_ID}:receipt:{uuid4()}:answered", created_at=self.stamp + timedelta(seconds=i),
             payload_json=json.dumps({"version": 1, "purpose": "probe_immediate"})) for i in (1, 2)])
         self.stamp += timedelta(seconds=3)

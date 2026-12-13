@@ -1,0 +1,55 @@
+{
+  "digest": "732167d6cccb1d7c846ce1b3971989a2a21b94a4fcbf54f96472db2ed4689c3e",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "065c49d982183acf30358b17f8e789e19546b05f5f06acbebc01fff3136cd4dc",
+  "tasks": [
+    {
+      "exposure_id": "word.d019af0bae2fab175be32396713d4c125c3968b74d8b871c2313bba6d2c67463",
+      "item_id": "hsk3.word_106.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_106.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "chéngjì",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "оценки, результат, успеваемость",
+            "zh": "成绩"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "信用卡",
+          "关心",
+          "成绩",
+          "东"
+        ],
+        "pinyin": "",
+        "prompt": "оценки, результат, успеваемость",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "065c49d982183acf30358b17f8e789e19546b05f5f06acbebc01fff3136cd4dc",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "f171982742a24eb00c2ccee2965963892ab22a27bca4b314d1dbf6302fbebea5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "93ea9f615234e105193439d345dd7d0a10f529c895b2d53bae999bebe6d175a2",
+  "tasks": [
+    {
+      "exposure_id": "word.2a1d1ac5fec2abddffbb1db10fbd683c1fc951b7a139ad1d244f96a195c07065",
+      "item_id": "hsk4.word_75.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_75.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wǎngqiú",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "теннис",
+            "zh": "网球"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "网球",
+          "放弃",
+          "国际",
+          "主意"
+        ],
+        "pinyin": "",
+        "prompt": "теннис",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "93ea9f615234e105193439d345dd7d0a10f529c895b2d53bae999bebe6d175a2",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

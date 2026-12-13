@@ -1,0 +1,55 @@
+{
+  "digest": "8dc0964c18f687800a60fdf3607d7951986fd2de68cc9e1be556ebd140e040da",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "5719e13b54b6e3036ae56849ba810d3443126d8c857789cc601e0f234a338ea9",
+  "tasks": [
+    {
+      "exposure_id": "word.5c498c2f54fc9298aa64495b4543c450ed71c989c36b51c40cf8ef04c2abd913",
+      "item_id": "nhsk1.word_12.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_12.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiějie",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "хоҳари калон",
+            "zh": "姐姐"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "还",
+          "喂",
+          "工作",
+          "姐姐"
+        ],
+        "pinyin": "",
+        "prompt": "хоҳари калон",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "5719e13b54b6e3036ae56849ba810d3443126d8c857789cc601e0f234a338ea9",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

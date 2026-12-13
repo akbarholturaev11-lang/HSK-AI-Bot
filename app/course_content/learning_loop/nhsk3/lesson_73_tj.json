@@ -1,0 +1,55 @@
+{
+  "digest": "3926bb7496c7ce75e1afa3bf3065a65815c7201ed920536175d44db89c4d8a2c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "647ce64ecc29cc10763b0b3577c102f7826c3104a81932dc0253b901b5510e62",
+  "tasks": [
+    {
+      "exposure_id": "word.d927a1010998e21baac82cb586528ecf155317ce39a2aa5aea1fa19e24acc3c2",
+      "item_id": "nhsk3.word_73.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_73.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shùxué",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "математика",
+            "zh": "数学"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "认真",
+          "数学",
+          "清楚",
+          "笔记"
+        ],
+        "pinyin": "",
+        "prompt": "математика",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "647ce64ecc29cc10763b0b3577c102f7826c3104a81932dc0253b901b5510e62",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

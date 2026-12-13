@@ -1,0 +1,55 @@
+{
+  "digest": "b134efb271c10019499e1ee1e6fa2149a1ce9597b36542c72a302010344dfaeb",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b120758108b7dcf3de0e05101d2fd412810d1328f14211ddd37e3df217745fcb",
+  "tasks": [
+    {
+      "exposure_id": "word.8ea337828895f6287552906d25316904ba8c7d854646c7e0b413c18061b88565",
+      "item_id": "hsk3.word_74.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_74.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "āyí",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "xola",
+            "zh": "阿姨"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "声音",
+          "阿姨",
+          "故事",
+          "叔叔"
+        ],
+        "pinyin": "",
+        "prompt": "xola",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "b120758108b7dcf3de0e05101d2fd412810d1328f14211ddd37e3df217745fcb",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

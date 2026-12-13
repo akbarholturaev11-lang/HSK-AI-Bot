@@ -1,0 +1,55 @@
+{
+  "digest": "4955371fbe394b6250d286638fb21a982e7f36abe3237d08c5e1874795856f0a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "98f2585910286a683efd2f6ea1f1ba92ccc8245c91a0df85c8f777ae3ed1e2d1",
+  "tasks": [
+    {
+      "exposure_id": "word.bd61fed37c2cc004773c2d3e4f0fc5d75645b2a032211ea1b6a983af4f0cd2c1",
+      "item_id": "hsk3.word_78.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_78.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jùzi",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "gap, jumla",
+            "zh": "句子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "发",
+          "句子",
+          "其他",
+          "完成"
+        ],
+        "pinyin": "",
+        "prompt": "gap, jumla",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "98f2585910286a683efd2f6ea1f1ba92ccc8245c91a0df85c8f777ae3ed1e2d1",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

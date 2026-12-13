@@ -1,0 +1,55 @@
+{
+  "digest": "4073a715c1575463f7a10558fb03b741cf0ab317ee71ac9395b97b99e38df1d9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "f81e7957805bbee33ca5f2532958d5810e03e51e95c3e84b2dda65f1e299c766",
+  "tasks": [
+    {
+      "exposure_id": "word.41444db5ec8687f5f7bbfeb11652b3aa513ab4f9c48968a79dae97522fc1d1f0",
+      "item_id": "hsk4.word_67.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_67.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yālì",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "фишор",
+            "zh": "压力"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "成为",
+          "回忆",
+          "发生",
+          "压力"
+        ],
+        "pinyin": "",
+        "prompt": "фишор",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "f81e7957805bbee33ca5f2532958d5810e03e51e95c3e84b2dda65f1e299c766",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "dc7b1b719738c327a75f8020c422d56557000b3d7225a60480bdd3f39338093f",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "3856a70a56d19dea941bdd97fc4bf68412bd9670f31b556493fd9d7a273ef9fc",
+  "tasks": [
+    {
+      "exposure_id": "word.09013afbd3cb3f3b5205fe1678cc96fa720062fa6e892ba7d7ee5bf7a14bac3f",
+      "item_id": "hsk3.word_19.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_19.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bǐsài",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "мусобиқа",
+            "zh": "比赛"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "绿",
+          "年级",
+          "照片",
+          "比赛"
+        ],
+        "pinyin": "",
+        "prompt": "мусобиқа",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "3856a70a56d19dea941bdd97fc4bf68412bd9670f31b556493fd9d7a273ef9fc",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

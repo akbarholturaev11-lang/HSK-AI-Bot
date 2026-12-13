@@ -1,0 +1,55 @@
+{
+  "digest": "c6f3272245a4e2e00053af0232f4bd960810d5c5bc1e65c24ca45ad4419314b2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "326581e67b4d9d58a28d6dc1eb792db3dee79092a453c371cd2f721eb5630c7e",
+  "tasks": [
+    {
+      "exposure_id": "word.c6629f89905c219fda858383668b88a9479e5e9e065764ff075257b003246ab0",
+      "item_id": "hsk2.word_64.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.word_64.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bǎi",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "сад (100)",
+            "zh": "百"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "次",
+          "玩儿",
+          "百",
+          "晴"
+        ],
+        "pinyin": "",
+        "prompt": "сад (100)",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "326581e67b4d9d58a28d6dc1eb792db3dee79092a453c371cd2f721eb5630c7e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

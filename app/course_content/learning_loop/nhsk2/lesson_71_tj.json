@@ -1,0 +1,55 @@
+{
+  "digest": "76e0e9da9adb10c8643d29a51135957c5690da509add2b2f4d79a2e53a7c497f",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "80fcaf093f2574d899df55fdf86a7082ae87a1d2cfb607d1273c5fa4373b0291",
+  "tasks": [
+    {
+      "exposure_id": "word.12a88af081842abe2850d6bf9456af57ba2dd108659502136c01805fba921928",
+      "item_id": "nhsk2.word_71.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk2.word_71.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jīchǎng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "фурудгоҳ",
+            "zh": "机场"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "机票",
+          "出门",
+          "机场",
+          "路"
+        ],
+        "pinyin": "",
+        "prompt": "фурудгоҳ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "80fcaf093f2574d899df55fdf86a7082ae87a1d2cfb607d1273c5fa4373b0291",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

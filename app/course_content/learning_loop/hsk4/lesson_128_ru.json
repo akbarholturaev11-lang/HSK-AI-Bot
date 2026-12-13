@@ -1,0 +1,55 @@
+{
+  "digest": "5e7814b9687c52002edbefc9ea1f04c442576c220d81bb423ee45b9928d7703d",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "72d365cec87582e27c39ea761cfac9d0311e63e1e1f122a3016d988c529823b6",
+  "tasks": [
+    {
+      "exposure_id": "word.395cdc9f63f37bd6fff69a492136f2af01eea0b4b34e29222bb7b68262db820d",
+      "item_id": "hsk4.word_128.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_128.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wēndù",
+            "source_ref": "active_words.27",
+            "speaker": "B",
+            "translation": "температура",
+            "zh": "温度"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "盒子",
+          "毛巾",
+          "温度",
+          "出差"
+        ],
+        "pinyin": "",
+        "prompt": "температура",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.27"
+      ],
+      "source_sha": "72d365cec87582e27c39ea761cfac9d0311e63e1e1f122a3016d988c529823b6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "3fbc21e615bfba25ed0ea945f463258b3abb4a60cc249434a58d41f1d4622e88",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "df0f502e7404ee3cbcac778da46cf854999f2d403df6356e804f9de279e4097b",
+  "tasks": [
+    {
+      "exposure_id": "word.f3f4547d2951c57da177560752813fd02bb7c2ba5cb8fa5b091dd71de114cd30",
+      "item_id": "hsk4.word_50.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_50.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "miǎnfèi",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "бесплатный",
+            "zh": "免费"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "修理",
+          "免费",
+          "举行",
+          "支持"
+        ],
+        "pinyin": "",
+        "prompt": "бесплатный",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "df0f502e7404ee3cbcac778da46cf854999f2d403df6356e804f9de279e4097b",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

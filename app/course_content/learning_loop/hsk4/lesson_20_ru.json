@@ -1,0 +1,55 @@
+{
+  "digest": "6801fd8b8be30f196f9b753ddc6fa11062d51991fa91cc11ab620d8fba31e2a5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "47b840da569ddaa756c4916e632a15b4489d5bff40c0f6d123d9884789967b05",
+  "tasks": [
+    {
+      "exposure_id": "word.a830c74cac78f7bcaf1ca83da121c592d7d927249ad754ce0d831aaa3c543a19",
+      "item_id": "hsk4.word_20.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_20.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "běnlái",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "изначально, вообще-то",
+            "zh": "本来"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "本来",
+          "负责",
+          "招聘",
+          "提供"
+        ],
+        "pinyin": "",
+        "prompt": "изначально, вообще-то",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "47b840da569ddaa756c4916e632a15b4489d5bff40c0f6d123d9884789967b05",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "a32d53b6131dbc49f59718ebcc1869c39c32ee6d62fb6f02565a9ca083dd72fe",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7acaaed7744f2aea71038524a7f15b6fd20fbb054c07f54486e76184ffeb1684",
+  "tasks": [
+    {
+      "exposure_id": "word.1069a5720d0280f207e8022e95f76d683c6266f379b76abf576be08b420d5508",
+      "item_id": "nhsk3.word_15.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_15.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dàngāo",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "tort",
+            "zh": "蛋糕"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "蛋糕",
+          "方便面",
+          "简单",
+          "只"
+        ],
+        "pinyin": "",
+        "prompt": "tort",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "7acaaed7744f2aea71038524a7f15b6fd20fbb054c07f54486e76184ffeb1684",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

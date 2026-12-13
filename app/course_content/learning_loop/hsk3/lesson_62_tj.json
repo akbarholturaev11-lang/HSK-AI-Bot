@@ -1,0 +1,55 @@
+{
+  "digest": "822341b8dc1aa1c287e45e06359827bc3850c3521e1d0d6e090d7a53ed9d8490",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a56d3b743a598b82a2088eacf016bc2ebd63ca8f08cd07c4f110a974fae29f67",
+  "tasks": [
+    {
+      "exposure_id": "word.b802cddf0f95417c05a711cdad96c7c00b4e4de019f13f31b4fbe0b68c0877bd",
+      "item_id": "hsk3.word_62.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_62.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hùzhào",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "шиноснома",
+            "zh": "护照"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "发现",
+          "包",
+          "护照",
+          "自己"
+        ],
+        "pinyin": "",
+        "prompt": "шиноснома",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "a56d3b743a598b82a2088eacf016bc2ebd63ca8f08cd07c4f110a974fae29f67",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "3ca28b4397c32e42446ddcfdc358606d211530e0c3cbdbce1741ea8320fff6fc",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "673dc5f1397c49ef33d284669f2e66747f2dac2824706282cd99be99e91a0849",
+  "tasks": [
+    {
+      "exposure_id": "word.36abc7412310ca451e133a07db3c36be7dd84593477bf80470f2f58fa409a5fd",
+      "item_id": "hsk2.word_8.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_8.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhīdào",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "bilmoq",
+            "zh": "知道"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "出",
+          "高",
+          "米",
+          "知道"
+        ],
+        "pinyin": "",
+        "prompt": "bilmoq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "673dc5f1397c49ef33d284669f2e66747f2dac2824706282cd99be99e91a0849",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

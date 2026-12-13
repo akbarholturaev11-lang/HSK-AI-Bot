@@ -1,0 +1,55 @@
+{
+  "digest": "5dbfd8691972fcd78c6e364adc1cdf370431beed0134f35626fc05d1a36d7823",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "efb4ebc9a8805f11e5ff2b506900fd0860d32072450480698c296af2c299e6ea",
+  "tasks": [
+    {
+      "exposure_id": "word.e024f8e27ccea68f6721ae2239f15a50ce4a9fb85d06c2fd534845b87382b994",
+      "item_id": "nhsk1.word_69.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.word_69.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "fàndiàn",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "ресторан",
+            "zh": "饭店"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "时候",
+          "知道",
+          "正在",
+          "饭店"
+        ],
+        "pinyin": "",
+        "prompt": "ресторан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "efb4ebc9a8805f11e5ff2b506900fd0860d32072450480698c296af2c299e6ea",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

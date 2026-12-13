@@ -1,0 +1,55 @@
+{
+  "digest": "1bbf793057fb9431ab1210291f4eef129dad6534b2d638d7795b5aae5247d3f9",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "309ebe255a34584c280f1349150e674e54676db6e1e3a80eebb1300b64691039",
+  "tasks": [
+    {
+      "exposure_id": "word.bda57fdcc36a5fffc9f6eb98aaef2e11e8778781a5c52023c96c9e391c4c9b35",
+      "item_id": "hsk4.word_118.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_118.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shěng",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "provinsiya",
+            "zh": "省"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "省",
+          "部分",
+          "苦",
+          "稍微"
+        ],
+        "pinyin": "",
+        "prompt": "provinsiya",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "309ebe255a34584c280f1349150e674e54676db6e1e3a80eebb1300b64691039",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

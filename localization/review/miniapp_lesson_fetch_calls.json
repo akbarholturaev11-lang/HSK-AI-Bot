@@ -27,7 +27,7 @@
     },
     {
       "ordinal": 3,
-      "line": 5047,
+      "line": 5064,
       "anchor": "loadLessonData(lv,l.n)",
       "owner": "startLesson",
       "intent": "interactive_lesson_after_reservation",

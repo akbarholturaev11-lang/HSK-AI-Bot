@@ -1,0 +1,55 @@
+{
+  "digest": "e0589cda7053642929548d4091e682f570d5d54328269531cb145312654a7c4c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "877578fb15b3dce861ef8a27b11c306bb34762f08ce0e30ffde1617be40d33e8",
+  "tasks": [
+    {
+      "exposure_id": "word.f27d073fcfb7318ab6edf319b557e4c96a4ad1dd45881ab38c6cf1cedd7d9b3b",
+      "item_id": "hsk1.word_39.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.word_39.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zuò",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "o'tirmoq",
+            "zh": "坐"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "这儿",
+          "能",
+          "坐",
+          "没有"
+        ],
+        "pinyin": "",
+        "prompt": "o'tirmoq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "877578fb15b3dce861ef8a27b11c306bb34762f08ce0e30ffde1617be40d33e8",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

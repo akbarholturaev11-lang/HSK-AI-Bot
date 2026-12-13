@@ -1,0 +1,55 @@
+{
+  "digest": "4d6de15fb4951b8ea21b669dc48eae5f2d3bd3027fdc29303997a1db7bdf5000",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "5588054c72daa67243fe44857a75efbc4de876f3b5e1240f02bb0809f6446560",
+  "tasks": [
+    {
+      "exposure_id": "word.da87af8d612b0d1d9ba1e9eadd1d4769e85361d2df5f1c90833fc23307ed5e30",
+      "item_id": "hsk4.word_133.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_133.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "gùyì",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "намеренно",
+            "zh": "故意"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "敲",
+          "千万",
+          "故意",
+          "怀疑"
+        ],
+        "pinyin": "",
+        "prompt": "намеренно",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "5588054c72daa67243fe44857a75efbc4de876f3b5e1240f02bb0809f6446560",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

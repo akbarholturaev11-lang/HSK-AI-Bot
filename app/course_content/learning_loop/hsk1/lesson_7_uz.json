@@ -1,0 +1,55 @@
+{
+  "digest": "90d6bbfc36e09ca135f8c299d722898f2a1015956ce5962456c47f6f25a1c64a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b4e4ca07d2e3a0185b0978bfd6a53a50c78c115808ae55979165613aafd53919",
+  "tasks": [
+    {
+      "exposure_id": "word.9098335629eea7ef66c4ac00470f67a88b73404fe3dd866aa9e40fee3cfd8ef0",
+      "item_id": "hsk1.word_7.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.word_7.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xuésheng",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "o'quvchi, talaba",
+            "zh": "学生"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "学生",
+          "老师",
+          "是",
+          "吗"
+        ],
+        "pinyin": "",
+        "prompt": "o'quvchi, talaba",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "b4e4ca07d2e3a0185b0978bfd6a53a50c78c115808ae55979165613aafd53919",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

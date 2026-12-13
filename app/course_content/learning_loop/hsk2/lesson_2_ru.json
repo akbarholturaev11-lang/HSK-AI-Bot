@@ -1,0 +1,55 @@
+{
+  "digest": "c6754e79f7337c230f8fe2c44fc4b89960b0db239bdcd9f73829be4b3f58cb9c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "404d954e4cd215235fdf589b8f488e5f9ffe1f39ae558875861ef1e6cd365437",
+  "tasks": [
+    {
+      "exposure_id": "word.f1583287fab98aa86dd33481a4b738fdb62cd85330dfc9b3111cd005b3eb55fa",
+      "item_id": "hsk2.word_2.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_2.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yùndòng",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "спорт; заниматься спортом",
+            "zh": "运动"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "运动",
+          "为什么",
+          "踢足球",
+          "也"
+        ],
+        "pinyin": "",
+        "prompt": "спорт; заниматься спортом",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "404d954e4cd215235fdf589b8f488e5f9ffe1f39ae558875861ef1e6cd365437",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

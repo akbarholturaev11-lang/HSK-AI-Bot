@@ -1,9 +1,50 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "hsk3.word_36.v1.mission"
+    ],
+    "can_do": {
+      "id": "hsk3.word_36.v1",
+      "model": {
+        "pinyin": "chídào",
+        "ru": "опаздывать",
+        "tj": "дер мондан",
+        "uz": "kech qolmoq",
+        "zh": "迟到"
+      },
+      "required_teaching_refs": [
+        "lesson:hsk3:36:section:1:card:1",
+        "lesson:hsk3:36:section:1:card:2",
+        "lesson:hsk3:36:section:1:card:3",
+        "lesson:hsk3:36:section:1:card:4",
+        "lesson:hsk3:36:section:1:card:5",
+        "lesson:hsk3:36:section:1:card:6",
+        "lesson:hsk3:36:section:1:card:7",
+        "lesson:hsk3:36:section:1:card:8",
+        "lesson:hsk3:36:section:1:card:9",
+        "lesson:hsk3:36:section:1:card:10",
+        "lesson:hsk3:36:section:1:card:11",
+        "lesson:hsk3:36:section:2:card:1",
+        "lesson:hsk3:36:section:2:card:2"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «опаздывать».",
+        "tj": "Калимаи чиниро бо маънои «дер мондан» мешиносам.",
+        "uz": "«kech qolmoq» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "hsk3.word_36.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 36,
     "level": "hsk3",
     "next_question": null,
@@ -14,7 +55,7 @@
     "track": "hsk20",
     "version": 1
   },
-  "digest": "c7cc640e8eee3bd991cee5150325df01f66a2c0c1b7244bae549fb7634c45868",
+  "digest": "5239b96cbaf2d0a12f06ee3bf0d6a10497013a4ec74d452669e8c4529e731dd2",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

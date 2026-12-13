@@ -1,0 +1,55 @@
+{
+  "digest": "e37b8bedfb344b5c6812a0ed776aa8e3b360ef095a994a94d2c9f8806a6bd789",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "820c283ede2c5f4aad12488492f7a76a09b756e60ccdf3308e0db657e06b2034",
+  "tasks": [
+    {
+      "exposure_id": "word.2f9cccde1beeae5acfb7c4aeabded33a51266ce71a81b3c2b01fef77289aeaa6",
+      "item_id": "hsk2.word_65.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.word_65.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zìjǐ",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "худ, худаш",
+            "zh": "自己"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "旅游",
+          "自己",
+          "跑步",
+          "百"
+        ],
+        "pinyin": "",
+        "prompt": "худ, худаш",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "820c283ede2c5f4aad12488492f7a76a09b756e60ccdf3308e0db657e06b2034",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

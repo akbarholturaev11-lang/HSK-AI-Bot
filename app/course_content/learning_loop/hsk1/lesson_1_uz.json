@@ -1,0 +1,54 @@
+{
+  "digest": "08ad232bc63cd74c200d3c501d18313a00d7335f572611e27ce02dea1746dee2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a2361b78545802084a937cdc46d1cec30c12e68d4bb4e435713a52af93fa56d8",
+  "tasks": [
+    {
+      "exposure_id": "word.5f023af1aad36031b18ece333e14d17d5435a1d8617550a99a404da784e4d15e",
+      "item_id": "hsk1.word_1.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.word_1.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hǎo",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "yaxshi, ajoyib",
+            "zh": "好"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "好",
+          "您",
+          "你"
+        ],
+        "pinyin": "",
+        "prompt": "yaxshi, ajoyib",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a2361b78545802084a937cdc46d1cec30c12e68d4bb4e435713a52af93fa56d8",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

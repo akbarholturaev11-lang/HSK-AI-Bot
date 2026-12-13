@@ -1,0 +1,55 @@
+{
+  "digest": "52995a5efe72001b120caa4a18a9d5bb2802c6d174e13b6828273ff1b6792642",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "12a2bb9b683bbde38f59961603671003ae73489c6f04358c9792f74b132f9a81",
+  "tasks": [
+    {
+      "exposure_id": "word.9a2ac0771c3246a28e9f836b0e048a98d95ba235ea6d6ffbd41b46e4e07b8ca9",
+      "item_id": "hsk1.word_36.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk1.word_36.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhuōzi",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "миз",
+            "zh": "桌子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "桌子",
+          "电脑",
+          "上",
+          "和"
+        ],
+        "pinyin": "",
+        "prompt": "миз",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "12a2bb9b683bbde38f59961603671003ae73489c6f04358c9792f74b132f9a81",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

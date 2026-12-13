@@ -1,0 +1,55 @@
+{
+  "digest": "3e130c9950b3154d4c315a7808bce6b82300f825762735536d18fda30c2ebdf1",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "47ed8476b50a1b6bc635e5baf4277dcc379e5e33240d03e62ba21a88fb71bfd3",
+  "tasks": [
+    {
+      "exposure_id": "word.d1d92a3d178d1bbe49fa951759598c0573c2a3d02f6e8838a32a44e234dcd210",
+      "item_id": "nhsk3.word_74.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_74.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "hēibǎn",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "доска",
+            "zh": "黑板"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "黑板",
+          "作业",
+          "清楚",
+          "遍"
+        ],
+        "pinyin": "",
+        "prompt": "доска",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "47ed8476b50a1b6bc635e5baf4277dcc379e5e33240d03e62ba21a88fb71bfd3",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

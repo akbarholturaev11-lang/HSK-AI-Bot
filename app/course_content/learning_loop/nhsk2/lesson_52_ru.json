@@ -1,0 +1,55 @@
+{
+  "digest": "3ec0496933101e27bd3b4eb53660d58f2495674939be11fce6d75bda97b2f6f6",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "1a385c7f1128d680af89e410226e2b4cf828da6b033121708882a6385f1ee905",
+  "tasks": [
+    {
+      "exposure_id": "word.b2620983a0bcbf4b02992347b5ec4f69d89b0ecfe14aa65f32aef62b40cdc637",
+      "item_id": "nhsk2.word_52.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_52.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tóu",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "голова",
+            "zh": "头"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "笑",
+          "动",
+          "疼",
+          "头"
+        ],
+        "pinyin": "",
+        "prompt": "голова",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "1a385c7f1128d680af89e410226e2b4cf828da6b033121708882a6385f1ee905",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

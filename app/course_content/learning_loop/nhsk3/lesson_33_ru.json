@@ -1,0 +1,55 @@
+{
+  "digest": "999023a773bb7bc62a1659a94e1f664bd43f33c359be9ed465d905e8064741cc",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a483c6b8857f613d1fcfd0673572556460fccbc698fbc73cc4fe3c31be2b528d",
+  "tasks": [
+    {
+      "exposure_id": "word.09923398c5ed7596e3f6141f4ea9550f0bdc1b19c895050cfbf99dea99a0e09e",
+      "item_id": "nhsk3.word_33.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_33.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shān",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "гора",
+            "zh": "山"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "终于",
+          "山",
+          "满意",
+          "总是"
+        ],
+        "pinyin": "",
+        "prompt": "гора",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "a483c6b8857f613d1fcfd0673572556460fccbc698fbc73cc4fe3c31be2b528d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

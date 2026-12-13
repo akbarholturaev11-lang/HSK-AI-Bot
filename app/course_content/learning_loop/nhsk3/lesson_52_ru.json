@@ -1,0 +1,55 @@
+{
+  "digest": "a302dcd6b8887edea6349f757916503fbe72860937b11337577c121e73d8ab40",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "329aa578e934d99f8c30b8c89e330116f03acb8e52e655dbf7256a14537c4031",
+  "tasks": [
+    {
+      "exposure_id": "word.f862d48148f9c0dca06d0b02afd957468a8a9f0b512617044840d3811668bcf8",
+      "item_id": "nhsk3.word_52.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_52.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xīguā",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "арбуз",
+            "zh": "西瓜"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "新鲜",
+          "公斤",
+          "西瓜",
+          "甜"
+        ],
+        "pinyin": "",
+        "prompt": "арбуз",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "329aa578e934d99f8c30b8c89e330116f03acb8e52e655dbf7256a14537c4031",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,9 +1,43 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "teaching_unavailable",
+    "available_task_ids": [
+      "nhsk3.word_40.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk3.word_40.v1",
+      "model": {
+        "pinyin": "shuǐpíng",
+        "ru": "уровень",
+        "tj": "сатҳ",
+        "uz": "daraja; saviya",
+        "zh": "水平"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk3:40:section:2:card:1",
+        "lesson:nhsk3:40:section:2:card:2",
+        "lesson:nhsk3:40:section:2:card:3",
+        "lesson:nhsk3:40:section:2:card:4",
+        "lesson:nhsk3:40:section:2:card:5",
+        "lesson:nhsk3:40:section:2:card:6"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «уровень».",
+        "tj": "Калимаи чиниро бо маънои «сатҳ» мешиносам.",
+        "uz": "«daraja; saviya» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "nhsk3.word_40.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 40,
     "level": "nhsk3",
     "next_question": {
@@ -18,7 +52,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "58d14fc81b723545356175059095a78ed2ecbd2f81fc0cca50a48d326f8d0e09",
+  "digest": "94df4cf54f7ac905914edcd561fb272c32dbf1241885ca15af16bf420c86a281",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

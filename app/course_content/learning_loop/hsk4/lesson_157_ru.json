@@ -1,0 +1,55 @@
+{
+  "digest": "2842bdfe0135a780ead75fb8688192cb55af006cc6c6965fc4bf2e8e597cf5aa",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "2c6059c7269ebafd59879a7ac2f843bf5f4800b54b301c47501bdb145671407a",
+  "tasks": [
+    {
+      "exposure_id": "word.cc8a7740a09c0d293bfb6ebffe89f618750765464a2c7c3f00e171c3870a239c",
+      "item_id": "hsk4.word_157.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_157.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "mìmǎ",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "пароль",
+            "zh": "密码"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "受不了",
+          "密码",
+          "安全",
+          "使"
+        ],
+        "pinyin": "",
+        "prompt": "пароль",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "2c6059c7269ebafd59879a7ac2f843bf5f4800b54b301c47501bdb145671407a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

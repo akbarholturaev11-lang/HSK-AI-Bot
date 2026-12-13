@@ -1,0 +1,55 @@
+{
+  "digest": "cb1b6310973f68c7cd303d66d1ddb6bd4083e2e0e0e732e82d233297a57ec9cf",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "bfb3c5d3627512768b50a9a9b8e0eb941a11a3adef4328f4863e7d5ba81f7562",
+  "tasks": [
+    {
+      "exposure_id": "word.3a2a264212eb66fb2de5021859139dabfd2aedd1521108c51eb2d1c7e331f2f5",
+      "item_id": "hsk2.word_10.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_10.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yào",
+            "source_ref": "active_words.5",
+            "speaker": "B",
+            "translation": "лекарство",
+            "zh": "药"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "药",
+          "生病",
+          "每",
+          "时间"
+        ],
+        "pinyin": "",
+        "prompt": "лекарство",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.5"
+      ],
+      "source_sha": "bfb3c5d3627512768b50a9a9b8e0eb941a11a3adef4328f4863e7d5ba81f7562",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

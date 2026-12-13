@@ -1,0 +1,55 @@
+{
+  "digest": "93187a1ff6656b8cf9f3e480ea9ef085f3e0f7dd94d964ced2d54b5a280b3080",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "3692961e1bd38242b520be0222732dc3a4acb3efc9455cf62561ba9e906f1e3f",
+  "tasks": [
+    {
+      "exposure_id": "word.cf4f66b8064f53fb4687a57840bfa476b6651c111c4464fc43be06f8cbbcdcf0",
+      "item_id": "nhsk2.word_63.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_63.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "kěnéng",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "возможно; мочь",
+            "zh": "可能"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "可能",
+          "上网",
+          "里面",
+          "笔"
+        ],
+        "pinyin": "",
+        "prompt": "возможно; мочь",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "3692961e1bd38242b520be0222732dc3a4acb3efc9455cf62561ba9e906f1e3f",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

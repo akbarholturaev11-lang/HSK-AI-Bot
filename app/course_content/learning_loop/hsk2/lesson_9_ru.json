@@ -1,0 +1,55 @@
+{
+  "digest": "76d843f1feea0e51744ef7a33c3c009f6160344321b0d2df2352893a347689ee",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c2f0629e2956205194b21097b5dcd564963297d531cce616e1cc22e1e5bb21b2",
+  "tasks": [
+    {
+      "exposure_id": "word.790def7aa872cff4d2f19987248ea608162e5504237d343d7741a4a577b85e7d",
+      "item_id": "hsk2.word_9.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_9.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shíjiān",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "время",
+            "zh": "时间"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "休息",
+          "知道",
+          "时间",
+          "忙"
+        ],
+        "pinyin": "",
+        "prompt": "время",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c2f0629e2956205194b21097b5dcd564963297d531cce616e1cc22e1e5bb21b2",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

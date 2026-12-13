@@ -1,0 +1,55 @@
+{
+  "digest": "f5bd80474470461b756cbc1af2a0746fded4692b2b5b14d78a4bd2b0d38641e8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a041674dd89ba58e50077c60fe2c74e0cce4ab85004fec5c30e8104f8f5f124a",
+  "tasks": [
+    {
+      "exposure_id": "word.2273dd26a9a093c8ea6846357cb4c870093a807a2243e2649b28d8c85a75ef9b",
+      "item_id": "nhsk3.word_37.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_37.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "diàn",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "электричество",
+            "zh": "电"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "电",
+          "封",
+          "干",
+          "收到"
+        ],
+        "pinyin": "",
+        "prompt": "электричество",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "a041674dd89ba58e50077c60fe2c74e0cce4ab85004fec5c30e8104f8f5f124a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

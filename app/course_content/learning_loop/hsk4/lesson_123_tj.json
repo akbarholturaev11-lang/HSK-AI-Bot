@@ -1,0 +1,55 @@
+{
+  "digest": "b27a1893ec84ec4f904d0f439ac9f17dfbe6c9dc4fe8cfca5d45e96ea114d3a2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0461a4fd3153f56930cf3a8a68f05709bbfc7a6929c84a579fa0e18f3c4dd1ec",
+  "tasks": [
+    {
+      "exposure_id": "word.dfb58d257ee7aaa59ab0391432387f710719728ffcb212ff392ede3c88ad478c",
+      "item_id": "hsk4.word_123.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_123.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "sùdù",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "суръат",
+            "zh": "速度"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "扔",
+          "以",
+          "地球",
+          "速度"
+        ],
+        "pinyin": "",
+        "prompt": "суръат",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "0461a4fd3153f56930cf3a8a68f05709bbfc7a6929c84a579fa0e18f3c4dd1ec",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

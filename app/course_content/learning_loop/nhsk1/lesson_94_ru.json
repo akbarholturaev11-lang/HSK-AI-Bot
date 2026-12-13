@@ -1,0 +1,55 @@
+{
+  "digest": "e398deb7a46f536bd5127bd1a1e61f3ab8ac1c23ba4d04110dd43d63c4b23344",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7d348d0903307f122db8b266652d7aacd55e38b754fa52964d54d550d797496b",
+  "tasks": [
+    {
+      "exposure_id": "word.cf7073d02b4692a566ac7d53e6842001d20e3380671917fc96ddfd4e2ace2b7f",
+      "item_id": "nhsk1.word_94.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.word_94.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhōngxué",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "средняя школа",
+            "zh": "中学"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "中学",
+          "上",
+          "明年",
+          "小学"
+        ],
+        "pinyin": "",
+        "prompt": "средняя школа",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7d348d0903307f122db8b266652d7aacd55e38b754fa52964d54d550d797496b",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

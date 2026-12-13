@@ -1,0 +1,55 @@
+{
+  "digest": "a3b90723742035499559f7fa26bed9868754cf0ae82447a0557c1850f841acc4",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "39716b61d9a044036f29fbf4ba44417554a6818d2d7778c05fccc5032592e454",
+  "tasks": [
+    {
+      "exposure_id": "word.eb240c6eefaadb99750dbe232e9d711b50cde875d5abd2955ba4cce02053cf05",
+      "item_id": "nhsk1.word_15.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_15.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "gōngzuò",
+            "source_ref": "active_words.10",
+            "speaker": "B",
+            "translation": "ish; ishlamoq",
+            "zh": "工作"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "工作",
+          "姐姐",
+          "国",
+          "的"
+        ],
+        "pinyin": "",
+        "prompt": "ish; ishlamoq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.10"
+      ],
+      "source_sha": "39716b61d9a044036f29fbf4ba44417554a6818d2d7778c05fccc5032592e454",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

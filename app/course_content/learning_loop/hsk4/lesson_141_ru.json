@@ -1,0 +1,55 @@
+{
+  "digest": "d8007e9cf9468f599590628ad8e14fe90e2832b4f057f82dbb9c74fa5c33af4a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "8d3ceba731acef14cedfd4bf80e041171d0d0cea8ee27cf525b436dd100e7258",
+  "tasks": [
+    {
+      "exposure_id": "word.7e9d036eb2a7ed9222ee4d36cd846c36012857ea572e10e377a8fd98522b90a0",
+      "item_id": "hsk4.word_141.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_141.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiāoqū",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "пригород",
+            "zh": "郊区"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "到底",
+          "郊区",
+          "呀",
+          "失望"
+        ],
+        "pinyin": "",
+        "prompt": "пригород",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "8d3ceba731acef14cedfd4bf80e041171d0d0cea8ee27cf525b436dd100e7258",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

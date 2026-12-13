@@ -1,0 +1,55 @@
+{
+  "digest": "41b0c64ef47168fd1268bbc4a6aa77d87301b4931552a379365ffccbba4d2976",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e8cff4752e875d9397b843f87132e75deb3e41dabd4b882b80dbb9fbb09c4f46",
+  "tasks": [
+    {
+      "exposure_id": "word.38edb730a057c4d822896a54c58160f4be4f331893051ad4c31ac3ed360f5bd3",
+      "item_id": "hsk2.word_26.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_26.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yángròu",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "баранина",
+            "zh": "羊肉"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "外",
+          "自行车",
+          "门",
+          "羊肉"
+        ],
+        "pinyin": "",
+        "prompt": "баранина",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "e8cff4752e875d9397b843f87132e75deb3e41dabd4b882b80dbb9fbb09c4f46",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "78fd4f8cd5c1686546002270da1d449775e30f4fd8c0a070bb6162f3c3198213",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "39fa5b332d7e99c7f8bc6202c74557cd33ca72832c35f73b47bf5c7466e3b1f4",
+  "tasks": [
+    {
+      "exposure_id": "word.6802891934138ae88173fab3fcd5387cd91f183143e709b02599d0b06add6d44",
+      "item_id": "hsk4.word_42.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_42.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yàngzi",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "ko'rinish, shakl",
+            "zh": "样子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "考虑",
+          "标准",
+          "样子",
+          "实际"
+        ],
+        "pinyin": "",
+        "prompt": "ko'rinish, shakl",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "39fa5b332d7e99c7f8bc6202c74557cd33ca72832c35f73b47bf5c7466e3b1f4",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

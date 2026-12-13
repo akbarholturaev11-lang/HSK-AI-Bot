@@ -1,0 +1,55 @@
+{
+  "digest": "5815fe86fe9b423baa74cf02fb36c608b3f3d008f5c4d6813d5ed80407480436",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "11ac50ad1395b3a092a1d30b8feed51d639faf59c086dadf270dfc5f0dcd4c09",
+  "tasks": [
+    {
+      "exposure_id": "word.d1442dbe39d369d3202bfc9aea59ec5d7192a4d90bf47917ca4c4316e7875571",
+      "item_id": "nhsk2.word_8.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_8.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wǎngshang",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "internetda",
+            "zh": "网上"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "名",
+          "网上",
+          "外国",
+          "间"
+        ],
+        "pinyin": "",
+        "prompt": "internetda",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "11ac50ad1395b3a092a1d30b8feed51d639faf59c086dadf270dfc5f0dcd4c09",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

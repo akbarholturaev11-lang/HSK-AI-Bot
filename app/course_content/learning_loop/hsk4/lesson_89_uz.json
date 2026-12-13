@@ -1,0 +1,55 @@
+{
+  "digest": "1b3904c4dd35897be677e024e031a942c3abb2d6d6135726a7f38047cf59b5f8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d3e0f56785bf5a7df83319f90c26b4ef2c34e5ba23ae14618af04d5ce2e8d708",
+  "tasks": [
+    {
+      "exposure_id": "word.e52f27ab38af695c65380ac9383752890c8db582d0b742aeb7939cff98add4b8",
+      "item_id": "hsk4.word_89.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_89.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiàngpí",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "o‘chirg‘ich",
+            "zh": "橡皮"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "等",
+          "由于",
+          "比如",
+          "橡皮"
+        ],
+        "pinyin": "",
+        "prompt": "o‘chirg‘ich",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "d3e0f56785bf5a7df83319f90c26b4ef2c34e5ba23ae14618af04d5ce2e8d708",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

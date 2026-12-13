@@ -1,0 +1,55 @@
+{
+  "digest": "c99209336efeaa3a865b7ddd67e8b14be5a44bc45b4cb566edc64f1800db6e8c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d3e351eaec7bf62fa900b4daf75847ae58e6858be6d0e63cadc65621622513b4",
+  "tasks": [
+    {
+      "exposure_id": "word.2996d7a6e4afbfda17ae557e958088b4877fce927cfbc0efdb7a11ea5d0135c7",
+      "item_id": "nhsk2.word_62.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_62.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lǐmian",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "ichi; ichkarida",
+            "zh": "里面"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "洗手间",
+          "希望",
+          "里面",
+          "上面"
+        ],
+        "pinyin": "",
+        "prompt": "ichi; ichkarida",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "d3e351eaec7bf62fa900b4daf75847ae58e6858be6d0e63cadc65621622513b4",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

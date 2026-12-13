@@ -36,7 +36,11 @@ class LearningLoopContentTests(unittest.TestCase):
         self.assertEqual(self.summary["available_parts"] + sum(self.summary["fallback_parts"].values()), 746)
         reviewed = json.loads((ROOT / compiler.REVIEW_PATH).read_text())["entries"]
         self.assertEqual(self.summary["reviewed_objectives"], len(reviewed))
-        self.assertTrue(0 < self.summary["available_parts"] < 746)
+        self.assertEqual(self.summary["available_parts"], 746)
+        self.assertEqual(self.summary["fallback_parts"], {})
+        self.assertEqual(self.summary["dialogue_parts"], 215)
+        self.assertEqual(self.summary["word_parts"], 531)
+        self.assertEqual(self.summary["probe_parts"], 214)
         reviewed_sources = {(row["level"], row["source_lesson"]) for row in reviewed}
         source_parts = [(json.loads(path.read_text())["level"],
                          json.loads(path.read_text())["source_lesson"]) for path in self.before]
@@ -46,11 +50,50 @@ class LearningLoopContentTests(unittest.TestCase):
         for path, digest in self.before.items():
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest, str(path))
 
+    def test_new_missions_have_one_reviewed_word_and_no_common_measurement(self):
+        rows, label, statement = compiler.word_reviews(ROOT)
+        self.assertEqual(len(rows), 531)
+        for part, row in rows.items():
+            level, order = part.split("/")
+            prefix = f"{level}/lesson_{order}_"
+            body = self.outputs[prefix + "sidecar.json"]["content"]
+            self.assertEqual(body["source_sha"], row["source_sha"])
+            self.assertFalse(body["probe_task_ids"])
+            self.assertEqual(body["content_version"], "learning_loop_words_v1")
+            model = body["can_do"]["model"]
+            keys = set()
+            for lang in LOCALES:
+                raw, = self.outputs[prefix + lang + ".json"]["tasks"]
+                task = receipts.ReceiptSnapshot.model_validate(raw)
+                self.assertEqual(task.source_refs, ["active_words." + str(row["index"])])
+                self.assertEqual(task.question.prompt, model[lang])
+                self.assertEqual(task.question.options[task.question.answer_index], row["zh"])
+                self.assertNotIn(row["zh"], task.question.prompt)
+                self.assertFalse(task.key_exposed)
+                self.assertEqual(task.presentation.before_answer()["turns"], [])
+                self.assertEqual(task.presentation.after_answer()["model"]["zh"], row["zh"])
+                self.assertEqual(task.presentation.after_answer()["model"]["translation"], model[lang])
+                keys.add(task.exposure_key(level, int(order)))
+            self.assertEqual(len(keys), 1)
+        raw = self.outputs["hsk1/lesson_1_uz.json"]["tasks"][0]
+        for field, value in (("purpose", "formative"), ("source_refs", ["active_words.999"]),
+                             ("rubric_version", "source_response_v1")):
+            with self.assertRaises(ValueError):
+                receipts.ReceiptSnapshot.model_validate({**raw, field: value})
+        lesson = json.loads((ROOT / "app/static/course_v3_data/hsk1/lesson_01.json").read_bytes())
+        row = rows["hsk1/1"]
+        for patch in ({"source_sha": "0"*64}, {"index": -1},
+                      {"distractors": [row["zh"], row["zh"]]}, {"distractors": ["unseen", "unseen2"]}):
+            with self.assertRaises(ValueError):
+                compiler.word_mission({**row, **patch}, lesson, [], dict(level="hsk1", lesson_order=1,
+                    source_sha=row["source_sha"]), label, statement)
+
     def test_same_task_in_another_family_part_or_locale_never_becomes_unseen_again(self):
         tasks = [receipts.ReceiptSnapshot.model_validate(task) for path, bundle in self.outputs.items()
                  if path.endswith("_uz.json") for task in bundle["tasks"]]
         self.assertTrue(tasks)
-        scene, mission = tasks[:2]
+        scene = next(task for task in tasks if task.purpose == "formative")
+        mission = next(task for task in tasks if task.purpose == "mission" and task.objective_id == scene.objective_id)
         self.assertNotEqual(scene.item_id, mission.item_id)
         self.assertEqual(scene.exposure_key("hsk1", 2), mission.exposure_key("hsk1", 3))
         legacy = mission.model_copy(update={"exposure_id": None})
@@ -74,7 +117,7 @@ class LearningLoopContentTests(unittest.TestCase):
                 self.assertEqual((revealed["zh"], revealed["pinyin"], revealed["translation"]),
                                  (target.zh, target.pinyin, target.translation))
                 changed = copy.deepcopy(raw)
-                changed["presentation"]["turns"][1]["zh"] = "错误"
+                changed["presentation"]["turns"][task.presentation.target_turn_index]["zh"] += "错"
                 with self.assertRaises(ValueError):
                     receipts.ReceiptSnapshot.model_validate(changed)
 
@@ -145,7 +188,7 @@ class LearningLoopContentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             private = root / compiler.OUTPUT_PATH
-            for relative in (compiler.REVIEW_PATH, compiler.P3_PATH, source.relative_to(ROOT)):
+            for relative in (compiler.REVIEW_PATH, compiler.WORD_REVIEW_PATH, compiler.P3_PATH, source.relative_to(ROOT)):
                 target = root / relative; target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / relative, target)
             for relative in (name, f"{level}/lesson_{order}_sidecar.json"):
@@ -232,7 +275,10 @@ class LearningLoopContentTests(unittest.TestCase):
                     continue
                 task = receipts.ReceiptSnapshot.model_validate(raw)
                 shown = task.presentation.before_answer()
-                self.assertEqual(shown["setting"], reviewed[task.objective_id])
+                if task.rubric_version == "word_recognition_v1":
+                    self.assertEqual(shown["setting"], "classroom")
+                else:
+                    self.assertEqual(shown["setting"], reviewed[task.objective_id])
                 self.assertIn(shown["partner"], CAST)
                 self.assertEqual(partners.setdefault(task.objective_id, shown["partner"]), shown["partner"])
         self.assertEqual(set(partners.values()), set(CAST))

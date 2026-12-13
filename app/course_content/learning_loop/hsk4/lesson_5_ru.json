@@ -1,0 +1,55 @@
+{
+  "digest": "68ce576ef763c16c7927b2713a205ffbeb2cde5d24dce5f231e7d47b1b98a5b5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "fcbe2263e43edd11b1e931ba815db6b95c75526aae9609482a4691240a974186",
+  "tasks": [
+    {
+      "exposure_id": "word.371dde7bddd3f4f50613aec9120ecbf2db01587e2329789e5817522abf0b862e",
+      "item_id": "hsk4.word_5.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_5.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "quēdiǎn",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "недостаток",
+            "zh": "缺点"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "羡慕",
+          "缺点",
+          "够",
+          "接受"
+        ],
+        "pinyin": "",
+        "prompt": "недостаток",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "fcbe2263e43edd11b1e931ba815db6b95c75526aae9609482a4691240a974186",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "f921d6811e94fdb728cfeea125142e6f6b714d42374a9897ad481bd4d2925283",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "469d9de1c4d60b1cace3b17a5ee5692c355319ccaf44597c89c660e44936ed19",
+  "tasks": [
+    {
+      "exposure_id": "word.966bd13395d75fb7011cb5c7dcf52d52c0f9c44471f1835839b00a44ffa1932b",
+      "item_id": "nhsk3.word_7.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_7.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhàopiàn",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "фотография",
+            "zh": "照片"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "帮助",
+          "带",
+          "不见",
+          "照片"
+        ],
+        "pinyin": "",
+        "prompt": "фотография",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "469d9de1c4d60b1cace3b17a5ee5692c355319ccaf44597c89c660e44936ed19",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

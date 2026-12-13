@@ -1,0 +1,55 @@
+{
+  "digest": "124f88e934c6ee4b06dbfa02866e391e2ba95139301f3b13775f77e100e5db61",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c2b71a833b20b21eb473d94fa160bfc607638469b34cfc125a0b859f08faa270",
+  "tasks": [
+    {
+      "exposure_id": "word.cd0b758e8dcb05e15c6a4c4ddbd159920cd6fe4090507ed7a22d85ae55b42552",
+      "item_id": "nhsk1.word_18.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_18.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "māma",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "ona; mama",
+            "zh": "妈妈"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "妈妈",
+          "口",
+          "爸爸",
+          "妹妹"
+        ],
+        "pinyin": "",
+        "prompt": "ona; mama",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "c2b71a833b20b21eb473d94fa160bfc607638469b34cfc125a0b859f08faa270",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

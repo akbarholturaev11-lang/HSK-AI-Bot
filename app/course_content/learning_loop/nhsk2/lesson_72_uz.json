@@ -1,0 +1,55 @@
+{
+  "digest": "83642d237573dcbbaa20b55e779c40f734867bb79f45087fed7b9ea2f8f29127",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d60e761885e905fb1d0d900ce1799a003f6aee99198145abbe47eae4862831b4",
+  "tasks": [
+    {
+      "exposure_id": "word.4e22e7cff1609eefb634d67295887d0b314d9cf373456553aba2a2ccde157231",
+      "item_id": "nhsk2.word_72.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_72.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "niǎo",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "qush",
+            "zh": "鸟"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "鸟",
+          "机票",
+          "飞",
+          "好像"
+        ],
+        "pinyin": "",
+        "prompt": "qush",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "d60e761885e905fb1d0d900ce1799a003f6aee99198145abbe47eae4862831b4",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

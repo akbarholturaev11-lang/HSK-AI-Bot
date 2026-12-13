@@ -1,0 +1,55 @@
+{
+  "digest": "2605d3649b08cc45df587ba03ca9794241725067e4b6678b9aaa11cd26862145",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "060dcf99ab85770d72b3b6e8ae019294f2174d43c7d129a5fb8f7b88a0aa73d0",
+  "tasks": [
+    {
+      "exposure_id": "word.d7c73a0eccf5b45df334e013145d957a68b526ef7dade34222e7c9c89d533f84",
+      "item_id": "hsk2.word_59.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk2.word_59.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qiānbǐ",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "қалами оддӣ",
+            "zh": "铅笔"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "手",
+          "铅笔",
+          "拿",
+          "着"
+        ],
+        "pinyin": "",
+        "prompt": "қалами оддӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "060dcf99ab85770d72b3b6e8ae019294f2174d43c7d129a5fb8f7b88a0aa73d0",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

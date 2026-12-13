@@ -1,0 +1,55 @@
+{
+  "digest": "8827cc7427db4d67a364e019e4c10e303bfb2013394e57ee61247373929b72ab",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d5c36eeb811b44ea2a0a2674afc66bb391fa1e01970a5d3fb801bd4931f95903",
+  "tasks": [
+    {
+      "exposure_id": "word.315240d34cfeb7543faba3cbed043ad7c456d9c2aae2a982c81957cc4ba2c93d",
+      "item_id": "hsk4.word_85.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_85.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "fānyì",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "переводчик; переводить",
+            "zh": "翻译"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "翻译",
+          "兴奋",
+          "拉",
+          "确实"
+        ],
+        "pinyin": "",
+        "prompt": "переводчик; переводить",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "d5c36eeb811b44ea2a0a2674afc66bb391fa1e01970a5d3fb801bd4931f95903",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

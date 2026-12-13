@@ -1,0 +1,55 @@
+{
+  "digest": "a792c85d2e97eb287a1dbe541bf5e9785ac18172ed48b63a64c88990c1eb48e2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "baed3731f33014f8708c848911cb354d61e52f102458bfa0bcb52c937b34549c",
+  "tasks": [
+    {
+      "exposure_id": "word.872ba79ad662222f510b43f1f7737834d0e683829ecba2d5125cd95246e87ca5",
+      "item_id": "hsk3.word_31.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_31.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "gāngcái",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "только что",
+            "zh": "刚才"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "刚才",
+          "帮忙",
+          "特别",
+          "讲"
+        ],
+        "pinyin": "",
+        "prompt": "только что",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "baed3731f33014f8708c848911cb354d61e52f102458bfa0bcb52c937b34549c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

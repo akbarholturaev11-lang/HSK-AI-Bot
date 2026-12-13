@@ -1,0 +1,55 @@
+{
+  "digest": "290c2cecc8b5a12404cbcada4f7ded803a11499d527db0fc075b03a6385138ff",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "6efb767de105b857810670f8f88d2c179683959d38c135b8dc604735c132d990",
+  "tasks": [
+    {
+      "exposure_id": "word.e0f3def37daa6b66294cb16f072f1f66d8a029292a299ef763fe41d7d5cfe71b",
+      "item_id": "hsk3.word_9.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_9.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jīnglǐ",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "menejer, direktor",
+            "zh": "经理"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "经理",
+          "辆",
+          "楼",
+          "办公室"
+        ],
+        "pinyin": "",
+        "prompt": "menejer, direktor",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "6efb767de105b857810670f8f88d2c179683959d38c135b8dc604735c132d990",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

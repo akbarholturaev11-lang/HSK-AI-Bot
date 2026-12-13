@@ -1,0 +1,55 @@
+{
+  "digest": "bd19988925c44e56313cf7855b8289f848306f9571f98c984f868e08cfde9f66",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c99138c4d57b2cf43b5753da93dd7fc7ddc423adf71a0991ddb965eaa7c2cd43",
+  "tasks": [
+    {
+      "exposure_id": "word.b56c225a5ee3859f42ecbfb7fcb9361006de6d46c9ff9f17d8d41e14ada4c810",
+      "item_id": "nhsk1.word_45.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk1.word_45.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wǎnshang",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "бегоҳӣ",
+            "zh": "晚上"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "晚上",
+          "店",
+          "医院",
+          "上班"
+        ],
+        "pinyin": "",
+        "prompt": "бегоҳӣ",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "c99138c4d57b2cf43b5753da93dd7fc7ddc423adf71a0991ddb965eaa7c2cd43",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "e1063e81c2ee41221c49a602f93ae60d1ddf0aad4a4ebfbf36d175a0bafbdd3a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7e2ae85b688aa7b53e091a8ba98ce4c0db997de5c78801af5c63b39dfa6944a8",
+  "tasks": [
+    {
+      "exposure_id": "word.c602bfaf9ecea2c87c82d78cf106330ef55b4c5a72a9f281570bec6947a28a84",
+      "item_id": "nhsk1.word_87.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_87.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "miànbāo",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "non",
+            "zh": "面包"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "杯",
+          "要",
+          "面包",
+          "这个"
+        ],
+        "pinyin": "",
+        "prompt": "non",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "7e2ae85b688aa7b53e091a8ba98ce4c0db997de5c78801af5c63b39dfa6944a8",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "ac95490927841b1a354f08568d0403881edcae55bcb473d14973a6c7a32082cd",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "2dd3147f12f93f5c447fa516f9c7a09efe90b7535dc0682f02373c8b339874a9",
+  "tasks": [
+    {
+      "exposure_id": "word.d38f90af04a7bdd83d9bdefc56472a5fd504e6a38d95cec3a7c521ac00700229",
+      "item_id": "hsk1.word_57.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk1.word_57.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "piàoliang",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "красивый, симпатичный",
+            "zh": "漂亮"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "少",
+          "漂亮",
+          "衣服",
+          "啊"
+        ],
+        "pinyin": "",
+        "prompt": "красивый, симпатичный",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "2dd3147f12f93f5c447fa516f9c7a09efe90b7535dc0682f02373c8b339874a9",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

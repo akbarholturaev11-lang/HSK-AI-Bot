@@ -1,0 +1,55 @@
+{
+  "digest": "0f27a09909479f27bba5a39c53ccac03683846aaba25c6887c16ec7100bed119",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "4d2b86b132ec7f61295e005fc44d5226bf258cbba455d81dd931f917d61d1a29",
+  "tasks": [
+    {
+      "exposure_id": "word.5794bcb63f9e08405d6ff0c6f0ae97e940d69eb55f32a026ebe7d374c7e6258b",
+      "item_id": "hsk4.word_81.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_81.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qūbié",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "farq",
+            "zh": "区别"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "暂时",
+          "许多",
+          "面对",
+          "区别"
+        ],
+        "pinyin": "",
+        "prompt": "farq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "4d2b86b132ec7f61295e005fc44d5226bf258cbba455d81dd931f917d61d1a29",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

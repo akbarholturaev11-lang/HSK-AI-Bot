@@ -1,0 +1,55 @@
+{
+  "digest": "c3f6b4f7d0433d3994e7ed3520603e0e5b6c6f1ab4d01bf3ae13be83b2009f0e",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "3a73efdca175c49bbbf283e94d3600c78c976180e577ac366c802a211db75152",
+  "tasks": [
+    {
+      "exposure_id": "word.cf61ca53b9b002a29048fef3568dc475cf432bd6b3efe08cfa4bc1986323f729",
+      "item_id": "hsk4.word_90.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_90.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dá'àn",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "ҷавоб",
+            "zh": "答案"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "橡皮",
+          "低",
+          "答案",
+          "糖"
+        ],
+        "pinyin": "",
+        "prompt": "ҷавоб",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "3a73efdca175c49bbbf283e94d3600c78c976180e577ac366c802a211db75152",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

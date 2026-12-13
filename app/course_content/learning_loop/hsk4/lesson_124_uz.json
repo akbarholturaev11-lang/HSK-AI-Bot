@@ -1,0 +1,55 @@
+{
+  "digest": "14e342232fd57abd68878edd4380588316c04ae4d6a7ab193a5a3bdd89e955a5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "6bf6ec32cb254240f28b5574a4e26195f7c11a04ecff791ae7f4e1e4352c71c6",
+  "tasks": [
+    {
+      "exposure_id": "word.efa5b68e3c52b73be47cecf941c0f6575cde25c88c9df233243abf3f4109905d",
+      "item_id": "hsk4.word_124.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_124.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "mùdì",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "maqsad",
+            "zh": "目的"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "既然",
+          "目的",
+          "得意",
+          "停"
+        ],
+        "pinyin": "",
+        "prompt": "maqsad",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "6bf6ec32cb254240f28b5574a4e26195f7c11a04ecff791ae7f4e1e4352c71c6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

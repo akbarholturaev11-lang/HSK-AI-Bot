@@ -95,7 +95,7 @@ class RendererAdmissionTests(unittest.IsolatedAsyncioTestCase):
         _, base = await self.plan(capability=None)
         self.assertNotIn("learning_loop", base or {})
         for uid, changes in ((self.control, {}), (None, {"capability": "learning_loop_v1,other"}),
-                             (None, {"level": "hsk2"}), (None, {"lesson_order": 1})):
+                             (None, {"level": "hsk2"}), (None, {"lesson_order": 9999})):
             with self.subTest(uid=uid, changes=changes):
                 self.assertIsNone(await self.context(uid, **changes))
         for mode, veto in (("ab", True), ("shadow", False), ("off", False)):
@@ -108,6 +108,13 @@ class RendererAdmissionTests(unittest.IsolatedAsyncioTestCase):
         async with self.sessions() as db:
             reads = await db.scalar(select(func.count()).select_from(Event))
         self.assertEqual(reads, 2)  # Only the two setUp assignments; no read writes.
+
+    async def test_former_gap_is_treatment_only_and_stale_material_still_falls_back(self):
+        context = await self.context(lesson_order=1)
+        self.assertEqual(context.admissible_task_ids, {"hsk1.word_1.v1.mission"})
+        self.assertIsNone(await self.context(self.control, lesson_order=1))
+        with patch.object(receipts, "load_part_content", return_value=None):
+            self.assertIsNone(await self.context(lesson_order=1))
 
     async def test_known_mission_key_leaves_only_the_formative_scene(self):
         snapshot = receipts.load_receipt_snapshot(level=LEVEL, lesson_order=PART, language="tj",

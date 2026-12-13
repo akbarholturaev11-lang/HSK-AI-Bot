@@ -1,0 +1,55 @@
+{
+  "digest": "c789bb64ddb0fc09b7658da0f42b2797da966af7de8559ebd3c054fbcad8da60",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d2241ee4a001298bb19b1b50b2f61766f2411e25f4909e438f1a40b80d716119",
+  "tasks": [
+    {
+      "exposure_id": "word.0271e2e8f603042244914cdf080017767c55ad78f1ae8541cb7cb762c4c9099f",
+      "item_id": "nhsk3.word_53.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_53.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiāngjiāo",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "банан",
+            "zh": "香蕉"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "斤",
+          "香蕉",
+          "极",
+          "冰"
+        ],
+        "pinyin": "",
+        "prompt": "банан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "d2241ee4a001298bb19b1b50b2f61766f2411e25f4909e438f1a40b80d716119",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "ac6c144b2ca04eb38d72a6068ca9a0e1be8f93e6aaa0f9393335c245897dc29e",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "310d1103b27b991385763fc69d4c3efb9d595d074007571b5cbee6bd76784711",
+  "tasks": [
+    {
+      "exposure_id": "word.8942f599f36fdeeec4dc711f79f196245ad4118246405db5d2deffa3cb3b2dee",
+      "item_id": "nhsk3.word_23.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_23.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zhǐ",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "бумага",
+            "zh": "纸"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "才",
+          "纸",
+          "搬",
+          "需要"
+        ],
+        "pinyin": "",
+        "prompt": "бумага",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "310d1103b27b991385763fc69d4c3efb9d595d074007571b5cbee6bd76784711",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

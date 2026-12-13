@@ -397,7 +397,7 @@ private fun LessonBody(
         Column(modifier = Modifier.fillMaxSize()) {
             LessonTopBar(
                 progress = state.progress,
-                counter = "${(state.cardIndex + 1).coerceAtMost(state.totalCards.coerceAtLeast(1))} / ${state.totalCards.coerceAtLeast(1)}",
+                counter = state.studyCounter,
                 onOpenPinyinSettings = onOpenPinyinSettings,
                 onOpenWriter = writeTarget?.let { { onOpenWriter(it) } },
             )

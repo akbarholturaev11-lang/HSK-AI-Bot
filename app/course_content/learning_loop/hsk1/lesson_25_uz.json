@@ -1,0 +1,55 @@
+{
+  "digest": "73a77e843cf7fed056ae813bb76c46a66dcc0207fbb9299c25d2091e8fdf94c5",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e734f0762cd9548b30b1f0f9e4c421e8bd8ae910f6e979e3a6aa7fa012839c80",
+  "tasks": [
+    {
+      "exposure_id": "word.32666a1092764d18f7586faa5cbec73401eec957920a1c1e3006a5e25068c9fe",
+      "item_id": "hsk1.word_25.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk1.word_25.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "míngtiān",
+            "source_ref": "active_words.7",
+            "speaker": "B",
+            "translation": "ertaga",
+            "zh": "明天"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "明天",
+          "问",
+          "请",
+          "昨天"
+        ],
+        "pinyin": "",
+        "prompt": "ertaga",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.7"
+      ],
+      "source_sha": "e734f0762cd9548b30b1f0f9e4c421e8bd8ae910f6e979e3a6aa7fa012839c80",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

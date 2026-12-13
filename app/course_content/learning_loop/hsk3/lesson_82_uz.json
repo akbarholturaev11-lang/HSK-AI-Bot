@@ -1,0 +1,55 @@
+{
+  "digest": "c215e526c560a40ebf683b0d8738c06ebf2fb46cb115ada86e2db50df2589911",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "c6d5fc389026cf5c9557a9665392349905bbaff5910cd4e942136ce4e8ce6e72",
+  "tasks": [
+    {
+      "exposure_id": "word.75403ffa319930f9838a06bf4923f5fac3ada18fb8b03158fdd354d9a948d63b",
+      "item_id": "hsk3.word_82.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_82.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wénhuà",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "madaniyat",
+            "zh": "文化"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "文化",
+          "世界",
+          "各",
+          "街道"
+        ],
+        "pinyin": "",
+        "prompt": "madaniyat",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "c6d5fc389026cf5c9557a9665392349905bbaff5910cd4e942136ce4e8ce6e72",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

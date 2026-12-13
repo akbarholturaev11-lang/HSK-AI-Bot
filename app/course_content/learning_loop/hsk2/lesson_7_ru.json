@@ -1,0 +1,55 @@
+{
+  "digest": "8223ebc1b800e156fd0fbac042852a9a9848d1fb182c9aa937079de1ddd9825d",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "cfd8363c8c12290dabd2a3dfcd485550e1ae38b59057797d6800bb6d1d209d85",
+  "tasks": [
+    {
+      "exposure_id": "word.7d0d126a5aae28155e9c5e59191afffa41d929717d6c3904be0ea04ed2c0b7b4",
+      "item_id": "hsk2.word_7.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_7.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shēntǐ",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "тело; здоровье",
+            "zh": "身体"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "身体",
+          "出院",
+          "起床",
+          "药"
+        ],
+        "pinyin": "",
+        "prompt": "тело; здоровье",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "cfd8363c8c12290dabd2a3dfcd485550e1ae38b59057797d6800bb6d1d209d85",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

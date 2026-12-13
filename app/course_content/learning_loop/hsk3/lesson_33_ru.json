@@ -1,0 +1,55 @@
+{
+  "digest": "c45dca74b88cbc19127ed2c4d6d2c1364336a0835c7dcbbe733f2b385cd9709f",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "56374e08d9f3f55b2c390e23f7ef4489fbd313c9669855d00388ebb11c2ccffb",
+  "tasks": [
+    {
+      "exposure_id": "word.7953164ab8f5718381969901e0abcc5a9c86b25c9e8c0fe96d82b5f6f8d7fb45",
+      "item_id": "hsk3.word_33.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_33.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shuì zháo",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "заснуть",
+            "zh": "睡着"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "公园",
+          "聊天(儿)",
+          "更",
+          "睡着"
+        ],
+        "pinyin": "",
+        "prompt": "заснуть",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "56374e08d9f3f55b2c390e23f7ef4489fbd313c9669855d00388ebb11c2ccffb",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

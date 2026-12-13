@@ -1,0 +1,55 @@
+{
+  "digest": "23d293bbeca509accb27ea6d30a3753b47477f56a6077d6c0ba3cac59a0f0bc4",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "22e2d98bae4f9c6c4548ddd4737b85379a2138901243389438d331ee6f39d2ae",
+  "tasks": [
+    {
+      "exposure_id": "word.95707c2ffc479fbd32ac15eda7b3e35cd1a5a7419ca1a03b97c229caf911a09a",
+      "item_id": "hsk2.word_54.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk2.word_54.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "qīzi",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "жена, супруга",
+            "zh": "妻子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "零",
+          "得",
+          "妻子",
+          "雪"
+        ],
+        "pinyin": "",
+        "prompt": "жена, супруга",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "22e2d98bae4f9c6c4548ddd4737b85379a2138901243389438d331ee6f39d2ae",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

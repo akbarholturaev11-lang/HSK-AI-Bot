@@ -1,0 +1,55 @@
+{
+  "digest": "dcac0183a04d8482fdf4b89f1c9c2629790119d1ffdc2d25ff78fa77f57df98c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e540cd6505fe131350b41f1eab855e973a61ad3a77b471bbd68b65f8844ae607",
+  "tasks": [
+    {
+      "exposure_id": "word.2f6296e068e6aa0727e593b2907a500d37ad80dbbd5889a184596f11047d50fe",
+      "item_id": "nhsk2.word_37.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_37.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "zuǒbian",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "левая сторона",
+            "zh": "左边"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "比",
+          "开始",
+          "手表",
+          "左边"
+        ],
+        "pinyin": "",
+        "prompt": "левая сторона",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "e540cd6505fe131350b41f1eab855e973a61ad3a77b471bbd68b65f8844ae607",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

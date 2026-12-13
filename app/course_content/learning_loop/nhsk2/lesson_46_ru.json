@@ -1,0 +1,55 @@
+{
+  "digest": "9245226461cf0cc3ff85aad7324ab4ad5cd582db33aa898af8d6bb86ae36bd2f",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "a221912bd79be779624f490a0380c7d109a0a12b0c4312dfd32b5e90985b2ca2",
+  "tasks": [
+    {
+      "exposure_id": "word.a9e921db62b52bab08d51caed2fb8cc40468ccf74aed0756881ebf68cc4a5f11",
+      "item_id": "nhsk2.word_46.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_46.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "ménkǒu",
+            "source_ref": "active_words.7",
+            "speaker": "B",
+            "translation": "вход; у двери",
+            "zh": "门口"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "个子",
+          "坏",
+          "旁边",
+          "门口"
+        ],
+        "pinyin": "",
+        "prompt": "вход; у двери",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.7"
+      ],
+      "source_sha": "a221912bd79be779624f490a0380c7d109a0a12b0c4312dfd32b5e90985b2ca2",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,9 +1,51 @@
 {
   "content": {
-    "available_task_ids": [],
-    "can_do": null,
-    "content_version": "learning_loop_content_v1",
-    "fallback_reason": "no_coherent_scene",
+    "available_task_ids": [
+      "nhsk2.word_32.v1.mission"
+    ],
+    "can_do": {
+      "id": "nhsk2.word_32.v1",
+      "model": {
+        "pinyin": "cóng",
+        "ru": "начиная с",
+        "tj": "аз … сар карда",
+        "uz": "…dan boshlab",
+        "zh": "从"
+      },
+      "required_teaching_refs": [
+        "lesson:nhsk2:32:section:1:card:1",
+        "lesson:nhsk2:32:section:1:card:2",
+        "lesson:nhsk2:32:section:1:card:3",
+        "lesson:nhsk2:32:section:1:card:4",
+        "lesson:nhsk2:32:section:1:card:5",
+        "lesson:nhsk2:32:section:1:card:6",
+        "lesson:nhsk2:32:section:1:card:7",
+        "lesson:nhsk2:32:section:1:card:8",
+        "lesson:nhsk2:32:section:1:card:9",
+        "lesson:nhsk2:32:section:1:card:10",
+        "lesson:nhsk2:32:section:1:card:11",
+        "lesson:nhsk2:32:section:2:card:1",
+        "lesson:nhsk2:32:section:2:card:2",
+        "lesson:nhsk2:32:section:2:card:3"
+      ],
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "scene": {
+        "ru": "Выберите слово по значению",
+        "tj": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "uz": "Ma’noga mos so‘zni tanlang"
+      },
+      "statement": {
+        "ru": "Я узнаю китайское слово со значением «начиная с».",
+        "tj": "Калимаи чиниро бо маънои «аз … сар карда» мешиносам.",
+        "uz": "«…dan boshlab» ma’nosidagi xitoycha so‘zni taniyman."
+      },
+      "task_ids": [
+        "nhsk2.word_32.v1.mission"
+      ]
+    },
+    "content_version": "learning_loop_words_v1",
+    "fallback_reason": null,
     "lesson_order": 32,
     "level": "nhsk2",
     "next_question": null,
@@ -14,7 +56,7 @@
     "track": "hsk30",
     "version": 1
   },
-  "digest": "82fcc1b5351e164a2e60258954c3c3d586b5ddef549049499a8fb72e560b08eb",
+  "digest": "edb3c17a36f1b007bc75ba05ce83a6036e337d9c4b856a6b514b763cdab8cfb7",
   "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
-  "review_sha": "35e5f243b93da4c82392d0ab903e256e8148ad86e3c8e947cbf7075a785a98ef"
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37"
 }

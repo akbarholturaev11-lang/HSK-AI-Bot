@@ -1,0 +1,55 @@
+{
+  "digest": "923a6c8d213477341e4035a1f234933fecc93e7acc8c167a311b181710e1305d",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "969b6eccb522694aa270f4f8d2a13c45cfa3217fea56981a34e474110600ef74",
+  "tasks": [
+    {
+      "exposure_id": "word.a5c661b34609b65d48f3414e8e8c2f14391d24e4c669fc5a5f9195afcee8ed15",
+      "item_id": "nhsk2.word_73.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk2.word_73.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jīpiào",
+            "source_ref": "active_words.7",
+            "speaker": "B",
+            "translation": "авиабилет",
+            "zh": "机票"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "机票",
+          "出国",
+          "姓名",
+          "机场"
+        ],
+        "pinyin": "",
+        "prompt": "авиабилет",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.7"
+      ],
+      "source_sha": "969b6eccb522694aa270f4f8d2a13c45cfa3217fea56981a34e474110600ef74",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

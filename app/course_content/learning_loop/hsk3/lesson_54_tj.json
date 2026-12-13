@@ -1,0 +1,55 @@
+{
+  "digest": "0edcacfcb47c6a2de3d22c6c7a96d33fc733cb1b1ecdcda33427b8368655fb1a",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "68e83c53dbecef286dac4998fac60e2296ab0fb469cdcc13e51a999217535769",
+  "tasks": [
+    {
+      "exposure_id": "word.9cd46a66f688d3174d07d25354258cc6e2486460fec0078f1ce10e8f5f37a1ce",
+      "item_id": "hsk3.word_54.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk3.word_54.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "gèzi",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "қад",
+            "zh": "个子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "历史",
+          "地方",
+          "数学",
+          "个子"
+        ],
+        "pinyin": "",
+        "prompt": "қад",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "68e83c53dbecef286dac4998fac60e2296ab0fb469cdcc13e51a999217535769",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

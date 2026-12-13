@@ -1,0 +1,55 @@
+{
+  "digest": "7ddc5e9b4e8cca3a630c8b003b3d63d0ee8dfc710ec53c6af0edb44aab82b039",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "da2b4b071b57c1b45c6d69440f5299d8b18e35b47b5bfeec7227ed747717d818",
+  "tasks": [
+    {
+      "exposure_id": "word.87aac9136f883b6a3da758a2ba9107db779dfd81e4f1b42b6d97227edc117dbe",
+      "item_id": "nhsk3.word_64.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_64.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xīnlǐ",
+            "source_ref": "active_words.27",
+            "speaker": "B",
+            "translation": "дар дил; дар ботин",
+            "zh": "心里"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "心里",
+          "最近",
+          "常",
+          "耳朵"
+        ],
+        "pinyin": "",
+        "prompt": "дар дил; дар ботин",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.27"
+      ],
+      "source_sha": "da2b4b071b57c1b45c6d69440f5299d8b18e35b47b5bfeec7227ed747717d818",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

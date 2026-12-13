@@ -1,0 +1,55 @@
+{
+  "digest": "bd45e8a52cf5a56d78a7959f74db3cfdaba6e9ee8ecf8a36c471504ec16158f8",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "332c64c12a2c120a465aaf74e39c118abf240a32c548ff9887aa5dff0505a204",
+  "tasks": [
+    {
+      "exposure_id": "word.c0c15ac6a599d7d94e0da590a06717c73a29e1245dc4ccf848d2eb0d4d14d7f9",
+      "item_id": "nhsk3.word_135.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_135.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "nántí",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "qiyin masala; murakkab savol",
+            "zh": "难题"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "真正",
+          "难题",
+          "只有",
+          "方向"
+        ],
+        "pinyin": "",
+        "prompt": "qiyin masala; murakkab savol",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "332c64c12a2c120a465aaf74e39c118abf240a32c548ff9887aa5dff0505a204",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

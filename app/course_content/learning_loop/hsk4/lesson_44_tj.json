@@ -1,0 +1,55 @@
+{
+  "digest": "80fd0f40e64880416f1bf00966eaebf9e6454f3fc85e8a27667474418a3c2a6c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0dce797a129cb08f63f9b416bf98c4aae409bb7eebbfd5702090c2abd3b062a6",
+  "tasks": [
+    {
+      "exposure_id": "word.4039ca21dcccc00b907aa51cd2c3ba5754d0e611bed200421a9307c402311cc4",
+      "item_id": "hsk4.word_44.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_44.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "rènhé",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "ҳар гуна",
+            "zh": "任何"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "寄",
+          "尤其",
+          "任何",
+          "受到"
+        ],
+        "pinyin": "",
+        "prompt": "ҳар гуна",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0dce797a129cb08f63f9b416bf98c4aae409bb7eebbfd5702090c2abd3b062a6",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

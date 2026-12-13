@@ -1,0 +1,55 @@
+{
+  "digest": "76d596544329c3ed062e58c7eae47ba713cefb54529e612128ea15368c3424a2",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "38a8817586716ae21462348e9a85d21a3bc33e49797b344546a1b97a6dc59c6d",
+  "tasks": [
+    {
+      "exposure_id": "word.60fee18ce138bed88176b8323a5f7db4d0379e1cdd3239ff2ffeb6ab3f810fcf",
+      "item_id": "nhsk3.word_142.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "nhsk3.word_142.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "guòqù",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "гузашта",
+            "zh": "过去"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "毕业",
+          "学期",
+          "过去",
+          "出生"
+        ],
+        "pinyin": "",
+        "prompt": "гузашта",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "38a8817586716ae21462348e9a85d21a3bc33e49797b344546a1b97a6dc59c6d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "98e47929589c70f2e08711ad97f557561a6cf531953c74dbc8752e6949360b38",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "500d955dd8c780bd5cd463898ea60bdd89e8794a9af25006f03c99ea89e2461d",
+  "tasks": [
+    {
+      "exposure_id": "word.f67067ebce57cfb59800d8c5f767938beb0bb69061106cca4220d0b46ec0d6c1",
+      "item_id": "hsk3.word_30.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_30.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "líkāi",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "tark etmoq, ajralmoq",
+            "zh": "离开"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "突然",
+          "清楚",
+          "离开",
+          "眼镜"
+        ],
+        "pinyin": "",
+        "prompt": "tark etmoq, ajralmoq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "500d955dd8c780bd5cd463898ea60bdd89e8794a9af25006f03c99ea89e2461d",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

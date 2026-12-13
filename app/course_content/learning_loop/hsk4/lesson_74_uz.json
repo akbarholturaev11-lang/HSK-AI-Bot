@@ -1,0 +1,55 @@
+{
+  "digest": "18e0856700fa70facd3f6db5c8af7e4da5a8a900d74aa78469f2a2016e997957",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "6928d86a3a5c078848d8d8f2992b53b973cd10c3f8a8cd6658eae06cbbb08c85",
+  "tasks": [
+    {
+      "exposure_id": "word.c67b5b7e852c425e913ae3b9e865b9a146fc2e8032a798abf9c65acc27ddfe0c",
+      "item_id": "hsk4.word_74.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_74.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bǐnggān",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "pechenye",
+            "zh": "饼干"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "得",
+          "难道",
+          "坚持",
+          "饼干"
+        ],
+        "pinyin": "",
+        "prompt": "pechenye",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "6928d86a3a5c078848d8d8f2992b53b973cd10c3f8a8cd6658eae06cbbb08c85",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "541690ec91cc93064e26a4f379f7be5938880666619e9154c5013aeb6fd885f1",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e29f45080fa135a142393fff1b0e05849d6360c0633a5b2fcd2e1e4fd5cc4d81",
+  "tasks": [
+    {
+      "exposure_id": "word.06e13395609f4a424ba4209b07ff0dd992bfdc0d34fcac2ce3a3f0e1177f0d50",
+      "item_id": "hsk4.word_12.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_12.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "bìyè",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "хатм кардан",
+            "zh": "毕业"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "麻烦",
+          "专门",
+          "差不多",
+          "毕业"
+        ],
+        "pinyin": "",
+        "prompt": "хатм кардан",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e29f45080fa135a142393fff1b0e05849d6360c0633a5b2fcd2e1e4fd5cc4d81",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "1c002959c1e4ae6b7e37c5dd9352c61a3eab234957e840a66917d6fd40289764",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "eb7f091a8d029d6b2f57dd7ef360e61f95fd46050b998bb5b8f59fc6b8e2dfc0",
+  "tasks": [
+    {
+      "exposure_id": "word.3f6716f30d6665c964c76776c5a4f13be4469077dacbcc67ef0c442d1d0f28ae",
+      "item_id": "nhsk1.word_8.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk1.word_8.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "gāoxìng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "xursand",
+            "zh": "高兴"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "高兴",
+          "认识",
+          "也",
+          "很"
+        ],
+        "pinyin": "",
+        "prompt": "xursand",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "eb7f091a8d029d6b2f57dd7ef360e61f95fd46050b998bb5b8f59fc6b8e2dfc0",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

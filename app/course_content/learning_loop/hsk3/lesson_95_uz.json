@@ -1,0 +1,55 @@
+{
+  "digest": "11377a7e101119cc378b090b712765b1c39197aec19471297d5399ebd8c75321",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "d8c2a6a0bf2c6db3f378d13f289f746940eaa656d479162b0cfc844949e23d12",
+  "tasks": [
+    {
+      "exposure_id": "word.6670dd2a7c88ac0bd98e43544652928cbe4ba9193e6f0f28a79a7c1e7a4b6c15",
+      "item_id": "hsk3.word_95.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk3.word_95.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dòngwù",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "hayvon",
+            "zh": "动物"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "有名",
+          "动物",
+          "段",
+          "不但……而且……"
+        ],
+        "pinyin": "",
+        "prompt": "hayvon",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "d8c2a6a0bf2c6db3f378d13f289f746940eaa656d479162b0cfc844949e23d12",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

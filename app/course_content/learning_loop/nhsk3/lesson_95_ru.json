@@ -1,0 +1,55 @@
+{
+  "digest": "3df99d4977b953ebf11c80682be333c35fb79c615ca29a65ce014a239c087a33",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "0263630b93fff6c5b3c070d4eb9eaaf06dd87a6d1fd505353bd2155533bbf5ca",
+  "tasks": [
+    {
+      "exposure_id": "word.3d07fbd9bc9f2b57f94bc958daaba705811bcda797a4b21b831ff46bf193fb72",
+      "item_id": "nhsk3.word_95.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_95.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "yèzi",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "лист",
+            "zh": "叶子"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "叶子",
+          "变成",
+          "凉快",
+          "秋天"
+        ],
+        "pinyin": "",
+        "prompt": "лист",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "0263630b93fff6c5b3c070d4eb9eaaf06dd87a6d1fd505353bd2155533bbf5ca",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

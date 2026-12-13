@@ -1,0 +1,55 @@
+{
+  "digest": "4ecadaacb2737ced299a0920b7edd959e35b3e4586b037df2073614c7b7edb82",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "8d87043e50f57fe52792a1826390344710770c13f33fd1e2f9a1c4dbc7fcc9af",
+  "tasks": [
+    {
+      "exposure_id": "word.f58badc60c64a254f31cf97502d622b37786cb70f1d4fdf67a18b8417c1ba537",
+      "item_id": "hsk2.word_63.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk2.word_63.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dànshì",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "lekin, ammo",
+            "zh": "但是"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "次",
+          "虽然",
+          "但是",
+          "有意思"
+        ],
+        "pinyin": "",
+        "prompt": "lekin, ammo",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "8d87043e50f57fe52792a1826390344710770c13f33fd1e2f9a1c4dbc7fcc9af",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

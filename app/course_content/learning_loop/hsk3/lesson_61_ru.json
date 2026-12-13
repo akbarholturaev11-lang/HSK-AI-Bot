@@ -1,0 +1,55 @@
+{
+  "digest": "dde19307bf0aed725fa01076469c50cc618fd97c8c86f1b76135c99a17b0cf05",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "fe1f78448bc3b578c09e01f780a047d28ee920c3ef9d171f228cf123e661db33",
+  "tasks": [
+    {
+      "exposure_id": "word.04f99def6e8935757305180c7252aeff7965171fe8d64c1ff0d316dbed1ce7fa",
+      "item_id": "hsk3.word_61.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_61.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tàiyáng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "солнце",
+            "zh": "太阳"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "生气",
+          "太阳",
+          "行李箱",
+          "西"
+        ],
+        "pinyin": "",
+        "prompt": "солнце",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "fe1f78448bc3b578c09e01f780a047d28ee920c3ef9d171f228cf123e661db33",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

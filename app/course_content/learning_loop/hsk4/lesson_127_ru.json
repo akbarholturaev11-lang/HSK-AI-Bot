@@ -1,0 +1,55 @@
+{
+  "digest": "36c7c04d8c61c3ff59781f2c7834ff34fbf022c30c672aa7bf9141f0e1dcc6ca",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "e06dbfb8dc3dc8c89ef4c8c6b6715af8510d3af563fab994741cb54ba93b1522",
+  "tasks": [
+    {
+      "exposure_id": "word.6f21357509a8dd2945257f8f7e75e6151dfdf89b5875fa88cc1f106cd4aa3dd4",
+      "item_id": "hsk4.word_127.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_127.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lājītǒng",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "мусорное ведро",
+            "zh": "垃圾桶"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "垃圾桶",
+          "美丽",
+          "丢",
+          "乘坐"
+        ],
+        "pinyin": "",
+        "prompt": "мусорное ведро",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "e06dbfb8dc3dc8c89ef4c8c6b6715af8510d3af563fab994741cb54ba93b1522",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

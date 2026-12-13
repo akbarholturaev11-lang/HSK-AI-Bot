@@ -1,0 +1,55 @@
+{
+  "digest": "19460aaeb6ee6fcaca65368b1efff8b863f437fcf2b9f7741f8c1986a73bee12",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "764291ce9fa5fb95b623eb81bf27735ba252a42a81ab1d46b5a5d4a37b35f389",
+  "tasks": [
+    {
+      "exposure_id": "word.50c8b2657923791d8824adb2255ef0e06b104bf5fe8620c7200279a2458b8dae",
+      "item_id": "nhsk2.word_70.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk2.word_70.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xìngmíng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "ism-familiya",
+            "zh": "姓名"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "门票",
+          "高中",
+          "出国",
+          "姓名"
+        ],
+        "pinyin": "",
+        "prompt": "ism-familiya",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "764291ce9fa5fb95b623eb81bf27735ba252a42a81ab1d46b5a5d4a37b35f389",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "749d9a704b82af4fe917a2815d76cffef2240a455b51f816672978170b90ba93",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "577b0ee6aa98fcb3d23e99b901591e947173496a91669175a87ff5f2f49906ad",
+  "tasks": [
+    {
+      "exposure_id": "word.7622cd4b446707c1a00acc75ca5973265a54ad31720723174629ad72e89914ea",
+      "item_id": "nhsk1.word_90.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk1.word_90.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "huǒchē",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "поезд",
+            "zh": "火车"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "上",
+          "火车",
+          "中午",
+          "开"
+        ],
+        "pinyin": "",
+        "prompt": "поезд",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "577b0ee6aa98fcb3d23e99b901591e947173496a91669175a87ff5f2f49906ad",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

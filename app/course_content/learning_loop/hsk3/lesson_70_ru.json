@@ -1,0 +1,55 @@
+{
+  "digest": "a7d0cef51414ae0138c57e8b44a64651f19c2dd73ccdd2fe266ba4118ac8d82c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "f098ada9af2ece30f964fb0308aed936d73c7145a3099900cdad5562c7badc3c",
+  "tasks": [
+    {
+      "exposure_id": "word.5f3a43982a64947baf97d748abb329c8ca779aed2dc2ce5ffd1980cb8741da90",
+      "item_id": "hsk3.word_70.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_70.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "rabbit",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "nǎinai",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "бабушка",
+            "zh": "奶奶"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "礼物",
+          "终于",
+          "爷爷",
+          "奶奶"
+        ],
+        "pinyin": "",
+        "prompt": "бабушка",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "f098ada9af2ece30f964fb0308aed936d73c7145a3099900cdad5562c7badc3c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

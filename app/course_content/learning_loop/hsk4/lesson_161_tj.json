@@ -1,0 +1,55 @@
+{
+  "digest": "8fc5a5bb0528791f70aba25920753d44334fdb4e85afc5c5d2370851ed501d73",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "94cc94bb703cae30bd33d494405d0b73ca5a395ff7f6670bfba66685ee73fd1e",
+  "tasks": [
+    {
+      "exposure_id": "word.0ea6cc105cdf6e08b2843fe37470bea74142f9cc92f41b8c8647eaa5f213ae50",
+      "item_id": "hsk4.word_161.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_161.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "shìjì",
+            "source_ref": "active_words.2",
+            "speaker": "B",
+            "translation": "аср",
+            "zh": "世纪"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "地点",
+          "地图",
+          "世纪",
+          "邮局"
+        ],
+        "pinyin": "",
+        "prompt": "аср",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.2"
+      ],
+      "source_sha": "94cc94bb703cae30bd33d494405d0b73ca5a395ff7f6670bfba66685ee73fd1e",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

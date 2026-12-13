@@ -1,0 +1,55 @@
+{
+  "digest": "48bcccd3e10335d8195562ce825fda1144310b487e8ed44a970379b6fef0e45c",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "b6a685d5db2afbebaa3d10d7cfc82cd32481d72bd612f07fac03336b75593526",
+  "tasks": [
+    {
+      "exposure_id": "word.c4a3ff20e332c08255a6aab3612b533277a5c38bdab5c7859a3ed32360060b31",
+      "item_id": "nhsk3.word_75.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "nhsk3.word_75.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "lìshǐ",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "tarix",
+            "zh": "历史"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "历史",
+          "提高",
+          "要求",
+          "难"
+        ],
+        "pinyin": "",
+        "prompt": "tarix",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "b6a685d5db2afbebaa3d10d7cfc82cd32481d72bd612f07fac03336b75593526",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

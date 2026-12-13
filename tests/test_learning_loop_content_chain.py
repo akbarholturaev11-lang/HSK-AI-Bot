@@ -17,7 +17,7 @@ from app.db.models.user import User
 from app.services.course_exercise_receipt_service import load_receipt_snapshot
 from app.services.course_learning_loop_content import load_part_content
 from app.services.course_lesson_plan_service import learning_loop_plan_context
-from app.services.course_learning_loop_service import CAPABILITY_HEADER, EXPERIMENT_ID, CourseLearningLoopService, assignment_bucket
+from app.services.course_learning_loop_service import CAPABILITY_HEADER, EXPERIMENT_ID, RUN_SOURCE, CourseLearningLoopService, assignment_bucket
 from tests import test_analytics_platform_chain as fixture
 
 
@@ -46,6 +46,45 @@ class CompiledLearningLoopChainTests(unittest.IsolatedAsyncioTestCase):
                 else:
                     db.add(CourseProgress(user_id=uid, level="hsk1", completed_lessons_count=1))
                 await db.commit()
+
+    async def test_paced_word_mission_is_private_treatment_only_and_never_awards_a_part(self):
+        auth = [self.telegram_headers(), await self.pwa_headers(), await self.android_headers()]
+        accepted = 0
+        for uid, prefix, headers in zip((1, 2, 3), ("/api/v3", "/api/v3/pwa", "/api/v3/android"), auth):
+            headers = {**headers, CAPABILITY_HEADER: EXPERIMENT_ID}
+            base = prefix + "/learning-loop/receipts/"
+            body = dict(request_id=str(uuid4()), level="hsk1", lesson_order=1, language="uz",
+                        purpose="mission", item_id="hsk1.word_1.v1.mission")
+            response = await self.client.post(base + "issue", headers=headers, json=body)
+            self.assertEqual(response.status_code, 200)
+            if assignment_bucket(uid) >= 50:
+                self.assertFalse(response.json()["enabled"])
+                continue
+            receipt = response.json()["receipt"]
+            self.assertNotIn("answer_index", receipt["question"])
+            self.assertNotIn("model", receipt["presentation"])
+            self.assertFalse(receipt["presentation"]["turns"])
+            owned = dict(receipt_id=receipt["id"], purpose="mission")
+            self.assertEqual((await self.client.post(base+"start", headers=headers, json=owned)).status_code, 200)
+            snapshot = load_receipt_snapshot(level="hsk1", lesson_order=1, language="uz",
+                item_id=body["item_id"], purpose="mission")
+            result = await self.client.post(base+"answer", headers=headers,
+                json={**owned, "selected_index": snapshot.question.answer_index})
+            self.assertTrue(result.json()["verified"])
+            self.assertEqual(result.json()["presentation"]["model"]["zh"],
+                             snapshot.question.options[snapshot.question.answer_index])
+            async with self.sessions() as db:
+                progress = await db.scalar(select(CourseProgress).where(CourseProgress.user_id == uid))
+                self.assertEqual(progress.completed_lessons_count, 1)
+                issued = await db.scalar(select(Event.payload_json).where(Event.user_id == uid,
+                    Event.source == RUN_SOURCE, Event.event_name == "learning_loop_receipt_issued"))
+                self.assertEqual(json.loads(issued)["delivery_version"], "paced_words_v1")
+            accepted += 1
+        self.assertGreater(accepted, 0)
+        report = await self.admin_read("overall", section="experiments")
+        loop = report["metrics"]["learning_loop"]
+        self.assertEqual(loop["receipts"]["issued"], accepted)
+        self.assertIsNotNone(loop["outcomes"]["evaluation_window"]["activated_at"])
 
     async def test_real_private_content_preserves_arm_owner_key_embargo_and_admin_diagnostics(self):
         auth = [self.telegram_headers(), await self.pwa_headers(), await self.android_headers()]
@@ -193,17 +232,17 @@ class CompiledLearningLoopChainTests(unittest.IsolatedAsyncioTestCase):
             response_mode=objective.response_mode, correct=False, unaided=True, key_exposed=False)
         async with self.sessions() as db:
             for index in range(7):
-                db.add(Event(user_id=2, event_name="learning_loop_receipt_shown", source=EXPERIMENT_ID,
+                db.add(Event(user_id=2, event_name="learning_loop_receipt_shown", source=RUN_SOURCE,
                     session_id=str(uuid4()), dedupe_key="history:"+str(index),
                     created_at=now-timedelta(seconds=index), payload_json=json.dumps(base)))
             for index, (uid, delta) in enumerate(((1, 0), (2, -31), (2, 1))):
-                db.add(Event(user_id=uid, event_name="learning_loop_receipt_shown", source=EXPERIMENT_ID,
+                db.add(Event(user_id=uid, event_name="learning_loop_receipt_shown", source=RUN_SOURCE,
                     session_id=str(uuid4()), dedupe_key="excluded:"+str(index),
                     created_at=now+timedelta(days=delta), payload_json=json.dumps({**base,"family":"mission"})))
             for index, change in enumerate(({}, {"unaided":False}, {"source_sha":"b"*64},
                     {"response_mode":"listening_choice"}, {"rubric_version":"old"}, {"correct":True},
                     {"key_exposed":True}, {"objective_id":"other"}, {"version":2})):
-                db.add(Event(user_id=2, event_name="learning_loop_receipt_answered", source=EXPERIMENT_ID,
+                db.add(Event(user_id=2, event_name="learning_loop_receipt_answered", source=RUN_SOURCE,
                     dedupe_key="weak:"+str(index), created_at=now-timedelta(seconds=index),
                     payload_json=json.dumps({**base, **change})))
             await db.commit()
@@ -226,7 +265,7 @@ class CompiledLearningLoopChainTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(invalid_only.weak_modes, frozenset())
             newest_session = str(uuid4())
             for index in range(30):
-                db.add(Event(user_id=2, event_name="learning_loop_receipt_shown", source=EXPERIMENT_ID,
+                db.add(Event(user_id=2, event_name="learning_loop_receipt_shown", source=RUN_SOURCE,
                     session_id=newest_session, dedupe_key="limit:"+str(index),
                     created_at=now+timedelta(microseconds=index+1), payload_json=json.dumps(base)))
             await db.commit()
@@ -236,7 +275,7 @@ class CompiledLearningLoopChainTests(unittest.IsolatedAsyncioTestCase):
             # A large newer probe diagnostic stream must not displace any of
             # the 24 relevant treatment history facts at the SQL boundary.
             for index in range(40):
-                db.add(Event(user_id=2,event_name="learning_loop_receipt_shown",source=EXPERIMENT_ID,
+                db.add(Event(user_id=2,event_name="learning_loop_receipt_shown",source=RUN_SOURCE,
                     session_id=newest_session,dedupe_key="probe-history:"+str(index),
                     created_at=now+timedelta(microseconds=100+index),
                     payload_json=json.dumps({**base,"purpose":"probe_immediate","family":"probe"},separators=(",",":"))))

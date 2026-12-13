@@ -1,0 +1,55 @@
+{
+  "digest": "ef116b2fcfb59a71f75a8ff9f0567272784bb79a3d08b401ff49dd1695f31d1e",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "edbc174b2e65014fe1d40fceb93acf5ebb87ec66440b48f472edff3c23941d84",
+  "tasks": [
+    {
+      "exposure_id": "word.ae32d4108b5dedf60501ecc98c0d45efe496c537989ba16c2663b1e791b9e226",
+      "item_id": "hsk3.word_69.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_69.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xiàozhǎng",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "директор школы",
+            "zh": "校长"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "经常",
+          "坏",
+          "校长",
+          "生活"
+        ],
+        "pinyin": "",
+        "prompt": "директор школы",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "edbc174b2e65014fe1d40fceb93acf5ebb87ec66440b48f472edff3c23941d84",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

@@ -1,0 +1,55 @@
+{
+  "digest": "d8b0fba7f30db35a308b824229a73ed40778790bb976c104ab48f4e818883171",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "7b0ec44aea328d140cfb5e425096cf071a0f2eff91a1287b08f8a09d015b170c",
+  "tasks": [
+    {
+      "exposure_id": "word.09aaf2b399c9ce7dda65de31982b12d59a9ce8a5e593c4a4d40115977133afc3",
+      "item_id": "hsk4.word_47.v1.mission",
+      "key_exposed": false,
+      "language": "tj",
+      "objective_id": "hsk4.word_47.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Калимаи мувофиқро аз рӯйи маъно интихоб кунед",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "xīhóngshì",
+            "source_ref": "active_words.1",
+            "speaker": "B",
+            "translation": "помидор",
+            "zh": "西红柿"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 2,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "倍",
+          "百分之",
+          "西红柿",
+          "竟然"
+        ],
+        "pinyin": "",
+        "prompt": "помидор",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.1"
+      ],
+      "source_sha": "7b0ec44aea328d140cfb5e425096cf071a0f2eff91a1287b08f8a09d015b170c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

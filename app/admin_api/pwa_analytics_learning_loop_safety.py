@@ -10,7 +10,7 @@ from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
 from app.db.models.course_xp_event import CourseXpEvent as XP
 from app.db.models.message import Message
 from app.db.models.user import User
-from app.services.course_learning_loop_service import FALLBACK_EVENT
+from app.services.course_learning_loop_service import FALLBACK_EVENT, RUN_SOURCE
 
 PROGRESSION_TYPES = ("lesson", "section", "chapter", "book_lesson")
 FALLBACK_REASONS = ("capability_missing", "activation_conflict", "invalid_assignment",
@@ -53,7 +53,7 @@ async def safety_page(db, assignments, *, now):
     from app.admin_api.pwa_analytics_learning_loop import _evidence_value
     reason = _evidence_value(db,"reason")
     fallbacks = (await db.execute(select(Event.user_id,reason,func.count())
-        .join(members,members.c.owner==Event.user_id).where(Event.source=="learning_loop_v1",
+        .join(members,members.c.owner==Event.user_id).where(Event.source==RUN_SOURCE,
             Event.event_name.in_((FALLBACK_EVENT,"learning_loop_receipt_fallback")),*window(Event.created_at))
         .group_by(Event.user_id,reason))).all()
     for uid,reason,count in fallbacks:

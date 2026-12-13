@@ -1,0 +1,55 @@
+{
+  "digest": "04906d9c6d0be65c852f4e4aa716dba4e8cc0b7c52a87ab61c55f0e1a382f2eb",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "af37d3d3bb8d778fdc81b66f1e9e286c4040c61d62a4c89cdc85ef5e0a1f8898",
+  "tasks": [
+    {
+      "exposure_id": "word.bc646f55b88fa01caa1c275068c437b8ae129b28b24aaf2d37bff9d8f4af2a3f",
+      "item_id": "hsk4.word_28.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_28.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "dragon",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "wánquán",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "butunlay, to'liq",
+            "zh": "完全"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "完全",
+          "份",
+          "提",
+          "以为"
+        ],
+        "pinyin": "",
+        "prompt": "butunlay, to'liq",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "af37d3d3bb8d778fdc81b66f1e9e286c4040c61d62a4c89cdc85ef5e0a1f8898",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

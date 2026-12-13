@@ -1,0 +1,55 @@
+{
+  "digest": "127de92893725d64de000a6e56c78c07777e9237e54e3ad5afa4a34748d0bbaf",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "f8da8fa415d2f3c72b2c0118ced1495352f279493dc12b4dd002e63240830dcf",
+  "tasks": [
+    {
+      "exposure_id": "word.a3fdec122d16d5f496a50e6ecd3664f2a1831be52230dab34cadf709357f1741",
+      "item_id": "hsk3.word_12.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk3.word_12.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "tàitai",
+            "source_ref": "active_words.6",
+            "speaker": "B",
+            "translation": "жена, госпожа",
+            "zh": "太太"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 1,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "腿",
+          "太太",
+          "疼",
+          "秘书"
+        ],
+        "pinyin": "",
+        "prompt": "жена, госпожа",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.6"
+      ],
+      "source_sha": "f8da8fa415d2f3c72b2c0118ced1495352f279493dc12b4dd002e63240830dcf",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

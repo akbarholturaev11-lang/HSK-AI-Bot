@@ -1,0 +1,55 @@
+{
+  "digest": "4e3c01b99596e0c712a12573549fba15f52424e20dbc4254ddf27b5dd2991199",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "1fe4ff91430543d693a9ee3359e7bade38240f57fe0442d761631c81dee89e4c",
+  "tasks": [
+    {
+      "exposure_id": "word.a17c57f978ba3ed981fafa6acd9dd8892542df00760398fb77c07098a50382d1",
+      "item_id": "nhsk3.word_137.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "nhsk3.word_137.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "crane",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jiérì",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "праздник; праздничный день",
+            "zh": "节日"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "节日",
+          "怎样",
+          "真正",
+          "难题"
+        ],
+        "pinyin": "",
+        "prompt": "праздник; праздничный день",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "1fe4ff91430543d693a9ee3359e7bade38240f57fe0442d761631c81dee89e4c",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

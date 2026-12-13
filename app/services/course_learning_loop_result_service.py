@@ -24,7 +24,7 @@ from app.repositories.user_repo import UserRepository
 from app.services.course_knowledge_collection_service import CourseKnowledgeCollectionService
 from app.services.course_learning_loop_content import content_digest, load_part_content
 from app.services.course_learning_loop_service import (
-    Assignment, CourseLearningLoopService, EXPERIMENT_ID, _utc, assignment_bucket, has_capability,
+    Assignment, CourseLearningLoopService, EXPERIMENT_ID, RUN_SOURCE, _utc, assignment_bucket, has_capability,
     RESULT_EVENT_NAMES,
 )
 from app.services.course_levels import content_level, COURSE_LEVEL_SPECS
@@ -211,7 +211,7 @@ class CourseLearningLoopResultService:
                 Receipt.lesson_order == lesson_order, Receipt.purpose == "mission",
                 Receipt.first_response_at >= assignment.ab_enrolled_at,
                 Receipt.first_response_at <= confirmed, Receipt.expires_at > now,
-                Event.user_id == user.id, Event.source == EXPERIMENT_ID,
+                Event.user_id == user.id, Event.source == RUN_SOURCE,
                 Event.event_name == "learning_loop_receipt_shown", Event.session_id == session_id)
             .order_by(Receipt.first_response_at.desc(), Receipt.id).limit(ROW_LIMIT + 1))).mappings().all())
         mission = None
@@ -236,7 +236,7 @@ class CourseLearningLoopResultService:
                     continue
                 demonstrated_row = (await self.session.execute(select(Event.created_at, Event.dedupe_key,
                     func.substr(Event.payload_json, 1, 4097)).where(Event.user_id == user.id,
-                    Event.source == EXPERIMENT_ID, Event.event_name == DEMONSTRATED_EVENT,
+                    Event.source == RUN_SOURCE, Event.event_name == DEMONSTRATED_EVENT,
                     Event.dedupe_key == demonstration_key(target), Event.created_at >= assignment.ab_enrolled_at,
                     Event.created_at <= now).limit(1))).first()
                 demonstrated = None
@@ -256,7 +256,7 @@ class CourseLearningLoopResultService:
                                 "translation": objective.model[language]}}
                 break
         baseline = (await self.session.execute(select(Event.created_at, func.substr(Event.payload_json, 1, 8193)).where(
-            Event.user_id == user.id, Event.source == EXPERIMENT_ID, Event.event_name == BASELINE_EVENT,
+            Event.user_id == user.id, Event.source == RUN_SOURCE, Event.event_name == BASELINE_EVENT,
             Event.dedupe_key == baseline_key(client=client, level=level, lesson_order=lesson_order, session_id=session_id),
             Event.created_at >= assignment.ab_enrolled_at,
             Event.created_at <= confirmed).limit(1))).first()
@@ -273,7 +273,7 @@ class CourseLearningLoopResultService:
         goal = profile if profile in {"hsk_exam", "daily_communication", "travel", "work_china", "study_china"} else "hsk_exam"
         mode_counts = list((await self.session.execute(select(Event.dedupe_key,
             func.substr(Event.payload_json, 1, 4097), Event.created_at).where(Event.user_id == user.id,
-            Event.source == EXPERIMENT_ID, Event.event_name == DEMONSTRATED_EVENT,
+            Event.source == RUN_SOURCE, Event.event_name == DEMONSTRATED_EVENT,
             Event.created_at >= assignment.ab_enrolled_at, Event.created_at <= now)
             .order_by(Event.created_at.desc(), Event.id.desc()).limit(2001))).all())
         counts = {mode: 0 for mode in ("recognition_choice", "tiles", "listening_choice", "pronunciation")}

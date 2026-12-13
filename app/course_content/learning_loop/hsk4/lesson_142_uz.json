@@ -1,0 +1,55 @@
+{
+  "digest": "a413599eb85b7e5d61b48eea72f4e5b3ca8c9c0694557a2ab83171e21248ad6b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "dc848575d3de2f08215943d0f04acb12f3e841512839fcd6e7f433c9a15ee56a",
+  "tasks": [
+    {
+      "exposure_id": "word.db91b88bf6a433cb7a30527122a07b556edb3d47692e15d31248d5b87be16846",
+      "item_id": "hsk4.word_142.v1.mission",
+      "key_exposed": false,
+      "language": "uz",
+      "objective_id": "hsk4.word_142.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "monkey",
+        "scene_label": "Ma’noga mos so‘zni tanlang",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "dǎoyóu",
+            "source_ref": "active_words.0",
+            "speaker": "B",
+            "translation": "gid",
+            "zh": "导游"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 0,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "导游",
+          "礼貌",
+          "挂",
+          "原谅"
+        ],
+        "pinyin": "",
+        "prompt": "gid",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.0"
+      ],
+      "source_sha": "dc848575d3de2f08215943d0f04acb12f3e841512839fcd6e7f433c9a15ee56a",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

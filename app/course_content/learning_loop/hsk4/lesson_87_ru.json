@@ -1,0 +1,55 @@
+{
+  "digest": "02233dd1a4eba016789b5f387df34d2d81e394ceef20d7685deaca39a66db71b",
+  "p3_sha": "79550ab004fa6597ec38d6c7a4a252a9d8a3f2b1a8374ff9ab4a472e67164d3c",
+  "review_sha": "189f56c64998f56bb151a1cc98fc8fba047663c6e842b6fc759c09d154d20a37",
+  "source_sha": "1dcf9d084f29867d959407cf5106e18ed894e5d943a50dc78ecb3485e6b3f167",
+  "tasks": [
+    {
+      "exposure_id": "word.180654eb667210e8c6f6e74af49824a1c3da3e8def18b74455a0c32b608c6cbd",
+      "item_id": "hsk4.word_87.v1.mission",
+      "key_exposed": false,
+      "language": "ru",
+      "objective_id": "hsk4.word_87.v1",
+      "presentation": {
+        "family": "mission",
+        "partner": "panda",
+        "scene_label": "Выберите слово по значению",
+        "setting": "classroom",
+        "target_turn_index": 0,
+        "turns": [
+          {
+            "pinyin": "jīngjì",
+            "source_ref": "active_words.3",
+            "speaker": "B",
+            "translation": "экономика",
+            "zh": "经济"
+          }
+        ]
+      },
+      "purpose": "mission",
+      "question": {
+        "answer_index": 3,
+        "answer_tokens": null,
+        "explanation": "",
+        "options": [
+          "困",
+          "躺",
+          "发展",
+          "经济"
+        ],
+        "pinyin": "",
+        "prompt": "экономика",
+        "tokens": null,
+        "translation": ""
+      },
+      "response_mode": "recognition_choice",
+      "rubric_version": "word_recognition_v1",
+      "source_refs": [
+        "active_words.3"
+      ],
+      "source_sha": "1dcf9d084f29867d959407cf5106e18ed894e5d943a50dc78ecb3485e6b3f167",
+      "version": 1
+    }
+  ],
+  "version": 2
+}
