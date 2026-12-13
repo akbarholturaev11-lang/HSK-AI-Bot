@@ -1132,6 +1132,76 @@ identity.
   local PostgreSQL/SQLite regression passes again (8 tests, 48 subtests),
   including 8/20 rows, UZ/RU/TJ, custom/disabled templates and query counts.
 
+### Server cost follow-up requested on 2026-12-13
+
+Audit baseline: `da408a7f5`. These tasks extend the resource and cost requirement
+in [§5.8](../../../docs/PERFORMANCE_BACKEND_PWA_GOALS_REQUIREMENTS.md).
+The original 4.1–4.6 checks and the open device gate (5.1) keep their scope.
+Compare equal workloads before and after each change. Record rows returned,
+CPU time, bytes or provider attempts per useful outcome, plus errors and p95.
+Keep a change only if outcomes are preserved. Revert the affected package if
+delivery, access, account isolation, progress or billing changes. No production
+configuration, paid service or schema change is implied by this audit.
+
+- [ ] 4.7 Remove avoidable scheduler reads first.
+  `app/main.py:540` runs the scheduler after each 60 s sleep. In an isolated
+  PostgreSQL 15 fixture at Thursday 12:35 UTC, 1,000 active learners with
+  progress returned 1,000 joined rows for a Monday-only report. Another
+  1,000 trial users already reset today returned 1,000 rows for zero resets.
+  - In `course_reminder_service.py:166`, reject impossible minutes before
+    querying. Integer-hour offsets preserve the minute, so minutes 03–59
+    cannot qualify for Monday 09:00–09:02. Keep the per-user local day,
+    week boundary, block and duplicate checks. Separately measure narrowing
+    the daily reminder read at line 95 to candidates due in its existing window.
+  - In `daily_reset_service.py:19`, select only null or pre-midnight UTC
+    reset times. Preserve unused accounts' reset state and delivery rules.
+  - Verify zero weekly selects outside the window and zero up-to-date trial
+    rows returned on PostgreSQL. Compare recipients and writes at both
+    boundaries, UTC offsets including zero, week rollover, null dates,
+    restart and repeated ticks. Keep Smart routing, holdouts and ranking.
+    Reuse NXT-017 pool evidence without assuming these reads caused a timeout.
+
+- [ ] 4.8 Avoid computing profile history when its result is unused.
+  During 2026-12-08 through 12 UTC, Railway recorded 500 successful profile
+  GETs (428 Android, 40 PWA, 32 Telegram). Each calls
+  `study_miniapp_service.py:141`. Two ordered reads in
+  `course_answer_accuracy_service.py:156` materialize the full matching
+  answer and quiz history. Current learner web views have no consumer and
+  Android declares the DTO. Verify older consumers before selecting a lighter
+  path for clients that can explicitly omit the calculation. Keep the legacy
+  response, grading and account ownership. No stored totals (decision 4.3).
+  The Android subscription overview only reads the profile expiry
+  (`android_features.py:682,1325`). Defer changes there unless traffic warrants.
+  Verify unchanged visible profile and access, no history reads on the light
+  path, and legacy accuracy parity on empty, mixed and large histories.
+
+- [ ] 4.9 Remove duplicate dictionary bytes and measure optional assets.
+  WebKit warmed the same `/hsk-words.js` twice, 50,509 bytes each, with
+  version keys 20260720 and 20260905. Align the public asset version in
+  Dictionary, Recognition and Pronunciation. Test one fetch per version,
+  update invalidation, offline return, locale and account changes.
+  The same five UTC days yielded 39,013,450 response bytes for 35
+  `/hsk-extra.js` reads. Compare on-demand loading with existing warm-up
+  in `iphone-pwa-sw.js:116`. Check first detail latency, handwriting,
+  examples and offline availability. Keep useful downloads. Assess smaller
+  promo images separately against actual displays and conversions.
+
+- [ ] 4.10 Bound wasted speech work across client and server.
+  On 2026-12-12 UTC the three pronunciation endpoints returned 44 HTTP 499
+  and 24 HTTP 504 among 129 requests. Android read timeout is 30 s and
+  `voice_practice_service.py:1535` allows 35 s for transcription.
+  Measure disconnects, per-attempt latency, fallback, cancellation and
+  provider usage through the first usable verdict. A 499 alone does not
+  establish a paid or wasted provider call. Fit the full request, including
+  fallback and transport, inside the client deadline. With slow and stalled
+  providers, verify a bounded answer or retryable failure, single quota
+  accounting, no duplicate verdict and no transaction held during inference.
+  Compare successful verdicts and attempts per verdict across all three
+  clients. Keep audio, transcripts and personal identifiers out of metrics.
+
+Analytics Impact: planning only. No event or funnel changes.
+Monitoring Impact: aggregate observations only. No new logging or collection.
+
 ## 5. Owner acceptance
 
 - [ ] 5.1 Owner device QA on a real iPhone Home Screen PWA and a real Android

@@ -81,6 +81,8 @@ At the start of every new coding chat:
 
 ### Current state
 
+**Android → public website extension, PR #403.** The owner explicitly requires both Direct and Play. `POST /api/v3/android-auth/website-handoff` verifies the existing native bearer, then reuses `desktop_link_requests` with `flow=android_pwa` and a source-session snapshot. The 120-second fragment proof binds an inventory-allowlisted public path. Redemption rechecks the source Android session/device and canonical user, rejects blocked/revoked/expired owners, reuses the same browser account or requires the existing explicit mismatch switch. Google-only accounts need no Telegram identity. Android credentials never enter a URL or browser storage. Both flavors share Profile’s Website entry and eligible first-party external-link opener, with an in-flight guard and session-generation fence. Existing legal/external links and Play consumption-only checkout controls keep their transport. No schema, new login service, provider merge, analytics funnel or iPhone promo dependency. Native transfers skip iPhone activation/cooldown writers. Tests and final acceptance remain tracked solely in `openspec/changes/website-seo-geo-growth/tasks.md`; the original #300 acceptance below does not certify this new extension.
+
 - **Branch:** `feat/telegram-pwa-android-handoff-20261110` (worktree `.claude/worktrees/telegram-pwa-android-handoff`), based on `main@675f6244`; merged into `main` by PR #300 (`75795da5`).
 - **Plan of record:** `openspec/changes/telegram-miniapp-pwa-android-handoff/` (proposal, design, two spec deltas, `tasks.md`); `openspec validate` passes. `tasks.md` is the only checklist; this section is the status log.
 - **Audit corrections to sections 2–4 above (verified in source):**

@@ -55,7 +55,11 @@ class LiOnboardingCanonicalCatalogTests(unittest.TestCase):
                 self.assertIn(json.dumps(sources[lang][key], ensure_ascii=False), bundle)
         for key in ("handoff.accountMismatch", "handoff.switchAccount"):
             for lang in ("uz", "ru", "tj"):
-                self.assertIn("Telegram", sources[lang][key])
+                # This same landing now serves verified Android and Mini App
+                # accounts, including Google-only Android users.
+                self.assertNotIn("Telegram", sources[lang][key])
+                self.assertIn({"uz": "Ilovadagi", "ru": "приложения", "tj": "барнома"}[lang].lower(),
+                              sources[lang][key].lower())
 
     def test_hsk30_access_gate_is_localized_without_changing_original_demo(self):
         sources = li.read_sources()

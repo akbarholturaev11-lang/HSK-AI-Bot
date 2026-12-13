@@ -4,6 +4,16 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
+data class WebsiteHandoffRequest(@SerialName("destination") val destination: String)
+
+@Serializable
+data class WebsiteHandoffResponse(
+    @SerialName("ok") val ok: Boolean = false,
+    @SerialName("url") val url: String = "",
+    @SerialName("expires_in") val expiresIn: Int = 0,
+)
+
+@Serializable
 data class LinkStartRequest(
     @SerialName("platform") val platform: String = "android",
     @SerialName("app_version") val appVersion: String,

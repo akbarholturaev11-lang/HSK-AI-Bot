@@ -8,6 +8,7 @@
     <string name="hsk_common_action_exit" formatted="false">Баромадан</string>
     <string name="hsk_common_action_finish" formatted="false">Анҷом</string>
     <string name="hsk_common_action_logout" formatted="false">Баромадан</string>
+    <string name="hsk_common_action_openWebsite" formatted="false">Кушодани сомона</string>
     <string name="hsk_common_action_start" formatted="false">Оғоз</string>
     <string name="hsk_common_auth_expires" formatted="false">Барои тасдиқи вуруд {time} монд</string>
     <string name="hsk_common_bot_accountDeletion_accountVerified" formatted="false">Ҳисоб тасдиқ шуд.</string>
