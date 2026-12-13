@@ -138,7 +138,7 @@ class NotificationTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
         self.assertEqual(result['template']['effective_texts']['tj'], "Дарси {lesson}")
         with self.assertRaises(ValidationError):
             api.PrepareNotice(key=KEY_SMART_STUDY, enabled=True,
-                text_uz="{minutes}", text_ru="", text_tj="")
+                text_uz="{rank}", text_ru="", text_tj="")
         # Empty Smart languages are confirmed as the rotating library (D33).
         async with self.sessions() as db:
             prepared = await api.prepare_notice(db, session_cookie=fixtures.COOKIE, request=api.PrepareNotice(
@@ -147,8 +147,8 @@ class NotificationTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
         self.assertEqual(prepared['proposed']['library_languages'], ['uz', 'tj'])
 
     async def prepare(self, **overrides):
-        values = dict(key='daily_goal', enabled=True, text_uz='PRIVATE {minutes}',
-                      text_ru='Минуты: {minutes}', text_tj='Дақиқа: {minutes}') | overrides
+        values = dict(key='rating_overtaken', enabled=True, text_uz='PRIVATE {rank}',
+                      text_ru='Минуты: {rank}', text_tj='Дақиқа: {rank}') | overrides
         async with self.sessions() as db:
             result = await api.prepare_notice(db, session_cookie=fixtures.COOKIE,
                 request=api.PrepareNotice(**values), settings_obj=self.settings)
@@ -160,8 +160,8 @@ class NotificationTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
                 request=api.ExecuteNotice(**command.model_dump(), step_up_id=proof), settings_obj=self.settings)
 
     async def test_large_three_locale_text_has_compact_real_es256_proof_and_no_plaintext_audit(self):
-        command = await self.prepare(text_uz='汉'*2000+' {minutes}', text_ru='я'*2000+' {minutes}',
-                                     text_tj='қ'*2000+' {minutes}')
+        command = await self.prepare(text_uz='汉'*2000+' {rank}', text_ru='я'*2000+' {rank}',
+                                     text_tj='қ'*2000+' {rank}')
         self.assertGreater(len(command.model_dump_json().encode()), 4096)
         self.assertLess(len(json.dumps(command.operation()).encode()), 4096)
         proof = await self.proof(command, signed=True)
@@ -177,7 +177,7 @@ class NotificationTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
 
     async def test_actual_content_tamper_and_changed_fallback_cannot_reuse_proof(self):
         command = await self.prepare(text_ru=''); proof = await self.proof(command)
-        for changed in (command.model_copy(update={'text_uz':'different {minutes}'}),
+        for changed in (command.model_copy(update={'text_uz':'different {rank}'}),
                         command.model_copy(update={'enabled':False})):
             with self.assertRaises(api.CommandError) as denied:
                 await self.execute(changed, proof)
@@ -200,13 +200,13 @@ class NotificationTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
             self.assertIsNone(await NotificationTemplateService(db).resolve(command.key, 'ru'))
 
     async def test_unsafe_placeholders_and_utf16_caption_limit_are_rejected(self):
-        base = dict(key='daily_goal', enabled=True, text_uz='', text_ru='', text_tj='')
-        for value in ('{unknown}', '{minutes.__class__}', '{minutes[0]}', '{minutes!r}',
-                      '{minutes:9999999999}', '{', '\ud800', '\x00'):
+        base = dict(key='rating_overtaken', enabled=True, text_uz='', text_ru='', text_tj='')
+        for value in ('{unknown}', '{rank.__class__}', '{rank[0]}', '{rank!r}',
+                      '{rank:9999999999}', '{', '\ud800', '\x00'):
             with self.assertRaises(ValidationError):
                 api.PrepareNotice(**(base | {'text_uz':value}))
         async with self.sessions() as db:
-            await NotificationTemplateService(db).set_media('daily_goal', media_type='photo', media_path='private.jpg')
+            await NotificationTemplateService(db).set_media('rating_overtaken', media_type='photo', media_path='private.jpg')
             await db.commit()
         with self.assertRaises(api.CommandError) as too_long:
             await self.prepare(text_uz='😀'*513)
@@ -230,7 +230,7 @@ class NotificationTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
 
     async def test_fixed_read_does_not_create_defaults_or_expose_media_and_transport_checks_origin(self):
         async with self.sessions() as db:
-            await NotificationTemplateService(db).set_media('daily_goal', media_type='photo', media_path='PRIVATE-PATH.jpg')
+            await NotificationTemplateService(db).set_media('rating_overtaken', media_type='photo', media_path='PRIVATE-PATH.jpg')
             await db.commit()
         app = FastAPI(); app.include_router(api.create_admin_pwa_notifications_router(
             settings_obj=self.settings, session_factory=self.sessions))
@@ -241,8 +241,9 @@ class NotificationTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
             async with AsyncClient(transport=ASGITransport(app=app), base_url='https://hskai.app',
                     headers={'origin':'https://hskai.app'}, cookies={ADMIN_PWA_COOKIE_NAME:fixtures.COOKIE}) as client:
                 response = await client.post('/api/admin/v1/notifications/read', json={})
-                self.assertEqual(len(response.json()['items']), 6)
-                response = await client.post('/api/admin/v1/notifications/read', json={'key':'daily_goal'})
+                # D38: only templates that still send (rating, Smart study).
+                self.assertEqual([item['key'] for item in response.json()['items']], ['rating_overtaken', 'smart_study'])
+                response = await client.post('/api/admin/v1/notifications/read', json={'key':'rating_overtaken'})
                 self.assertEqual(response.status_code, 200)
                 self.assertTrue(response.json()['template']['has_media'])
                 self.assertNotIn('PRIVATE-PATH', response.text)

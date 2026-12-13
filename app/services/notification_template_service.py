@@ -25,7 +25,10 @@ MOTIVATION_KEYS = (
     KEY_DAILY_GOAL,
     KEY_STREAK,
 )
-TEMPLATE_KEYS = (*MOTIVATION_KEYS, KEY_SMART_STUDY)
+# D38: Admin edits only templates that still send. The study templates above
+# (unfinished lesson, D1 recovery, daily goal, streak) stay known so stored
+# inbox rows keep rendering, but Smart is the only study reminder now.
+TEMPLATE_KEYS = (KEY_OVERTAKEN, KEY_SMART_STUDY)
 
 # Human-facing metadata for the admin Mini App editor: title, short note and the
 # placeholders available for each reminder. Placeholders are filled per-user when

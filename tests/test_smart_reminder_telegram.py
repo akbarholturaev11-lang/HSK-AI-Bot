@@ -248,16 +248,7 @@ class TelegramChecks:
         with self.assertRaisesRegex(SmartReminderError,"routing_review_stale"):
             await self.routing.activate(replace(self.actor,telegram_id=3999),self.review())
 
-    async def test_existing_legacy_sender_skips_owned_accounts_and_keeps_other_categories(self):
-        await self.active();self.tick=self.tick.replace(hour=14)
-        async with self.sessions() as s:
-            with patch("app.services.course_reminder_service.datetime",wraps=datetime) as clock:
-                clock.now.return_value=self.tick
-                with patch.object(CourseReminderService,"_build_reminder_text",AsyncMock(return_value=("Synthetic",{}))):
-                    await CourseReminderService(s).send_due_reminders(self.bot)
-        self.bot.send_message.assert_not_awaited()
-
-    async def test_evening_motivation_skips_sticky_hold_after_review_expires(self):
+    async def test_evening_motivation_sends_no_study_reminder_to_anyone(self):
         await self.active()
         now = self.tick.replace(hour=20, minute=30)
         self.assertGreater(now, self.expiry)
@@ -278,10 +269,12 @@ class TelegramChecks:
                 clock.now.return_value = now
                 await service.send_due_reminders(self.bot)
             self.assertIn(1, {call.args[2].id for call in rating.await_args_list})
-        self.assertEqual([call.args[0] for call in self.bot.send_message.await_args_list], [3042])
+        # D38: held or not, nobody gets the old evening goal/streak message;
+        # Smart is the only study reminder. The rating check still runs.
+        self.bot.send_message.assert_not_awaited()
         async with self.sessions() as s:
             profile = await s.scalar(select(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id==42))
-            self.assertEqual(profile.motivation_goal_date,now.date())
+            self.assertIsNone(profile.motivation_goal_date)
 
     async def test_current_time_intent_is_preserved_while_legacy_delivery_stays_owned(self):
         from app.bot.handlers.course import course_set_reminder_time_handler
@@ -607,7 +600,7 @@ class TelegramChecks:
             self.assertTrue(await UserRepository(s).delete_by_user_id(1))
         self.assertEqual([r['user_id'] for r in await self.rows(SmartReminderRouting.__table__)],[2])
 
-    async def test_postgres_two_schedulers_and_legacy_yield_one_telegram_provider_call(self):
+    async def test_postgres_two_schedulers_yield_one_telegram_provider_call(self):
         if not self.postgres: self.skipTest("PostgreSQL User row-lock race")
         await self.active();planned=await self.prepare();self.tick=self.tick.replace(hour=14)
         entered=asyncio.Event();release=asyncio.Event()
@@ -623,11 +616,7 @@ class TelegramChecks:
         tasks=[asyncio.create_task(worker()) for _ in range(2)]
         try:
             await asyncio.wait_for(entered.wait(),10)
-            async with self.sessions() as s:
-                with patch("app.services.course_reminder_service.datetime",wraps=datetime) as clock:
-                    clock.now.return_value=self.tick
-                    with patch.object(CourseReminderService,"_build_reminder_text",AsyncMock(return_value=("Synthetic",{}))):
-                        await CourseReminderService(s).send_due_reminders(self.bot)
+            # D38: no legacy study sender is left to race the two schedulers.
             release.set();results=await asyncio.wait_for(asyncio.gather(*tasks),10)
             self.assertEqual(sum(r.reason=="telegram_provider_accepted" for r in results),1)
             self.assertEqual(self.bot.send_message.await_count,1)
