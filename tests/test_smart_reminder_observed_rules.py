@@ -248,8 +248,17 @@ class NativeChecks:
     async def test_missing_persisted_review_does_no_planning(self):
         async with self.q.sessions.begin() as s:
             await s.execute(update(SmartReminderRouting).values(verified_at=None,verified_until=None,evidence_sha256=None))
+        # Without automatic admission nothing can create a review: no planning.
+        self.r.admission=False
         self.assertEqual(await self.r.tick(),())
         self.assertEqual(await self.q.rows(JOB),[])
+        # D38: with admission (production) there is no drain, so the same tick
+        # writes a fresh review first and only then plans (day-one coverage).
+        self.r.admission=True
+        planned,=await self.r.tick()
+        self.assertEqual(planned.reason,'planned')
+        async with self.q.sessions() as s:
+            self.assertIsNotNone(await s.scalar(select(SmartReminderRouting.verified_at)))
 
     async def test_day_one_manual_time_reaches_actual_native_claim_without_learning_history(self):
         async with self.q.sessions.begin() as s:
