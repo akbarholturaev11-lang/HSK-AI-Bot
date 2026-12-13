@@ -1,8 +1,10 @@
 package com.pomp.hskai.feature.course
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -67,6 +69,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -962,28 +965,53 @@ private fun CourseHeader(
         StatChip(
             Icons.Filled.LocalFireDepartment,
             PompColors.CinnabarInk,
-            map.progress.streak.toString(),
+            map.progress.streak,
             stringResource(R.string.today_streak),
+            key = "streak",
         )
         Spacer(Modifier.width(8.dp))
         StatChip(
             Icons.Filled.Diamond,
             PompColors.GoldInk,
-            map.progress.xp.toString(),
+            map.progress.xp,
             stringResource(R.string.hsk_course_xp),
+            key = "xp",
         )
         Spacer(Modifier.width(8.dp))
         GoalRing(map.progress.dailyXp, dailyGoal, onOpenGoal)
     }
 }
 
+/** NXT-022: counter timing, the same curve length as the web chips (240 ms + 8 ms a step, 700 ms at most). */
+private const val COUNTER_BASE_MS = 240f
+private const val COUNTER_PER_STEP_MS = 8f
+private const val COUNTER_MAX_MS = 700
+
 @Composable
 private fun StatChip(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     tint: Color,
-    value: String,
+    value: Int,
     label: String,
+    key: String,
 ) {
+    // NXT-022 verified counter, like `countVerifiedChips` on the web: when the
+    // server-reported total grows (back from a lesson, say), the figure counts
+    // up from the last one this chip showed. The first value and any drop are
+    // shown at once. Only the drawn number moves; TalkBack reads the final
+    // value, and Compose runs the tween instantly at animator scale 0.
+    var lastShown by rememberSaveable(key) { mutableStateOf(value) }
+    val shown = remember(key) { Animatable(lastShown.toFloat()) }
+    LaunchedEffect(key, value) {
+        val from = shown.value
+        lastShown = value
+        if (value > from) {
+            val ms = (COUNTER_BASE_MS + (value - from) * COUNTER_PER_STEP_MS).toInt().coerceAtMost(COUNTER_MAX_MS)
+            shown.animateTo(value.toFloat(), tween(ms, easing = FastOutSlowInEasing))
+        } else {
+            shown.snapTo(value.toFloat())
+        }
+    }
     Row(
         modifier = Modifier
             .padding(horizontal = 4.dp, vertical = 4.dp)
@@ -993,7 +1021,7 @@ private fun StatChip(
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(5.dp))
         Text(
-            value,
+            Math.round(shown.value).toString(),
             style = MaterialTheme.typography.labelLarge.copy(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
