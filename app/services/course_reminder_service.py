@@ -2,7 +2,7 @@ from datetime import datetime, timezone, timedelta
 
 from aiogram import Bot
 from aiogram.utils.keyboard import InlineKeyboardBuilder
-from sqlalchemy import select
+from sqlalchemy import extract, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.course_progress import CourseProgress
@@ -100,10 +100,17 @@ class CourseReminderService:
             .join(User, CourseProgress.user_id == User.id)
             .where(CourseProgress.reminder_enabled.is_(True))
             .where(CourseProgress.reminder_time.isnot(None))
+            # Whole-hour offsets preserve minutes. Retain the local date
+            # and hour checks below, including the midnight boundary.
+            .where(extract("minute", CourseProgress.reminder_time).in_(
+                [(now_utc.minute - delta) % 60 for delta in range(3)]
+            ))
             .where(User.status == "active")
             .where(User.telegram_id > 0)
         )
         rows = result.all()
+        if not rows:
+            return
         d1_holdout_ids = await self._active_d1_holdout_ids(now_utc)
 
         for progress, user in rows:

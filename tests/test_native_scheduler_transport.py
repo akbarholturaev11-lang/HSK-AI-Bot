@@ -56,6 +56,25 @@ class NativeSchedulerTransportTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(all(row.last_reminder_sent_at is None for row in rows[:2]))
             self.assertIsNotNone(rows[2].last_reminder_sent_at)
 
+    async def test_reminder_minutes_wrap_and_empty_window_skips_holdouts(self):
+        async with self.sessions() as session:
+            progress = await session.scalar(select(CourseProgress).where(CourseProgress.user_id == 3))
+            progress.reminder_time = time(13, 58)
+            progress.reminder_tz_offset = 5
+            await session.commit()
+            service = CourseReminderService(session)
+            bot = AsyncMock()
+            with patch("app.services.course_reminder_service.datetime", wraps=datetime) as clock, \
+                    patch.object(service, "_active_d1_holdout_ids", return_value=set()) as holdouts, \
+                    patch.object(service, "_build_reminder_text", return_value=("Continue", {})):
+                clock.now.return_value = self.now.replace(minute=1)
+                await service.send_due_reminders(bot)
+                holdouts.assert_not_awaited()
+                clock.now.return_value = self.now
+                await service.send_due_reminders(bot)
+                bot.send_message.assert_awaited_once()
+                self.assertEqual(bot.send_message.await_args.kwargs["chat_id"], 3003)
+
     async def test_weekly_reports_skip_impossible_minutes_before_sql(self):
         session = AsyncMock()
         with patch("app.services.course_reminder_service.datetime", wraps=datetime) as clock:
