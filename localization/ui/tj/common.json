@@ -134,6 +134,7 @@
     "pwaAuth.telegramPending": "Дар боти Telegram воридшавиро барои ин браузер тасдиқ кунед ва ба саҳифаи HSK AI баргардед.",
     "pwaAuth.welcome": "Хуш омадед",
     "smartPreferences.deletionPending": "Дархости ҳазфи ҳисоб баррасӣ мешавад. Ҳоло танзими ёдрасониҳои дарсро тағйир додан мумкин нест.",
-    "state.loading": "Боргирӣ…"
+    "state.loading": "Боргирӣ…",
+    "action.openWebsite": "Кушодани сомона"
   }
 }

@@ -230,6 +230,7 @@ ROUTE_MAP = {
     "/api/v3/android-auth/link/status": ("auth_session", "v3_android_auth_link_status"),
     "/api/v3/android-auth/refresh": ("auth_session", "v3_android_auth_refresh"),
     "/api/v3/android-auth/revoke": ("auth_session", "v3_android_auth_revoke"),
+    "/api/v3/android-auth/website-handoff": ("auth_session", "v3_android_auth_website_handoff"),
     "/api/v3/android-update/check": ("distribution_handoff", "v3_android_update_check"),
     "/api/v3/android-update/policy": ("distribution_handoff", "v3_android_update_policy"),
     "/api/v3/android/ad": ("course_ads", "v3_android_ad"),

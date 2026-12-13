@@ -30,6 +30,8 @@ from app.api.desktop_auth import (
     validated_auth_payload,
 )
 from app.services.desktop_auth_service import DesktopAuthError, DesktopAuthService
+from app.services.pwa_auth_service import PWA_HANDOFF_TTL_SECONDS, PwaAuthError, PwaAuthService
+from app.services.monitoring.backend import report_server_failure
 
 
 logger = logging.getLogger(__name__)
@@ -66,6 +68,12 @@ class AndroidRevokeRequest(BaseModel):
     revoke_device: bool = False
 
 
+class AndroidWebsiteHandoffRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    destination: str = Field(strict=True, min_length=1, max_length=1024)
+
+
 def _unavailable() -> JSONResponse:
     return auth_error_response(
         DesktopAuthError("android_auth_unavailable", status_code=503)
@@ -79,6 +87,24 @@ def create_android_auth_router(
     service_factory: Callable[..., DesktopAuthService] = DesktopAuthService,
 ) -> APIRouter:
     router = APIRouter(tags=["android-auth"])
+
+    @router.post("/api/v3/android-auth/website-handoff")
+    async def android_website_handoff(request: Request):
+        try:
+            payload = await validated_auth_payload(request, AndroidWebsiteHandoffRequest)
+            async with session_factory() as session:
+                url = await PwaAuthService(session, settings_obj).issue_android_website_handoff(
+                    access_token=bearer_access_token(request), destination=payload.destination,
+                )
+            return JSONResponse(
+                {"ok": True, "url": url, "expires_in": PWA_HANDOFF_TTL_SECONDS},
+                headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
+            )
+        except (DesktopAuthError, PwaAuthError) as exc:
+            return auth_error_response(exc)
+        except Exception:
+            report_server_failure("auth_session", "server_exception", "v3_android_auth_website_handoff")
+            return _unavailable()
 
     @router.post("/api/v3/android-auth/link/start")
     async def android_link_start(request: Request):

@@ -134,6 +134,7 @@
     "pwaAuth.telegramPending": "Подтвердите вход для этого браузера в боте Telegram, затем вернитесь на страницу HSK AI.",
     "pwaAuth.welcome": "Добро пожаловать",
     "smartPreferences.deletionPending": "Запрос на удаление аккаунта рассматривается. Сейчас изменить учебные напоминания нельзя.",
-    "state.loading": "Загрузка…"
+    "state.loading": "Загрузка…",
+    "action.openWebsite": "Открыть сайт"
   }
 }

@@ -11,13 +11,15 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
 from app.public_site.account_deletion_render import render_account_deletion
-from app.public_site.content import AUTOMATIC_DIAGNOSTICS_DISCLOSURE, DOWNLOAD_PATH, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGES
+from app.public_site.content import AUTOMATIC_DIAGNOSTICS_DISCLOSURE, DOWNLOAD_PATH, GOOGLE_SIGNIN_PRIVACY_PAGES, HOME_PATHS, PAGES, REFERENCE_PAGES
 from app.public_site.render import (
     BOT_URL,
+    GOOGLE_SIGNIN_RU_ALIAS,
     attribution,
     public_origin,
     render_google_signin_privacy,
     render_page,
+    render_reference_page,
 )
 from app.services.public_site_analytics_service import (
     PublicSiteAnalyticsService,
@@ -28,15 +30,52 @@ logger = logging.getLogger("uvicorn.error.public_analytics")
 STATIC = Path(__file__).resolve().parents[1] / "static"
 GOOGLE_VERIFICATION_FILENAME = "google4575dc78c69e5824.html"
 GOOGLE_VERIFICATION_CONTENT = b"google-site-verification: google4575dc78c69e5824.html"
-SITEMAP_PATHS = tuple(PAGES) + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-deletion") + tuple(GOOGLE_SIGNIN_PRIVACY_PAGES)
+PUBLIC_CONTENT_PATHS = tuple(PAGES) + tuple(REFERENCE_PAGES)
+SITEMAP_PATHS = tuple(PAGES) + tuple(path for path, page in REFERENCE_PAGES.items() if not page.get("noindex")) + (DOWNLOAD_PATH, "/privacy", "/terms", "/account-deletion") + tuple(
+    path for path in GOOGLE_SIGNIN_PRIVACY_PAGES if path != GOOGLE_SIGNIN_RU_ALIAS
+)
 
 # Keep the Railway-generated hostname for bot/webhook/API/OAuth traffic.
 # Only existing public marketing and legal GET URLs move to the official host.
 LEGACY_RAILWAY_PUBLIC_HOST = "telegram-chinese-bot-production.up.railway.app"
-LEGACY_PUBLIC_REDIRECT_PATHS = frozenset(PAGES) | frozenset(GOOGLE_SIGNIN_PRIVACY_PAGES) | frozenset({
-    "/download", "/apps", "/desktop-download", "/desktop-download.html",
+PUBLIC_DOWNLOAD_PATHS = (DOWNLOAD_PATH, "/apps", "/desktop-download", "/desktop-download.html")
+LEGACY_PUBLIC_REDIRECT_PATHS = frozenset(PUBLIC_CONTENT_PATHS) | frozenset(GOOGLE_SIGNIN_PRIVACY_PAGES) | frozenset(PUBLIC_DOWNLOAD_PATHS) | frozenset({
     "/privacy", "/terms", "/account-deletion",
 })
+
+
+# First-party acquisition aliases: source and language are declared by the path,
+# not verified referrer identity. /pro means Professional social account.
+SOCIAL_ACQUISITION_PATHS = {
+    "/" + slug + suffix + group_suffix: (source, lang, group)
+    for slug, source in (
+        ("insta", "instagram"), ("tiktok", "tiktok"), ("yt", "youtube"),
+        ("fb", "facebook"), ("threads", "threads"), ("tg", "telegram"),
+    )
+    for suffix, lang in (("", "ru"), ("/tj", "tj"), ("/uz", "uz"))
+    for group_suffix, group in (
+        (("", "main"), ("/pro", "pro")) if slug in {"insta", "tiktok"}
+        else (("", "main"),)
+    )
+}
+
+
+def social_acquisition_destination(request: Request, origin: str) -> str:
+    """Fixed download target; preserve bounded, unambiguous campaign labels."""
+    source, lang, group = SOCIAL_ACQUISITION_PATHS[request.url.path.rstrip("/")]
+    # utm_term is reserved for the alias's declared locale/account group.
+    # Preserve campaign/content for existing per-content use. No implicit bio
+    # claim, arbitrary destination, referral proof or authentication data.
+    safe = attribution({
+        key: request.query_params.get(key)
+        for key in ("utm_campaign", "utm_content")
+        if len(request.query_params.getlist(key)) == 1
+    })
+    params = {
+        "lang": lang, "utm_source": source, "utm_medium": "social",
+        "utm_term": f"{lang}-{group}", **safe,
+    }
+    return origin + DOWNLOAD_PATH + "?" + urlencode(params)
 
 
 def legacy_public_site_redirect(request: Request, official_origin: str):
@@ -58,7 +97,7 @@ def legacy_public_site_redirect(request: Request, official_origin: str):
     # Preserve only public campaign attribution and a valid download language.
     # Do not reflect tokens, callbacks or arbitrary query parameters.
     params = attribution(request.query_params)
-    if path in {"/download", "/apps", "/desktop-download", "/desktop-download.html"}:
+    if path in PUBLIC_DOWNLOAD_PATHS:
         lang = request.query_params.get("lang", "")
         if lang in {"ru", "uz", "tj"}:
             params["lang"] = lang
@@ -105,20 +144,21 @@ def sitemap_xml(origin):
 def robots_text(origin):
     # Exact allowlist: newly added private routes stay excluded by default.
     rules = ["Disallow: /", "Allow: /$", "Allow: /?*"]
-    for path in PAGES:
+    for path in PUBLIC_CONTENT_PATHS:
         if path != "/":
             rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
     for path in GOOGLE_SIGNIN_PRIVACY_PAGES:
         rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
+    # Download aliases must remain crawlable so crawlers can see their canonical.
+    for path in PUBLIC_DOWNLOAD_PATHS:
+        rules.extend([f"Allow: {path}$", f"Allow: {path}?*"])
+    # Exact redirect-only aliases are crawlable so the noindex/redirect is visible.
+    for path in SOCIAL_ACQUISITION_PATHS:
+        for alias in (path, path + "/"):
+            rules.extend([f"Allow: {alias}$", f"Allow: {alias}?*"])
     rules.extend([
-        f"Allow: {DOWNLOAD_PATH}$",
-        f"Allow: {DOWNLOAD_PATH}?*",
         f"Allow: /{GOOGLE_VERIFICATION_FILENAME}$",
         "Allow: /public-assets/",
-        "Allow: /desktop-download$",
-        "Allow: /desktop-download?*",
-        "Allow: /desktop-download.html$",
-        "Allow: /desktop-download.html?*",
         "Allow: /desktop-download-page.css$",
         "Allow: /desktop-download-page.js$",
         "Allow: /assets/",
@@ -164,6 +204,18 @@ def create_public_site_router(*, settings_obj, session_factory=None):
         # Keep this route public and free of noindex/auth headers.
         return Response(GOOGLE_VERIFICATION_CONTENT, media_type="text/html")
 
+    async def social_acquisition_redirect(request: Request):
+        # The existing destination GET, not this redirect, owns visit counting.
+        return RedirectResponse(
+            social_acquisition_destination(request, origin), status_code=302,
+            headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"},
+        )
+
+    for path in SOCIAL_ACQUISITION_PATHS:
+        for alias in (path, path + "/"):
+            router.add_api_route(alias, social_acquisition_redirect,
+                                 methods=["GET", "HEAD"], name="social_" + alias.replace("/", "_"))
+
     async def landing(request: Request):
         redirect = legacy_public_site_redirect(request, origin)
         if redirect is not None:
@@ -174,15 +226,19 @@ def create_public_site_router(*, settings_obj, session_factory=None):
             record_event("landing_view", path, tags)
             if path in HOME_PATHS.values():
                 await record_attributed_source_visit(request, session_factory)
-        return HTMLResponse(render_page(path, settings_obj, tags), headers={
-            "Cache-Control": "no-cache", "Content-Language": PAGES[path]["lang"],
+        is_reference = path in REFERENCE_PAGES
+        page = REFERENCE_PAGES[path] if is_reference else PAGES[path]
+        html = render_reference_page(path, settings_obj, tags) if is_reference else render_page(path, settings_obj, tags)
+        return HTMLResponse(html, headers={
+            "Cache-Control": "no-cache", "Content-Language": page["lang"],
             "Referrer-Policy": "strict-origin-when-cross-origin", "X-Content-Type-Options": "nosniff",
         })
 
-    for path in PAGES:
+    for path in PUBLIC_CONTENT_PATHS:
         router.add_api_route(path, landing, methods=["GET", "HEAD"], name="public_" + path.replace("/", "_"))
 
     @router.get("/privacy")
+    @router.head("/privacy")
     async def privacy_policy(request: Request):
         redirect = legacy_public_site_redirect(request, origin)
         if redirect is not None:
@@ -238,6 +294,7 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
         })
 
     @router.get("/account-deletion")
+    @router.head("/account-deletion")
     async def account_deletion(request: Request):
         redirect = legacy_public_site_redirect(request, origin)
         if redirect is not None:
@@ -250,6 +307,7 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
         })
 
     @router.get("/terms")
+    @router.head("/terms")
     async def terms_of_use(request: Request):
         redirect = legacy_public_site_redirect(request, origin)
         if redirect is not None:
@@ -301,6 +359,13 @@ small{color:#59534c}li{margin:0.45em 0}nav.legal-links{display:flex;flex-wrap:wr
 
     @router.get("/llms.txt")
     async def llms_information():
+        # Use the existing localized canonical catalog rather than a Russian-only
+        # hand-maintained directory that can omit new useful public content.
+        page_links = "\n".join(f"- {page['title']}: {origin}{path}" for path, page in PAGES.items())
+        reference_links = "\n".join(
+            f"- {page['title']}: {origin}{path}"
+            for path, page in REFERENCE_PAGES.items() if not page.get("noindex")
+        )
         # A public, concise, text-only directory; no private user data or invented claims.
         body = f"""# HSK AI — официальный сайт приложения для изучения китайского языка
 
@@ -329,15 +394,7 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
 Эти цифры — проверенный стандарт на 7 ноября 2026, а не приблизительные оценки. Позднее администратор может изменить цены, скидки и лимиты. Для конкретного платежа приоритет имеют конечная цена и валюта в авторизованном checkout; персональные остатки лимитов определяются сервером.
 
 ## Официальные страницы
-- Главная (русский по умолчанию): {origin}/
-- Русский: {origin}/ru/
-- Тоҷикӣ: {origin}/tj/
-- O‘zbekcha: {origin}/uz/
-- Курсы HSK: {origin}/ru/hsk/
-- Возможности: {origin}/ru/guide/features/
-- Частые вопросы: {origin}/ru/guide/faq/
-- Руководство: {origin}/ru/guide/
-- Подписка и Pro через браузер: {origin}/ru/guide/subscription/
+{page_links}
 - Браузерная HSK AI PWA: {origin}/iphone-pwa
 - Скачать официальные приложения: {origin}/download
 - Политика конфиденциальности: {origin}/privacy
@@ -345,6 +402,7 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
 - Удаление аккаунта: {origin}/account-deletion
 - Конфиденциальность входа через Google: {origin}/privacy/google-sign-in/
 - Условия использования: {origin}/terms
+{reference_links}
 - Sitemap: {origin}/sitemap.xml
 
 ## Проверенные официальные каналы
@@ -393,9 +451,19 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
               "logo.png": (STATIC / "assets/hsk-ai-logo-256.png", "image/png"),
               "social-cover.webp": (STATIC / "assets/hsk-ai-cover.webp", "image/webp")}
 
-    @router.get("/public-assets/{filename}")
+    assets.update({
+        "media.js": (STATIC / "public-site-media.js", "application/javascript"),
+        "pro-panda.js": (STATIC / "assets/characters/hsk-pro-panda.js", "application/javascript"),
+    })
+    for locale in ("ru", "uz", "tg"):
+        for suffix in ("hero.mp4", "hero.webp", "path.webp", "lesson.webp", "ai.webp"):
+            filename = f"product-{locale}-{suffix}"
+            assets[filename] = (STATIC / "assets/site-preview" / filename,
+                                "video/mp4" if suffix.endswith(".mp4") else "image/webp")
+
+    @router.api_route("/public-assets/{filename}", methods=["GET", "HEAD"])
     async def asset(filename: str):
-        if filename not in assets:
+        if filename not in assets or not assets[filename][0].is_file():
             return Response(status_code=404)
         path, media_type = assets[filename]
         return FileResponse(path, media_type=media_type, headers={"Cache-Control": "public, max-age=3600"})

@@ -158,7 +158,170 @@ class HandoffFixture(unittest.IsolatedAsyncioTestCase):
         return await self.count(DesktopSession, DesktopSession.revoked_at.is_(None))
 
 
+
+class AndroidWebsiteHandoffTests(HandoffFixture):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        from app.api.android_auth import create_android_auth_router
+        self.app.include_router(create_android_auth_router(
+            session_factory=self.sessions, settings_obj=self.settings))
+        async with self.sessions() as db:
+            db.add(learner(3, None, language='tj'))
+            await db.commit()
+        self.bearer, self.source_id, self.device_id = await self.native_session(3)
+
+    async def native_session(self, uid, platform='android'):
+        async with self.sessions() as db:
+            device = DesktopDevice(id=str(uuid4()), user_id=uid, platform=platform,
+                app_version='1.7.35', installation_key_hash=uuid4().hex * 2)
+            db.add(device)
+            await db.flush()
+            source = DesktopSession(id=str(uuid4()), device_id=device.id,
+                refresh_token_hash=uuid4().hex * 2,
+                expires_at=datetime.now(timezone.utc)+timedelta(days=7))
+            db.add(source)
+            await db.commit()
+            token, _ = DesktopAuthService(db, self.settings)._access_token(desktop_session=source, device=device)
+            return token, source.id, device.id
+
+    async def issue(self, destination='/', bearer=None):
+        return await self.miniapp.post('/api/v3/android-auth/website-handoff',
+            headers={'Authorization': 'Bearer '+(bearer or self.bearer)},
+            json={'destination':destination})
+
+    async def native_secret(self, **kwargs):
+        reply=await self.issue(**kwargs)
+        self.assertEqual(reply.status_code,200,reply.text)
+        from urllib.parse import parse_qs
+        return parse_qs(urlsplit(reply.json()['url']).fragment)['t'][0]
+
+    async def test_google_only_account_works_without_iphone_promotion_and_preserves_native_session(self):
+        await self.routing(False)
+        response=await self.issue()
+        self.assertEqual(response.status_code,200,response.text)
+        self.assertEqual(response.json()['expires_in'],120)
+        self.assertEqual(response.headers['cache-control'],'no-store')
+        self.assertNotIn(self.bearer,response.text)
+        from urllib.parse import parse_qs
+        token=parse_qs(urlsplit(response.json()['url']).fragment)['t'][0]
+        reply=await self.redeem(token)
+        self.assertEqual(reply.status_code,200,reply.text)
+        self.assertEqual(reply.json()['website_path'],'/tj/')
+        self.assertEqual(await self.session_user(),3)
+        self.assertEqual(await self.count(CourseMiniAppEvent),0)
+        async with self.sessions() as db:
+            native=await db.get(DesktopSession,self.source_id)
+            self.assertIsNone(native.revoked_at)
+            ctx=await DesktopAuthService(db,self.settings).authenticate(self.bearer)
+            self.assertEqual(ctx.user.id,3)
+        self.assertEqual((await self.redeem(token)).status_code,401)
+
+    async def test_native_authority_and_public_destination_boundary(self):
+        missing = await self.miniapp.post('/api/v3/android-auth/website-handoff', json={'destination':'/'})
+        self.assertEqual(missing.status_code,401)
+        for destination in ['https://evil.test/uz/','https://[','/uz/\n','//evil.test/','/api/v3/android/bootstrap','/iphone-pwa','/uz/guide/?x=1#secret','/uz/no-such-page/','/terms']:
+            with self.subTest(destination=destination):
+                self.assertEqual((await self.issue(destination)).status_code,422)
+        self.assertEqual((await self.issue(bearer='forged')).status_code,401)
+        desktop,_,_=await self.native_session(3,'macos')
+        self.assertEqual((await self.issue(bearer=desktop)).status_code,403)
+        self.settings.PWA_AUTH_ENABLED=False
+        self.assertEqual((await self.issue()).status_code,503)
+
+    async def test_safe_campaign_tags_only_and_bound_path(self):
+        response=await self.issue('/uz/guide/?utm_source=android&utm_campaign=test&token=private&next=https://evil.test&source=a&source=b')
+        self.assertEqual(response.status_code,200,response.text)
+        url=response.json()['url']
+        self.assertNotIn('private',url)
+        self.assertNotIn('evil',url)
+        self.assertNotIn('&source=',url)
+        self.assertIn('utm_source=android',url)
+        from urllib.parse import parse_qs
+        token=parse_qs(urlsplit(url).fragment)['t'][0]
+        tampered=token.replace(token.split('.')[1],'L3J1Lw')
+        self.assertEqual((await self.redeem(tampered)).status_code,401)
+        reply=await self.redeem(token)
+        self.assertEqual(reply.json()['website_path'],'/uz/guide/')
+        # All six existing 80-character Cyrillic labels remain valid even
+        # though the encoded first-party handoff URL exceeds 1600 characters.
+        labels=['source','utm_source','utm_medium','utm_campaign','utm_term','utm_content']
+        long_reply=await self.issue('/uz/?'+'&'.join(key+'='+'ё'*80 for key in labels))
+        self.assertEqual(long_reply.status_code,200,long_reply.text)
+        self.assertGreater(len(long_reply.json()['url']),1600)
+        self.assertLessEqual(len(long_reply.json()['url']),8192)
+
+    async def test_same_account_reuses_cookie_and_other_account_requires_explicit_switch(self):
+        other=await self.secret(1001)
+        self.assertEqual((await self.redeem(other)).status_code,200)
+        token=await self.native_secret()
+        self.assertEqual((await self.redeem(token)).status_code,409)
+        self.assertEqual(await self.session_user(),1)
+        self.assertEqual((await self.redeem(token,switch=True)).status_code,200)
+        self.assertEqual(await self.session_user(),3)
+        cookie=self.browser.cookies.get(PWA_SESSION_COOKIE)
+        from app.services.pwa_auth_service import PWA_OAUTH_COOKIE, PWA_TELEGRAM_COOKIE
+        for key in (PWA_OAUTH_COOKIE, PWA_TELEGRAM_COOKIE):
+            self.browser.cookies.set(key, 'unfinished-provider-proof', domain='hskai.example.test', path='/')
+        self.assertEqual((await self.redeem(await self.native_secret())).status_code,200)
+        self.assertEqual(self.browser.cookies.get(PWA_SESSION_COOKIE),cookie)
+        for key in (PWA_OAUTH_COOKIE, PWA_TELEGRAM_COOKIE):
+            self.assertNotIn(key,self.browser.cookies)
+
+    async def test_source_revocation_expiry_block_and_device_revocation_are_rechecked(self):
+        for field in ['session_revoked','device_revoked','expired','blocked']:
+            with self.subTest(field=field):
+                token=await self.native_secret()
+                async with self.sessions() as db:
+                    source=await db.get(DesktopSession,self.source_id)
+                    device=await db.get(DesktopDevice,self.device_id)
+                    user=await db.get(User,3)
+                    if field=='session_revoked': source.revoked_at=datetime.now(timezone.utc)
+                    if field=='device_revoked': device.revoked_at=datetime.now(timezone.utc)
+                    if field=='expired': source.expires_at=datetime.now(timezone.utc)-timedelta(seconds=1)
+                    if field=='blocked': user.status='blocked'
+                    await db.commit()
+                self.assertEqual((await self.redeem(token)).status_code,403)
+                self.assertIsNone(await self.session_user())
+                async with self.sessions() as db:
+                    source=await db.get(DesktopSession,self.source_id)
+                    device=await db.get(DesktopDevice,self.device_id)
+                    user=await db.get(User,3)
+                    source.revoked_at=device.revoked_at=None
+                    source.expires_at=datetime.now(timezone.utc)+timedelta(days=7)
+                    user.status='free'
+                    await db.commit()
+
+    async def test_newest_wins_expiry_and_native_poll_cannot_exchange_browser_proof(self):
+        old=await self.native_secret()
+        token=await self.native_secret()
+        self.assertEqual((await self.redeem(old)).status_code,401)
+        async with self.sessions() as db:
+            row=await db.scalar(select(DesktopLinkRequest).where(DesktopLinkRequest.status=='approved'))
+            with self.assertRaises(DesktopAuthError):
+                await DesktopAuthService(db,self.settings).poll_link(link_request_id=row.id,polling_secret=token)
+            row.expires_at=datetime.now(timezone.utc)-timedelta(seconds=1)
+            await db.commit()
+        self.assertEqual((await self.redeem(token)).status_code,410)
+
+
 class HandoffIssueTests(HandoffFixture):
+    async def test_subscription_handoff_is_bound_to_secret_and_source_account(self):
+        invalid = await self.start(body={"intent": "https://invalid.example"})
+        self.assertEqual(invalid.status_code, 422)
+        self.assertEqual((await self.redeem(await self.secret(2002))).status_code, 200)
+        reply = await self.start(body={"intent": "trial", "language": "uz"})
+        token = urlsplit(reply.json()["url"]).fragment.split("&")[0].split("=")[1]
+        self.assertNotEqual((await self.redeem(token.replace("trial_", "pro_"))).status_code, 200)
+        self.assertEqual((await self.redeem(token)).status_code, 409)
+        self.assertEqual(await self.session_user(), 2)
+        accepted = await self.redeem(token, switch=True)
+        self.assertTrue(accepted.json()["resume_subscription"])
+        self.assertEqual(await self.session_user(), 1)
+        self.assertEqual((await self.browser.get("/iphone-pwa")).headers["location"], "/iphone-pwa/onboarding/li")
+        self.assertNotEqual((await self.redeem(token)).status_code, 200)
+        self.assertEqual((await self.redeem(await self.secret(2002), switch=True)).status_code, 200)
+        self.assertNotIn("__Host-hskai-pwa-purpose", self.browser.cookies)
+
     async def test_only_fresh_signed_telegram_data_can_start(self):
         for headers in (
             {},
@@ -643,6 +806,33 @@ class HandoffPostgresConcurrencyTests(HandoffFixture):
             lambda: self.redeem(second, browser=two))
         self.assertEqual([reply.status_code for reply in replies], [200, 200])
         self.assertEqual((await self.session_user(one), await self.session_user(two)), (1, 2))
+
+
+    async def test_native_parallel_redeems_mint_once_and_never_revoke_android(self):
+        from app.api.android_auth import create_android_auth_router
+        self.app.include_router(create_android_auth_router(session_factory=self.sessions, settings_obj=self.settings))
+        self.bearer, self.source_id, self.device_id = await AndroidWebsiteHandoffTests.native_session(self,1)
+        response=await AndroidWebsiteHandoffTests.issue(self,'/uz/')
+        self.assertEqual(response.status_code,200,response.text)
+        token=self.token_of(response)
+        replies=await self.race(*[
+            (lambda browser=browser:self.redeem(token,browser=browser))
+            for browser in [self.new_browser() for _ in range(8)]])
+        self.assertEqual(sorted(r.status_code for r in replies),[200]+[401]*7)
+        self.assertEqual(await self.live_sessions(),2)
+        self.assertEqual(await self.count(CourseMiniAppEvent),0)
+        async with self.sessions() as db:
+            self.assertIsNone((await db.get(DesktopSession,self.source_id)).revoked_at)
+
+    async def test_native_parallel_issuance_retains_rate_bound_and_only_newest_proof(self):
+        from app.api.android_auth import create_android_auth_router
+        self.app.include_router(create_android_auth_router(session_factory=self.sessions, settings_obj=self.settings))
+        self.bearer, self.source_id, self.device_id = await AndroidWebsiteHandoffTests.native_session(self,1)
+        replies=await self.race(*[lambda:AndroidWebsiteHandoffTests.issue(self,'/uz/') for _ in range(8)])
+        self.assertEqual(sorted(r.status_code for r in replies),[200]*5+[429]*3)
+        self.assertEqual(await self.live_links(),1)
+        results=[await self.redeem(self.token_of(r),browser=self.new_browser()) for r in replies if r.status_code==200]
+        self.assertEqual(sorted(r.status_code for r in results),[200]+[401]*4)
 
 
 if __name__ == "__main__":

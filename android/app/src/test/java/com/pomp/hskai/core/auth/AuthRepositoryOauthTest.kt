@@ -5,6 +5,8 @@ import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.i18n.AppLanguage
 import com.pomp.hskai.core.storage.CredentialStore
+import com.pomp.hskai.data.api.WebsiteHandoffRequest
+import com.pomp.hskai.data.api.WebsiteHandoffResponse
 import com.pomp.hskai.data.api.AndroidAuthApi
 import com.pomp.hskai.data.api.BootstrapResponse
 import com.pomp.hskai.data.api.IdentitiesResponse
@@ -57,6 +59,9 @@ private open class OauthFakeStore : CredentialStore {
 
 private open class OauthFakeAuthApi : AndroidAuthApi {
     var linkStatusCalls = 0
+
+    override suspend fun websiteHandoff(authorization: String, body: WebsiteHandoffRequest): Response<WebsiteHandoffResponse> =
+        error("Unexpected website handoff")
 
     override suspend fun startLink(body: LinkStartRequest): Response<LinkStartResponse> =
         throw NotImplementedError()
