@@ -54,6 +54,9 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
             "android/app/src/main/res/values/strings.xml",
             "android/app/src/main/res/values-ru/strings.xml",
             "android/app/src/main/res/values-tg/strings.xml",
+            # 2026-12-13 (NXT-019): per-platform ad switches and view table;
+            # moved from the verified-main manifest because the two may not overlap.
+            "app/static/admin.html",
         })
         self.assertEqual(approved["baseline_main_commit"],
                          baseline["baseline_main_commit"])

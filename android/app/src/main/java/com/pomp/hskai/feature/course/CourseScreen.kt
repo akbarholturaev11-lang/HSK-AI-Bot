@@ -987,6 +987,18 @@ private const val COUNTER_BASE_MS = 240f
 private const val COUNTER_PER_STEP_MS = 8f
 private const val COUNTER_MAX_MS = 700
 
+/**
+ * How long the verified counter counts from [from] to [to], or null when it
+ * must not count: the first value, an unchanged value and a drop are shown
+ * at once, because only a server-confirmed rise earns motion (NXT-022).
+ */
+internal fun statCounterMillis(from: Float, to: Int): Int? =
+    if (to > from) {
+        (COUNTER_BASE_MS + (to - from) * COUNTER_PER_STEP_MS).toInt().coerceAtMost(COUNTER_MAX_MS)
+    } else {
+        null
+    }
+
 @Composable
 private fun StatChip(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -1005,8 +1017,8 @@ private fun StatChip(
     LaunchedEffect(key, value) {
         val from = shown.value
         lastShown = value
-        if (value > from) {
-            val ms = (COUNTER_BASE_MS + (value - from) * COUNTER_PER_STEP_MS).toInt().coerceAtMost(COUNTER_MAX_MS)
+        val ms = statCounterMillis(from, value)
+        if (ms != null) {
             shown.animateTo(value.toFloat(), tween(ms, easing = FastOutSlowInEasing))
         } else {
             shown.snapTo(value.toFloat())

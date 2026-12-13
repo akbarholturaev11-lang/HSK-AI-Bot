@@ -65,7 +65,9 @@ class AndroidVerifiedCounterTests(unittest.TestCase):
 
     def test_counts_up_only_when_the_total_grows(self):
         self.assertIn("rememberSaveable(key) { mutableStateOf(value) }", self.chip)
-        self.assertRegex(self.chip, r"if \(value > from\) \{\s*val ms =")
+        self.assertIn("val ms = statCounterMillis(from, value)", self.chip)
+        self.assertIn("if (to > from) {", COURSE)
+        # The timing rule itself is covered by the JVM test StatCounterTest.
         self.assertIn("shown.snapTo(value.toFloat())", self.chip)
 
     def test_timing_matches_the_web_chips(self):

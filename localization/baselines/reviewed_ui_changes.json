@@ -13,6 +13,11 @@
       "reviewed_sha1": "f91a38f0c5dbf8a22393f3db0d8d394f9bf131b3",
       "reason": "P2 Desktop accessibility copy: selected-locale local t() lookups now label navigation, sidebar resize/collapse, notifications, AI input and lesson progress; course, auth and notification operations are unchanged."
     },
+    "app/static/admin.html": {
+      "baseline_sha1": "67ca1e578f701ad523344d8599556d790e36a6cb",
+      "reviewed_sha1": "3431e25aecf2781cfdefac53668284c89ceb9530",
+      "reason": "2026-12-13 (NXT-019): on top of main blob 4cde89f1, the ad placement editor adds per-platform checkboxes (Telegram, PWA, Android, Desktop) under the existing Cyrillic admin heading and a per-platform view table; saves {version:2}; admin-only Cyrillic copy like the rest of the panel; no learner text, payment, entitlement or auth change."
+    },
     "app/static/course-v3.html": {
       "baseline_sha1": "825d7676dea8f4334deab4a941dc7781162b51cd",
       "reviewed_sha1": "45356443c9ea4ecdb8aefb76ea135833ee7c0840",
