@@ -4666,6 +4666,10 @@
     {
       "path": "app/api/android_auth.py",
       "reason": "Android Direct and Play website navigation reuses a verified native session and the existing one-use PWA exchange. It emits no new install, signup, iPhone handoff, trial or payment event. Native transfers deliberately skip the iPhone activation/cooldown writers, whose existing Mini App meanings and counters remain unchanged. Current-session/revoked-source/mismatch/replay tests are in test_pwa_telegram_handoff; existing auth diagnostics record fixed route failures without URLs or proofs."
+    },
+    {
+      "path": "app/services/desktop_auth_service.py",
+      "reason": "The existing anonymous public-start limiter excludes both verified Mini App and Android website transfer rows. Both transfers use the existing bounded per-account handoff limiter instead. No activity writer, session event payload, KPI, client attribution or event denominator changes. The native source proof is consumed only by PwaAuthService, never by native polling; isolated PostgreSQL handoff concurrency and existing anonymous sign-in isolation tests retain these boundaries."
     }
   ],
   "monitoring": {
