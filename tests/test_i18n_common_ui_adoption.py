@@ -432,7 +432,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         "readyPhrasesSub": 1,
         "recog": 1,
         "recogSub": 1,
-        "streak": 1,
+        "streak": 0,  # NXT-019: both hosts use the shared streak heading (pwaProgress.streak)
         "testCenter": 3,
         "testSub": 1,
         "voiceStart": 1,
