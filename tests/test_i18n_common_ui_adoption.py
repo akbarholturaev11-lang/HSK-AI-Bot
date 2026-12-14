@@ -57,6 +57,11 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
             # 2026-12-13 (NXT-019): per-platform ad switches and view table;
             # moved from the verified-main manifest because the two may not overlap.
             "app/static/admin.html",
+            # 2026-12-15 (ALR-22): the widget panda unlock copy; reviewed
+            # per locale so the home-screen widget stays UZ/RU/TJ.
+            "android/app/src/main/res/values/widget_strings.xml",
+            "android/app/src/main/res/values-ru/widget_strings.xml",
+            "android/app/src/main/res/values-tg/widget_strings.xml",
         })
         self.assertEqual(approved["baseline_main_commit"],
                          baseline["baseline_main_commit"])
