@@ -518,12 +518,18 @@ class SmartReminderAdmissionService:
             (not locked or pref["preferred_channel"] == "android"))
         path, fence_until, derived = None, None, None
         if open_ and pref["timezone_name"]:
-            if (android is not None and self.android_ready and native_until is not None and
-                    native_until > window and pref["channels"]["android"]["this_device_consent"] == "on" and
-                    (not locked or pref["preferred_channel"] == "android")):
-                path, fence_until = "android", native_until
-            elif telegram_ok:
+            native = (android is not None and self.android_ready and native_until is not None and
+                native_until > window and pref["channels"]["android"]["this_device_consent"] == "on" and
+                (not locked or pref["preferred_channel"] == "android"))
+            # ALR-14 (b): a working Telegram path keeps its proven delivery; the
+            # native path serves Android-only accounts (and an explicit Android
+            # lock, which already makes telegram_ok false). With 15-minute phone
+            # reports the native path was in practice never available, so this
+            # keeps today's owner for every Telegram account.
+            if telegram_ok:
                 path = "telegram"
+            elif native:
+                path, fence_until = "android", native_until
             elif pwa_ok:
                 path = "pwa"
             elif prehold_ok:

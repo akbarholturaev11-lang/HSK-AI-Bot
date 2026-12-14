@@ -2115,6 +2115,8 @@ Final affected compilation, main/runtime imports using the repository-pinned iso
 
 **Correction 2026-12-14 (D25/D32/D38, catalog ALR-14):** the observed cadence still refused a reminder whenever the strict lesson/practice verifier reported a coverage limit. A single voice, mistake-review or challenge row, or a lesson of another level, silenced a learner on every day for up to 90 days; production showed 151 accounts refused in three days, 131 of them idle for a week or more. In observed mode with the observed reader's bounded evidence, policy coverage limits no longer refuse eligibility (same-day study from any source still suppresses), and partial-evidence limits no longer stop habit-time learning. Strict calibrations, truncated and unknown windows are unchanged. `openspec/changes/smart-reminder-partial-evidence`.
 
+**Correction 2026-12-14 (D34/D38 on Android, catalog ALR-14 b):** production had never issued an Android Smart grant. The phone's capability report expired with its 15-minute access token, and the native review and the planned job were capped by it, while the phone reports and claims about once an hour. A report now lives 36 hours (never past the session; the phone re-reports after 20 hours), and the runtime sends the existing `smart_study_reminder` FCM hint when a job is due. A working Telegram path stays the owner (D06 delivery reliability; this was already the practical owner), and phones are destinations only for a native owner. `openspec/changes/smart-reminder-android-delivery`.
+
 
 ### 17.82 A/B effectiveness and owner-selected technical canary (2026-11-03)
 

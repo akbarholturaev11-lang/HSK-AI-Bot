@@ -17,6 +17,7 @@ from sqlalchemy import delete, insert, inspect, select, update
 
 from app.db.base import Base
 
+from app.db.models.android_push import AndroidPushToken
 from app.db.models.desktop import DesktopDevice, DesktopSession
 from app.db.models.learner_pwa_push import LearnerPwaPushSubscription
 from app.db.models.course_miniapp_event import CourseMiniAppEvent
@@ -470,6 +471,40 @@ class AdmissionChecks(FixtureChecks):
         results = await runtime().tick()
         self.assertIn("telegram_provider_accepted", [getattr(r, "reason", None) for r in results])
         await runtime().tick()
+        self.assertEqual(self.q.bot.send_message.await_count, 1)
+
+    async def test_telegram_owner_with_a_reporting_phone_is_still_served_on_telegram(self):
+        """ALR-14 (b): a phone report now lives 36 hours. A Telegram-owned
+        account's phone (consent on, FCM token, fresh report) must not outrank
+        Telegram, whose claim it cannot make, and leave the day unplanned."""
+        async with self.q.sessions.begin() as s:
+            s.add(DesktopDevice(id="phone-61", user_id=1, platform="android", app_version="1.7.36",
+                installation_key_hash="phone-61-fixture"))
+            await s.flush()
+            s.add(DesktopSession(id="phone-61-session", device_id="phone-61",
+                refresh_token_hash="phone-61-refresh", expires_at=self.q.tick + timedelta(days=30)))
+            s.add(SmartReminderConsent(user_id=1, device_id="phone-61", channel="android",
+                source_key="intent:android:phone-61", source="user_intent", state="on"))
+            s.add(AndroidPushToken(device_id="phone-61", token="synthetic-phone-61", timezone_name="Etc/UTC",
+                notifications_allowed=True, study_reminders_enabled=False))
+            s.add(SmartReminderCapability(user_id=1, device_id="phone-61", generation=1, protocol_version=1,
+                autonomous_study_disabled=True, study_notifications_allowed=True,
+                observed_at=self.q.tick - timedelta(seconds=1), expires_at=self.q.tick + timedelta(hours=36)))
+        self.assertEqual(await self.admission().step(4), ("held",))
+        self.assertEqual(await self.admission().step(4), ("admitted",))
+        self.assertEqual((await self.routing())["state"], "telegram")
+        await open_rollout(self.q.sessions, self.q.tick)
+        def runtime():
+            return SmartReminderRuntime(self.q.settings, self.q.sessions, enabled=True, calibration=QA,
+                history_window=timedelta(days=30), coverage_reader=self.q.service.coverage_reader,
+                android_admission_reader=lambda *args: read_android_admission(*args, history_window=timedelta(days=30)),
+                telegram_send=self.q.send, clock=lambda: self.q.tick, admission=True)
+        await runtime().tick()
+        self.q.tick = self.q.tick.replace(hour=14, minute=1)
+        results = await runtime().tick()
+        self.assertIn("telegram_provider_accepted", [getattr(r, "reason", None) for r in results])
+        jobs = await self.q.rows(JOB)
+        self.assertEqual([j["selected_channel"] for j in jobs], ["telegram"])
         self.assertEqual(self.q.bot.send_message.await_count, 1)
 
     async def pwa_only(self, *, zone="Etc/UTC"):

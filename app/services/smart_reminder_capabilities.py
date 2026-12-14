@@ -1,10 +1,11 @@
 """Own-device study observations only; no consent, cohort, job or posting grant.
 
 The caller owns the transaction. User-first locking and generation CAS protect
-a fresh denial from a late allow response. Facts expire with verified auth;
-expiry/unknown never erase the last known denial at the legacy sender veto.
+a fresh denial from a late allow response. A report needs a verified bearer;
+its facts then live OBSERVATION_LIFETIME, never past the device session.
+Expiry/unknown never erase the last known denial at the legacy sender veto.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 from sqlalchemy import insert, select, update
@@ -17,6 +18,15 @@ from app.services.smart_reminder_preferences import (
 )
 
 CAP = SmartReminderCapability.__table__
+# ALR-14 (b): the facts (protocol, server-only study mode, OS permission) do
+# not change with the 15-minute access token. Binding them to it made the
+# Android review, plan and claim windows never overlap with the hourly phone
+# worker, so no Android Smart reminder was ever issued. A phone re-reports
+# once its report is older than OBSERVATION_REFRESH_AFTER (`fresh` turns
+# false); authority ends at OBSERVATION_LIFETIME or the session, if sooner.
+# Session revocation, consent, permission and every claim check still apply.
+OBSERVATION_LIFETIME = timedelta(hours=36)
+OBSERVATION_REFRESH_AFTER = timedelta(hours=20)
 
 
 class SmartCapabilityPatch(BaseModel):
@@ -52,7 +62,8 @@ class SmartReminderCapabilityService:
             "observed_at": _utc(row["observed_at"]).isoformat() if row and row["observed_at"] else None,
             "expires_at": _utc(row["expires_at"]).isoformat() if row and row["expires_at"] else None,
             "fresh": bool(row and row["observed_at"] and row["expires_at"] and
-                _utc(row["observed_at"]) <= now < _utc(row["expires_at"])),
+                _utc(row["observed_at"]) <= now < _utc(row["expires_at"]) and
+                now < _utc(row["observed_at"]) + OBSERVATION_REFRESH_AFTER),
             "observation_only": True, "dispatch_allowed": False,
         }
 
@@ -74,9 +85,13 @@ class SmartReminderCapabilityService:
             deadline = actor.access_expires_at
             if not isinstance(deadline, datetime) or deadline.tzinfo is None:
                 raise SmartReminderError("smart_auth_required", 401)
+            if _utc(deadline) <= now:
+                raise SmartReminderError("smart_session_revoked", 401)
             session_deadline = await self.session.scalar(select(DesktopSession.expires_at).where(
                 DesktopSession.id == actor.session_id, DesktopSession.device_id == actor.device_id))
-            until = min(_utc(deadline), _utc(session_deadline))
+            if session_deadline is None:
+                raise SmartReminderError("smart_session_revoked", 401)
+            until = min(now + OBSERVATION_LIFETIME, _utc(session_deadline))
             if until <= now:
                 raise SmartReminderError("smart_session_revoked", 401)
             values = dict(protocol_version=payload.protocol_version, generation=generation + 1,
