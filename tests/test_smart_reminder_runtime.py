@@ -109,7 +109,8 @@ class HostTests(unittest.IsolatedAsyncioTestCase):
         async def blocked(*args):
             try: await asyncio.Event().wait()
             finally: cleaned.set()
-        runtime._page=blocked
+        # Account work starts with the due-first read (then the page).
+        runtime._due=runtime._page=blocked
         runtime.rollout.heartbeat=AsyncMock(return_value=4)
         runtime.rollout.tick_finished=AsyncMock()
         with self.assertRaises(asyncio.TimeoutError): await runtime.tick()

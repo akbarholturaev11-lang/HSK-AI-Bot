@@ -445,6 +445,43 @@ class TelegramChecks:
         self.assertEqual(sent.reason,'telegram_provider_accepted')
         self.assertEqual(self.q.bot.send_message.await_count,1)
 
+    async def test_due_job_is_sent_without_waiting_for_the_round_robin_turn(self):
+        # Production 2026-12-14: Telegram sends came a median 40 minutes after
+        # the personal time while the cursor served ~1,100 other accounts.
+        planned,=await self.r.tick();self.assertEqual(planned.reason,'telegram_not_due')
+        async def elsewhere(stage): return []  # The cursor is on other accounts.
+        self.r._page=elsewhere
+        self.q.tick=self.q.tick.replace(hour=14,minute=1)
+        sent,=await self.r.tick()
+        self.assertEqual(sent.reason,'telegram_provider_accepted')
+        self.assertEqual(self.q.bot.send_message.await_count,1)
+        self.assertEqual(await self.r.tick(),())  # Sent: no longer due.
+
+    async def test_a_spent_budget_starts_no_account_and_keeps_the_page_turn(self):
+        planned,=await self.r.tick();self.q.tick=self.q.tick.replace(hour=14,minute=1)
+        pages,real=[],self.r._page
+        async def page(stage):
+            pages.append(stage);return await real(stage)
+        self.r._page=page
+        with patch('app.services.smart_reminder_runtime.WORK_BUDGET',0):
+            self.assertEqual(await self.r.tick(),())
+        self.assertEqual((pages,self.q.bot.send_message.await_count),([],0))
+        sent,=await self.r.tick()
+        self.assertEqual(sent.reason,'telegram_provider_accepted')
+
+    async def test_accounts_the_budget_did_not_reach_keep_their_page_turn(self):
+        clock, served = iter([0, 1, 2, 10, 20]), []  # Budget: 0.6 * 30 = 18 seconds.
+        self.r._monotonic=lambda: next(clock)
+        async def none(stage): return []
+        async def page(stage):
+            self.r._cursor=103;return [101,102,103]
+        async def account(user_id):
+            served.append(user_id);return SimpleNamespace(reason='served')
+        self.r._due,self.r._page,self.r._account=none,page,account
+        self.r._cursor=100
+        self.assertEqual(len(await self.r.tick()),2)
+        self.assertEqual((served,self.r._cursor),([101,102],102))  # 103 is next.
+
     async def test_day_one_saved_time_sends_without_invented_learning_history(self):
         async with self.q.sessions.begin() as s:
             await s.execute(delete(CourseXpEvent).where(CourseXpEvent.user_id==1))

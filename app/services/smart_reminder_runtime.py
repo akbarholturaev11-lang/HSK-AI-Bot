@@ -41,6 +41,13 @@ ADMISSION_BATCH = 8
 ANDROID_WAKE_BATCH = 32
 ANDROID_WAKE_TTL = timedelta(minutes=30)
 ANDROID_WAKE_MEMORY = 4096
+# Production 2026-12-14: with ~1,100 reviewed accounts and 16 per one-minute
+# tick, a due Telegram/PWA job waited for its account's round-robin turn:
+# median 40 minutes and p90 69 minutes after the personal time. Due work is
+# now served first each tick, within a share of the tick timeout so that a
+# backlog never times the tick out (three timeouts pause the rollout).
+DUE_BATCH = 64
+WORK_BUDGET = 0.6
 
 
 async def send_android_wake(settings, sessions, targets, *, ttl_seconds):
@@ -214,6 +221,36 @@ class SmartReminderRuntime:
 
         return await planner.telegram.dispatch(telegram_actor, lease, send, history_since=since)
 
+    async def _due(self, stage):
+        """Accounts whose planned Telegram/PWA job is due now, oldest first."""
+        now = _aware_utc(self.clock())
+        async with self.sessions() as session:
+            rows = (await session.scalars(select(JOB.c.user_id).where(
+                JOB.c.state == 'pending', JOB.c.scheduled_at <= now, JOB.c.expires_at > now,
+                JOB.c.category == 'study', JOB.c.selected_channel.in_(('telegram', 'pwa')))
+                .order_by(JOB.c.scheduled_at, JOB.c.id).limit(DUE_BATCH))).all()
+        return list(dict.fromkeys(uid for uid in rows if rollout_cohort(uid) < stage))
+
+    def _monotonic(self):
+        return asyncio.get_running_loop().time()
+
+    async def _serve(self, user_ids, results, deadline):
+        """Serve accounts in order until the budget is spent; returns how many started."""
+        started = 0
+        for user_id in user_ids:
+            if not self.ready or self._monotonic() >= deadline: break
+            started += 1
+            try:
+                results.append(await self._account(user_id))
+            except SmartReminderError:
+                # An ordinary per-account guard (no actor, deletion pending...).
+                continue
+            except Exception:
+                # No account, destination, token, SQL error or reader content.
+                logger.warning('Smart runtime account unavailable')
+                await self.rollout.account_failed()
+        return started
+
     async def _wake_android(self):
         """Hint each due, unclaimed Android job's selected phone once."""
         now = _aware_utc(self.clock())
@@ -245,6 +282,7 @@ class SmartReminderRuntime:
         return sum(1 for ok in accepted if ok is True)
 
     async def _tick(self):
+        deadline = self._monotonic() + self.timeout * WORK_BUDGET
         stage = await self.rollout.heartbeat()
         if stage < 1:
             return ()
@@ -264,17 +302,15 @@ class SmartReminderRuntime:
                 await self._wake_android()
             except Exception:
                 logger.warning('Smart runtime Android wake unavailable')
-        for user_id in await self._page(stage):
-            if not self.ready: break
-            try:
-                results.append(await self._account(user_id))
-            except SmartReminderError:
-                # An ordinary per-account guard (no actor, deletion pending...).
-                continue
-            except Exception:
-                # No account, destination, token, SQL error or reader content.
-                logger.warning('Smart runtime account unavailable')
-                await self.rollout.account_failed()
+        due = await self._due(stage)
+        if await self._serve(due, results, deadline) == len(due) and self.ready and self._monotonic() < deadline:
+            # The round-robin page plans each reviewed account's next job.
+            before, served = self._cursor, set(due)
+            page = [user_id for user_id in await self._page(stage) if user_id not in served]
+            started = await self._serve(page, results, deadline)
+            if started < len(page):
+                # Unserved page accounts keep their turn on the next tick.
+                self._cursor = page[started - 1] if started else before
         return tuple(results)
 
     async def tick(self):
