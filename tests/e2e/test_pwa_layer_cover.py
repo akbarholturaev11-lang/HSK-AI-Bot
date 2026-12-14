@@ -3,7 +3,7 @@
 Chromium or WebKit (PWA_E2E_ENGINE), with the production-like course document
 and the layer pages built the way app/api/pwa_auth.py builds them: the
 Telegram SDK removed and the first-paint signal added. Until the child page
-paints, the course shows the real title (Dictionary), a working Back and,
+paints, the course shows the real section title, a working Back and,
 after 150 ms, bars at the child's own positions. It never shows a loading
 text. After 20 s without the child, it shows the existing error with Retry.
 """
@@ -129,14 +129,14 @@ BOXES_JS = """([root, selectors]) => {
 COVER_PARTS = {
     "dict": {"back": ".resource-cover-back", "title": ".resource-cover-title",
              "field": ".resource-cover-field", "row": ".resource-cover-row"},
-    "phrases": {"back": ".resource-cover-back", "field": ".resource-cover-field",
+    "phrases": {"back": ".resource-cover-back", "title": ".resource-cover-title", "field": ".resource-cover-field",
                 "row": ".resource-cover-row", "text": ".resource-cover-row .rc-a",
                 "actions": ".resource-cover-row .rc-d"},
 }
 CHILD_PARTS = {
     "dict": {"back": "#list-back-btn", "title": "#hero-title",
              "field": "#search-row .search-wrap", "row": "#list .row"},
-    "phrases": {"back": "#back", "field": ".search", "row": "#list .phrase-skeleton",
+    "phrases": {"back": "#back", "title": "#phrase-title", "field": ".search", "row": "#list .phrase-skeleton",
                 "text": "#list .phrase-skeleton-text", "actions": "#list .phrase-skeleton-actions"},
 }
 
@@ -187,7 +187,7 @@ def test_phrases_cover_hands_over_to_the_same_child_skeleton(browser, width):
     fixture.hold_catalog = True
     page = open_layer(fixture, browser, width, "phrases")
     page.locator(f"{cover('phrases')}.is-bars").wait_for()
-    assert page.evaluate(VISIBLE_TEXT_JS, cover("phrases")) == [], "no loading text"
+    assert page.evaluate(VISIBLE_TEXT_JS, cover("phrases")) == [UZ["readyPhrases"]], "no loading text"
     parent = page.evaluate(BOXES_JS, [cover("phrases"), COVER_PARTS["phrases"]])
     fixture.release()
     wait_revealed(page, "phrases")
@@ -199,6 +199,11 @@ def test_phrases_cover_hands_over_to_the_same_child_skeleton(browser, width):
         route.fulfill(path=str(STATIC / "course_v3_data/ready-phrases-v1.json"),
                       content_type="application/json")
     child_frame.wait_for_selector("#list .phrase:not(.phrase-skeleton)")
+    assert child_frame.locator("#phrase-title").inner_text() == UZ["readyPhrases"]
+    child_frame.evaluate("window.scrollTo(0, 580)")
+    child_frame.wait_for_function("scrollY > 400")
+    query = child_frame.locator("#query").bounding_box()
+    assert query["y"] < 120
     assert fixture.sdk_requests == []
 
 
@@ -279,3 +284,71 @@ def test_a_failed_child_request_shows_the_error_at_once(browser):
     error.locator("[data-layer-retry='phrases']").click()
     wait_revealed(page, "phrases")
     page.frame_locator("#resource-phrases iframe").locator("#list .phrase").first.wait_for()
+
+
+def test_dictionary_filter_search_clear_and_committed_history(browser):
+    fixture = LayerPage(language="ru")
+    page = open_layer(fixture, browser, 390, "dict")
+    wait_revealed(page, "dict")
+    frame = page.frame_locator("#resource-dict iframe")
+    query = frame.locator("#search")
+    count = frame.locator("#count")
+    frame.locator("#list .row").first.wait_for()
+    total = int(count.inner_text())
+    assert total > 605
+    assert frame.locator("#filter-count").inner_text() == ""
+    query.fill("你好")
+    assert int(count.inner_text()) >= 1
+    query.press("Enter")
+    frame.locator("#search-clear").click()
+    assert query.input_value() == ""
+    assert int(count.inner_text()) == total
+    history = frame.locator("#search-history")
+    assert history.locator(".history-item").all_text_contents() == ["你好"]
+    query.fill("unfinished rubbish")
+    frame.locator("#search-clear").click()
+    assert history.locator(".history-item").all_text_contents() == ["你好"]
+    frame.locator("#filter-toggle").click()
+    assert not history.is_visible()
+    frame.locator('[data-version="hsk20"]').click()
+    frame.locator('[data-level="hsk4"]').click()
+    assert int(count.inner_text()) < total
+    assert frame.locator('[data-level="hsk4"]').get_attribute("aria-pressed") == "true"
+    frame.locator('[data-level="all"]').click()
+    frame.locator('[data-version="all"]').click()
+    assert int(count.inner_text()) == total
+    query.click()
+    history.locator(".history-item").click()
+    assert query.input_value() == "你好"
+    frame.locator("#search-clear").click()
+    history.locator(".history-clear").click()
+    assert not history.is_visible()
+
+
+def test_notification_refresh_preserves_open_sheet_rows_and_focus(browser):
+    fixture = LayerPage(language="ru")
+    page = fixture.open(browser, 390)
+    page.evaluate("App.openSettings()")
+    page.evaluate("""() => {
+      let resolve; const held = new Promise(r => { resolve = r });
+      window.__releaseStatus = resolve;
+      let subscribed = false;
+      window.HskPwaInbox.pushInfo = () => ({supported:true, enabled:true, subscribed});
+      window.HskPwaInbox.refreshPushStatus = () => held.then(() => {subscribed=true;});
+      App.pwaNotifSheet();
+      window.__reminder = document.querySelectorAll('[data-settings-notifications] button')[1];
+      window.__reminder.focus();
+    }""")
+    sheet = page.locator("#sheet")
+    page.evaluate("document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))")
+    before = sheet.locator(".si").bounding_box()
+    assert sheet.evaluate("el => getComputedStyle(el).backdropFilter") == "none"
+    page.evaluate("window.__releaseStatus()")
+    page.locator('[data-settings-notifications] button').first.wait_for()
+    page.wait_for_function("document.querySelector('[data-settings-notifications] button').getAttribute('aria-checked') === 'true'")
+    assert page.evaluate("document.activeElement === window.__reminder && window.__reminder.isConnected")
+    page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+    after = sheet.locator(".si").bounding_box()
+    assert abs(before["y"] - after["y"]) <= 2
+    page.evaluate("App.closeSheet(); App.pwaNotifSheet(true)")
+    assert not sheet.is_visible()
