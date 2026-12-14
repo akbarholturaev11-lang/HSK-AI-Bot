@@ -68,6 +68,11 @@ h1{font-size:23px}
 .pl .opt .py{font-size:12px;color:var(--cin2);font-weight:400;margin-left:4px}
 /* PWA exit confirmation during an exam (task 2.6): the page's own sheet, card and buttons. */
 .xc{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}.xc[hidden]{display:none}.xc .bd{position:absolute;inset:0;background:rgba(33,29,23,.45)}.xc .sh{position:relative;background:var(--card);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:24px 20px calc(20px + var(--safe-b));text-align:center}.xc h3{font-size:19px;font-weight:600;margin-bottom:7px}.xc p{font-size:14px;color:var(--ink2);line-height:1.5;margin-bottom:18px}
+/* Match the root learner hub chrome; active test/review controls are unchanged. */
+.wrap>.top,#hub>.top{min-height:56px;gap:8px}
+.wrap>.top h1,#hub>.top h1{margin:0;font-size:22px;line-height:1.25;font-weight:700}
+.wrap>.top button.ix,#hub>.top button.ix{width:44px;height:44px;flex:0 0 44px;border-color:transparent;background:transparent;box-shadow:none}
+.wrap>.top button.ix:focus-visible,#hub>.top button.ix:focus-visible{outline:2px solid var(--cin2);outline-offset:-2px}
 </style>
 <link rel="stylesheet" href="/assets/characters/hsk-character-pack.css?v=20260921c">
 <link rel="stylesheet" href="/assets/characters/hsk-character-motion.css?v=20260921c">
@@ -79,7 +84,7 @@ h1{font-size:23px}
 <body class="hsk-scene-page">
 <div class="wrap">
   <div id="hub">
-    <div class="top"><button class="ix" onclick="goBack()" aria-label="Orqaga"><i class="ti ti-arrow-left"></i></button><h1 id="t-title"></h1></div>
+    <div class="top"><button class="ix" onclick="goBack()" aria-label="Orqaga"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6-6 6 6 6M4 12h16"/></svg></button><h1 id="t-title"></h1></div>
     <div class="sub" id="t-sub"></div>
     <div class="place"><span class="gw han">级</span><b><i class="ti ti-target"></i> <span id="p-title"></span></b><p id="p-sub"></p><button onclick="openExam('placement')"><i class="ti ti-player-play"></i> <span id="p-btn"></span></button></div>
     <div class="sech" id="ex-head"></div>
@@ -493,6 +498,6 @@ function startLevel(){
 renderHub();
 </script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/tabler-icons.min.css" rel="stylesheet">
-<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261105-cde548d60e7a"></script>
+<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261213-ecaf0256b199"></script>
 </body>
 </html>

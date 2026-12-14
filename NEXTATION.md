@@ -84,18 +84,6 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Implementation: [OpenSpec tasks](openspec/changes/course-interactive-flashcards/tasks.md), PR #326 / #328.
 - Main audit (2026-12-02): Egasi 2026-12-02 da bajarilgan deb tasdiqladi. PR #326/#328 merged; `app/static/course-v3.html` (picture_review/cardPictureReview), Android `data/lesson/LessonPlan.kt` (PictureReviewCard) va backend plan checklist 1–3.4 mavjud. 3.5/4.1/4.2 hali checklistda ochiq; production QA/rollout bajarilgan deb uydirmang. Qayta implementatsiya qilmang.
 
-### NXT-005 — UIUX-012: Checkout'dan chiqishda aniq 20% taklif UX'ni yakunlash
-- Status: PLANNED (qisman bajarilgan; yakuniy UX/eligibility ochiq)
-- Added: 2026-11-18
-- Priority: UI/UX rejadagi 3
-- Goal: Eligible foydalanuvchi checkout'ni yopmoqchi bo‘lsa bir marta markaziy 20% taklif berish, rad etgach esa keyingi X'da bevosita chiqish.
-- Existing: `app/services/pwa_exit_offer_service.py` va Android Lava'da 20% exit-offer ning qismi bor; PWA inline checkout X hozir to‘g‘ridan-to‘g‘ri qaytishga ulanadi, Android Direct manual X ham bevosita yopadi.
-- Remaining: PWA va Android qo‘llaydigan checkout yo‘llarida bir xil bir-attempt X → offer → X dismiss → keyingi X exit oqimi; qadamli Back va checkout tanlovlari saqlansin; real server quote bilan chegirma aktivatsiyasi; owner tasdiqlagan **never paid OR never redeemed discount** tarixiy eligibility va repeat-attempt semantikasi, invoice/paid/refund test matritsasi; RU/TJ/UZ va accessibility.
-- Risks / open questions: Hozirgi 24 soatlik/consumed offer modeli talab etilgan eligibility bilan bir xil emas. `OR` iqtisodiy jihatdan avval to‘lagan, lekin chegirma ishlatmaganlarga ham 20% berishi mumkin — owner qarori o‘zgarmasdan `AND`ga aylantirilmasin. Play payment policy, double offer va pending invoice saqlansin.
-- Acceptance: [UIUX-012](HSK_AI_UI_UX_IMPROVEMENTS.md) dagi 1–8 qabul ssenariysi va server-paid tasdiqlari o‘tsin.
-- Implementation: Mavjud checkout/offer kodi; yangi to‘liq UX hali tasdiqlanmagan.
-- Main audit (2026-12-02): `app/static/course_v3_data/iphone-pwa-inline-pro.js` requestDismiss/claimExit mavjud; X exit holatida butun oynani yopadi, server `pwa_exit_offer_service.py` 24 soatlik/consumed modeli saqlangan. To‘liq talab bajarilgan emas.
-
 ### NXT-006 — UIUX-002: Alohida XP va Streak ekranlari
 - Status: IN_PROGRESS (PWA BAJARILDI; Android qolgan)
 - Added: 2026-11-18
@@ -193,7 +181,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 
 
 ### NXT-016 — Smart Reminder: kundalik eslatmalarni soddalashtirish va yetkazish ishonchliligini yaxshilash
-- Status: IN PROGRESS — 2026-12-14: owner D38. The in-between-day silence (`personal_cadence_cooldown` after the median gap) is removed and the habit time adapts from two study days (`openspec/changes/smart-reminder-adaptive-core`); legacy study senders and the 24-hour admission drain follow in the Smart sole-sender change. Production funnel audit and device checks remain.
+- Status: IN PROGRESS — 2026-12-14: owner D38. The in-between-day silence (`personal_cadence_cooldown` after the median gap) is removed and the habit time adapts from two study days (`openspec/changes/smart-reminder-adaptive-core`); merged in #420 (`8642d144a`); legacy study senders and the 24-hour admission drain are removed in the Smart sole-sender change (`openspec/changes/smart-reminder-sole-sender`, merged in #423, `fc080d1e7`). 2026-12-14 read-only funnel check: 151 accounts in three days were refused with `cadence_source_coverage_limited` because of uncorroborated history rows (voice, mistake review, challenge, another level's lesson) — fixed in `openspec/changes/smart-reminder-partial-evidence`; 43 held Android-only accounts never get an Android Smart job (short capability/review window) — open, needs an owner decision. Device checks remain.
 - Added: 2026-12-02
 - Priority: high
 - Goal: Kunlik maqsad/reja bajarilmagan, eslatmaga rozilik bergan va yetkazish mumkin bo‘lgan o‘quvchiga har kuni ko‘pi bilan bitta o‘qish eslatmasi yuborilsin. Shaxsiylashtirish xabar vaqti, mazmuni va mos kanalni tanlasin, o‘qish kunlari oralig‘ini uzaytirmasin.
@@ -224,7 +212,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Implementation: Faqat egasi tasdiqlagan kelgusi ish. Admin PR #390 reja darajasida D27 bilan moslashtiriladi; kod, deploy, reklama aktivatsiyasi yoki xarajat uchun ruxsat berilmagan. Boshlashdan oldin current main asosida lean OpenSpec va admin rejasiga moslik auditi.
 
 ### NXT-019 — Telegram Mini App va PWA: yagona web funksional/UI parity
-- Status: PLANNED
+- Status: IN_PROGRESS (2026-12-13: PR #422 — shared web parity, Liquid Glass `html.hsk-web`, PWA server reward chest, ads platform split va per-platform statistika; feature matrix [OpenSpec design](openspec/changes/miniapp-pwa-shared-web-parity/design.md). Telegram pull-to-refresh Kurs tabida (#421), faqat native swipe o‘chiq bo‘lganda — Bot API 7.7+, eski klientda yangilash ishlamaydi, Mini App yig‘ilmaydi. Ochiq: real Telegram iOS/Android/Desktop va Safari PWA device QA, egasi qabuli)
 - Added: 2026-12-05
 - Priority: normal (egasi alohida boshlaydi; NXT-001/NXT-017 va faol admin ishlariga xalaqit bermasin)
 - Goal: Mavjud Mini App'ni PWA darajasiga yetkazish, ikkalasini bitta umumiy web-mahsulot sifatida rivojlantirish. PWA'ni Telegram ichiga ko‘chirish, auth almashtirish yoki yangi alohida frontend yaratish emas.
@@ -270,7 +258,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Implementation: Faqat egasi tasdiqlagan kelgusi ish; NXT-020 bilan bog‘liq, ammo research Phase A mustaqil va arzon boshlanishi mumkin (alohida owner start). Kod, outreach, analytics migration, content policy, production deployment yoki xarajat hozir o‘zgartirilmaydi.
 
 ### NXT-022 — Unified Microinteraction System (HSK AI)
-- Status: PLANNED
+- Status: IN_PROGRESS (2026-12-13: PR #422 — web press/tab/verified counter va Android Play/Direct tab rangi, javob bosilishi, markaziy tab, verified XP/Streak counter; TalkBack/VoiceOver va device QA, egasi qabuli ochiq)
 - Added: 2026-12-13
 - Priority: normal (UI/UX; functional feedback and accessibility before decoration)
 - Goal: Mavjud dizayn, layout va biznes/ta'lim mantiqini saqlagan holda foydali mikrointeraksiyalar orqali interfeysni tezkor, tushunarli va izchil qilish.

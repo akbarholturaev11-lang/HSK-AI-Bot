@@ -2113,6 +2113,8 @@ Final affected compilation, main/runtime imports using the repository-pinned iso
 
 **Remaining / next:** ordinary source/profile/host wiring is finished; do not reopen a complete-negative-history or generic calibration framework as a blocker to D25. Execute the concrete finite reviewed canary/provider/device/rollback package above using an actual authorized target and matching tested deployment before live activation. The current Railway QA deployment remains the older guarded synthetic app, so no actual new runtime/provider/display/cutover has been claimed. Keep 9.1/9.1c/9.2–9.4 open for those actual external gates and final D24 artwork. Real baseline/D09 and later platform adapters remain conditional follow-up. Verify publication separately through remote refs.
 
+**Correction 2026-12-14 (D25/D32/D38, catalog ALR-14):** the observed cadence still refused a reminder whenever the strict lesson/practice verifier reported a coverage limit. A single voice, mistake-review or challenge row, or a lesson of another level, silenced a learner on every day for up to 90 days; production showed 151 accounts refused in three days, 131 of them idle for a week or more. In observed mode with the observed reader's bounded evidence, policy coverage limits no longer refuse eligibility (same-day study from any source still suppresses), and partial-evidence limits no longer stop habit-time learning. Strict calibrations, truncated and unknown windows are unchanged. `openspec/changes/smart-reminder-partial-evidence`.
+
 
 ### 17.82 A/B effectiveness and owner-selected technical canary (2026-11-03)
 

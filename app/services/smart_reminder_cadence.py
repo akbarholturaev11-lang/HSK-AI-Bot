@@ -186,9 +186,14 @@ def evaluate_cadence(context: CadenceContext, *, calibration: CadenceCalibration
         # The base evaluator has already rejected conflicting original refs.
         studies[study.reference] = study
     days = sorted({s.accepted_at.astimezone(zone).date() for s in studies.values()})
-    if context.policy.coverage_limits:
-        return result("cadence_source_coverage_limited")
     observed = calibration.observed_mode and context.observed_sources is True
+    # D32/D38: in observed mode the bounded positive observation of every
+    # learning source (voice, mistake review, challenges, lessons of another
+    # level) decides whether the learner studied today. A history row the
+    # strict lesson/practice verifier cannot corroborate is partial rhythm
+    # evidence there, never a reason to stay silent on every later day.
+    if context.policy.coverage_limits and not observed:
+        return result("cadence_source_coverage_limited")
     if len(days) < calibration.minimum_learning_days and not observed:
         return result("sparse_learning_history")
     if len(days) >= calibration.minimum_learning_days:

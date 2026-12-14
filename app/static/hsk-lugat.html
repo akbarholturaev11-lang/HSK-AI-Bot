@@ -59,28 +59,28 @@ html.hsk-embedded .view{top:0}
 .hero-copy{min-width:0;flex:1}
 .eyebrow{font-size:12px;letter-spacing:1.6px;color:var(--text2);font-weight:700;text-transform:uppercase}
 .hero-title{font-size:20px;font-weight:800;margin-top:4px;line-height:1.15}
-.list-back-btn{width:44px;height:44px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.list-back-btn{width:44px;height:44px;border-radius:12px;background:transparent;border:0;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .lang-switch{display:flex;gap:7px;margin-bottom:12px}
 .lang-btn{min-width:44px;min-height:44px;padding:7px 11px;border-radius:999px;background:var(--bg2);border:1px solid var(--border);color:var(--text2);font-size:11px;font-weight:800}
 .lang-btn.active{border-color:var(--accent);background:var(--accent-dim);color:var(--accent)}
 .search-row{position:relative;display:flex;align-items:stretch}
 .search-wrap{position:relative;flex:1;min-width:0}
-#search{width:100%;padding:13px 84px 13px 44px;font-size:16px;font-weight:600;border-radius:14px;
+#search{width:100%;padding:13px 96px 13px 44px;font-size:16px;font-weight:600;border-radius:14px;
   background:var(--bg2);border:1.5px solid var(--border2);color:var(--text);outline:none;
   transition:border-color .15s ease, box-shadow .15s ease}
 #search::placeholder{color:var(--text2);font-weight:500}
 #search:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-dim)}
 .search-icon{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--text2);pointer-events:none}
-.search-clear{position:absolute;right:44px;top:50%;width:44px;height:44px;transform:translateY(-50%);border-radius:50%;color:var(--text2);font-size:19px;display:none;align-items:center;justify-content:center}
+.search-clear{position:absolute;z-index:1;right:51px;top:50%;width:44px;height:44px;transform:translateY(-50%);border-radius:50%;color:var(--text2);font-size:19px;display:none;align-items:center;justify-content:center}
 .search-clear.visible{display:flex}
-.filter-toggle{position:absolute;right:7px;top:50%;width:44px;height:44px;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--text2);transition:background .15s ease,color .15s ease}
+.filter-toggle{position:absolute;z-index:1;right:7px;top:50%;width:44px;height:44px;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--text2);transition:background .15s ease,color .15s ease}
 .filter-toggle svg{width:20px;height:20px}
 .filter-toggle[aria-expanded="true"]{background:var(--accent-dim);color:var(--accent)}
 .filter-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .filter-count{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 3px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bg2);border-radius:999px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;line-height:1}
 .filter-count:empty{display:none}
 .search-history{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:20;background:rgba(18,24,38,.98);
-  border:1px solid var(--border2);border-radius:16px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);backdrop-filter:blur(16px)}
+  border:1px solid var(--border2);border-radius:16px;padding:12px;box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .search-history.hidden{display:none}
 .filter-stack{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .filter-stack.collapsed{display:none}
@@ -89,7 +89,10 @@ html.hsk-embedded .view{top:0}
 .filter-pill{min-width:44px;min-height:44px;padding:7px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--border2);color:var(--text2);font-size:12px;font-weight:600;white-space:nowrap;flex-shrink:0}
 .filter-pill.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
 .history-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.history-clear{font-size:11px;color:var(--accent);font-weight:800}
+.history-clear{min-height:44px;padding:0 6px;font-size:12px;color:var(--accent);font-weight:750}
+.history-list{display:flex;flex-wrap:wrap;gap:6px}
+.history-item{min-height:44px;min-width:44px;max-width:100%;padding:6px 11px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2);color:var(--text);overflow-wrap:anywhere}
+:is(.history-clear,.history-item,.search-clear):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .count{flex-shrink:0;margin-left:10px;font-size:14px;color:var(--text2);font-weight:500}
 .list{flex:1;overflow-y:auto;padding:8px 16px 20px;display:flex;flex-direction:column;gap:0;overflow-anchor:none;-webkit-overflow-scrolling:touch}
 .row{display:flex;align-items:center;gap:14px;padding:12px 4px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;box-shadow:none;cursor:pointer;flex-shrink:0}
@@ -105,7 +108,7 @@ html.hsk-embedded .view{top:0}
 
 /* ---- detail view ---- */
 .detail-header{display:flex;align-items:center;justify-content:space-between;padding:16px;flex-shrink:0}
-.back-btn{width:44px;height:44px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);font-size:18px;display:flex;align-items:center;justify-content:center}
+.back-btn{width:44px;height:44px;border-radius:12px;background:transparent;border:0;font-size:18px;display:flex;align-items:center;justify-content:center}
 .detail-level{font-size:10px;color:var(--text2);background:var(--bg3);padding:5px 10px;border-radius:8px;font-weight:700;letter-spacing:.3px}
 .detail-body{flex:1;overflow-y:auto;padding:6px 16px 30px;display:flex;flex-direction:column;align-items:center}
 
@@ -160,8 +163,8 @@ html.hsk-embedded .view{top:0}
 
 .pinyin-row{display:flex;align-items:center;gap:10px;margin-top:22px}
 .pinyin{font-size:22px;font-weight:700;color:var(--accent)}
-.audio-btn{width:44px;height:44px;border-radius:50%;background:var(--accent-dim);color:var(--accent);font-size:15px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border2);flex-shrink:0}
-.audio-btn:active{background:var(--accent-dim)}
+.audio-btn{width:44px;height:44px;border-radius:50%;background:transparent;color:var(--accent);font-size:15px;display:flex;align-items:center;justify-content:center;border:0;flex-shrink:0}
+.audio-btn:active{opacity:.68}
 .audio-btn.small{width:26px;height:26px;font-size:12px}
 .meaning{margin-top:8px;font-size:15px;color:var(--text);text-align:center;line-height:1.5;padding:0 8px;max-width:360px}
 .example{margin-top:22px;width:100%;max-width:360px;background:transparent;border:0;border-top:1px solid var(--border);border-radius:0;padding:16px 0}
@@ -1101,7 +1104,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
 
   var SEARCH_HISTORY_KEY = 'hsk_lugat_search_history_v1';
   var searchHistoryOpen = false;
-  var searchSaveTimer = null;
+
   function levelsForVersion(version){
     if(version === 'hsk20') return ['all','hsk1','hsk2','hsk3','hsk4'];
     if(version === 'hsk30') return ['all','nhsk1','nhsk2','nhsk3'];
@@ -1123,7 +1126,7 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     else params.set('version', currentVersionFilter);
     if(currentFilterLevel === 'all') params.delete('filter');
     else params.set('filter', currentFilterLevel);
-    history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params.toString() : ''));
+    try{history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params.toString() : ''))}catch(e){}
   }
   function readSearchHistory(){
     try{
@@ -1143,18 +1146,12 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
   }
   function saveSearchQuery(query){
     query = String(query || '').trim();
-    if(query.length < 2) return;
+    if(!query || (!/[\u3400-\u9fff]/.test(query) && query.length < 2)) return;
     var lower = query.toLowerCase();
     var items = readSearchHistory().filter(function(item){ return item.toLowerCase() !== lower; });
     items.unshift(query);
     writeSearchHistory(items);
     renderSearchHistory();
-  }
-  function scheduleSearchSave(query){
-    if(searchSaveTimer) clearTimeout(searchSaveTimer);
-    query = String(query || '').trim();
-    if(query.length < 2) return;
-    searchSaveTimer = setTimeout(function(){ saveSearchQuery(query); }, 700);
   }
   function setSearchHistoryVisible(show){
     searchHistoryOpen = !!show;
@@ -1806,6 +1803,8 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
   },{passive:true});
   document.addEventListener('touchcancel',function(){edgeSwipe=null;},{passive:true});
   filterToggle.addEventListener('click', function(){
+    setSearchHistoryVisible(false);
+    searchEl.blur();
     var collapsed = filterStack.classList.toggle('collapsed');
     var t = UI[currentLang] || UI.uz;
     filterToggle.setAttribute('aria-expanded', String(!collapsed));
@@ -1832,11 +1831,12 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     listEl.scrollTop = 0;
     renderList(searchEl.value);
   });
+  searchClear.addEventListener('mousedown', function(e){e.preventDefault()});
   searchClear.addEventListener('click', function(){
     searchEl.value = '';
-    setSearchHistoryVisible(false);
     renderList('');
     searchEl.focus();
+    setSearchHistoryVisible(true);
   });
   searchEl.addEventListener('focus', function(){ setSearchHistoryVisible(true); });
   searchEl.addEventListener('click', function(){ setSearchHistoryVisible(true); });
@@ -1874,13 +1874,15 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     renderList(searchEl.value);
     refreshDetailText();
   });
+  searchEl.addEventListener('compositionend', function(){renderList(searchEl.value)});
   searchEl.addEventListener('input', function(e){
-    renderList(e.target.value);
+    searchClear.classList.toggle('visible',!!e.target.value);
+    if(!e.isComposing)renderList(e.target.value);
     renderSearchHistory();
-    scheduleSearchSave(e.target.value);
   });
   searchEl.addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){
+    if(e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){
+      e.preventDefault();
       saveSearchQuery(searchEl.value);
       setSearchHistoryVisible(false);
       searchEl.blur();

@@ -385,6 +385,7 @@ def test_the_hub_cover_is_the_hub_first_viewport_with_no_panda(browser, language
         page.evaluate("k => RESOURCE.openPractice('/course_v3_' + k + '.html?lang=' + LANG + '&level=hsk1')", kind)
         page.locator(f"{COVER}.is-bars").wait_for()
         assert page.evaluate(VISIBLE_TEXT_JS, COVER) == [copy[TITLES[kind]]], "title only, no loading text"
+        assert page.locator(f"{COVER} .pwa-practice-back svg path").count() == 1
         assert page.locator(f"{COVER} .resource-cover-sr").text_content() == copy["resourceFrame.loading"]
         # The fixture runs under reduced motion: the same timing, no pulse.
         assert page.evaluate(MOVING_JS, COVER) == 0
@@ -399,6 +400,7 @@ def test_the_hub_cover_is_the_hub_first_viewport_with_no_panda(browser, language
         assert abs(frame_box["x"] - entry["x"]) <= 1 and abs(frame_box["y"] - entry["y"]) <= 1
         child_boxes = frame.evaluate(BOXES_JS, [None, {k: v[1] for k, v in PARTS[kind].items()}])
         assert_close(f"{kind}-{language}-{width}", PARTS[kind], parent, child_boxes)
+        assert frame.locator(".top button.ix svg path").first.is_visible()
         p = probe(page)
         assert first_on(p["panda"]) is None and first_on(p["loader"]) is None, p
         assert_one_loader(page)

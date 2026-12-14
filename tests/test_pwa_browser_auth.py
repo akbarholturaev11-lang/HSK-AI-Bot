@@ -1215,7 +1215,7 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         # writer iframe. No extra PWA-only writer implementation is needed.
         self.assertIn('var url="/hsk-lugat.html?theme=light&fast=1&char="+encodeURIComponent(ch)', course)
         self.assertIn('fr.src=url;', course)
-        self.assertIn("#search{width:100%;padding:13px 84px 13px 44px;font-size:16px", dictionary)
+        self.assertRegex(dictionary, r"#search\{[^}]*font-size:\s*16px\s*;")
         self.assertIn("#vc-root .kb textarea{flex:1;min-height:46px;max-height:96px;resize:none;font-family:inherit;font-size:16px", course)
         self.assertIn("color: var(--ink); font-size: 16px;", phrases)
         for html in (login, dictionary, course, phrases):
@@ -1482,6 +1482,10 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('"/api/v3/course-tracks":"/api/v3/pwa/course-tracks"', course)
         self.assertIn('"/api/v3/lesson/foundation":"/api/v3/pwa/lesson/foundation"', course)
         self.assertIn('"/api/miniapp/gamification":"/api/v3/pwa/gamification"', course)
+        # NXT-019: the PWA opens the real server chest instead of the demo overlay.
+        self.assertIn('"/api/miniapp/reward-chest/open":"/api/v3/pwa/reward-chest/open"', course)
+        self.assertIn('if(!INIT_DATA&&!PWA_COURSE_HOST){App.renderChestOverlay(15);return}', course)
+        self.assertNotIn('if(!INIT_DATA){App.renderChestOverlay(15);return}', course)
         self.assertIn('if(!ratingLoaded&&(INIT_DATA||PWA_COURSE_HOST)){', course)
         self.assertIn('_apiPost("/api/miniapp/gamification",{timezone_offset_minutes:timezoneOffset},opts)', course)
         self.assertIn('_apiGet("/api/miniapp/gamification?tz="+encodeURIComponent(timezoneOffset),opts)', course)
@@ -4484,6 +4488,52 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["leaderboard"][0]["league"], payload["league"])
         self.assertNotIn("telegram_id", payload["leaderboard"][0])
         self.assertNotIn("username", payload["leaderboard"][0])
+
+    async def test_pwa_reward_chest_uses_verified_actor_and_server_readiness(self):
+        path = "/api/v3/pwa/reward-chest/open"
+        anonymous = await self.client.post(path, headers={"Origin": ORIGIN}, json={})
+        self.assertEqual(anonymous.status_code, 401)
+
+        state = await self.begin()
+        await self.callback(state)
+        owner = (await self.client.get("/api/v3/pwa-auth/session")).json()
+        csrf = owner["csrf"]
+        self.assertEqual((await self.client.post(
+            path, headers={"Origin": "https://attacker.test", "X-HSK-PWA-CSRF": csrf}, json={},
+        )).status_code, 403)
+        self.assertEqual((await self.client.post(
+            path, headers={"Origin": ORIGIN}, json={},
+        )).status_code, 403)
+        self.assertEqual((await self.client.post(
+            path, headers={"Origin": ORIGIN, "X-HSK-PWA-CSRF": csrf,
+                           "X-Telegram-Init-Data": "forged=telegram"}, json={},
+        )).status_code, 422)
+        self.assertEqual((await self.client.post(
+            path, headers={"Origin": ORIGIN, "X-HSK-PWA-CSRF": csrf},
+            json={"user_id": 999},
+        )).status_code, 422)
+
+        # A new account has not earned a chest: the server refuses and no XP is written.
+        not_ready = await self.client.post(
+            path, headers={"Origin": ORIGIN, "X-HSK-PWA-CSRF": csrf}, json={},
+        )
+        self.assertEqual(not_ready.status_code, 400, not_ready.text)
+        self.assertEqual(not_ready.headers.get("cache-control"), "no-store")
+        self.assertFalse(not_ready.json()["ok"])
+        self.assertEqual(not_ready.json()["error"], "reward_chest_not_ready")
+
+        with patch(
+            "app.services.course_gamification_service.CourseGamificationService.open_reward_chest",
+            new_callable=AsyncMock,
+        ) as opened:
+            opened.return_value = {"ok": True, "reward_type": "xp", "reward_value": 10, "xp": 110}
+            response = await self.client.post(
+                path, headers={"Origin": ORIGIN, "X-HSK-PWA-CSRF": csrf}, json={},
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["reward_value"], 10)
+        self.assertEqual(opened.await_count, 1)
+        self.assertEqual(opened.await_args.args[0].id, owner["user_id"])
 
     async def test_pwa_course_track_mutations_require_origin_csrf_and_canonical_actor(self):
         state = await self.begin()

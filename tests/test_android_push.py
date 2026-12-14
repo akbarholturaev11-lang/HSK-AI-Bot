@@ -17,8 +17,7 @@ from app.db.models.android_push import AndroidPushToken
 from app.db.models.payment import Payment
 from app.db.models.user import User
 from app.services.android_payment_push_service import AndroidPaymentPushService
-from app.services.android_push_service import AndroidPushResult
-from app.services.android_realtime_push_service import AndroidRealtimePushService, study_push_minute
+from app.services.android_realtime_push_service import AndroidRealtimePushService
 from app.services.bot_block_status_service import BotBlockStatusService
 from app.services.desktop_auth_service import DesktopAuthService
 from app.services.payment_notify_service import PaymentNotifyService
@@ -161,42 +160,11 @@ class AndroidPushTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(422, invalid.status_code)
 
-    def test_study_push_bucket_is_stable_and_bounded(self):
-        first = study_push_minute(self.device_a)
-        self.assertEqual(first, study_push_minute(self.device_a))
-        self.assertGreaterEqual(first, 0)
-        self.assertLess(first, 30)
-    async def test_study_push_is_once_per_local_day(self):
-        token = "fcm-token-" + "s" * 32
-        await self.client.post(
-            "/api/v3/android/push/register",
-            json={"token": token},
-            headers=self.bearer(self.token_a),
-        )
-        await self.client.post(
-            "/api/v3/android/push/preferences",
-            json={
-                "study_reminders_enabled": True,
-                "timezone_name": "UTC",
-            },
-            headers=self.bearer(self.token_a),
-        )
+    def test_the_legacy_study_wake_is_gone(self):
+        # D38: Smart is the only study reminder; the server no longer wakes
+        # Android devices for the old fixed-hour study reminder.
+        self.assertFalse(hasattr(AndroidRealtimePushService, "send_due_study"))
 
-        async with self.sessions() as session:
-            service = AndroidRealtimePushService(session, self.settings)
-            with patch.object(
-                service.push,
-                "send_batch",
-                new_callable=AsyncMock,
-                return_value=[AndroidPushResult(True)],
-            ) as send:
-                now = datetime(2026, 9, 28, 20, 59, tzinfo=timezone.utc)
-                self.assertEqual(1, await service.send_due_study(now))
-                self.assertEqual(0, await service.send_due_study(now))
-                self.assertEqual(1, send.await_count)
-
-            row = await session.get(AndroidPushToken, self.device_a)
-            self.assertEqual("2026-09-28", row.last_study_push_day)
     async def test_payment_status_is_owner_only_for_android_and_miniapp_receipts(self):
         for payment_id, expected in [(11, "approved"), (12, "rejected")]:
             path = f"/api/v3/android/subscription/payments/{payment_id}/status"

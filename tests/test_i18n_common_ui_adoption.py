@@ -54,6 +54,9 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
             "android/app/src/main/res/values/strings.xml",
             "android/app/src/main/res/values-ru/strings.xml",
             "android/app/src/main/res/values-tg/strings.xml",
+            # 2026-12-13 (NXT-019): per-platform ad switches and view table;
+            # moved from the verified-main manifest because the two may not overlap.
+            "app/static/admin.html",
         })
         self.assertEqual(approved["baseline_main_commit"],
                          baseline["baseline_main_commit"])
@@ -520,8 +523,10 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
                 self.assertEqual(source.count(
                     'courseMessage("' + key + '",T().' + key + ')'
                 ), count)
-        # "you": profile header, rating row and the PWA settings identity row.
-        for key, count in {"you": 3, "league": 1, "xp": 1}.items():
+        # "you": the profile header and rating row; Settings no longer repeats the profile.
+        settings = source.split("function pwaSettingsRowsHtml(){", 1)[1].split("function pwaSheetHead(", 1)[0]
+        self.assertNotIn("pwaProfileEdit", settings)
+        for key, count in {"you": 2, "league": 1, "xp": 1}.items():
             with self.subTest(ui_key=key, expression="t"):
                 self.assertEqual(source.count(
                     'courseMessage("' + key + '",t.' + key + ')'

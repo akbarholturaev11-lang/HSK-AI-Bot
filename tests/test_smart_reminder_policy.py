@@ -134,10 +134,21 @@ class PurePolicyTests(unittest.TestCase):
         d = evaluate(context(studies=studies), calibration=SIMULATION)
         self.assertEqual((d.time_local, d.time_reason), (time(0, 1), "observed_learning_interval_stable"))
 
-    def test_coverage_limits_prevent_adaptation(self):
-        for limit in ("uncorroborated_study", "unsupported_study_type", "observation_window_over_limit"):
-            d = evaluate(context(studies=samples(), coverage_limits=(limit,)), calibration=SIMULATION)
+    def test_truncated_or_unknown_history_prevents_adaptation(self):
+        for limits in (("observation_window_over_limit",), ("habit_calendar_window_unknown",),
+                       ("uncorroborated_study", "observation_window_over_limit")):
+            d = evaluate(context(studies=samples(), coverage_limits=limits), calibration=SIMULATION)
             self.assertEqual((d.time_local, d.time_reason), (time(14), "history_coverage_limited"))
+
+    def test_partial_evidence_still_adapts_from_corroborated_days(self):
+        # D38: voice, mistake review, challenges or another level's lessons
+        # are not corroborated lesson/practice days; the habit is voted from
+        # the corroborated days alone instead of staying at the fallback.
+        plain = evaluate(context(studies=samples()), calibration=SIMULATION)
+        for limits in (("uncorroborated_study",), ("unsupported_study_type", "uncorroborated_study")):
+            d = evaluate(context(studies=samples(), coverage_limits=limits), calibration=SIMULATION)
+            self.assertEqual((d.time_local, d.time_reason), (plain.time_local, plain.time_reason))
+            self.assertNotEqual(d.time_reason, "history_coverage_limited")
 
     def adaptive(self, *clocks):
         """D38 preset over study days listed oldest first, one per day."""

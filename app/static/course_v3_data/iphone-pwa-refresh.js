@@ -8,7 +8,9 @@
    route and whenever any layer, lesson or sheet is open. */
 (function (root) {
   "use strict";
-  if (!root.location || root.location.pathname !== "/iphone-pwa/course") return;
+  if (!root.location) return;
+  var isPwa = root.location.pathname === "/iphone-pwa/course";
+  if (!isPwa && root.location.pathname !== "/course-v3.html") return;
   // THRESHOLD is finger travel. The ring follows the finger at FOLLOW, at
   // most MAX px, and moves half of that (as before).
   var TABS = {course: 1, rating: 1, profile: 1}, THRESHOLD = 140, FOLLOW = 0.6, MAX = 120;
@@ -17,7 +19,7 @@
   function activeTab() {
     var on = document.querySelector(".scr.on");
     var id = on && on.id ? on.id.replace(/^s-/, "") : "";
-    return TABS[id] ? id : "";
+    return TABS[id] && (isPwa || id === "course") ? id : "";
   }
   function blocked() {
     return !!document.querySelector(
@@ -113,13 +115,16 @@
     try { regions = typeof root.pwaPullRefresh === "function" ? root.pwaPullRefresh(tab) : null; } catch (_) { regions = null; }
     // A page that cannot refresh in place (its course failed to load) keeps
     // the previous full reload.
-    if (!regions || typeof regions.then !== "function") { reload(url); return; }
+    if (!regions || typeof regions.then !== "function") {
+      if (isPwa) reload(url); else { if (spin) spin.cancel(); busy = false; hide(true); }
+      return;
+    }
     (function watch() {
       if (id !== run || !busy) return;
       n.style.opacity = activeTab() === tab ? "1" : "0";
       root.requestAnimationFrame(watch);
     }());
-    var version = newer().then(function (yes) { if (yes) reload(url); return yes; });
+    var version = isPwa ? newer().then(function (yes) { if (yes) reload(url); return yes; }) : Promise.resolve(false);
     Promise.all([regions.then(null, function () { return false; }), version,
                  new Promise(function (done) { setTimeout(done, MIN_SPIN); })]).then(function (result) {
       if (result[1]) return; // the page is leaving; the ring spins until it does
@@ -130,27 +135,59 @@
       n.setAttribute("data-state", "idle");
     });
   }
-  document.addEventListener("touchstart", function (ev) {
-    if (busy || ev.touches.length !== 1 || (root.scrollY || 0) > 0) return;
-    if (!activeTab() || blocked()) return;
-    // Horizontal widgets and scrollers keep their own gestures.
-    var el = ev.target && ev.target.nodeType === 1 ? ev.target : null;
-    for (; el && el !== document.body; el = el.parentElement) {
-      if (el.scrollTop > 0 || el.hasAttribute("data-nb-ignore")) return;
-      var oy = getComputedStyle(el).overflowY;
-      if ((oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 4) return;
+  var telegram = null;
+  if (!isPwa && root.INIT_DATA && root.Telegram && root.Telegram.WebApp) {
+    telegram = root.Telegram.WebApp;
+    var course = document.getElementById("s-course"), owned = false;
+    function syncNativeSwipe() {
+      var desired = activeTab() === "course";
+      try {
+        if (desired && !owned && typeof telegram.disableVerticalSwipes === "function" && telegram.isVerticalSwipesEnabled !== false) {
+          telegram.disableVerticalSwipes(); owned = true;
+        } else if (!desired && owned && typeof telegram.enableVerticalSwipes === "function") {
+          telegram.enableVerticalSwipes(); owned = false;
+        }
+      } catch (_) {}
     }
-    start = {x: ev.touches[0].clientX, y: ev.touches[0].clientY};
+    if (course && root.MutationObserver) new MutationObserver(syncNativeSwipe).observe(course, {attributes:true,attributeFilter:["class"]});
+    root.addEventListener("pageshow", syncNativeSwipe);
+    root.addEventListener("pagehide", function () {
+      if (owned && typeof telegram.enableVerticalSwipes === "function") { try { telegram.enableVerticalSwipes(); } catch (_) {} owned = false; }
+    });
+    syncNativeSwipe();
+  }
+  document.addEventListener("touchstart", function (ev) {
+    if (busy || ev.touches.length !== 1) return;
+    var tab = activeTab();
+    if (!tab || blocked()) return;
+    // Telegram: refresh only while its own swipe to minimize is really off
+    // (Bot API 7.7+). On an older client the SDK cannot turn it off, and the
+    // same pull would also minimize the Mini App, so the gesture stays Telegram's.
+    if (!isPwa && !(telegram && telegram.isVerticalSwipesEnabled === false)) return;
+    var el = ev.target && ev.target.nodeType === 1 ? ev.target : null;
+    var screen = document.getElementById("s-" + tab);
+    // The sticky plan is still at the top of the viewport lower on the path.
+    var plan = tab === "course" && el && !!el.closest("#s-course .tplan-c");
+    if (!plan && (root.scrollY || 0) > 0) return;
+    for (; el && el !== document.body; el = el.parentElement) {
+      if (el.hasAttribute("data-nb-ignore") || (!plan && el.scrollTop > 0)) return;
+      var oy = getComputedStyle(el).overflowY;
+      if (el !== screen && (oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 4) return;
+    }
+    start = {x: ev.touches[0].clientX, y: ev.touches[0].clientY, plan:plan, tab:tab};
   }, {passive: true});
   document.addEventListener("touchmove", function (ev) {
     if (!start || ev.touches.length !== 1) return;
     var dy = ev.touches[0].clientY - start.y, dx = ev.touches[0].clientX - start.x;
-    if (dy <= 0 || Math.abs(dx) > dy || (root.scrollY || 0) > 0) { hide(false); return; }
+    if (activeTab() !== start.tab || dy <= 0 || Math.abs(dx) > dy || (!start.plan && (root.scrollY || 0) > 0)) { hide(false); return; }
+    // Only reserve a clearly downward gesture from the plan; upward and
+    // horizontal gestures keep their normal native handling.
+    if (start.plan && dy >= 8 && ev.cancelable) ev.preventDefault();
     travel = dy;
     draw(dy);
-  }, {passive: true});
+  }, {passive: false});
   document.addEventListener("touchend", function () {
-    var armed = !!start && travel >= THRESHOLD, tab = activeTab();
+    var tab = activeTab(), armed = !!start && start.tab === tab && travel >= THRESHOLD;
     if (!armed || busy || blocked() || !tab) { if (start) hide(true); return; }
     start = null; travel = 0;
     refresh(tab);

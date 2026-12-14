@@ -96,7 +96,7 @@ class MiniAppProfileHierarchyTests(unittest.TestCase):
         body = PROFILE.split("function renderProfile(){", 1)[1].split(
             "/* ---------- sales_value_v1", 1
         )[0]
-        self.assertIn('var nickname=esc((PWA_COURSE_HOST&&PROF.display_name)||PROF.name||courseMessage("you",t.you))', body)
+        self.assertIn('var nickname=esc(PROF.display_name||PROF.name||courseMessage("you",t.you))', body)
         # Owner (2026-12-07): the words block replaces the accuracy rings; the promo carousel (Pro card
         # first) sits under the name for non-paid learners, so the separate after-streak Pro link is gone.
         self.assertNotIn("var showProLink", body)
@@ -109,13 +109,32 @@ class MiniAppProfileHierarchyTests(unittest.TestCase):
         self.assertIn("completedLessons=Number(MAP&&MAP.progress&&MAP.progress.completed||0)", body)
         self.assertIn("streak=Number(MAP&&MAP.progress&&MAP.progress.streak||0)", body)
         self.assertIn("profile-compact-ach", body)
-        self.assertIn('(PWA_COURSE_HOST?"":friendsLink)', body)
-        self.assertIn('(PWA_COURSE_HOST?friendsLink:"")', body)
+        self.assertEqual(body.count("+friendsLink"), 1)
         self.assertLess(body.index('+(promoFirst?promo:"")'), body.index("+loopWordsHtml()"))
-        self.assertLess(body.index("profile-compact-ach"), body.index('+(promoFirst?"":promo)'))
+        self.assertLess(body.index("+loopWordsHtml()"), body.index("+friendsLink"))
+        self.assertLess(body.index("+friendsLink"), body.index('+(promoFirst?"":promo)'))
         for removed in ('class="pgoal"', 'class="stats profile-stats"', "t.mistakesSub",
                         "p.a1", "socialLinksHtml()"):
             self.assertNotIn(removed, body)
+
+    def test_shared_android_profile_preserves_both_orders_and_visibility(self):
+        body = Path(
+            "android/app/src/main/java/com/pomp/hskai/feature/profile/ProfileScreen.kt"
+        ).read_text(encoding="utf-8")
+        order = [
+            "ProfileHero(",
+            'if (!paidPro) item(key = "profile-promo")',
+            "state.words?.let { words ->",
+            'item(key = "profile-words")',
+            'item(key = "profile-weekly-streak")',
+            'item(key = "profile-friends")',
+            'if (paidPro) item(key = "profile-promo")',
+            "Achievements(",
+        ]
+        indices = [body.index(fragment) for fragment in order]
+        self.assertEqual(indices, sorted(indices))
+        self.assertEqual(body.count('item(key = "profile-words")'), 1)
+        self.assertIn("startOnPro = !paidPro,", body)
 
     def test_social_links_are_in_settings_instead_of_profile(self):
         settings = PROFILE.split("function settingsSheetHtml(){", 1)[1].split(

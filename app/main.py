@@ -561,17 +561,19 @@ async def _background_scheduler(bot: Bot) -> None:
             async with async_session_maker() as session:
                 await ExpiryReminderService(session).send_expiry_reminders(bot)
             async with async_session_maker() as session:
+                # D38: only the rating message is left here; every study
+                # reminder (daily goal, streak, unfinished lesson, D1
+                # recovery) is Smart's.
                 await MotivationReminderService(session).send_due_reminders(bot)
             async with async_session_maker() as session:
                 android_push = AndroidRealtimePushService(session, settings)
                 await android_push.send_release_if_needed()
-                await android_push.send_due_study()
             async with async_session_maker() as session:
                 # Telefon 10 daqiqada tasdiqlamagan bildirishnomalar Telegram'ga.
                 await NotificationDeliveryService(session, settings).send_due_fallbacks(bot)
             async with async_session_maker() as session:
-                await CourseReminderService(session).send_due_reminders(bot)
-            async with async_session_maker() as session:
+                # D38: the legacy daily course reminder is gone (Smart is the
+                # only study reminder); the weekly progress report stays.
                 await CourseReminderService(session).send_weekly_progress_reports(bot)
             async with async_session_maker() as session:
                 await BotFeedbackService(session).send_due_price_discount_offers(bot)
@@ -1523,6 +1525,8 @@ async def _admin_miniapp_management_payload(session) -> dict:
         "limits_config": await LimitConfigService(session).get_payload(),
         # Reklama joylari: dars yakuni va ekran markazi, har biri alohida.
         "ad_placements": (await AdPlacementService(session).get_settings()).public_payload(),
+        # NXT-019: last 7 days of views per placement and platform (totals only).
+        "ad_view_stats": await AdPlacementService(session).view_stats(),
         "sales_experiment": sales_experiment,
         "desktop_app_promo": desktop_app_promo.payload(),
         "channels": {
@@ -2459,6 +2463,8 @@ async def hsk_profile_apps_artwork():
 
 
 COURSE_CHARACTER_ASSETS = {
+    "hsk-pro-panda.css": "text/css",
+    "hsk-pro-panda.js": "application/javascript",
     "hsk-character-pack.css": "text/css",
     "hsk-character-motion.css": "text/css",
     "hsk-lesson-presentation.css": "text/css",
@@ -3091,6 +3097,37 @@ async def v3_invite_payload(request: Request, lang: str = "uz"):
         })
 
 
+@app.post("/api/v3/profile")
+async def v3_profile_update(request: Request):
+    """Save the same account profile shown on the signed Telegram course map."""
+    from app.api.pwa_auth import PwaProfileUpdate, _small_json
+    from app.services.pwa_auth_service import PwaAuthError
+
+    init_data = request.headers.get("X-Telegram-Init-Data", "")
+    telegram_id = extract_verified_webapp_user_id(init_data, settings.BOT_TOKEN) if init_data else None
+    if not telegram_id:
+        return JSONResponse(status_code=401, content={"ok": False})
+    try:
+        payload = await _small_json(request, PwaProfileUpdate)
+    except PwaAuthError as exc:
+        return JSONResponse(status_code=exc.status_code, content={"ok": False})
+    name = " ".join(payload.display_name.split())
+    if not name:
+        return JSONResponse(status_code=422, content={"ok": False})
+    async with async_session_maker() as session:
+        user = await UserRepository(session).get_by_telegram_id_for_update(telegram_id)
+        if not user:
+            return JSONResponse(status_code=404, content={"ok": False})
+        profile = await CourseMiniAppProfileService(session).get_or_create(user.id)
+        profile.display_name = name
+        profile.avatar_key = payload.avatar_key
+        await session.commit()
+    return JSONResponse(
+        {"ok": True, "display_name": name, "avatar_key": payload.avatar_key},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @app.post("/api/v3/notify")
 async def v3_notify_toggle(request: Request):
     init_data = request.headers.get("X-Telegram-Init-Data", "")
@@ -3687,6 +3724,8 @@ async def v3_course_lesson_complete(request: Request):
             session, user, payload, lesson_order=lesson_order,
             lesson_session_id=lesson_session_id,
             lesson_mistakes=lesson_mistakes, telegram_id=telegram_id, analytics_client="telegram",
+            # NXT-019: the shared web lesson result is the same on both hosts.
+            include_learning_result=True,
             learning_loop_capability=request.headers.get("X-HSK-Course-Capabilities"),
         )
 
@@ -6357,6 +6396,8 @@ async def miniapp_mistake_review_start(request: Request):
             formats=payload.get("formats") if isinstance(payload.get("formats"), list) else None,
             language=str(payload.get("language") or "") or None,
             analytics_client="telegram",
+            # NXT-019: the shared mistakes page grades on the device on both hosts.
+            local_grading=payload.get("local_grading") is True,
         )
     status_code = (
         200
@@ -6393,6 +6434,12 @@ async def miniapp_mistake_review_answer(request: Request):
             question_id=str(payload.get("question_id") or ""),
             selected_index=payload.get("selected_index"),
             analytics_client="telegram",
+        )
+    local_correct = payload.get("local_correct")
+    if isinstance(local_correct, bool):
+        from app.services import mistake_drill_factory as drills
+        drills.log_local_grading_mismatch(
+            "telegram", "mistakes", str(payload.get("question_id") or ""), local_correct, result,
         )
     return JSONResponse(status_code=200 if result.get("ok") else 400, content=result)
 
@@ -6437,7 +6484,22 @@ async def subscription_miniapp_overview(request: Request):
             campaign_id=_positive_int(payload.get("campaign_id")),
             feedback_id=_positive_int(payload.get("feedback_id")),
         )
-        if result.get("ok"):
+        inline_preview = payload.get("inline_preview") is True
+        if result.get("ok") and inline_preview:
+            # NXT-019: the shared inline Pro sheet only asks for prices here;
+            # its real opening is recorded by /inline-opened below.
+            user = await UserRepository(session).get_by_telegram_id(telegram_id)
+            if (
+                user is not None
+                and str(payload.get("mode") or "") == "subscription"
+                and payload.get("source") in {"v3_locked_lesson", "v3_mistake_review"}
+            ):
+                from app.services.entitlements.state import EntitlementState, resolve_state
+                result["learning_pro_eligible"] = (
+                    not result.get("pending_payment")
+                    and resolve_state(user) in {EntitlementState.FREE, EntitlementState.EXPIRED}
+                )
+        elif result.get("ok"):
             user = await UserRepository(session).get_by_telegram_id(telegram_id)
             source = _checkout_text(payload.get("source") or payload.get("mode") or "subscription_miniapp", 80)
             attempt_id = _checkout_attempt_id(payload.get("attempt_id"))
@@ -6488,6 +6550,60 @@ async def subscription_miniapp_overview(request: Request):
             feedback_id=_positive_int(payload.get("feedback_id")),
         )
     return result
+
+
+_MINIAPP_INLINE_PRO_SOURCES = frozenset({
+    "v3_locked_lesson", "v3_pronunciation_limit", "v3_recognition_limit",
+    "v3_memorize_limit", "v3_test_limit", "v3_mistake_review",
+    "v3_voice_limit", "v3_qa_limit",
+})
+
+
+@app.post("/api/subscription-miniapp/inline-opened")
+async def subscription_miniapp_inline_opened(request: Request):
+    """NXT-019: the shared inline Pro sheet opened inside the Telegram Mini App.
+
+    It records exactly what opening /subscription.html records for Telegram
+    (the entry and one ``checkout_opened`` per attempt), so limit screens that
+    now open inline keep the Telegram funnel whole. No new event names.
+    """
+    telegram_id = extract_verified_webapp_user_id(
+        request.headers.get("X-Telegram-Init-Data", ""),
+        settings.BOT_TOKEN,
+    )
+    if not telegram_id:
+        return JSONResponse(status_code=401, content={"ok": False, "error": "invalid_telegram_init_data"})
+    try:
+        payload = await request.json()
+    except ValueError:
+        payload = None
+    if not isinstance(payload, dict):
+        return JSONResponse(status_code=422, content={"ok": False, "error": "invalid_request"})
+    source = payload.get("source")
+    attempt_id = _checkout_attempt_id(payload.get("attempt_id"))
+    if source not in _MINIAPP_INLINE_PRO_SOURCES or not attempt_id or len(attempt_id) < 5:
+        return JSONResponse(status_code=422, content={"ok": False, "error": "invalid_request"})
+    opening = {"attempt_id": attempt_id, "mode": "subscription",
+               "campaign_id": None, "feedback_id": None, "transport": "telegram"}
+    funnel = ConversionFunnelService()
+    recorded = False
+    async with async_session_maker() as session:
+        user = await UserRepository(session).get_by_telegram_id(telegram_id)
+        if user is None:
+            return JSONResponse(status_code=404, content={"ok": False, "error": "access_start_first"})
+        # Same attempt, same payload: a retried tap stays one opening.
+        if await funnel._checkout_opening_stored(user, telegram_id, opening) is not False:
+            return JSONResponse({"ok": True, "recorded": False}, headers={"Cache-Control": "no-store"})
+        pending = await PaymentRepository(session).get_latest_pending_by_user(user)
+        await SubscriptionEntryAnalyticsService(session).record_entry(
+            telegram_id=telegram_id, user=user, source=source, mode="subscription",
+            client="telegram",
+        )
+    if pending is None:
+        recorded = await funnel.record_checkout_opened(
+            user=user, telegram_id=telegram_id, source=source, payload=opening,
+        )
+    return JSONResponse({"ok": True, "recorded": bool(recorded)}, headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/subscription-miniapp/payment-status")

@@ -326,12 +326,12 @@ class AdmissionChecks(FixtureChecks):
         self.assertEqual(await self.admission().step(1), ())  # User 1 is cohort 3.
         with patch("app.config.settings.SMART_REMINDER_EARLY_USER_IDS", "1"):
             self.assertEqual(await self.admission().step(1), ("held",))
-            self.assertEqual(await self.admission().step(1), ("draining",))  # Same 24-hour drain.
+            self.assertEqual(await self.admission().step(1), ("admitted",))  # D38: no drain.
             await SmartReminderRolloutService(self.q.sessions, clock=lambda: self.q.tick).heartbeat()
             async with self.q.sessions() as s:
                 self.assertTrue(await self.rollout.allowed(s, 1))
 
-    async def test_open_cohort_is_held_drained_then_admitted_and_closed_cohorts_untouched(self):
+    async def test_open_cohort_is_held_then_admitted_on_the_next_pass_and_closed_cohorts_untouched(self):
         self.assertEqual(await self.admission().step(3), ())
         self.assertIsNone(await self.routing())
         self.assertFalse(await self.veto())
@@ -339,11 +339,10 @@ class AdmissionChecks(FixtureChecks):
         held = await self.routing()
         self.assertEqual((held["state"], held["generation"], held["verified_at"]), ("held", 1, None))
         self.assertEqual(_utc(held["quiesced_at"]), _utc(held["held_at"]))
-        self.assertTrue(await self.veto())  # Every server legacy study sender stops now.
-        self.assertEqual(await self.admission().step(4), ("draining",))
-        self.q.tick += LEGACY_DRAIN - timedelta(seconds=1)
-        self.assertEqual(await self.admission().step(4), ("draining",))
-        self.q.tick += timedelta(seconds=1)
+        self.assertTrue(await self.veto())
+        # D38: no server legacy study sender is left, so there is no drain;
+        # the next admission pass reviews the account (day-one coverage).
+        self.assertEqual(LEGACY_DRAIN, timedelta(0))
         self.assertEqual(await self.admission().step(4), ("admitted",))
         row = await self.routing()
         self.assertEqual((row["state"], row["generation"]), ("telegram", 1))
@@ -862,6 +861,10 @@ class AndroidAdmissionChecks:
         cls = native.PostgreSQLAndroidProtocolTests if self.postgres else native.SQLiteAndroidProtocolTests
         self.q = cls(methodName="test_due_is_non_persisting_and_claim_commits_once_before_response")
         await self.q.asyncSetUp()
+        # A cleanup also runs when setup skips below. Without it the open
+        # aiosqlite engine's non-daemon threads kept the process alive after
+        # the suite (CI timeout in the last UTC hour of every day).
+        self.addAsyncCleanup(self.q.asyncTearDown)
         self.q.tick = self.q.tick.replace(second=0, microsecond=0)
         self.day_end = day_window("Etc/UTC", self.q.tick.date().isoformat())[1]
         if self.day_end - self.q.tick < timedelta(hours=1):
@@ -870,9 +873,6 @@ class AndroidAdmissionChecks:
             await s.execute(delete(JOB))
             await s.execute(delete(ROUTING))
             await self.capability(s)
-
-    async def asyncTearDown(self):
-        await self.q.asyncTearDown()
 
     async def capability(self, s):
         await s.execute(update(SmartReminderCapability).values(observed_at=self.q.tick - timedelta(seconds=1),

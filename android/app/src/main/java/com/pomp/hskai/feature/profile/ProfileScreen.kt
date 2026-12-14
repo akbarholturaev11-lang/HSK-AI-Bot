@@ -38,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
@@ -90,6 +91,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -222,6 +225,7 @@ fun ProfileScreen(
     var profileHsk30BookOpen by remember { mutableStateOf(false) }
     var profileHsk30LevelOpen by remember { mutableStateOf(false) }
     var identitiesOpen by remember { mutableStateOf(false) }
+    var avatarEditorOpen by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         // A provider/browser round trip must not cancel the active link proof.
@@ -242,7 +246,7 @@ fun ProfileScreen(
 
     if (!settingsOpen) {
         LaunchedEffect(Unit) { onLoadWords(false) }
-        // Paid Pro keeps the carousel at the bottom; everyone else meets it
+        // Paid Pro sees the carousel after Friends; everyone else meets it
         // first, under the name, opening on the Pro card (owner, 2026-12-07).
         val paidPro = account.isPaid || state.profile?.subscription?.isPaid == true
         val promo: @Composable () -> Unit = {
@@ -297,26 +301,21 @@ fun ProfileScreen(
                     ProfileHero(
                         account = account,
                         state = state,
-                        onOpenAccount = {
-                            identitiesOpen = true
-                            onLoadIdentities()
-                        },
+                        onOpenAccount = { avatarEditorOpen = true },
                     )
                 }
                 if (!paidPro) item(key = "profile-promo") { promo() }
-                item { ProfileFriendsLink(onOpenFriends = onOpenFriends) }
-                // The unexplained accuracy rings gave way to the words block.
                 state.words?.let { words ->
                     item(key = "profile-words") {
                         ProfileLearningWords(
-                            words = words,
-                            loading = state.wordsLoading,
-                            onRefresh = { onLoadWords(true) },
-                            onReview = onOpenWordReview,
+                            words = words, loading = state.wordsLoading,
+                            onRefresh = { onLoadWords(true) }, onReview = onOpenWordReview,
                         )
                     }
                 }
-                item { StreakCalendar(progress = courseProgress, dailyXp = dailyXp) }
+                item(key = "profile-weekly-streak") { StreakCalendar(progress = courseProgress, dailyXp = dailyXp) }
+                item(key = "profile-friends") { ProfileFriendsLink(onOpenFriends = onOpenFriends) }
+                if (paidPro) item(key = "profile-promo") { promo() }
                 item {
                     Achievements(
                         completedLessons = courseProgress?.completedLessons
@@ -324,8 +323,6 @@ fun ProfileScreen(
                         streak = courseProgress?.streak ?: state.profile?.stats?.streak ?: 0,
                     )
                 }
-
-                if (paidPro) item(key = "profile-promo") { promo() }
 
                 // Compiled only into the `direct` build; the Play flavour has a
                 // no-op here, because Play updates the app itself.
@@ -462,8 +459,9 @@ fun ProfileScreen(
         )
     }
 
-    if (identitiesOpen) {
+    if (identitiesOpen || avatarEditorOpen) {
         IdentitiesSheet(
+            profileOnly = avatarEditorOpen,
             state = identities,
             profile = state.profile,
             savingProfile = profileSaving,
@@ -475,7 +473,7 @@ fun ProfileScreen(
             onExternalLaunchFailed = onIdentityExternalLaunchFailed,
             onCancelConnection = onCancelIdentityConnection,
             onReopenTelegram = onReopenIdentityTelegram,
-            onDismiss = { identitiesOpen = false },
+            onDismiss = { identitiesOpen = false; avatarEditorOpen = false },
         )
     }
 
@@ -556,60 +554,53 @@ private fun ProfileHero(
     onOpenAccount: () -> Unit,
 ) {
     val profile = state.profile
-    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val customAvatar = profileAvatarDrawable(profile?.user?.avatarKey.orEmpty())
-            Surface(
-                onClick = onOpenAccount,
-                color = PompColors.Cinnabar,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.size(60.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    when {
-                        customAvatar != null -> Image(
-                            painter = painterResource(customAvatar),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize().padding(3.dp),
-                        )
-                        else -> Text(
-                            text = profile?.user?.avatar?.takeIf { it.isNotBlank() }
-                                ?: account.displayName.take(2).uppercase().ifBlank { "HSK" },
-                            style = MaterialTheme.typography.titleLarge,
-                            color = PompColors.Paper,
-                        )
+    val customAvatar = profileAvatarDrawable(profile?.user?.avatarKey.orEmpty())
+    val editLabel = stringResource(R.string.profile_account_avatar)
+    val nickname = profile?.user?.name?.takeIf { it.isNotBlank() }
+        ?: account.displayName.takeIf { it.isNotBlank() }
+        ?: "HSK AI"
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Surface(
+            onClick = onOpenAccount,
+            color = if (customAvatar != null) PompColors.GoldSoft else PompColors.Cinnabar,
+            shape = RoundedCornerShape(28.dp),
+            modifier = Modifier.size(124.dp).testTag("profile-edit-avatar")
+                .semantics { contentDescription = editLabel },
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (customAvatar != null) {
+                    Image(painterResource(customAvatar), null, Modifier.fillMaxSize().padding(6.dp))
+                } else {
+                    Text(
+                        profile?.user?.avatar?.takeIf { it.isNotBlank() }
+                            ?: account.displayName.split(" ").filter { it.isNotBlank() }.take(2)
+                                .joinToString("") { it.take(1).uppercase() }.ifBlank { "HSK" },
+                        color = PompColors.Paper, style = MaterialTheme.typography.headlineSmall,
+                    )
+                }
+                Surface(
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(5.dp).size(24.dp),
+                    color = PompColors.CardSurface,
+                    shape = RoundedCornerShape(8.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Edit, null, tint = PompColors.Ink, modifier = Modifier.size(14.dp))
                     }
                 }
             }
-            val nickname = profile?.user?.name?.takeIf { it.isNotBlank() }
-                ?: account.displayName.takeIf { it.isNotBlank() }
-                ?: profile?.user?.telegramUsername?.takeIf { it.isNotBlank() }
-                ?: "HSK AI"
-            Column(
-                modifier = Modifier.padding(start = 12.dp).weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Text(
-                    text = nickname,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PompColors.Ink,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            AccessPill(
-                isPaid = profile?.subscription?.isPaid == true || account.isPaid,
-                trialActive = state.trial?.active == true,
-                modifier = Modifier.padding(start = 12.dp).testTag("profile-access-badge"),
-            )
+        }
+        Text(nickname, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PompColors.Ink,
+            maxLines = 2, overflow = TextOverflow.Ellipsis)
+        AccessPill(
+            isPaid = profile?.subscription?.isPaid == true || account.isPaid,
+            trialActive = state.trial?.active == true,
+            modifier = Modifier.testTag("profile-access-badge"),
+        )
     }
-}
-
-private fun profileAvatarDrawable(key: String): Int? = when (key) {
-    "panda_cheer" -> R.drawable.widget_panda_cheer
-    "panda_streak" -> R.drawable.widget_panda_streak
-    "panda_worried" -> R.drawable.widget_panda_worried
-    else -> null
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

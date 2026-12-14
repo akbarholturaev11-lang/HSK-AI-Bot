@@ -99,26 +99,6 @@ class SmartReminderP0LegacyRegressionTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertFalse(UserAccessStateService.can_use_course(blocked))
 
-    async def test_legacy_daily_sender_filters_to_active_telegram_accounts(self):
-        async with self.sessions() as session:
-            bot = AsyncMock()
-            with patch(
-                "app.services.course_reminder_service.datetime", wraps=datetime
-            ) as clock, patch.object(
-                CourseReminderService,
-                "_build_reminder_text",
-                new=AsyncMock(return_value=("Continue lesson", {"vocab": 2, "dialogues": 1})),
-            ):
-                clock.now.return_value = self.now
-                await CourseReminderService(session).send_due_reminders(bot)
-
-        # This is a snapshot of OLD behavior, NOT the desired Smart policy:
-        # eligible trial/free/expired learners currently receive no study send.
-        destinations = [
-            call.kwargs["chat_id"] for call in bot.send_message.await_args_list
-        ]
-        self.assertEqual(destinations, [3001, 3002])
-
     async def test_legacy_weekly_sender_also_filters_nonactive_statuses(self):
         async with self.sessions() as session:
             bot = AsyncMock()

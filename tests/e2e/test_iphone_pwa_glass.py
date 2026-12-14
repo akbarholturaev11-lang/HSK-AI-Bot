@@ -47,7 +47,7 @@ def bootstrap(page, *, notices=None, account=None, release=None, ordinary=None):
         if path == "/iphone-pwa/course":
             route.fulfill(
                 content_type="text/html",
-                body='<!doctype html><html class="hsk-pwa-browser" lang="uz"><head>'
+                body='<!doctype html><html class="hsk-pwa-browser hsk-web" lang="uz"><head>'
                      '<meta name="viewport" content="width=device-width,initial-scale=1">'
                      '</head><body style="margin:0;min-height:100dvh;background:var(--hsk-paper)">'
                      '<div class="nav" style="position:fixed;bottom:12px;height:72px;width:calc(100% - 24px)"></div>'

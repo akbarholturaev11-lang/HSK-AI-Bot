@@ -91,7 +91,12 @@ h1{font-size:23px}
 .rv-token.answer{background:var(--paper);border-color:var(--line)}
 .rv-builder-actions{display:flex;gap:8px;margin-top:12px}.rv-builder-actions button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:11px;padding:10px;font:600 13px inherit}
 
-/* PWA list chrome matches the root tabs. The host owns the top inset;    rows scroll through the bottom edge instead of ending above a footer band. */ html.hsk-pwa-practice .wrap{padding-bottom:0} html.hsk-pwa-practice .top{min-height:64px;margin:0;padding:8px 0;gap:8px} html.hsk-pwa-practice .top .ix{flex:0 0 44px;width:44px;height:44px} html.hsk-pwa-practice h1{margin:0;min-width:0;font-size:20px;line-height:1.2;white-space:nowrap} html.hsk-pwa-practice .sub{flex:0 0 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} html.hsk-pwa-practice #content{padding-bottom:env(safe-area-inset-bottom,0px)} </style>
+/* PWA list chrome matches the root tabs. The host owns the top inset;    rows scroll through the bottom edge instead of ending above a footer band. */ html.hsk-pwa-practice .wrap{padding-bottom:0} html.hsk-pwa-practice .top{min-height:64px;margin:0;padding:8px 0;gap:8px} html.hsk-pwa-practice .top .ix{flex:0 0 44px;width:44px;height:44px} html.hsk-pwa-practice h1{margin:0;min-width:0;font-size:20px;line-height:1.2;white-space:nowrap} html.hsk-pwa-practice .sub{flex:0 0 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} html.hsk-pwa-practice #content{padding-bottom:env(safe-area-inset-bottom,0px)} /* Match the root learner hub chrome; active test/review controls are unchanged. */
+.wrap>.top,#hub>.top{min-height:56px;gap:8px}
+.wrap>.top h1,#hub>.top h1{margin:0;font-size:22px;line-height:1.25;font-weight:700}
+.wrap>.top button.ix,#hub>.top button.ix{width:44px;height:44px;flex:0 0 44px;border-color:transparent;background:transparent;box-shadow:none}
+.wrap>.top button.ix:focus-visible,#hub>.top button.ix:focus-visible{outline:2px solid var(--cin2);outline-offset:-2px}
+</style>
 <link rel="stylesheet" href="/assets/characters/hsk-character-pack.css?v=20260921c">
 <link rel="stylesheet" href="/assets/characters/hsk-character-motion.css?v=20260921c">
 <link rel="stylesheet" href="/assets/characters/hsk-practice-coach.css?v=20260921a">
@@ -101,7 +106,7 @@ h1{font-size:23px}
 </head>
 <body class="hsk-scene-page">
 <div class="wrap">
-  <div class="top"><button class="ix" onclick="goBack()" aria-label="Orqaga"><i class="ti ti-arrow-left"></i></button><h1 id="m-title"></h1></div>
+  <div class="top"><button class="ix" onclick="goBack()" aria-label="Orqaga"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6-6 6 6 6M4 12h16"/></svg></button><h1 id="m-title"></h1></div>
   <div class="sub" id="m-sub"></div>
   <div id="content"></div>
 </div>
@@ -322,7 +327,7 @@ function clearReviewAccessRef(){REVIEW_REF_MEMORY="";try{sessionStorage.removeIt
 function startReview(adSupported){
   if(busy())return;RV={loading:true};
   var accessRef=reviewAccessRef(true);
-  mistakesPost("/api/miniapp/mistakes/review/start",{ad_supported:false,access_ref:accessRef,category:ACTIVE_CAT==="all"?null:ACTIVE_CAT,formats:SUPPORTED_FORMATS,language:LANG,local_grading:PWA_MISTAKES_HOST||undefined})
+  mistakesPost("/api/miniapp/mistakes/review/start",{ad_supported:false,access_ref:accessRef,category:ACTIVE_CAT==="all"?null:ACTIVE_CAT,formats:SUPPORTED_FORMATS,language:LANG,local_grading:true})
   .then(function(r){return r.json().then(function(d){return{status:r.status,d:d}})})
   .then(function(res){
     var d=res.d||{};
@@ -495,9 +500,9 @@ function showOptionResult(q,btns,d){
 /* NXT-001 2.11 (PWA): with a key from the server, an answer is graded on the device and its
    feedback shows at once. The answers are recorded in order in the background, each with the
    verdict shown (the server re-grades and only logs a mismatch). review/complete first waits
-   until all of them are committed; Telegram keeps server grading. */
+   until all of them are committed. NXT-019: the Telegram Mini App does the same. */
 function localAnswer(q,answer,body){
-  if(!PWA_MISTAKES_HOST||!RV)return null;
+  if(!RV)return null;
   var graded=localGrade(q,answer);if(!graded)return null;
   body.local_correct=graded.correct;(RV.unsent=RV.unsent||[]).push(body);reviewFlush(RV);
   return graded;
@@ -582,6 +587,6 @@ function loadMistakes(append){
 loadMistakes(false);
 </script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/tabler-icons.min.css" rel="stylesheet">
-<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261105-cde548d60e7a"></script>
+<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261213-ecaf0256b199"></script>
 </body>
 </html>

@@ -23,6 +23,8 @@ from fastapi.responses import JSONResponse
 from app.repositories.user_repo import UserRepository
 from app.services.ad_placement_service import (
     AD_PLACEMENTS,
+    CLIENT_MINIAPP,
+    CLIENT_PWA,
     AdPlacementService,
     normalize_placement,
 )
@@ -32,7 +34,9 @@ from app.services.telegram_webapp_auth import extract_verified_webapp_user_id
 
 logger = logging.getLogger(__name__)
 
-CLIENT = "miniapp"
+# Telegram Mini App (imzolangan initData). iPhone PWA o'z sessiyasi bilan
+# `pwa` sifatida alohida: Admin ularni alohida yoqadi va sanaydi (NXT-019).
+CLIENT = CLIENT_MINIAPP
 MAX_INIT_DATA_CHARS = 4096
 
 
@@ -106,10 +110,10 @@ def create_miniapp_ads_router(
                 if user is None or user.status == "blocked":
                     raise PwaAuthError("pwa_session_required")
                 service = AdPlacementService(session)
-                # PWA is the browser delivery of the same Mini App placements;
-                # existing Admin client toggles remain authoritative.
+                # Same placements and account-wide caps as the Mini App; the
+                # Admin platform switch for the iPhone PWA is its own.
                 ad = await service.next_ad(
-                    user, placement=placement, client=CLIENT, lesson_order=lesson,
+                    user, placement=placement, client=CLIENT_PWA, lesson_order=lesson,
                     language=payload.get("lang") if isinstance(payload.get("lang"), str) and payload["lang"] in {"uz", "ru", "tj"} else user.language,
                 )
                 if writing:
@@ -118,6 +122,7 @@ def create_miniapp_ads_router(
                     result = await service.record_view(
                         user, placement=placement, ad_id=ad_id, watched_seconds=watched,
                         level=str(payload.get("level") or "hsk1")[:16], lesson_order=lesson,
+                        client=CLIENT_PWA,
                     )
                     await session.commit()
                 else:
@@ -210,6 +215,7 @@ def create_miniapp_ads_router(
                 watched_seconds=watched,
                 level=str(payload.get("level") or "")[:16],
                 lesson_order=payload.get("lesson_order"),
+                client=CLIENT,
             )
             if not result.get("ok"):
                 return JSONResponse(status_code=400, content=result)
