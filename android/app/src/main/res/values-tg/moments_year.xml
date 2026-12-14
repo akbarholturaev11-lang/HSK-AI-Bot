@@ -6,7 +6,7 @@
     the server's; Russian uses its plural forms.
 -->
 <resources>
-    <string name="moments_year_intro">Натиҷаҳои соли %1$d-ро бинед!</string>
+    <string name="moments_year_intro" formatted="false">Натиҷаҳои соли {year}-ро бинед!</string>
     <string name="moments_year_start">Оғоз</string>
     <string name="moments_year_next">Идома</string>
     <string name="moments_year_close">Пӯшидан</string>

@@ -2780,6 +2780,8 @@ async def _course_year_review_home_moment(session, user_id, profile, local_date,
 
     from app.services import course_year_review
 
+    if not local_date:
+        return current
     return await course_year_review.home_moment(
         session, user_id, profile, _date.fromisoformat(local_date), current,
     )
@@ -2903,7 +2905,7 @@ async def _course_v3_map_for_user(
         # ALR-15: a pending once-only moment (e.g. a streak started by voice or the bot).
         # ALR-19: otherwise the year in review, in its window, once.
         "moment": await _course_year_review_home_moment(
-            session, user.id, profile, gamification["local_date"],
+            session, user.id, profile, gamification.get("local_date"),
             gamification.get("moment"),
         ),
     }
