@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ALR-15/16/16b/17 streak moments (feature/moments/StreakMoments.kt).
+    The same copy as app/static/course_v3_data/course-moments.js, so the
+    Telegram Mini App, the iPhone PWA and Android say the same words.
+    In moments_goal_is the part in [brackets] is drawn in red.
+-->
+<resources>
+    <string name="moments_swipe">Смахните вверх</string>
+    <string name="moments_tomorrow">До завтра!</string>
+    <string name="moments_back">Я вернусь!</string>
+    <string name="moments_share">Поделиться</string>
+    <string name="moments_line_first">Хватит одного урока в день!</string>
+    <string name="moments_line_restart">Снова в деле!</string>
+    <string name="moments_line_comeback">С возвращением!</string>
+    <string name="moments_line_d2">Я знал, что вы вернётесь! Жду вас и завтра.</string>
+    <string name="moments_line_d3">Отличный темп! Завтра так же.</string>
+    <string name="moments_line_d0">Огонь разгорается!</string>
+    <string name="moments_line_d1">Шаг за шагом — вот результат!</string>
+    <string name="moments_line_d2b">Горжусь вами!</string>
+    <string name="moments_goal_pick">Давайте поставим цель для ударного режима, чтобы всё было серьёзно!</string>
+    <string name="moments_goal_is">Ваш ударный режим вырастет [в %1$d раз]!</string>
+    <string name="moments_goal_days">%1$d дней</string>
+    <string name="moments_goal_cta">К цели!</string>
+    <string name="moments_later">Позже</string>
+    <string name="moments_error">Не сохранилось, нажмите ещё раз</string>
+    <string name="moments_share_text">Китайский: моя серия началась! 🔥</string>
+    <string name="moments_share_day">Китайский: %1$d %2$s 🔥</string>
+    <string name="moments_goal_xp">+%1$d XP</string>
+    <!-- ALR-18: goal reached and a new record. -->
+    <string name="moments_line_reached">Цель достигнута!</string>
+    <string name="moments_line_record">Новый рекорд: %1$d дн.!</string>
+    <string name="moments_next_goal">Следующая цель</string>
+</resources>

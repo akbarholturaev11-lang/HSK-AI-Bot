@@ -6,7 +6,7 @@
     the server's; Russian uses its plural forms.
 -->
 <resources>
-    <string name="moments_year_intro">%1$d-yil natijalaringizni ko\'ring!</string>
+    <string name="moments_year_intro" formatted="false">{year}-yil natijalaringizni ko\'ring!</string>
     <string name="moments_year_start">Boshladik</string>
     <string name="moments_year_next">Davom etish</string>
     <string name="moments_year_close">Yopish</string>
