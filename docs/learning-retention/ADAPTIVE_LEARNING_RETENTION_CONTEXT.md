@@ -74,17 +74,119 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-02 | P0 | Learner lifecycle read model (new, current, at-risk, dormant, reactivated) + reactivation rate and D14/D30 in Admin (OpenSpec `learner-lifecycle-states`) | Retention analysis and reminder strategy need it; derived from the existing D5 verified return evidence, so no new capture. | done (merged `e4f5b6e65`) |
 | ALR-03 | P1 | Interval calibration of the Leitner schedule from ALR-01 data (target recall band per box; lapse to box−1 vs box 0) | Only after ≥4 weeks of ALR-01 evidence; FSRS/HLR only if it shows a measurable gain. | planned (data-gated) |
 | ALR-04 | P1 | Smart Reminder content from real state: due review words open Practice (Master Plan D36, OpenSpec `smart-reminder-due-review`); unfinished lesson already named by `{lesson}` | Brief 3.5; reuses the D33 situation path and the existing verified-study outcome. | done (merged `b0e9be0f8`; Android needs an APK release; owner device check open) |
-| ALR-05 | P1 | Streak freeze / easy return after a break | Brief 3.6; needs owner decision on how a freeze is earned and its Pro/Free policy. | blocked (owner decision) |
+| ALR-05 | P1 | Streak freeze / easy return after a break | Brief 3.6. Owner decision 2026-12-14 ("gemless Duolingo"): up to 2 reserve freezes, used automatically on a missed day; earned from the path chest and +1 per 7-day streak; Pro gets 1 free repair a month within 48 h; Free has no repair. | planned (before ALR-18, so that a reached goal gives a real reward) |
 | ALR-06 | P1 | One streak source for admin views (course streak, not legacy bot streak) | Single source of truth; admin card shows a different streak than the learner. | planned |
 | ALR-07 | P1 | Knowledge progress outside the experiment (mastered/fading words, weekly change) | Brief 3.8; reuse the Loop collection projection after the experiment decision, not a second page. | blocked (Loop evaluation) |
 | ALR-08 | P2 | Difficulty fit: first-attempt accuracy and recall per learner feeding practice selection | Uses ALR-01 evidence. | planned (data-gated) |
 | ALR-09 | P2 | Reminder message A/B or bandit | Only after enough reminder outcome volume; reuse existing analysis facts. | planned (data-gated) |
-| ALR-10 | P3 | Fake-reward cleanup (energy, XP chest) | Owner decision; touches visible UI on all clients. | blocked (owner decision) |
+| ALR-10 | P3 | Fake-reward cleanup (energy, XP chest) | Owner decision 2026-12-14: remove the dead `energy` field; the path chest gives a streak freeze when the reserve is below 2, otherwise XP. | planned (with ALR-05) |
 | ALR-11 | P3 | Social/competition follow-up | Already the Learning Loop's next priority; not duplicated here. | owned by Learning Loop |
-| ALR-12 | P1 | Adaptive win-back (Master Plan D37): phase 1 rhythm-aware `slipping`/`habit` copy (OpenSpec `smart-reminder-adaptive-winback`); ALR-12b per-situation readout in the anonymous monthly aggregate; phase 2 second same-day contact for slipping learners | Owner direction 2026-12-13; phase 2 touches the one-job-per-day ledger and D03/D31, so it waits for ALR-12b data and owner numbers. | phase 1 done (merged `58922b987`); ALR-12b in progress (OpenSpec `smart-reminder-situation-readout`); phase 2 = Master Plan D39 (owner 2026-12-14, conservative): shadow in progress (OpenSpec `smart-reminder-followup-shadow`), delivery after ~2 weeks of data |
+| ALR-12 | P1 | Adaptive win-back (Master Plan D37): phase 1 rhythm-aware `slipping`/`habit` copy (OpenSpec `smart-reminder-adaptive-winback`); ALR-12b per-situation readout in the anonymous monthly aggregate; phase 2 second same-day contact for slipping learners | Owner direction 2026-12-13; phase 2 touches the one-job-per-day ledger and D03/D31, so it waits for ALR-12b data and owner numbers. | phase 1 done (merged `58922b987`); ALR-12b in progress (OpenSpec `smart-reminder-situation-readout`); ALR-12b done (#430, `43166516f`); phase 2 = Master Plan D39 (owner 2026-12-14, conservative): shadow live (#431, `7278defd1`, first decision 2026-12-14 16:00 UTC), delivery after ~2 weeks of data |
 | ALR-13 | P0 | Smart as the only study reminder, day-one coverage and fast, continuous adaptation (Master Plan D38; OpenSpec `smart-reminder-adaptive-core`, `smart-reminder-sole-sender`; NXT-016) | Owner direction 2026-12-14; legacy senders duplicated Smart and D1 recovery blocked it for 48 hours. | done: adaptive core (merged `8642d144a`), sole sender (merged `fc080d1e7`) |
-| ALR-14 | P0 | Smart coverage gaps found in production (read-only check 2026-12-14): (a) the observed cadence refused learners with any uncorroborated history row — voice, mistake review, challenge or another level's lesson (151 accounts in three days, 131 idle a week+) and froze their habit time (OpenSpec `smart-reminder-partial-evidence`); (b) Android-only learners held for Smart get no study reminder: 43 Android-only accounts active in 30 days are held since 2026-11-22, no Android Smart job was ever created, and the app stays server-only once held | D32/D38: Smart must cover every account; these learners were silent. | (a) PR #425; (b) in progress (owner 2026-12-14: "fix it fully, an APK release is fine if needed"; server-only fix, OpenSpec `smart-reminder-android-delivery`) |
-| ALR-14c | P0 | Smart reminders sent late: Telegram median 40.6 / p90 68.6 minutes after the personal time (read-only, 3 days to 2026-12-14) because due jobs waited for a ~68-minute round-robin cycle over ~1,100 reviewed accounts (OpenSpec `smart-reminder-due-first`) | D38 "right time"; NXT-016 worker latency. | in progress |
+| ALR-14 | P0 | Smart coverage gaps found in production (read-only check 2026-12-14): (a) the observed cadence refused learners with any uncorroborated history row — voice, mistake review, challenge or another level's lesson (151 accounts in three days, 131 idle a week+) and froze their habit time (OpenSpec `smart-reminder-partial-evidence`); (b) Android-only learners held for Smart get no study reminder: 43 Android-only accounts active in 30 days are held since 2026-11-22, no Android Smart job was ever created, and the app stays server-only once held | D32/D38: Smart must cover every account; these learners were silent. | done: (a) #425 `c3cd669c1`; (b) #426 `40b04de9c` (first Android deliveries seen in production 2026-12-14) |
+| ALR-14c | P0 | Smart reminders sent late: Telegram median 40.6 / p90 68.6 minutes after the personal time (read-only, 3 days to 2026-12-14) because due jobs waited for a ~68-minute round-robin cycle over ~1,100 reviewed accounts (OpenSpec `smart-reminder-due-first`) | D38 "right time"; NXT-016 worker latency. | done (#428 `c19852929`); re-measure delay after an evening peak |
+| ALR-15 | P1 | Moments foundation: one server arbiter decides whether a fullscreen moment is due, from real state (streak, goal, level, history), with a per-learner once-only ledger, priority and frequency caps, and `moment_shown` / `moment_action` analytics; Telegram, iPhone PWA and Android render the same decision | Owner brief 2026-12-15 (emotional moments). Without one arbiter, screens would stack, repeat or block a lesson. | planned (first) |
+| ALR-16 | P1 | Streak ignition: on the first lesson of a new streak (first ever, after a break, or a comeback), the learner swipes up to light the flame, the counter goes 0 → 1 and the week row marks today. This replaces the ordinary flame screen on that day | Brief: "a new streak must feel like a start". Reuses `streak_updated` / `streak_reset` / `previous_streak` from `course_gamification_service.award`. | planned |
+| ALR-17 | P1 | Streak goal at the right time: 7/14/30/50 picked after ignition when there is no live goal, on a comeback (≥ 8 idle days, the Smart `long_break` threshold), after the previous goal was reached, or after a broken streak. The flame grows with the chosen goal; the progress page already shows it | Brief: Duolingo re-asked the goal on return. Reuses `course_miniapp_profile.streak_target_days` (today it is set only in onboarding and the PWA streak page). | planned |
+| ALR-18 | P1 | Goal reached / record: a celebration when the streak reaches the goal (with the ALR-05 freeze as the real reward) or beats the personal record; then offer the next, larger goal | Nothing marks a reached goal today. | planned (after ALR-05) |
+| ALR-19 | P2 | Year in review as stories (2026): about seven full-screen cards with one real fact each (days studied, lessons, words learned, longest streak, HSK level reached, strongest month), a "reveal" step and a share card; shown once, at app open on the course home, from late December to early January | Brief: weekly, monthly and yearly stories. Time-boxed: its value drops after early January. Facts come only from existing server data. | planned (seasonal) |
+| ALR-20 | P2 | Weekly and monthly recap, reusing the ALR-19 stories engine (Monday / first day of the month, only after ≥ 2 active days) | Same brief; after ALR-19 proves the format. | planned |
+| ALR-21 | P3 | HSK level-up as its own moment (the lesson-end "level" variant exists) and a short daily-goal-reached beat (`daily_goal_xp` exists) | Lower gap: both exist in a plainer form. | planned |
+
+## Emotional moments plan (ALR-15 – ALR-21, owner brief 2026-12-15)
+
+Goal: the learner should feel progress, not only see numbers, through the
+right full-screen moment at the right time. This is not gamification for its
+own sake. Each moment is earned by a real state change and shown once.
+
+### References studied (owner's screenshot and three recordings)
+
+- **Ignition.** Shown after the first lesson, never before it. "Swipe up to
+  light the flame" → the flame shoots up → the counter rolls 0 → 1 → the
+  mascot appears → one short line → the week row ticks today → "See you
+  tomorrow".
+- **Goal.** Four choices: 7/14/30/50. The flame grows and changes colour with
+  the choice. The CTA is disabled until a choice is made.
+- **Year in review.** Nine cards, each in its own colour, with one big
+  illustration, one highlighted number, one honest line (even "you studied
+  134 minutes, you must have been busy") and a share button. An "N / 9"
+  pager. A "door" reveal step ("The moment has come. Ready?"), then a
+  persona and a share card with four tiles.
+- **Not copied:** gems; "your chances grow 9×" (an unsupported claim);
+  ads for gems; cosmetic rewards. The widget pitch already exists on
+  Android (`widget/WidgetInstallPromptScreen.kt`).
+
+### What already exists (code, `origin/main` `b5199c295`)
+
+| Piece | Where | Gap for this brief |
+|---|---|---|
+| Course streak, record, week dates | `course_gamification_service.award` returns `streak_updated`, `streak_reset`, `previous_streak`, `week_activity_dates`, `longest_streak` | No freeze (ALR-05); no "new streak" moment |
+| Lesson-end result → flame screen → rank-up | `course-v3.html` `showLevelUp` (lesson / checkpoint / level / xp), `showStreakScreen` (only on the day the streak grows), `showRankUp`; Android `LessonCompletionCelebration`, `HskStreakCelebration` | Day 1 looks like any other day; the screens are chained ad hoc, with no shared priority or cap |
+| Streak goal 7/14/30/50 | `course_miniapp_profile.streak_target_days`; onboarding (PWA `li-onboarding-runtime.js`, Android `LiOnboardingChoices`); PWA streak page `iphone-pwa-progress.js` (progress, change); Smart policy uses it | Asked only once; never re-asked on return; reaching it is not marked |
+| HSK level complete | `showLevelUp("level")` with the dragon | Shares the lesson overlay; acceptable, lower priority |
+| Daily XP goal | `daily_goal_xp`, the daily ring | No "done for today" beat |
+| Share | `navigator.share` (PWA invite), Android share intents | No share card for progress |
+| Analytics | `course_miniapp_events` allow-list (`goal_selected`, `streak_updated`, `level_completed`, …) | No event for a moment shown or acted on |
+
+### Rules for every moment (ALR-15)
+
+1. **Server decides, clients render.** The award or progress response carries
+   at most one `moment` (`kind`, `key`, real numbers). Telegram, iPhone PWA and
+   Android only draw it, so the logic is the same everywhere.
+2. **Never before a lesson.** After-lesson moments come after the lesson
+   result. App-open moments (year or week recap) appear only on the course
+   home and never during a lesson, practice or paywall.
+3. **One at a time.** At most one moment per lesson end. The priority is:
+   HSK level > goal reached / record > ignition (+ goal) > daily goal. On that
+   day the ordinary flame screen is replaced by the moment, not stacked
+   after it.
+4. **Once only.** A per-learner ledger (bounded: one row per key, a few keys
+   a year, account purge by FK) records shown keys such as
+   `ignite:{date}`, `goal:{streak start}`, `goal-reached:{streak start}:{n}`
+   and `year:2026`, so a reinstall or a second device does not replay them.
+5. **Measured.** The client sends `moment_shown` and `moment_action`
+   (`ignite`, `goal_selected`, `share`, `close`). `goal_selected` keeps its
+   meaning and gains `source=moment`. The effect is read from existing facts:
+   next-day `streak_updated`, goal completion within N days, D7 return. No
+   A/B test (owner).
+
+### Trigger table (draft for review)
+
+| Moment | Shown when | Not shown when | Key |
+|---|---|---|---|
+| Ignition (ALR-16) | The first award of a local day starts a streak at 1: first ever, after a reset, or after ≥ 8 idle days | Duplicate award; already shown that day | `ignite:{date}` |
+| Goal (ALR-17) | Straight after ignition, and only if there is no goal, the goal was already reached, the streak broke with a live goal, or it is a comeback (≥ 8 idle days) | A goal was chosen in the last 3 days | `goal:{streak start}` |
+| Goal reached (ALR-18) | The streak reaches `streak_target_days` | Already shown for this streak | `goal-reached:{start}:{n}` |
+| Record (ALR-18) | The streak beats `longest_streak` (≥ 7) and no goal was reached that day | Goal reached that day (the goal wins) | `record:{start}:{n}` |
+| Year in review (ALR-19) | First course-home open from 2026-12-20 to 2027-01-10, with ≥ 3 active days in 2026 | Lesson, practice or paywall open | `year:2026` |
+| Week / month (ALR-20) | First open on Monday / day 1, with ≥ 2 active days | The year review was shown the same day | `week:{monday}` / `month:{yyyy-mm}` |
+
+### Design rules
+
+- **Full screen, one idea per screen** (owner rule 2026-12-07). Big visual,
+  one line, one CTA; a second idea goes on a second step.
+- **Brand look.** The dark result stage with a soft glow, the cinnabar/gold
+  palette (not "Duolingo orange"), our cast (panda; dragon for HSK level).
+  Effects belong to their moment only. No dark theme elsewhere.
+- **Interaction.** Swipe or hold to ignite (with a tap fallback and
+  reduced-motion support); pick a goal; swipe between story cards; a reveal
+  step; share.
+- **Copy.** Short and lively, and every number is real. Samples, to be
+  finalised in UZ/RU/TJ with the owner:
+  - RU «Смахните вверх — зажгите огонь учёбы!» / UZ «Yuqoriga suring — o'qish olovini yoqing!»
+  - RU «Так начинается серия! Занимайтесь каждый день — и огонь не погаснет.» / UZ «Seriya shunday boshlanadi! Har kuni o'qing — olov o'chmaydi.»
+  - RU «Поставим цель для серии — чтобы всё было всерьёз!» / UZ «Seriyaga maqsad qo'yamiz — jiddiy bo'lsin!»
+  - RU «С возвращением! Зажжём огонь заново?» / UZ «Xush kelibsiz! Olovni qaytadan yoqamizmi?»
+  - RU «{n} дней — ваша самая длинная серия в этом году. Продержитесь дольше?» / UZ «{n} kun — bu yilgi eng uzun seriyangiz. Bundan ham uzoqqa bora olasizmi?»
+
+### Order
+
+ALR-15 + ALR-16 + ALR-17 come first: they share the arbiter, use only
+existing data and matter every day. Then ALR-05/ALR-10 (freeze, chest), then
+ALR-18, then ALR-19. ALR-19 is seasonal and needs to be live before about
+2026-12-28; the owner may move it ahead. ALR-20 and ALR-21 come later. Each
+one is its own OpenSpec change and PR, with UZ/RU/TJ, the PWA and Telegram
+first, and Android in the next APK.
 
 ## Decisions
 
@@ -136,6 +238,8 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 
 ## Session log (newest first)
 
+- 2026-12-15 — Owner brief: emotional moments (Duolingo references: ignition, goal, year in review). Audit of the existing streak, goal, celebration, share and analytics pieces; ALR-15 – ALR-21 added with trigger rules, design rules and order; awaiting the owner's go on the order and copy.
+- 2026-12-14 — #430 (ALR-12b), #431 (D39 shadow), #432 (NXT-017 SDK preload) merged and deployed.
 - 2026-12-14 — #425 and #426 merged and deployed (`c3cd669c1`, `40b04de9c`); first 36-hour phone report and native review seen in production at 06:33 UTC. Measured send delay → ALR-14c.
 - 2026-12-14 — ALR-14 (b): Android Smart never delivered (capability tied to the 15-minute token); fixed server-side: 36-hour report, FCM wake, Telegram keeps a working path, phones are destinations only for a native owner. Also fixed a CI hang (rollout test fixture left open on skip).
 - 2026-12-14 — #423 merged and deployed. Read-only production check found ALR-14 (a) and (b); ALR-12b parked, ALR-14 (a) fixed first (PR #425).
