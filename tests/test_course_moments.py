@@ -1,11 +1,14 @@
 """ALR-15/16/17: once-only ignition moment and the streak goal asked at the right time."""
 import json
+import os
 import unittest
+from uuid import uuid4
 from datetime import date, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from sqlalchemy import select
+from sqlalchemy import select, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -20,6 +23,7 @@ from app.services.course_miniapp_profile_service import CourseMiniAppProfileServ
 from tests.test_android_course_api import _isolate_analytics_sessions, _user
 
 DAY = date(2026, 12, 15)
+PG_URL = os.environ.get("SMART_REMINDER_TEST_DATABASE_URL", "")
 
 
 def profile(**kwargs):
@@ -108,9 +112,23 @@ class DecisionTests(unittest.TestCase):
                 CoursePreferencesUpdate.model_validate({"moment": bad})
 
 
-class AwardFlowTests(unittest.IsolatedAsyncioTestCase):
+class AwardFlowChecks:
+    postgres = False
+
     async def asyncSetUp(self):
-        self.engine = create_async_engine("sqlite+aiosqlite:///:memory:", poolclass=StaticPool)
+        self.admin = None
+        if self.postgres:
+            url = make_url(PG_URL)
+            if (url.drivername != "postgresql+asyncpg" or url.host not in {"127.0.0.1", "localhost", "::1"}
+                    or not (url.database or "").startswith("smart_reminder_qa") or url.query):
+                raise RuntimeError("Use a loopback disposable smart_reminder_qa database")
+            self.schema = "course_moments_" + uuid4().hex
+            self.admin = create_async_engine(url)
+            async with self.admin.begin() as connection:
+                await connection.execute(text(f'CREATE SCHEMA "{self.schema}"'))
+            self.engine = create_async_engine(url, connect_args={"server_settings": {"search_path": self.schema}})
+        else:
+            self.engine = create_async_engine("sqlite+aiosqlite:///:memory:", poolclass=StaticPool)
         async with self.engine.begin() as connection:
             await connection.run_sync(Base.metadata.create_all)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
@@ -121,6 +139,10 @@ class AwardFlowTests(unittest.IsolatedAsyncioTestCase):
 
     async def asyncTearDown(self):
         await self.engine.dispose()
+        if self.admin is not None:
+            async with self.admin.begin() as connection:
+                await connection.execute(text(f'DROP SCHEMA "{self.schema}" CASCADE'))
+            await self.admin.dispose()
 
     async def award(self, day, ref):
         async with self.sessions() as session:
@@ -184,6 +206,15 @@ class AwardFlowTests(unittest.IsolatedAsyncioTestCase):
         await self.acknowledge(body)
         await self.acknowledge(body)
         self.assertEqual([name for name, _ in await self.events()], ["moment_shown", "moment_completed"])
+
+
+class SQLiteAwardFlowTests(AwardFlowChecks, unittest.IsolatedAsyncioTestCase):
+    pass
+
+
+@unittest.skipUnless(PG_URL, "Set disposable loopback SMART_REMINDER_TEST_DATABASE_URL")
+class PostgreSQLAwardFlowTests(AwardFlowChecks, unittest.IsolatedAsyncioTestCase):
+    postgres = True
 
 
 if __name__ == "__main__":
