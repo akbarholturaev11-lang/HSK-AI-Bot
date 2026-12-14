@@ -427,6 +427,51 @@ Reuse the T3 stories engine with real facts:
 
 Append a "Executor report" subsection here with a table: task, branch, PR, status, evidence, and what is not verified (devices, production). Every task must have its PR open.
 
+#### Executor report (2026-12-15)
+
+All eight tasks are done as draft PRs, each built on the previous branch. Nothing is merged or deployed. Production was not touched: no database writes, no Railway changes, no deploys and no APK releases. Server tests ran on SQLite and on a scratch PostgreSQL (127.0.0.1:55439). Playwright browsers and the Android SDK could not be downloaded in the executor's environment. So browser e2e, Android JVM tests, the Android build, the instrumentation tests and the screenshots are **pending the local run below**. GitHub CI runs the browser and Android jobs on each PR.
+
+| Task | Branch | PR | Status | Evidence | Not verified |
+|---|---|---|---|---|---|
+| T1 ALR-16b daily streak moment (web) | `codex/alr-16b-daily-streak-20261215` | #437 (depends on #436) | Draft, open | Server + Node tests (SQLite, PG); guards; OpenSpec `course-moments-daily-streak` | Browser e2e (Telegram host, PWA Chromium/WebKit), screenshots |
+| T2 ALR-16 Android parity | `codex/alr-16-android-parity-20261215` | #438 | Draft, open | Android tool checks; i18n catalogs; OpenSpec `course-moments-android-parity` | JVM tests, lint, build, instrumentation, emulator screenshots |
+| T3 ALR-19 year in review | `codex/alr-19-year-review-20261215` | #439 | Draft, open | Server tests (SQLite, PG); Node card test; OpenSpec `course-moments-year-review` | Browser walk-through, Android build/tests, screenshots |
+| T4 ALR-18 goal reached and record | `codex/alr-18-goal-reached-20261215` | #440 | Draft, open | Server + Node tests; OpenSpec `course-moments-goal-reached` | Browser check, Android build/tests, screenshots |
+| T5 ALR-05 streak freeze and repair | `codex/alr-05-streak-freeze-20261215` | #441 | Draft, open | Server tests (SQLite, PG); migration up/down on scratch PG; OpenSpec `course-streak-freeze` | Browser check, Android build/tests, screenshots |
+| T6 ALR-22 widget panda unlock | `codex/alr-22-widget-panda-20261215` | #442 | Draft, open | Server tests; Android tool checks; full suite T1–T6; OpenSpec `widget-panda-unlock` | Android JVM tests, build, widget on a device, screenshots |
+| T7 ALR-20 weekly and monthly recap | `codex/alr-20-recap-20261215` | #443 | Draft, open | Server tests (SQLite, PG); Node test; targeted run 2378 passed; OpenSpec `course-moments-recap` | Browser e2e, Android build/tests, screenshots |
+| T8 ALR-21 level-up and daily goal beat | `codex/alr-21-level-up-goal-beat-20261215` | #444 | Draft, open | Server tests (SQLite, PG); Node test; targeted run 2582 passed; full suite T1–T8; OpenSpec `course-moments-level-up-goal-beat` | Browser e2e, Android JVM test/build, Android level-up (out of scope), screenshots |
+
+**Full unit suite (T1–T8, branch T8, Python 3.12, PostgreSQL scratch):** 6131 passed, 1140 skipped, 15 failed. The failures are the allowed baseline `test_pwa_course_runtime::test_changed_anchor_preserves_the_working_inline_fallback` and 14 tests in `tests/test_native_account_rehearsal.py`, which also fail on the merge base `b5199c29` without these changes.
+
+**Fixes made after the PRs were opened (all merged forward through T8):**
+- T1: the PWA learning e2e `test_completed_part_continues_to_one_line_next_part_sheet` asserted the old `onclick` of the streak button; it now waits for the moment's button.
+- T1: migration `0170_course_moment_state` skips the column when it already exists, like 0154 and 0171, so the admin "real 0103 through head" DDL test passes on PostgreSQL. The owner's plan PR #436 still carries the old 0170.
+- T2: the private colour `MomentLine` in `StreakMoments.kt` clashed with the `MomentLine` enum and broke the Kotlin build; renamed to `MomentStroke`.
+- T6: the three `widget_strings.xml` files are recorded in `localization/baselines/reviewed_ui_changes.json` for the i18n baseline guard.
+- `main` (`1d54e7ea`, #435) was merged into T1 and forward.
+
+**Local run list (one pass on the Mac):**
+
+1. Install browsers: `python -m playwright install chromium webkit`.
+2. Server and Node tests: `python -m pytest tests/test_course_moments_daily.py tests/test_course_moments.py tests/test_course_year_review.py tests/test_course_year_review_cards.py tests/test_course_moments_milestones_web.py tests/test_miniapp_preferences_api.py tests/test_android_daily_goal_sync.py tests/test_android_course_api.py tests/test_pwa_browser_auth.py tests/test_course_streak_freeze.py tests/test_course_streak_freeze_web.py tests/test_course_daily_goal_beat.py tests/test_course_level_up_goal_beat_web.py -q`.
+3. Migration on a scratch database only: `export DATABASE_URL=postgresql+asyncpg://postgres@127.0.0.1:55439/<scratch db>`, then `alembic upgrade head && alembic downgrade -1 && alembic upgrade head`.
+4. Browser e2e, Chromium then `PWA_E2E_ENGINE=webkit`: `python -m pytest tests/e2e/test_lesson_streak_celebration.py tests/e2e/test_pwa_course_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py tests/e2e/test_pwa_learning_parity.py -q`.
+5. Android, from `android/`:
+   - `./gradlew :app:testDirectDebugUnitTest :app:testPlayDebugUnitTest --tests 'com.pomp.hskai.feature.moments.*' --tests 'com.pomp.hskai.widget.*' --tests 'com.pomp.hskai.feature.lesson.DailyGoalBeatTest'`
+   - `./gradlew :app:lintDirectDebug :app:lintPlayDebug :app:assembleDirectDebug`
+   - `./gradlew :app:connectedDirectDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.pomp.hskai.feature.moments.StreakMomentScreenTest` and the same for `YearReviewScreenTest`.
+6. By hand in the Telegram Mini App, the iPhone PWA and an Android emulator, in UZ, RU and TJ:
+   - T1 daily moment on day 2 and day 6.
+   - T2 ignition swipe and goal step.
+   - T3 year in review between Dec 20 and Jan 10 with 3+ active days, shown once.
+   - T4 «Maqsadga yetdingiz!», «Keyingi maqsad», «Yangi rekord».
+   - T5 freeze earned on day 7, freeze used after a missed day, freeze from a chest, Pro repair offer (Free sees none).
+   - T6 widget unlock screen and the three widget specials.
+   - T7 weekly recap on a Monday and monthly recap on the 1st, shown once.
+   - T8 daily goal beat once a day with the real numbers; «HSK 2 ochildi!» after the last HSK 1 lesson.
+7. Screenshots go to `/mnt/project-files/hsk-ai/emotional-moments/t1/` … `t8/`, as each task's `tasks.md` lists.
+
 ## Decisions
 
 - 2026-12-13 — ALR-01 goes first: data that is not captured cannot be

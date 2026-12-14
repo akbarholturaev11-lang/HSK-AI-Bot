@@ -32,3 +32,9 @@ ALR-21. Owner brief 2026-12-15. A checkbox records verified local evidence only.
 3. By hand: finish the last lesson of HSK 1 with HSK 2 released; check «HSK 2 ochildi!» with the panda, then the streak screen (if the streak grew) or the course, and that HSK 2 loads.
 4. `cd android && ./gradlew :app:testDirectDebugUnitTest --tests 'com.pomp.hskai.feature.lesson.DailyGoalBeatTest'` and `./gradlew :app:assembleDirectDebug`.
 5. On an emulator, the Android beat as in step 2.
+
+## 4. Regression
+
+- [x] 4.1 Targeted run (course, i18n, Android contract, Mini App, desktop, Telegram SDK, PWA, HSK 3.0 and lesson tests) on PostgreSQL scratch: 2582 passed, 121 skipped, 1 failed (the allowed baseline `test_changed_anchor_preserves_the_working_inline_fallback`).
+- [x] 4.2 Full unit suite T1–T8 on this branch: 6131 passed, 1140 skipped, 15 failed. The failures are the allowed baseline above and 14 tests in `tests/test_native_account_rehearsal.py`, which also fail on the merge base `b5199c29`.
+- [x] 4.3 After the CI fixes merged in from T1, T2 and T6: the i18n source-contract scripts (`i18n_baseline_guard.py`, the catalog `--check` builds and audits) and all nine Android tool checks pass.
