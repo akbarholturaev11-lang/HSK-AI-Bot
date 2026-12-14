@@ -62,7 +62,9 @@
           closing: "Yangi haftada ham davom etamiz!", shareText: "Xitoy tili, o'tgan hafta: {line}" },
         month: { intro: "O'tgan oyingizga nazar tashlaymiz!", days: "O'tgan oy {n} kun o'qidingiz.",
           closing: "Yangi oyda ham davom etamiz!", shareText: "Xitoy tili, o'tgan oy: {line}" }
-      }
+      },
+      /* ALR-21: a new HSK level and today's goal. */
+      levelUp: "{level} ochildi!", levelCta: "Davom etish", goalBeat: "Bugungi maqsad bajarildi!"
     },
     ru: {
       swipe: "Смахните вверх", day: "день в ударе!", tomorrow: "До завтра!", share: "Поделиться",
@@ -104,7 +106,8 @@
           days: ["В прошлом месяце вы занимались {n} день.", "В прошлом месяце вы занимались {n} дня.",
             "В прошлом месяце вы занимались {n} дней."],
           closing: "Продолжаем и в новом месяце!", shareText: "Китайский, прошлый месяц: {line}" }
-      }
+      },
+      levelUp: "Открыт {level}!", levelCta: "Продолжить", goalBeat: "Цель на сегодня выполнена!"
     },
     tj: {
       swipe: "Ба боло кашед", day: "рӯз пайдарпай!", tomorrow: "То фардо!", share: "Мубодила",
@@ -137,7 +140,8 @@
           closing: "Дар ҳафтаи нав ҳам идома медиҳем!", shareText: "Забони чинӣ, ҳафтаи гузашта: {line}" },
         month: { intro: "Ба моҳи гузаштаатон назар мекунем!", days: "Моҳи гузашта {n} рӯз хондед.",
           closing: "Дар моҳи нав ҳам идома медиҳем!", shareText: "Забони чинӣ, моҳи гузашта: {line}" }
-      }
+      },
+      levelUp: "{level} кушода шуд!", levelCta: "Идома", goalBeat: "Мақсади имрӯза иҷро шуд!"
     }
   };
 
@@ -244,7 +248,12 @@
     ".mo-yr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;margin-top:20px}",
     ".mo-yr-tile{border-radius:16px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);padding:12px 10px;text-align:center}",
     ".mo-yr-tile b{display:block;font-size:28px;font-weight:900;color:#FFE16B}.mo-yr-tile span{font-size:14px;font-weight:700;color:#DCE6EC}",
-    "@media (prefers-reduced-motion:reduce){.mo *,#mo-share{animation:none!important;transition:none!important}}"
+    /* ALR-21: the level-up moment and the short daily goal beat. */
+    ".mo-lv .mo-yr-big.word{margin-top:64px;font-size:44px;line-height:1.1}",
+    ".mo-lv .mo-yr-pd{width:190px;height:200px;margin-top:30px}",
+    "#mo-beat{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:10050;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);padding:10px 16px;border-radius:16px;background:#131F24;border:2px solid #37464F;color:#F1F7FB;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.28);animation:moUp .3s ease-out both}",
+    "#mo-beat small{font-size:13px;font-weight:800;color:#FFC800;white-space:nowrap}",
+    "@media (prefers-reduced-motion:reduce){.mo *,#mo-share,#mo-beat{animation:none!important;transition:none!important}}"
   ].join("\n");
 
   /* One rounded flame with a left tongue, as on Duolingo's streak screens. */
@@ -1063,6 +1072,62 @@
     return true;
   }
 
+  /* ALR-21: a new HSK level as a full-screen moment in place of the old
+     lesson-end level card. The label is the server's next level
+     (`next_level` of the completion); nothing is reported. */
+  function levelUp(label) {
+    var ov = el("levelup"), stage = el("lu-stage"), cta = el("lu-cta"), c = copy();
+    label = String(label || "").trim();
+    if (!ov || !stage || !cta || !label || active) return false;
+    ensureStyle();
+    active = { moment: { kind: "level_up", key: "" }, done: function () {}, lit: true, goal: 0, saving: false };
+    ov.classList.remove("cine", "flying", "sales-bridge");
+    ov.classList.add("mo-mode", "mo-yr-on", "mo-nocta");
+    ov.style.setProperty("--mo-yr-bg", "#1D4ED8");
+    stage.innerHTML = '<div class="mo mo-yr mo-lv lit" data-card="level-up">'
+      + '<div class="mo-yr-big word" role="heading" aria-level="2">' + esc(fill(c.levelUp, { level: label })) + "</div>"
+      + '<div class="mo-yr-pd" aria-hidden="true">' + panda("celebrate") + "</div></div>";
+    stage.scrollTop = 0;
+    ov.classList.remove("mo-nocta");
+    setCta(c.levelCta, function () {
+      active = null;
+      cleanup();
+      var App = root.App, streak = root._pendingStreak;
+      if (streak && streak.extended && Number(streak.now) > 0 && App && App.showStreakScreen) App.showStreakScreen();
+      else if (App && App.closeLevelUp) App.closeLevelUp();
+    });
+    ov.classList.add("on");
+    haptic("success");
+    try { cta.focus({ preventScroll: true }); } catch (e) {}
+    if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
+    return true;
+  }
+
+  /* ALR-21: a short beat the first time today's XP reaches the daily goal;
+     both numbers are the server's (`daily_goal_reached` of the award). */
+  function validBeat(beat) {
+    return !!(beat && count(beat.goal) > 0 && count(beat.xp) >= count(beat.goal));
+  }
+  function goalBeat(beat, day) {
+    if (!validBeat(beat) || !document.body) return false;
+    var key = "daily-goal:" + (ISO_DAY.test(String(day)) ? day : "today");
+    if (isHandled(key)) return false;
+    markHandled(key);
+    ensureStyle();
+    var old = el("mo-beat");
+    if (old) old.remove();
+    var node = document.createElement("div");
+    node.id = "mo-beat";
+    node.setAttribute("role", "status");
+    node.setAttribute("aria-live", "polite");
+    node.innerHTML = "<span>" + esc(copy().goalBeat) + "</span><small>" + count(beat.xp) + " / " + count(beat.goal) + " XP</small>";
+    node.addEventListener("click", function () { node.remove(); });
+    document.body.appendChild(node);
+    haptic("success");
+    setTimeout(function () { if (node.isConnected) node.remove(); }, 2600);
+    return true;
+  }
+
   function homeIdle() {
     if (active || root.SCREEN !== "course" || document.visibilityState !== "visible") return false;
     var NavBack = root.NavBack;
@@ -1094,7 +1159,13 @@
       var moment = gamification && gamification.moment;
       pending = valid(moment) || validMilestone(moment) || validFreeze(moment) ? moment : null;
       earned = gamification && Number(gamification.freeze_earned) === 1 ? 1 : 0;
+      /* ALR-21: today's goal reached by this lesson. */
+      if (gamification && validBeat(gamification.daily_goal_reached)) {
+        goalBeat(gamification.daily_goal_reached, gamification.local_date);
+      }
     },
+    /* ALR-21: the lesson that finishes a level, when the next level is open. */
+    levelUp: levelUp,
     /* Called by showStreakScreen. Draws the ignition in place of that day's
        flame screen and keeps its `next` path; false leaves the old screen. */
     takeOver: function (next, streak) {
@@ -1170,6 +1241,8 @@
     _year: { cards: yearCards, shareText: yearShareText },
     /* Read-only, for tests: the recap's story cards and share text. */
     _recap: { valid: validRecap, cards: recapCards, shareText: recapShareText },
+    /* Read-only, for tests: the daily goal beat's rule. */
+    _beat: { valid: validBeat },
     /* Read-only, for tests: the day's line and label for a streak count. */
     _daily: { line: dailyLine, label: dayLabel }
   };

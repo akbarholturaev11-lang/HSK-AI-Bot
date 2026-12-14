@@ -44,6 +44,15 @@ data class CourseGamificationDto(
     @SerialName("freeze_used") val freezeUsed: Int = 0,
     /** ALR-05: 1 when this completion earned a freeze (a 7-day run). */
     @SerialName("freeze_earned") val freezeEarned: Int = 0,
+    /** ALR-21: set only on the award that first took today's XP to the daily goal. */
+    @SerialName("daily_goal_reached") val dailyGoalReached: DailyGoalReachedDto? = null,
+)
+
+/** ALR-21: the learner's daily goal and today's XP, both the server's. */
+@Serializable
+data class DailyGoalReachedDto(
+    @SerialName("goal") val goal: Int = 0,
+    @SerialName("xp") val xp: Int = 0,
 )
 
 /** ALR-05: `course_streak_freeze.snapshot_fields`; every value is the server's. */

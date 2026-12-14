@@ -204,7 +204,26 @@ class CourseGamificationService:
         snapshot["goal_xp"] = goal_xp
         snapshot["freeze_used"] = len(frozen_days)
         snapshot["freeze_earned"] = freeze_earned
+        # ALR-21: the award that first takes today's XP to the daily goal.
+        snapshot["daily_goal_reached"] = self.daily_goal_crossed(
+            profile, daily_xp=int(snapshot.get("daily_xp") or 0), earned=awarded_xp + goal_xp)
         return snapshot
+
+    @staticmethod
+    def daily_goal_crossed(profile, *, daily_xp: int, earned: int) -> dict | None:
+        """ALR-21: ``{goal, xp}`` when this award took today's XP from below the
+        learner's daily goal to the goal or above; ``None`` otherwise.
+
+        Today's XP only grows, so this happens at most once a day; a duplicate
+        award never reaches here.
+        """
+        goal = CourseMiniAppProfileService.resolve_daily_goal_xp(profile)
+        if goal <= 0 or earned <= 0:
+            return None
+        before = daily_xp - earned
+        if before < goal <= daily_xp:
+            return {"goal": goal, "xp": daily_xp}
+        return None
 
     async def snapshot(
         self,

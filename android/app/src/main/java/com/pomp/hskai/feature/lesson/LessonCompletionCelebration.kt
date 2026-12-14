@@ -46,6 +46,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -428,6 +432,34 @@ private fun CompletionScene(
                     metrics.forEach { (label, value, accent) ->
                         StatTile(label, value, accent, Modifier.weight(1f))
                     }
+                }
+            }
+        }
+        // ALR-21: today's goal reached by this lesson (the Mini App's goal beat).
+        DailyGoalBeat.figures(gamification, outcome.duplicate)?.let { figures ->
+            HskReveal(delayMillis = 300) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .padding(top = 12.dp)
+                        .background(PompColors.Gold.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+                        .testTag("daily-goal-beat"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.moments_goal_beat),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = HskStageInkOn,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = figures,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PompColors.Gold,
+                        fontWeight = FontWeight.Bold,
+                    )
                 }
             }
         }
