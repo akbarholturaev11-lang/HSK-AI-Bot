@@ -22,7 +22,7 @@ Bu fayl loyiha egasi kelajakda bajarish uchun saqlagan g‘oya va vazifalarning 
 ## Kelgusi vazifalar
 
 ### NXT-017 — Shoshilinch: PostgreSQL ulanish va Smart Reminder timeout'larining ildiz sababini bartaraf etish
-- Status: PLANNED
+- Status: IN_PROGRESS — 2026-12-14: owner authorized the audit and an evidence-based fix. Read-only audit (12-07…12-14): 15 Smart capture timeouts at COMMIT, each with SQL 7–66 ms, pool wait 3–8 ms and lock held 2.8–11.3 s; DB disk, CPU and memory are healthy; on 12-14 two timeouts were logged in the same microsecond as an unrelated scheduler line. The DB cannot tell a slow commit from a frozen process (`track_wal_io_timing` off), so an event-loop stall watchdog (code locations only) is the measurement step: `openspec/changes/backend-loop-stall-evidence`.
 - Added: 2026-12-05
 - Priority: urgent (backend ishonchliligi; avval dalilli audit, keyin tor doiradagi tuzatish)
 - Goal: Nima uchun backend baza ulanishini ololmaganini va Smart Reminder statistikasi nega vaqtida yozilmaganini alohida isbotlash, har biri uchun dalil ko‘rsatgan sababni tuzatish.
