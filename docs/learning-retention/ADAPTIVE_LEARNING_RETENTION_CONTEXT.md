@@ -260,7 +260,8 @@ P="/Users/kaijimima1234/Projects/HSK AI bot/.venv/bin/python"
 
    A changed analytics-critical file (`course_miniapp_analytics_service.py`, `course_gamification_service.py`, `app/api/pwa_auth.py`) needs its flow updated or its existing exemption reason extended; exemptions are unique per path. Run `$P scripts/check_analytics_coverage.py --base origin/main --head HEAD --mode pull_request` after committing.
 5. `app/services/ai_provider.py` is monitoring-critical: do not touch it.
-6. New migration: the next number is `0171`. Set `EXPECTED_HEAD` in `scripts/qa_standalone_bootstrap.py` and its test. Prove upgrade/downgrade on the scratch PG, using `create_all` + `stamp` + `downgrade -1` + `upgrade head`.
+6. New migration: the next number is `0171`. A migration that adds a column to an existing table must be idempotent (inspect, then add only if missing; drop only if present), because the isolated QA runner creates the latest metadata and then replays the migrations (CI `postgres-locks-and-migrations`, `tests/test_admin_pwa_postgres.py`; see `0167`/`0170`). Run that CI set locally with `ADMIN_PWA_TEST_DATABASE_URL` set to a scratch DB.
+7. A new `course_v3_data/*.js` or `*.css` file must be added to the `public_assets` allowlist in `app/main.py` (`course_v3_data_file`), otherwise production returns 404. `python -m unittest tests.test_telegram_sdk_asset` catches it; the local e2e harness serves files directly and does not. Do not add it to `monitoring/catalog.py` `DEBUG_ASSETS` unless the `hsk-diagnostics.js` reporter allowlist changes too. Set `EXPECTED_HEAD` in `scripts/qa_standalone_bootstrap.py` and its test. Prove upgrade/downgrade on the scratch PG, using `create_all` + `stamp` + `downgrade -1` + `upgrade head`.
 
 **CSS and JS traps found in T0:**
 - `.levelup p` and `.levelup h2` restyle children, so use `div` for new text.

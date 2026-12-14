@@ -2611,6 +2611,8 @@ async def course_v3_data_file(filename: str):
         "iphone-pwa-practice-boot.js": "application/javascript",
         "iphone-pwa-practice-boot.css": "text/css",
         "iphone-pwa-fx.js": "application/javascript",
+        # ALR-15: once-only full-screen moments shared by Telegram and the PWA.
+        "course-moments.js": "application/javascript",
         "iphone-pwa-refresh.js": "application/javascript",
         "iphone-pwa-invite.js": "application/javascript",
         "iphone-pwa-progress.js": "application/javascript",
