@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,7 @@ from app.db.models.user import User
 from app.services.account_identity import owner_clause
 from app.repositories.course_lesson_repo import CourseLessonRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
+from app.services import course_year_review
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_levels import (
     content_level,
@@ -314,7 +316,10 @@ class DesktopCourseService:
             "reward_chest": gamification.get("reward_chest"),
             # ALR-15/16: the same pending once-only moment as the Mini App map,
             # so the Android course home can show a streak started elsewhere.
-            "moment": gamification.get("moment"),
+            "moment": await course_year_review.home_moment(
+                self.session, user.id, profile, date.fromisoformat(gamification["local_date"]),
+                gamification.get("moment"),
+            ),
         }
         data["user"] = {
             "name": display_name,

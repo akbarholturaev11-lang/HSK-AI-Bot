@@ -590,6 +590,13 @@ class AndroidCourseService(DesktopCourseService):
         except ValueError as exc:
             raise DesktopCourseError("android_request_invalid", status_code=422) from exc
 
+    async def year_review(self, access_token: str) -> dict:
+        """ALR-19: the same read-only year in review as the Mini App and the PWA."""
+        from app.services import course_year_review
+
+        context = await self._context(access_token)
+        return {"ok": True, "review": await course_year_review.review_for(self.session, context.user.id)}
+
     async def set_study_preferences(
         self,
         access_token: str,

@@ -122,9 +122,12 @@ class StreakMomentRequestTests(unittest.TestCase):
         self.assertEqual(goal.streak_target_days, 14)
         report = AndroidStudyPreferencesRequest(moment={"key": "ignite:2026-12-15", "action": "shown"})
         self.assertEqual((report.moment.key, report.moment.action), ("ignite:2026-12-15", "shown"))
+        # ALR-19: the year in review reports through the same call, naming its card.
+        year = AndroidStudyPreferencesRequest(moment={"key": "year:2026", "action": "share", "card": "xp"})
+        self.assertEqual((year.moment.key, year.moment.action, year.moment.card), ("year:2026", "share", "xp"))
 
     def test_only_the_four_goals_and_known_reports_are_accepted(self):
-        for body in ({"streak_target_days": 21}, {"moment": {"key": "year:2026", "action": "shown"}},
+        for body in ({"streak_target_days": 21}, {"moment": {"key": "year:26", "action": "shown"}},
                      {"moment": {"key": "ignite:2026-12-15", "action": "dismiss"}},
                      {"moment": {"key": "ignite:2026-12-15", "action": "shown", "extra": 1}}):
             with self.subTest(body=body), self.assertRaises(ValidationError):

@@ -50,6 +50,8 @@ data class CourseMomentDto(
     @SerialName("previous_streak") val previousStreak: Int = 0,
     @SerialName("ask_goal") val askGoal: Boolean = false,
     @SerialName("goal") val goal: MomentGoalDto? = null,
+    /** ALR-19: the year a `year:YYYY` review moment is about. */
+    @SerialName("year") val year: Int? = null,
 )
 
 /** The streak-goal offer that follows an ignition; the XP is the server's own. */

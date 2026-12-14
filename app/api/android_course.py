@@ -711,6 +711,23 @@ def create_android_course_router(
             logger.exception("Android reward chest failed")
             return _unavailable()
 
+    @router.get("/api/v3/android/course/year-review")
+    async def android_year_review(request: Request):
+        """ALR-19: the signed-in learner's own year in review (read-only)."""
+        try:
+            if request.query_params:
+                raise DesktopCourseError("android_request_invalid", status_code=422)
+            async with session_factory() as session:
+                result = await service_factory(session, settings_obj).year_review(
+                    bearer_access_token(request)
+                )
+            return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
+        except (DesktopAuthError, DesktopCourseError) as exc:
+            return course_error_response(exc)
+        except Exception:
+            logger.exception("Android year review failed")
+            return _unavailable()
+
     @router.post("/api/v3/android/preferences/study")
     async def android_study_preferences(request: Request):
         try:

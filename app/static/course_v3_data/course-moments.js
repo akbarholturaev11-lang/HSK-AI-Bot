@@ -1,4 +1,4 @@
-/* HSK AI — once-only full-screen moments (ALR-15/16/16b/17).
+/* HSK AI — once-only full-screen moments (ALR-15/16/16b/17/19).
  *
  * The server decides (app/services/course_moments.py); this module draws the
  * decision for the Telegram Mini App and the iPhone PWA, which share
@@ -21,6 +21,7 @@
   var TYPE_MS = 42;
   var KEY = /^ignite:(\d{4})-(\d{2})-(\d{2})$/;
   var STORE = "hsk_moments_handled_v1";
+  var YEAR_KEY = /^year:(\d{4})$/;
 
   var COPY = {
     uz: {
@@ -32,7 +33,18 @@
       back: "Qaytaman!", shareDay: "Xitoy tili: {n} {label} 🔥",
       d2: "Qaytishingizni bilardim! Ertaga ham kutaman.",
       d3: "Zo'r ketyapsiz! Ertaga ham shunday.", d0: "Olov kuchayyapti!",
-      d1: "Har kuni bir qadam — ana natija!", d2b: "Sizdan faxrlanaman!"
+      d1: "Har kuni bir qadam — ana natija!", d2b: "Sizdan faxrlanaman!",
+      year: {
+        intro: "{year}-yil natijalaringizni ko'ring!", start: "Boshladik", next: "Davom etish", close: "Yopish",
+        days: "Bu yil {n} kun o'qidingiz.", lessons: "{n} ta dars tugatdingiz.", xp: "{n} XP to'pladingiz.",
+        words: "{n} ta yangi so'z o'rgandingiz.",
+        streak: "{n} kun — bu yilgi eng uzun seriyangiz. Bundan ham uzoqroq bora olasizmi?",
+        level: "Hozir siz {level} darajasidasiz.", reveal: "Moment keldi. Natijani ochamizmi?",
+        share: "Natijalaringizni ulashing va yangi yilda ham o'qishda davom eting!",
+        persona: { lessons: "Dars ustasi", practice: "Mashq chempioni", voice: "Nutq ustasi", streak: "Olov qo'riqchisi" },
+        tile: { days: "kun", lessons: "dars", xp: "XP", words: "so'z", streak: "kunlik seriya" },
+        shareText: "Xitoy tili, {year}: {line}"
+      }
     },
     ru: {
       swipe: "Смахните вверх", day: "день в ударе!", tomorrow: "До завтра!", share: "Поделиться",
@@ -43,7 +55,23 @@
       back: "Я вернусь!", shareDay: "Китайский: {n} {label} 🔥",
       d2: "Я знал, что вы вернётесь! Жду вас и завтра.",
       d3: "Отличный темп! Завтра так же.", d0: "Огонь разгорается!",
-      d1: "Шаг за шагом — вот результат!", d2b: "Горжусь вами!"
+      d1: "Шаг за шагом — вот результат!", d2b: "Горжусь вами!",
+      year: {
+        intro: "Оцените свой прогресс за год!", start: "Поехали", next: "Далее", close: "Закрыть",
+        days: ["В этом году вы занимались {n} день.", "В этом году вы занимались {n} дня.", "В этом году вы занимались {n} дней."],
+        lessons: ["Вы прошли {n} урок.", "Вы прошли {n} урока.", "Вы прошли {n} уроков."],
+        xp: "Вы заработали {n} XP.",
+        words: ["Вы выучили {n} новое слово.", "Вы выучили {n} новых слова.", "Вы выучили {n} новых слов."],
+        streak: ["{n} день — ваш максимум ударного режима в этом году. Сможете продержаться ещё дольше?",
+          "{n} дня — ваш максимум ударного режима в этом году. Сможете продержаться ещё дольше?",
+          "{n} дней — ваш максимум ударного режима в этом году. Сможете продержаться ещё дольше?"],
+        level: "Сейчас ваш уровень — {level}.", reveal: "Момент настал. Готовы к развязке?",
+        share: "Поделитесь своими успехами и продолжайте учёбу в новом году!",
+        persona: { lessons: "Мастер уроков", practice: "Чемпион практики", voice: "Мастер речи", streak: "Хранитель огня" },
+        tile: { days: ["день", "дня", "дней"], lessons: ["урок", "урока", "уроков"], xp: "XP",
+          words: ["слово", "слова", "слов"], streak: ["день подряд", "дня подряд", "дней подряд"] },
+        shareText: "Китайский, {year}: {line}"
+      }
     },
     tj: {
       swipe: "Ба боло кашед", day: "рӯз пайдарпай!", tomorrow: "То фардо!", share: "Мубодила",
@@ -54,7 +82,18 @@
       back: "Бармегардам!", shareDay: "Забони чинӣ: {n} {label} 🔥",
       d2: "Медонистам, ки бармегардед! Фардо ҳам интизорам.",
       d3: "Олӣ меравед! Фардо ҳам ҳамин тавр.", d0: "Оташ қавитар мешавад!",
-      d1: "Ҳар рӯз як қадам — ана натиҷа!", d2b: "Аз шумо фахр мекунам!"
+      d1: "Ҳар рӯз як қадам — ана натиҷа!", d2b: "Аз шумо фахр мекунам!",
+      year: {
+        intro: "Натиҷаҳои соли {year}-ро бинед!", start: "Оғоз", next: "Идома", close: "Пӯшидан",
+        days: "Имсол {n} рӯз хондед.", lessons: "{n} дарс анҷом додед.", xp: "{n} XP ҷамъ кардед.",
+        words: "{n} калимаи нав омӯхтед.",
+        streak: "{n} рӯз — дарозтарин силсилаи шумо имсол. Боз дуртар рафта метавонед?",
+        level: "Ҳоло сатҳи шумо — {level}.", reveal: "Лаҳза расид. Натиҷаро мекушоем?",
+        share: "Бо натиҷаҳоятон мубодила кунед ва дар соли нав ҳам хонданро идома диҳед!",
+        persona: { lessons: "Устоди дарсҳо", practice: "Қаҳрамони машқ", voice: "Устоди нутқ", streak: "Посбони оташ" },
+        tile: { days: "рӯз", lessons: "дарс", xp: "XP", words: "калима", streak: "рӯз пайдарпай" },
+        shareText: "Забони чинӣ, {year}: {line}"
+      }
     }
   };
 
@@ -138,6 +177,23 @@
     "@keyframes moDot{0%{transform:scale(.4)}100%{transform:scale(1)}}",
     "@keyframes moFall{0%{opacity:0;transform:translateY(-30px) rotate(-20deg)}15%{opacity:1}100%{opacity:0;transform:translateY(190px) rotate(25deg)}}",
     "@keyframes moBurst{0%{transform:scale(var(--mo-scale,1))}45%{transform:scale(calc(var(--mo-scale,1)*1.25))}100%{transform:scale(var(--mo-scale,1))}}",
+    ".levelup.mo-mode.mo-yr-on{background:var(--mo-yr-bg,#131F24);transition:background .35s}",
+    ".mo-yr{justify-content:flex-start;padding-top:12px}",
+    ".mo-yr-top{display:flex;align-items:center;gap:10px;width:100%;max-width:380px}",
+    ".mo-yr-bars{flex:1;display:flex;gap:4px}.mo-yr-bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}.mo-yr-bars i.on{background:#fff}",
+    ".mo-yr-page{font-size:13px;font-weight:800;color:rgba(255,255,255,.85);min-width:42px;text-align:right}",
+    ".mo-yr-x{width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.18);color:#fff;font-size:22px;line-height:36px;padding:0;font-family:inherit}",
+    ".mo-yr-big{margin-top:34px;font-size:72px;line-height:1.05;font-weight:900;color:#FFE16B;text-align:center;max-width:360px;word-break:break-word;animation:moPop .6s cubic-bezier(.2,1.5,.4,1) both}",
+    ".mo-yr-big.word{font-size:40px;color:#fff}",
+    ".mo-yr .mo-say{margin-top:22px}",
+    ".mo-yr .mo-bubble{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.35)}",
+    ".mo-yr .mo-bubble::after{background:#0000;border-color:rgba(255,255,255,.35)}",
+    ".mo-yr-pd{width:150px;height:158px;margin-top:22px;animation:moArrive .75s cubic-bezier(.2,1.4,.4,1) both}",
+    ".mo-yr-pd svg{width:100%;height:100%;display:block}",
+    ".mo-yr .mo-hint{margin-top:18px}",
+    ".mo-yr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;margin-top:20px}",
+    ".mo-yr-tile{border-radius:16px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.18);padding:12px 10px;text-align:center}",
+    ".mo-yr-tile b{display:block;font-size:28px;font-weight:900;color:#FFE16B}.mo-yr-tile span{font-size:14px;font-weight:700;color:#DCE6EC}",
     "@media (prefers-reduced-motion:reduce){.mo *,#mo-share{animation:none!important;transition:none!important}}"
   ].join("\n");
 
@@ -188,8 +244,11 @@
   function handled() {
     try { return JSON.parse(root.sessionStorage.getItem(STORE) || "[]"); } catch (e) { return []; }
   }
-  function isHandled(key) { return handled().indexOf(key) >= 0; }
+  /* Kept in memory too, for a host whose session storage is unavailable. */
+  var seen = [];
+  function isHandled(key) { return seen.indexOf(key) >= 0 || handled().indexOf(key) >= 0; }
   function markHandled(key) {
+    if (seen.indexOf(key) < 0) seen.push(key);
     try {
       var list = handled().filter(function (k) { return k !== key; }).slice(-9);
       list.push(key);
@@ -200,9 +259,10 @@
   function valid(moment) {
     return !!(moment && moment.kind === "ignite" && typeof moment.key === "string" && KEY.test(moment.key));
   }
-  function report(key, action, extra) {
+  function report(key, action, extra, card) {
     if (typeof root.savePreferences !== "function") return Promise.resolve(null);
     var body = { moment: { key: key, action: action } };
+    if (card) body.moment.card = card;
     if (extra) for (var k in extra) body[k] = extra[k];
     return root.savePreferences(body);
   }
@@ -273,6 +333,7 @@
     var c = copy(), url = shareTarget(), tg = root.Telegram && root.Telegram.WebApp;
     var text = (active && active.shareText) || c.shareText;
     haptic("light");
+    if (active && active.onShare) active.onShare();
     if (root.navigator.share) { root.navigator.share({ text: text, url: url }).catch(function () {}); return; }
     if (tg && tg.openTelegramLink) {
       tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text));
@@ -507,7 +568,11 @@
   function cleanup() {
     var ov = el("levelup"), cta = el("lu-cta");
     showShare(false);
-    if (ov) { ov.classList.remove("mo-mode", "mo-nocta"); ov.style.removeProperty("--mo-heat"); }
+    if (ov) {
+      ov.classList.remove("mo-mode", "mo-nocta", "mo-yr-on");
+      ov.style.removeProperty("--mo-heat");
+      ov.style.removeProperty("--mo-yr-bg");
+    }
     if (cta) { cta.onclick = null; cta.disabled = false; }
   }
 
@@ -569,6 +634,173 @@
     return true;
   }
 
+  /* ALR-19: the year in review as story cards. Every value comes from the
+     server's review (app/services/course_year_review.py); a zero is left out. */
+  var storySwipedAt = 0;
+  var YEAR_FACTS = [["days", "days"], ["lessons", "lessons"], ["xp", "xp"], ["words", "words"], ["streak", "longest_streak"]];
+  var YEAR_POSE = { intro: "happy", days: "talk", lessons: "celebrate", xp: "fly", words: "talk", streak: "roll",
+    level: "land", reveal: "talk", persona: "celebrate", share: "happy" };
+  var YEAR_BG = { intro: "#1453A3", days: "#0F7D8C", lessons: "#3C7A00", xp: "#B35C00", words: "#7B3FB5",
+    streak: "#C2410C", level: "#1D4ED8", reveal: "#131F24", persona: "#7C2D92", share: "#131F24" };
+
+  function validYear(moment) {
+    return !!(moment && moment.kind === "year" && typeof moment.key === "string" && YEAR_KEY.test(moment.key));
+  }
+  /* Russian forms come as [one, few, many]; other languages have one form. */
+  function form(value, n) {
+    if (Object.prototype.toString.call(value) !== "[object Array]") return value;
+    if (n % 10 === 1 && n % 100 !== 11) return value[0];
+    return n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? value[1] : value[2];
+  }
+  function count(value) {
+    var n = Number(value);
+    return isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  }
+  function yearCards(review) {
+    var c = copy().year, cards = [], tiles = [];
+    var year = count(review && review.year);
+    if (!year) return [];
+    cards.push({ card: "intro", big: String(year), line: fill(c.intro, { year: year }) });
+    YEAR_FACTS.forEach(function (fact) {
+      var n = count(review[fact[1]]);
+      if (!n) return;
+      cards.push({ card: fact[0], big: String(n), line: fill(form(c[fact[0]], n), { n: n }) });
+      if (tiles.length < 4) tiles.push({ card: fact[0], n: n, label: form(c.tile[fact[0]], n) });
+    });
+    if (review.level) cards.push({ card: "level", big: String(review.level), word: true,
+      line: fill(c.level, { level: review.level }) });
+    cards.push({ card: "reveal", big: "", line: c.reveal });
+    if (c.persona[review.persona]) cards.push({ card: "persona", big: c.persona[review.persona], word: true, line: "" });
+    cards.push({ card: "share", big: "", line: c.share, tiles: tiles });
+    return cards;
+  }
+  function yearShareText(review, item) {
+    var c = copy().year, line = item.line;
+    if (item.card === "share" || item.card === "reveal") {
+      line = item.tiles && item.tiles.length ? item.tiles.map(function (t) { return t.n + " " + t.label; }).join(" · ") : "";
+    }
+    if (item.card === "persona") line = item.big;
+    return fill(c.shareText, { year: review.year, line: line });
+  }
+
+  function yearHtml(cards, index) {
+    var c = copy().year, item = cards[index];
+    var bars = cards.map(function (_, i) { return "<i" + (i <= index ? ' class="on"' : "") + "></i>"; }).join("");
+    var html = '<div class="mo mo-yr lit" data-card="' + esc(item.card) + '">'
+      + '<div class="mo-yr-top"><div class="mo-yr-bars" aria-hidden="true">' + bars + "</div>"
+      + '<span class="mo-yr-page">' + (index + 1) + " / " + cards.length + "</span>"
+      + '<button type="button" class="mo-yr-x" aria-label="' + esc(c.close) + '">×</button></div>';
+    if (item.big) html += '<div class="mo-yr-big' + (item.word ? " word" : "") + '">' + esc(item.big) + "</div>";
+    if (item.line) html += '<div class="mo-say in"><div class="mo-bubble" aria-live="polite"></div></div>';
+    html += '<div class="mo-yr-pd" aria-hidden="true">' + panda(YEAR_POSE[item.card] || "happy") + "</div>";
+    if (item.card === "reveal") {
+      html += '<div class="mo-hint">' + esc(copy().swipe) + "</div>"
+        + '<svg class="mo-chev" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+    }
+    if (item.tiles && item.tiles.length) {
+      html += '<div class="mo-yr-tiles">' + item.tiles.map(function (t) {
+        return '<div class="mo-yr-tile"><b>' + esc(t.n) + "</b><span>" + esc(t.label) + "</span></div>";
+      }).join("") + "</div>";
+    }
+    return html + "</div>";
+  }
+
+  function yearShow(index) {
+    if (!active || !active.cards) return;
+    var cards = active.cards, item = cards[index], ov = el("levelup"), stage = el("lu-stage"), c = copy().year;
+    if (!item) return;
+    active.index = index;
+    active.shareText = yearShareText(active.review, item);
+    active.onShare = function () { report(active.moment.key, "share", null, item.card); };
+    ov.style.setProperty("--mo-yr-bg", YEAR_BG[item.card] || "#131F24");
+    stage.innerHTML = yearHtml(cards, index);
+    stage.scrollTop = 0;
+    var box = stage.querySelector(".mo-yr");
+    box.querySelector(".mo-yr-x").addEventListener("click", function (event) {
+      event.stopPropagation();
+      yearFinish("close");
+    });
+    box.addEventListener("click", function () { if (Date.now() - storySwipedAt > 450) yearStep(1); });
+    bindStorySwipe(box);
+    var bubble = box.querySelector(".mo-bubble");
+    if (bubble) typeLine(bubble, item.line);
+    showShare(true);
+    if (item.card === "reveal") {
+      ov.classList.add("mo-nocta");
+      setCta(c.next, function () {}, true);
+    } else {
+      ov.classList.remove("mo-nocta");
+      var last = index === cards.length - 1;
+      setCta(index === 0 ? c.start : c.next, function () { if (last) yearFinish("done"); else yearStep(1); });
+    }
+    haptic("light");
+  }
+  function yearStep(delta) {
+    if (!active || !active.cards) return;
+    var next = active.index + delta;
+    if (next < 0) return;
+    if (next >= active.cards.length) { yearFinish("done"); return; }
+    yearShow(next);
+  }
+  function bindStorySwipe(box) {
+    var start = null;
+    box.addEventListener("pointerdown", function (event) { start = { x: event.clientX, y: event.clientY }; });
+    box.addEventListener("pointerup", function (event) {
+      if (!start) return;
+      var dx = event.clientX - start.x, dy = event.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) < SWIPE_PX && Math.abs(dy) < SWIPE_PX) return;
+      storySwipedAt = Date.now();
+      if (dx >= SWIPE_PX && Math.abs(dx) > Math.abs(dy)) yearStep(-1);
+      else yearStep(1);
+    });
+    box.addEventListener("pointercancel", function () { start = null; });
+  }
+  function yearFinish(action) {
+    if (!active || !active.cards) return;
+    var key = active.moment.key, item = active.cards[active.index], done = active.done;
+    active = null;
+    report(key, action, null, item && item.card);
+    cleanup();
+    done();
+  }
+  function renderYear(review, done) {
+    var ov = el("levelup"), stage = el("lu-stage"), cta = el("lu-cta");
+    if (!ov || !stage || !cta) return false;
+    var cards = yearCards(review);
+    if (cards.length < 3) return false;
+    ensureStyle();
+    markHandled(review.key);
+    active = { moment: { kind: "year", key: review.key }, review: review, cards: cards, index: 0,
+      done: done, lit: true, goal: 0, saving: false };
+    report(review.key, "shown", null, "intro");
+    ov.classList.remove("cine", "flying", "sales-bridge");
+    ov.classList.add("mo-mode", "mo-yr-on");
+    yearShow(0);
+    ov.classList.add("on");
+    try { el("lu-cta").focus({ preventScroll: true }); } catch (e) {}
+    if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
+    return true;
+  }
+  function homeIdle() {
+    if (active || root.SCREEN !== "course" || document.visibilityState !== "visible") return false;
+    var NavBack = root.NavBack;
+    return !(NavBack && (NavBack.blocked() || NavBack.top()));
+  }
+  /* The facts are fetched only when the server offers the moment. */
+  function loadYear(moment) {
+    if (typeof root._apiPost !== "function" || loadYear.busy) return;
+    loadYear.busy = true;
+    root._apiPost("/api/v3/year-review", {}).then(function (r) {
+      return r && r.ok ? r.json() : null;
+    }).then(function (j) {
+      loadYear.busy = false;
+      var review = j && j.ok && j.review;
+      if (!review || review.key !== moment.key || isHandled(moment.key) || !homeIdle()) return;
+      renderYear(review, closeOverlay);
+    }).catch(function () { loadYear.busy = false; });
+  }
+
   function candidate() {
     if (valid(pending) && !isHandled(pending.key)) return pending;
     var fromMap = root.MAP && root.MAP.progress && root.MAP.progress.moment;
@@ -605,15 +837,17 @@
        the bot) is still marked once. Never during a lesson or a sheet. */
     home: function () {
       setTimeout(function () {
+        if (!homeIdle()) return;
         var moment = candidate();
-        if (!moment || active) return;
-        if (root.SCREEN !== "course" || document.visibilityState !== "visible") return;
-        var NavBack = root.NavBack;
-        if (NavBack && (NavBack.blocked() || NavBack.top())) return;
-        render(moment, { source: root.MAP && root.MAP.progress, done: closeOverlay });
+        if (moment) { render(moment, { source: root.MAP && root.MAP.progress, done: closeOverlay }); return; }
+        /* ALR-19: the year in review, offered by the server on the course home only. */
+        var year = root.MAP && root.MAP.progress && root.MAP.progress.moment;
+        if (validYear(year) && !isHandled(year.key)) loadYear(year);
       }, 900);
     },
     _copy: COPY,
+    /* Read-only, for tests: the story cards and share text for a review. */
+    _year: { cards: yearCards, shareText: yearShareText },
     /* Read-only, for tests: the day's line and label for a streak count. */
     _daily: { line: dailyLine, label: dayLabel }
   };

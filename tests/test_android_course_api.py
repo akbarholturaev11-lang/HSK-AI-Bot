@@ -1088,6 +1088,7 @@ class AndroidCourseApiTests(unittest.IsolatedAsyncioTestCase):
             ),
             ("post", "/api/v3/android/preferences/language", {"language": "uz"}),
             ("post", "/api/v3/android/lesson/unlock", {"lesson_order": 2}),
+            ("get", "/api/v3/android/course/year-review", None),
         ]
         for method, path, body in cases:
             with self.subTest(path=path):
@@ -1659,6 +1660,33 @@ class AndroidCourseApiTests(unittest.IsolatedAsyncioTestCase):
             signals = LearningSignalsService(session)
             self.assertEqual(await signals._today(1, next_day), (0, set(), set()))
             self.assertEqual(await signals._evidence_and_pace(1, next_day), (1, 1))
+
+    async def test_year_review_is_the_learners_own_and_read_only(self):
+        """ALR-19: the Android course reads the same review as the Mini App."""
+        from datetime import date
+
+        from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+        from app.services.course_gamification_service import CourseGamificationService
+
+        headers = await self._bearer()
+        async with self.sessions() as session:
+            for index, day in enumerate((date(2026, 3, 1), date(2026, 3, 2), date(2026, 3, 4))):
+                session.add(CourseXpEvent(user_id=1, activity_type="lesson", activity_ref=f"year:{index}", xp=20,
+                                          activity_date=day, week_start=day))
+            await session.commit()
+        path = "/api/v3/android/course/year-review"
+        self.assertEqual(422, (await self.client.get(path + "?user_id=2", headers=headers)).status_code)
+        with patch.object(CourseGamificationService, "_local_day", return_value=date(2026, 7, 1)):
+            outside = await self.client.get(path, headers=headers)
+        with patch.object(CourseGamificationService, "_local_day", return_value=date(2026, 12, 21)):
+            inside = await self.client.get(path, headers=headers)
+        self.assertEqual((200, {"ok": True, "review": None}), (outside.status_code, outside.json()))
+        review = inside.json()["review"]
+        self.assertEqual((review["key"], review["days"], review["lessons"], review["xp"], review["longest_streak"]),
+                         ("year:2026", 3, 3, 60, 2))
+        self.assertEqual("no-store", inside.headers.get("Cache-Control"))
+        async with self.sessions() as session:
+            self.assertIsNone(await session.scalar(select(CourseMiniAppProfile.moment_state)))
 
     async def _completion_mutation_state(self, headers):
         response = await self.client.get("/api/v3/android/course/map", headers=headers)

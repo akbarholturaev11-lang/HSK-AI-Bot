@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ALR-19 year in review (feature/moments/YearReview*.kt). The same copy as
+    app/static/course_v3_data/course-moments.js (COPY.*.year), so the Telegram
+    Mini App, the iPhone PWA and Android say the same words. Every number is
+    the server's; Russian uses its plural forms.
+-->
+<resources>
+    <string name="moments_year_intro">%1$d-yil natijalaringizni ko\'ring!</string>
+    <string name="moments_year_start">Boshladik</string>
+    <string name="moments_year_next">Davom etish</string>
+    <string name="moments_year_close">Yopish</string>
+    <string name="moments_year_xp">%1$d XP to\'pladingiz.</string>
+    <string name="moments_year_level">Hozir siz %1$s darajasidasiz.</string>
+    <string name="moments_year_reveal">Moment keldi. Natijani ochamizmi?</string>
+    <string name="moments_year_share">Natijalaringizni ulashing va yangi yilda ham o\'qishda davom eting!</string>
+    <string name="moments_year_persona_lessons">Dars ustasi</string>
+    <string name="moments_year_persona_practice">Mashq chempioni</string>
+    <string name="moments_year_persona_voice">Nutq ustasi</string>
+    <string name="moments_year_persona_streak">Olov qo\'riqchisi</string>
+    <string name="moments_year_tile_xp">XP</string>
+    <string name="moments_year_share_text">Xitoy tili, %1$d: %2$s</string>
+    <string name="moments_year_page">%1$d / %2$d</string>
+    <plurals name="moments_year_days">
+        <item quantity="one">Bu yil %1$d kun o\'qidingiz.</item>
+        <item quantity="few">Bu yil %1$d kun o\'qidingiz.</item>
+        <item quantity="many">Bu yil %1$d kun o\'qidingiz.</item>
+        <item quantity="other">Bu yil %1$d kun o\'qidingiz.</item>
+    </plurals>
+    <plurals name="moments_year_lessons">
+        <item quantity="one">%1$d ta dars tugatdingiz.</item>
+        <item quantity="few">%1$d ta dars tugatdingiz.</item>
+        <item quantity="many">%1$d ta dars tugatdingiz.</item>
+        <item quantity="other">%1$d ta dars tugatdingiz.</item>
+    </plurals>
+    <plurals name="moments_year_words">
+        <item quantity="one">%1$d ta yangi so\'z o\'rgandingiz.</item>
+        <item quantity="few">%1$d ta yangi so\'z o\'rgandingiz.</item>
+        <item quantity="many">%1$d ta yangi so\'z o\'rgandingiz.</item>
+        <item quantity="other">%1$d ta yangi so\'z o\'rgandingiz.</item>
+    </plurals>
+    <plurals name="moments_year_streak">
+        <item quantity="one">%1$d kun — bu yilgi eng uzun seriyangiz. Bundan ham uzoqroq bora olasizmi?</item>
+        <item quantity="few">%1$d kun — bu yilgi eng uzun seriyangiz. Bundan ham uzoqroq bora olasizmi?</item>
+        <item quantity="many">%1$d kun — bu yilgi eng uzun seriyangiz. Bundan ham uzoqroq bora olasizmi?</item>
+        <item quantity="other">%1$d kun — bu yilgi eng uzun seriyangiz. Bundan ham uzoqroq bora olasizmi?</item>
+    </plurals>
+    <plurals name="moments_year_tile_days">
+        <item quantity="one">kun</item>
+        <item quantity="few">kun</item>
+        <item quantity="many">kun</item>
+        <item quantity="other">kun</item>
+    </plurals>
+    <plurals name="moments_year_tile_lessons">
+        <item quantity="one">dars</item>
+        <item quantity="few">dars</item>
+        <item quantity="many">dars</item>
+        <item quantity="other">dars</item>
+    </plurals>
+    <plurals name="moments_year_tile_words">
+        <item quantity="one">so\'z</item>
+        <item quantity="few">so\'z</item>
+        <item quantity="many">so\'z</item>
+        <item quantity="other">so\'z</item>
+    </plurals>
+    <plurals name="moments_year_tile_streak">
+        <item quantity="one">kunlik seriya</item>
+        <item quantity="few">kunlik seriya</item>
+        <item quantity="many">kunlik seriya</item>
+        <item quantity="other">kunlik seriya</item>
+    </plurals>
+</resources>

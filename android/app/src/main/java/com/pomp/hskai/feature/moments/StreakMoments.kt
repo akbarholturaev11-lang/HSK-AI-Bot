@@ -1019,7 +1019,7 @@ private fun GoalCard(days: Int, xp: Int, selected: Boolean, enabled: Boolean, on
 }
 
 /** An Android share sheet with the same words and link the web shares. */
-private fun shareMoment(context: Context, text: String, url: String?) {
+internal fun shareMoment(context: Context, text: String, url: String?) {
     val body = if (url == null) text else "$text\n$url"
     runCatching {
         val send = Intent(Intent.ACTION_SEND).apply {

@@ -105,10 +105,13 @@ import com.pomp.hskai.feature.moments.ProvideStreakMoments
 import com.pomp.hskai.feature.moments.StreakMomentEnvironment
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakMoments
+import com.pomp.hskai.feature.moments.YearReviewPlan
+import com.pomp.hskai.feature.moments.YearReviewScreen
 import com.pomp.hskai.feature.dictionary.DictionaryActions
 import com.pomp.hskai.feature.dictionary.DictionaryScreen
 import com.pomp.hskai.feature.dictionary.DictionaryViewModel
 import com.pomp.hskai.feature.foundation.FoundationActivity
+import com.pomp.hskai.data.api.YearReviewDto
 import com.pomp.hskai.data.api.AndroidOnboardingStatusDto
 import com.pomp.hskai.feature.onboarding.GuestLiDraft
 import com.pomp.hskai.feature.onboarding.LiGuestEntry
@@ -1770,6 +1773,13 @@ private fun AppRoot(
                                 // another device) is marked once on the course home,
                                 // idle only — never over a sheet, a prompt or a loader.
                                 var idleMomentClosed by remember { mutableStateOf<String?>(null) }
+                                val momentIdle = !offline && !courseState.isLoading && !courseState.isRefreshing &&
+                                    courseState.error == null && !courseState.hsk30PromoVisible &&
+                                    adRequest == null && !limitOverlayVisible &&
+                                    !widgetSetupOpen && !widgetPlacedNotice && !studySetupState.visible &&
+                                    !languagePickerOpen && !goalPickerOpen && !checkoutVisible &&
+                                    nextPartSheet == null && pendingNextPart == null &&
+                                    expirySheetToken == null && feedbackState.prompt == null
                                 val idleMoment = courseState.map?.progress?.let { progress ->
                                     StreakMoments.idle(
                                         moment = progress.moment,
@@ -1777,16 +1787,7 @@ private fun AppRoot(
                                         activityDates = progress.weekActivityDates,
                                         localDate = progress.localDate,
                                     )
-                                }?.takeIf {
-                                    it.key != idleMomentClosed &&
-                                        !offline && !courseState.isLoading && !courseState.isRefreshing &&
-                                        courseState.error == null && !courseState.hsk30PromoVisible &&
-                                        adRequest == null && !limitOverlayVisible &&
-                                        !widgetSetupOpen && !widgetPlacedNotice && !studySetupState.visible &&
-                                        !languagePickerOpen && !goalPickerOpen && !checkoutVisible &&
-                                        nextPartSheet == null && pendingNextPart == null &&
-                                        expirySheetToken == null && feedbackState.prompt == null
-                                }
+                                }?.takeIf { it.key != idleMomentClosed && momentIdle }
                                 if (idleMoment != null) {
                                     // Full screen over the tabs, left only through its button.
                                     androidx.compose.ui.window.Dialog(
@@ -1801,6 +1802,43 @@ private fun AppRoot(
                                         StreakMomentScreen(
                                             moment = idleMoment,
                                             onDone = { idleMomentClosed = idleMoment.key },
+                                        )
+                                    }
+                                }
+                                // ALR-19: the year in review, offered by the server on the
+                                // course home inside its window, idle only, once; every number
+                                // on its cards is the server's.
+                                var yearClosed by remember { mutableStateOf<String?>(null) }
+                                var yearReview by remember { mutableStateOf<YearReviewDto?>(null) }
+                                val yearKey = YearReviewPlan.offered(courseState.map?.progress?.moment)
+                                    ?.takeIf { it != yearClosed && idleMoment == null && momentIdle }
+                                LaunchedEffect(yearKey) {
+                                    if (yearKey == null || yearReview?.key == yearKey) return@LaunchedEffect
+                                    val loaded = (app.yearReviewRepository.load() as? ApiResult.Success)?.value
+                                    if (loaded?.key == yearKey) yearReview = loaded else yearClosed = yearKey
+                                }
+                                val review = yearReview?.takeIf { it.key == yearKey }
+                                if (review != null) {
+                                    androidx.compose.ui.window.Dialog(
+                                        onDismissRequest = {},
+                                        properties = androidx.compose.ui.window.DialogProperties(
+                                            dismissOnBackPress = false,
+                                            dismissOnClickOutside = false,
+                                            usePlatformDefaultWidth = false,
+                                            decorFitsSystemWindows = false,
+                                        ),
+                                    ) {
+                                        YearReviewScreen(
+                                            review = review,
+                                            report = { action, card ->
+                                                app.applicationScope.launch {
+                                                    app.studyPreferencesRepository.reportMoment(review.key, action, card = card)
+                                                }
+                                            },
+                                            onDone = {
+                                                yearClosed = review.key
+                                                yearReview = null
+                                            },
                                         )
                                     }
                                 }

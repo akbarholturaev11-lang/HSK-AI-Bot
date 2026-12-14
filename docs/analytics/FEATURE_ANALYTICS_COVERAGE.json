@@ -4410,7 +4410,8 @@
         "subscription_entries",
         "checkout_payments",
         "pwa_pro_checkout",
-        "feedback"
+        "feedback",
+        "lessons"
       ]
     },
     {

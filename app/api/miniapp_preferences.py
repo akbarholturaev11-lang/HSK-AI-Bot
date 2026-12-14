@@ -50,13 +50,23 @@ class PreferencesError(RuntimeError):
         self.status_code = status_code
 
 
+YearReviewCard = Literal[
+    "intro", "days", "lessons", "xp", "words", "streak", "level", "reveal", "persona", "share",
+]
+
+
 class MomentAck(BaseModel):
-    """ALR-15: a client reports a once-only moment shown or completed."""
+    """ALR-15: a client reports a once-only moment shown or completed.
+
+    ALR-19 adds the year in review (``year:YYYY``), whose report may name the
+    card it came from and may be ``share`` or ``done``.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
-    key: str = Field(pattern=r"^ignite:\d{4}-\d{2}-\d{2}$", max_length=32)
-    action: Literal["shown", "goal", "close"]
+    key: str = Field(pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4})$", max_length=32)
+    action: Literal["shown", "goal", "close", "share", "done"]
+    card: Optional[YearReviewCard] = None
 
 
 class CoursePreferencesUpdate(BaseModel):
@@ -190,6 +200,43 @@ def create_miniapp_preferences_router(
         if not telegram_id:
             raise PreferencesError("invalid_telegram_init_data", status_code=401)
         return int(telegram_id)
+
+    @router.post("/api/v3/year-review")
+    async def miniapp_year_review(request: Request):
+        """ALR-19: the signed Telegram learner's own year in review (read-only)."""
+        from app.services import course_year_review
+
+        init_data = str(request.headers.get("X-Telegram-Init-Data", "") or "")[:MAX_INIT_DATA_CHARS]
+        telegram_id = (
+            extract_verified_webapp_user_id(init_data, settings_obj.BOT_TOKEN) if init_data else None
+        )
+        if not telegram_id:
+            return JSONResponse(
+                status_code=401,
+                content={"ok": False, "error": "invalid_telegram_init_data"},
+                headers={"Cache-Control": "no-store"},
+            )
+        try:
+            async with session_factory() as session:
+                user = await UserRepository(session).get_by_telegram_id(int(telegram_id))
+                if not user:
+                    return JSONResponse(
+                        status_code=403,
+                        content={"ok": False, "error": "access_start_first"},
+                        headers={"Cache-Control": "no-store"},
+                    )
+                review = await course_year_review.review_for(session, user.id)
+            return JSONResponse(
+                content={"ok": True, "review": review},
+                headers={"Cache-Control": "no-store"},
+            )
+        except Exception:
+            logger.exception("Mini App year review failed")
+            return JSONResponse(
+                status_code=503,
+                content={"ok": False, "error": "year_review_unavailable"},
+                headers={"Cache-Control": "no-store"},
+            )
 
     @router.post("/api/v3/preferences")
     async def miniapp_preferences(request: Request):

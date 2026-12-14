@@ -34,11 +34,15 @@ data class StudyPreferencesRequestDto(
     @SerialName("moment") val moment: MomentAckDto? = null,
 )
 
-/** `MomentAck`: the moment key and what the learner did (`shown`, `goal`, `close`). */
+/**
+ * `MomentAck`: the moment key and what the learner did (`shown`, `goal`,
+ * `close`; ALR-19 adds `share` and `done` and the story card it came from).
+ */
 @Serializable
 data class MomentAckDto(
     @SerialName("key") val key: String,
     @SerialName("action") val action: String,
+    @SerialName("card") val card: String? = null,
 )
 
 @Serializable

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ALR-19 year in review (feature/moments/YearReview*.kt). The same copy as
+    app/static/course_v3_data/course-moments.js (COPY.*.year), so the Telegram
+    Mini App, the iPhone PWA and Android say the same words. Every number is
+    the server's; Russian uses its plural forms.
+-->
+<resources>
+    <string name="moments_year_intro">Оцените свой прогресс за год!</string>
+    <string name="moments_year_start">Поехали</string>
+    <string name="moments_year_next">Далее</string>
+    <string name="moments_year_close">Закрыть</string>
+    <string name="moments_year_xp">Вы заработали %1$d XP.</string>
+    <string name="moments_year_level">Сейчас ваш уровень — %1$s.</string>
+    <string name="moments_year_reveal">Момент настал. Готовы к развязке?</string>
+    <string name="moments_year_share">Поделитесь своими успехами и продолжайте учёбу в новом году!</string>
+    <string name="moments_year_persona_lessons">Мастер уроков</string>
+    <string name="moments_year_persona_practice">Чемпион практики</string>
+    <string name="moments_year_persona_voice">Мастер речи</string>
+    <string name="moments_year_persona_streak">Хранитель огня</string>
+    <string name="moments_year_tile_xp">XP</string>
+    <string name="moments_year_share_text">Китайский, %1$d: %2$s</string>
+    <string name="moments_year_page">%1$d / %2$d</string>
+    <plurals name="moments_year_days">
+        <item quantity="one">В этом году вы занимались %1$d день.</item>
+        <item quantity="few">В этом году вы занимались %1$d дня.</item>
+        <item quantity="many">В этом году вы занимались %1$d дней.</item>
+        <item quantity="other">В этом году вы занимались %1$d дня.</item>
+    </plurals>
+    <plurals name="moments_year_lessons">
+        <item quantity="one">Вы прошли %1$d урок.</item>
+        <item quantity="few">Вы прошли %1$d урока.</item>
+        <item quantity="many">Вы прошли %1$d уроков.</item>
+        <item quantity="other">Вы прошли %1$d урока.</item>
+    </plurals>
+    <plurals name="moments_year_words">
+        <item quantity="one">Вы выучили %1$d новое слово.</item>
+        <item quantity="few">Вы выучили %1$d новых слова.</item>
+        <item quantity="many">Вы выучили %1$d новых слов.</item>
+        <item quantity="other">Вы выучили %1$d новых слова.</item>
+    </plurals>
+    <plurals name="moments_year_streak">
+        <item quantity="one">%1$d день — ваш максимум ударного режима в этом году. Сможете продержаться ещё дольше?</item>
+        <item quantity="few">%1$d дня — ваш максимум ударного режима в этом году. Сможете продержаться ещё дольше?</item>
+        <item quantity="many">%1$d дней — ваш максимум ударного режима в этом году. Сможете продержаться ещё дольше?</item>
+        <item quantity="other">%1$d дня — ваш максимум ударного режима в этом году. Сможете продержаться ещё дольше?</item>
+    </plurals>
+    <plurals name="moments_year_tile_days">
+        <item quantity="one">день</item>
+        <item quantity="few">дня</item>
+        <item quantity="many">дней</item>
+        <item quantity="other">дня</item>
+    </plurals>
+    <plurals name="moments_year_tile_lessons">
+        <item quantity="one">урок</item>
+        <item quantity="few">урока</item>
+        <item quantity="many">уроков</item>
+        <item quantity="other">урока</item>
+    </plurals>
+    <plurals name="moments_year_tile_words">
+        <item quantity="one">слово</item>
+        <item quantity="few">слова</item>
+        <item quantity="many">слов</item>
+        <item quantity="other">слова</item>
+    </plurals>
+    <plurals name="moments_year_tile_streak">
+        <item quantity="one">день подряд</item>
+        <item quantity="few">дня подряд</item>
+        <item quantity="many">дней подряд</item>
+        <item quantity="other">дня подряд</item>
+    </plurals>
+</resources>

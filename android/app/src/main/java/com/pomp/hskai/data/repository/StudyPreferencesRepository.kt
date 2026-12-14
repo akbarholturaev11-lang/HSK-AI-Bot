@@ -36,6 +36,7 @@ class StudyPreferencesRepository(
         key: String,
         action: String,
         streakTargetDays: Int? = null,
+        card: String? = null,
     ): ApiResult<Int?> {
         val token = when (val result = accessToken()) {
             is ApiResult.Failure -> return result
@@ -46,7 +47,7 @@ class StudyPreferencesRepository(
                 authorization = "Bearer $token",
                 body = StudyPreferencesRequestDto(
                     streakTargetDays = streakTargetDays,
-                    moment = MomentAckDto(key = key, action = action),
+                    moment = MomentAckDto(key = key, action = action, card = card),
                 ),
             )
         }

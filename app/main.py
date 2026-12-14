@@ -2774,6 +2774,17 @@ async def v3_clientlog(request: Request):
     return JSONResponse(content={"ok": True})
 
 
+async def _course_year_review_home_moment(session, user_id, profile, local_date, current):
+    """ALR-19: the map's moment; today's ignition first, then the year in review."""
+    from datetime import date as _date
+
+    from app.services import course_year_review
+
+    return await course_year_review.home_moment(
+        session, user_id, profile, _date.fromisoformat(local_date), current,
+    )
+
+
 async def _course_v3_map_for_user(
     request: Request, session, user, *, telegram_id: int | None,
     default_source: str = "course_v3",
@@ -2890,7 +2901,11 @@ async def _course_v3_map_for_user(
         "week_activity_dates": gamification.get("week_activity_dates", []),
         "reward_chest": gamification.get("reward_chest"),
         # ALR-15: a pending once-only moment (e.g. a streak started by voice or the bot).
-        "moment": gamification.get("moment"),
+        # ALR-19: otherwise the year in review, in its window, once.
+        "moment": await _course_year_review_home_moment(
+            session, user.id, profile, gamification["local_date"],
+            gamification.get("moment"),
+        ),
     }
     # Holat markaziy dvigateldan: profil ekrani "sinov muddati" (trial),
     # "Pro faol" yoki "bepul" ni AYNI shu holatga qarab ko'rsatadi. Muddat

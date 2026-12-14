@@ -1,4 +1,4 @@
-"""Once-only, server-decided learner moments (ALR-15/16/17).
+"""Once-only, server-decided learner moments (ALR-15/16/17/19).
 
 The award that starts a streak at 1 is the only place that knows the
 transition (the previous activity day and streak); later reads see only the
@@ -9,6 +9,10 @@ learner's local day ends or a client reports it shown, which moves the key to
 
 Nothing here grants, charges or blocks anything; a lost or ignored moment
 simply expires with the local day.
+
+ALR-19 adds the year in review (``year:YYYY``). It is not decided by an award:
+the course home offers it in its window (``course_year_review``) until a
+client reports it shown, which stores the key under ``year``.
 """
 from __future__ import annotations
 
@@ -23,7 +27,12 @@ GOAL_CHOICES = (7, 14, 30, 50)
 # once, on the first activity of the day the streak reaches the goal.
 GOAL_XP = {7: 35, 14: 140, 30: 210, 50: 350}
 ACTIONS = frozenset({"shown", "goal", "close"})
+# ALR-19: the year in review is shown once and may be shared from any card.
+YEAR_ACTIONS = frozenset({"shown", "share", "close", "done"})
 KEY = re.compile(r"ignite:\d{4}-\d{2}-\d{2}")
+YEAR_KEY = re.compile(r"year:(\d{4})")
+YEAR_CARDS = frozenset({"intro", "days", "lessons", "xp", "words", "streak", "level",
+                        "reveal", "persona", "share"})
 # A returning learner meets the same threshold as the Smart `long_break` copy,
 # so "comeback" means one thing across reminders and moments.
 COMEBACK_AFTER_DAYS = LONG_BREAK_AFTER_DAYS
@@ -91,13 +100,46 @@ def pending_moment(profile, day: date) -> dict | None:
                      "xp": {str(n): GOAL_XP[n] for n in GOAL_CHOICES}}}
 
 
-def acknowledge(profile, key: str, action: str) -> list[dict]:
+def year_key(year: int) -> str:
+    return f"year:{int(year)}"
+
+
+def year_shown(profile, year: int) -> bool:
+    return _state(profile).get("year") == year_key(year)
+
+
+def _acknowledge_year(profile, key: str, action: str, card: str | None) -> list[dict]:
+    """ALR-19: ``shown`` marks the year's review seen; ``share``, ``close`` and
+    ``done`` are recorded against it (and mark it seen if ``shown`` was lost)."""
+    if action not in YEAR_ACTIONS:
+        return []
+    card = card if card in YEAR_CARDS else None
+    state = _state(profile)
+    facts = []
+    if state.get("year") != key:
+        state["year"] = key
+        _store(profile, state)
+        facts.append({"event": "moment_shown", "key": key,
+                      "payload": {"kind": "year", "card": card or "intro"}})
+    if action == "share":
+        # One record per shared card; a repeated share of the same card is one.
+        facts.append({"event": "moment_completed", "key": key, "dedupe": f"share:{card or 'card'}",
+                      "payload": {"kind": "year", "action": "share", "card": card}})
+    elif action in {"close", "done"}:
+        facts.append({"event": "moment_completed", "key": key, "dedupe": "end",
+                      "payload": {"kind": "year", "action": action, "card": card}})
+    return facts
+
+
+def acknowledge(profile, key: str, action: str, card: str | None = None) -> list[dict]:
     """Apply a client report; returns the analytics facts to record.
 
     ``shown`` ends the pending moment. ``goal``/``close`` complete it (and
     end it too if the ``shown`` report was lost). A stale or foreign key
     changes nothing.
     """
+    if isinstance(key, str) and YEAR_KEY.fullmatch(key):
+        return _acknowledge_year(profile, key, action, card)
     if action not in ACTIONS or not isinstance(key, str) or not KEY.fullmatch(key):
         return []
     state = _state(profile)
@@ -128,7 +170,7 @@ async def record_ack(session, profile, user_id: int, ack) -> None:
     """
     if ack is None:
         return
-    facts = acknowledge(profile, ack.key, ack.action)
+    facts = acknowledge(profile, ack.key, ack.action, getattr(ack, "card", None))
     if not facts:
         return
     # Imported here: the analytics service is not needed by the pure
@@ -139,7 +181,9 @@ async def record_ack(session, profile, user_id: int, ack) -> None:
     for fact in facts:
         await analytics.record_server_event(
             event_name=fact["event"], user_id=user_id, source="course_moments",
-            dedupe_key="moment:" + fact["key"] + ":" + fact["event"], payload=fact["payload"])
+            dedupe_key=("moment:" + fact["key"] + ":" + fact["event"]
+                        + (":" + fact["dedupe"] if fact.get("dedupe") else "")),
+            payload=fact["payload"])
 
 
 def goal_bonus(profile, *, day: date, streak: int, first_activity_today: bool) -> tuple[str, int] | None:

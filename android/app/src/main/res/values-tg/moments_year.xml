@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ALR-19 year in review (feature/moments/YearReview*.kt). The same copy as
+    app/static/course_v3_data/course-moments.js (COPY.*.year), so the Telegram
+    Mini App, the iPhone PWA and Android say the same words. Every number is
+    the server's; Russian uses its plural forms.
+-->
+<resources>
+    <string name="moments_year_intro">Натиҷаҳои соли %1$d-ро бинед!</string>
+    <string name="moments_year_start">Оғоз</string>
+    <string name="moments_year_next">Идома</string>
+    <string name="moments_year_close">Пӯшидан</string>
+    <string name="moments_year_xp">%1$d XP ҷамъ кардед.</string>
+    <string name="moments_year_level">Ҳоло сатҳи шумо — %1$s.</string>
+    <string name="moments_year_reveal">Лаҳза расид. Натиҷаро мекушоем?</string>
+    <string name="moments_year_share">Бо натиҷаҳоятон мубодила кунед ва дар соли нав ҳам хонданро идома диҳед!</string>
+    <string name="moments_year_persona_lessons">Устоди дарсҳо</string>
+    <string name="moments_year_persona_practice">Қаҳрамони машқ</string>
+    <string name="moments_year_persona_voice">Устоди нутқ</string>
+    <string name="moments_year_persona_streak">Посбони оташ</string>
+    <string name="moments_year_tile_xp">XP</string>
+    <string name="moments_year_share_text">Забони чинӣ, %1$d: %2$s</string>
+    <string name="moments_year_page">%1$d / %2$d</string>
+    <plurals name="moments_year_days">
+        <item quantity="one">Имсол %1$d рӯз хондед.</item>
+        <item quantity="few">Имсол %1$d рӯз хондед.</item>
+        <item quantity="many">Имсол %1$d рӯз хондед.</item>
+        <item quantity="other">Имсол %1$d рӯз хондед.</item>
+    </plurals>
+    <plurals name="moments_year_lessons">
+        <item quantity="one">%1$d дарс анҷом додед.</item>
+        <item quantity="few">%1$d дарс анҷом додед.</item>
+        <item quantity="many">%1$d дарс анҷом додед.</item>
+        <item quantity="other">%1$d дарс анҷом додед.</item>
+    </plurals>
+    <plurals name="moments_year_words">
+        <item quantity="one">%1$d калимаи нав омӯхтед.</item>
+        <item quantity="few">%1$d калимаи нав омӯхтед.</item>
+        <item quantity="many">%1$d калимаи нав омӯхтед.</item>
+        <item quantity="other">%1$d калимаи нав омӯхтед.</item>
+    </plurals>
+    <plurals name="moments_year_streak">
+        <item quantity="one">%1$d рӯз — дарозтарин силсилаи шумо имсол. Боз дуртар рафта метавонед?</item>
+        <item quantity="few">%1$d рӯз — дарозтарин силсилаи шумо имсол. Боз дуртар рафта метавонед?</item>
+        <item quantity="many">%1$d рӯз — дарозтарин силсилаи шумо имсол. Боз дуртар рафта метавонед?</item>
+        <item quantity="other">%1$d рӯз — дарозтарин силсилаи шумо имсол. Боз дуртар рафта метавонед?</item>
+    </plurals>
+    <plurals name="moments_year_tile_days">
+        <item quantity="one">рӯз</item>
+        <item quantity="few">рӯз</item>
+        <item quantity="many">рӯз</item>
+        <item quantity="other">рӯз</item>
+    </plurals>
+    <plurals name="moments_year_tile_lessons">
+        <item quantity="one">дарс</item>
+        <item quantity="few">дарс</item>
+        <item quantity="many">дарс</item>
+        <item quantity="other">дарс</item>
+    </plurals>
+    <plurals name="moments_year_tile_words">
+        <item quantity="one">калима</item>
+        <item quantity="few">калима</item>
+        <item quantity="many">калима</item>
+        <item quantity="other">калима</item>
+    </plurals>
+    <plurals name="moments_year_tile_streak">
+        <item quantity="one">рӯз пайдарпай</item>
+        <item quantity="few">рӯз пайдарпай</item>
+        <item quantity="many">рӯз пайдарпай</item>
+        <item quantity="other">рӯз пайдарпай</item>
+    </plurals>
+</resources>
