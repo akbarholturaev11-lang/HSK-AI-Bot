@@ -85,10 +85,10 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-13 | P0 | Smart as the only study reminder, day-one coverage and fast, continuous adaptation (Master Plan D38; OpenSpec `smart-reminder-adaptive-core`, `smart-reminder-sole-sender`; NXT-016) | Owner direction 2026-12-14; legacy senders duplicated Smart and D1 recovery blocked it for 48 hours. | done: adaptive core (merged `8642d144a`), sole sender (merged `fc080d1e7`) |
 | ALR-14 | P0 | Smart coverage gaps found in production (read-only check 2026-12-14): (a) the observed cadence refused learners with any uncorroborated history row — voice, mistake review, challenge or another level's lesson (151 accounts in three days, 131 idle a week+) and froze their habit time (OpenSpec `smart-reminder-partial-evidence`); (b) Android-only learners held for Smart get no study reminder: 43 Android-only accounts active in 30 days are held since 2026-11-22, no Android Smart job was ever created, and the app stays server-only once held | D32/D38: Smart must cover every account; these learners were silent. | done: (a) #425 `c3cd669c1`; (b) #426 `40b04de9c` (first Android deliveries seen in production 2026-12-14) |
 | ALR-14c | P0 | Smart reminders sent late: Telegram median 40.6 / p90 68.6 minutes after the personal time (read-only, 3 days to 2026-12-14) because due jobs waited for a ~68-minute round-robin cycle over ~1,100 reviewed accounts (OpenSpec `smart-reminder-due-first`) | D38 "right time"; NXT-016 worker latency. | done (#428 `c19852929`); re-measure delay after an evening peak |
-| ALR-15 | P1 | Moments foundation: one server arbiter decides whether a fullscreen moment is due, from real state (streak, goal, level, history), with a per-learner once-only ledger, priority and frequency caps, and `moment_shown` / `moment_action` analytics; Telegram, iPhone PWA and Android render the same decision | Owner brief 2026-12-15 (emotional moments). Without one arbiter, screens would stack, repeat or block a lesson. | planned (first) |
-| ALR-16 | P1 | Streak ignition: on the first lesson of a new streak (first ever, after a break, or a comeback), the learner swipes up to light the flame, the counter goes 0 → 1 and the week row marks today. This replaces the ordinary flame screen on that day | Brief: "a new streak must feel like a start". Reuses `streak_updated` / `streak_reset` / `previous_streak` from `course_gamification_service.award`. | planned |
+| ALR-15 | P1 | Moments foundation: one server arbiter decides whether a fullscreen moment is due, from real state (streak, goal, level, history), with a per-learner once-only ledger, priority and frequency caps, and `moment_shown` / `moment_action` analytics; Telegram, iPhone PWA and Android render the same decision | Owner brief 2026-12-15 (emotional moments). Without one arbiter, screens would stack, repeat or block a lesson. | implemented on `codex/alr-moments-plan-20261215` (PR #436, not merged; Android in T2) |
+| ALR-16 | P1 | Streak ignition: on the first lesson of a new streak (first ever, after a break, or a comeback), the learner swipes up to light the flame, the counter goes 0 → 1 and the week row marks today. This replaces the ordinary flame screen on that day | Brief: "a new streak must feel like a start". Reuses `streak_updated` / `streak_reset` / `previous_streak` from `course_gamification_service.award`. | implemented on `codex/alr-moments-plan-20261215` (PR #436, not merged; Android in T2) |
 | ALR-16b | P1 | Every streak day in the same Duolingo layout: mascot in front of the flame, one short typed line, the big day count, the check-circle week, share and a "I'll be back" button. It replaces the old flame screen on days 2+ so day 1 and day 2 look alike | Owner reference recording 2026-12-15 (day 2: «Я знал, что вы вернётесь! Жду вас и завтра тоже.» → «Я вернусь»). Reuses `course-moments.js` with no swipe. | planned (next) |
-| ALR-17 | P1 | Streak goal at the right time: 7/14/30/50 picked after ignition when there is no live goal, on a comeback (≥ 8 idle days, the Smart `long_break` threshold), after the previous goal was reached, or after a broken streak. The flame grows with the chosen goal; the progress page already shows it | Brief: Duolingo re-asked the goal on return. Reuses `course_miniapp_profile.streak_target_days` (today it is set only in onboarding and the PWA streak page). | planned |
+| ALR-17 | P1 | Streak goal at the right time: 7/14/30/50 picked after ignition when there is no live goal, on a comeback (≥ 8 idle days, the Smart `long_break` threshold), after the previous goal was reached, or after a broken streak. The flame grows with the chosen goal; the progress page already shows it | Brief: Duolingo re-asked the goal on return. Reuses `course_miniapp_profile.streak_target_days` (today it is set only in onboarding and the PWA streak page). | implemented on `codex/alr-moments-plan-20261215` (PR #436, not merged; Android in T2) |
 | ALR-18 | P1 | Goal reached / record: a celebration when the streak reaches the goal (with the ALR-05 freeze as the real reward) or beats the personal record; then offer the next, larger goal | Nothing marks a reached goal today. | planned (after ALR-05) |
 | ALR-19 | P2 | Year in review as stories (2026): about seven full-screen cards with one real fact each (days studied, lessons, words learned, longest streak, HSK level reached, strongest month), a "reveal" step and a share card; shown once, at app open on the course home, from late December to early January | Brief: weekly, monthly and yearly stories. Time-boxed: its value drops after early January. Facts come only from existing server data. | planned (seasonal) |
 | ALR-20 | P2 | Weekly and monthly recap, reusing the ALR-19 stories engine (Monday / first day of the month, only after ≥ 2 active days) | Same brief; after ALR-19 proves the format. | planned |
@@ -194,12 +194,238 @@ own sake. Each moment is earned by a real state change and shown once.
 
 ### Order
 
-ALR-15 + ALR-16 + ALR-17 come first (owner 2026-12-15: "whichever you find best"): they share the arbiter, use only
-existing data and matter every day. Then ALR-05/ALR-10 (freeze, chest), then
-ALR-18, then ALR-19. ALR-19 is seasonal and needs to be live before about
-2026-12-28; the owner may move it ahead. ALR-20 and ALR-21 come later. Each
-one is its own OpenSpec change and PR, with UZ/RU/TJ, the PWA and Telegram
-first, and Android in the next APK.
+ALR-15/16/17 are implemented on `codex/alr-moments-plan-20261215` (PR #436, not merged yet). The rest runs strictly in the order of the execution queue below. Each step is its own OpenSpec change and PR, ships UZ/RU/TJ, and covers Telegram and the PWA together; Android work is built and tested locally but not released.
+
+## Execution queue (for the executor agent)
+
+Owner direction 2026-12-15: an executor agent works through this queue one task at a time, without stopping. The lead reviews everything at the end. **Do the tasks in this order. Finish and verify each one, commit it, push its branch, open its PR, then start the next.** If a task is truly blocked, record why under "Blocked" in that task's OpenSpec `tasks.md` and in the session log below, and go on to the next task that does not depend on it.
+
+### Ground rules (all tasks)
+
+**Never:**
+- merge a PR;
+- push to `main` or force-push;
+- touch production (DB writes, Railway variables, deploys);
+- publish an APK or Android release;
+- delete user data;
+- `git stash` without the tagged-stash rule in `AGENTS.md`.
+
+**Owner rules for every moment:**
+- **Look:** Duolingo one to one (`docs/learning-retention` references: dark `#131F24`, flame, check-circle week, 3D cards, blue selection, speech bubble). Only the bottom CTA keeps the brand cinnabar (`#levelup.mo-mode .lu-cta`).
+- **Character:** the panda is the main character and the speaker.
+- **Copy:**
+  - very short;
+  - it never repeats what the screen already shows;
+  - a longer line is typed letter by letter while the panda talks;
+  - the panda moves smoothly into place.
+- **Rewards:** no gems and no statistics we cannot prove. Every number and reward is real and comes from the server; XP replaces gems.
+- **Languages:** every visible string in UZ (Latin), RU and TJ, using the copy in this file.
+- **Platforms:** the Telegram Mini App is never left out. Web work goes into the shared `course-v3.html` and `course_v3_data/course-moments.js`, and is checked in the Telegram host and the PWA host.
+
+**Branching.** Start T1 from `origin/codex/alr-moments-plan-20261215`. Start each later task from the previous task's branch, and name the dependency in the PR body ("Depends on #…").
+- Branch names: `codex/alr-<id>-<slug>-<yyyymmdd>`.
+- Commits end with the `Co-Authored-By` line from `AGENTS.md`.
+- Never commit `graphify-out/`: run `git checkout -- graphify-out` before `git add`, and add files by path.
+
+**Environment:**
+
+```bash
+export BOT_TOKEN="9123456:synthetic-test-only-unusable-token" REDIS_URL=redis://127.0.0.1:1/0 LC_ALL=en_US.UTF-8
+P="/Users/kaijimima1234/Projects/HSK AI bot/.venv/bin/python"
+```
+
+- Unit tests: `$P -m pytest -q -p no:cacheprovider -W ignore <files>`. Async tests use `unittest.IsolatedAsyncioTestCase`; pytest-asyncio is not installed.
+- Telegram e2e: run from `tests/e2e` (`cd tests/e2e && $P -m pytest ... test_course_moments_ignition.py`).
+- PWA e2e: `PWA_E2E_ENGINE=chromium|webkit $P -m pytest tests/e2e/test_pwa_course_moments.py`. Run both engines.
+- PostgreSQL scratch server: `127.0.0.1:55439`, user `postgres`, TCP only. It is started with `pg_ctl` from the scratch dir if it is down (see memory `migration-test-on-local-postgres`). PG test DBs must be named `smart_reminder_qa_*`, one fresh DB per module, passed as `SMART_REMINDER_TEST_DATABASE_URL`.
+- **Alembic safety (incident 2026-12-15).**
+  - Without `DATABASE_URL`, alembic hits the owner's local dev DB (`localhost:5432/telegram_chinese_bot`).
+  - Export `DATABASE_URL` on its own line, assert `settings.DATABASE_URL` host/port/db, and only then run alembic.
+  - Never chain `createdb ... && export ...`.
+- **Full unit suite** (about 30 min): run it once per task, in a separate worktree under the scratch dir, never while switching branches in the working worktree: `$P -m pytest -q tests --ignore=tests/e2e`.
+  - Known baseline failures: `test_pwa_course_runtime::test_changed_anchor_preserves_the_working_inline_fallback` and `test_miniapp_lesson_rank_up`.
+  - Any other failure is yours.
+
+**Guards that fire when `course-v3.html` or a shared script changes.** Fix all of them in the same commit:
+1. `course-moments.js` reference token: `?v=<yyyymmdd>-<git hash-object first 12>`. Update it every time the file changes (`tests/test_iphone_pwa_asset_versions.py`).
+2. `localization/baselines/reviewed_ui_changes.json`: set `reviewed_sha1` of `app/static/course-v3.html` to its new `git hash-object` and append a dated reason (`scripts/i18n_baseline_guard.py` must show 0 blockers).
+3. If lines were added or removed in `course-v3.html`:
+   - update the line count in `tests/test_i18n_miniapp_inline_adoption.py`, with a dated comment;
+   - re-anchor `localization/review/miniapp_course_hotspot_triage.json` and `localization/review/miniapp_lesson_fetch_calls.json` with a difflib old→new line map against `origin/main`, asserting each anchored line is byte-identical;
+   - update the expected lines in `tests/test_i18n_miniapp_lesson_fetch_audit.py`.
+4. New analytics event names go in three places:
+   - `app/db/models/course_miniapp_event.py`;
+   - `PASSIVE_SERVER_EVENT_NAMES` if they are not learner activity;
+   - a flow in `docs/analytics/FEATURE_ANALYTICS_COVERAGE.json`.
+
+   A changed analytics-critical file (`course_miniapp_analytics_service.py`, `course_gamification_service.py`, `app/api/pwa_auth.py`) needs its flow updated or its existing exemption reason extended; exemptions are unique per path. Run `$P scripts/check_analytics_coverage.py --base origin/main --head HEAD --mode pull_request` after committing.
+5. `app/services/ai_provider.py` is monitoring-critical: do not touch it.
+6. New migration: the next number is `0171`. Set `EXPECTED_HEAD` in `scripts/qa_standalone_bootstrap.py` and its test. Prove upgrade/downgrade on the scratch PG, using `create_all` + `stamp` + `downgrade -1` + `upgrade head`.
+
+**CSS and JS traps found in T0:**
+- `.levelup p` and `.levelup h2` restyle children, so use `div` for new text.
+- Text plus `<em>` inside a flex container loses spaces, so wrap it in one `<span>`.
+- `filter` / `transform` make an unsized wrapper the containing block of an absolute child, so give layers `position:absolute; inset:0`.
+- Page globals (all `var`): `LANG MAP SCREEN App NavBack pandaChar flameSvg skDaysHtml weekCalendarMeta pl haptic beep fxOff savePreferences courseMessage`.
+
+**Definition of done for every task:**
+- OpenSpec change created (copy the shape of `openspec/changes/course-moments-streak-start`) and valid with `npx --yes @fission-ai/openspec@2.0.0 validate <name> --strict`.
+- Unit tests and e2e tests (both hosts; Chromium and WebKit for the PWA) added and passing.
+- Guards pass, and the full suite has no new failures.
+- Screenshots of every new screen in UZ, plus RU and TJ for one screen each, saved to the scratch dir and listed in the PR body.
+- `tasks.md` boxes ticked with evidence.
+- Session log line added here.
+
+### T1 — ALR-16b: every streak day in the new style (web)
+
+**Goal:** the old flame screen (`showStreakScreen` body: `sk-flame`, panda flight, `streakCopy`, `skWeekGoalHtml`) is no longer shown on any day. Days 2+ use the same Duolingo layout as the day-1 ignition.
+
+**Behaviour:**
+1. In `course-v3.html` `showStreakScreen`, change the existing hook to
+   `if(ps&&window.HSKMoments&&(HSKMoments.takeOver(next,ps)||HSKMoments.daily(next,ps)))return;`
+   Day 1 with a server moment keeps the ignition. `daily` handles every other case with `ps.extended && ps.now>0`.
+2. Add `daily(next, ps)` to `course-moments.js`, reusing the ignition DOM and CSS in the lit state, with no swipe and no server acknowledgement:
+   - The flame is lit at once. The count rolls from `now-1` to `now` (from `0` when `now` is 1).
+   - The label is plural: use `courseMessage("streakDisplay.one|few|many")` and the existing RU plural rule (copy the `lbl` logic from `showStreakScreen`).
+   - The panda arrives (same `moArrive` + poof), talks while the line types, then turns happy.
+   - The week circles: every real active day of the week is checked, and today's circle pops last.
+   - Then share and the CTA appear.
+3. CTA: day 1 «Ertagacha!» / «До завтра!» / «То фардо!»; days 2+ «Qaytaman!» / «Я вернусь!» / «Бармегардам!». The `next` path is unchanged: checkpoint/next → `App.openCheckpointNext()`, otherwise `App.closeLevelUp()`. Rank-up and everything after it still follow.
+4. Panda line, typed:
+
+   | Day | UZ | RU | TJ |
+   |---|---|---|---|
+   | 2 | Qaytishingizni bilardim! Ertaga ham kutaman. | Я знал, что вы вернётесь! Жду вас и завтра. | Медонистам, ки бармегардед! Фардо ҳам интизорам. |
+   | 3+ (n % 4 = 3) | Zo'r ketyapsiz! Ertaga ham shunday. | Отличный темп! Завтра так же. | Олӣ меравед! Фардо ҳам ҳамин тавр. |
+   | 3+ (n % 4 = 0) | Olov kuchayyapti! | Огонь разгорается! | Оташ қавитар мешавад! |
+   | 3+ (n % 4 = 1) | Har kuni bir qadam — ana natija! | Шаг за шагом — вот результат! | Ҳар рӯз як қадам — ана натиҷа! |
+   | 3+ (n % 4 = 2) | Sizdan faxrlanaman! | Горжусь вами! | Аз шумо фахр мекунам! |
+   | 1 without a server moment | Kuniga bitta dars yetadi! | Хватит одного урока в день! | Рӯзе як дарс кифоя! |
+
+5. Keep the old screen code only as a fallback for when the module failed to load. In that fallback `streakCopy`, replace the unsupported claims:
+   - `d14` becomes «Ikki hafta ketma-ket!» / «Две недели подряд!» / «Ду ҳафта пайдарпай!»;
+   - `d3` becomes «Uch kun ketma-ket!» / «Три дня подряд!» / «Се рӯз пайдарпай!».
+6. Tests:
+   - Rewrite `tests/e2e/test_lesson_streak_celebration.py` to the new selectors (`.mo-count`, `.mo-wd`, `.mo-bubble`, CTA text). It used to assert `.sk-num`, `.sk-day` and the `cine` flight.
+   - Add day-2 and day-6 cases (line, plural label «6 дней в ударе!», CTA «Я вернусь!»).
+   - Add the checkpoint path and the PWA host (extend `tests/e2e/test_pwa_course_moments.py` with a lesson-completion case built on `LearningPage`).
+
+### T2 — Android parity for ALR-16, ALR-16b and ALR-17 (build and test only, no release)
+
+1. **Server.**
+   - `app/api/android_course.py` `AndroidStudyPreferencesRequest` accepts `streak_target_days: Literal[7,14,30,50] | None` and `moment: MomentAck | None`; import `MomentAck` from `app/api/miniapp_preferences.py`.
+   - `set_study_preferences` (`app/services/android_course_service.py`) saves the goal and applies the acknowledgement through one shared helper, used by both the Telegram/PWA path and the Android path, so the logic is never duplicated: move the ack + analytics block out of `apply_course_preferences` into `course_moments.record_ack(session, profile, user_id, ack)`.
+   - Its response returns `streak_target_days`.
+   - Tests: extend `tests/test_android_course_api.py`.
+2. **DTOs** in `android/.../data/api/CourseGamificationDto.kt`:
+   - `moment: CourseMomentDto? = null` and `@SerialName("goal_xp") goalXp: Int = 0`;
+   - `CourseMomentDto(kind, key, trigger, previousStreak, askGoal, goal: MomentGoalDto(current: Int?, choices: List<Int>, xp: Map<String, Int>))`;
+   - keep every field defaulted (the client JSON ignores unknown keys).
+3. **UI.** New `feature/moments/StreakMoments.kt` with Compose scenes matching the web one to one:
+   - **Ignition:** dark `#131F24`; a dark flame; «swipe up» via `detectVerticalDragGestures`, with tap as a fallback; a spark; the lit flame; count roll; `LiPanda` arriving with spring and poof; a typed bubble; the check-circle week; share + CTA.
+   - **Goal:** three flames whose colour, scale and red heat change with the choice; four 3D cards with «+XP» from `goal.xp`; disabled CTA until a choice; «Later» only after a failed save.
+   - **Daily streak:** the T1 copy.
+   - Wire them into `feature/lesson/LessonCompletionCelebration.kt` in place of `CelebrationScene.STREAK → HskStreakCelebration`, and into `PracticeCompletionHero` `PracticeStreakStep`. On the course screen, show the moment from the map's gamification when idle.
+   - Copy: same strings, in `res/values`, `res/values-ru`, `res/values-tg`.
+   - The `share` action uses an Android share intent with the same text and `https://t.me/<bot>`.
+4. **Tests:**
+   - JVM tests for DTO parsing and the acknowledgement call;
+   - Compose UI tests in the direct flavour (memory: connected tests only for `direct`; Pixel_8 emulator works on this Mac).
+   - `./gradlew :app:testDirectDebugUnitTest :app:assembleDirectDebug`.
+   - Screenshots from the emulator.
+
+### T3 — ALR-19: 2026 year in review (seasonal; finish before 2026-12-27)
+
+1. **Server.**
+   - New service `app/services/course_year_review.py`, computed on read from existing tables only:
+     - active days: distinct `course_xp_events.activity_date` in the year;
+     - lessons: `activity_type='lesson'` events;
+     - total XP;
+     - longest streak in the year: computed from the sorted active dates;
+     - new words: `course_word_mastery.created_at` in the year, distinct `zh`;
+     - current level: course progress `level`;
+     - most active month;
+     - persona: the dominant `activity_type` group (lessons / practice / voice), or «streak keeper» when the longest streak is 14 or more.
+   - Endpoints for Telegram (`/api/v3/...`, initData), PWA (`/api/v3/pwa/...`) and Android (`/api/v3/android/...`), reusing the existing auth helpers.
+   - Shown as a once-only moment `year:2026` through `moment_state` (extend `course_moments`: kinds `ignite|year`, the key regex, the acknowledgement Literal).
+   - Offered on the course home from 2026-12-20 to 2027-01-10 only when there are 3 or more active days.
+   - Tests: SQLite and PG.
+2. **UI.**
+   - Duolingo story format: full-screen coloured cards (one fact each, a big panda pose, the highlighted number), a «N / 7» pager, swipe or tap to the next card, a share button on each card.
+   - Then a «reveal» card (swipe up), a persona card and a share card with four tiles.
+   - A card with a zero value is skipped.
+3. **Copy** (`{n}` is real; RU uses the plural helper):
+
+   | Card | UZ | RU | TJ |
+   |---|---|---|---|
+   | intro | 2026-yil natijalaringizni ko'ring! | Оцените свой прогресс за год! | Натиҷаҳои соли 2026-ро бинед! |
+   | intro CTA | Boshladik | Поехали | Оғоз |
+   | days | Bu yil {n} kun o'qidingiz. | В этом году вы занимались {n} дней. | Имсол {n} рӯз хондед. |
+   | lessons | {n} ta dars tugatdingiz. | Вы прошли {n} уроков. | {n} дарс анҷом додед. |
+   | xp | {n} XP to'pladingiz. | Вы заработали {n} XP. | {n} XP ҷамъ кардед. |
+   | words | {n} ta yangi so'z o'rgandingiz. | Вы выучили {n} новых слов. | {n} калимаи нав омӯхтед. |
+   | streak | {n} kun — bu yilgi eng uzun seriyangiz. Bundan ham uzoqroq bora olasizmi? | {n} дней — ваш максимум ударного режима в этом году. Сможете продержаться ещё дольше? | {n} рӯз — дарозтарин силсилаи шумо имсол. Боз дуртар рафта метавонед? |
+   | level | Hozir siz {level} darajasidasiz. | Сейчас ваш уровень — {level}. | Ҳоло сатҳи шумо — {level}. |
+   | reveal | Moment keldi. Natijani ochamizmi? | Момент настал. Готовы к развязке? | Лаҳза расид. Натиҷаро мекушоем? |
+   | share | Natijalaringizni ulashing va yangi yilda ham o'qishda davom eting! | Поделитесь своими успехами и продолжайте учёбу в новом году! | Бо натиҷаҳоятон мубодила кунед ва дар соли нав ҳам хонданро идома диҳед! |
+
+   Personas: lessons «Dars ustasi» / «Мастер уроков» / «Устоди дарсҳо»; practice «Mashq chempioni» / «Чемпион практики» / «Қаҳрамони машқ»; voice «Nutq ustasi» / «Мастер речи» / «Устоди нутқ»; streak «Olov qo'riqchisi» / «Хранитель огня» / «Посбони оташ».
+4. **Analytics:** reuse `moment_shown` / `moment_completed`, with payload `kind="year"`, `card` and `action` (`share`, `close`, `done`).
+5. **Android:** the same cards in Compose (build and test only).
+
+### T4 — ALR-18: goal reached and record
+
+1. **Server.** `course_moments` plans a `goal_reached` moment in the award that credits the goal XP (`goal_xp > 0`):
+   - key `goal-reached:<start>:<n>`;
+   - payload: `xp`, `next_choices` (only goals larger than `n`).
+
+   It plans a `record` moment when the streak beats `longest_streak` and is 7 or more, and the goal was not reached the same day.
+2. **UI** (same layout as T1):
+   - the panda line «Maqsadga yetdingiz!» / «Цель достигнута!» / «Ба мақсад расидед!» with a big «+{xp} XP»;
+   - CTA «Keyingi maqsad» / «Следующая цель» / «Мақсади навбатӣ», which opens the goal screen with the larger choices only.
+   - Record: «Yangi rekord: {n} kun!» / «Новый рекорд: {n} дн.!» / «Рекорди нав: {n} рӯз!».
+3. Telegram, the PWA and Android; tests as in T1/T2.
+
+### T5 — ALR-05 + ALR-10: streak freeze and chest (owner decision 2026-12-14)
+
+1. **Server (migration `0171`).**
+   - The profile holds a reserve of up to 2 freezes.
+   - The `award` streak transition uses one freeze per missed day when the reserve covers the whole gap. The streak then continues (`next_streak` respects the reserve), and a `freeze_used` moment is planned.
+   - +1 freeze per completed 7-day streak run (once per run).
+   - Pro: 1 repair a month within 48 h after a break (an explicit action). Free: no repair.
+   - ALR-10: remove the dead `energy` field from snapshots. The Android DTO default stays. The path chest gives a freeze when the reserve is below 2, otherwise XP.
+   - Tests for every boundary.
+2. **UI.**
+   - The ice-blue freeze appears in the week row on used days.
+   - Moment copy: «Muzlatish seriyangizni saqlab qoldi!» / «Заморозка спасла ваш ударный режим!» / «Яхкунӣ силсилаи шуморо наҷот дод!».
+   - Earned: «+1 muzlatish» / «+1 заморозка» / «+1 яхкунӣ».
+3. Telegram, the PWA and Android.
+
+### T6 — ALR-22: living Android widget with a daily panda unlock (Android only)
+
+1. The server state feeds the widget's named but never-emitted specials: `COMEBACK`, `STREAK_BROKEN` and `NEW_USER` (`widget/WidgetVisualState.kt`).
+2. After each streak day, Android shows the owner's reference screen once:
+   - «Vidjet uchun yangi panda ochdingiz! Ertaga ham qayting.» / «Вы открыли новую панду для виджета! Возвращайтесь и завтра.» / «Барои виҷет пандаи нав кушодед! Фардо ҳам баргардед.»;
+   - a carousel of widget looks (unlocked ones in colour, locked ones in grey) and «Davom etish» / «Далее» / «Идома».
+   - The unlocked look must really be used by the widget.
+3. Rewrite the install prompt so it promises only that.
+
+### T7 — ALR-20: weekly and monthly recap
+
+Reuse the T3 stories engine with real facts:
+- **Weekly:** shown once on the first course-home open on Monday when last week had 2 or more active days.
+- **Monthly:** shown once on the 1st.
+- Not shown on a day the year review was shown.
+- Key `week:<monday>` / `month:<yyyy-mm>`.
+
+### T8 — ALR-21: HSK level-up moment and daily goal beat
+
+- Replace the lesson-end `level` variant with a Duolingo-style full-screen moment: the panda, «{level} ochildi!» / «Открыт {level}!» / «{level} кушода шуд!».
+- A short beat when `daily_xp` first reaches `daily_goal_xp` that day: «Bugungi maqsad bajarildi!» / «Цель на сегодня выполнена!» / «Мақсади имрӯза иҷро шуд!».
+
+### Final report (executor, after the last task)
+
+Append a "Executor report" subsection here with a table: task, branch, PR, status, evidence, and what is not verified (devices, production). Every task must have its PR open.
 
 ## Decisions
 
@@ -251,6 +477,7 @@ first, and Android in the next APK.
 
 ## Session log (newest first)
 
+- 2026-12-15 — Owner: keep the honest goal multiplier; no streak day may keep the old screen (T1); the work goes to an executor agent through the execution queue, the lead reviews at the end.
 - 2026-12-15 — Owner review of the first screens: Duolingo one-to-one look except the brand button; very short copy, typed when longer, a moving panda; XP in place of gems (35/140/210/350, really credited). Day-2 reference recording → ALR-16b; daily widget unlock reference → ALR-22.
 - 2026-12-15 — Owner replies: the panda is the main character; the Telegram Mini App must never be left out; the widget should be a living, daily-changing companion (ALR-22). Order left to us: ALR-15/16/17 first.
 - 2026-12-15 — Owner brief: emotional moments (Duolingo references: ignition, goal, year in review). Audit of the existing streak, goal, celebration, share and analytics pieces; ALR-15 – ALR-21 added with trigger rules, design rules and order; awaiting the owner's go on the order and copy.
