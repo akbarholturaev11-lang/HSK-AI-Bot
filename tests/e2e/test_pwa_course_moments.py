@@ -19,7 +19,8 @@ class MomentPage(LearningPage):
             "streak": 1, "local_date": "2026-12-15", "week_start": "2026-12-14",
             "week_activity_dates": ["2026-12-15"],
             "moment": {"kind": "ignite", "key": KEY, "trigger": "comeback", "previous_streak": 9,
-                       "ask_goal": True, "goal": {"current": 7, "choices": [7, 14, 30, 50]}},
+                       "ask_goal": True, "goal": {"current": 7, "choices": [7, 14, 30, 50],
+                                                  "xp": {"7": 35, "14": 140, "30": 210, "50": 350}}},
         })
 
     def serve(self, route):
@@ -32,12 +33,12 @@ class MomentPage(LearningPage):
         super().serve(route)
 
 
-@pytest.mark.parametrize("lang,saved", [
-    ("uz", "Kelishdik! 30 kun — har kuni birga."),
-    ("ru", "Договорились! 30 дней — каждый день вместе."),
-    ("tj", "Розӣ шудем! 30 рӯз — ҳар рӯз якҷоя."),
+@pytest.mark.parametrize("lang,title", [
+    ("uz", "Maqsad — 30 kun!"),
+    ("ru", "Цель — 30 дней!"),
+    ("tj", "Мақсад — 30 рӯз!"),
 ])
-def test_pwa_course_home_ignites_and_saves_the_goal_through_the_pwa_transport(lang, saved, tmp_path):
+def test_pwa_course_home_ignites_and_saves_the_goal_through_the_pwa_transport(lang, title, tmp_path):
     fixture = MomentPage(lang=lang)
     with sync_playwright() as pw:
         browser = getattr(pw, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
@@ -47,16 +48,17 @@ def test_pwa_course_home_ignites_and_saves_the_goal_through_the_pwa_transport(la
             page.on("pageerror", lambda error: errors.append(str(error)))
             expect(page.locator("#levelup")).to_have_class(re.compile(r"\bon\b"), timeout=7000)
             expect(page.locator("#lu-stage .mo")).to_be_visible()
-            page.locator("#lu-cta").click()
-            # Reduced motion: lit at once, the line typed in full, no spark.
+            page.locator(".mo-hero").click()
+            # Reduced motion: lit at once, the line in full, the button at once.
             expect(page.locator("#lu-stage .mo")).to_have_class(re.compile(r"\blit\b"))
             expect(page.locator(".mo-bubble")).not_to_be_empty()
+            expect(page.locator("#lu-cta")).to_be_visible()
             page.locator("#lu-cta").click()
             expect(page.locator('.mo-opt[data-goal="7"]')).to_have_attribute("aria-checked", "true")
             page.locator('.mo-opt[data-goal="30"]').click()
+            expect(page.locator(".mo-title")).to_have_text(title)
+            expect(page.locator('.mo-opt[data-goal="30"]')).to_contain_text("+210 XP")
             page.screenshot(path=str(tmp_path / f"pwa_goal_{lang}.png"))
-            page.locator("#lu-cta").click()
-            expect(page.locator(".mo-goal .mo-bubble")).to_have_text(saved)
             page.locator("#lu-cta").click()
             expect(page.locator("#levelup")).not_to_have_class(re.compile(r"\bon\b"))
             assert [p["moment"]["action"] for p in fixture.preferences] == ["shown", "goal"]

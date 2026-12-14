@@ -1,141 +1,151 @@
 /* HSK AI — once-only full-screen moments (ALR-15/16/17).
  *
- * The server decides (app/services/course_moments.py); this module only draws
- * the decision for the Telegram Mini App and the iPhone PWA, which share
- * course-v3.html. Today: the streak "ignition" — the learner swipes up to light
- * the flame on the first day of a new streak — and, when the server asks, the
- * 7/14/30/50 streak goal. The panda is the speaker of every moment.
+ * The server decides (app/services/course_moments.py); this module draws the
+ * decision for the Telegram Mini App and the iPhone PWA, which share
+ * course-v3.html. Owner direction 2026-12-15: the screens match Duolingo's
+ * streak ignition and streak-goal screens one to one, except the bottom
+ * button, which keeps the brand colour; the panda is the speaker; copy is
+ * short, typed out letter by letter, and the panda moves smoothly into place.
  *
- * Rules kept here: never before a lesson; at most one moment, drawn on the
- * existing result stage (#levelup, back navigation blocked like any reward);
- * shown once (the server forgets it after the "shown" report, and this page
- * remembers handled keys for the session); every number is real.
+ * Rules: never before a lesson; at most one moment, drawn on the existing
+ * result stage (#levelup, back navigation blocked like any reward); shown once
+ * (the server forgets it after the "shown" report and this page remembers
+ * handled keys for the session); every number is real (goal XP comes from the
+ * server, which credits it when the streak reaches the goal).
  */
 (function (root) {
   "use strict";
 
   var GOALS = [7, 14, 30, 50];
   var SWIPE_PX = 56;
+  var TYPE_MS = 42;
   var KEY = /^ignite:(\d{4})-(\d{2})-(\d{2})$/;
   var STORE = "hsk_moments_handled_v1";
 
   var COPY = {
     uz: {
-      swipe: "Yuqoriga suring — o'qish olovini yoqing!",
-      light: "Olovni yoqish",
-      day: "kun ketma-ket!",
-      first: "Seriya shunday boshlanadi! Har kuni o'qing — olov o'chmaydi.",
-      restart: "Olov yana yondi! Bugundan yangi seriya — bu safar uzoqroq boramiz.",
-      comeback: "Xush kelibsiz! Olovni qaytadan yoqdik. Har kuni ozgina — va u o'chmaydi.",
-      setGoal: "Maqsad qo'yish",
-      cont: "Davom etish",
-      goalTitle: "Seriyaga maqsad qo'yamiz — jiddiy bo'lsin!",
-      goalCta: "Maqsadga!",
-      later: "Keyinroq",
-      saved: "Kelishdik! {n} kun — har kuni birga.",
-      chip: "Maqsad: {n} kun · 1/{n}",
-      error: "Saqlanmadi. Yana bir bor urinib ko'ring.",
-      days: "{n} kun",
-      until: "{date}gacha",
-      months: ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"],
-      date: "{d}-{m}"
+      swipe: "Yuqoriga suring", day: "kun ketma-ket!", tomorrow: "Ertagacha!", share: "Ulashish",
+      first: "Kuniga bitta dars yetadi!", restart: "Yana boshladik!", comeback: "Qaytganingiz yaxshi!",
+      pick: "Maqsad tanlang", goalIs: "Maqsad — <em>{n}</em>!", days: "{n} kun", cta: "Maqsadga!",
+      later: "Keyinroq", error: "Saqlanmadi, qayta bosing",
+      shareText: "Xitoy tili: seriyam boshlandi! 🔥"
     },
     ru: {
-      swipe: "Смахните вверх — зажгите огонь учёбы!",
-      light: "Зажечь огонь",
-      day: "день в ударе!",
-      first: "Так начинается серия! Занимайтесь каждый день — и огонь не погаснет.",
-      restart: "Огонь снова горит! С сегодняшнего дня — новая серия, и в этот раз дольше.",
-      comeback: "С возвращением! Огонь снова зажжён. Понемногу каждый день — и он не погаснет.",
-      setGoal: "Поставить цель",
-      cont: "Продолжить",
-      goalTitle: "Поставим цель для серии — чтобы всё было всерьёз!",
-      goalCta: "Вперёд к цели!",
-      later: "Позже",
-      saved: "Договорились! {n} дней — каждый день вместе.",
-      chip: "Цель: {n} дней · 1/{n}",
-      error: "Не сохранилось. Попробуйте ещё раз.",
-      days: "{n} дней",
-      until: "до {date}",
-      months: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
-      date: "{d} {m}"
+      swipe: "Смахните вверх", day: "день в ударе!", tomorrow: "До завтра!", share: "Поделиться",
+      first: "Хватит одного урока в день!", restart: "Снова в деле!", comeback: "С возвращением!",
+      pick: "Выберите цель", goalIs: "Цель — <em>{n}</em>!", days: "{n} дней", cta: "К цели!",
+      later: "Позже", error: "Не сохранилось, нажмите ещё раз",
+      shareText: "Китайский: моя серия началась! 🔥"
     },
     tj: {
-      swipe: "Ба боло кашед — оташи омӯзишро даргиронед!",
-      light: "Оташро даргирондан",
-      day: "рӯз пайдарпай!",
-      first: "Силсила ҳамин тавр оғоз мешавад! Ҳар рӯз хонед — оташ хомӯш намешавад.",
-      restart: "Оташ боз фурӯзон шуд! Аз имрӯз силсилаи нав — ин дафъа дуртар меравем.",
-      comeback: "Хуш омадед! Оташро аз нав даргиронидем. Ҳар рӯз каме — ва он хомӯш намешавад.",
-      setGoal: "Мақсад гузоштан",
-      cont: "Идома",
-      goalTitle: "Барои силсила мақсад мегузорем — то ҳамааш ҷиддӣ бошад!",
-      goalCta: "Ба сӯи мақсад!",
-      later: "Баъдтар",
-      saved: "Розӣ шудем! {n} рӯз — ҳар рӯз якҷоя.",
-      chip: "Мақсад: {n} рӯз · 1/{n}",
-      error: "Захира нашуд. Боз як бор кӯшиш кунед.",
-      days: "{n} рӯз",
-      until: "то {date}",
-      months: ["январ", "феврал", "март", "апрел", "май", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"],
-      date: "{d} {m}"
+      swipe: "Ба боло кашед", day: "рӯз пайдарпай!", tomorrow: "То фардо!", share: "Мубодила",
+      first: "Рӯзе як дарс кифоя!", restart: "Боз сар кардем!", comeback: "Хуш омадед!",
+      pick: "Мақсадро интихоб кунед", goalIs: "Мақсад — <em>{n}</em>!", days: "{n} рӯз", cta: "Ба сӯи мақсад!",
+      later: "Баъдтар", error: "Захира нашуд, боз пахш кунед",
+      shareText: "Забони чинӣ: силсилаи ман оғоз шуд! 🔥"
     }
   };
 
+  /* Duolingo dark-mode palette; only .lu-cta keeps the brand cinnabar. */
   var CSS = [
-    ".mo{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 20px 4px;touch-action:none;-webkit-user-select:none;user-select:none}",
-    ".mo-flamebox{position:relative;width:184px;height:184px;transition:transform .2s}",
-    /* The layers are sized boxes: `filter` and `transform` make each one the
-       containing block of its svg, so an absolute svg in an unsized layer vanishes. */
-    ".mo-off,.mo-on{position:absolute;inset:0}",
-    ".mo-flamebox svg{width:100%;height:100%;display:block}",
-    ".mo-off{filter:grayscale(1) brightness(.6) contrast(.92);transition:opacity .45s}",
-    ".mo-on{opacity:0;transform:scale(.35);transform-origin:50% 88%;transition:opacity .25s,transform .65s cubic-bezier(.2,1.5,.4,1)}",
-    ".mo.lit .mo-off{opacity:0}.mo.lit .mo-on{opacity:1;transform:scale(1)}",
-    ".mo-ember{position:absolute;left:50%;top:66%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(#FFF3D6,#E9A916 55%,rgba(233,169,22,0));animation:moEmber 1.6s ease-in-out infinite}",
-    ".mo.lit .mo-ember{display:none}",
-    ".mo-glow{position:absolute;inset:-46px;border-radius:50%;background:radial-gradient(closest-side,rgba(233,169,22,.45),rgba(224,74,64,.14) 55%,rgba(0,0,0,0));opacity:0;transition:opacity .6s}",
-    ".mo.lit .mo-glow{opacity:1;animation:moGlow 1.9s ease-in-out infinite}",
-    ".mo-spark{position:absolute;left:50%;bottom:-150px;width:10px;height:46px;margin-left:-5px;border-radius:6px;background:linear-gradient(#FFF3D6,#E9A916 60%,rgba(224,74,64,0));opacity:0;pointer-events:none}",
-    ".mo.firing .mo-spark{animation:moSpark .4s cubic-bezier(.4,0,.2,1) forwards}",
-    ".mo-hint{margin-top:30px;font-size:18px;font-weight:600;line-height:1.35;text-align:center;max-width:290px;color:#fff}",
-    ".mo-chev{margin-top:12px;color:var(--gold);animation:moChev 1.4s ease-in-out infinite}",
-    ".mo.lit .mo-hint,.mo.lit .mo-chev{display:none}",
-    ".mo-count{display:none;height:80px;overflow:hidden;font-size:74px;font-weight:800;line-height:80px;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.35);margin-top:4px}",
-    ".mo.lit .mo-count{display:block}",
-    ".mo-count i{display:block;font-style:normal;transition:transform .6s cubic-bezier(.2,1.4,.4,1) .3s}",
-    ".mo.lit .mo-count i{transform:translateY(-80px)}",
-    ".mo-label{display:none;font-size:20px;font-weight:600;color:var(--gold)}",
-    ".mo-chip{display:none;margin-top:8px;padding:5px 12px;border-radius:999px;background:rgba(233,169,22,.14);color:#F6C75B;font-size:13px;font-weight:600}",
-    ".mo-say{display:none;align-items:flex-end;gap:10px;margin-top:18px;max-width:340px;width:100%}",
-    ".mo-pd{flex:0 0 72px;width:72px;height:76px}.mo-pd svg{width:100%;height:100%;display:block}",
-    ".mo-bubble{position:relative;flex:1;min-height:44px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:16px 16px 16px 4px;padding:11px 13px;font-size:14px;line-height:1.4;color:#fff;text-align:left}",
-    ".mo .sk-days{display:none;margin-top:18px}",
-    ".mo.lit .mo-label,.mo.lit .mo-chip{display:block;animation:moUp .45s .5s both}",
-    ".mo.lit .mo-say{display:flex;animation:moUp .45s .75s both}",
-    ".mo.lit .sk-days{display:flex;animation:moUp .45s 1s both}",
-    ".mo-goal{justify-content:flex-start;padding-top:20px;overflow-y:auto;touch-action:pan-y}",
-    ".mo-goal .mo-say{display:flex;margin-top:0;animation:moUp .4s both}",
-    ".mo-gflame{position:relative;width:126px;height:126px;margin:12px auto 12px;transition:transform .5s cubic-bezier(.2,1.5,.4,1)}",
-    ".mo-gflame svg{width:100%;height:100%;display:block}",
-    ".mo-gflame .mo-glow{opacity:.55}.mo-gflame.max .mo-glow{opacity:1;animation:moGlow 1.4s ease-in-out infinite}",
-    ".mo-list{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px}",
-    ".mo-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:15px 18px;border-radius:15px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}",
-    ".mo-opt small{font-size:13px;font-weight:500;color:rgba(255,255,255,.62)}",
-    ".mo-opt[aria-checked=true]{border-color:var(--gold);background:rgba(233,169,22,.14);box-shadow:0 0 0 3px rgba(233,169,22,.18)}",
-    ".mo-opt[aria-checked=true] small{color:#F6C75B}",
-    ".mo-opt:disabled{opacity:.55}",
-    ".mo-later{margin-top:10px;padding:10px 16px;border:0;background:none;color:rgba(255,255,255,.62);font-family:inherit;font-size:14px;cursor:pointer}",
-    ".mo-err{min-height:18px;margin-top:6px;font-size:13px;color:#FFB4AA;text-align:center}",
-    ".mo-goal.done .mo-gflame{animation:moBurst .7s cubic-bezier(.2,1.5,.4,1)}",
-    "@keyframes moEmber{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}",
-    "@keyframes moGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}",
-    "@keyframes moSpark{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-170px) scaleY(.4)}}",
-    "@keyframes moChev{0%,100%{transform:translateY(4px);opacity:.55}50%{transform:translateY(-4px);opacity:1}}",
-    "@keyframes moUp{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}",
-    "@keyframes moBurst{0%{transform:scale(1)}45%{transform:scale(1.28)}100%{transform:scale(1.12)}}",
-    "@media (prefers-reduced-motion:reduce){.mo *{animation:none!important;transition:none!important}}"
+    ".levelup.mo-mode{background:#131F24}.levelup.mo-mode::before{background:linear-gradient(#C8202F,rgba(200,32,47,0) 46%);opacity:var(--mo-heat,0);transition:opacity .5s}.levelup.mo-mode .lu-panda{display:none}",
+    ".levelup.mo-mode .lu-cta{text-transform:uppercase;letter-spacing:.06em;font-weight:800;border-radius:16px;box-shadow:0 4px 0 #A8332C;transition:opacity .3s,background .2s,box-shadow .2s,color .2s}",
+    ".levelup.mo-mode .lu-cta:active{transform:translateY(2px);box-shadow:0 2px 0 #A8332C}",
+    ".levelup.mo-mode .lu-cta:disabled{background:#37464F;color:#52656D;box-shadow:none;opacity:1}",
+    ".levelup.mo-mode.mo-nocta .lu-cta{visibility:hidden}",
+    ".levelup.mo-mode.mo-share .lu-cta{margin-left:84px}",
+    "#mo-share{position:absolute;left:16px;bottom:calc(16px + var(--safe-b,0px));width:56px;height:52px;border:2px solid #37464F;border-bottom-width:4px;border-radius:16px;background:transparent;color:#AFB8C1;display:flex;align-items:center;justify-content:center;z-index:3;animation:moUp .4s both}",
+    ".mo{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;padding:18px 20px 0;color:#F1F7FB;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden}",
+    ".mo-say{width:100%;max-width:350px;min-height:64px;position:relative;opacity:0;transform:scale(.85);transform-origin:50% 100%;transition:opacity .3s,transform .45s cubic-bezier(.2,1.5,.4,1)}",
+    ".mo-say.in{opacity:1;transform:none}",
+    ".mo-bubble{position:relative;border:2px solid #37464F;border-radius:16px;padding:12px 16px;font-size:16px;line-height:1.4;text-align:left;background:#131F24;min-height:48px}",
+    ".mo-bubble::after{content:'';position:absolute;left:62%;bottom:-9px;width:14px;height:14px;background:#131F24;border-right:2px solid #37464F;border-bottom:2px solid #37464F;transform:rotate(45deg)}",
+    ".mo-hero{position:relative;width:210px;height:196px;margin-top:14px;transform:translateY(130px);transition:transform .7s cubic-bezier(.3,1.2,.5,1)}",
+    ".mo.lit .mo-hero{transform:none}",
+    ".mo-flame{position:absolute;left:50%;bottom:6px;width:150px;height:168px;margin-left:-75px}",
+    ".mo-flame svg{width:100%;height:100%;display:block;overflow:visible}",
+    ".mo-dark .mo-core{animation:moEmber 1.6s ease-in-out infinite;transform-origin:50% 80%}",
+    ".mo-halo{position:absolute;left:50%;top:58%;width:120px;height:120px;margin:-60px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,0,.42),rgba(255,200,0,0));animation:moHalo 1.6s ease-in-out infinite}",
+    ".mo-lit{opacity:0;transform:scale(.3);transform-origin:50% 92%}",
+    ".mo.lit .mo-lit{animation:moPop .7s cubic-bezier(.2,1.5,.4,1) forwards}",
+    ".mo.lit .mo-dark,.mo.lit .mo-halo{opacity:0;transition:opacity .25s}",
+    ".mo-spark{position:absolute;left:50%;bottom:-140px;width:12px;height:56px;margin-left:-6px;border-radius:8px;background:linear-gradient(#FFF3B0,#FFC800 55%,rgba(255,150,0,0));opacity:0;pointer-events:none}",
+    ".mo.firing .mo-spark{animation:moSpark .38s cubic-bezier(.4,0,.2,1) forwards}",
+    ".mo-pd{position:absolute;right:-8px;bottom:-4px;width:112px;height:118px;opacity:0;transform:translate(46px,40px) scale(.45) rotate(-10deg)}",
+    ".mo-pd svg{width:100%;height:100%;display:block}",
+    ".mo-pd.in{animation:moArrive .75s cubic-bezier(.2,1.4,.4,1) forwards}",
+    ".mo-poof{position:absolute;right:6px;bottom:10px;width:100px;height:100px;pointer-events:none}",
+    ".mo-poof i{position:absolute;border-radius:50%;background:#fff;opacity:0}",
+    ".mo-poof.go i{animation:moPoof .6s ease-out forwards}",
+    ".mo-hint{margin-top:150px;font-size:19px;font-weight:800;text-align:center;color:#F1F7FB;transition:opacity .2s}",
+    ".mo-chev{margin-top:10px;color:#FFC800;animation:moChev 1.3s ease-in-out infinite}",
+    ".mo.lit .mo-hint,.mo.lit .mo-chev{opacity:0;display:none}",
+    ".mo-count{height:84px;overflow:hidden;font-size:80px;font-weight:900;line-height:84px;color:#FF9600;opacity:0;margin-top:6px}",
+    ".mo.lit .mo-count{opacity:1;transition:opacity .2s .25s}",
+    ".mo-count i{display:block;font-style:normal;text-align:center}",
+    ".mo-count i:first-child{color:#52656D}",
+    ".mo-count.roll i{transform:translateY(-84px);transition:transform .55s cubic-bezier(.2,1.4,.4,1)}",
+    ".mo-label{font-size:22px;font-weight:800;color:#FF9600;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}",
+    ".mo-label.in{opacity:1;transform:none}",
+    ".mo-week{display:flex;gap:8px;justify-content:center;margin-top:26px;opacity:0;transition:opacity .35s}",
+    ".mo-week.in{opacity:1}",
+    ".mo-wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#52656D}",
+    ".mo-wd.tod{color:#FF9600}",
+    ".mo-dot{width:34px;height:34px;border-radius:50%;background:#37464F;display:flex;align-items:center;justify-content:center}",
+    ".mo-dot.on{background:#FF9600}.mo-dot svg{opacity:0}.mo-dot.on svg{opacity:1}",
+    ".mo-dot.pop{animation:moDot .5s cubic-bezier(.2,1.6,.4,1)}",
+    ".mo-goal{padding-top:10px;touch-action:pan-y;overflow-y:auto}",
+    ".mo-title{position:relative;font-size:27px;line-height:1.2;font-weight:800;text-align:center;max-width:340px;min-height:66px;margin:0;display:flex;align-items:center;justify-content:center;color:#F1F7FB}",
+    ".mo-title em{font-style:normal;color:#FF4B4B}",
+    ".mo-fire{position:relative;width:300px;height:220px;margin:8px 0 18px}",
+    ".mo-fire .mo-f{position:absolute;bottom:0;transition:transform .55s cubic-bezier(.2,1.5,.4,1)}",
+    ".mo-fire .mo-f svg{width:100%;height:100%;display:block;overflow:visible}",
+    ".mo-fire .ghost{left:50%;width:236px;height:212px;margin-left:-118px;opacity:.22}",
+    ".mo-fire .mid{left:50%;width:150px;height:170px;margin-left:-75px;transform-origin:50% 100%}",
+    ".mo-fire .side.l{left:10px;width:70px;height:80px;bottom:14px}",
+    ".mo-fire .side.r{right:10px;width:70px;height:80px;bottom:14px}",
+    ".mo-ember-fall{position:absolute;top:0;width:7px;height:18px;border-radius:5px;opacity:0;animation:moFall 2.4s linear infinite}",
+    ".mo-list{position:relative;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}",
+    ".mo-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:17px 20px;border-radius:16px;border:2px solid #37464F;border-bottom-width:4px;background:transparent;color:#F1F7FB;font-family:inherit;font-size:18px;font-weight:800;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,color .15s}",
+    ".mo-opt small{font-size:16px;font-weight:500;color:#DCE6EC}",
+    ".mo-opt[aria-checked=true]{border-color:#3F8EC0;background:#1B2B33;color:#49C0F8}",
+    ".mo-opt[aria-checked=true] small{color:#49C0F8}",
+    ".mo-opt:disabled{opacity:.6}",
+    ".mo-err{min-height:20px;margin-top:10px;font-size:14px;color:#FF7A7A;text-align:center}",
+    ".mo-later{display:none;margin-top:2px;padding:8px 16px;border:0;background:none;color:#AFB8C1;font-family:inherit;font-size:15px;font-weight:700}",
+    ".mo-goal.failed .mo-later{display:inline-block}",
+    ".mo-goal.done .mid{animation:moBurst .7s cubic-bezier(.2,1.5,.4,1)}",
+    "@keyframes moEmber{0%,100%{opacity:.75;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}",
+    "@keyframes moHalo{0%,100%{opacity:.6;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}",
+    "@keyframes moPop{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}",
+    "@keyframes moSpark{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-200px) scaleY(.5)}}",
+    "@keyframes moArrive{0%{opacity:0;transform:translate(46px,40px) scale(.45) rotate(-10deg)}60%{opacity:1;transform:translate(-4px,-10px) scale(1.06) rotate(4deg)}80%{transform:translate(2px,2px) scale(.97) rotate(-2deg)}100%{opacity:1;transform:none}}",
+    "@keyframes moPoof{0%{opacity:.95;transform:scale(.2)}100%{opacity:0;transform:scale(1.6)}}",
+    "@keyframes moChev{0%,100%{transform:translateY(5px);opacity:.5}50%{transform:translateY(-5px);opacity:1}}",
+    "@keyframes moUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}",
+    "@keyframes moDot{0%{transform:scale(.4)}100%{transform:scale(1)}}",
+    "@keyframes moFall{0%{opacity:0;transform:translateY(-30px) rotate(-20deg)}15%{opacity:1}100%{opacity:0;transform:translateY(190px) rotate(25deg)}}",
+    "@keyframes moBurst{0%{transform:scale(var(--mo-scale,1))}45%{transform:scale(calc(var(--mo-scale,1)*1.25))}100%{transform:scale(var(--mo-scale,1))}}",
+    "@media (prefers-reduced-motion:reduce){.mo *,#mo-share{animation:none!important;transition:none!important}}"
   ].join("\n");
+
+  /* One rounded flame with a left tongue, as on Duolingo's streak screens. */
+  var BODY = "M50 108C27 108 12 92 12 70C12 55 19 43 26 33C28 30 32 31 33 34L36 42C39 29 46 18 55 9C57 7 60 7 62 9C76 24 88 44 88 70C88 92 73 108 50 108Z";
+  var CORE = "M50 97C40 97 34 90 34 82C34 73 42 65 48 59C49 58 51 58 52 59C58 65 66 73 66 82C66 90 60 97 50 97Z";
+  var FLAMES = {
+    lit: ["#FFD93B", "#FFB800", "#FFF0B3"],
+    dark: ["#2B3A42", "#25333A", "#FFC800"],
+    ghost: ["#5A3A2E", "#3A2A25", "#5A3A2E"],
+    left: ["#C45BFF", "#FF9A3C", "#F4C9A0"],
+    right: ["#FF7A00", "#FF9600", "#FFC800"],
+    7: ["#FFC800", "#FF9600", "#FFE99A"],
+    14: ["#FF9F1A", "#FF6B2C", "#FFD19A"],
+    30: ["#FF4B5C", "#FF8A00", "#FFB27A"],
+    50: ["#E0408A", "#FF4B4B", "#FFB4C2"]
+  };
+  var HEAT = { 7: 0.15, 14: 0.35, 30: 0.6, 50: 0.9 };
+  var SCALE = { 7: 0.84, 14: 0.94, 30: 1.04, 50: 1.14 };
+  var svgSeq = 0;
 
   var pending = null;
   var active = null;
@@ -154,9 +164,14 @@
     return String(text).replace(/\{(\w+)\}/g, function (_, k) { return values[k] == null ? "" : values[k]; });
   }
   function el(id) { return document.getElementById(id); }
-  function calm() { try { return typeof root.fxOff === "function" && root.fxOff(); } catch (e) { return false; } }
+  function calm() { try { return typeof root.fxOff === "function" && !!root.fxOff(); } catch (e) { return false; } }
   function haptic(kind) { try { if (typeof root.haptic === "function") root.haptic(kind); } catch (e) {} }
   function beep(seq) { try { if (typeof root.beep === "function") root.beep(seq); } catch (e) {} }
+  function later(fn, ms) {
+    var mine = active;
+    if (calm()) { fn(); return; }
+    setTimeout(function () { if (active && active === mine) fn(); }, ms);
+  }
 
   function handled() {
     try { return JSON.parse(root.sessionStorage.getItem(STORE) || "[]"); } catch (e) { return []; }
@@ -180,13 +195,15 @@
     return root.savePreferences(body);
   }
 
-  /* Real end date of a goal that starts today with a 1-day streak. */
-  function untilLabel(key, days) {
-    var m = KEY.exec(key), c = copy();
-    if (!m) return "";
-    var end = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + days - 1));
-    return fill(c.until, { date: fill(c.date, { d: end.getUTCDate(), m: c.months[end.getUTCMonth()] }) });
+  function flameSvg(colors) {
+    var id = "moG" + (++svgSeq);
+    return '<svg viewBox="0 -4 100 118" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="' + colors[0] + '"/><stop offset="1" stop-color="' + colors[1] + '"/></linearGradient></defs>'
+      + '<ellipse cx="50" cy="109" rx="30" ry="6" fill="rgba(0,0,0,.28)"/>'
+      + '<path d="' + BODY + '" fill="url(#' + id + ')"/>'
+      + '<path class="mo-core" d="' + CORE + '" fill="' + colors[2] + '"/></svg>';
   }
+  function panda(mood) { return typeof root.pandaChar === "function" ? root.pandaChar(mood) : ""; }
 
   function ensureStyle() {
     if (document.getElementById("hsk-moments-css")) return;
@@ -195,46 +212,91 @@
     style.textContent = CSS;
     document.head.appendChild(style);
   }
-  function flame() { return typeof root.flameSvg === "function" ? root.flameSvg() : ""; }
-  function panda(mood) { return typeof root.pandaChar === "function" ? root.pandaChar(mood) : ""; }
-  function days(source) {
-    return typeof root.skDaysHtml === "function" ? '<div class="sk-days">' + root.skDaysHtml(1, true, source) + "</div>" : "";
-  }
 
   function setCta(label, handler, disabled) {
     var cta = el("lu-cta");
     cta.removeAttribute("onclick");
     cta.onclick = function (event) { event.stopPropagation(); handler(); };
     cta.disabled = !!disabled;
-    cta.innerHTML = '<i class="ti ti-arrow-right"></i> ' + esc(label);
+    cta.textContent = label;
   }
 
-  function typeLine(node, text) {
+  /* Letter by letter; the panda talks while it types, then settles. */
+  function typeLine(node, text, done) {
     if (!node) return;
-    if (calm()) { node.textContent = text; return; }
-    var i = 0;
+    if (calm()) { node.textContent = text; if (done) done(); return; }
+    var i = 0, mine = active;
     node.textContent = "";
     (function next() {
-      if (!node.isConnected) return;
-      i += 2;
+      if (!node.isConnected || active !== mine) return;
+      i += 1;
       node.textContent = text.slice(0, i);
-      if (i < text.length) setTimeout(next, 28);
+      if (i < text.length) setTimeout(next, TYPE_MS);
+      else if (done) done();
     })();
   }
 
-  function igniteHtml(moment, c) {
-    var goal = moment.goal && GOALS.indexOf(moment.goal.current) >= 0 && !moment.ask_goal ? moment.goal.current : 0;
-    return '<div class="mo" role="group" aria-label="' + esc(c.swipe) + '">'
-      + '<div class="mo-flamebox"><div class="mo-glow"></div>'
-      + '<div class="mo-off">' + flame() + '</div><div class="mo-on">' + flame() + "</div>"
-      + '<div class="mo-ember"></div><div class="mo-spark"></div></div>'
-      + '<p class="mo-hint">' + esc(c.swipe) + "</p>"
-      + '<svg class="mo-chev" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>'
-      + '<div class="mo-count" aria-live="polite"><i>0</i><i>1</i></div>'
+  /* Real week: the server's local week and active dates when known. */
+  function weekHtml(source) {
+    var labels = ["1", "2", "3", "4", "5", "6", "7"], meta = null;
+    try { if (typeof root.pl === "function") labels = root.pl().calDays || labels; } catch (e) {}
+    try { if (typeof root.weekCalendarMeta === "function") meta = root.weekCalendarMeta(source); } catch (e) {}
+    var today = meta ? meta.today : 0;
+    return labels.map(function (label, i) {
+      var on = !!(meta && meta.real && meta.active[meta.dates[i]] && i !== today);
+      return '<div class="mo-wd' + (i === today ? " tod" : "") + '"><span>' + esc(label) + "</span>"
+        + '<div class="mo-dot' + (on ? " on" : "") + (i === today ? " today" : "") + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div>';
+    }).join("");
+  }
+
+  function shareTarget() {
+    var bot = root.MAP && root.MAP.bot_username;
+    return /^[A-Za-z0-9_]{5,32}$/.test(String(bot || "")) ? "https://t.me/" + bot : root.location.origin;
+  }
+  function canShare() {
+    var tg = root.Telegram && root.Telegram.WebApp;
+    return !!(root.navigator.share || (tg && typeof tg.openTelegramLink === "function"));
+  }
+  function share() {
+    var c = copy(), url = shareTarget(), tg = root.Telegram && root.Telegram.WebApp;
+    haptic("light");
+    if (root.navigator.share) { root.navigator.share({ text: c.shareText, url: url }).catch(function () {}); return; }
+    if (tg && tg.openTelegramLink) {
+      tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(c.shareText));
+    }
+  }
+  function showShare(on) {
+    var ov = el("levelup"), btn = el("mo-share");
+    if (!on || !canShare()) { if (btn) btn.remove(); if (ov) ov.classList.remove("mo-share"); return; }
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "mo-share";
+      btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
+      btn.onclick = function (event) { event.stopPropagation(); share(); };
+      ov.appendChild(btn);
+    }
+    btn.setAttribute("aria-label", copy().share);
+    ov.classList.add("mo-share");
+  }
+
+  function igniteHtml(c) {
+    return '<div class="mo">'
+      + '<div class="mo-say"><div class="mo-bubble" aria-live="polite"></div></div>'
+      + '<div class="mo-hero" role="button" tabindex="0" aria-label="' + esc(c.swipe) + '">'
+      + '<div class="mo-halo"></div>'
+      + '<div class="mo-flame mo-dark">' + flameSvg(FLAMES.dark) + "</div>"
+      + '<div class="mo-flame mo-lit">' + flameSvg(FLAMES.lit) + "</div>"
+      + '<div class="mo-spark"></div>'
+      + '<div class="mo-poof">' + [[30, 40, 44], [58, 22, 38], [64, 58, 34], [18, 64, 30], [44, 70, 40]].map(function (p) {
+        return '<i style="left:' + p[0] + 'px;top:' + p[1] + 'px;width:' + p[2] + 'px;height:' + p[2] + 'px"></i>';
+      }).join("") + "</div>"
+      + '<div class="mo-pd" aria-hidden="true"></div></div>'
+      + '<div class="mo-hint">' + esc(c.swipe) + "</div>"
+      + '<svg class="mo-chev" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>'
+      + '<div class="mo-count"><i>0</i><i>1</i></div>'
       + '<div class="mo-label">' + esc(c.day) + "</div>"
-      + (goal ? '<div class="mo-chip">' + esc(fill(c.chip, { n: goal })) + "</div>" : "")
-      + '<div class="mo-say"><div class="mo-pd" aria-hidden="true">' + panda("celebrate") + '</div><div class="mo-bubble"></div></div>'
-      + days(active && active.source)
+      + '<div class="mo-week">' + weekHtml(active.source) + "</div>"
       + "</div>";
   }
 
@@ -248,37 +310,42 @@
     report(moment.key, "shown");
     var c = copy();
     ov.classList.remove("cine", "flying", "sales-bridge");
-    var pd = el("lu-panda");
-    if (pd) pd.innerHTML = "";
-    stage.innerHTML = igniteHtml(moment, c);
+    ov.classList.add("mo-mode", "mo-nocta");
+    stage.innerHTML = igniteHtml(c);
     stage.scrollTop = 0;
-    setCta(c.light, ignite);
+    setCta(c.tomorrow, function () {}, true);
     ov.classList.add("on");
-    bindSwipe(stage.querySelector(".mo"));
+    var hero = stage.querySelector(".mo-hero");
+    bindSwipe(stage.querySelector(".mo"), hero);
+    hero.addEventListener("click", ignite);
+    hero.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); ignite(); }
+    });
+    try { hero.focus({ preventScroll: true }); } catch (e) {}
     if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
     return true;
   }
 
-  function bindSwipe(box) {
+  function bindSwipe(box, hero) {
     if (!box) return;
-    var start = null, flameBox = box.querySelector(".mo-flamebox");
+    var start = null;
     box.addEventListener("pointerdown", function (event) {
       if (active && !active.lit) start = event.clientY;
     });
     box.addEventListener("pointermove", function (event) {
-      if (start == null || !flameBox) return;
-      var dy = Math.max(-40, Math.min(0, event.clientY - start));
-      flameBox.style.transform = "translateY(" + dy + "px)";
+      if (start == null || !hero) return;
+      var dy = Math.max(-44, Math.min(0, event.clientY - start));
+      hero.style.transform = "translateY(" + (130 + dy) + "px)";
     });
     function end(event) {
       if (start == null) return;
       var dy = event.clientY - start;
       start = null;
-      if (flameBox) flameBox.style.transform = "";
+      if (hero) hero.style.transform = "";
       if (dy <= -SWIPE_PX) ignite();
     }
     box.addEventListener("pointerup", end);
-    box.addEventListener("pointercancel", function () { start = null; if (flameBox) flameBox.style.transform = ""; });
+    box.addEventListener("pointercancel", function () { start = null; if (hero) hero.style.transform = ""; });
   }
 
   function ignite() {
@@ -287,31 +354,78 @@
     var box = el("lu-stage").querySelector(".mo"), c = copy(), moment = active.moment;
     var line = c[moment.trigger] || c.first;
     function light() {
-      if (!box || !box.isConnected) return;
+      if (!active || !box.isConnected) return;
       box.classList.remove("firing");
       box.classList.add("lit");
       haptic("heavy");
       beep([392, 523, 659, 784]);
-      setTimeout(function () { typeLine(box.querySelector(".mo-bubble"), line); }, calm() ? 0 : 800);
-      setCta(moment.ask_goal ? c.setGoal : c.cont, moment.ask_goal ? renderGoal : function () { finish("close"); });
+      later(function () { box.querySelector(".mo-count").classList.add("roll"); }, 450);
+      later(function () { box.querySelector(".mo-label").classList.add("in"); }, 650);
+      later(arrive, 950);
     }
-    if (calm()) { light(); return; }
+    function arrive() {
+      var pd = box.querySelector(".mo-pd");
+      pd.innerHTML = panda("talk");
+      pd.classList.add("in");
+      box.querySelector(".mo-poof").classList.add("go");
+      haptic("light");
+      later(function () {
+        box.querySelector(".mo-say").classList.add("in");
+        typeLine(box.querySelector(".mo-bubble"), line, function () {
+          later(function () { pd.innerHTML = panda("happy"); }, 250);
+          later(week, 200);
+        });
+      }, 420);
+    }
+    function week() {
+      box.querySelector(".mo-week").classList.add("in");
+      later(function () {
+        var dot = box.querySelector(".mo-dot.today");
+        if (dot) { dot.classList.add("on", "pop"); haptic("light"); beep([784, 1046]); }
+        later(finishIgnite, 450);
+      }, 300);
+    }
+    function finishIgnite() {
+      el("levelup").classList.remove("mo-nocta");
+      showShare(true);
+      setCta(c.tomorrow, moment.ask_goal ? renderGoal : function () { finish("close"); });
+      try { el("lu-cta").focus({ preventScroll: true }); } catch (e) {}
+    }
+    if (calm()) {
+      light();
+      return;
+    }
     box.classList.add("firing");
     haptic("light");
     setTimeout(light, 360);
   }
 
+  function goalTitle(n) {
+    var c = copy();
+    return "<span>" + (n ? fill(c.goalIs, { n: esc(fill(c.days, { n: n })) }) : esc(c.pick)) + "</span>";
+  }
+
   function renderGoal() {
     if (!active) return;
     var c = copy(), moment = active.moment, stage = el("lu-stage");
+    var xp = (moment.goal && moment.goal.xp) || {};
     var current = moment.goal && GOALS.indexOf(moment.goal.current) >= 0 ? moment.goal.current : 0;
+    showShare(false);
+    var embers = [[38, "#FF9600", 0], [70, "#FF4B4B", 0.8], [226, "#FFC800", 1.4], [252, "#FF4B4B", 0.4]].map(function (e) {
+      return '<i class="mo-ember-fall" style="left:' + e[0] + "px;background:" + e[1] + ";animation-delay:" + e[2] + 's"></i>';
+    }).join("");
     stage.innerHTML = '<div class="mo mo-goal lit">'
-      + '<div class="mo-say"><div class="mo-pd" aria-hidden="true">' + panda("talk") + '</div><div class="mo-bubble">' + esc(c.goalTitle) + "</div></div>"
-      + '<div class="mo-gflame"><div class="mo-glow"></div>' + flame() + "</div>"
-      + '<div class="mo-list" role="radiogroup" aria-label="' + esc(c.goalTitle) + '">'
+      + '<h2 class="mo-title" aria-live="polite">' + goalTitle(0) + "</h2>"
+      + '<div class="mo-fire" aria-hidden="true">' + embers
+      + '<div class="mo-f ghost">' + flameSvg(FLAMES.ghost) + "</div>"
+      + '<div class="mo-f side l">' + flameSvg(FLAMES.left) + "</div>"
+      + '<div class="mo-f side r">' + flameSvg(FLAMES.right) + "</div>"
+      + '<div class="mo-f mid">' + flameSvg(FLAMES[7]) + "</div></div>"
+      + '<div class="mo-list" role="radiogroup" aria-label="' + esc(c.pick) + '">'
       + GOALS.map(function (n) {
+        var reward = Number(xp[String(n)]) > 0 ? "+" + Number(xp[String(n)]) + " XP" : "";
         return '<button type="button" class="mo-opt" role="radio" aria-checked="false" data-goal="' + n + '">'
-          + "<span>" + esc(fill(c.days, { n: n })) + "</span><small>" + esc(untilLabel(moment.key, n)) + "</small></button>";
+          + "<span>" + esc(fill(c.days, { n: n })) + "</span><small>" + esc(reward) + "</small></button>";
       }).join("")
       + '</div><div class="mo-err" role="status"></div>'
       + '<button type="button" class="mo-later">' + esc(c.later) + "</button></div>";
@@ -320,8 +434,8 @@
     box.querySelectorAll(".mo-opt").forEach(function (button) {
       button.addEventListener("click", function () { choose(Number(button.getAttribute("data-goal"))); });
     });
-    box.querySelector(".mo-later").addEventListener("click", function () { if (!active.saving) finish("close"); });
-    setCta(c.goalCta, confirm, true);
+    box.querySelector(".mo-later").addEventListener("click", function () { if (active && !active.saving) finish("close"); });
+    setCta(c.cta, confirm, true);
     if (current) choose(current, true);
   }
 
@@ -332,10 +446,12 @@
     box.querySelectorAll(".mo-opt").forEach(function (button) {
       button.setAttribute("aria-checked", String(Number(button.getAttribute("data-goal")) === n));
     });
-    var level = GOALS.indexOf(n);
-    var gflame = box.querySelector(".mo-gflame");
-    gflame.style.transform = "scale(" + [0.82, 0.96, 1.1, 1.24][level] + ")";
-    gflame.classList.toggle("max", level === GOALS.length - 1);
+    box.querySelector(".mo-title").innerHTML = goalTitle(n);
+    var mid = box.querySelector(".mid");
+    mid.innerHTML = flameSvg(FLAMES[n]);
+    mid.style.setProperty("--mo-scale", SCALE[n]);
+    mid.style.transform = "scale(" + SCALE[n] + ")";
+    el("levelup").style.setProperty("--mo-heat", HEAT[n]);
     box.querySelector(".mo-err").textContent = "";
     el("lu-cta").disabled = false;
     if (!quiet) haptic("light");
@@ -355,16 +471,22 @@
       box.classList.add("done");
       haptic("heavy");
       beep([523, 659, 784, 1046]);
-      typeLine(box.querySelector(".mo-bubble"), fill(c.saved, { n: n }));
-      active.saving = false;
-      setCta(c.cont, function () { finish(null); });
+      setTimeout(function () { if (active === mine) finish(null); }, calm() ? 0 : 750);
     }).catch(function () {
       if (active !== mine) return;
       active.saving = false;
+      box.classList.add("failed");
       box.querySelectorAll(".mo-opt,.mo-later").forEach(function (b) { b.disabled = false; });
       box.querySelector(".mo-err").textContent = c.error;
       el("lu-cta").disabled = false;
     });
+  }
+
+  function cleanup() {
+    var ov = el("levelup"), cta = el("lu-cta");
+    showShare(false);
+    if (ov) { ov.classList.remove("mo-mode", "mo-nocta"); ov.style.removeProperty("--mo-heat"); }
+    if (cta) { cta.onclick = null; cta.disabled = false; }
   }
 
   function finish(action) {
@@ -372,8 +494,7 @@
     var moment = active.moment, done = active.done;
     active = null;
     if (action) report(moment.key, action);
-    var cta = el("lu-cta");
-    if (cta) { cta.onclick = null; cta.disabled = false; }
+    cleanup();
     done();
   }
 
@@ -390,7 +511,7 @@
     return valid(fromMap) && !isHandled(fromMap.key) ? fromMap : null;
   }
 
-  var api = {
+  root.HSKMoments = {
     /* Lesson completion response: remember the server's moment, if any. */
     capture: function (gamification) {
       var moment = gamification && gamification.moment;
@@ -422,9 +543,6 @@
         render(moment, { source: root.MAP && root.MAP.progress, done: closeOverlay });
       }, 900);
     },
-    /* Test seam only: copy keys per language. */
     _copy: COPY
   };
-
-  root.HSKMoments = api;
 })(window);

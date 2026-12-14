@@ -13,7 +13,7 @@ Owner brief 2026-12-15 (ALR-15/16/17): learners should *feel* a new streak and c
 - **Ignition (ALR-16).** After the lesson result, in place of that day's flame screen:
   - the learner swipes up (or taps) to light the flame;
   - the count rolls to 1, the panda appears with one line, and the week row marks today.
-- **Goal (ALR-17).** The goal is asked straight after ignition when there is no goal, or after a restart or comeback. The flame grows with each choice, and each choice shows the real date it ends on. There are no rewards and no statistical claims.
+- **Goal (ALR-17).** The goal is asked straight after ignition when there is no goal, or after a restart or comeback. The screens match Duolingo one to one (owner); only the bottom button keeps the brand colour. In place of gems, each choice shows the real XP the server credits when the streak reaches the goal: 35, 140, 210 or 350 XP.
 - Telegram Mini App and iPhone PWA ship together (`course-v3.html` plus a `course-moments.js` module). Android follows in the next APK using the same server decision.
 
 ## Capabilities

@@ -172,19 +172,24 @@ own sake. Each moment is earned by a real state change and shown once.
 - **Panda is the main character (owner 2026-12-15).** Like Duo, the panda is
   the face of every moment and speaks its line in a speech bubble; the
   moments introduce it. Other cast members appear only as guests.
-- **Brand look.** The dark result stage with a soft glow, the cinnabar/gold
-  palette (not "Duolingo orange").
   Effects belong to their moment only. No dark theme elsewhere.
 - **Interaction.** Swipe or hold to ignite (with a tap fallback and
   reduced-motion support); pick a goal; swipe between story cards; a reveal
   step; share.
-- **Copy.** Short and lively, and every number is real. Samples, to be
-  finalised in UZ/RU/TJ with the owner:
-  - RU «Смахните вверх — зажгите огонь учёбы!» / UZ «Yuqoriga suring — o'qish olovini yoqing!»
-  - RU «Так начинается серия! Занимайтесь каждый день — и огонь не погаснет.» / UZ «Seriya shunday boshlanadi! Har kuni o'qing — olov o'chmaydi.»
-  - RU «Поставим цель для серии — чтобы всё было всерьёз!» / UZ «Seriyaga maqsad qo'yamiz — jiddiy bo'lsin!»
-  - RU «С возвращением! Зажжём огонь заново?» / UZ «Xush kelibsiz! Olovni qaytadan yoqamizmi?»
-  - RU «{n} дней — ваша самая длинная серия в этом году. Продержитесь дольше?» / UZ «{n} kun — bu yilgi eng uzun seriyangiz. Bundan ham uzoqqa bora olasizmi?»
+- **Copy (owner 2026-12-15).** Very short, understood at a glance. It never
+  repeats what the screen already shows. When a longer line is needed, it is
+  typed out letter by letter while the panda talks, and the panda moves
+  smoothly into place. Examples: «Yuqoriga suring», «Kuniga bitta dars yetadi!»,
+  «Ertagacha!», «Maqsad — 14 kun!» (RU «Смахните вверх», «До завтра!»,
+  «Цель — 14 дней!»).
+- **Look (owner 2026-12-15).** One to one with Duolingo's ignition and goal
+  screens (dark #131F24, three flames, red heat, 3D cards, blue selection,
+  speech bubble, check-circle week). Only the bottom button keeps the brand
+  cinnabar.
+- **Reward (owner 2026-12-15).** XP in place of gems, with the same amounts:
+  7 → 35, 14 → 140, 30 → 210, 50 → 350. The server credits it once, on the
+  first activity of the day the streak reaches the goal
+  (`course_moments.GOAL_XP`).
 
 ### Order
 

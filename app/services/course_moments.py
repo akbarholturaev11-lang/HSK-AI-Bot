@@ -19,6 +19,9 @@ from datetime import date
 from app.services.smart_reminder_messages import LONG_BREAK_AFTER_DAYS
 
 GOAL_CHOICES = (7, 14, 30, 50)
+# Owner 2026-12-15: XP in place of Duolingo's gems, same amounts. Credited
+# once, on the first activity of the day the streak reaches the goal.
+GOAL_XP = {7: 35, 14: 140, 30: 210, 50: 350}
 ACTIONS = frozenset({"shown", "goal", "close"})
 KEY = re.compile(r"ignite:\d{4}-\d{2}-\d{2}")
 # A returning learner meets the same threshold as the Smart `long_break` copy,
@@ -84,7 +87,8 @@ def pending_moment(profile, day: date) -> dict | None:
     return {"kind": "ignite", "key": pending["key"], "trigger": pending.get("trigger"),
             "previous_streak": int(pending.get("previous_streak") or 0),
             "ask_goal": bool(pending.get("ask_goal")),
-            "goal": {"current": _goal(profile), "choices": list(GOAL_CHOICES)}}
+            "goal": {"current": _goal(profile), "choices": list(GOAL_CHOICES),
+                     "xp": {str(n): GOAL_XP[n] for n in GOAL_CHOICES}}}
 
 
 def acknowledge(profile, key: str, action: str) -> list[dict]:
@@ -112,3 +116,12 @@ def acknowledge(profile, key: str, action: str) -> list[dict]:
         facts.append({"event": "moment_completed", "key": key,
                       "payload": {"kind": "ignite", "action": action, "goal": _goal(profile)}})
     return facts
+
+
+def goal_bonus(profile, *, day: date, streak: int, first_activity_today: bool) -> tuple[str, int] | None:
+    """(activity_ref, xp) when this award brings the streak exactly to its goal."""
+    goal = _goal(profile)
+    if not first_activity_today or goal is None or int(streak or 0) != goal:
+        return None
+    start = date.fromordinal(day.toordinal() - goal + 1)
+    return f"streak-goal:{start.isoformat()}:{goal}", GOAL_XP[goal]

@@ -19,11 +19,14 @@
    - After a lesson: the moment replaces `showStreakScreen` on that day and keeps its `next` path (checkpoint sheet or close). Rank-up, ads, study setup and feedback run after it, unchanged.
    - On the course home: only when no lesson, sheet or overlay is open.
    - Never before a lesson starts.
-5. **Look.**
-   - The existing dark result stage with its soft glow; the cinnabar/gold flame (`flameSvg`); the panda as the speaker, with a speech bubble.
-   - Reduced motion: no fly or burst; the swipe gives way to a button.
+5. **Motion.** Reduced motion: no flight or burst; everything appears at once. Tapping or pressing Enter on the flame does the same as the swipe.
    - Swipe is a pointer drag of 56 px or more upward; a visible button does the same for taps and keyboards.
-6. **Storage.** One nullable `Text` column on the existing profile row, holding JSON with at most two small entries. It is not a log, needs no retention, and is removed with the account.
+6. **Goal XP (owner 2026-12-15: XP in place of Duolingo's gems).** 7/14/30/50 → 35/140/210/350 XP (`GOAL_XP`). `award()` credits it as its own `streak_goal` XP event (ref `streak-goal:<start>:<n>`, insert-once) on the first activity of the day the streak equals the goal. The choices show the amounts that come from the server.
+7. **Look (owner 2026-12-15).**
+   - Duolingo's ignition and goal screens, one to one; only the bottom button keeps the brand cinnabar.
+   - Copy is very short and never repeats what the screen shows.
+   - The panda's line is typed letter by letter while it talks, and the panda moves into place with a short arrival and a poof.
+8. **Storage.** One nullable `Text` column on the existing profile row, holding JSON with at most two small entries. It is not a log, needs no retention, and is removed with the account.
 
 ## Risks / Trade-offs
 

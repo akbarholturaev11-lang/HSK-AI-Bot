@@ -16,6 +16,7 @@ from app.api.miniapp_preferences import CoursePreferencesUpdate, apply_course_pr
 from app.db.base import Base
 from app.db.models.course_miniapp_event import CourseMiniAppEvent
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.user import User
 from app.services import course_moments
 from app.services.course_gamification_service import CourseGamificationService
@@ -62,7 +63,7 @@ class DecisionTests(unittest.TestCase):
         plan(item)
         moment = course_moments.pending_moment(item, DAY)
         self.assertEqual(moment["key"], "ignite:2026-12-15")
-        self.assertEqual(moment["goal"], {"current": 14, "choices": [7, 14, 30, 50]})
+        self.assertEqual((moment["goal"]["current"], moment["goal"]["choices"]), (14, [7, 14, 30, 50]))
         self.assertIsNone(course_moments.pending_moment(item, DAY + timedelta(days=1)))
 
     def test_shown_is_once_only_and_completion_records_the_goal(self):
@@ -102,6 +103,19 @@ class DecisionTests(unittest.TestCase):
         self.assertIsNone(course_moments.pending_moment(item, DAY))
         self.assertEqual(plan(item)["trigger"], "first")
         self.assertIn("pending", json.loads(item.moment_state))
+
+    def test_goal_bonus_is_due_only_on_the_day_the_streak_reaches_the_goal(self):
+        item = profile(streak_target_days=7)
+        self.assertEqual(course_moments.goal_bonus(item, day=DAY, streak=7, first_activity_today=True),
+                         ("streak-goal:2026-12-09:7", 35))
+        for streak, first in ((6, True), (8, True), (7, False)):
+            with self.subTest(streak=streak, first=first):
+                self.assertIsNone(course_moments.goal_bonus(item, day=DAY, streak=streak, first_activity_today=first))
+        self.assertIsNone(course_moments.goal_bonus(profile(), day=DAY, streak=7, first_activity_today=True))
+        self.assertEqual(course_moments.GOAL_XP, {7: 35, 14: 140, 30: 210, 50: 350})
+        plan(item)
+        self.assertEqual(course_moments.pending_moment(item, DAY)["goal"]["xp"],
+                         {"7": 35, "14": 140, "30": 210, "50": 350})
 
     def test_acknowledgement_rides_on_the_preferences_model(self):
         payload = CoursePreferencesUpdate.model_validate({"moment": {"key": "ignite:2026-12-15", "action": "shown"}})
@@ -199,6 +213,22 @@ class AwardFlowChecks:
             ("moment_shown", {"kind": "ignite", "trigger": "comeback", "ask_goal": True}),
             ("moment_completed", {"kind": "ignite", "action": "goal", "goal": 14}),
         ])
+
+    async def test_reaching_the_goal_credits_its_xp_once(self):
+        await self.award(DAY, "lesson:0")
+        await self.acknowledge({"streak_target_days": 7, "moment": {"key": "ignite:2026-12-15", "action": "goal"}})
+        for offset in range(1, 6):
+            self.assertEqual((await self.award(DAY + timedelta(days=offset), f"lesson:{offset}"))["goal_xp"], 0)
+        reached = await self.award(DAY + timedelta(days=6), "lesson:6")
+        self.assertEqual((reached["streak"], reached["goal_xp"], reached["awarded_xp"]), (7, 35, 60))
+        again = await self.award(DAY + timedelta(days=6), "lesson:6b")
+        self.assertEqual(again["goal_xp"], 0)
+        async with self.sessions() as session:
+            rows = (await session.execute(select(CourseXpEvent).where(
+                CourseXpEvent.activity_type == "streak_goal"))).scalars().all()
+            self.assertEqual([(r.activity_ref, r.xp) for r in rows], [("streak-goal:2026-12-15:7", 35)])
+            saved = (await session.execute(select(CourseMiniAppProfile))).scalar_one()
+            self.assertEqual(saved.xp_total, 7 * 25 + 20 + 35)
 
     async def test_repeated_completion_is_recorded_once(self):
         await self.award(DAY, "lesson:1")
