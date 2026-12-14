@@ -116,6 +116,7 @@ from app.api.android_update import create_android_update_router
 from app.api.android_push import create_android_push_router
 from app.api.smart_reminder import create_smart_reminder_router
 from app.services.smart_reminder_shadow_worker import SmartReminderShadowWorker
+from app.services.monitoring.loop_watchdog import LoopWatchdog
 from app.services.smart_reminder_runtime import registered_runtime, android_delivery, build_rules_runtime
 from app.services.smart_reminder_analysis import SmartReminderAnalysisObserver
 from app.api.app_downloads import create_app_downloads_router
@@ -689,6 +690,9 @@ async def _desktop_auth_retention_scheduler() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # NXT-017: stall evidence first, so startup work is observed too.
+    loop_watchdog = (LoopWatchdog().start()
+                     if getattr(settings, "EVENT_LOOP_WATCHDOG_ENABLED", False) is True else None)
     await init_db()                                          # faqat jadval yaratish (tez)
     seed_task = asyncio.create_task(_seed_lessons())        # background seeding
     polling_task = asyncio.create_task(dp.start_polling(bot))
@@ -731,6 +735,8 @@ async def lifespan(app: FastAPI):
     try:
         yield                                                # /health darhol ishlaydi
     finally:
+        if loop_watchdog is not None:
+            await loop_watchdog.stop()
         seed_task.cancel()
         polling_task.cancel()
         scheduler_task.cancel()

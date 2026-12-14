@@ -163,6 +163,8 @@ class Settings(BaseSettings):
     SMART_REMINDER_ANDROID_WAKE_ENABLED: bool = True
     # Post-response/commit analysis and independent analysis-only retention.
     SMART_REMINDER_ANALYSIS_ENABLED: bool = False
+    # NXT-017 kill switch: log event-loop stalls (code locations only).
+    EVENT_LOOP_WATCHDOG_ENABLED: bool = True
     # Owner test accounts (comma-separated canonical user IDs) that join the
     # first rollout stage early; every consent/fence/drain guard still applies.
     SMART_REMINDER_EARLY_USER_IDS: str = ""
