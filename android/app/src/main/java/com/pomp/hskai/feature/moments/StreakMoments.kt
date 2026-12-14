@@ -152,7 +152,7 @@ internal fun ProvideStreakMoments(environment: StreakMomentEnvironment, content:
 /* Duolingo's dark streak palette (owner 2026-12-15); only the bottom button
    keeps the brand cinnabar, through HskPrimaryButton. */
 private val MomentBg = Color(0xFF131F24)
-private val MomentLine = Color(0xFF37464F)
+private val MomentStroke = Color(0xFF37464F)
 private val MomentMuted = Color(0xFF52656D)
 private val MomentInk = Color(0xFFF1F7FB)
 private val MomentOrange = Color(0xFFFF9600)
@@ -494,7 +494,7 @@ private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
                 modifier = Modifier
                     .size(width = 56.dp, height = 52.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .border(2.dp, MomentLine, RoundedCornerShape(16.dp))
+                    .border(2.dp, MomentStroke, RoundedCornerShape(16.dp))
                     .clickable(enabled = ready, role = Role.Button) {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         shareMoment(context, shareText, shareUrl)
@@ -669,7 +669,7 @@ private fun SpeechBubble(text: String, visible: Boolean) {
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .background(MomentBg, RoundedCornerShape(16.dp))
-                .border(2.dp, MomentLine, RoundedCornerShape(16.dp))
+                .border(2.dp, MomentStroke, RoundedCornerShape(16.dp))
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
         ) {
@@ -698,7 +698,7 @@ private fun SpeechBubble(text: String, visible: Boolean) {
                 lineTo(x, h)
                 lineTo(x + w, 0f)
             }
-            drawPath(edge, MomentLine, style = Stroke(width = 2.dp.toPx()))
+            drawPath(edge, MomentStroke, style = Stroke(width = 2.dp.toPx()))
         }
     }
 }
@@ -804,7 +804,7 @@ private fun MomentWeek(
                             when {
                                 on -> MomentOrange
                                 frozen -> MomentIce
-                                else -> MomentLine
+                                else -> MomentStroke
                             },
                             CircleShape,
                         )
@@ -1044,7 +1044,7 @@ private fun GoalScene(
 /** A 3D card (`.mo-opt`): a thicker bottom edge, blue when chosen. */
 @Composable
 private fun GoalCard(days: Int, xp: Int, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val edge = if (selected) MomentPickBorder else MomentLine
+    val edge = if (selected) MomentPickBorder else MomentStroke
     val ink = if (selected) MomentPickInk else MomentInk
     val shape = RoundedCornerShape(16.dp)
     Box(
