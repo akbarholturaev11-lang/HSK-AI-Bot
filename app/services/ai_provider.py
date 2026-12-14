@@ -13,11 +13,11 @@ Qaysi Gemini modeli ishlashini admin panel belgilaydi (`bot_settings` dagi
 `active_gemini_model`), qiymat qisqa muddatli keshda saqlanadi.
 """
 
+import asyncio
 import logging
 import time
+from functools import cached_property
 from typing import Optional
-
-from openai import AsyncOpenAI
 
 from app.config import settings
 
@@ -130,29 +130,38 @@ class AIProviderChain:
     """Gemini (asosiy) -> OpenAI (zaxira) tartibida AI chaqiruvlarini bajaradi."""
 
     def __init__(self):
-        self._gemini_compat: Optional[AsyncOpenAI] = None
-        self._openai: Optional[AsyncOpenAI] = None
         self._gemini_native = None
+        self._gemini_key = settings.GEMINI_API_KEY
+        self._openai_key = settings.OPENAI_API_KEY
 
-        if settings.GEMINI_API_KEY:
-            self._gemini_compat = AsyncOpenAI(
-                api_key=settings.GEMINI_API_KEY,
-                base_url=(settings.GEMINI_BASE_URL or GEMINI_OPENAI_COMPAT_DEFAULT),
-                timeout=settings.AI_PRIMARY_TIMEOUT_SECONDS,
-                max_retries=AI_CLIENT_MAX_RETRIES,
-            )
-        if settings.OPENAI_API_KEY:
-            # The fallback uses the primary's bounds. Without them the SDK
-            # default applies: 600 s per attempt.
-            self._openai = AsyncOpenAI(
-                api_key=settings.OPENAI_API_KEY,
-                timeout=settings.AI_PRIMARY_TIMEOUT_SECONDS,
-                max_retries=AI_CLIENT_MAX_RETRIES,
-            )
+    @cached_property
+    def _gemini_compat(self):
+        if not self._gemini_key:
+            return None
+        from openai import AsyncOpenAI
+
+        return AsyncOpenAI(
+            api_key=self._gemini_key,
+            base_url=settings.GEMINI_BASE_URL or GEMINI_OPENAI_COMPAT_DEFAULT,
+            timeout=settings.AI_PRIMARY_TIMEOUT_SECONDS,
+            max_retries=AI_CLIENT_MAX_RETRIES,
+        )
+
+    @cached_property
+    def _openai(self):
+        if not self._openai_key:
+            return None
+        from openai import AsyncOpenAI
+
+        return AsyncOpenAI(
+            api_key=self._openai_key,
+            timeout=settings.AI_PRIMARY_TIMEOUT_SECONDS,
+            max_retries=AI_CLIENT_MAX_RETRIES,
+        )
 
     @property
     def available(self) -> bool:
-        return bool(self._gemini_compat or self._openai)
+        return bool(self._gemini_key or self._openai_key)
 
     def _chat_providers(self):
         """(kind, client) juftliklari: Gemini avval, OpenAI keyin."""
@@ -305,6 +314,24 @@ class AIProviderChain:
         }
         return text, usage_dict, model
 
+    @staticmethod
+    async def _speech_attempt(provider, call, seconds):
+        started = time.monotonic()
+        outcome = "error"
+        try:
+            result = await asyncio.wait_for(call, timeout=seconds)
+            outcome = "success"
+            return result
+        except asyncio.TimeoutError:
+            outcome = "timeout"
+            raise
+        except asyncio.CancelledError:
+            outcome = "cancelled"
+            raise
+        finally:
+            logger.info("pronounce_stt provider=%s outcome=%s elapsed_ms=%d",
+                        provider, outcome, (time.monotonic() - started) * 1000)
+
     async def transcribe(
         self,
         *,
@@ -313,6 +340,7 @@ class AIProviderChain:
         mime_type: str,
         prompt: str,
         gemini_model: Optional[str] = None,
+        pronunciation: bool = False,
     ):
         """Ovozni matnga o'giradi. Qaytaradi: (text, usage_dict, model_used).
 
@@ -323,18 +351,24 @@ class AIProviderChain:
         if settings.GEMINI_API_KEY:
             resolved = gemini_model or await get_active_gemini_model()
             try:
-                return await self._gemini_transcribe(
+                attempt = self._gemini_transcribe(
                     audio_bytes=audio_bytes, mime_type=mime_type, prompt=prompt, model=resolved
                 )
+                if pronunciation:
+                    return await self._speech_attempt("gemini", attempt, 14 if self._openai_key else 24)
+                return await attempt
             except Exception as error:  # noqa: BLE001
                 gemini_error = error
-                logger.warning("Gemini STT xato berdi, OpenAI zaxiraga o'tilyapti: %s", error)
+                logger.warning("Gemini STT failed: %s", type(error).__name__)
 
         if self._openai is not None:
             try:
-                return await self._openai_transcribe(
+                attempt = self._openai_transcribe(
                     audio_bytes=audio_bytes, filename=filename, mime_type=mime_type, prompt=prompt
                 )
+                if pronunciation:
+                    return await self._speech_attempt("openai", attempt, 24)
+                return await attempt
             except Exception:
                 from app.services.monitoring.backend import report_server_failure
                 report_server_failure("voice_practice", "provider_failed", "voice_provider")

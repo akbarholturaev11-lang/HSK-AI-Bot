@@ -15,7 +15,7 @@ from typing import Annotated, Literal
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, StrictBool
 from sqlalchemy import insert, select, update
 
 from app.db.models.android_push import AndroidPushToken
@@ -50,6 +50,9 @@ class AndroidStudyClaim(BaseModel):
     capability_generation: Counter
     preference_revision: Counter
     grant_epoch: Counter
+    # D36: a build that opens Practice from the notification says so; older
+    # builds omit it and never receive `review` copy.
+    practice_target: StrictBool | None = None
 
 
 class AndroidStudyReceipt(BaseModel):
@@ -376,7 +379,7 @@ class SmartReminderAndroidService:
                 issued_at=now, expires_at=until))
             await self.session.execute(update(JOB).where(JOB.c.id == job_id).values(state="claimed",
                 lease_token=grant_id, lease_expires_at=until, updated_at=now, reason_code="android_grant_issued"))
-            message, _ = await self._message(actor, row, now)
+            message, _ = await self._message(actor, row, now, practice=body.practice_target is True)
             finished_at = self._now()
             if finished_at >= until:
                 # SQL may have waited. No grant has left this transaction yet;
@@ -394,16 +397,18 @@ class SmartReminderAndroidService:
                 "timezone_name": row["timezone_name"], "course_key": row["course_key"], "lesson_order": row["lesson_order"],
                 **({"message": message} if message else {})}
 
-    async def _message(self, actor, row, now):
+    async def _message(self, actor, row, now, *, practice=False):
         """Server-rendered copy for compatible APKs; older APKs ignore it (D33).
 
         Returns (message or None, inbox params) for the claim and the receipt.
+        `practice`: the claiming build opens Practice for `review` copy (D36).
         """
         from app.db.models.user import User
         from app.services.learner_pwa_push_copy import fallback_copy, push_copy
         language = await self.session.scalar(select(User.language).where(User.id == actor.user_id))
         language = language if language in {"uz", "ru", "tj"} else "ru"
-        content = await smart_study_content(self.session, actor.user_id, row, language, now=now)
+        content = await smart_study_content(self.session, actor.user_id, row, language, now=now,
+                                            allow_review=practice)
         params = {"template_service": KEY_SMART_STUDY, "lesson": row["lesson_order"]}
         if content is None or type(row["lesson_order"]) is not int:
             return None, params
@@ -466,7 +471,10 @@ class SmartReminderAndroidService:
                             from app.services.learner_pwa_push import active_subscriptions
                             if await active_subscriptions(self.session, actor.user_id):
                                 language = user.language if user.language in {"uz", "ru", "tj"} else "ru"
-                                message, params = await self._message(actor, row, now)
+                                # The stored `review` key proves the claiming build opens Practice.
+                                from app.services.smart_reminder_messages import opens_practice
+                                message, params = await self._message(actor, row, now,
+                                                                      practice=opens_practice(row.get("content_key")))
                                 generic = notification_title(KEY_SMART_STUDY, language)
                                 await CourseNotificationService(self.session).record(
                                     user, key=KEY_SMART_STUDY, lang=language,

@@ -12,7 +12,9 @@ from app.db.models.desktop import DesktopDevice, DesktopSession
 from app.db.models.smart_reminder import SmartReminderCapability, SmartReminderRouting
 from app.db.models.user import User
 from app.services.desktop_auth_service import DesktopAuthService
-from app.services.smart_reminder_capabilities import SmartCapabilityPatch, SmartReminderCapabilityService
+from app.services.smart_reminder_capabilities import (
+    OBSERVATION_LIFETIME, OBSERVATION_REFRESH_AFTER, SmartCapabilityPatch, SmartReminderCapabilityService,
+)
 from app.services.smart_reminder_lifecycle import SmartReminderLifecycleService
 from app.services.smart_reminder_preferences import SmartReminderActor, SmartReminderError
 from tests import test_smart_reminder_lifecycle as fixtures
@@ -73,19 +75,43 @@ class CapabilityChecks:
         self.assertTrue((await self.capability(uid=3))['generation'] == 0)
         self.assertFalse(any(key in result for key in ('user_id', 'device_id', 'session_id', 'token', 'job_id', 'grant')))
 
-    async def test_observation_expiry_is_bounded_by_bearer_and_current_session(self):
+    async def test_observation_outlives_the_access_token_but_never_the_session(self):
+        # ALR-14 (b): bound to the 15-minute access token, the Android review,
+        # plan and claim never overlapped with the hourly phone worker.
         headers = await self.bearer()
         async with self.sessions() as session:
             auth = await DesktopAuthService(session, self.settings).authenticate(headers['Authorization'][7:])
+        async with self.sessions.begin() as session:
+            await session.execute(update(DesktopSession).where(DesktopSession.id == 'session-2').values(
+                expires_at=datetime.now(timezone.utc) + timedelta(days=30)))
+        before = datetime.now(timezone.utc)
         response = await self.client.patch(URL, headers=headers, json=self.observation())
         self.assertEqual(response.status_code, 200, response.text)
         until = datetime.fromisoformat(response.json()['expires_at'])
-        self.assertEqual(until, datetime.fromtimestamp(auth.claims['exp'], timezone.utc))
+        observed = datetime.fromisoformat(response.json()['observed_at'])
+        self.assertGreater(until, datetime.fromtimestamp(auth.claims['exp'], timezone.utc) + timedelta(hours=1))
+        self.assertEqual(until - observed, OBSERVATION_LIFETIME)
+        self.assertGreaterEqual(observed, before)
+        self.assertTrue(response.json()['fresh'])
         shorter = self.now + timedelta(seconds=30)
         async with self.sessions.begin() as session:
             await session.execute(update(DesktopSession).where(DesktopSession.id == 'session-2').values(expires_at=shorter))
         refreshed = await self.report(self.observation(1))
         self.assertEqual(datetime.fromisoformat(refreshed['expires_at']), shorter)
+
+    async def test_an_old_report_asks_for_a_new_one_while_its_authority_lasts(self):
+        await self.report()
+        async with self.sessions.begin() as session:
+            await session.execute(update(CAP).values(
+                observed_at=datetime.now(timezone.utc) - OBSERVATION_REFRESH_AFTER - timedelta(minutes=1),
+                expires_at=datetime.now(timezone.utc) + timedelta(hours=1)))
+        stale = await self.capability()
+        # The phone re-reports (fresh=false) before the facts stop counting.
+        self.assertFalse(stale['fresh'])
+        self.assertLess(datetime.now(timezone.utc), datetime.fromisoformat(stale['expires_at']))
+        refreshed = await self.report(self.observation(1))
+        self.assertTrue(refreshed['fresh'])
+        self.assertEqual(refreshed['generation'], 2)
 
     async def test_expired_observation_is_read_only_and_does_not_clear_known_denial(self):
         await self.report(self.observation(study_notifications_allowed=False))

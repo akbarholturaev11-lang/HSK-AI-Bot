@@ -23,9 +23,9 @@ async function push(value, corrupt = false) {
   await pending;
   return shown.at(-1);
 }
-async function click() {
+async function click(data) {
   let pending, closed = false;
-  handlers.notificationclick({notification:{close:() => {closed = true;}},waitUntil:p => {pending=p;}});
+  handlers.notificationclick({notification:{close:() => {closed = true;}, data},waitUntil:p => {pending=p;}});
   await pending;
   assert(closed);
 }
@@ -58,5 +58,14 @@ async function click() {
   assert.equal(focused,1);
   assert.deepEqual(navigated,['https://hsk.test/iphone-pwa/course?notice=1']);
   assert.equal(opened.length,1);
-  console.log('PWA push worker: localized content, Unicode, badge, tags and safe click passed');
+  // D36: the Practice target survives the push and the click; nothing else does.
+  assert.equal((await push({title:'🔁', body:'x', url:'/iphone-pwa/course?tab=mashq'})).data.url,'/iphone-pwa/course?tab=mashq');
+  for (const url of ['/iphone-pwa/course?tab=mashq&x=1', 'https://hsk.test/iphone-pwa/course?tab=mashq', '/iphone-pwa/course?tab=voice', 5]) {
+    assert.equal((await push({title:'🔁', body:'x', url})).data.url,'/iphone-pwa/course?notice=1');
+  }
+  windows = [];
+  await click({url:'/iphone-pwa/course?tab=mashq'});
+  await click({url:'https://evil.test/iphone-pwa/course?tab=mashq'});
+  assert.deepEqual(opened.slice(-2),['https://hsk.test/iphone-pwa/course?tab=mashq','https://hsk.test/iphone-pwa/course?notice=1']);
+  console.log('PWA push worker: localized content, Unicode, badge, tags, safe click and Practice target passed');
 })().catch(error => {console.error(error); process.exitCode=1;});

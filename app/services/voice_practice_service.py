@@ -1531,8 +1531,10 @@ class VoicePracticeService:
                     speech_hint=f"{target} ({target_pinyin})" if target_pinyin else target,
                     gemini_model=GEMINI_FAST_MODEL,
                     expect_chinese=True,
+                    pronunciation=True,
                 ),
-                timeout=35,
+                # Both STT attempts share this budget below the Android read deadline.
+                timeout=24,
             )
             record = await AIUsageBudgetService(self.session).record_usage(
                 telegram_id=telegram_id,
@@ -1630,6 +1632,7 @@ class VoicePracticeService:
                 user,
                 skill="pronunciation",
                 results=[{"hanzi": target, "correct": bool(correct)}],
+                source="voice",
             )
             await self.session.commit()
         except Exception:  # noqa: BLE001 — jadval yozuvi mashqni yiqitmasin

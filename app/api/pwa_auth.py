@@ -98,7 +98,7 @@ def _pwa_html(request: Request, path: str, headers: dict[str, str]) -> Response:
 # The reviewed shared HTML bytes MUST remain unchanged for source/translation
 # audit anchors. Inject PWA-only assets only after an authenticated route check.
 # The injected HTML is separately ETagged by its FULL bytes, not by file SHA.
-_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261129-82a16923d205\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261201-615072552750\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261129-82520244a222\"></script>\n".encode("utf-8")
+_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/assets/characters/hsk-pro-panda.css?v=20261214-b48b02e34932\">\n<script defer src=\"/assets/characters/hsk-pro-panda.js?v=20261214-4395f420130b\"></script>\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261214-8ad90624efcf\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261214-f5ae125b582c\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261129-82520244a222\"></script>\n".encode("utf-8")
 
 # Scope only to the verified browser PWA. The native first-paint skeleton
 # stays in course-v3.html; these are ONLY independent secondary section states.
@@ -275,6 +275,23 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
             else:
                 logging.getLogger(__name__).warning("pwa_telegram_sdk_tag_changed")
             source = _pwa_character_scripts_after_shell(source)
+            # Keep the original stylesheet order. WebKit otherwise queues
+            # shell styles behind the large deferred Mandarin audio index.
+            for asset in (b"course_v3_data/desktop-download", b"course_v3_data/profile-carousel",
+                          b"course_v3_data/rating-podium", b"course_v3_data/iphone-pwa-shake-report",
+                          b"assets/characters/hsk-lesson-presentation", b"assets/characters/hsk-character-motion"):
+                href = b'href="/' + asset + b'.css?'
+                source = source.replace(
+                    href, b"""media="print" onload="this.onload=null;this.media='all'" """ + href, 1,
+                )
+            # Preload the exact versioned URLs, without a second stylesheet
+            # or a separate list of version tokens.
+            early = b"".join(
+                tag.replace(b'rel="stylesheet"', b'rel="preload" as="style"')
+                for tag in re.findall(rb'<link [^>]+href="/[^"]+\.css\?[^"]+"[^>]*>', source + _PWA_INLINE_PRO_HTML)
+                if b'media=' not in tag and b'rel="stylesheet"' in tag
+            )
+            source = source.replace(b'<script defer src="/audio/words/', early + b'<script defer src="/audio/words/', 1)
             # The new upstream shell is already in shared HTML. Inject CSS
             # only for independent Rating/Friends/Profile loading boundaries.
             source = source.replace(b"</head>", _PWA_PROGRESSIVE_SECTIONS_CSS + b"</head>", 1)
@@ -533,6 +550,10 @@ class PwaLanguagePreference(BaseModel):
 class PwaGamificationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     timezone_offset_minutes: int
+
+
+class PwaRewardChestRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
 
 class PwaExitOfferAction(BaseModel):
@@ -1349,7 +1370,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 actor, _ = await PwaAuthService(db, settings_obj).actor(
                     request.cookies.get(PWA_SESSION_COOKIE),
                 )
-                result = await StudyMiniAppService(db).get_profile_payload(actor)
+                result = await StudyMiniAppService(db).get_profile_payload(
+                    actor, include_accuracy=request.headers.get("X-HSK-Profile") != "compact",
+                )
                 if result.get("ok"):
                     # Provider usernames are not PWA profile identities.
                     if isinstance(result.get("user"), dict):
@@ -2757,6 +2780,33 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
         except PwaAuthError as exc:
             return _error(exc)
 
+    @router.post("/api/v3/pwa/reward-chest/open")
+    async def pwa_reward_chest_open(request: Request):
+        """Open the same server-owned XP chest as the Mini App and Android.
+
+        Readiness, the XP amount and the once-per-milestone dedupe stay in
+        CourseGamificationService; the browser never shows a local reward.
+        """
+        try:
+            require_same_origin(request, settings_obj)
+            if request.headers.get("X-Telegram-Init-Data"):
+                raise PwaAuthError("pwa_request_invalid", status_code=422)
+            await _small_json(request, PwaRewardChestRequest, max_bytes=64)
+            from app.services.course_gamification_service import CourseGamificationService
+
+            async with session_factory() as db:
+                actor, _ = await PwaAuthService(db, settings_obj).mutation_actor(
+                    request.cookies.get(PWA_SESSION_COOKIE),
+                    request.headers.get("X-HSK-PWA-CSRF"),
+                )
+                result = await CourseGamificationService(db).open_reward_chest(actor)
+                await db.commit()
+            return JSONResponse(
+                result, status_code=200 if result.get("ok") else 400, headers=_NO_STORE,
+            )
+        except PwaAuthError as exc:
+            return _error(exc)
+
     @router.get("/api/v3/pwa/push/status")
     async def pwa_push_status(request: Request):
         try:
@@ -2872,10 +2922,12 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
         except PwaAuthError as exc:
             return _error(exc)
 
-    @router.post("/api/v3/pwa/bug-report")
-    async def pwa_bug_report(request: Request):
-        """PWA session/CSRF-specific transport to the existing native report inbox.
+    async def _learner_bug_report(request: Request, resolve_user, *, platform: str,
+                                  title: str, filename: str):
+        """One learner report transport for the iPhone PWA and the Telegram
+        Mini App, into the existing native report inbox.
 
+        ``resolve_user`` authenticates the caller before the body is read.
         Images are strictly opt-in at Send; shakes never create network writes.
         """
         import base64
@@ -2891,18 +2943,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
 
         admission = None
         try:
-            require_pwa_enabled(settings_obj)
-            require_same_origin(request, settings_obj)
-            if request.query_params or request.headers.get("X-Telegram-Init-Data"):
-                raise PwaAuthError("pwa_request_invalid", status_code=422)
-            # This learner report uses the authenticated PWA session and
-            # Telegram admin recipients; it must not depend on enabling the
-            # separate browser Admin PWA (which defaults to disabled).
             async with session_factory() as db:
-                actor, _ = await PwaAuthService(db, settings_obj).mutation_actor(
-                    request.cookies.get(PWA_SESSION_COOKIE),
-                    request.headers.get("X-HSK-PWA-CSRF"),
-                )
+                actor = await resolve_user(db)
                 report = await _small_json(request, PwaBugReport, max_bytes=800 * 1024)
             description = report.description.strip()
             if not 5 <= len(description) <= 2000 or len(report.app_version) > 40 or len(report.screen) > 80:
@@ -2924,7 +2966,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 admission = await reserve_native_report(
                     session_factory, user_id=actor.id, description=description,
                     app_version=report.app_version, screen=report.screen,
-                    screenshot=screenshot, submitted_platform="iphone_pwa",
+                    screenshot=screenshot, submitted_platform=platform,
                 )
             except NativeReportRateLimited:
                 raise PwaAuthError("pwa_report_rate_limited", status_code=429)
@@ -2935,7 +2977,6 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             recipients = AdminNotifyService()._feedback_recipient_ids()
             if not recipients:
                 raise PwaAuthError("pwa_report_unavailable", status_code=503)
-            title = "🐞 HSK AI iPhone PWA — muammo xabari"
             message = (
                 f"{title}\n🆔 User ID: {actor.id}\n"
                 f"📱 Versiya: {escape(report.app_version)}\n"
@@ -2948,7 +2989,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     if screenshot is not None:
                         await bot.send_photo(
                             chat_id=recipient,
-                            photo=BufferedInputFile(screenshot, filename="iphone-pwa-report.jpg"),
+                            photo=BufferedInputFile(screenshot, filename=filename),
                             caption=title,
                         )
                     await bot.send_message(chat_id=recipient, text=message)
@@ -2964,7 +3005,7 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
         except PwaAuthError as exc:
             failure = exc
         except Exception as exc:
-            # Never log report text, image bytes, cookies or CSRF.
+            # Never log report text, image bytes, cookies, CSRF or initData.
             logging.getLogger(__name__).error(
                 "PWA bug report failed (%s)", type(exc).__name__,
             )
@@ -2977,6 +3018,60 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     "PWA report outcome failed (%s)", type(exc).__name__,
                 )
         return _error(failure)
+
+    @router.post("/api/v3/pwa/bug-report")
+    async def pwa_bug_report(request: Request):
+        """PWA session/CSRF-specific transport to the existing native report inbox."""
+        try:
+            require_pwa_enabled(settings_obj)
+            require_same_origin(request, settings_obj)
+            if request.query_params or request.headers.get("X-Telegram-Init-Data"):
+                raise PwaAuthError("pwa_request_invalid", status_code=422)
+        except PwaAuthError as exc:
+            return _error(exc)
+
+        # This learner report uses the authenticated PWA session and
+        # Telegram admin recipients; it must not depend on enabling the
+        # separate browser Admin PWA (which defaults to disabled).
+        async def resolve(db):
+            actor, _ = await PwaAuthService(db, settings_obj).mutation_actor(
+                request.cookies.get(PWA_SESSION_COOKIE),
+                request.headers.get("X-HSK-PWA-CSRF"),
+            )
+            return actor
+
+        return await _learner_bug_report(
+            request, resolve, platform="iphone_pwa",
+            title="🐞 HSK AI iPhone PWA — muammo xabari", filename="iphone-pwa-report.jpg",
+        )
+
+    @router.post("/api/miniapp/bug-report")
+    async def miniapp_bug_report(request: Request):
+        """NXT-019: the same shake/report sheet inside the Telegram Mini App.
+
+        Signed Telegram initData is the only identity; no cookie or caller ID.
+        """
+        from app.repositories.user_repo import UserRepository
+        from app.services.telegram_webapp_auth import extract_verified_webapp_user_id
+
+        if request.query_params:
+            return _error(PwaAuthError("pwa_request_invalid", status_code=422))
+        telegram_id = extract_verified_webapp_user_id(
+            request.headers.get("X-Telegram-Init-Data", ""), getattr(settings_obj, "BOT_TOKEN", ""),
+        )
+        if not telegram_id:
+            return _error(PwaAuthError("invalid_telegram_init_data", status_code=401))
+
+        async def resolve(db):
+            actor = await UserRepository(db).get_by_telegram_id(telegram_id)
+            if actor is None or getattr(actor, "status", None) == "blocked":
+                raise PwaAuthError("access_start_first", status_code=404)
+            return actor
+
+        return await _learner_bug_report(
+            request, resolve, platform="telegram_miniapp",
+            title="🐞 HSK AI Telegram Mini App — muammo xabari", filename="telegram-miniapp-report.jpg",
+        )
 
     @router.get("/api/v3/pwa/feedback/available")
     async def pwa_feedback_available(request: Request):

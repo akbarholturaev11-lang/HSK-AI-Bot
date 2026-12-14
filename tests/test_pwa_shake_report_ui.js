@@ -33,8 +33,11 @@ assert(page.includes("window.HskPwaShake.settingsRowHtml()"));
 assert(page.includes('layer.id="pwa-practice-layer"'));
 // NXT-001 2.8: Voice keeps the entry panda; word pages add it after 300 ms; hubs draw a skeleton.
 assert(page.includes('entry.innerHTML=word||PRACTICE_COVER[kind]?"":renderStudyPreparing()'));
-assert(js.includes('var onCourse = location.pathname === "/iphone-pwa/course"'));
+assert(js.includes('var onCourse = location.pathname === "/iphone-pwa/course" || TG_HOST'));
 assert(js.includes("navigator.standalone"));
+// NXT-019: the Telegram course is the only other host, top window + initData only.
+assert(js.includes('(location.pathname === "/course-v3.html" || location.pathname === "/course-v3") &&\n    window.parent === window && !!(TG && TG.initData)'));
+assert(js.includes("if (!standalone && !TG_HOST) return;"),"browser tabs outside both hosts never listen");
 assert(js.includes("window.parent !== window || window.HskPwaShake"),"nested PWA iframes cannot open duplicate sheets");
 assert(js.includes('"#pwa-checkout-layer, #sheet.on, #paywall.on, "'),"checkout and sensitive overlays block automatic capture");
 assert(!js.includes('"#pwa-checkout-layer, #sheet.on, #paywall.on, #flow.on, "'),"active lesson flow must remain eligible for capture");
@@ -45,7 +48,7 @@ assert(js.includes('if (onCourse && (screen !== expectedScreen ||'),"tab switch 
 assert(js.includes('canvas.width = 0; canvas.height = 0;'),"privacy-rejected canvas memory is released");
 assert(js.includes('backTarget: function () { return root.hidden ? null : root; }'),"sheet exposes back stack target");
 assert(js.includes('close: close'),"sheet back dispatch closes only the active report");
-assert(page.includes('{id:"pwa-shake",target:function(){return PWA_COURSE_HOST&&window.HskPwaShake&&HskPwaShake.backTarget()}'),"shake report has PWA-only back priority");
+assert(page.includes('{id:"pwa-shake",target:function(){return window.HskPwaShake&&HskPwaShake.backTarget()}'),"shake report has back priority on both hosts");
 assert(page.indexOf('{id:"pwa-shake"') < page.indexOf('{id:"pwa-checkout-layer"'),"report closes before checkout");
 assert(js.includes('matchMedia("(display-mode: standalone)")'));
 assert(js.includes('DeviceMotionEvent.requestPermission()'));
@@ -78,11 +81,15 @@ assert(checkout.includes("html.hsk-pwa-browser .bottom{padding-bottom:max(30px,e
 assert(page.includes("html.hsk-pwa-browser #pwa-checkout-layer{padding-bottom:0}"),"parent embedded checkout must not reserve bottom safe area twice");
 assert(!checkout.includes("html.hsk-pwa-browser .bottom{bottom:-"),"avoid unsafe offscreen positioning");
 assert(js.includes('screenshot_data_url: snapshot && (!checked || checked.checked) ? snapshot : ""'));
-assert(js.includes('await fetch("/api/v3/pwa/bug-report"'));
+assert(js.includes('await fetch(TG_HOST ? "/api/miniapp/bug-report" : "/api/v3/pwa/bug-report"'));
 assert(js.includes('method:"POST"'));
-assert(js.includes('"X-HSK-PWA-CSRF":session.csrf'));
-assert(!js.includes('"X-Telegram-Init-Data"'));
+assert(js.includes('headers["X-HSK-PWA-CSRF"] = session.csrf;'));
+assert(js.includes('headers["X-Telegram-Init-Data"] = TG.initData;'),"Telegram reports carry signed initData only");
+assert(js.includes('app_version:TG_HOST ? "telegram-miniapp" : "iphone-pwa"'));
+assert(js.includes('"hskai.tg.shake.v1."'),"Telegram preference never shares the PWA key");
 assert(backend.includes('@router.post("/api/v3/pwa/bug-report")'));
+assert(backend.includes('@router.post("/api/miniapp/bug-report")'));
+assert(backend.includes('platform="telegram_miniapp"'));
 assert(backend.includes('await PwaAuthService(db, settings_obj).mutation_actor('));
 assert(backend.includes("await reserve_native_report("));
 assert(backend.includes("screenshot.startswith(b"));

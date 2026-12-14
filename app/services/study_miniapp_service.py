@@ -125,7 +125,7 @@ class StudyMiniAppService:
             "gamification": gamification,
         }
 
-    async def get_profile_payload(self, telegram_id: int) -> dict:
+    async def get_profile_payload(self, telegram_id: int, *, include_accuracy: bool = True) -> dict:
         user = (await self.user_repo.get_by_actor(telegram_id)
                 if account_user_id(telegram_id) is not None
                 else await self.user_repo.get_by_telegram_id(telegram_id))
@@ -138,9 +138,11 @@ class StudyMiniAppService:
         features = await CourseMiniAppAccessService(self.session).get_entitlements(user)
         progress = await self.progress_repo.get_by_user_id(user.id)
         support_url = await get_admin_contact_url(self.session)
-        accuracy = await CourseAnswerAccuracyService(self.session).summarize(
-            user_id=user.id, timezone_offset_minutes=profile.timezone_offset_minutes,
-        )
+        accuracy = {}
+        if include_accuracy:
+            accuracy["answer_accuracy"] = await CourseAnswerAccuracyService(self.session).summarize(
+                user_id=user.id, timezone_offset_minutes=profile.timezone_offset_minutes,
+            )
         mistakes_result = await self.session.execute(
             select(func.coalesce(func.sum(CourseMistake.wrong_count - CourseMistake.resolved_count), 0)).where(
                 CourseMistake.user_id == user.id,
@@ -176,7 +178,7 @@ class StudyMiniAppService:
                 "weekly_xp": gamification["weekly_xp"],
                 "completed_lessons": int(getattr(progress, "completed_lessons_count", 0) or 0),
                 "mistakes": int(mistakes_result.scalar_one() or 0),
-                "answer_accuracy": accuracy,
+                **accuracy,
             },
             "subscription": {
                 "status": "active" if paid else access_state,

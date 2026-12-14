@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pomp.hskai.R
+import com.pomp.hskai.core.design.components.HskSectionTitle
 import com.pomp.hskai.core.design.components.HskContentSkeleton
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.settings.AppSettings
@@ -169,15 +170,18 @@ fun ReadyPhrasesScreen(
             .navigationBarsPadding()
             .padding(horizontal = 16.dp),
     ) {
-        // A compact back control is enough here; search is the primary content.
-        IconButton(
-            onClick = onBack,
-            modifier = Modifier.padding(top = 4.dp, bottom = 6.dp).size(44.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.hsk_common_action_back),
-            )
+            IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.hsk_common_action_back),
+                )
+            }
+            HskSectionTitle(stringResource(R.string.hsk_course_ready_phrases), Modifier.weight(1f))
         }
         OutlinedTextField(
             value = query,

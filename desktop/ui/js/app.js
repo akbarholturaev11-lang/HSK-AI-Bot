@@ -3094,46 +3094,11 @@ function userInitials(name) {
     .join("");
 }
 
-function safeImageUrl(value) {
-  const raw = String(value || "").trim();
-  if (!raw) return "";
-  try {
-    const url = new URL(raw, globalThis.location?.href || "http://localhost/");
-    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
-  } catch {
-    return "";
-  }
-}
-
-function userAvatarSource(user) {
-  const direct = safeImageUrl(user?.avatar_url || user?.photo_url || "");
-  if (direct) return direct;
-  const telegramId = Number(user?.telegram_id || 0);
-  if (
-    Number.isInteger(telegramId) &&
-    telegramId > 0 &&
-    globalThis.location?.protocol?.startsWith("http")
-  ) {
-    return `/api/v3/avatar/${telegramId}`;
-  }
-  return "";
-}
-
 function renderUserAvatar(container, user) {
   if (!container) return;
   container.replaceChildren(
     document.createTextNode(userInitials(user?.name || user?.avatar)),
   );
-  const src = userAvatarSource(user);
-  if (!src) return;
-  const image = document.createElement("img");
-  image.alt = "";
-  image.loading = "lazy";
-  image.addEventListener("load", () => container.replaceChildren(image), {
-    once: true,
-  });
-  image.addEventListener("error", () => image.remove(), { once: true });
-  image.src = src;
 }
 
 function profileStatCard(value, label, delta = "") {

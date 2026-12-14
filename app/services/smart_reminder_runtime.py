@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from aiogram.exceptions import TelegramForbiddenError
 from sqlalchemy import and_, or_, select
 
+from app.db.models.android_push import AndroidPushToken
 from app.db.models.smart_reminder import SmartReminderRouting
 from app.db.models.user import User
 from app.services.smart_reminder_android import SmartReminderAndroidService, read_android_admission
@@ -33,12 +34,37 @@ from app.services.smart_reminder_telegram_content import send_telegram_content
 
 logger = logging.getLogger(__name__)
 ADMISSION_BATCH = 8
+# ALR-14 (b): one data-only FCM hint per due Android job wakes the phone's
+# existing claim worker at the planned time instead of its next hourly run.
+# A hint carries no authority (the claim decides); a repeat after a process
+# restart finds the job claimed or answers nothing.
+ANDROID_WAKE_BATCH = 32
+ANDROID_WAKE_TTL = timedelta(minutes=30)
+ANDROID_WAKE_MEMORY = 4096
+# Production 2026-12-14: with ~1,100 reviewed accounts and 16 per one-minute
+# tick, a due Telegram/PWA job waited for its account's round-robin turn:
+# median 40 minutes and p90 69 minutes after the personal time. Due work is
+# now served first each tick, within a share of the tick timeout so that a
+# backlog never times the tick out (three timeouts pause the rollout).
+DUE_BATCH = 64
+WORK_BUDGET = 0.6
+
+
+async def send_android_wake(settings, sessions, targets, *, ttl_seconds):
+    """FCM delivery of the hints; returns one acceptance flag per target."""
+    from app.services.android_push_service import AndroidPushService
+    async with sessions() as session:
+        push = AndroidPushService(session, settings)
+        if not push.configured:
+            return [False] * len(targets)
+        return [result.accepted for result in await push.send_batch(targets, ttl_seconds=ttl_seconds)]
 
 
 class SmartReminderRuntime:
     def __init__(self, settings, sessions, *, enabled=False, calibration=None,
                  history_window=None, coverage_reader=None, android_admission_reader=None,
-                 telegram_send=None, clock=None, interval=60, timeout=30, batch=16, admission=False):
+                 telegram_send=None, clock=None, interval=60, timeout=30, batch=16, admission=False,
+                 android_wake=None):
         if (interval <= 0 or timeout <= 0 or type(batch) is not int or not 1 <= batch <= 128 or
                 history_window is not None and (not isinstance(history_window, timedelta) or history_window <= timedelta(0))):
             raise ValueError('Positive bounded runtime settings required')
@@ -46,6 +72,8 @@ class SmartReminderRuntime:
         self.calibration, self.history_window = calibration, history_window
         self.coverage_reader, self.android_admission_reader = coverage_reader, android_admission_reader
         self.telegram_send = telegram_send
+        self.android_wake = android_wake
+        self._woken = {}
         # Explicit: only the production rules runtime moves accounts itself.
         self.admission = admission is True
         self.clock = clock or (lambda: datetime.now(timezone.utc))
@@ -65,6 +93,11 @@ class SmartReminderRuntime:
     @property
     def telegram_ready(self):
         return callable(self.telegram_send) and getattr(self.settings, 'SMART_REMINDER_TELEGRAM_ENABLED', False) is True
+
+    @property
+    def android_wake_ready(self):
+        return (callable(self.android_wake) and callable(self.android_admission_reader) and
+                getattr(self.settings, 'SMART_REMINDER_ANDROID_WAKE_ENABLED', False) is True)
 
     @property
     def pwa_ready(self):
@@ -188,7 +221,68 @@ class SmartReminderRuntime:
 
         return await planner.telegram.dispatch(telegram_actor, lease, send, history_since=since)
 
+    async def _due(self, stage):
+        """Accounts whose planned Telegram/PWA job is due now, oldest first."""
+        now = _aware_utc(self.clock())
+        async with self.sessions() as session:
+            rows = (await session.scalars(select(JOB.c.user_id).where(
+                JOB.c.state == 'pending', JOB.c.scheduled_at <= now, JOB.c.expires_at > now,
+                JOB.c.category == 'study', JOB.c.selected_channel.in_(('telegram', 'pwa')))
+                .order_by(JOB.c.scheduled_at, JOB.c.id).limit(DUE_BATCH))).all()
+        return list(dict.fromkeys(uid for uid in rows if rollout_cohort(uid) < stage))
+
+    def _monotonic(self):
+        return asyncio.get_running_loop().time()
+
+    async def _serve(self, user_ids, results, deadline):
+        """Serve accounts in order until the budget is spent; returns how many started."""
+        started = 0
+        for user_id in user_ids:
+            if not self.ready or self._monotonic() >= deadline: break
+            started += 1
+            try:
+                results.append(await self._account(user_id))
+            except SmartReminderError:
+                # An ordinary per-account guard (no actor, deletion pending...).
+                continue
+            except Exception:
+                # No account, destination, token, SQL error or reader content.
+                logger.warning('Smart runtime account unavailable')
+                await self.rollout.account_failed()
+        return started
+
+    async def _wake_android(self):
+        """Hint each due, unclaimed Android job's selected phone once."""
+        now = _aware_utc(self.clock())
+        for job_id, sent in list(self._woken.items()):
+            if sent <= now - timedelta(days=1):
+                del self._woken[job_id]
+        async with self.sessions() as session:
+            version = self.android(session).policy_version
+            rows = (await session.execute(select(JOB.c.id, JOB.c.local_day, JOB.c.selected_device_id,
+                JOB.c.expires_at, AndroidPushToken.token).join(AndroidPushToken,
+                AndroidPushToken.device_id == JOB.c.selected_device_id).where(
+                JOB.c.state == 'pending', JOB.c.scheduled_at <= now, JOB.c.expires_at > now,
+                JOB.c.category == 'study', JOB.c.selected_channel == 'android',
+                JOB.c.policy_version == version).order_by(JOB.c.scheduled_at, JOB.c.id)
+                .limit(ANDROID_WAKE_BATCH + len(self._woken)))).mappings().all()
+        rows = [row for row in rows if row['id'] not in self._woken][:ANDROID_WAKE_BATCH]
+        if not rows or not self.ready:
+            return 0
+        from app.services.android_push_service import AndroidPushTarget
+        targets = [AndroidPushTarget(token=row['token'], device_id=row['selected_device_id'], data={
+            'kind': 'smart_study_reminder', 'version': '1', 'job_id': row['id'],
+            'local_day': row['local_day'].isoformat()}) for row in rows]
+        ttl = max(60, min(int(ANDROID_WAKE_TTL.total_seconds()),
+                          int(min(_utc(row['expires_at']) for row in rows).timestamp() - now.timestamp())))
+        accepted = await self.android_wake(targets, ttl_seconds=ttl)
+        for row, ok in zip(rows, accepted):
+            if ok is True and len(self._woken) < ANDROID_WAKE_MEMORY:
+                self._woken[row['id']] = now
+        return sum(1 for ok in accepted if ok is True)
+
     async def _tick(self):
+        deadline = self._monotonic() + self.timeout * WORK_BUDGET
         stage = await self.rollout.heartbeat()
         if stage < 1:
             return ()
@@ -203,17 +297,20 @@ class SmartReminderRuntime:
                 logger.warning('Smart runtime admission unavailable')
                 await self.rollout.account_failed()
         results = []
-        for user_id in await self._page(stage):
-            if not self.ready: break
+        if self.android_wake_ready:
             try:
-                results.append(await self._account(user_id))
-            except SmartReminderError:
-                # An ordinary per-account guard (no actor, deletion pending...).
-                continue
+                await self._wake_android()
             except Exception:
-                # No account, destination, token, SQL error or reader content.
-                logger.warning('Smart runtime account unavailable')
-                await self.rollout.account_failed()
+                logger.warning('Smart runtime Android wake unavailable')
+        due = await self._due(stage)
+        if await self._serve(due, results, deadline) == len(due) and self.ready and self._monotonic() < deadline:
+            # The round-robin page plans each reviewed account's next job.
+            before, served = self._cursor, set(due)
+            page = [user_id for user_id in await self._page(stage) if user_id not in served]
+            started = await self._serve(page, results, deadline)
+            if started < len(page):
+                # Unserved page accounts keep their turn on the next tick.
+                self._cursor = page[started - 1] if started else before
         return tuple(results)
 
     async def tick(self):
@@ -259,7 +356,8 @@ def build_rules_runtime(settings, sessions, bot):
     return SmartReminderRuntime(settings, sessions, enabled=True, calibration=OBSERVED_RULES,
         history_window=window, coverage_reader=read_observed_learning,
         android_admission_reader=partial(read_android_admission, history_window=window),
-        telegram_send=partial(send_telegram_content, bot), admission=True)
+        telegram_send=partial(send_telegram_content, bot), admission=True,
+        android_wake=partial(send_android_wake, settings, sessions))
 
 
 def android_delivery(app, session, settings, sessions):

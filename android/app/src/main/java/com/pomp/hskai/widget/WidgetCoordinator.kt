@@ -125,11 +125,20 @@ object WidgetIntents {
     const val SMART_PROOF = "smart_study_open_proof"
     const val SMART_EPOCH = "smart_study_open_epoch"
 
-    fun open(context: Context, source: String, courseOnly: Boolean = false): Intent =
+    fun open(
+        context: Context,
+        source: String,
+        courseOnly: Boolean = false,
+        destination: AppDestination? = null,
+    ): Intent =
         Intent(context, MainActivity::class.java).apply {
             action = Intent.ACTION_VIEW
-            data = Uri.parse(DeepLinkRouter.uriFor(if (courseOnly) AppDestination.Course else AppDestination.CurrentLesson))
+            data = Uri.parse(DeepLinkRouter.uriFor(target(courseOnly, destination)))
             putExtra(SOURCE, source)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
+
+    /** An explicit destination wins; otherwise the course or the current lesson, as before. */
+    fun target(courseOnly: Boolean, destination: AppDestination?): AppDestination =
+        destination ?: if (courseOnly) AppDestination.Course else AppDestination.CurrentLesson
 }

@@ -2,6 +2,17 @@
 
 Execution evidence is in the [Master Plan](SMART_REMINDER_MASTER_PLAN.md).
 
+> **Delivery fix (2026-12-14, ALR-14 b, `openspec/changes/smart-reminder-android-delivery`).**
+> Production had never issued an Android Smart grant: the capability report
+> expired with the 15-minute access token, and the review and the planned job
+> were capped by it, while the phone reports and claims once an hour. A report
+> now needs a valid bearer but lives 36 hours (never past the device session);
+> `fresh` turns false at 20 hours so an active phone re-reports first. The
+> runtime sends the `smart_study_reminder` hint when a job is due (kill switch
+> `SMART_REMINDER_ANDROID_WAKE_ENABLED`). A working Telegram path stays the
+> account owner, and phones are destinations only for a native (`held`) owner.
+> All claim checks below are unchanged.
+
 > **Current production status (2026-11-05, Master Plan §17.96–§17.99).** The
 > production runtime wires the real admission reader and delivery factory, and
 > its automatic admission calls `review_android`/`refresh` for accounts whose

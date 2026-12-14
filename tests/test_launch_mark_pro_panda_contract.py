@@ -82,6 +82,15 @@ class LaunchMarkContractTests(unittest.TestCase):
     def test_launch_mark_stays_unwired_and_existing_pro_panda_wiring_is_scoped(self):
         for name in ("course-v3.html", "course_v3_li_onboarding.html", "iphone-pwa-login.html"):
             text = (STATIC / name).read_text(encoding="utf-8")
+            if name == "course-v3.html":
+                # NXT-019: Telegram has no server injection, so the shared inline
+                # Pro sheet brings its panda itself, only when a limit opens it.
+                # Nothing else on the course page may load or mount the panda.
+                start = text.index("function loadTelegramInlinePro(){")
+                end = text.index("function openSubscriptionPage(", start)
+                loader, text = text[start:end], text[:start] + text[end:]
+                self.assertIn('href:"/assets/characters/hsk-pro-panda.css?v=', loader)
+                self.assertIn('window.HSKProPanda?null:add("script",{src:"/assets/characters/hsk-pro-panda.js?v=', loader)
             self.assertNotIn("hsk-launch-mark", text, name)
             self.assertNotIn("hsk-pro-panda", text, name)
         self.assertIn('id="hsk-launch-splash"', (STATIC / "course-v3.html").read_text(encoding="utf-8"))
@@ -89,10 +98,12 @@ class LaunchMarkContractTests(unittest.TestCase):
                    for p in ANDROID.rglob("*.kt")
                    if p.name not in {"HskLaunchMark.kt", "ProPanda.kt", "HskProGlint.kt"}}
         self.assertEqual([], [name for name, text in sources.items() if "HskLaunchMark(" in text])
-        # Already wired on main in PR #348. Preserve that approved consumer;
-        # reject an accidental rollout of this separate component elsewhere.
-        self.assertEqual(["feature/limit/SectionLimitOverlay.kt"],
-                         [name for name, text in sources.items() if "ProPanda(" in text])
+        self.assertEqual(
+            {"feature/limit/SectionLimitOverlay.kt", "feature/onboarding/LiTrialIntroduction.kt"},
+            {name for name, text in sources.items() if "ProPanda(" in text},
+        )
+        self.assertIn('HSKProPanda.mount(panda,{pose:pose,burst:pose==="celebrate"})', INLINE_PRO)
+
 
 
 class ProPandaContractTests(unittest.TestCase):

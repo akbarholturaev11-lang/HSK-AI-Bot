@@ -155,7 +155,7 @@ CLIENT_SITES = frozenset({
     # self-checks
     "queue", "backend_writer",
 })
-INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider", "learning_loop_retention", "v3_loop_mastery", "v3_loop_result", "v3_loop_result_evidence", "v3_loop_result_baseline", "v3_loop_plan", "v3_loop_next"})
+INTEGRATION_SITES = frozenset({"lava_webhook", "lava_ledger", "ai_provider", "voice_provider", "tts_provider", "learning_loop_retention", "v3_loop_mastery", "v3_loop_result", "v3_loop_result_evidence", "v3_loop_result_baseline", "v3_loop_plan", "v3_loop_next", "srs_review_evidence"})
 
 # Exact learner route path -> (feature_code, site_code). Generated once from the
 # source inventory (task 1.1) and reviewed; each new learner route adds one line.
@@ -192,6 +192,7 @@ ROUTE_MAP = {
     "/api/account-deletion/start": ("auth_session", "account_deletion_start"),
     "/api/account-deletion/status": ("auth_session", "account_deletion_status"),
     "/api/miniapp/access": ("app_shell", "miniapp_access"),
+    "/api/miniapp/bug-report": ("feedback", "miniapp_bug_report"),
     "/api/miniapp/challenges": ("practice", "miniapp_challenges"),
     "/api/miniapp/challenges/{challenge_id}/respond": ("practice", "miniapp_challenges_x_respond"),
     "/api/miniapp/challenges/{challenge_id}/start": ("practice", "miniapp_challenges_x_start"),
@@ -216,6 +217,8 @@ ROUTE_MAP = {
     "/api/payments/lava/webhook": ("checkout_payments", "payments_lava_webhook"),
     "/api/subscription-miniapp/discount-start": ("subscription_entries", "subscription_miniapp_discount_start"),
     "/api/subscription-miniapp/event": ("subscription_entries", "subscription_miniapp_event"),
+    "/api/subscription-miniapp/exit-offer": ("checkout_payments", "subscription_miniapp_exit_offer"),
+    "/api/subscription-miniapp/inline-opened": ("subscription_entries", "subscription_miniapp_inline_opened"),
     "/api/subscription-miniapp/lava/cancel": ("checkout_payments", "subscription_miniapp_lava_cancel"),
     "/api/subscription-miniapp/lava/start": ("checkout_payments", "subscription_miniapp_lava_start"),
     "/api/subscription-miniapp/lava/status": ("checkout_payments", "subscription_miniapp_lava_status"),
@@ -322,7 +325,6 @@ ROUTE_MAP = {
     "/api/v3/android/voice/session/start": ("voice_practice", "v3_android_voice_session_start"),
     "/api/v3/android/voice/status": ("voice_practice", "v3_android_voice_status"),
     "/api/v3/apps/public-status": ("distribution_handoff", "v3_apps_public_status"),
-    "/api/v3/avatar/{telegram_id}": ("app_shell", "v3_avatar_x"),
     "/api/v3/clientlog": ("app_shell", "v3_clientlog"),
     "/api/v3/course-tracks": ("course_track_selection", "v3_course_tracks"),
     "/api/v3/course-tracks/promo-shown": ("course_track_selection", "v3_course_tracks_promo_shown"),
@@ -358,6 +360,7 @@ ROUTE_MAP = {
     "/api/v3/native/course-tracks": ("course_track_selection", "v3_native_course_tracks"),
     "/api/v3/native/course-tracks/promo-shown": ("course_track_selection", "v3_native_course_tracks_promo_shown"),
     "/api/v3/native/course-tracks/switch": ("course_track_selection", "v3_native_course_tracks_switch"),
+    "/api/v3/profile": ("app_shell", "v3_telegram_profile"),
     "/api/v3/notify": ("notifications", "v3_notify"),
     "/api/v3/practice/ad-gate": ("practice", "v3_practice_ad_gate"),
     "/api/v3/practice/complete": ("practice", "v3_practice_complete"),
@@ -425,6 +428,7 @@ ROUTE_MAP = {
     "/api/v3/pwa/push/revoke": ("app_shell", "v3_pwa_push_revoke"),
     "/api/v3/pwa/push/status": ("app_shell", "v3_pwa_push_status"),
     "/api/v3/pwa/push/subscribe": ("app_shell", "v3_pwa_push_subscribe"),
+    "/api/v3/pwa/reward-chest/open": ("learning_rewards", "v3_pwa_reward_chest_open"),
     "/api/v3/pwa/subscription/discount-start": ("subscription_entries", "v3_pwa_subscription_discount_start"),
     "/api/v3/pwa/subscription/event": ("subscription_entries", "v3_pwa_subscription_event"),
     "/api/v3/pwa/subscription/exit-offer": ("subscription_entries", "v3_pwa_subscription_exit_offer"),

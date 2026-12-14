@@ -202,12 +202,15 @@ class ProfileSettingsUxTest {
         compose.runOnIdle { assertEquals(listOf(goal), goals) }
     }
 
-    @Test fun proBadgeSitsAtTheTrailingEdgeBesideTheName() {
+    @Test fun avatarNameAndProBadgeStackInTheCenteredProfileHeader() {
         compose.setContent { PompHskAiTheme { Profile() } }
-        val name = compose.onNodeWithText("Test learner").fetchSemanticsNode().boundsInRoot
-        val badge = compose.onNodeWithTag("profile-access-badge").fetchSemanticsNode().boundsInRoot
-        assertTrue(badge.left >= name.right)
-        assertTrue(badge.top < name.bottom && badge.bottom > name.top)
+        val avatar = compose.onNodeWithTag("profile-edit-avatar").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val name = compose.onNodeWithText("Test learner").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val badge = compose.onNodeWithTag("profile-access-badge").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue("The name sits below the avatar", name.top >= avatar.bottom)
+        assertTrue("The badge sits below the name without overlap", badge.top >= name.bottom)
+        assertEquals("Name centered under the avatar", avatar.center.x, name.center.x, 2f)
+        assertEquals("Badge centered under the avatar", avatar.center.x, badge.center.x, 2f)
     }
 
     @Test fun pullDownRefreshesTheProfileWithoutOpeningSettingsOrWritingTheAccount() {

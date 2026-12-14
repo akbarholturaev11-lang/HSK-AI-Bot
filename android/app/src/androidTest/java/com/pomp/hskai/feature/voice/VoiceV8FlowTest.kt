@@ -2,6 +2,7 @@ package com.pomp.hskai.feature.voice
 
 import android.Manifest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -77,6 +78,11 @@ class VoiceV8FlowTest {
         instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.RECORD_AUDIO)
         setV8(VoiceUiState(status = status, isLoading = false, remainingLimit = 3))
         compose.runOnIdle { assertEquals(1, starts) }
+        for (label in listOf(R.string.hsk_course_voice_v8_topics_open, R.string.hsk_course_course_voice_inline_settings)) {
+            val target = compose.onNodeWithContentDescription(context.getString(label)).getUnclippedBoundsInRoot()
+            assertTrue("Flat Voice icons keep their touch targets",
+                target.right - target.left >= 48.dp && target.bottom - target.top >= 48.dp)
+        }
     }
 
     @Test fun aSpentAllowanceNeverStartsAndXLeavesAtOnce() {

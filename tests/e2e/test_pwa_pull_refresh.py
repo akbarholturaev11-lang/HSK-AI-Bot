@@ -106,7 +106,7 @@ class RefreshPage(ProPage):
 # A finger on the page: touchstart at y=200, then each offset in turn, one per frame.
 # Returns the ring's state before the release (the release itself is optional).
 PULL_JS = """([offsets, release]) => new Promise(resolve => {
-  const x = 195, target = document.elementFromPoint(x, 240) || document.body;
+  const x = 195, target = (window.__ptrTarget && document.querySelector(window.__ptrTarget)) || document.elementFromPoint(x, 240) || document.body;
   const fire = (type, y) => { const ev = new Event(type, {bubbles: true, cancelable: true});
     const t = {clientX: x, clientY: y, screenX: x, screenY: y, target, identifier: 1};
     Object.defineProperty(ev, 'touches', {value: type === 'touchend' ? [] : [t]});
@@ -359,3 +359,137 @@ def test_reduced_motion_shows_a_still_full_ring(browser):
     fixture.mode.clear()
     fixture.release_held()
     wait_idle(page)
+
+
+def test_swipe_started_on_sticky_plan_reloads_only_verified_plan_data(browser):
+    fixture = RefreshPage()
+    fixture.data["today"] = {
+        "goal_xp": 50, "done_xp": 0,
+        "tasks": [{"type": "continue_lesson", "available": True, "done": False, "ref": "hsk1:2"}],
+    }
+    page = fixture.open(browser)
+    page.locator("#s-course .tplan .tnode").wait_for()
+    page.evaluate(PROBE_JS, TABS["course"][0])
+    page.evaluate("window.__ptrTarget='#s-course .tplan .tnode'; window.scrollTo(0, 210)")
+    page.wait_for_function("window.scrollY > 0")
+    fixture.data["today"]["done_xp"] = 20
+    fixture.data["today"]["tasks"][0]["done"] = True
+    before = len(fixture.reads)
+    assert page.evaluate(PULL_JS, [[65, 120, 150], True])["state"] == "armed"
+    wait_idle(page)
+    assert fixture.reads[before:] == ["map"]
+    assert page.locator("#s-course .tplan .tplan-h b").inner_text() == "20"
+    assert page.evaluate("MAP.today.tasks[0].done") is True
+    assert not page.errors
+
+
+def test_settings_has_no_profile_duplicate_and_course_goal_opens_locally(browser):
+    fixture = RefreshPage()
+    page = fixture.open(browser)
+    page.locator("#goalring").click()
+    assert page.locator("#sheet.on .daily-xp-options").is_visible()
+    assert page.evaluate("SCREEN") == "course"
+    page.keyboard.press("Escape")
+    page.evaluate("App.show('profile'); App.openSettings()")
+    assert page.locator("#s-settings.on .settings-section .srow").count() >= 4
+    assert page.locator("#s-settings .pwa-set-profile, #s-settings [onclick*=pwaProfileEdit]").count() == 0
+    assert not page.errors
+
+
+def telegram_course_page(browser, swipes_can_be_disabled):
+    """The bundled refresh script on the Telegram course, with an SDK that, like
+    telegram-web-app.js, only turns its swipe to minimize off on Bot API 7.7+."""
+    page = browser.new_page()
+    supported = "true" if swipes_can_be_disabled else "false"
+    doc = """<div id="s-course" class="scr on"><div class="tplan"><div class="tplan-c">
+      <button id="step">Plan</button></div></div></div>
+      <script>window.INIT_DATA='test'; window.__ptr={}; window.__ptrTarget='#step'; window.calls=[];
+      window.pwaPullRefresh = tab => { calls.push(tab); return Promise.resolve(true); };
+      window.Telegram={WebApp:{isVerticalSwipesEnabled:true,
+        disableVerticalSwipes(){ calls.push('disable'); if (SUPPORTED) this.isVerticalSwipesEnabled=false; },
+        enableVerticalSwipes(){ calls.push('enable'); if (SUPPORTED) this.isVerticalSwipesEnabled=true; }}};
+      </script><script src="/course_v3_data/iphone-pwa-refresh.js"></script>""".replace("SUPPORTED", supported)
+    script = (ROOT / "app/static/course_v3_data/iphone-pwa-refresh.js").read_text()
+    page.route("**/course-v3.html", lambda route: route.fulfill(content_type="text/html", body=doc))
+    page.route("**/iphone-pwa-refresh.js", lambda route: route.fulfill(content_type="application/javascript", body=script))
+    page.goto(ORIGIN + "/course-v3.html")
+    return page
+
+
+def test_telegram_course_swipe_refreshes_in_place_and_only_owns_course_gesture(browser):
+    # Isolate the same bundled refresh script and the native SDK calls. The
+    # existing shared map consumer is exercised by the sticky-plan test.
+    page = telegram_course_page(browser, swipes_can_be_disabled=True)
+    assert page.evaluate("Telegram.WebApp.isVerticalSwipesEnabled") is False
+    assert page.evaluate(PULL_JS, [[60, 100, 150], True])["state"] == "armed"
+    wait_idle(page)
+    page.locator("#s-course").evaluate("(el) => el.classList.remove('on')")
+    page.wait_for_function("calls.length === 3")
+    assert page.evaluate("calls") == ["disable", "course", "enable"]
+    assert page.url.endswith("/course-v3.html")
+
+
+def test_telegram_before_bot_api_7_7_keeps_its_own_pull_and_never_refreshes(browser):
+    # The owner's rule: pulling down must never minimize the Mini App while it
+    # refreshes. An older client cannot turn its swipe off, so no refresh starts.
+    page = telegram_course_page(browser, swipes_can_be_disabled=False)
+    assert page.evaluate("Telegram.WebApp.isVerticalSwipesEnabled") is True
+    assert page.evaluate(PULL_JS, [[60, 100, 150], True])["state"] is None
+    page.wait_for_timeout(700)
+    assert page.evaluate("calls") == ["disable"]
+    assert page.evaluate(RING) is None
+
+
+def seed_today(fixture):
+    fixture.data["today"] = {
+        "goal_xp": 50, "done_xp": 5,
+        "tasks": [{"type": "continue_lesson", "available": True, "done": False, "ref": "hsk1:2"}],
+    }
+
+
+def test_missing_today_never_displays_stale_xp_or_steps_and_manual_retry_recovers(browser):
+    fixture = RefreshPage()
+    seed_today(fixture)
+    page = fixture.open(browser)
+    card = page.locator("#s-course .tplan")
+    assert card.locator(".tplan-h b").inner_text() == "5"
+    saved = fixture.data.pop("today")
+    before = len(fixture.reads)
+    assert page.evaluate("refreshCourseProgress(true)") is False
+    assert fixture.reads[before:] == ["map", "map"]
+    assert card.locator(".tplan-h b, .tnode").count() == 0
+    assert page.locator("#s-course .crail .rl-task").count() == 0
+    assert page.evaluate("MAP.today") is None
+    assert page.locator("#goalring").is_visible()
+    saved["done_xp"] = 30
+    saved["tasks"][0]["done"] = True
+    fixture.data["today"] = saved
+    before = len(fixture.reads)
+    card.locator(".tplan-retry").click()
+    card.locator(".tnode.done").wait_for()
+    assert card.locator(".tplan-h b").inner_text() == "30"
+    assert fixture.reads[before:] == ["map"]
+    assert not page.errors
+
+
+def test_transient_today_refresh_failure_retries_once_and_recovers_automatically(browser):
+    fixture = RefreshPage()
+    seed_today(fixture)
+    page = fixture.open(browser)
+    path = "**/api/v3/pwa/map?*"
+    reads = []
+
+    def respond(route):
+        reads.append(route.request.method)
+        if len(reads) == 1:
+            route.abort("internetdisconnected")
+            return
+        fixture.data["today"]["done_xp"] = 25
+        fixture.reply("map", route)
+
+    page.route(path, respond)
+    assert page.evaluate("refreshCourseProgress(true)") is True
+    assert reads == ["POST", "POST"]
+    assert page.locator("#s-course .tplan .tplan-h b").inner_text() == "25"
+    assert page.locator("#s-course .tplan-retry").count() == 0
+    assert not page.errors

@@ -136,7 +136,7 @@ class ProviderSignupContractTest {
         val features = FeatureRepository(retrofit.create(AndroidFeatureApi::class.java), auth::accessToken)
         respond("""{"ok":true,"user":{"name":"New learner","avatar":"","avatar_key":"panda_cheer","telegram_username":"","phone":"","level":"hsk1","language":"${language.backendCode}"},"subscription":{"is_paid":false}}""")
         assertEquals("", features.profile().success().user.telegramUsername)
-        request("GET", "/api/v3/android/profile")
+        assertEquals("compact", request("GET", "/api/v3/android/profile").getHeader("X-HSK-Profile"))
         respond("""{"ok":true,"telegram_linked":false,"identities":[{"id":"provider-id","provider":"${provider.wire}","email_masked":"n***@example.com"}]}""")
         val identities = auth.linkedIdentities().success()
         request("GET", "/api/v3/native-auth/identities")

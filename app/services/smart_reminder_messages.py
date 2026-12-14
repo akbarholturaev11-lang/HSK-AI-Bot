@@ -14,20 +14,34 @@ import re
 from sqlalchemy import func, select, update
 
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+from app.db.models.course_word_mastery import CourseWordMastery
+from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.smart_reminder import SmartReminderAttempt, SmartReminderJob
 from app.services.course_daily_window import local_day_key
+from app.services.learning_signals import LEARNING_ACTIVITY_TYPES
 from app.services.notification_i18n import notification_message
 from app.services.notification_template_service import KEY_SMART_STUDY, NotificationTemplateService
 
 
 # Situation -> number of catalog variants `smart.msg.<situation>.v<n>.title|body`.
-POOLS = {"daily": 8, "streak": 6, "comeback": 8, "long_break": 10}
+POOLS = {"daily": 8, "streak": 6, "comeback": 8, "long_break": 10, "review": 6, "slipping": 6, "habit": 8}
 COMEBACK_AFTER_DAYS = 2
 LONG_BREAK_AFTER_DAYS = 8
+# D36: a review reminder needs this many distinct due words; the count shown
+# is capped so the query stays bounded.
+REVIEW_MIN_WORDS = 3
+REVIEW_COUNT_CAP = 99
+# D37 (ALR-12): rhythm from verified study days of the last four weeks. A
+# habit of HABIT_DAYS a week that drops by SLIP_DROP days is slipping; a
+# learner who never reaches REGULAR_DAYS a week is intermittent.
+RHYTHM_DAYS = 28
+HABIT_DAYS = 3
+SLIP_DROP = 2
+REGULAR_DAYS = 4
 TITLE_MAX = 60
 BODY_MAX = 160
 logger = logging.getLogger(__name__)
-_KEY = re.compile(r"(daily|streak|comeback|long_break)\.v([1-9][0-9]?)")
+_KEY = re.compile(r"(daily|streak|comeback|long_break|review|slipping|habit)\.v([1-9][0-9]?)")
 _MAX_KEYS = 256
 JOB = SmartReminderJob.__table__
 ATTEMPT = SmartReminderAttempt.__table__
@@ -38,6 +52,8 @@ class MessageFacts:
     today: date | None = None
     last_study_day: date | None = None
     streak: int = 0
+    due_words: int = 0
+    study_days: tuple[date, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -48,11 +64,18 @@ class SmartStudyContent:
     media_path: str | None = None
     content_key: str | None = None
     streak: int = 0
+    due_words: int = 0
+
+    @property
+    def opens_practice(self) -> bool:
+        return opens_practice(self.content_key)
 
     def params(self, lesson):
         values = {"template_service": KEY_SMART_STUDY, "lesson": lesson}
         if self.content_key:
             values |= {"content_key": self.content_key, "streak": self.streak}
+            if opens_practice(self.content_key):
+                values["words"] = self.due_words
         return values
 
 
@@ -61,17 +84,60 @@ def is_key(value) -> bool:
     return bool(match) and int(match.group(2)) <= POOLS[match.group(1)]
 
 
-def situation(facts: MessageFacts) -> str:
-    """First match wins; the boundaries only switch tone, copy names no days."""
-    gap = ((facts.today - facts.last_study_day).days
-           if facts.today and facts.last_study_day else None)
+def opens_practice(key) -> bool:
+    """D36: only a stored `review` variant opens Practice; everything else,
+    custom Admin text included, keeps the lesson destination."""
+    return is_key(key) and key.startswith("review.")
+
+
+def _gap(facts: MessageFacts) -> int | None:
+    return ((facts.today - facts.last_study_day).days
+            if facts.today and facts.last_study_day else None)
+
+
+def rhythm(facts: MessageFacts) -> str:
+    """D37: `lapsed`, `slipping`, `regular`, `intermittent` or `new`.
+
+    Weeks are rolling seven-day spans back from today (week 0 includes today).
+    The earlier baseline is the stronger of last week and the average of the
+    two weeks before it, so a drop over two weeks is still seen.
+    """
+    gap = _gap(facts)
+    if gap is not None and gap >= LONG_BREAK_AFTER_DAYS:
+        return "lapsed"
+    if facts.today is None:
+        return "new"
+    days = {day for day in facts.study_days if 0 <= (facts.today - day).days < RHYTHM_DAYS}
+    weeks = [sum(1 for day in days if 7 * n <= (facts.today - day).days < 7 * (n + 1)) for n in range(4)]
+    baseline = max(weeks[1], (weeks[2] + weeks[3] + 1) // 2)
+    if baseline >= HABIT_DAYS and weeks[0] <= baseline - SLIP_DROP:
+        return "slipping"
+    if max(weeks[0], baseline) >= REGULAR_DAYS:
+        return "regular"
+    return "intermittent" if len(days) >= 2 else "new"
+
+
+def situation(facts: MessageFacts, *, allow_review: bool = True) -> str:
+    """First match wins; the boundaries only switch tone, copy names no days.
+
+    D37 adds `slipping` (a habit that is fading, caught before it is a
+    comeback) and `habit` (an intermittent learner, instead of `comeback` or
+    `daily`). A streak at risk keeps its copy; `review` (D36) keeps replacing
+    the generic text on a channel that can open Practice.
+    """
+    gap = _gap(facts)
     if gap is not None and gap >= LONG_BREAK_AFTER_DAYS:
         return "long_break"
-    if gap is not None and gap >= COMEBACK_AFTER_DAYS:
-        return "comeback"
     if gap == 1 and facts.streak >= 2:
         return "streak"
-    return "daily"
+    kind = rhythm(facts)
+    if kind == "slipping" and gap is not None and gap >= 1:
+        return "slipping"
+    if gap is not None and gap >= COMEBACK_AFTER_DAYS:
+        return "habit" if kind == "intermittent" else "comeback"
+    if allow_review and facts.due_words >= REVIEW_MIN_WORDS:
+        return "review"
+    return "habit" if kind == "intermittent" else "daily"
 
 
 def choose(pool: str, *, user_id: int, local_day: date, last_sent: dict[str, date]) -> str:
@@ -82,13 +148,13 @@ def choose(pool: str, *, user_id: int, local_day: date, last_sent: dict[str, dat
     return min((f"{pool}.v{n}" for n in range(1, POOLS[pool] + 1)), key=rank)
 
 
-def library_text(key: str, lang: str, *, streak: int) -> str | None:
+def library_text(key: str, lang: str, *, streak: int, words: int = 0) -> str | None:
     """Telegram-style `<b>title</b>\\nbody`; `{lesson}` stays for the caller.
 
     None when the catalog lacks the variant: callers keep the default text.
     """
-    title = notification_message(f"smart.msg.{key}.title", lang, streak=streak).strip()
-    body = notification_message(f"smart.msg.{key}.body", lang, streak=streak).strip()
+    title = notification_message(f"smart.msg.{key}.title", lang, streak=streak, words=words).strip()
+    body = notification_message(f"smart.msg.{key}.body", lang, streak=streak, words=words).strip()
     if not title or not body:
         logger.warning("Smart message variant unavailable; reason=smart_catalog_missing")
         return None
@@ -106,7 +172,28 @@ async def load_facts(session, user_id: int, *, now: datetime) -> MessageFacts:
     today = date.fromisoformat(local_day_key(row["timezone_offset_minutes"], now=now))
     last = row["last_activity_date"]
     live = last is not None and last in (today, today - timedelta(days=1))
-    return MessageFacts(today, last, max(0, int(row["current_streak"] or 0)) if live else 0)
+    return MessageFacts(today, last, max(0, int(row["current_streak"] or 0)) if live else 0,
+                        await due_word_count(session, user_id, today=today),
+                        await study_days(session, user_id, today=today))
+
+
+async def study_days(session, user_id: int, *, today: date) -> tuple[date, ...]:
+    """Local days with positive learning XP in the last four weeks (D37), at
+    most RHYTHM_DAYS rows. Rewards and challenges outcomes are not study."""
+    rows = (await session.scalars(select(CourseXpEvent.activity_date).where(
+        CourseXpEvent.user_id == user_id, CourseXpEvent.activity_type.in_(LEARNING_ACTIVITY_TYPES),
+        CourseXpEvent.xp > 0, CourseXpEvent.activity_date > today - timedelta(days=RHYTHM_DAYS),
+        CourseXpEvent.activity_date <= today,
+    ).distinct().order_by(CourseXpEvent.activity_date).limit(RHYTHM_DAYS))).all()
+    return tuple(rows)
+
+
+async def due_word_count(session, user_id: int, *, today: date) -> int:
+    """Distinct words due on the learner's local day, any skill (D36), capped."""
+    due = (select(CourseWordMastery.zh).where(
+        CourseWordMastery.user_id == user_id, CourseWordMastery.due_on <= today)
+        .distinct().limit(REVIEW_COUNT_CAP).subquery())
+    return int(await session.scalar(select(func.count()).select_from(due)) or 0)
 
 
 async def last_sent_days(session, user_id: int, *, exclude_job_id: str) -> dict[str, date]:
@@ -120,11 +207,14 @@ async def last_sent_days(session, user_id: int, *, exclude_job_id: str) -> dict[
     return {key: day for key, day in rows if is_key(key)}
 
 
-async def smart_study_content(session, user_id: int, job, lang: str, *, now: datetime):
+async def smart_study_content(session, user_id: int, job, lang: str, *, now: datetime,
+                              allow_review: bool = True):
     """Resolve the day's text inside the caller's authorization transaction.
 
     Returns None when the Admin template is disabled. Custom Admin text wins
     and stores no key. Otherwise the job's variant is chosen once and kept.
+    `allow_review=False` (an Android build that cannot open Practice) never
+    chooses `review`, and renders a stored `review` key as the default text.
     """
     resolved = await NotificationTemplateService(session).resolve(KEY_SMART_STUDY, lang)
     if resolved is None:
@@ -135,17 +225,20 @@ async def smart_study_content(session, user_id: int, job, lang: str, *, now: dat
     facts = await load_facts(session, user_id, now=now)
     key = job.get("content_key")
     stored = is_key(key)
+    if stored and opens_practice(key) and (not allow_review or facts.due_words < 1):
+        # No review promise this device cannot open or that is no longer true.
+        return SmartStudyContent(resolved["text"], **media)
     if not stored:
-        key = choose(situation(facts), user_id=user_id, local_day=job["local_day"],
+        key = choose(situation(facts, allow_review=allow_review), user_id=user_id, local_day=job["local_day"],
                      last_sent=await last_sent_days(session, user_id, exclude_job_id=job["id"]))
-    text = library_text(key, lang, streak=facts.streak)
+    text = library_text(key, lang, streak=facts.streak, words=facts.due_words)
     if text is None:
         return SmartStudyContent(resolved["text"], **media)
     if not stored:
         await session.execute(update(JOB).where(
             JOB.c.id == job["id"], JOB.c.user_id == user_id, JOB.c.content_key.is_(None),
         ).values(content_key=key))  # Callers hold the job row lock.
-    return SmartStudyContent(text, **media, content_key=key, streak=facts.streak)
+    return SmartStudyContent(text, **media, content_key=key, streak=facts.streak, due_words=facts.due_words)
 
 
 async def resolve_for_feed(session, params: dict, lang: str) -> dict | None:
@@ -160,6 +253,7 @@ def feed_variant(resolved: dict | None, params: dict, lang: str) -> dict | None:
     key = params.get("content_key")
     if resolved is None or resolved.get("custom") or not is_key(key):
         return resolved
-    streak = params.get("streak")
-    text = library_text(key, lang, streak=streak if type(streak) is int else 0)
+    streak, words = params.get("streak"), params.get("words")
+    text = library_text(key, lang, streak=streak if type(streak) is int else 0,
+                        words=words if type(words) is int else 0)
     return resolved if text is None else resolved | {"text": text}

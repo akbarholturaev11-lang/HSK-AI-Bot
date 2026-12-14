@@ -112,7 +112,10 @@ result.absent=vm.runInNewContext('(window.HSKAILocaleMap||function(_,fallback){r
         # 2026-12-07: Learning Loop start sheet, two-step result and Profile redesign (no locale predicates added).
         # 2026-12-07: Learning Loop 4.1 common probe card (meaning question moved into a shared helper; 128 predicates).
         # Paced Learning Loop counters and resume refs leave all 61 locale branch lines byte-identical.
-        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 11217)
+        # Profile layout, Settings and the bounded daily-plan refresh add 32 non-locale lines.
+        # Shared parity and #424 resource settings re-anchor identical checked predicates.
+        # 2026-12-14: the NXT-001 resource follow-up removes the Telegram photo helpers (no locale branch added).
+        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 11341)
 
     def test_graded_placement_blocks_remain_byte_identical(self):
         proof = json.loads((ROOT / "localization/review/miniapp_inline_map_migration.json").read_text())

@@ -1,9 +1,10 @@
 """D25 ordinary rules with real persisted learning/readers; no live providers."""
 from dataclasses import asdict, replace
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from fractions import Fraction
 from types import SimpleNamespace
 import unittest
+from zoneinfo import ZoneInfo
 from unittest.mock import Mock, patch
 from uuid import uuid4
 
@@ -11,14 +12,16 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, event, select, update
 
+from app.db.models.android_push import AndroidPushToken
 from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.course_miniapp_event import CourseMiniAppEvent
-from app.db.models.smart_reminder import SmartReminderPreference, SmartReminderRouting
+from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+from app.db.models.smart_reminder import SmartReminderCapability, SmartReminderPreference, SmartReminderRouting
 from app.db.models.user import User
 from app.db.models.voice_practice_session import VoicePracticeSession
 from app.services.smart_reminder_cadence import OBSERVED_RULES, evaluate_cadence
 from app.services.smart_reminder_policy_context import ObservedLearning, read_observed_learning
-from app.services.smart_reminder_preferences import SmartReminderActor
+from app.services.smart_reminder_preferences import SmartReminderActor, _utc as _aware
 from app.services.smart_reminder_runtime import build_rules_runtime
 from app.services.smart_reminder_shadow_queue import ATTEMPT, JOB
 from app.services.smart_reminder_telegram import _with_learning
@@ -58,10 +61,18 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual((d.reason, d.weekly_intents), ('shadow_candidate', min(sent_days, 6)))
                 self.assertIsNone(d.unsuccessful_count)
 
-    def test_break_reminders_wait_for_the_personal_gap(self):
+    def test_reminders_never_wait_for_the_personal_gap(self):
+        # D38 / NXT-016: a twice-weekly learner (gap 3.5 days) who studied
+        # yesterday is invited today; before D38 the in-between days stayed
+        # silent. The gap is still reported for diagnostics.
         twice_weekly = cadence.history((1, 4, 8, 11, 15))
         d = self.decision(studies=twice_weekly)
-        self.assertEqual((d.reason, d.observed_gap_days), ('personal_cadence_cooldown', Fraction(7, 2)))
+        self.assertEqual((d.reason, d.observed_gap_days), ('shadow_candidate', Fraction(7, 2)))
+        every_third_day = cadence.history((2, 5, 8, 11))
+        self.assertEqual(self.decision(studies=every_third_day).reason, 'shadow_candidate')
+        # A study day today still suppresses today's reminder.
+        self.assertEqual(self.decision(studies=twice_weekly, observed_activity_at=cadence.NOW).reason,
+                         'personal_cadence_cooldown')
 
     def test_no_negative_history_or_failure_inference(self):
         d = self.decision(intents=(cadence.intent(3, external=True, state='unknown'),))
@@ -69,6 +80,27 @@ class ProfileTests(unittest.TestCase):
         self.assertIsNone(d.abnormal_inactivity)
         self.assertIsNone(d.unsuccessful_count)
         self.assertFalse(d.dispatch_allowed)
+
+    def test_uncorroborated_history_never_silences_observed_reminders(self):
+        # D32/D38: a voice session, mistake review, challenge or a lesson of
+        # another level in the history is partial evidence in observed mode.
+        # Before the fix every later day was refused with coverage limits.
+        snapshot = cadence.context(complete=False, observed_sources=True,
+                                   studies=cadence.history((2, 3, 5)))
+        for limits in (('uncorroborated_study',), ('unsupported_study_type', 'uncorroborated_study'),
+                       ('observation_window_over_limit',)):
+            with self.subTest(limits=limits):
+                limited = replace(snapshot, policy=replace(snapshot.policy, coverage_limits=limits))
+                self.assertEqual(evaluate_cadence(limited, calibration=OBSERVED_RULES).reason,
+                                 'shadow_candidate')
+                # Study observed today (any source) still suppresses today.
+                self.assertEqual(evaluate_cadence(replace(limited, observed_activity_at=cadence.NOW),
+                    calibration=OBSERVED_RULES).reason, 'personal_cadence_cooldown')
+                # Without the positive observation of all sources it stays strict.
+                self.assertEqual(evaluate_cadence(replace(limited, observed_sources=False),
+                    calibration=OBSERVED_RULES).reason, 'cadence_source_coverage_limited')
+                self.assertEqual(evaluate_cadence(limited, calibration=cadence.QA).reason,
+                                 'cadence_source_coverage_limited')
 
     def test_positive_return_without_click_or_xp_suppresses_same_day(self):
         self.assertEqual(self.decision(observed_activity_at=cadence.NOW).reason, 'personal_cadence_cooldown')
@@ -199,6 +231,10 @@ class StartupTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(r.telegram_ready)
         self.assertIs(r.calibration,OBSERVED_RULES)
         self.assertIs(r.coverage_reader,read_observed_learning)
+        self.assertTrue(callable(r.android_wake))
+        self.assertFalse(r.android_wake_ready)  # Off unless the settings switch is exactly True.
+        r.settings.SMART_REMINDER_ANDROID_WAKE_ENABLED=True
+        self.assertTrue(r.android_wake_ready)
         sessions.assert_not_called();self.assertEqual(bot.mock_calls,[])
 
 
@@ -248,8 +284,96 @@ class NativeChecks:
     async def test_missing_persisted_review_does_no_planning(self):
         async with self.q.sessions.begin() as s:
             await s.execute(update(SmartReminderRouting).values(verified_at=None,verified_until=None,evidence_sha256=None))
+        # Without automatic admission nothing can create a review: no planning.
+        self.r.admission=False
         self.assertEqual(await self.r.tick(),())
         self.assertEqual(await self.q.rows(JOB),[])
+        # D38: with admission (production) there is no drain, so the same tick
+        # writes a fresh review first and only then plans (day-one coverage).
+        self.r.admission=True
+        planned,=await self.r.tick()
+        self.assertEqual(planned.reason,'planned')
+        async with self.q.sessions() as s:
+            self.assertIsNotNone(await s.scalar(select(SmartReminderRouting.verified_at)))
+
+    async def test_report_under_a_15_minute_token_still_yields_a_claim_half_an_hour_later(self):
+        # ALR-14 (b), production 2026-12-14: no Android Smart job was ever
+        # issued. The phone reports once an hour under a 15-minute access
+        # token; review, plan and claim were all capped by that token.
+        now = datetime.now(timezone.utc)
+        # A zone where it is about noon, so the claim never crosses a day end.
+        shift = 12 - now.hour
+        zone = 'Etc/UTC' if shift == 0 else f"Etc/GMT{'-' if shift > 0 else '+'}{abs(shift)}"
+        local = (now + timedelta(minutes=2)).astimezone(ZoneInfo(zone))  # A personal time just ahead.
+        async with self.q.sessions.begin() as s:
+            await s.execute(delete(SmartReminderCapability).where(SmartReminderCapability.user_id==1))
+            await s.execute(update(SmartReminderRouting).values(verified_at=None,verified_until=None,
+                evidence_sha256=None))
+            await s.execute(update(SmartReminderPreference).where(SmartReminderPreference.user_id==1).values(
+                timezone_name=zone, time_mode='manual_locked',
+                manual_time_local=local.time().replace(second=0, microsecond=0, tzinfo=None)))
+            await s.execute(update(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id==1)
+                .values(timezone_offset_minutes=shift*60))
+            await s.execute(update(AndroidPushToken).where(AndroidPushToken.device_id=='device-1')
+                .values(timezone_name=zone))
+        self.assertEqual(getattr(self.q.settings,'DESKTOP_AUTH_ACCESS_TTL_SECONDS',900), 900)
+        reported = await self.q.client.patch('/api/v3/android/smart-reminder/capability',
+            headers=await self.q.bearer(1), json=dict(expected_generation=0, protocol_version=1,
+                autonomous_study_disabled=True, study_notifications_allowed=True))
+        self.assertEqual(reported.status_code, 200, reported.text)
+        now = datetime.now(timezone.utc)  # One server clock after the report.
+        self.q.tick = now
+        planned,=await self.r.tick()
+        self.assertEqual((planned.reason,planned.channel),('planned','android'))
+        async with self.q.sessions() as s:
+            reviewed = await s.scalar(select(SmartReminderRouting.verified_until))
+            expires = await s.scalar(select(JOB.c.expires_at).where(JOB.c.id==planned.job_id))
+        self.assertGreater(_aware(reviewed), now+timedelta(hours=1))
+        self.assertGreater(_aware(expires), now+timedelta(hours=1))
+        # The next hourly run: a refreshed access token, same capability.
+        self.q.settings.DESKTOP_AUTH_ACCESS_TTL_SECONDS = 7200
+        self.q.job_id = planned.job_id
+        self.q.tick = now + timedelta(minutes=30)
+        await self.r.tick()  # The runtime keeps its one-minute heartbeat meanwhile.
+        grant = await self.q.claim()
+        self.assertTrue(grant['dispatch_allowed'], grant)
+
+    async def test_due_android_job_wakes_its_phone_once_and_never_after_the_claim(self):
+        # ALR-14 (b): the APK's `smart_study_reminder` hint handler existed,
+        # but the server never sent one; the phone claimed on its hourly run.
+        calls, answer = [], [True]
+        async def wake(targets, *, ttl_seconds):
+            calls.append(([(t.device_id, t.token, dict(t.data)) for t in targets], ttl_seconds))
+            return [answer[0]] * len(targets)
+        self.r.android_wake = wake
+        self.q.settings.SMART_REMINDER_ANDROID_WAKE_ENABLED = True
+        planned,=await self.r.tick()
+        self.assertEqual(planned.reason,'planned')
+        self.assertEqual(calls, [])  # Not due yet.
+        self.q.tick=self.p.due_clock
+        answer[0] = False  # FCM refused: the next tick tries again.
+        await self.r.tick()
+        answer[0] = True
+        await self.r.tick()
+        self.assertEqual(len(calls), 2)
+        (targets, ttl), = calls[-1:]
+        async with self.q.sessions() as s:
+            day = await s.scalar(select(JOB.c.local_day).where(JOB.c.id==planned.job_id))
+        self.assertEqual(targets, [('device-1', 'synthetic-no-provider', {'kind': 'smart_study_reminder',
+            'version': '1', 'job_id': planned.job_id, 'local_day': day.isoformat()})])
+        self.assertTrue(60 <= ttl <= 1800)
+        await self.r.tick()
+        self.assertEqual(len(calls), 2)  # Once per job.
+        # Kill switch, and a restarted process that forgot what it sent.
+        self.r._woken.clear()
+        self.q.settings.SMART_REMINDER_ANDROID_WAKE_ENABLED = False
+        await self.r.tick()
+        self.assertEqual(len(calls), 2)
+        self.q.settings.SMART_REMINDER_ANDROID_WAKE_ENABLED = True
+        self.q.job_id = planned.job_id
+        self.assertTrue((await self.q.claim())['dispatch_allowed'])
+        await self.r.tick()
+        self.assertEqual(len(calls), 2)  # A claimed job is never hinted again.
 
     async def test_day_one_manual_time_reaches_actual_native_claim_without_learning_history(self):
         async with self.q.sessions.begin() as s:
@@ -305,6 +429,58 @@ class TelegramChecks:
         self.q.bot.send_message.side_effect=TimeoutError('synthetic')
         sent,=await self.r.tick();self.assertEqual(sent.reason,'telegram_unknown')
         await self.r.tick();self.assertEqual(self.q.bot.send_message.await_count,1)
+
+    async def test_voice_and_other_level_history_do_not_silence_the_reminder(self):
+        # Production 2026-12-14: 151 accounts in three days were refused with
+        # cadence_source_coverage_limited because of such rows.
+        async with self.q.sessions.begin() as s:
+            for days, kind, ref in ((6, 'voice', uuid4().hex), (9, 'mistake_review', uuid4().hex),
+                                    (12, 'lesson', 'hsk9:1')):
+                at = self.q.tick - timedelta(days=days)
+                s.add(CourseXpEvent(user_id=1, activity_type=kind, activity_ref=ref, xp=5, created_at=at,
+                    activity_date=at.date(), week_start=at.date()-timedelta(days=at.weekday())))
+        planned,=await self.r.tick();self.assertEqual(planned.reason,'telegram_not_due')
+        self.q.tick=self.q.tick.replace(hour=14,minute=1)
+        sent,=await self.r.tick()
+        self.assertEqual(sent.reason,'telegram_provider_accepted')
+        self.assertEqual(self.q.bot.send_message.await_count,1)
+
+    async def test_due_job_is_sent_without_waiting_for_the_round_robin_turn(self):
+        # Production 2026-12-14: Telegram sends came a median 40 minutes after
+        # the personal time while the cursor served ~1,100 other accounts.
+        planned,=await self.r.tick();self.assertEqual(planned.reason,'telegram_not_due')
+        async def elsewhere(stage): return []  # The cursor is on other accounts.
+        self.r._page=elsewhere
+        self.q.tick=self.q.tick.replace(hour=14,minute=1)
+        sent,=await self.r.tick()
+        self.assertEqual(sent.reason,'telegram_provider_accepted')
+        self.assertEqual(self.q.bot.send_message.await_count,1)
+        self.assertEqual(await self.r.tick(),())  # Sent: no longer due.
+
+    async def test_a_spent_budget_starts_no_account_and_keeps_the_page_turn(self):
+        planned,=await self.r.tick();self.q.tick=self.q.tick.replace(hour=14,minute=1)
+        pages,real=[],self.r._page
+        async def page(stage):
+            pages.append(stage);return await real(stage)
+        self.r._page=page
+        with patch('app.services.smart_reminder_runtime.WORK_BUDGET',0):
+            self.assertEqual(await self.r.tick(),())
+        self.assertEqual((pages,self.q.bot.send_message.await_count),([],0))
+        sent,=await self.r.tick()
+        self.assertEqual(sent.reason,'telegram_provider_accepted')
+
+    async def test_accounts_the_budget_did_not_reach_keep_their_page_turn(self):
+        clock, served = iter([0, 1, 2, 10, 20]), []  # Budget: 0.6 * 30 = 18 seconds.
+        self.r._monotonic=lambda: next(clock)
+        async def none(stage): return []
+        async def page(stage):
+            self.r._cursor=103;return [101,102,103]
+        async def account(user_id):
+            served.append(user_id);return SimpleNamespace(reason='served')
+        self.r._due,self.r._page,self.r._account=none,page,account
+        self.r._cursor=100
+        self.assertEqual(len(await self.r.tick()),2)
+        self.assertEqual((served,self.r._cursor),([101,102],102))  # 103 is next.
 
     async def test_day_one_saved_time_sends_without_invented_learning_history(self):
         async with self.q.sessions.begin() as s:

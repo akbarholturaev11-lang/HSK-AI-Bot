@@ -382,6 +382,91 @@ class AdPlacementServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(in_miniapp)
         self.assertIsNone(on_desktop)
 
+    async def test_rules_saved_before_the_pwa_split_still_serve_the_pwa(self):
+        """NXT-019: a pre-split rule that enabled the Mini App also enabled the PWA."""
+        await self._seed(_creative(1, placements=PLACEMENT_SCREEN_CENTER))
+        async with self.sessions() as session:
+            from app.repositories.bot_setting_repo import BotSettingRepository
+            from app.services.ad_placement_service import AD_PLACEMENTS_KEY
+            import json as _json
+            await BotSettingRepository(session).set(AD_PLACEMENTS_KEY, _json.dumps({
+                "version": 1,
+                "placements": {PLACEMENT_SCREEN_CENTER: {"clients": ["miniapp", "android"]}},
+            }))
+            await session.commit()
+            service = AdPlacementService(session)
+            rule = (await service.get_settings()).rule(PLACEMENT_SCREEN_CENTER)
+            self.assertEqual(("miniapp", "android", "pwa"), rule.clients)
+            # A cached old Admin page (no version) cannot switch the PWA off either.
+            await service.save_settings({"placements": {PLACEMENT_SCREEN_CENTER: {"clients": ["miniapp"]}}})
+            self.assertIn("pwa", (await service.get_settings()).rule(PLACEMENT_SCREEN_CENTER).clients)
+            self.assertEqual(2, (await service.get_settings()).public_payload()["version"])
+
+    async def test_the_pwa_and_the_mini_app_are_switched_apart(self):
+        await self._seed(_creative(1, placements=PLACEMENT_SCREEN_CENTER))
+        async with self.sessions() as session:
+            service = AdPlacementService(session)
+            await service.save_settings({
+                "version": 2,
+                "placements": {PLACEMENT_SCREEN_CENTER: {"clients": ["miniapp"]}},
+            })
+            await session.commit()
+            user = await self._user_row(session)
+            telegram = await service.next_ad(user, placement=PLACEMENT_SCREEN_CENTER, client="miniapp")
+            browser = await service.next_ad(user, placement=PLACEMENT_SCREEN_CENTER, client="pwa")
+            status = await service.status(user, placement=PLACEMENT_SCREEN_CENTER, client="pwa")
+
+        self.assertIsNotNone(telegram)
+        self.assertIsNone(browser)
+        self.assertFalse(status["enabled"])
+
+    async def test_new_installs_serve_every_platform_by_default(self):
+        await self._seed()
+        async with self.sessions() as session:
+            rule = (await AdPlacementService(session).get_settings()).rule(PLACEMENT_LESSON_END)
+        self.assertEqual(("miniapp", "pwa", "android", "desktop"), rule.clients)
+
+    async def test_views_record_their_platform_and_old_rows_stay_unknown(self):
+        await self._seed(_creative(1, placements=PLACEMENT_SCREEN_CENTER))
+        async with self.sessions() as session:
+            service = AdPlacementService(session)
+            user = await self._user_row(session)
+            for client in ("pwa", "miniapp", "android", "made-up", None):
+                await service.record_view(
+                    user, placement=PLACEMENT_SCREEN_CENTER, ad_id=1,
+                    watched_seconds=7, client=client,
+                )
+            await service.record_view(
+                user, placement=PLACEMENT_LESSON_END, ad_id=1, watched_seconds=1, client="pwa",
+            )
+            await session.commit()
+            stats = await service.view_stats()
+
+        self.assertEqual(
+            ["android", "miniapp", "pwa", "pwa", None, None],
+            sorted((view.client for view in await self._views()), key=lambda c: (c is None, c or "")),
+        )
+        centre = stats["placements"][PLACEMENT_SCREEN_CENTER]
+        self.assertEqual(7, stats["days"])
+        self.assertEqual({"views": 1, "completed": 1}, centre["pwa"])
+        self.assertEqual({"views": 1, "completed": 1}, centre["miniapp"])
+        self.assertEqual({"views": 2, "completed": 2}, centre["unknown"])
+        self.assertEqual({"views": 0, "completed": 0}, centre["desktop"])
+        self.assertEqual({"views": 1, "completed": 0}, stats["placements"][PLACEMENT_LESSON_END]["pwa"])
+
+    async def test_the_daily_cap_is_shared_by_the_pwa_and_the_mini_app(self):
+        await self._seed(_creative(1, placements=PLACEMENT_SCREEN_CENTER))
+        async with self.sessions() as session:
+            service = AdPlacementService(session)
+            user = await self._user_row(session)
+            self.assertIsNotNone(await service.next_ad(user, placement=PLACEMENT_SCREEN_CENTER, client="pwa"))
+            await service.record_view(
+                user, placement=PLACEMENT_SCREEN_CENTER, ad_id=1, watched_seconds=7, client="pwa",
+            )
+            await session.commit()
+            again = await service.next_ad(user, placement=PLACEMENT_SCREEN_CENTER, client="miniapp")
+        self.assertIsNone(again)
+
     async def test_standard_config_limits_each_placement_to_once(self):
         """Standart 1+1 ta reklama, 5 sekund va faqat bepul userlar."""
         await self._seed()

@@ -779,8 +779,9 @@ class ReturnQueriesPlanTests(unittest.IsolatedAsyncioTestCase):
                     sa_event.remove(engine, "before_cursor_execute", record)
                 scoped = [(sql, params) for sql, params in captured
                           if "platform_first_use" in sql or "pwa_handoff_anchor" in sql]
-                # Two Overall series x D1/D7; three platform return series and the handoff.
-                self.assertEqual(len(overall), 4)
+                # Course open x D1/D7 and cross-app return x D1/D7/D14/D30 (ALR-02);
+                # three platform return series and the handoff.
+                self.assertEqual(len(overall), 6)
                 self.assertEqual(len(scoped), 4)
                 connection = await db.connection()
                 for sql, params in overall + scoped:

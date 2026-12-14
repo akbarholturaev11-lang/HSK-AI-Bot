@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -101,6 +103,10 @@ class DictionaryEntryTest {
 
         compose.onNodeWithText("hǎo").assertExists()
         compose.onNodeWithText(context.getString(R.string.dictionary_action_write)).assertExists()
+        val writingAction = compose.onNodeWithContentDescription(context.getString(R.string.dictionary_action_write))
+            .getUnclippedBoundsInRoot()
+        assertTrue("Removing the icon background keeps the writing hit area",
+            writingAction.right - writingAction.left >= 48.dp && writingAction.bottom - writingAction.top >= 48.dp)
         compose.onNodeWithText("你").assertExists()
         compose.onNodeWithText("您").assertExists()
         save("entry_hao_top")

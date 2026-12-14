@@ -1,7 +1,7 @@
 """Source-bound learning projections, with bounded detailed-history calculations."""
 from datetime import timedelta
 
-from sqlalchemy import and_, func, or_, select, union
+from sqlalchemy import and_, case, func, or_, select, union, union_all
 
 from app.admin_api.pwa_analytics import _known, home_overview_metrics
 from app.admin_api.pwa_metrics import _window, overall_activity_metrics
@@ -10,6 +10,10 @@ from app.db.models.ai_usage import AIUsageEvent
 from app.db.models.conversion_funnel_event import ConversionFunnelEvent as Funnel
 from app.db.models.course_miniapp_event import (
     SMART_PRACTICE_SCORED, SMART_PRACTICE_STARTED, CourseMiniAppEvent as Event,
+)
+from app.db.models.course_word_mastery import WORD_MASTERY_INTERVALS
+from app.db.models.course_word_review_daily import (
+    REVIEW_EVIDENCE_RETENTION_DAYS, SERVER_GRADED_SOURCES, CourseWordReviewDaily as Review,
 )
 from app.db.models.message import Message
 from app.db.models.user import User
@@ -101,12 +105,12 @@ def returned_accounts(account, *conditions, evidence):
     return (selects[0] if len(selects)==1 else union(*selects)).subquery()
 
 
-async def _cohort_returns(db, evidence, *, since, now):
+async def _cohort_returns(db, evidence, *, since, now, windows=(1,7)):
     """Accounts registered in the matured cohort, and those with evidence in
-    their D1 (24-48 h) or D7 (168-192 h) window. One query per window.
+    their Dn window (24n to 24n+24 h after registration). One query per window.
     `evidence(low, high)` returns EXISTS clauses correlated to `User`."""
     result={}
-    for days in (1,7):
+    for days in windows:
         end=now-timedelta(days=days+1)
         start=end-(now-since) if since else None
         cohort=(User.created_at<=end,*([User.created_at>start] if start else []))
@@ -148,7 +152,151 @@ async def return_retention(db, *, since, now):
             Voice.started_at>=low, Voice.ended_at.is_not(None), Voice.ended_at<high,
             Voice.ended_at<=now).correlate(User).exists()
         return owned, legacy, voice_turn, legacy_turn, voice
-    return await _cohort_returns(db, evidence, since=since, now=now)
+    # ALR-02: D14 and D30 on this cross-app series only; the legacy course-open
+    # series and the platform return series keep D1 and D7.
+    return await _cohort_returns(db, evidence, since=since, now=now, windows=RETURN_WINDOWS)
+
+
+# ALR-02: lifecycle from the same D5 evidence over rolling 24-hour days.
+RETURN_WINDOWS = (1, 7, 14, 30)
+LIFECYCLE_DAYS = 30
+LIFECYCLE_STATES = ('new', 'current', 'reactivated', 'at_risk', 'dormant')
+
+
+def _verified_use(now, low):
+    """(account, time) rows of D5 evidence in [low, now], one UNION ALL
+    branch per owner path, so each is a range scan without an OR join."""
+    names=RETURN_OPEN_EVENTS+RETURN_LEARNING_EVENTS
+    event=(Event.event_name.in_(names), Event.created_at>=low, Event.created_at<=now)
+    turn=(AIUsageEvent.source.in_(VOICE_TURN_USAGE_SOURCES), AIUsageEvent.created_at>=low, AIUsageEvent.created_at<=now)
+    voice=(Voice.turn_count>0, Voice.started_at>=low, Voice.ended_at.is_not(None), Voice.ended_at<=now)
+    return union_all(
+        select(Event.user_id.label('account'), Event.created_at.label('at')).where(Event.user_id.is_not(None), *event),
+        select(User.id, Event.created_at).select_from(Event).join(User, and_(Event.user_id.is_(None),
+            Event.telegram_id==User.telegram_id, Event.telegram_id>0)).where(*event),
+        select(AIUsageEvent.user_id, AIUsageEvent.created_at).where(AIUsageEvent.user_id.is_not(None), *turn),
+        select(User.id, AIUsageEvent.created_at).select_from(AIUsageEvent).join(User, and_(
+            AIUsageEvent.user_id.is_(None), AIUsageEvent.user_telegram_id==User.telegram_id,
+            AIUsageEvent.user_telegram_id>0)).where(*turn),
+        select(Voice.user_id, Voice.ended_at).where(Voice.user_id.is_not(None), *voice),
+        select(User.id, Voice.ended_at).select_from(Voice).join(User, and_(Voice.user_id.is_(None),
+            Voice.user_telegram_id==User.telegram_id, Voice.user_telegram_id>0)).where(*voice),
+    ).subquery('verified_use')
+
+
+async def learner_lifecycle(db, *, now):
+    """ALR-02: every account registered by `now` in exactly one state, from
+    verified use (D5) in the last 30 rolling 24-hour days. Day k of a row is
+    the k with now-(k+1)*24h <= t < now-k*24h (t = now is day 0); week 0 is
+    days 0-6, week 1 days 7-13, week 2 days 14-20. One statement: distinct
+    (account, day) pairs, per-account day counts, one aggregate over users."""
+    day=timedelta(days=1)
+    use=_verified_use(now, now-LIFECYCLE_DAYS*day)
+    bucket=case(*[(use.c.at>=now-(k+1)*day, k) for k in range(LIFECYCLE_DAYS)])
+    days=select(use.c.account, bucket.label('k')).distinct().subquery('use_days')
+    def count_days(low, high):
+        return func.sum(case((and_(days.c.k>=low, days.c.k<high), 1), else_=0))
+    per=select(days.c.account, count_days(0,1).label('d0'), count_days(0,7).label('w0'),
+        count_days(7,14).label('w1'), count_days(14,21).label('w2')).group_by(days.c.account).subquery('use_weeks')
+    d0, w0, w1, w2=(func.coalesce(per.c[name], 0) for name in ('d0','w0','w1','w2'))
+    new=User.created_at>now-7*day
+    older=~new
+    settled=User.created_at<=now-14*day
+    used=per.c.account.is_not(None)
+    count=lambda *conditions: func.count(User.id).filter(and_(*conditions))
+    row=(await db.execute(select(func.count(User.id), count(new),
+        count(older, w0>0, w1>0), count(older, w0>0, w1>0, w0<w1), count(older, w0>0, w1==0),
+        count(older, w0==0, used), count(older, ~used),
+        count(d0>0), count(w0>0), count(used),
+        count(settled, w1>0, w2>0), count(settled, w1>0, w2>0, w0>0),
+        count(settled, w1==0), count(settled, w1==0, w0>0))
+        .select_from(User).outerjoin(per, per.c.account==User.id).where(User.created_at<=now))).one()
+    (accounts, new_n, current, declining, reactivated, at_risk, dormant, dau, wau, mau,
+     current_base, current_kept, lapsed_base, lapsed_back)=(int(value or 0) for value in row)
+    states=dict(zip(LIFECYCLE_STATES, (new_n, current, reactivated, at_risk, dormant)))
+    return {
+        'accounts': accounts,
+        'states': {key: {'accounts': value, 'percent': ratio(value, accounts)} for key, value in states.items()},
+        'declining': {'accounts': declining, 'percent': ratio(declining, current)},
+        'active': {'dau': dau, 'wau': wau, 'mau': mau, 'dau_mau_percent': ratio(dau, mau)},
+        'current_retention': {'eligible': current_base, 'retained': current_kept, 'percent': ratio(current_kept, current_base)},
+        'reactivation': {'eligible': lapsed_base, 'returned': lapsed_back, 'percent': ratio(lapsed_back, lapsed_base)},
+        'window_days': LIFECYCLE_DAYS, 'as_of': now.isoformat(),
+    }
+
+
+# ALR-01: a learner enters the learner-weighted mean only after this many
+# on-time reviews, so one lucky answer does not weigh as much as a month.
+KNOWLEDGE_MIN_REVIEWS = 5
+KNOWN_TIMINGS = ('early', 'due', 'late', 'break')
+
+
+def _recall(correct, wrong, **extra):
+    reviews = correct + wrong
+    return {'reviews': reviews, 'correct': correct, 'percent': ratio(correct, reviews), **extra}
+
+
+def _graded_by(source):
+    if source == 'practice':
+        return 'client'
+    return 'server' if source in SERVER_GRADED_SOURCES else 'unknown'
+
+
+async def knowledge_retention(db, *, since, now):
+    """ALR-01 Knowledge Retention from the bounded SRS review evidence.
+
+    Headline: recall at on-time scheduled reviews (box 1 or higher, timing
+    `due`). Review days are the learner's local days; the window uses UTC
+    dates, so a day at either edge can shift by one. Grouped counts only: no
+    learner identity or word leaves the queries. None when the period has no
+    evidence, never a fabricated zero.
+    """
+    window = [Review.review_day <= now.date(), *([Review.review_day >= since.date()] if since else [])]
+    groups = (await db.execute(select(Review.source, Review.box_before, Review.timing,
+        func.sum(Review.correct_count), func.sum(Review.wrong_count)).where(*window)
+        .group_by(Review.source, Review.box_before, Review.timing))).all()
+    if not groups:
+        return None
+    on_time = and_(Review.timing == 'due', Review.box_before >= 1)
+    learners = (await db.execute(select(func.count(func.distinct(Review.user_id)),
+        func.count(func.distinct(Review.user_id)).filter(on_time),
+        *(func.count(func.distinct(Review.user_id)).filter(Review.timing == 'due', Review.box_before == box)
+          for box in range(1, len(WORD_MASTERY_INTERVALS)))).where(*window))).one()
+    # First retained day of the whole table (the key leads with the day): how
+    # much history a long window can hold, at most the retention period.
+    first_day = await db.scalar(select(func.min(Review.review_day)))
+    per_learner = (select(func.sum(Review.correct_count).label('correct'), func.sum(Review.wrong_count).label('wrong'))
+        .where(*window, on_time).group_by(Review.user_id)
+        .having(func.sum(Review.correct_count + Review.wrong_count) >= KNOWLEDGE_MIN_REVIEWS).subquery())
+    weighted, mean = (await db.execute(select(func.count(),
+        func.avg(100.0 * per_learner.c.correct / (per_learner.c.correct + per_learner.c.wrong))))).one()
+
+    def total(match):
+        correct = sum(int(c or 0) for source, box, timing, c, w in groups if match(source, box, timing))
+        wrong = sum(int(w or 0) for source, box, timing, c, w in groups if match(source, box, timing))
+        return correct, wrong
+
+    def due(box=None, source=None):
+        return total(lambda s, b, t: t == 'due' and b >= 1 and (box is None or b == box)
+                     and (source is None or s == source))
+
+    known = sum(total(lambda s, b, t: t in KNOWN_TIMINGS))
+    early = sum(total(lambda s, b, t: t == 'early'))
+    sources = sorted({source for source, *_ in groups})
+    return {
+        'on_time': _recall(*due(), learners=learners[1]),
+        'learner_mean': {'learners': weighted, 'min_reviews': KNOWLEDGE_MIN_REVIEWS,
+                         'percent': round(float(mean), 2) if weighted and mean is not None else None},
+        'by_interval': [_recall(*due(box=box), box=box, days=WORD_MASTERY_INTERVALS[box], learners=learners[1 + box])
+                        for box in range(1, len(WORD_MASTERY_INTERVALS))],
+        'late_return': _recall(*total(lambda s, b, t: t in ('late', 'break'))),
+        'new_words': _recall(*total(lambda s, b, t: t == 'new')),
+        'early_share': {'early': early, 'known_reviews': known, 'percent': ratio(early, known)},
+        'by_source': [_recall(*due(source=source), source=source, graded_by=_graded_by(source))
+                      for source in sources],
+        'learners': learners[0], 'collected_since': first_day.isoformat() if first_day else None,
+        'retention_days': REVIEW_EVIDENCE_RETENTION_DAYS,
+    }
 
 
 def foundation_summary(rows, *, now):
@@ -217,7 +365,9 @@ async def learning_metrics(db, *, period, since, now):
     completed_lessons=int(await db.scalar(select(func.count()).select_from(completed)) or 0)
     result=await overall_activity_metrics(db,since=since,now=now)
     result.update({'retention':await retention(db,since=since,now=now),
-        'return_retention':await return_retention(db,since=since,now=now),'features':features,
+        'return_retention':await return_retention(db,since=since,now=now),
+        'knowledge_retention':await knowledge_retention(db,since=since,now=now),
+        'lifecycle':await learner_lifecycle(db,now=now),'features':features,
         'feature_denominators':{'paid':denominators[0],'free':denominators[1]},'activation':activation,
         'direct_activation':direct_activation,'completed_user_lessons':completed_lessons,
         'foundation':foundation,'chat':{'messages':messages,'accounts':chat_users,'average':round(messages/chat_users,2) if chat_users else None},
