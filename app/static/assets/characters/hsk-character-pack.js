@@ -55,26 +55,61 @@ function loadingBook(x,y){
     +'<path d="M0 -9 v25" stroke="#D5A84C" stroke-width="1.5"/></g>';
 }
 
-function panda(mood){
+// The lesson rig and the static avatar share the same silhouette. No second head.
+function panda(mood,pose){
   var I="#29241F",F="#FFFDF7",D="#D9BE94",C="#FFF2D9",A="#9A4036";
   var armL='<path d="M34 70 q-13 3 -14 17 q7 5 13 0 q1 -9 5 -13z" fill="'+I+'"/>';
   var armR='<path d="M66 70 q13 3 14 17 q-7 5 -13 0 q-1 -9 -5 -13z" fill="'+I+'"/>';
+  var restingLeft=armL;
   if(mood==="celebrate"||mood==="correct"){armL='<path d="M35 69 q-17 -8 -18 -26 q7 -5 12 1 q2 12 12 18z" fill="'+I+'"/>';armR='<path d="M65 69 q17 -8 18 -26 q-7 -5 -12 1 q-2 12 -12 18z" fill="'+I+'"/>'}
   if(mood==="proud"){armL='<path d="M34 70 q4 14 16 12 q-5 -8 -11 -15z" fill="'+I+'"/>';armR='<path d="M66 70 q-4 14 -16 12 q5 -8 11 -15z" fill="'+I+'"/>'}
+  var hands=armL+armR,front="",face=eyes(mood,38,62,38,"#fff");
+  var lips=mouth(mood,50,57,I,A);
+  if(pose){
+    if(pose==="wave")armL=restingLeft;
+    hands='<g class="hp-left">'+armL+'</g><g class="hp-right">'+armR+'</g>';
+    if(mood==="proud"||pose==="clap"||pose==="think"){
+      hands="";
+      front='<g class="hp-left"><ellipse cx="40" cy="79" rx="8" ry="6" fill="'+I+'" transform="rotate(25 40 79)"/></g>'
+        +'<g class="hp-right"><ellipse cx="60" cy="79" rx="8" ry="6" fill="'+I+'" transform="rotate(-25 60 79)"/></g>';
+    }
+    if(pose==="gift"||pose==="trophy"){
+      var object=pose==="gift"?
+        '<rect x="38" y="74" width="24" height="17" rx="2" fill="#D84A3F"/><rect x="36" y="71" width="28" height="6" rx="2" fill="#ED6554"/>'
+        +'<path d="M50 90V71q-10-11-9-3q1 4 9 3q10-11 9-3q-1 4-9 3" fill="none" stroke="#FFD779" stroke-width="3"/>':
+        '<path d="M42 72H36Q36 81 45 81M58 72H64Q64 81 55 81M50 80V89M45 89H55" fill="none" stroke="#D18C15" stroke-width="3.5" stroke-linecap="round"/>'
+        +'<path d="M40 68H60Q60 84 50 84Q40 84 40 68" fill="#F6BA34"/><path d="M44 71Q44 77 47 79" fill="none" stroke="#FFF2D9" stroke-width="2" stroke-linecap="round"/>';
+      front='<g class="hp-prize">'+object+front+'</g>';
+    }
+    if(mood!=="proud"&&mood!=="celebrate"){
+      face="";
+      [38,62].forEach(function(x){
+        var lift=pose==="surprise"?-1:0;
+        var brow=mood==="wrong"?3:pose==="focus"?-2:0;
+        face+='<g class="hp-brow"><path d="M'+(x-4)+' '+(30+lift+(x===38?brow:0))+' q4 '+(-2+(x===38?-brow:brow))+' 8 '+(x===38?-brow:brow)+'" fill="none" stroke="'+F+'" stroke-width="1.7" stroke-linecap="round"/></g>'
+          +'<g class="hp-lid"><ellipse cx="'+x+'" cy="39" rx="5.2" ry="6" fill="#fff"/>'
+          +'<g class="hp-pupil"><ellipse cx="'+x+'" cy="39" rx="3.3" ry="4.25" fill="'+I+'"/><circle cx="'+(x-1)+'" cy="37.6" r="1.15" fill="#fff"/></g></g>';
+      });
+    }
+    if(mood==="wrong")lips=mouth("idle",50,57,I,A);
+    if(pose==="surprise")lips='<ellipse cx="50" cy="58" rx="2.7" ry="3.1" fill="'+A+'"/>';
+    if(pose==="laugh")lips=mouth("talk",50,57,I,A);
+    lips='<g class="hp-jaw">'+lips+'</g>';
+  }
   var prop=mood==="loading"?loadingBook(50,82):"";
   var body='<ellipse class="hc-shadow" cx="50" cy="103" rx="27" ry="5" fill="#211D17"/>'
-    +'<g class="hc-core"><g>'+armL+armR+'<ellipse cx="38" cy="98" rx="9" ry="6" fill="'+I+'"/><ellipse cx="62" cy="98" rx="9" ry="6" fill="'+I+'"/></g>'
-    +'<path class="hc-depth" d="M31 96 q-6 -28 9 -39 h22 q16 10 9 39 q-20 9 -40 0z" fill="'+D+'"/>'
+    +'<g class="hc-core">'+hands+'<g class="hp-feet"><ellipse cx="38" cy="98" rx="9" ry="6" fill="'+I+'"/><ellipse cx="62" cy="98" rx="9" ry="6" fill="'+I+'"/></g>'
+    +'<g class="hp-torso"><path class="hc-depth" d="M31 96 q-6 -28 9 -39 h22 q16 10 9 39 q-20 9 -40 0z" fill="'+D+'"/>'
     +'<path d="M28 94 q-4 -26 9 -35 h26 q13 9 9 35 q-22 8 -44 0z" fill="'+F+'" stroke="'+I+'" stroke-width="3"/>'
     +'<ellipse cx="50" cy="80" rx="14" ry="10" fill="'+C+'"/><ellipse class="hc-highlight" cx="43" cy="71" rx="9" ry="4" fill="#fff"/>'
-    +'<circle cx="28" cy="18" r="12" fill="'+I+'"/><circle cx="72" cy="18" r="12" fill="'+I+'"/>'
-    +'<circle cx="50" cy="40" r="29" fill="'+F+'" stroke="'+I+'" stroke-width="3"/>'
+    +'</g><g class="hp-head"><g class="hp-ears"><circle cx="28" cy="18" r="12" fill="'+I+'"/><circle cx="72" cy="18" r="12" fill="'+I+'"/>'
+    +'</g><circle cx="50" cy="40" r="29" fill="'+F+'" stroke="'+I+'" stroke-width="3"/>'
     +'<path class="hc-depth" d="M62 14 q17 13 16 28 q-2 18 -19 25 q12 -18 3 -53z" fill="'+D+'"/>'
     +'<ellipse cx="38" cy="38" rx="9" ry="12" fill="'+I+'" transform="rotate(-12 38 38)"/><ellipse cx="62" cy="38" rx="9" ry="12" fill="'+I+'" transform="rotate(12 62 38)"/>'
-    +eyes(mood,38,62,38,"#fff")+'<ellipse cx="50" cy="53" rx="11" ry="8" fill="'+C+'"/>'
-    +'<path d="M46 49 q4 -3 8 0 q-2 4 -4 4 q-2 0 -4 -4z" fill="'+I+'"/>'+mouth(mood,50,57,I,A)
+    +face+'<ellipse cx="50" cy="53" rx="11" ry="8" fill="'+C+'"/>'
+    +'<path d="M46 49 q4 -3 8 0 q-2 4 -4 4 q-2 0 -4 -4z" fill="'+I+'"/>'+lips
     +'<ellipse cx="30" cy="50" rx="4.5" ry="3" fill="#F2B4BC"/><ellipse cx="70" cy="50" rx="4.5" ry="3" fill="#F2B4BC"/>'
-    +prop+(mood==="celebrate"?sparks():"")+'</g>';
+    +'</g>'+front+prop+(mood==="celebrate"?sparks():"")+'</g>';
   return svgWrap("panda",mood,"0 0 100 110",body,"HSK AI panda");
 }
 
@@ -169,6 +204,7 @@ global.HSKCharacters={
   moods:MOODS.slice(),
   list:list,
   info:info,
+  pandaRig:function(mood,pose){return panda(safeMood(mood),pose||"idle")},
   render:render,
   mount:mount
 };

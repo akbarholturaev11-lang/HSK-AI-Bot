@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -877,14 +878,78 @@ private fun CharPen.drawCape(skewDegrees: Float, stretch: Float) {
 // --------------------------------------------------------------------------
 // panda — viewBox 0 0 100 110, role main_coach
 // --------------------------------------------------------------------------
-private fun DrawScope.drawPanda(m: HskCharacterMood, wiggle: Float, capePhase: Float? = null) {
+/**
+ * The lesson chooses this stage INSTEAD of HskCharacterStage's generic
+ * jump/shake. A new card, recording or verdict cancels the previous clock.
+ * Only the Canvas reads time; no recomposition or timer once it settles.
+ */
+@Composable
+internal fun PandaLessonStage(
+    gesture: PandaGesture,
+    mood: HskCharacterMood,
+    reactionKey: Any?,
+    modifier: Modifier = Modifier,
+) {
+    val clock = remember(gesture, reactionKey) { Animatable(0f) }
+    if (gesture.durationMs > 0) {
+        LaunchedEffect(clock) {
+            clock.animateTo(gesture.durationMs.toFloat(), tween(gesture.durationMs, easing = LinearEasing))
+        }
+    }
+    val expression = when (gesture) {
+        PandaGesture.Nod -> HskCharacterMood.Proud
+        PandaGesture.Streak -> HskCharacterMood.Celebrate
+        else -> mood
+    }
+    Canvas(modifier) {
+        if (!size.width.isFinite() || !size.height.isFinite() || size.minDimension <= 0f) return@Canvas
+        runCatching {
+            drawPanda(expression, 0f, frame = gesture.poseAt(clock.value))
+        }.recoverCatching {
+            drawPanda(expression, 0f)
+        }
+    }
+}
+
+private fun CharPen.pandaEye(x: Float, pose: PandaPose, mood: HskCharacterMood, ink: Color, fur: Color) {
+    val brow = if (mood == HskCharacterMood.Wrong) 3f else 0f
+    val delta = if (x == 38f) -brow else brow
+    stroked(path {
+        m(x - 4f, if (x == 38f) 30f + brow else 30f)
+        rq(4f, -2f + delta, 8f, delta)
+    }, fur, 1.7f)
+    val pupil = x + pose.gazeX
+    val y = 39f + pose.gazeY * pose.lid
+    oval(Color.White, x, 39f, 5.2f, 6f * pose.lid)
+    oval(ink, pupil, y, 3.3f, 4.25f * pose.lid)
+    oval(Color.White, pupil - 1f, y - 1.4f * pose.lid, 1.15f, 1.15f * pose.lid)
+}
+
+private fun DrawScope.drawPanda(
+    m: HskCharacterMood,
+    wiggle: Float,
+    capePhase: Float? = null,
+    frame: PandaPose? = null,
+) {
     val pen = CharPen(this, 100f, 110f)
+    val pose = frame ?: PandaGesture.Still.poseAt(0f)
+    pen.shadow(50f, 103f, 27f * pose.shadow, 5f)
+    if (capePhase != null) pen.drawCape(hskTrack(CAPE_SKEW, capePhase), hskTrack(CAPE_STRETCH, capePhase))
+    if (frame == null) {
+        pen.pandaBody(m, wiggle, pose, rigged = false)
+    } else {
+        withTransform({
+            translate(0f, pen.w(pose.bodyY))
+            scale(pose.width, pose.height, Offset(pen.px(50f), pen.py(104f)))
+        }) { pen.pandaBody(m, wiggle, pose, rigged = true) }
+    }
+}
+
+private fun CharPen.pandaBody(m: HskCharacterMood, wiggle: Float, pose: PandaPose, rigged: Boolean) {
     val ink = Color(0xFF29241F); val fur = Color(0xFFFFFDF7)
     val depth = Color(0xFFD9BE94); val cream = Color(0xFFFFF2D9); val accent = Color(0xFF9A4036)
-    with(pen) {
-        shadow(50f, 103f, 27f, 5f)
-        if (capePhase != null) drawCape(hskTrack(CAPE_SKEW, capePhase), hskTrack(CAPE_STRETCH, capePhase))
-
+    val holdPaws = rigged && m == HskCharacterMood.Proud
+    if (!holdPaws) {
         val up = m == HskCharacterMood.Celebrate || m == HskCharacterMood.Correct
         val proud = m == HskCharacterMood.Proud
         val armL = when {
@@ -897,28 +962,50 @@ private fun DrawScope.drawPanda(m: HskCharacterMood, wiggle: Float, capePhase: F
             proud -> path { m(66f, 70f); rq(-4f, 14f, -16f, 12f); rq(5f, -8f, 11f, -15f); close() }
             else -> path { m(66f, 70f); rq(13f, 3f, 14f, 17f); rq(-7f, 5f, -13f, 0f); rq(-1f, -9f, -5f, -13f); close() }
         }
-        fill(armL, ink); fill(armR, ink)
+        rotated(pose.leftArm, 34f, 68f) { fill(armL, ink) }
+        rotated(pose.rightArm, 66f, 68f) { fill(armR, ink) }
+    }
+    rotated(pose.feet, 50f, 94f) {
         oval(ink, 38f, 98f, 9f, 6f); oval(ink, 62f, 98f, 9f, 6f)
-
+    }
+    ds.withTransform({
+        scale(1f + .02f * pose.breath, 1f + .04f * pose.breath, Offset(px(50f), py(98f)))
+    }) {
         fill(path { m(31f, 96f); rq(-6f, -28f, 9f, -39f); rl(22f, 0f); rq(16f, 10f, 9f, 39f); rq(-20f, 9f, -40f, 0f); close() }, depth)
         val belly = path { m(28f, 94f); rq(-4f, -26f, 9f, -35f); rl(26f, 0f); rq(13f, 9f, 9f, 35f); rq(-22f, 8f, -44f, 0f); close() }
         fill(belly, fur); outline(belly, ink, 3f)
         oval(cream, 50f, 80f, 14f, 10f)
         oval(Color.White.copy(alpha = .75f), 43f, 71f, 9f, 4f)
-
-        oval(ink, 28f, 18f, 12f, 12f); oval(ink, 72f, 18f, 12f, 12f)
+    }
+    ds.withTransform({
+        translate(0f, w(pose.headY))
+        rotate(pose.tilt, Offset(px(50f), py(62f)))
+    }) {
+        rotated(pose.earTilt, 50f, 22f) {
+            oval(ink, 28f, 18f + pose.earY, 12f, 12f); oval(ink, 72f, 18f + pose.earY, 12f, 12f)
+        }
         ovalOutlined(fur, ink, 3f, 50f, 40f, 29f, 29f)
         fill(path { m(62f, 14f); rq(17f, 13f, 16f, 28f); rq(-2f, 18f, -19f, 25f); rq(12f, -18f, 3f, -53f); close() }, depth)
 
         rotated(-12f, 38f, 38f) { oval(ink, 38f, 38f, 9f, 12f) }
         rotated(12f, 62f, 38f) { oval(ink, 62f, 38f, 9f, 12f) }
-        eyes(m, 38f, 62f, 38f, Color.White)
+        if (rigged && m != HskCharacterMood.Proud && m != HskCharacterMood.Celebrate) {
+            pandaEye(38f, pose, m, ink, fur)
+            pandaEye(62f, pose, m, ink, fur)
+        } else {
+            eyes(m, 38f, 62f, 38f, Color.White)
+        }
         oval(cream, 50f, 53f, 11f, 8f)
         fill(path { m(46f, 49f); rq(4f, -3f, 8f, 0f); rq(-2f, 4f, -4f, 4f); rq(-2f, 0f, -4f, -4f); close() }, ink)
-        mouth(m, 50f, 57f, ink, accent)
+        val lips = if (rigged && m == HskCharacterMood.Wrong) HskCharacterMood.Idle else m
+        mouth(lips, 50f, 57f, ink, accent)
         oval(Color(0xFFF2B4BC), 30f, 50f, 4.5f, 3f); oval(Color(0xFFF2B4BC), 70f, 50f, 4.5f, 3f)
-        if (m == HskCharacterMood.Loading) loadingBook(50f, 82f, wiggle)
     }
+    if (holdPaws) {
+        rotated(pose.leftArm, 34f, 68f) { rotated(25f, 40f, 79f) { oval(ink, 40f, 79f, 8f, 6f) } }
+        rotated(pose.rightArm, 66f, 68f) { rotated(-25f, 60f, 79f) { oval(ink, 60f, 79f, 8f, 6f) } }
+    }
+    if (m == HskCharacterMood.Loading) loadingBook(50f, 82f, wiggle)
 }
 
 // --------------------------------------------------------------------------

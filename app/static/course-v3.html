@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="/assets/characters/hsk-character-motion.css?v=20260921c">
 <link rel="stylesheet" href="/assets/characters/hsk-lesson-presentation.css?v=20261123-c588ca1cdad7">
 <link rel="stylesheet" href="/course_v3_data/design-tokens.css?v=20261015-card-surface-1">
-<script src="/assets/characters/hsk-character-pack.js?v=20260921c"></script>
-<script src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
+<script src="/assets/characters/hsk-character-pack.js?v=20261215-5d1769f24cb9"></script>
+<script src="/assets/characters/hsk-character-motion.js?v=20261215-38acbd1aff86"></script>
 <script src="/assets/characters/hsk-study-preparing.js?v=20261009-compact-1"></script>
 <script src="/assets/characters/hsk-lesson-presentation.js?v=20261123-9154d4b85204"></script>
 <style>
@@ -2844,7 +2844,10 @@ function speak(t){
     if(tok!==window._ttsTok)return;
     try{
       var a=new Audio(src);_ttsAudio=a;
-      a.onplaying=function(){if(tok!==window._ttsTok||st===2){try{a.pause()}catch(e){}return}st=1;try{window.HSKOfflineAudio&&window.HSKOfflineAudio.rememberPlayed(t,src)}catch(e){}};
+      a.onplaying=function(){if(tok!==window._ttsTok||st===2){try{a.pause()}catch(e){}return}st=1;try{window.HSKOfflineAudio&&window.HSKOfflineAudio.rememberPlayed(t,src)}catch(e){}
+        var coach=document.querySelector("#flow.on #f-coach-dock.on #f-coach[data-panda-scene]");
+        if(coach)pandaPresentation(coach,{kind:"listen"});
+      };
       a.onerror=function(){if(st===0)failedSource(src,a)};
       var p=a.play();if(p&&p.catch)p.catch(function(){if(st===0)failedSource(src,a)});
     }catch(e){failedSource(src,_ttsAudio)}
@@ -3251,8 +3254,12 @@ var App={
     var finishChar=(t0==="checkpoint"||t0==="level")?"dragon":"panda";
     /* Normal darsda Panda asosiy maskot bo'lib qoladi; checkpoint/level
        marra ekranida energiyali Xitoy ajdari chiqadi. Server flow o'zgarmaydi. */
-    cineLessonCharacter("land",finishChar,"celebrate",function(){
-      $("#lu-panda").innerHTML=lessonCharacterHtml(finishChar,"celebrate");
+    var resultPanda=$("#lu-panda");
+    var confirmed=t0==="lesson"&&data&&data.ok===true&&!data.duplicate&&!g.duplicate;
+    var presented=finishChar==="panda"&&pandaPresentation(resultPanda,confirmed?
+      {kind:"complete",confirmed:true,resultId:data}:{kind:"idle",still:true,reset:true});
+    function renderResult(){
+      if(!presented)resultPanda.innerHTML=lessonCharacterHtml(finishChar,"celebrate");
       var streak=window._pendingStreak;
       var showStreak=!!(streak&&streak.extended&&Number(streak.now)>0);
       var heading=learningLesson?esc(lu.lessonH):V.h;
@@ -3274,7 +3281,10 @@ var App={
       $("#levelup").classList.add("on");
       setTimeout(function(){var e=document.querySelector("#lu-stage .lu-emb");if(e)e.classList.add("in")},60);
       if(!fxOff())luRain();beep([523,659,784,1046]);haptic("ok");
-    });
+    }
+    // Render the real next action immediately. The Panda never waits for a timer.
+    if(presented)renderResult();
+    else cineLessonCharacter("land",finishChar,"celebrate",renderResult);
   },
   /* Natijaning 2-qadami: o'rganilgan narsa. Tugma o'sha yerda asl yo'lini (streak, keyingi qism, yopish) oladi. */
   luDetail:function(){
@@ -3467,26 +3477,32 @@ var App={
           if(typeof d.daily_xp!=="undefined")MAP.progress.daily_xp=d.daily_xp;
           if(d.reward_chest)MAP.progress.reward_chest=d.reward_chest;
         }
-        App.renderChestOverlay(Number(d.reward_value||0));
+        App.renderChestOverlay(Number(d.reward_value||0),d);
       })
       .catch(function(){toast(serverSaveErrorText(),2200)});
   },
-  renderChestOverlay:function(val){
+  renderChestOverlay:function(val,receipt){
     var ct=chestT();
-    /* Yaqin kadr: panda dumalab kirib keladi — sandiq keyin ko'rinadi */
-    cinePanda("roll","roll",function(){
-      $("#lu-panda").innerHTML=pandaChar("celebrate");
+    var confirmed=receipt&&receipt.ok===true&&!receipt.duplicate&&receipt.reward_type==="xp"
+      &&val>0&&Number(receipt.awarded_xp)>0;
+    var presented=pandaPresentation($("#lu-panda"),confirmed?
+      {kind:"gift",confirmed:true,resultId:receipt}:{kind:"idle",still:true,reset:true});
+    function revealChest(){
+      if(!presented)$("#lu-panda").innerHTML=pandaChar("celebrate");
       $("#lu-stage").innerHTML='<div class="chest-fig shake" id="chestfig"><div class="chest-burst"></div>'+chestSvg()+'</div>'
         +'<div class="chest-xp" id="chestxp">+'+val+' XP</div><h2>'+esc(ct.got)+'</h2>';
       $("#lu-cta").setAttribute("onclick","App.closeChest()");
       $("#lu-cta").innerHTML='<i class="ti ti-arrow-right"></i> '+ct.cont;
       $("#levelup").classList.add("on");
       setTimeout(function(){
+        if(!$("#levelup").classList.contains("on")||!$("#chestfig"))return;
         var f=$("#chestfig");if(f){f.classList.remove("shake");f.classList.add("open")}
         var x=$("#chestxp");if(x)x.classList.add("in");
-        luRain();beep([659,784,1046,1318]);haptic("heavy");
+        if(!fxOff())luRain();beep([659,784,1046,1318]);haptic("heavy");
       },900);
-    });
+    }
+    if(presented)revealChest();
+    else cinePanda("roll","roll",revealChest);
   },
   closeChest:function(){var ov=$("#levelup");ov.classList.remove("on");ov.classList.remove("cine");var c=$("#lu-cine");if(c)c.innerHTML="";renderAll()},
   runTour:function(){markTourSeen();var t=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.t.copy1",{
@@ -5360,9 +5376,13 @@ function feedbackMoodFromReaction(reaction){
   if(reaction==="loader")return"loading";
   return"correct";
 }
-function renderFeedbackCharacter(host,id,reaction){
+function pandaPresentation(host,event){
+  return !!(window.HSKCharacterMotion&&HSKCharacterMotion.pandaScene&&HSKCharacterMotion.pandaScene(host,event));
+}
+function renderFeedbackCharacter(host,id,reaction,coachOwnsMotion){
   if(!host)return;
   host.className="fpanda hsk-character-stage";
+  if(coachOwnsMotion&&pandaPresentation(host,{kind:reaction==="wrong"?"wrong":"correct",still:true}))return;
   if(window.HSKCharacters&&HSKCharacters.mount)HSKCharacters.mount(host,id,feedbackMoodFromReaction(reaction));
   if(window.HSKCharacterMotion&&HSKCharacterMotion.play)HSKCharacterMotion.play(host,reaction);
 }
@@ -5409,10 +5429,12 @@ function syncLessonCoachLine(){
 function renderLessonCoach(card,mood){
   var dock=$("#f-coach-dock"),host=$("#f-coach");
   if(!dock||!host)return;
+  if(window.HSKCharacterMotion&&HSKCharacterMotion.pandaStop)HSKCharacterMotion.pandaStop(host);
   if(lessonCardHasEmbeddedCoach(card)){dock.classList.remove("on");host.innerHTML="";return}
   var id=feedbackCharacterId(card,true);
   dock.classList.add("on");
-  host.innerHTML=lessonCharacterHtml(id,mood||"idle");
+  if(id!=="panda"||mood!=="idle"||!pandaPresentation(host,{kind:Flow.i===0?"wave":"idle",reset:true}))
+    host.innerHTML=lessonCharacterHtml(id,mood||"idle");
   host.setAttribute("data-character",id);
   Promise.resolve().then(syncLessonCoachLine);
 }
@@ -5421,9 +5443,14 @@ function reactLessonCoach(card,ok,reaction){
   if(!dock||!host||lessonCardHasEmbeddedCoach(card))return;
   var id=feedbackCharacterId(card,ok);
   dock.classList.add("on");
+  host.setAttribute("data-character",id);
+  if(id==="panda"&&reaction!=="proud"&&pandaPresentation(host,{
+    kind:!ok?"wrong":reaction==="celebrate"&&Flow.streak===4?"streak":"correct",
+    still:ok&&Flow.streak>=5&&Flow.streak%5===0 // comboPop owns these milestones
+  }))return true;
+  if(window.HSKCharacterMotion&&HSKCharacterMotion.pandaStop)HSKCharacterMotion.pandaStop(host);
   if(window.HSKCharacters&&HSKCharacters.mount)HSKCharacters.mount(host,id,feedbackMoodFromReaction(reaction));
   else host.innerHTML=lessonCharacterHtml(id,feedbackMoodFromReaction(reaction));
-  host.setAttribute("data-character",id);
   if(window.HSKCharacterMotion&&HSKCharacterMotion.play)HSKCharacterMotion.play(host,reaction);
 }
 function flashLessonReaction(id,reaction){
@@ -5496,8 +5523,8 @@ function showBar(ok,msg,sub){
   trackInteraction(ok);
   if(ok&&Flow.streak>=5&&Flow.streak%5===0)comboPop(Flow.streak);
   var reaction=feedbackReaction(card,ok);
-  renderFeedbackCharacter($("#fbar-char"),feedbackCharacterId(card,ok),reaction);
-  reactLessonCoach(card,ok,reaction);
+  var coachOwnsMotion=reactLessonCoach(card,ok,reaction);
+  renderFeedbackCharacter($("#fbar-char"),feedbackCharacterId(card,ok),reaction,coachOwnsMotion);
 }
 /* Ketma-ket to'g'ri javoblarda ekran cheti porlashi (dofamin) */
 function edgeGlow(n){var e=$("#edgeglow");if(!e)return;e.className=n>=10?"g3":n>=5?"g2":n>=3?"g1":""}

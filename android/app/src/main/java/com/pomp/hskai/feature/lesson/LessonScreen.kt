@@ -413,7 +413,8 @@ private fun LessonBody(
             } else {
                 lessonCharacterFor(card)
             }
-            val coachReaction = checked?.let {
+            val pandaGesture = lessonPandaGesture(coachCharacter, card, state, motionOff)
+            val coachReaction = checked?.takeIf { pandaGesture == null }?.let {
                 lessonReactionFor(
                     correct = it.isCorrect,
                     hearts = state.hearts,
@@ -447,6 +448,7 @@ private fun LessonBody(
                         ) {
                             LessonCoach(
                                 character = coachCharacter,
+                                pandaGesture = pandaGesture,
                                 mood = coachMood,
                                 reaction = coachReaction,
                                 reactionKey = reactionKey,

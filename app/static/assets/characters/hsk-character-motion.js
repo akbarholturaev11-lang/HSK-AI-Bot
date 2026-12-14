@@ -208,7 +208,174 @@ function react(target,id,reaction,opts){
   return play(target,effectForReaction(reaction),opts);
 }
 
+// Presentation boundary: this controller cannot grant rewards, advance a card,
+// record attempts, own audio playback or hold up the Continue action.
+var pandaTracks=new WeakMap();
+var pandaPoses={
+  idle:"idle",wait:"idle",think:"idle",listen:"idle",talk:"talk",wave:"correct",
+  focus:"idle",surprise:"idle",laugh:"celebrate",proud:"proud",clap:"proud",
+  correct:"correct",wrong:"wrong",streak:"celebrate",complete:"celebrate",
+  dance:"celebrate",celebrate:"celebrate",trophy:"proud",gift:"proud"
+};
+function pandaStop(host){
+  var state=pandaTracks.get(host);
+  if(!state)return;
+  state.jobs.forEach(function(job){job.cancel()});
+  state.jobs=[];
+  if(state.cleanup)state.cleanup();
+  state.cleanup=null;
+  host.removeAttribute("data-panda-scene");
+}
+function pandaScene(host,event){
+  var kind=event&&event.kind,pack=global.HSKCharacters;
+  if(!host||!pack||!pack.pandaRig||!Object.prototype.hasOwnProperty.call(pandaPoses,kind))return false;
+  var state=pandaTracks.get(host)||{jobs:[],last:{},lastResult:null};
+  // The owning card must explicitly reset a reaction. A late audio callback
+  // or idle request must not replace an answer or a confirmed result.
+  var achievement=kind==="complete"||kind==="gift"||kind==="trophy";
+  var rank=achievement?4:kind==="streak"?3:["correct","wrong"].indexOf(kind)>=0?2:
+    ["talk","listen"].indexOf(kind)>=0?1:0;
+  if(!event.reset&&host.dataset.pandaScene&&rank<state.rank)return true;
+  if(achievement&&(!event.confirmed||!event.resultId))return false;
+  if(achievement&&state.lastResult===event.resultId)event=Object.assign({},event,{still:true});
+  pandaStop(host);
+  state.rank=rank;
+  pandaTracks.set(host,state);
+  var variant=state.last[kind]?0:1;
+  if(!event.still)state.last[kind]=variant;
+  var mood=pandaPoses[kind];
+  if(kind==="correct"&&variant)mood="proud";
+  try{
+    host.innerHTML=pack.pandaRig(mood,kind);
+    var svg=host.firstElementChild;
+    svg.style.pointerEvents="none";
+    svg.querySelectorAll(".hc-core,.hc-mouth,.hc-spark").forEach(function(part){
+      part.style.animation="none";part.style.transform="none";
+    });
+    host.dataset.pandaScene=kind;
+    if(achievement)state.lastResult=event.resultId;
+    if(event.still||reduced()||!svg.animate)return true;
+    var pref=global.matchMedia&&global.matchMedia("(prefers-reduced-motion: reduce)");
+    function freeze(){
+      state.jobs.forEach(function(job){job.cancel()});
+      state.jobs=[];
+    }
+    if(pref&&pref.addEventListener){
+      pref.addEventListener("change",freeze);
+      state.cleanup=function(){pref.removeEventListener("change",freeze)};
+    }
+    function move(selector,origin,frames,ms,delay){
+      svg.querySelectorAll(selector).forEach(function(node){
+        node.style.transformBox="view-box";node.style.transformOrigin=origin;
+        var keys=frames.map(function(transform){
+          return {transform:transform||"none",easing:"cubic-bezier(.32,.06,.27,1)"};
+        });
+        state.jobs.push(node.animate(keys,{duration:ms,delay:delay||0,iterations:1}));
+      });
+    }
+    function nod(angle,ms){
+      move(".hp-head","50px 62px",["","rotate("+angle+"deg) translateY(2px)","translateY(-1px)",""],ms);
+      move(".hp-ears","50px 22px",["","rotate("+(-angle/2)+"deg)",""],ms*.8,ms*.16);
+    }
+    function arms(angle,ms){
+      move(".hp-left","34px 68px",["","rotate("+(-angle)+"deg)","rotate(3deg)",""],ms);
+      move(".hp-right","66px 68px",["","rotate("+angle+"deg)","rotate(-3deg)",""],ms,45);
+    }
+    function blink(delay){
+      move(".hp-lid","50px 39px",["","scaleY(.08)",""],142,delay);
+    }
+    function leap(height,ms){
+      move(".hc-core","50px 104px",["","scale(1.036,.94)","translateY(-"+height+"px) scale(.97,1.025)",
+        "translateY(-"+height*.8+"px)","scale(1.055,.935)","scale(.99,1.01)",""],ms);
+      move(".hc-shadow","50px 103px",["","scaleX(1.05)","scaleX(.68)","scaleX(.71)","scaleX(1.12)","",""],ms);
+      move(".hp-feet","50px 94px",["","rotate(6deg)",""],ms*.48,ms*.22);
+      move(".hp-ears","50px 23px",["","translateY(1px)","translateY(-2px)",""],ms*.7,ms*.26);
+    }
+    var side=variant?1:-1;
+    switch(kind){
+      case "idle":case "wait":case "focus":case "think":case "listen":
+        move(".hp-torso","50px 98px",["","scale(1.02,1.04)",""],2300);
+        move(".hp-head","50px 62px",["","translateY(-1.6px) rotate("+
+          (kind==="listen"?9:kind==="think"?-7:side*2)+"deg)",""],2300);
+        move(".hp-pupil","50px 39px",["","translate("+side+"px,"+(kind==="think"?-1:1)+"px)",""],1180,200);
+        blink(variant?1510:1330);
+        if(kind==="think")move(".hp-right","65px 73px",["","translate(-7px,-14px)","translate(-7px,-14px)",""],1950);
+        if(kind==="listen")move(".hp-ears","50px 26px",["","scaleY(1.17)",""],650,210);
+        break;
+      case "wave":
+        nod(-5,880);
+        move(".hp-right","66px 69px",["","rotate(19deg)","rotate(-6deg)","rotate(22deg)","rotate(-4deg)",""],900);
+        blink(600);break;
+      case "wrong":
+        nod(side*7,745);blink(400);
+        move(variant?".hp-right":".hp-left",variant?"66px 70px":"34px 70px",
+          ["","rotate("+(-side*42)+"deg)",""],630,110);break;
+      case "correct":
+        if(variant){nod(6,465);arms(8,478)}
+        else{leap(4,550);arms(12,467);blink(286)}
+        break;
+      case "streak":case "complete":case "celebrate":
+        var big=kind==="complete";
+        leap(big?10:6,big?980:680);arms(variant?24:17,big?890:605);
+        move(".hp-head","50px 62px",["","rotate("+side*6+"deg)",""],big?780:530,58);
+        svg.querySelectorAll(".hc-spark").forEach(function(node,i){
+          state.jobs.push(node.animate([{opacity:0},{opacity:1},{opacity:.38},{opacity:1}],
+            {duration:440,delay:135+i*85}));
+        });
+        break;
+      case "surprise":
+        move(".hp-brow","50px 30px",["","translateY(-2px)",""],460);
+        move(".hp-head","50px 60px",["","translateY(-3px) scale(1.03)",""],650);break;
+      case "gift":case "trophy":
+        move(".hp-prize","50px 81px",["translateY(7px) scale(.82)","translateY(3px)",
+          kind==="gift"?"scale(1.11)":"translateY(-5px) rotate(6deg)","translateY(1px)",""],885);
+        nod(variant?4:-4,630);break;
+      case "clap":
+        move(".hp-left","40px 79px",["","translateX(4px)","","translateX(4px)",""],630);
+        move(".hp-right","60px 79px",["","translateX(-4px)","","translateX(-4px)",""],630);
+        nod(-4,650);break;
+      case "proud":nod(-5,540);break;
+      case "laugh":
+        move(".hp-head","50px 62px",["","translateY(-3px)","","translateY(-2px)",""],650);
+        move(".hp-jaw","50px 57px",["","scaleY(.4)","","scaleY(.5)",""],650);break;
+      case "dance":
+        move(".hc-core","50px 95px",["","rotate(-9deg)","rotate(9deg)","rotate(-7deg)","rotate(5deg)",""],1240);
+        arms(19,1130);break;
+      case "talk":
+        // No simulated speech: only cue intervals on the caller's playback clock.
+        var media=event.media,cues=event.cues;
+        var jaw=svg.querySelector(".hp-jaw");
+        function sync(){
+          var open=!media.paused&&!media.ended&&!reduced()&&cues.some(function(pair){
+            return media.currentTime>=pair[0]&&media.currentTime<pair[1];
+          });
+          jaw.setAttribute("transform",open?"":"translate(0 57) scale(1 .14) translate(0 -57)");
+        }
+        if(media&&Array.isArray(cues)&&cues.length&&cues.every(function(c){return Array.isArray(c)&&c.length===2&&isFinite(c[0])&&c[1]>c[0]})){
+          var release=state.cleanup,events=["timeupdate","seeked","play","pause","ended"];
+          events.forEach(function(k){media.addEventListener(k,sync)});
+          state.cleanup=function(){
+            if(release)release();
+            events.forEach(function(k){media.removeEventListener(k,sync)});
+          };
+          sync();
+        }
+        break;
+    }
+    return true;
+  }catch(error){
+    pandaStop(host);
+    if(svg&&host.contains(svg)){
+      host.dataset.pandaScene=kind;
+      return true; // The authored pose remains visible without Web Animations.
+    }
+    return false; // missing/mixed asset or unsupported browser: legacy renderer
+  }
+}
+
 global.HSKCharacterMotion={
+  pandaScene:pandaScene,
+  pandaStop:pandaStop,
   version:"1.0.0-phase2",
   durations:DUR,
   reduced:reduced,
