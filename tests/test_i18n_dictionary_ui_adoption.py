@@ -87,8 +87,7 @@ class DictionaryUIAdoptionTests(unittest.TestCase):
         # 2026-11-05: non-blocking strokes/examples loader (+6 lines).
         # 2026-11-22: opaque dragged word page for swipe-back (+11 CSS lines).
         # The late examples handler (NXT-001 resource follow-up) adds lines without moving locale ownership.
-        self.assertEqual(len(html.split("
-")), 1957)
+        self.assertEqual(len(html.split("\n")), 1957)
         for marker in (
             "function initFastWriter(fastParams){",
             "function normalizeLevel(value){",
