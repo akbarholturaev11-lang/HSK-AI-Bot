@@ -1,0 +1,22 @@
+# Tasks
+
+Implements D34/D38 for Android (catalog ALR-14 b, NXT-016). Found by a read-only production check on 2026-12-14. A checkbox records verified local evidence only.
+
+## 1. Implementation
+
+- [x] 1.1 Capability report lives 36 h (session-bounded), `fresh=false` after 20 h; tests.
+  Evidence (2026-12-14): `tests/test_smart_reminder_capabilities.py` — `test_observation_outlives_the_access_token_but_never_the_session` (expiry = observation + 36 h, later than the bearer, shortened by a shorter session) and `test_an_old_report_asks_for_a_new_one_while_its_authority_lasts`.
+- [x] 1.2 End-to-end timing: report under a 15-minute token → automatic review → plan → claim 30 minutes later.
+  Evidence: `tests/test_smart_reminder_observed_rules.py::NativeChecks::test_report_under_a_15_minute_token_still_yields_a_claim_half_an_hour_later` (real capability endpoint, production rules runtime with admission, real claim). On `origin/main` the review ends with the token (15 minutes) and the test fails.
+- [x] 1.3 Runtime FCM hint for due Android jobs, kill switch; tests.
+  Evidence: `NativeChecks::test_due_android_job_wakes_its_phone_once_and_never_after_the_claim` (not before due, retry after a refused send, exact payload and TTL, once per job, kill switch, no hint after the claim) and `StartupTests` (wired in the production runtime, off unless exactly true).
+
+- [x] 1.4 Telegram keeps a working path; phones are destinations only for a native owner.
+  Evidence: `tests/test_smart_reminder_rollout.py::AdmissionChecks::test_telegram_owner_with_a_reporting_phone_is_still_served_on_telegram` (phone with consent, FCM token and a 36-hour report; production-like runtime with the native admission reader): the owner stays Telegram and one Telegram message is sent. Without the destination rule the day ends `personal_time_passed`.
+
+## 2. Acceptance
+
+- [ ] 2.1 Smart suites on SQLite and PostgreSQL, coverage checker, OpenSpec strict validation.
+- [ ] 2.2 Pull request with required CI green.
+- [ ] 2.3 After deployment (read-only): Android Smart jobs, grants and `client_posted_unverified` receipts appear for held Android accounts.
+- [ ] 2.4 Owner check on a real Android phone (held account): the reminder arrives at the personal time.

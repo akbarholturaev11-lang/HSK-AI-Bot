@@ -11,6 +11,7 @@ Implements Master Plan D25/D32/D38 (no new decision). Found by a read-only produ
 
 ## 2. Acceptance
 
-- [ ] 2.1 Smart suites on SQLite and PostgreSQL, Admin notification tests, coverage checker, OpenSpec strict validation.
+- [x] 2.1 Smart suites on SQLite and PostgreSQL, Admin notification tests, coverage checker, OpenSpec strict validation.
+  Evidence: isolated worktree `d7143a2ff`. SQLite: 884 passed; 3 date-boundary failures at 00:00 UTC pass on rerun. PostgreSQL 15: all 44 modules pass, each on a fresh database. Coverage checker and OpenSpec strict pass. CI fix in the same PR: the rollout test fixture is closed on skip.
 - [ ] 2.2 Pull request with required CI green.
 - [ ] 2.3 After deployment: the daily count of `cadence_source_coverage_limited` cancellations falls and Smart sends to those accounts (read-only production check).

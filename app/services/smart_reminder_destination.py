@@ -208,7 +208,11 @@ class SmartReminderDestinationService:
         from app.services.learner_pwa_push import sender_config
         return sender_config(settings) is not None
 
-    async def select(self, actor, *, job_id, history_since):
+    async def select(self, actor, *, job_id, history_since, native_owner=True):
+        """``native_owner=False``: the account's reviewed owner is Telegram or
+        PWA, so its phones are no destination (their claim needs a native
+        review). ALR-14 (b): with long-lived phone reports an Android phone
+        would otherwise outrank Telegram and leave the day unplanned."""
         since = _aware_utc(history_since)
         with self.session.no_autoflush:
             pref = await SmartReminderPreferencesService(self.session).read(actor)
@@ -262,7 +266,7 @@ class SmartReminderDestinationService:
                 destinations.append(Destination(actor.user_id, "telegram", valid_until=until))
             switch_off = await self.session.scalar(select(CourseMiniAppProfile.notifications_enabled).where(
                 CourseMiniAppProfile.user_id == actor.user_id)) is False
-            for device in devices:
+            for device in devices if native_owner else ():
                 # Every listed phone reported notifications allowed (D34 default).
                 if android_phone_consent(consents, device["id"], allowed=True, switch_off=switch_off) != "on":
                     continue
