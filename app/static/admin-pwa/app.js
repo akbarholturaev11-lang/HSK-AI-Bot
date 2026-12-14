@@ -1529,6 +1529,16 @@ async function partnerEditor(id=null,before=null){
     drawer('partners',form,btn('close','close')+(operations.length?btn('saveChanges','managementPrepare','primary'):''));
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('partners',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','partnerList'));}
 }
+const smartSituationLabels={daily:'smartSituationDaily',streak:'smartSituationStreak',review:'smartSituationReview',habit:'smartSituationHabit',slipping:'smartSituationSlipping',comeback:'smartSituationComeback',long_break:'smartSituationLongBreak',none:'smartSituationOther'};
+/* ALR-12b: which reminder copy is followed by study within 24 hours. */
+function smartSituations(items){
+  if(!Array.isArray(items)||!items.length)return '';
+  const rows=items.filter(item=>Object.hasOwn(smartSituationLabels,item.situation)).map(item=>{
+    const sent=Number(item.delivered||0),back=Number(item.contact_study_24h||0);
+    return [t(smartSituationLabels[item.situation]),item.delivered??'—',item.contact_study_24h??'—',sent>0?Math.round(back*100/sent)+'%':'—'];
+  });
+  return `<div class="smart-situations-head"><span>${esc(t('smartSituations'))}</span></div>`+analyticTable(['smartSituation','smartDelivered','smartContactReturns','smartReturnShare'],rows)+`<p class="source-note">${esc(t('smartSituationHint'))}</p>`;
+}
 const noticeLabels={rating_overtaken:'noticeRating',lesson_unfinished:'noticeLesson',d1_lesson_recovery:'noticeD1',daily_goal:'noticeDaily',streak_risk:'noticeStreak',smart_study:'noticeSmartStudy'};
 async function noticeEditor(key=null){
   if(key!==null&&!Object.hasOwn(noticeLabels,key))return;
@@ -1558,7 +1568,8 @@ async function noticeEditor(key=null){
       const metric=(label,value)=>`<div class="mini-metric"><div class="label">${esc(t(label))}</div><div class="num">${esc(value??'—')}</div></div>`;
       smartFacts=`<div class="smart-facts"><div class="stat-info-row"><span>${esc(t('smartAndroidService'))}</span>${onOff(overview.android_ready)}</div><div class="stat-info-row"><span>${esc(t('smartTelegramService'))}</span>${onOff(overview.telegram_ready)}</div><div class="stat-info-row"><span>${esc(t('smartReviewedRoutes'))}</span><strong>${esc(overview.current_reviews??'—')}</strong></div></div>`
         +`<div class="smart-results-head"><span>${esc(t('smartResults'))} · ${esc(overview.month)}</span>${overview.observation_enabled?'':`<span class="pill gray">${esc(t('smartObservationOff'))}</span>`}</div>`
-        +`<div class="smart-results">${metric('smartStudyDays',overview.counts.study_day_after_attempt)}${metric('smartContactReturns',overview.counts.contact_study_24h)}${metric('smartStudyUnits',overview.counts.study_unit_24h)}</div>`;
+        +`<div class="smart-results">${metric('smartStudyDays',overview.counts.study_day_after_attempt)}${metric('smartContactReturns',overview.counts.contact_study_24h)}${metric('smartStudyUnits',overview.counts.study_unit_24h)}</div>`
+        +smartSituations(overview.situations);
     }
     const body=smartStatus+boolSelect('noticeEnabled',smart?'smartPermission':'status',template.enabled)+(smart?`<p class="source-note">${esc(t('smartPermissionHint'))}</p>`:'')+smartFacts+`<p class="source-note">${esc(t(smart?'smartLibraryHint':'noticeDefaultHint'))}</p><p class="source-note">${esc(t('noticePlaceholders'))}: ${template.placeholders.map(esc).join(' ')}</p><div class="form-field"><label for="noticeLanguage">${esc(t('language'))}</label><select class="input" id="noticeLanguage">${['uz','ru','tj'].map(lang=>`<option value="${lang}" ${lang===locale?'selected':''}>${lang.toUpperCase()}</option>`).join('')}</select></div><div class="form-field"><label for="noticeText">${esc(t('noticeText'))}</label><textarea class="input setting-value" id="noticeText" maxlength="${template.text_max}">${esc(template.custom_texts[locale])}</textarea></div><p id="noticeValidation" class="alert" role="alert" hidden></p>`;
     drawer(noticeLabels[key],`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));

@@ -78,6 +78,12 @@ spec_baseline_recheck = importlib.util.spec_from_file_location("analysis_0163", 
     "alembic/versions/0163_smart_baseline_recheck.py")
 baseline_recheck_migration = importlib.util.module_from_spec(spec_baseline_recheck)
 spec_baseline_recheck.loader.exec_module(baseline_recheck_migration)
+spec_situation = importlib.util.spec_from_file_location("analysis_0168", Path(__file__).resolve().parents[1] /
+    "alembic/versions/0168_smart_analysis_situation.py")
+situation_migration = importlib.util.module_from_spec(spec_situation)
+spec_situation.loader.exec_module(situation_migration)
+from app.db.models.smart_reminder_analysis import SmartReminderAnalysisSituationMonthly
+SITUATION = SmartReminderAnalysisSituationMonthly.__table__
 from app.db.models.smart_reminder_analysis import SmartReminderBaselineMember, SmartReminderBaselineTotal
 BASELINE_MEMBER, BASELINE_TOTAL = SmartReminderBaselineMember.__table__, SmartReminderBaselineTotal.__table__
 from app.db.models.smart_reminder_analysis import SmartReminderAnalysisCheckpoint
@@ -101,6 +107,7 @@ class AnalysisChecks:
         async with self.sessions.begin() as session:
             await session.execute(update(JOB).values(created_at=self.moment, updated_at=self.moment))
         async with self.engine.begin() as c:
+            await c.run_sync(SITUATION.drop)
             await c.run_sync(CHECKPOINT.drop)
             await c.run_sync(BASELINE_MEMBER.drop)
             await c.run_sync(BASELINE_TOTAL.drop)
@@ -129,7 +136,9 @@ class AnalysisChecks:
                 pwa_analysis_migration.upgrade()
                 checkpoint_migration.upgrade()
                 baseline_recheck_migration.upgrade()
+                situation_migration.upgrade()
             else:
+                situation_migration.downgrade()
                 baseline_recheck_migration.downgrade()
                 checkpoint_migration.downgrade()
                 pwa_analysis_migration.downgrade()
@@ -370,6 +379,73 @@ class AnalysisChecks:
     def _run_migration(connection, action):
         with Operations.context(MigrationContext.configure(connection)):
             action()
+
+    async def pwa_accepted(self, content_key):
+        device_id, attempt_id = "pwa-situation-device", str(uuid4())
+        async with self.sessions.begin() as session:
+            session.add(android.DesktopDevice(id=device_id, user_id=1, platform="pwa",
+                installation_key_hash="s" * 64, app_version="synthetic"))
+            await session.flush()
+            await session.execute(update(JOB).where(JOB.c.id == self.case.job_id).values(
+                state="provider_accepted", policy_version="smart-pwa-v1", content_key=content_key,
+                selected_channel="pwa", selected_device_id=device_id, updated_at=self.moment))
+            await session.execute(insert(ATTEMPT).values(
+                id=attempt_id, job_id=self.case.job_id, attempt_key="s" * 64,
+                channel="pwa", device_id=device_id, grant_epoch=1,
+                state="provider_accepted", prepared_at=self.moment-timedelta(seconds=2),
+                started_at=self.moment-timedelta(seconds=1), resolved_at=self.moment,
+                expires_at=self.moment+timedelta(minutes=5), reason_code="pwa_provider_accepted"))
+
+    async def test_alr12b_delivered_attempts_are_split_by_copy_situation_only(self):
+        await self.pwa_accepted("slipping.v2")
+        self.assertEqual(await self.capture(), 3)
+        self.assertEqual(await self.capture(), 0)  # A replay adds nothing anywhere.
+        split = [(r["situation"], r["stage"], r["channel"], r["fact_count"]) for r in await self.rows(SITUATION)]
+        self.assertEqual(split, [("slipping", "provider_accepted", "pwa", 1)])  # Not reserved/in_flight.
+        self.assertEqual(sum(r["fact_count"] for r in await self.rows(MONTHLY)), 3)  # Totals unchanged.
+
+    async def test_alr12b_custom_or_unknown_copy_is_counted_as_none(self):
+        for key in (None, "unknown.v1", "slipping.v99"):
+            with self.subTest(key=key):
+                async with self.sessions.begin() as session:
+                    for table in (SITUATION, MONTHLY, EVENT, CHECKPOINT, ATTEMPT):
+                        await session.execute(delete(table))
+                    await session.execute(delete(android.DesktopDevice.__table__).where(
+                        android.DesktopDevice.id == "pwa-situation-device"))
+                await self.pwa_accepted(key)
+                await self.capture()
+                self.assertEqual([r["situation"] for r in await self.rows(SITUATION)], ["none"])
+
+    async def test_alr12b_backfill_rebuilds_the_writer_buckets_and_populated_downgrade_refuses(self):
+        await self.pwa_accepted("habit.v3")
+        await self.capture()
+        written = [dict(r) for r in await self.rows(SITUATION)]
+        with self.assertRaisesRegex(RuntimeError, "Refusing populated Smart situation"):
+            async with self.engine.begin() as connection:
+                def down(sync_connection):
+                    with Operations.context(MigrationContext.configure(sync_connection)):
+                        situation_migration.downgrade()
+                await connection.run_sync(down)
+        async with self.sessions.begin() as session:
+            await session.execute(delete(SITUATION))
+        def roundtrip(sync_connection):
+            with Operations.context(MigrationContext.configure(sync_connection)):
+                situation_migration.downgrade()
+                situation_migration.upgrade()  # Backfill from the retained raw facts.
+            return compare_metadata(MigrationContext.configure(sync_connection), Base.metadata)
+        async with self.engine.begin() as connection:
+            self.assertEqual(await connection.run_sync(roundtrip), [])
+        self.assertEqual([dict(r) for r in await self.rows(SITUATION)], written)
+
+    async def test_alr12b_situation_buckets_expire_with_the_monthly_totals(self):
+        await self.pwa_accepted("daily.v1")
+        await self.capture()
+        self.moment = self.moment.replace(year=self.moment.year + 1)
+        dry = await self.analysis.retention()
+        self.assertEqual((dry["expired_situation_monthly"], dry["removed_situation_monthly"]), (1, 0))
+        result = await self.analysis.retention(execute=True)
+        self.assertEqual(result["removed_situation_monthly"], 1)
+        self.assertEqual(await self.rows(SITUATION), [])
 
     async def test_pwa_provider_acceptance_is_analyzed_once_and_blocks_evidence_downgrade(self):
         device_id, attempt_id = "pwa-analysis-device", str(uuid4())

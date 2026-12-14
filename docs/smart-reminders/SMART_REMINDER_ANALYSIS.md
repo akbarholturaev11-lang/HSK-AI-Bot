@@ -634,7 +634,17 @@ learner/job/attempt/history source is read for this overview.
 - `study_unit_24h`: original canonical study units deduplicated across contacts.
 
 These are separate partial observational grains, not unique users, independent
-OS display/read, complete cohort metrics or causal benefit. Missing stage rows
+OS display/read, complete cohort metrics or causal benefit.
+
+**By message type (ALR-12b, migration `0168`).** `situations` lists, for the
+same month, per copy situation (`content_key` prefix, `none` for custom or
+default text): delivered attempts (`provider_accepted` + Android
+`client_posted_unverified`), `contact_study_24h` and
+`study_day_after_attempt`. It reads the sibling anonymous aggregate
+`smart_reminder_analysis_situation_monthly`, written in the same capture
+transaction for newly inserted facts only, removed by the same 12-month
+retention, and backfilled once from the 90-day raw facts. The share shown is
+an observation, not causal attribution. Missing stage rows
 return null/dash; a stored zero stays zero. Retained counters remain visible
 when observation is OFF. There is no new aggregation job or live configuration
 mutation. Read failure uses the existing unavailable state.

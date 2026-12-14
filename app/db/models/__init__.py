@@ -52,7 +52,8 @@ from .smart_reminder import (
 )
 from .account_notice_delivery import AccountNoticeDelivery
 from .smart_reminder_analysis import (SmartReminderAnalysisCheckpoint, SmartReminderAnalysisEvent,
-                                      SmartReminderAnalysisMonthly, SmartReminderReservationObservation)
+                                      SmartReminderAnalysisMonthly, SmartReminderAnalysisSituationMonthly,
+                                      SmartReminderReservationObservation)
 from .entitlement_shadow_event import EntitlementShadowEvent
 from .trial_risk_event import TrialRiskEvent
 from .user_identity import UserIdentity

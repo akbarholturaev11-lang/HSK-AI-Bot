@@ -17,7 +17,7 @@ from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from app.db.models.notification_template import NotificationTemplate
 from app.db.models.smart_reminder import SmartReminderRouting
-from app.db.models.smart_reminder_analysis import SmartReminderAnalysisMonthly
+from app.db.models.smart_reminder_analysis import SmartReminderAnalysisMonthly, SmartReminderAnalysisSituationMonthly
 from app.services.notification_template_service import NotificationTemplateService, default_text
 from app.services.smart_reminder_runtime import build_rules_runtime
 from app.repositories.bot_setting_repo import BotSettingRepository
@@ -39,6 +39,13 @@ class NotificationTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
             db.add(SmartReminderAnalysisMonthly(month=month,stage='study_day_after_attempt',channel='android',fact_count=0))
             db.add(SmartReminderAnalysisMonthly(month=month-timedelta(days=1),stage='study_unit_24h',channel='android',fact_count=99))
             db.add(SmartReminderAnalysisMonthly(month=month,stage='client_reported_open',channel='android',fact_count=88))
+            # ALR-12b: delivered = provider accepted + Android posted, summed over channels.
+            situation=SmartReminderAnalysisSituationMonthly
+            db.add_all([situation(month=month,situation=s,stage=st,channel=c,fact_count=n) for s,st,c,n in [
+                ('slipping','provider_accepted','telegram',4),('slipping','client_posted_unverified','android',2),
+                ('slipping','contact_study_24h','telegram',1),('none','provider_accepted','pwa',3),
+                ('daily','contact_study_24h','telegram',0)]])
+            db.add(situation(month=month-timedelta(days=1),situation='habit',stage='provider_accepted',channel='telegram',fact_count=50))
         statements=[]
         def collect(_, __, statement, *args): statements.append(statement.lower())
         event.listen(self.engine.sync_engine,'before_cursor_execute',collect)
@@ -51,7 +58,10 @@ class NotificationTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioTestCa
             android_ready=False,telegram_ready=False,current_reviews=0,
             rollout=dict(generation=0,stage=0,cohort_count=4,status='waiting',next_stage_at=None,
                 heartbeat_at=None,error_at=None,error_code=None),
-            counts=dict(study_day_after_attempt=0,contact_study_24h=5,study_unit_24h=None)))
+            counts=dict(study_day_after_attempt=0,contact_study_24h=5,study_unit_24h=None),
+            situations=[dict(situation='daily',delivered=None,contact_study_24h=0,study_day_after_attempt=None),
+                dict(situation='slipping',delivered=6,contact_study_24h=1,study_day_after_attempt=None),
+                dict(situation='none',delivered=3,contact_study_24h=None,study_day_after_attempt=None)]))
         self.assertTrue(result['template']['enabled'])
         json.dumps(result)  # PostgreSQL SUM(bigint) must also be JSON-safe.
         self.assertFalse(any('smart_reminder_jobs' in q or 'smart_reminder_analysis_events' in q for q in statements))
