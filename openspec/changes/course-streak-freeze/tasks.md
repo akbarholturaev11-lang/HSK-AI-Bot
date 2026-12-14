@@ -24,6 +24,12 @@ ALR-05 and ALR-10. Owner brief 2026-12-15. A checkbox records verified local evi
   Evidence: the Android CI Python checks all pass from `android/` (strings: 2579 in uz/ru/tg), plus `sync_profile_avatar_drawables.mjs --check`.
 - [ ] 3.2 JVM tests in `StreakMomentPlanTest` (7 new, written, not run); `assembleDirectDebug`; emulator screenshots.
 
+## Follow-up fixes
+
+- [x] `MainActivity` read `streakFreezes` and `streakRepair` from the domain `CourseProgress`, which did not have them, so the app would not compile. The domain model and `CourseMapper` now carry both (bd215b01). The repository's static checks do not catch a missing member, so this is also on the local run list.
+- [x] The moment copy is synced into the Android localization source (0 stale), and the T1–T4 fixes are merged here.
+  Evidence (2026-12-15): the i18n, HSK 3.0 map, asset, coverage contract and streak freeze tests: 100 passed, 8 skipped; analytics check valid. The full unit suite on this branch was stopped by the executor's time limit at 69%; the full suite for T1–T6 together runs on the T6 branch.
+
 ## Blocked
 
 - 2.2: Playwright browsers cannot be downloaded in the executor's environment (pending local run).
