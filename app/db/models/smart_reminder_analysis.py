@@ -13,7 +13,10 @@ SHADOW_STAGES = ("shadow_candidate", "shadow_suppressed")
 LEARNING_STAGES = ("verified_study_after_attempt", "verified_study_after_report")
 ACTIVITY_STAGES = ("study_day_after_attempt", "study_day_after_report")
 RETURN_STAGES = ("contact_study_24h", "study_unit_24h")
-STAGES = DELIVERY_STAGES + SHADOW_STAGES + ("client_reported_open",) + LEARNING_STAGES + ACTIVITY_STAGES + RETURN_STAGES
+# D39 (ALR-12 phase 2): when the approved second same-day contact would be due.
+FOLLOWUP_STAGES = ("followup_shadow_candidate", "followup_shadow_suppressed")
+STAGES = (DELIVERY_STAGES + SHADOW_STAGES + ("client_reported_open",) + LEARNING_STAGES + ACTIVITY_STAGES +
+          RETURN_STAGES + FOLLOWUP_STAGES)
 STAGE_CHECK = "stage IN (" + ", ".join(repr(s) for s in STAGES) + ")"
 RESERVATION_STAGES = ("shadow_reserved", "shadow_refused")
 RESERVATION_CHECK = "stage IN (" + ", ".join(repr(s) for s in RESERVATION_STAGES) + ")"
