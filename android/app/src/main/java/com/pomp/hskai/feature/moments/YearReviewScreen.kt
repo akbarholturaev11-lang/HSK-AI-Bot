@@ -84,7 +84,8 @@ private val YearPose = mapOf(
 internal fun yearLine(resources: Resources, story: YearStory): String {
     val n = story.number
     return when (story.card) {
-        YearCard.INTRO -> resources.getString(R.string.moments_year_intro, n)
+        // RU plan copy names no year, so the year goes in as a token, not a format slot.
+        YearCard.INTRO -> resources.getString(R.string.moments_year_intro).replace("{year}", n.toString())
         YearCard.DAYS -> resources.getQuantityString(R.plurals.moments_year_days, n, n)
         YearCard.LESSONS -> resources.getQuantityString(R.plurals.moments_year_lessons, n, n)
         YearCard.XP -> resources.getString(R.string.moments_year_xp, n)
