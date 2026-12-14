@@ -2635,6 +2635,8 @@ async def course_v3_data_file(filename: str):
         "li-onboarding-install.css": "text/css",
         "hsk-li-onboarding-i18n.js": "application/javascript",
         "p3-grammar-reservation.js": "application/javascript",
+        # ALR-16b: the shared moments layer (streak day, later the other moments).
+        "course-moments.js": "application/javascript",
         # Learning Loop 3.3: the in-memory receipt lease used by course-v3.html.
         "learning-loop-receipt-lease.js": "application/javascript",
         "ready-phrases-v1.json": "application/json",
