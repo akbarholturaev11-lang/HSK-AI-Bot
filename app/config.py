@@ -163,6 +163,9 @@ class Settings(BaseSettings):
     SMART_REMINDER_ANDROID_WAKE_ENABLED: bool = True
     # Post-response/commit analysis and independent analysis-only retention.
     SMART_REMINDER_ANALYSIS_ENABLED: bool = False
+    # D39 shadow (ALR-12 phase 2): record when the approved second same-day
+    # contact for slipping learners would be due. Sends nothing.
+    SMART_REMINDER_FOLLOWUP_SHADOW_ENABLED: bool = True
     # NXT-017 kill switch: log event-loop stalls (code locations only).
     EVENT_LOOP_WATCHDOG_ENABLED: bool = True
     # Owner test accounts (comma-separated canonical user IDs) that join the
