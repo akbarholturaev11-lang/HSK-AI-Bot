@@ -313,9 +313,9 @@ from app.services.ai_provider import (
     ACTIVE_GEMINI_MODEL_KEY,
     GEMINI_MODEL_OPTIONS,
     get_active_gemini_model,
-    preload_provider_sdk,
     set_active_gemini_model_cache,
 )
+from app.services.provider_sdk_preload import preload_provider_sdk
 from app.repositories.course_audio_repo import CourseAudioRepository
 from app.repositories.user_repo import UserRepository
 from app.services.admin_user_target import parse_admin_user_target, resolve_admin_user_target

@@ -25,7 +25,7 @@ NXT-017, owner authorized on 2026-12-14 (audit + evidence-based fix). A checkbox
 
 ## 3. Fix (after 2.3)
 
-- [x] 3.1 Narrow fix for the proven loop stall (row 1): the Gemini SDK is imported in a worker thread at startup (`ai_provider.preload_provider_sdk`, kill switch `PROVIDER_SDK_PRELOAD_ENABLED`); the lazy import at the call sites stays the fallback.
+- [x] 3.1 Narrow fix for the proven loop stall (row 1): the Gemini SDK is imported in a worker thread at startup (`app/services/provider_sdk_preload.py`, kill switch `PROVIDER_SDK_PRELOAD_ENABLED`); the lazy import at the call sites stays the fallback.
   Evidence: `tests/test_provider_sdk_preload.py` checks that it runs once, off the loop thread; that the kill switch and non-boolean values skip it; and that an unavailable SDK logs a warning and keeps the fallback. A mutation that runs it on the loop fails the test. Lifespan suites pass.
 - [ ] 3.2 After deploy: no `google/genai` frames in `Event loop stalled` lines for 72 h.
 - [ ] 3.3 COMMIT latency (row 3): owner decision on a bounded `log_min_duration_statement` (COMMIT ≥ 1 s) and `track_wal_io_timing` window. Alternatively, per transaction, `synchronous_commit = off` for the replay-safe Smart analysis writes only. Compare timeouts over 72 h before and after.

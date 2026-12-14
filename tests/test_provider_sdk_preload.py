@@ -14,19 +14,19 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
-from app.services import ai_provider
+from app.services import provider_sdk_preload
 from app.services.smart_reminder_runtime import build_rules_runtime, registered_runtime
 
 
 class PreloadFunctionTests(unittest.TestCase):
     def test_preload_imports_the_sdk(self):
-        self.assertTrue(ai_provider.preload_provider_sdk())
+        self.assertTrue(provider_sdk_preload.preload_provider_sdk())
         self.assertIn("google.genai.types", sys.modules)
 
     def test_unavailable_sdk_keeps_the_lazy_fallback_and_says_so(self):
         with patch.dict(sys.modules, {"google.genai": None, "google.genai.types": None}), \
-                self.assertLogs(ai_provider.logger, "WARNING") as logs:
-            self.assertFalse(ai_provider.preload_provider_sdk())
+                self.assertLogs(provider_sdk_preload.logger, "WARNING") as logs:
+            self.assertFalse(provider_sdk_preload.preload_provider_sdk())
         self.assertIn("Gemini SDK preload unavailable", logs.output[0])
 
 
