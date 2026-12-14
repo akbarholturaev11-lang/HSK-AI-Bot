@@ -20,11 +20,11 @@
   .site-header { position:relative; grid-template-columns:minmax(0,1fr) 44px 44px; gap:8px; padding:12px 0; }
   .site-header .main-nav { display:none; }
   .site-header .brand { min-width:0; }
-  .site-header details.language-switch { grid-column:2; grid-row:1; justify-self:stretch; }
+  .site-header details.language-switch { grid-column:2; grid-row:1; justify-self:stretch; border-color:transparent; background:transparent; }
   .site-header .language-switch summary { min-width:44px; min-height:44px; padding:0; gap:0; }
   .site-header .language-switch summary span, .site-header .language-switch summary::after { display:none; }
   .site-header .language-switch summary svg { width:23px; height:23px; }
-  .site-header details.mobile-nav { position:relative; display:block; grid-column:3; grid-row:1; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+  .site-header details.mobile-nav { position:relative; display:block; grid-column:3; grid-row:1; border:1px solid transparent; border-radius:12px; background:transparent; }
   .site-header .mobile-nav summary { display:flex; min-height:44px; min-width:44px; align-items:center; justify-content:center; padding:0; list-style:none; color:var(--ink); cursor:pointer; }
   .site-header .mobile-nav summary::-webkit-details-marker { display:none; }
   .site-header .mobile-nav summary svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
