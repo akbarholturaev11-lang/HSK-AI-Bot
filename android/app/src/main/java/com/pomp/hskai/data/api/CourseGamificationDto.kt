@@ -87,6 +87,17 @@ data class CourseMomentDto(
     @SerialName("days") val days: Int = 0,
     /** ALR-05: freezes left after a `freeze_used` moment. */
     @SerialName("remaining") val remaining: Int = 0,
+    /**
+     * ALR-20: a `recap` moment's period (`week` or `month`) and its first and
+     * last day (ISO); its facts ride on [days], [xp], [lessons], [words] and
+     * [longestStreak], all counted by the server (`course_recap`).
+     */
+    @SerialName("period") val period: String? = null,
+    @SerialName("start") val start: String? = null,
+    @SerialName("end") val end: String? = null,
+    @SerialName("lessons") val lessons: Int = 0,
+    @SerialName("words") val words: Int = 0,
+    @SerialName("longest_streak") val longestStreak: Int = 0,
 )
 
 /** The streak-goal offer that follows an ignition; the XP is the server's own. */

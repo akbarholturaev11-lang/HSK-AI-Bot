@@ -149,16 +149,50 @@ internal fun YearReviewScreen(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalContext.current.resources
     val cards = remember(review) { YearReviewPlan.cards(review) }
+    StoryCardsScreen(
+        key = review.key,
+        cards = cards,
+        big = { yearBig(resources, it) },
+        line = { yearLine(resources, it) },
+        tiles = YearReviewPlan.tiles(review),
+        shareText = { yearShareText(resources, review, it) },
+        report = report,
+        onDone = onDone,
+        tag = "year-review",
+        modifier = modifier,
+    )
+}
+
+/**
+ * The story-card pager shared by the year in review (ALR-19) and the week's
+ * and the month's recap (ALR-20), so both look and behave the same as the
+ * web's `yearShow`. [big], [line] and [shareText] give each card's words;
+ * a card with [YearStory.text] shows its big value as a word, not a number.
+ */
+@Composable
+internal fun StoryCardsScreen(
+    key: String,
+    cards: List<YearStory>,
+    big: (YearStory) -> String,
+    line: (YearStory) -> String,
+    tiles: List<YearStory>,
+    shareText: (YearStory) -> String,
+    report: (action: String, card: String) -> Unit,
+    onDone: () -> Unit,
+    tag: String,
+    modifier: Modifier = Modifier,
+) {
     if (cards.isEmpty()) {
-        LaunchedEffect(review.key) { onDone() }
+        LaunchedEffect(key) { onDone() }
         return
     }
     val context = LocalContext.current
     val resources = context.resources
     val shareUrl = StreakMoments.shareUrl(LocalStreakMoments.current?.botUsername)
-    var index by remember(review) { mutableIntStateOf(0) }
-    var finished by remember(review) { mutableStateOf(false) }
+    var index by remember(key) { mutableIntStateOf(0) }
+    var finished by remember(key) { mutableStateOf(false) }
     val story = cards[index]
     val last = index == cards.lastIndex
 
@@ -177,8 +211,8 @@ internal fun YearReviewScreen(
         }
     }
 
-    LaunchedEffect(review.key) {
-        MomentLedger.mark(review.key)
+    LaunchedEffect(key) {
+        MomentLedger.mark(key)
         report("shown", YearCard.INTRO.wire)
     }
     BackHandler { finish("close") }
@@ -192,7 +226,7 @@ internal fun YearReviewScreen(
             .background(background)
             .systemBarsPadding()
             .padding(horizontal = 20.dp, vertical = 12.dp)
-            .testTag("year-review"),
+            .testTag(tag),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(
@@ -215,7 +249,7 @@ internal fun YearReviewScreen(
                 color = Color.White.copy(alpha = 0.85f),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.testTag("year-review-page"),
+                modifier = Modifier.testTag("$tag-page"),
             )
             IconButton(
                 onClick = { finish("close") },
@@ -247,24 +281,24 @@ internal fun YearReviewScreen(
                 },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val big = yearBig(resources, story)
+            val bigText = big(story)
             Spacer(Modifier.height(30.dp))
-            if (big.isNotEmpty()) {
-                val word = story.card == YearCard.LEVEL || story.card == YearCard.PERSONA
+            if (bigText.isNotEmpty()) {
+                val word = story.text != null
                 Text(
-                    text = big,
+                    text = bigText,
                     color = if (word) Color.White else YearGold,
                     fontSize = if (word) 40.sp else 72.sp,
                     lineHeight = if (word) 46.sp else 76.sp,
                     fontWeight = FontWeight.Black,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(max = 360.dp).testTag("year-review-big"),
+                    modifier = Modifier.widthIn(max = 360.dp).testTag("$tag-big"),
                 )
             }
-            val line = yearLine(resources, story)
-            if (line.isNotEmpty()) {
+            val lineText = line(story)
+            if (lineText.isNotEmpty()) {
                 Spacer(Modifier.height(20.dp))
-                TypedBubble(text = line, key = "${review.key}:${story.card.wire}")
+                TypedBubble(text = lineText, key = "$key:${story.card.wire}", tag = "$tag-line")
             }
             Spacer(Modifier.height(20.dp))
             LiPanda(YearPose[story.card] ?: LiPandaPose.Wave, Modifier.size(width = 150.dp, height = 158.dp))
@@ -275,7 +309,7 @@ internal fun YearReviewScreen(
             }
             if (story.card == YearCard.SHARE) {
                 Spacer(Modifier.height(20.dp))
-                YearTiles(resources, YearReviewPlan.tiles(review))
+                YearTiles(resources, tiles)
             }
         }
 
@@ -287,7 +321,7 @@ internal fun YearReviewScreen(
             IconButton(
                 onClick = {
                     report("share", story.card.wire)
-                    shareMoment(context, yearShareText(resources, review, story), shareUrl)
+                    shareMoment(context, shareText(story), shareUrl)
                 },
                 modifier = Modifier
                     .size(width = 56.dp, height = 52.dp)
@@ -307,7 +341,7 @@ internal fun YearReviewScreen(
 }
 
 @Composable
-private fun TypedBubble(text: String, key: String) {
+private fun TypedBubble(text: String, key: String, tag: String) {
     var shown by remember(key) { mutableIntStateOf(0) }
     LaunchedEffect(key) {
         shown = 0
@@ -328,7 +362,7 @@ private fun TypedBubble(text: String, key: String) {
     ) {
         // The full line keeps the bubble's size while it is typed out.
         Text(text = text, color = Color.Transparent, fontSize = 16.sp, lineHeight = 22.sp)
-        Text(text = text.take(shown), color = YearInk, fontSize = 16.sp, lineHeight = 22.sp, modifier = Modifier.testTag("year-review-line"))
+        Text(text = text.take(shown), color = YearInk, fontSize = 16.sp, lineHeight = 22.sp, modifier = Modifier.testTag(tag))
     }
 }
 

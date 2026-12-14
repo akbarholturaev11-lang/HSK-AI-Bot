@@ -22,6 +22,8 @@
   var KEY = /^ignite:(\d{4})-(\d{2})-(\d{2})$/;
   var STORE = "hsk_moments_handled_v1";
   var YEAR_KEY = /^year:(\d{4})$/;
+  /* ALR-20: the week's and the month's recap, offered by the server on the course home. */
+  var RECAP_KEY = /^(week:\d{4}-\d{2}-\d{2}|month:\d{4}-\d{2})$/;
   /* ALR-18: goal reached and a new record, decided by the award like the ignition. */
   var MILESTONE_KEY = /^(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}$/;
   /* ALR-05: a freeze kept the streak; decided by the award like the ignition. */
@@ -53,6 +55,13 @@
         persona: { lessons: "Dars ustasi", practice: "Mashq chempioni", voice: "Nutq ustasi", streak: "Olov qo'riqchisi" },
         tile: { days: "kun", lessons: "dars", xp: "XP", words: "so'z", streak: "kunlik seriya" },
         shareText: "Xitoy tili, {year}: {line}"
+      },
+      recap: {
+        streak: "{n} kun ketma-ket o'qidingiz.",
+        week: { intro: "O'tgan haftangizga nazar tashlaymiz!", days: "O'tgan hafta {n} kun o'qidingiz.",
+          closing: "Yangi haftada ham davom etamiz!", shareText: "Xitoy tili, o'tgan hafta: {line}" },
+        month: { intro: "O'tgan oyingizga nazar tashlaymiz!", days: "O'tgan oy {n} kun o'qidingiz.",
+          closing: "Yangi oyda ham davom etamiz!", shareText: "Xitoy tili, o'tgan oy: {line}" }
       }
     },
     ru: {
@@ -84,6 +93,17 @@
         tile: { days: ["день", "дня", "дней"], lessons: ["урок", "урока", "уроков"], xp: "XP",
           words: ["слово", "слова", "слов"], streak: ["день подряд", "дня подряд", "дней подряд"] },
         shareText: "Китайский, {year}: {line}"
+      },
+      recap: {
+        streak: ["{n} день подряд без пропусков.", "{n} дня подряд без пропусков.", "{n} дней подряд без пропусков."],
+        week: { intro: "Посмотрим на вашу прошлую неделю!",
+          days: ["На прошлой неделе вы занимались {n} день.", "На прошлой неделе вы занимались {n} дня.",
+            "На прошлой неделе вы занимались {n} дней."],
+          closing: "Продолжаем и на новой неделе!", shareText: "Китайский, прошлая неделя: {line}" },
+        month: { intro: "Посмотрим на ваш прошлый месяц!",
+          days: ["В прошлом месяце вы занимались {n} день.", "В прошлом месяце вы занимались {n} дня.",
+            "В прошлом месяце вы занимались {n} дней."],
+          closing: "Продолжаем и в новом месяце!", shareText: "Китайский, прошлый месяц: {line}" }
       }
     },
     tj: {
@@ -110,6 +130,13 @@
         persona: { lessons: "Устоди дарсҳо", practice: "Қаҳрамони машқ", voice: "Устоди нутқ", streak: "Посбони оташ" },
         tile: { days: "рӯз", lessons: "дарс", xp: "XP", words: "калима", streak: "рӯз пайдарпай" },
         shareText: "Забони чинӣ, {year}: {line}"
+      },
+      recap: {
+        streak: "{n} рӯз пайдарпай хондед.",
+        week: { intro: "Ба ҳафтаи гузаштаатон назар мекунем!", days: "Ҳафтаи гузашта {n} рӯз хондед.",
+          closing: "Дар ҳафтаи нав ҳам идома медиҳем!", shareText: "Забони чинӣ, ҳафтаи гузашта: {line}" },
+        month: { intro: "Ба моҳи гузаштаатон назар мекунем!", days: "Моҳи гузашта {n} рӯз хондед.",
+          closing: "Дар моҳи нав ҳам идома медиҳем!", shareText: "Забони чинӣ, моҳи гузашта: {line}" }
       }
     }
   };
@@ -911,7 +938,7 @@
     var cards = active.cards, item = cards[index], ov = el("levelup"), stage = el("lu-stage"), c = copy().year;
     if (!item) return;
     active.index = index;
-    active.shareText = yearShareText(active.review, item);
+    active.shareText = (active.shareFor || yearShareText)(active.review, item);
     active.onShare = function () { report(active.moment.key, "share", null, item.card); };
     ov.style.setProperty("--mo-yr-bg", YEAR_BG[item.card] || "#131F24");
     stage.innerHTML = yearHtml(cards, index);
@@ -983,6 +1010,59 @@
     if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
     return true;
   }
+  /* ALR-20: the week's or the month's recap; its facts come with the home's
+     moment (app/services/course_recap.py), so nothing is fetched. */
+  function validRecap(moment) {
+    if (!moment || moment.kind !== "recap" || typeof moment.key !== "string" || !RECAP_KEY.test(moment.key)) return false;
+    if ((moment.period !== "week" && moment.period !== "month") || moment.key.indexOf(moment.period + ":") !== 0) return false;
+    return ISO_DAY.test(String(moment.start)) && ISO_DAY.test(String(moment.end));
+  }
+  function recapLabel(moment) {
+    var a = String(moment.start).split("-"), b = String(moment.end).split("-");
+    if (moment.period === "month") return a[1] + "." + a[0];
+    return a[2] + "." + a[1] + "–" + b[2] + "." + b[1];
+  }
+  function recapCards(moment) {
+    if (!validRecap(moment)) return [];
+    var y = copy().year, r = copy().recap, c = r[moment.period], cards = [], tiles = [];
+    cards.push({ card: "intro", big: recapLabel(moment), word: true, line: c.intro });
+    YEAR_FACTS.forEach(function (fact) {
+      var n = count(moment[fact[1]]);
+      if (!n || (fact[0] === "streak" && n < 2)) return;
+      var line = fact[0] === "days" ? c.days : fact[0] === "streak" ? r.streak : y[fact[0]];
+      cards.push({ card: fact[0], big: String(n), line: fill(form(line, n), { n: n }) });
+      if (tiles.length < 4) tiles.push({ card: fact[0], n: n, label: form(y.tile[fact[0]], n) });
+    });
+    cards.push({ card: "share", big: "", line: c.closing, tiles: tiles });
+    return cards;
+  }
+  function recapShareText(moment, item) {
+    var c = copy().recap[moment.period], line = item.line;
+    if (item.card === "share") {
+      line = item.tiles && item.tiles.length ? item.tiles.map(function (t) { return t.n + " " + t.label; }).join(" · ") : "";
+    }
+    if (item.card === "intro") line = item.big;
+    return fill(c.shareText, { line: line });
+  }
+  function renderRecap(moment, done) {
+    var ov = el("levelup"), stage = el("lu-stage"), cta = el("lu-cta");
+    if (!ov || !stage || !cta) return false;
+    var cards = recapCards(moment);
+    if (cards.length < 3) return false;
+    ensureStyle();
+    markHandled(moment.key);
+    active = { moment: { kind: "recap", key: moment.key }, review: moment, cards: cards, index: 0,
+      shareFor: recapShareText, done: done, lit: true, goal: 0, saving: false };
+    report(moment.key, "shown", null, "intro");
+    ov.classList.remove("cine", "flying", "sales-bridge");
+    ov.classList.add("mo-mode", "mo-yr-on");
+    yearShow(0);
+    ov.classList.add("on");
+    try { el("lu-cta").focus({ preventScroll: true }); } catch (e) {}
+    if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
+    return true;
+  }
+
   function homeIdle() {
     if (active || root.SCREEN !== "course" || document.visibilityState !== "visible") return false;
     var NavBack = root.NavBack;
@@ -1075,6 +1155,8 @@
         /* ALR-19: the year in review, offered by the server on the course home only. */
         var year = root.MAP && root.MAP.progress && root.MAP.progress.moment;
         if (validYear(year) && !isHandled(year.key)) loadYear(year);
+        /* ALR-20: otherwise the week's or the month's recap. */
+        else if (validRecap(year) && !isHandled(year.key)) renderRecap(year, closeOverlay);
       }, 900);
     },
     /* ALR-10: the path chest's freeze reward, in the learner's language. */
@@ -1086,6 +1168,8 @@
     _freeze: { valid: validFreeze, ice: iceDays, repair: validRepair },
     /* Read-only, for tests: the story cards and share text for a review. */
     _year: { cards: yearCards, shareText: yearShareText },
+    /* Read-only, for tests: the recap's story cards and share text. */
+    _recap: { valid: validRecap, cards: recapCards, shareText: recapShareText },
     /* Read-only, for tests: the day's line and label for a streak count. */
     _daily: { line: dailyLine, label: dayLabel }
   };

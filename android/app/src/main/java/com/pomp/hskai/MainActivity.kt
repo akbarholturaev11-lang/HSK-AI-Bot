@@ -106,6 +106,8 @@ import com.pomp.hskai.feature.moments.StreakMomentEnvironment
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakRepairDialog
 import com.pomp.hskai.feature.moments.StreakMoments
+import com.pomp.hskai.feature.moments.RecapPlan
+import com.pomp.hskai.feature.moments.RecapScreen
 import com.pomp.hskai.feature.moments.YearReviewPlan
 import com.pomp.hskai.feature.moments.YearReviewScreen
 import com.pomp.hskai.feature.dictionary.DictionaryActions
@@ -1844,13 +1846,40 @@ private fun AppRoot(
                                         )
                                     }
                                 }
+                                // ALR-20: the week's or the month's recap, offered by the server
+                                // with its facts on the course home, idle only, once, and never
+                                // beside the year in review.
+                                var recapClosed by remember { mutableStateOf<String?>(null) }
+                                val recapOffer = RecapPlan.offered(courseState.map?.progress?.moment)
+                                    ?.takeIf { it.key != recapClosed && idleMoment == null && yearKey == null && momentIdle }
+                                if (recapOffer != null) {
+                                    androidx.compose.ui.window.Dialog(
+                                        onDismissRequest = {},
+                                        properties = androidx.compose.ui.window.DialogProperties(
+                                            dismissOnBackPress = false,
+                                            dismissOnClickOutside = false,
+                                            usePlatformDefaultWidth = false,
+                                            decorFitsSystemWindows = false,
+                                        ),
+                                    ) {
+                                        RecapScreen(
+                                            moment = recapOffer,
+                                            report = { action, card ->
+                                                app.applicationScope.launch {
+                                                    app.studyPreferencesRepository.reportMoment(recapOffer.key, action, card = card)
+                                                }
+                                            },
+                                            onDone = { recapClosed = recapOffer.key },
+                                        )
+                                    }
+                                }
                                 // ALR-05: the Pro repair the server offers within 48 hours of a
                                 // break, idle only and after any moment, once per offer.
                                 var repairClosed by remember { mutableStateOf<String?>(null) }
                                 val repairOffer = courseState.map?.progress?.streakRepair
                                     ?.takeIf {
                                         StreakMoments.validRepair(it) && it.until != repairClosed &&
-                                            idleMoment == null && yearKey == null && momentIdle
+                                            idleMoment == null && yearKey == null && recapOffer == null && momentIdle
                                     }
                                 if (repairOffer != null) {
                                     StreakRepairDialog(
@@ -1868,7 +1897,8 @@ private fun AppRoot(
                                 val lookOffer = courseState.map?.progress?.widgetLooks
                                     ?.takeIf {
                                         WidgetLookUnlockPlan.valid(it) && it.momentKey != lookClosed &&
-                                            idleMoment == null && yearKey == null && repairOffer == null && momentIdle
+                                            idleMoment == null && yearKey == null && recapOffer == null &&
+                                            repairOffer == null && momentIdle
                                     }
                                 val lookKey = lookOffer?.momentKey
                                 if (lookOffer != null && lookKey != null) {

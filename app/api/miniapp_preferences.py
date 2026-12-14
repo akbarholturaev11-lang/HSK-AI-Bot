@@ -62,12 +62,14 @@ class MomentAck(BaseModel):
     and ``record:<day>:<streak>`` (``shown``/``close``).
     ALR-19 adds the year in review (``year:YYYY``), whose report may name the
     card it came from and may be ``share`` or ``done``.
+    ALR-20 adds the week's and the month's recap (``week:<monday>``,
+    ``month:<yyyy-mm>``), reported like the year in review.
     """
 
     model_config = ConfigDict(extra="forbid")
 
     key: str = Field(
-        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}|(freeze-used|widget-look):\d{4}-\d{2}-\d{2})$",
+        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}|(freeze-used|widget-look|week):\d{4}-\d{2}-\d{2}|month:\d{4}-\d{2})$",
         max_length=32,
     )
     action: Literal["shown", "goal", "close", "share", "done"]

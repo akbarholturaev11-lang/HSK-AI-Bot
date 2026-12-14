@@ -49,6 +49,9 @@ FREEZE_ACTIONS = frozenset({"shown", "close"})
 # ALR-22: ``widget-look:<day>``, the Android widget unlock screen (state["widget"]).
 WIDGET_LOOK_KEY = re.compile(r"widget-look:\d{4}-\d{2}-\d{2}")
 WIDGET_LOOK_ACTIONS = frozenset({"shown", "close"})
+# ALR-20: the week's (``week:<monday>``) and the month's (``month:<yyyy-mm>``) recap.
+RECAP_KEY = re.compile(r"(week:\d{4}-\d{2}-\d{2}|month:\d{4}-\d{2})")
+RECAP_CARDS = frozenset({"intro", "days", "lessons", "xp", "words", "streak", "share"})
 RECORD_MIN_DAYS = 7
 YEAR_KEY = re.compile(r"year:(\d{4})")
 YEAR_CARDS = frozenset({"intro", "days", "lessons", "xp", "words", "streak", "level",
@@ -199,6 +202,54 @@ def year_shown(profile, year: int) -> bool:
     return _state(profile).get("year") == year_key(year)
 
 
+def _local_today(profile) -> date:
+    from app.services.course_gamification_service import CourseGamificationService
+
+    return CourseGamificationService._local_day(int(getattr(profile, "timezone_offset_minutes", 0) or 0))
+
+
+def year_shown_on(profile, day: date) -> bool:
+    """ALR-20: the year in review was first reported shown on ``day``."""
+    return _state(profile).get("year_day") == day.isoformat()
+
+
+def week_key(monday: date) -> str:
+    return f"week:{monday.isoformat()}"
+
+
+def month_key(first: date) -> str:
+    return f"month:{first.year:04d}-{first.month:02d}"
+
+
+def recap_shown(profile, key: str) -> bool:
+    recap = _state(profile).get("recap")
+    return isinstance(recap, dict) and recap.get(key.split(":", 1)[0]) == key
+
+
+def _acknowledge_recap(profile, key: str, action: str, card: str | None) -> list[dict]:
+    """ALR-20: like the year in review: ``shown`` marks the recap seen; ``share``,
+    ``close`` and ``done`` are recorded against it (and mark it seen too)."""
+    if action not in YEAR_ACTIONS:
+        return []
+    card = card if card in RECAP_CARDS else None
+    kind = key.split(":", 1)[0]
+    state = _state(profile)
+    recap = state.get("recap") if isinstance(state.get("recap"), dict) else {}
+    facts = []
+    if recap.get(kind) != key:
+        state["recap"] = {**recap, kind: key}
+        _store(profile, state)
+        facts.append({"event": "moment_shown", "key": key,
+                      "payload": {"kind": "recap", "period": kind, "card": card or "intro"}})
+    if action == "share":
+        facts.append({"event": "moment_completed", "key": key, "dedupe": f"share:{card or 'card'}",
+                      "payload": {"kind": "recap", "period": kind, "action": "share", "card": card}})
+    elif action in {"close", "done"}:
+        facts.append({"event": "moment_completed", "key": key, "dedupe": "end",
+                      "payload": {"kind": "recap", "period": kind, "action": action, "card": card}})
+    return facts
+
+
 def _acknowledge_year(profile, key: str, action: str, card: str | None) -> list[dict]:
     """ALR-19: ``shown`` marks the year's review seen; ``share``, ``close`` and
     ``done`` are recorded against it (and mark it seen if ``shown`` was lost)."""
@@ -209,6 +260,8 @@ def _acknowledge_year(profile, key: str, action: str, card: str | None) -> list[
     facts = []
     if state.get("year") != key:
         state["year"] = key
+        # ALR-20: no recap on the day the year in review was shown.
+        state["year_day"] = _local_today(profile).isoformat()
         _store(profile, state)
         facts.append({"event": "moment_shown", "key": key,
                       "payload": {"kind": "year", "card": card or "intro"}})
@@ -255,6 +308,8 @@ def acknowledge(profile, key: str, action: str, card: str | None = None) -> list
         return []
     if WIDGET_LOOK_KEY.fullmatch(key):
         return _acknowledge_widget_look(profile, key, action)
+    if RECAP_KEY.fullmatch(key):
+        return _acknowledge_recap(profile, key, action, card)
     if MILESTONE_KEY.fullmatch(key):
         kind = MILESTONE_KINDS[key.split(":", 1)[0]]
         if action not in MILESTONE_ACTIONS[kind]:

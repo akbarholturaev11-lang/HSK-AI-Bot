@@ -83,34 +83,49 @@ def persona(counts: dict[str, int], longest_streak: int) -> str | None:
     return best if counts.get(best, 0) > 0 else None
 
 
-def _year_bounds_utc(year: int, offset_minutes: int) -> tuple[datetime, datetime]:
-    """The learner's local 1 January .. next 1 January, as UTC instants."""
+def _bounds_utc(first: date, last: date, offset_minutes: int) -> tuple[datetime, datetime]:
+    """The learner's local start of ``first`` .. end of ``last``, as UTC instants."""
     shift = timedelta(minutes=int(offset_minutes or 0))
-    start = datetime(year, 1, 1, tzinfo=timezone.utc) - shift
-    end = datetime(year + 1, 1, 1, tzinfo=timezone.utc) - shift
+    start = datetime(first.year, first.month, first.day, tzinfo=timezone.utc) - shift
+    end = datetime(last.year, last.month, last.day, tzinfo=timezone.utc) + timedelta(days=1) - shift
     return start, end
 
 
-async def active_days(session, user_id: int, year: int) -> int:
-    """Distinct days studied in ``year`` (bonus rows excluded)."""
+def _year_bounds_utc(year: int, offset_minutes: int) -> tuple[datetime, datetime]:
+    """The learner's local 1 January .. next 1 January, as UTC instants."""
+    return _bounds_utc(date(year, 1, 1), date(year, 12, 31), offset_minutes)
+
+
+async def active_days_between(session, user_id: int, first: date, last: date) -> int:
+    """Distinct days studied from ``first`` to ``last`` inclusive (bonus rows excluded)."""
     value = await session.scalar(
         select(func.count(func.distinct(CourseXpEvent.activity_date))).where(
             CourseXpEvent.user_id == user_id,
-            CourseXpEvent.activity_date >= date(year, 1, 1),
-            CourseXpEvent.activity_date <= date(year, 12, 31),
+            CourseXpEvent.activity_date >= first,
+            CourseXpEvent.activity_date <= last,
             CourseXpEvent.activity_type.notin_(BONUS_TYPES),
         )
     )
     return int(value or 0)
 
 
-async def build(session, user_id: int, year: int, *, timezone_offset_minutes: int = 0) -> dict:
-    """The review's facts for ``year``; every value is counted from stored rows."""
+async def active_days(session, user_id: int, year: int) -> int:
+    """Distinct days studied in ``year`` (bonus rows excluded)."""
+    return await active_days_between(session, user_id, date(year, 1, 1), date(year, 12, 31))
+
+
+async def period_facts(session, user_id: int, first: date, last: date, *,
+                       timezone_offset_minutes: int = 0) -> dict:
+    """Days, lessons, XP, words and the longest run from ``first`` to ``last``.
+
+    ALR-19 counts a year with it and ALR-20 a week or a month; every value is
+    counted from stored rows. ``groups`` and ``months`` are the year's extras.
+    """
     rows = (await session.execute(
         select(CourseXpEvent.activity_date, CourseXpEvent.activity_type, CourseXpEvent.xp).where(
             CourseXpEvent.user_id == user_id,
-            CourseXpEvent.activity_date >= date(year, 1, 1),
-            CourseXpEvent.activity_date <= date(year, 12, 31),
+            CourseXpEvent.activity_date >= first,
+            CourseXpEvent.activity_date <= last,
         )
     )).all()
     studied: set[date] = set()
@@ -132,10 +147,7 @@ async def build(session, user_id: int, year: int, *, timezone_offset_minutes: in
     months: dict[int, int] = {}
     for day in days:
         months[day.month] = months.get(day.month, 0) + 1
-    # The month with the most days studied; the earlier month wins a tie.
-    top_month = min(months, key=lambda m: (-months[m], m)) if months else None
-
-    start, end = _year_bounds_utc(year, timezone_offset_minutes)
+    start, end = _bounds_utc(first, last, timezone_offset_minutes)
     words = await session.scalar(
         select(func.count(func.distinct(CourseWordMastery.zh))).where(
             CourseWordMastery.user_id == user_id,
@@ -143,26 +155,45 @@ async def build(session, user_id: int, year: int, *, timezone_offset_minutes: in
             CourseWordMastery.created_at < end,
         )
     )
-    level = await session.scalar(
-        select(CourseProgress.level).where(CourseProgress.user_id == user_id).limit(1)
-    )
-    streak = longest_run(days)
     return {
-        "year": year,
-        "key": course_moments.year_key(year),
         "days": len(days),
         "lessons": lessons,
         "xp": xp,
         "words": int(words or 0),
+        "longest_streak": longest_run(days),
+        "groups": groups,
+        "months": months,
+    }
+
+
+async def build(session, user_id: int, year: int, *, timezone_offset_minutes: int = 0) -> dict:
+    """The review's facts for ``year``; every value is counted from stored rows."""
+    facts = await period_facts(session, user_id, date(year, 1, 1), date(year, 12, 31),
+                               timezone_offset_minutes=timezone_offset_minutes)
+    months = facts["months"]
+    # The month with the most days studied; the earlier month wins a tie.
+    top_month = min(months, key=lambda m: (-months[m], m)) if months else None
+    level = await session.scalar(
+        select(CourseProgress.level).where(CourseProgress.user_id == user_id).limit(1)
+    )
+    streak = facts["longest_streak"]
+    return {
+        "year": year,
+        "key": course_moments.year_key(year),
+        "days": facts["days"],
+        "lessons": facts["lessons"],
+        "xp": facts["xp"],
+        "words": facts["words"],
         "longest_streak": streak,
         "level": level_label(level),
         "top_month": top_month,
-        "persona": persona(groups, streak),
+        "persona": persona(facts["groups"], streak),
     }
 
 
 async def home_moment(session, user_id: int, profile, day: date, current: dict | None) -> dict | None:
-    """The course home's moment: today's pending moment first, then the year in review.
+    """The course home's moment: today's pending moment first, then the year in
+    review, then the week's or the month's recap (ALR-20).
 
     The review is offered in its window, once (until a client reports it
     shown), and only after ``MIN_ACTIVE_DAYS`` days studied in that year.
@@ -170,11 +201,12 @@ async def home_moment(session, user_id: int, profile, day: date, current: dict |
     if current:
         return current
     year = review_year(day)
-    if year is None or course_moments.year_shown(profile, year):
-        return None
-    if await active_days(session, user_id, year) < MIN_ACTIVE_DAYS:
-        return None
-    return {"kind": "year", "key": course_moments.year_key(year), "year": year}
+    if year is not None and not course_moments.year_shown(profile, year):
+        if await active_days(session, user_id, year) >= MIN_ACTIVE_DAYS:
+            return {"kind": "year", "key": course_moments.year_key(year), "year": year}
+    from app.services import course_recap
+
+    return await course_recap.home_moment(session, user_id, profile, day)
 
 
 async def review_for(session, user_id: int) -> dict | None:
