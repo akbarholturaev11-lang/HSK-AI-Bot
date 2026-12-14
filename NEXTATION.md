@@ -212,7 +212,7 @@ Bu yozuvlar **takror implementatsiya qilish buyrug‘i emas**. Boshlashdan avval
 - Implementation: Faqat egasi tasdiqlagan kelgusi ish. Admin PR #390 reja darajasida D27 bilan moslashtiriladi; kod, deploy, reklama aktivatsiyasi yoki xarajat uchun ruxsat berilmagan. Boshlashdan oldin current main asosida lean OpenSpec va admin rejasiga moslik auditi.
 
 ### NXT-019 — Telegram Mini App va PWA: yagona web funksional/UI parity
-- Status: IN_PROGRESS (2026-12-13: PR #422 — shared web parity, Liquid Glass `html.hsk-web`, PWA server reward chest, ads platform split va per-platform statistika; feature matrix [OpenSpec design](openspec/changes/miniapp-pwa-shared-web-parity/design.md). Ochiq: Telegram pull-to-refresh, real Telegram iOS/Android/Desktop va Safari PWA device QA, egasi qabuli)
+- Status: IN_PROGRESS (2026-12-13: PR #422 — shared web parity, Liquid Glass `html.hsk-web`, PWA server reward chest, ads platform split va per-platform statistika; feature matrix [OpenSpec design](openspec/changes/miniapp-pwa-shared-web-parity/design.md). Telegram pull-to-refresh Kurs tabida (#421), faqat native swipe o‘chiq bo‘lganda — Bot API 7.7+, eski klientda yangilash ishlamaydi, Mini App yig‘ilmaydi. Ochiq: real Telegram iOS/Android/Desktop va Safari PWA device QA, egasi qabuli)
 - Added: 2026-12-05
 - Priority: normal (egasi alohida boshlaydi; NXT-001/NXT-017 va faol admin ishlariga xalaqit bermasin)
 - Goal: Mavjud Mini App'ni PWA darajasiga yetkazish, ikkalasini bitta umumiy web-mahsulot sifatida rivojlantirish. PWA'ni Telegram ichiga ko‘chirish, auth almashtirish yoki yangi alohida frontend yaratish emas.

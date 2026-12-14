@@ -34,7 +34,7 @@ Status words: shared, platform exception, missing, partial, unverified (needs a 
 | Duel and user chat | Telegram only | actions hidden (no Telegram id) | not offered | platform exception |
 | Referral link | Telegram link | `/api/v3/pwa/invite` | native | platform exception (transport) |
 | Checkout transport | Telegram | Lava PWA | Play/Direct | platform exception |
-| Pull-to-refresh | not in this change | yes | native | missing on Telegram |
+| Pull-to-refresh | Course tab only, while the native swipe to minimize is off (Bot API 7.7+; older clients keep their own pull) | Course, Rating, Profile | native | shared; real Telegram device QA unverified |
 | Microinteractions | press, tab, counter | press, tab, counter | tab colour, answer press, centre tab, counter | shared; TalkBack/VoiceOver unverified |
 
 ## Desktop compatibility

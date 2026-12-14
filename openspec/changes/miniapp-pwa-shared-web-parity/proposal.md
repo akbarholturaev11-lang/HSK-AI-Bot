@@ -23,7 +23,7 @@ None.
 ## Impact
 Platforms: Telegram Mini App (iOS/Android/Desktop WebView), iPhone PWA (Safari/Home Screen), Android Play and Direct, Admin PWA (ad settings). macOS/Windows Desktop is frozen: compatibility review only, no Desktop code.
 
-Excluded: payment, price, entitlement and Trial logic; Telegram auth and the PWA cookie/CSRF boundary; Telegram pull-to-refresh and the shared profile layout (PR #421 owns the profile layout); new event names (the funnel table has a CHECK constraint); new dependencies, polling or storage for effects.
+Excluded: payment, price, entitlement and Trial logic; Telegram auth and the PWA cookie/CSRF boundary; the shared profile layout (PR #421 owns it); new event names (the funnel table has a CHECK constraint); new dependencies, polling or storage for effects. Telegram pull-to-refresh came with PR #421; this change only keeps it off on clients that cannot turn off their own swipe to minimize (before Bot API 7.7), so pulling down never minimizes the Mini App.
 
 Risks: double XP or reward (mitigated: chest readiness, amount and dedupe stay in `CourseGamificationService`); ad overfrequency after the split (one account-wide daily cap for all platforms); `backdrop-filter` cost on Android Telegram WebView (reduced-transparency fallback; real-device check required); mechanical merge conflicts with PR #421 in cache tokens and review manifests (whichever PR merges second regenerates them).
 
