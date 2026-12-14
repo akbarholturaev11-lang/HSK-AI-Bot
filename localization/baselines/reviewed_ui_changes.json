@@ -97,6 +97,21 @@
       "baseline_sha1": "a4d435d7b1b45a26c1f34abdab6cecd1e13fc785",
       "reviewed_sha1": "01810a43f11570fcf305797415a49f775fd81364",
       "reason": "Owner one-name rule (HSK AI Pro), on top of the verified main revision: the Android profile Pro CTA copy profile_buy_pro now matches the regenerated course catalog value profile.pro in UZ/RU/TJ; no other string, key, auth, access, payment or progress contract changed."
+    },
+    "android/app/src/main/res/values/widget_strings.xml": {
+      "baseline_sha1": "a80c2bb62091634b69a7575ee1e2b198a3d38fd2",
+      "reviewed_sha1": "a3fd1fa0e573b4b0d6492c3e625c8231194abd43",
+      "reason": "ALR-22 widget panda unlock (owner plan 2026-12-15): the Home Screen widget description and add-widget prompt now describe the day-reactive panda and streak, and four new keys label the unlocked-look screen (widget_look_unlocked, widget_look_continue, widget_look_open, widget_look_locked) in UZ/RU/TJ; no auth, access, payment or progress contract change"
+    },
+    "android/app/src/main/res/values-ru/widget_strings.xml": {
+      "baseline_sha1": "84d0e443850369216f111e948e06f309297507ec",
+      "reviewed_sha1": "e5847e82a283a8dace84f64aa835f4336862c067",
+      "reason": "ALR-22 widget panda unlock (owner plan 2026-12-15): the Home Screen widget description and add-widget prompt now describe the day-reactive panda and streak, and four new keys label the unlocked-look screen (widget_look_unlocked, widget_look_continue, widget_look_open, widget_look_locked) in UZ/RU/TJ; no auth, access, payment or progress contract change"
+    },
+    "android/app/src/main/res/values-tg/widget_strings.xml": {
+      "baseline_sha1": "c0f36f3e8b2345d00976b06cff908d77f97b15cd",
+      "reviewed_sha1": "bbaec95ff4a51295b8f04c552fa593bcdfb8a7c4",
+      "reason": "ALR-22 widget panda unlock (owner plan 2026-12-15): the Home Screen widget description and add-widget prompt now describe the day-reactive panda and streak, and four new keys label the unlocked-look screen (widget_look_unlocked, widget_look_continue, widget_look_open, widget_look_locked) in UZ/RU/TJ; no auth, access, payment or progress contract change"
     }
   }
 }
