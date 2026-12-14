@@ -31,4 +31,10 @@
     <string name="moments_line_reached">Maqsadga yetdingiz!</string>
     <string name="moments_line_record">Yangi rekord: %1$d kun!</string>
     <string name="moments_next_goal">Keyingi maqsad</string>
+    <!-- ALR-05: a freeze kept the streak; a freeze earned; the Pro repair. -->
+    <string name="moments_line_freeze">Muzlatish seriyangizni saqlab qoldi!</string>
+    <string name="moments_freeze_earned">+1 muzlatish</string>
+    <string name="moments_repair_line">%1$d kunlik seriyangiz uzildi. Pro bilan uni oyiga bir marta tiklash mumkin.</string>
+    <string name="moments_repair">Tiklash</string>
+    <string name="moments_repaired">Seriya qaytdi! Davom etamiz.</string>
 </resources>

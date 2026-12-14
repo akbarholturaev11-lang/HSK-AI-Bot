@@ -31,4 +31,10 @@
     <string name="moments_line_reached">Ба мақсад расидед!</string>
     <string name="moments_line_record">Рекорди нав: %1$d рӯз!</string>
     <string name="moments_next_goal">Мақсади навбатӣ</string>
+    <!-- ALR-05: a freeze kept the streak; a freeze earned; the Pro repair. -->
+    <string name="moments_line_freeze">Яхкунӣ силсилаи шуморо наҷот дод!</string>
+    <string name="moments_freeze_earned">+1 яхкунӣ</string>
+    <string name="moments_repair_line">Силсилаи %1$d-рӯзаи шумо қатъ шуд. Бо Pro онро моҳе як бор барқарор кардан мумкин.</string>
+    <string name="moments_repair">Барқарор кардан</string>
+    <string name="moments_repaired">Силсила барқарор шуд! Идома медиҳем.</string>
 </resources>
