@@ -13,6 +13,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -55,6 +57,15 @@ class LessonStreakCelebrationTest {
         compose.waitUntil(timeoutMillis = 10_000) {
             runCatching { compose.onNodeWithText(text).assertIsDisplayed() }.isSuccess
         }
+    }
+
+    /** The streak moment's own button ("Qaytaman!" on a later day), drawn in capitals. */
+    private fun tapMomentButton() {
+        val label = strings.getString(R.string.moments_back)
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodes(hasText(label, ignoreCase = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onAllNodes(hasText(label, ignoreCase = true)).onFirst().performClick()
     }
 
     @Test fun verifiedReviewIsTheResultsSecondStepWithOneActionEachInAllLocales() {
@@ -145,16 +156,16 @@ class LessonStreakCelebrationTest {
         }
         val next = strings.getString(R.string.lesson_next)
         val days = strings.getString(R.string.lesson_streak_days)
-        val back = strings.getString(R.string.lesson_back_to_course)
         waitForText(next)
         compose.onNodeWithText(days).assertDoesNotExist()
         compose.onNodeWithText(next).performClick()
         waitForText(days)
-        compose.onNodeWithText("6").assertIsDisplayed()
+        // ALR-16b: the streak scene is the full-screen moment; its count rolls
+        // from 5 up to 6, and its own button closes it.
+        waitForText("6")
         assertEquals(0, exits)
-        waitForText(back)
-        compose.onNodeWithText(back).performClick()
-        assertEquals(1, exits)
+        tapMomentButton()
+        compose.waitUntil(timeoutMillis = 4_000) { exits == 1 }
     }
 
     @Test fun sameDayAndDuplicateCompletionsDoNotReplayTheStreak() {
@@ -186,7 +197,7 @@ class LessonStreakCelebrationTest {
         waitForText(next)
         compose.onNodeWithText(next).performClick()
         waitForText(days)
-        compose.onNodeWithText(next).performClick()
+        tapMomentButton()
         waitForText(rankTitle)
         compose.onNodeWithText("#14 → #9").assertIsDisplayed()
         assertEquals(0, exits)
