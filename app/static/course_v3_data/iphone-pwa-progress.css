@@ -50,9 +50,9 @@ html.p45-detail-open,html.p45-detail-open body{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){#p45-progress .p45-progress-track i{transition:none}}
 
 
-html.hsk-pwa-browser .p45-progress-chip{min-width:44px;min-height:44px;justify-content:center;font-family:inherit;cursor:pointer}
-html.hsk-pwa-browser .p45-profile-streak-heading{display:flex;justify-content:space-between;align-items:center;gap:var(--hsk-space-3)}
-html.hsk-pwa-browser .p45-profile-streak-link{display:flex;align-items:center;gap:var(--hsk-space-2);min-height:44px;min-width:44px;padding:var(--hsk-space-2);border:0;border-radius:12px;color:var(--cin2);background:transparent;font:inherit;cursor:pointer}
+html.hsk-web .p45-progress-chip{min-width:44px;min-height:44px;justify-content:center;font-family:inherit;cursor:pointer}
+html.hsk-web .p45-profile-streak-heading{display:flex;justify-content:space-between;align-items:center;gap:var(--hsk-space-3)}
+html.hsk-web .p45-profile-streak-link{display:flex;align-items:center;gap:var(--hsk-space-2);min-height:44px;min-width:44px;padding:var(--hsk-space-2);border:0;border-radius:12px;color:var(--cin2);background:transparent;font:inherit;cursor:pointer}
 #p45-progress .p45-progress-title{min-width:0;overflow-wrap:anywhere}
 #p45-progress .p45-progress-header,#p45-progress .p45-progress-body{width:100%;max-width:480px;margin-inline:auto}
 #p45-progress .p45-progress-body{overflow-wrap:anywhere}

@@ -135,8 +135,10 @@
       n.setAttribute("data-state", "idle");
     });
   }
+  var telegram = null;
   if (!isPwa && root.INIT_DATA && root.Telegram && root.Telegram.WebApp) {
-    var telegram = root.Telegram.WebApp, course = document.getElementById("s-course"), owned = false;
+    telegram = root.Telegram.WebApp;
+    var course = document.getElementById("s-course"), owned = false;
     function syncNativeSwipe() {
       var desired = activeTab() === "course";
       try {
@@ -158,6 +160,10 @@
     if (busy || ev.touches.length !== 1) return;
     var tab = activeTab();
     if (!tab || blocked()) return;
+    // Telegram: refresh only while its own swipe to minimize is really off
+    // (Bot API 7.7+). On an older client the SDK cannot turn it off, and the
+    // same pull would also minimize the Mini App, so the gesture stays Telegram's.
+    if (!isPwa && !(telegram && telegram.isVerticalSwipesEnabled === false)) return;
     var el = ev.target && ev.target.nodeType === 1 ? ev.target : null;
     var screen = document.getElementById("s-" + tab);
     // The sticky plan is still at the top of the viewport lower on the path.

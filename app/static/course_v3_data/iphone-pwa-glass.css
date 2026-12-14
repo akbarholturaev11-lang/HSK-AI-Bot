@@ -1,18 +1,19 @@
-/* Keep original cards and course hierarchy; give only the iPhone browser
-   host the approved warm-paper optical glass treatment. */
-html.hsk-pwa-browser .row-card,
-html.hsk-pwa-browser .card2,
-html.hsk-pwa-browser .mashq-group,
-html.hsk-pwa-browser .profile-quick-links {
+/* Keep original cards and course hierarchy; both course hosts (iPhone PWA and
+   the Telegram Mini App, html.hsk-web) share the approved warm-paper optical
+   glass treatment (NXT-019). Feature styling below stays PWA-only. */
+html.hsk-web .row-card,
+html.hsk-web .card2,
+html.hsk-web .mashq-group,
+html.hsk-web .profile-quick-links {
   border-color: rgba(234,224,204,.83);
   background: rgba(255,255,255,.67);
   box-shadow: 0 4px 12px rgba(33,29,23,.045), inset 0 1px 0 rgba(255,255,255,.78);
 }
 @supports ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))) {
-  html.hsk-pwa-browser .row-card,
-  html.hsk-pwa-browser .card2,
-  html.hsk-pwa-browser .mashq-group,
-  html.hsk-pwa-browser .profile-quick-links {
+  html.hsk-web .row-card,
+  html.hsk-web .card2,
+  html.hsk-web .mashq-group,
+  html.hsk-web .profile-quick-links {
     -webkit-backdrop-filter: blur(12px) saturate(120%);
     backdrop-filter: blur(12px) saturate(120%);
   }
@@ -27,24 +28,25 @@ html.hsk-pwa-browser .profile-head .pwa-notices-button {
   html.hsk-pwa-browser .profile-title {font-size:21px}
 }
 @media (prefers-reduced-transparency: reduce) {
-  html.hsk-pwa-browser .row-card,
-  html.hsk-pwa-browser .card2,
-  html.hsk-pwa-browser .mashq-group,
-  html.hsk-pwa-browser .profile-quick-links {
+  html.hsk-web .row-card,
+  html.hsk-web .card2,
+  html.hsk-web .mashq-group,
+  html.hsk-web .profile-quick-links {
     background: var(--hsk-card-surface);
     -webkit-backdrop-filter:none;backdrop-filter:none;
   }
 }
 
-/* Browser PWA-only presentation. Reuses original course, tokens and native Mini App nav.
-   It never changes Telegram/Android/Desktop UX, access rules, or notification delivery. */
-html.hsk-pwa-browser .nav {
+/* Shared web bottom navigation glass (NXT-019): the same surface on both course hosts. */
+html.hsk-web .nav {
   border-color: rgba(255,255,255,.87);
   background: rgba(253,249,240,.87);
   -webkit-backdrop-filter: blur(26px) saturate(165%);
   backdrop-filter: blur(26px) saturate(165%);
   box-shadow: 0 10px 25px rgba(40,31,23,.12), inset 0 1px rgba(255,255,255,.95);
 }
+/* Browser PWA-only presentation. Reuses original course, tokens and the shared nav.
+   It never changes Telegram/Android/Desktop UX, access rules, or notification delivery. */
 html.hsk-pwa-browser .profile-head-actions { display:flex; align-items:center; gap:8px; }
 /* Inbox uses the same quiet icon button as the Settings gear beside it. */
 html.hsk-pwa-browser .pwa-notices-button {
@@ -298,7 +300,7 @@ html.hsk-pwa-browser #s-settings.on ~ #nav{display:none}
   border-radius:14px;background:var(--hsk-paper,#FDF9F0);color:var(--hsk-ink);font:650 14px var(--hsk-font-ui);margin:0}
 #hsk-pwa-notice-root button{cursor:pointer;touch-action:manipulation}
 @media(prefers-reduced-transparency:reduce){
-  html.hsk-pwa-browser .nav,html.hsk-pwa-browser .pwa-notices-button,
+  html.hsk-web .nav,html.hsk-pwa-browser .pwa-notices-button,
   .hsk-pwa-notice-card,.hsk-pwa-notice-row{background:var(--hsk-paper);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media(prefers-reduced-motion:reduce){#hsk-pwa-notice-root *{animation:none!important;transition:none!important}}

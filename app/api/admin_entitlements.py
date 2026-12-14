@@ -93,8 +93,10 @@ def create_admin_entitlements_router(*, session_factory, admin_guard) -> APIRout
         if auth_error:
             return auth_error
         async with session_factory() as session:
-            settings = await AdPlacementService(session).get_settings()
-        return JSONResponse(content={"ok": True, "ads": settings.public_payload()})
+            service = AdPlacementService(session)
+            settings = await service.get_settings()
+            stats = await service.view_stats()
+        return JSONResponse(content={"ok": True, "ads": settings.public_payload(), "stats": stats})
 
     @router.post("/api/admin-miniapp/ad-placements/save")
     async def admin_ad_placements_save(request: Request):

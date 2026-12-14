@@ -1,17 +1,31 @@
-/* iPhone standalone PWA only. Android behavior port; no Telegram Mini App hooks.
+/* Shake Report for the installed iPhone PWA and (NXT-019) the Telegram Mini
+ * App course. Android behavior port.
  * Permission is always requested from a user click (iOS transient activation).
  * Capture is local-only until the learner explicitly sends a report.
  */
 (function () {
   "use strict";
-  var onCourse = location.pathname === "/iphone-pwa/course";
+  // Telegram: the top-level course document with signed initData; the
+  // server verifies that initData again when a report is sent.
+  var TG = window.Telegram && Telegram.WebApp;
+  var TG_HOST = (location.pathname === "/course-v3.html" || location.pathname === "/course-v3") &&
+    window.parent === window && !!(TG && TG.initData);
+  var onCourse = location.pathname === "/iphone-pwa/course" || TG_HOST;
   if (!onCourse && !/^\/iphone-pwa\/(?:checkout|practice\/(?:recognition|pronunciation|memorize|test|mistakes))$/.test(location.pathname)) return;
   // Only the top-level PWA owns the sensor. Embedded practice/checkout frames
   // would otherwise open a second report sheet for the same shake.
   if (window.parent !== window || window.HskPwaShake) return;
   var standalone = !!(navigator.standalone ||
     (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
-  if (!standalone) return;
+  if (!standalone && !TG_HOST) return;
+  // Telegram 8.0+ gives the Mini App its own accelerometer; older clients
+  // keep the browser's devicemotion events.
+  function tgAccelerometer() {
+    try {
+      return TG_HOST && typeof TG.isVersionAtLeast === "function" && TG.isVersionAtLeast("8.0") &&
+        TG.Accelerometer && typeof TG.onEvent === "function" ? TG.Accelerometer : null;
+    } catch (_) { return null; }
+  }
   // Every independent practice/checkout HTML document needs the dialog skin.
   if (!document.querySelector('link[href*="iphone-pwa-shake-report.css"]')) {
     var reportCss = document.createElement("link");
@@ -52,7 +66,17 @@
     var lang = typeof LANG === "string" ? LANG : (new URLSearchParams(location.search).get("lang") || "ru");
     return ((window.HSKAI_COURSE_I18N || {})[lang] || {})[key] || "";
   }
+  function tgUserId() {
+    var id = null;
+    try { id = TG.initDataUnsafe && TG.initDataUnsafe.user && TG.initDataUnsafe.user.id; } catch (_) {}
+    return Number(id);
+  }
   function verifiedActor() {
+    if (TG_HOST) {
+      var id = tgUserId();
+      return Number.isSafeInteger(id) && id > 0 ? Promise.resolve({ok:true, user_id:id}) :
+        Promise.reject(Error("telegram_user_required"));
+    }
     if (onCourse && typeof pwaCourseActor === "function") return pwaCourseActor();
     return fetch("/api/v3/pwa-auth/session", {
       credentials:"same-origin", cache:"no-store", redirect:"error"
@@ -61,7 +85,7 @@
       return res.json();
     });
   }
-  function storageKey() { return "hskai.pwa.shake.v1." + owner; }
+  function storageKey() { return (TG_HOST ? "hskai.tg.shake.v1." : "hskai.pwa.shake.v1.") + owner; }
   function readPreference() {
     try {
       var value = JSON.parse(localStorage.getItem(storageKey()) || "{}");
@@ -136,8 +160,22 @@
     }
   });
 
+  function onTgAccelerometer() {
+    var a = TG.Accelerometer;
+    onMotion({accelerationIncludingGravity:{x:a.x, y:a.y, z:a.z}, timeStamp:performance.now()});
+  }
+  function onTgAccelerometerFailed() {
+    if (desired) permissionFailed(l("unavailable"));
+  }
   function stopListening() {
-    if (listening) window.removeEventListener("devicemotion", onMotion);
+    if (listening) {
+      var sensor = tgAccelerometer();
+      if (sensor) {
+        TG.offEvent("accelerometerChanged", onTgAccelerometer);
+        TG.offEvent("accelerometerFailed", onTgAccelerometerFailed);
+        try { if (sensor.isStarted) sensor.stop(); } catch (_) {}
+      } else window.removeEventListener("devicemotion", onMotion);
+    }
     listening = false;
     sampleReady = false;
     firstPeak = null;
@@ -147,7 +185,12 @@
     stopListening();
     if (!desired || !permitted || !root.hidden || busy || submitting ||
         document.visibilityState === "hidden" || !owner) return;
-    window.addEventListener("devicemotion", onMotion, {passive:true});
+    var sensor = tgAccelerometer();
+    if (sensor) {
+      TG.onEvent("accelerometerChanged", onTgAccelerometer);
+      TG.onEvent("accelerometerFailed", onTgAccelerometerFailed);
+      try { sensor.start({refresh_rate:60}); } catch (_) { permissionFailed(l("unavailable")); return; }
+    } else window.addEventListener("devicemotion", onMotion, {passive:true});
     listening = true;
   }
   function onMotion(event) {
@@ -197,8 +240,9 @@
     // iOS requires the request in this exact user-click stack: no preliminary modal.
     var request;
     try {
-      if (!window.DeviceMotionEvent) throw Error("unsupported");
-      request = typeof DeviceMotionEvent.requestPermission === "function" ?
+      if (tgAccelerometer()) request = Promise.resolve("granted");
+      else if (!window.DeviceMotionEvent) throw Error("unsupported");
+      else request = typeof DeviceMotionEvent.requestPermission === "function" ?
         DeviceMotionEvent.requestPermission() : Promise.resolve("granted");
     } catch (_) {
       permissionFailed(l("unavailable"));
@@ -437,25 +481,32 @@
     showMessage(l("sending"));
     var originalOwner = owner;
     try {
-      // Fresh cookie verification (cached PWA actor must not outlive a logout).
-      var sessionRes = await fetch("/api/v3/pwa-auth/session", {
-        credentials:"same-origin", cache:"no-store", redirect:"error"
-      });
-      if (!sessionRes.ok) throw Error("session");
-      var session = await sessionRes.json();
-      if (!session.ok || Number(session.user_id) !== originalOwner ||
-          !session.csrf || !root.isConnected || stage !== "form") throw Error("session");
+      var headers = {"Content-Type":"application/json"};
+      if (TG_HOST) {
+        // The signed initData is the identity; the server verifies it.
+        if (tgUserId() !== originalOwner || !root.isConnected || stage !== "form") throw Error("session");
+        headers["X-Telegram-Init-Data"] = TG.initData;
+      } else {
+        // Fresh cookie verification (cached PWA actor must not outlive a logout).
+        var sessionRes = await fetch("/api/v3/pwa-auth/session", {
+          credentials:"same-origin", cache:"no-store", redirect:"error"
+        });
+        if (!sessionRes.ok) throw Error("session");
+        var session = await sessionRes.json();
+        if (!session.ok || Number(session.user_id) !== originalOwner ||
+            !session.csrf || !root.isConnected || stage !== "form") throw Error("session");
+        headers["X-HSK-PWA-CSRF"] = session.csrf;
+      }
       var checked = root.querySelector("#hsk-shake-attach");
       var payload = {
         description:description,
         screen:reportScreen,
-        app_version:"iphone-pwa",
+        app_version:TG_HOST ? "telegram-miniapp" : "iphone-pwa",
         screenshot_data_url: snapshot && (!checked || checked.checked) ? snapshot : ""
       };
-      var response = await fetch("/api/v3/pwa/bug-report",{
+      var response = await fetch(TG_HOST ? "/api/miniapp/bug-report" : "/api/v3/pwa/bug-report",{
         method:"POST", credentials:"same-origin", cache:"no-store", redirect:"error",
-        headers:{"Content-Type":"application/json","X-HSK-PWA-CSRF":session.csrf},
-        body:JSON.stringify(payload)
+        headers:headers, body:JSON.stringify(payload)
       });
       var result = await response.json();
       if (!response.ok || !result || result.ok !== true) throw Error(result && result.error || "send");
@@ -510,6 +561,8 @@
       if (owner && owner !== id) { stopListening(); snapshot = null; epoch++; }
       owner = id;
       readPreference();
+      // Telegram's own accelerometer needs no OS grant to restore.
+      if (desired && tgAccelerometer()) permitted = true;
       // OS permission cannot be inferred from stored settings. On next
       // browser session, the learner may need to re-enable explicitly.
       if (previouslyGranted && !permitted && desired) {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FDF9F0">
-<script>if(location.pathname==="/iphone-pwa/course")document.documentElement.classList.add("hsk-pwa-browser");</script>
+<script>if(location.pathname==="/iphone-pwa/course")document.documentElement.classList.add("hsk-pwa-browser");/* NXT-019: shared web design rules for both course hosts. */document.documentElement.classList.add("hsk-web");</script>
 <title>HSK AI</title>
 <link rel="icon" href="/assets/hsk-ai-logo-256.png" type="image/png">
 <script src="/assets/telegram-web-app.js?v=20261019-1"></script>
@@ -1681,6 +1681,13 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 @media (prefers-reduced-motion: reduce) {
   .nav button { transition: none; }
 }
+/* NXT-022 (both course hosts): one short press response for the main actions that had none, and a quick colour change when a tab is chosen. Transform and colour only, so a new tap simply takes over; nothing moves under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .fbtn, button.cta, .nav .center .fab, .p45-progress-chip, .profile-friends-link, .profile-pro-link { transition: transform 120ms ease-out; }
+  .fbtn:not(:disabled):active, button.cta:not(:disabled):active, .p45-progress-chip:active, .profile-friends-link:active, .profile-pro-link:active { transform: scale(.98); }
+  .nav .center:active .fab { transform: scale(.94); }
+  .nav button:not(.center) { transition: color 150ms ease-out, transform 120ms ease-out; }
+}
 /* Optical glass depth: specular edge and touch-positioned highlight.
    This is a WebKit-compatible approximation, not Apple's native renderer. */
 .nav {
@@ -1726,13 +1733,13 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 #mk-root .top .ix,#tc-root .top .ix{width:44px;height:44px;flex:0 0 44px;border-color:transparent;background:transparent;box-shadow:none}
 #mk-root .top .ix:focus-visible,#tc-root .top .ix:focus-visible{outline:2px solid var(--cin2);outline-offset:-2px}
 </style>
-<link rel="stylesheet" href="/course_v3_data/iphone-pwa-glass.css?v=20261204-46b0a306fda2">
+<link rel="stylesheet" href="/course_v3_data/iphone-pwa-glass.css?v=20261213-928438bf2eeb">
 <link rel="stylesheet" href="/course_v3_data/iphone-pwa-shake-report.css?v=20261105-c97d140b3930">
 <link href="/course_v3_data/desktop-download.css?v=20261110-d3164c95f1bd" rel="stylesheet">
 <link href="/course_v3_data/profile-carousel.css?v=20261121-ae83ad0561d3" rel="stylesheet">
 <link href="/course_v3_data/rating-podium.css?v=20261105-1" rel="stylesheet">
 <link rel="stylesheet" href="/assets/characters/hsk-scene-background.css?v=20261009-preparing-compact-1">
-  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261122-34865dd3f1cf"></script><script defer src="/course_v3_data/iphone-pwa-progress.js?v=20261121-d3b4d28c5e31"></script><script>if(location.pathname==="/iphone-pwa/course"){var progressStyle=document.createElement("link");progressStyle.rel="stylesheet";progressStyle.href="/course_v3_data/iphone-pwa-progress.css?v=20261121-eca6c2678e92";document.head.appendChild(progressStyle)}</script>
+  <script defer src="/course_v3_data/hsk-diagnostics.js?v=20261122-34865dd3f1cf"></script><script defer src="/course_v3_data/iphone-pwa-progress.js?v=20261213-29f751b09e04"></script><link rel="stylesheet" href="/course_v3_data/iphone-pwa-progress.css?v=20261213-97172e48fd0b">
 </head>
 <body class="hsk-scene-page">
 <div id="hsk-launch-splash" class="is-playing" role="img" aria-label="HSK AI">
@@ -2502,7 +2509,7 @@ var PWA_COURSE_POST_PATHS={
   "/api/v3/ad/view":"/api/v3/pwa/ad/view",
   "/api/v3/course-tracks/switch":"/api/v3/pwa/course-tracks/switch",
   "/api/v3/course-tracks/promo-shown":"/api/v3/pwa/course-tracks/promo-shown",
-  "/api/miniapp/gamification":"/api/v3/pwa/gamification",
+  "/api/miniapp/gamification":"/api/v3/pwa/gamification","/api/miniapp/reward-chest/open":"/api/v3/pwa/reward-chest/open",
   "/api/v3/limits/status":"/api/v3/pwa/limits/status",
   "/api/v3/lesson/start":"/api/v3/pwa/lesson/start","/api/v3/lesson/skip-test":"/api/v3/pwa/lesson/skip-test","/api/v3/lesson/unlock":"/api/v3/pwa/lesson/unlock",
   "/api/v3/lesson/complete":"/api/v3/pwa/lesson/complete",
@@ -2716,6 +2723,40 @@ function checkoutSourceContext(source){
   if(s.indexOf("price_preview")>=0)return"v3_price_preview";
   if(s.indexOf("menu")>=0||s.indexOf("command")>=0||s==="/subscription")return"menu_subscription";
   return s.replace(/^v3_/,"")||"paywall";
+}
+/* NXT-019: limit sources that open the shared inline Pro sheet on Telegram. */
+var TG_INLINE_PRO_SOURCES={v3_locked_lesson:1,v3_pronunciation_limit:1,v3_recognition_limit:1,v3_memorize_limit:1,
+  v3_test_limit:1,v3_mistake_review:1,v3_voice_limit:1,v3_qa_limit:1};
+var TG_INLINE_PRO_LOAD=null;
+function loadTelegramInlinePro(){
+  if(window.HSKPwaInlinePro)return Promise.resolve(window.HSKPwaInlinePro);
+  if(TG_INLINE_PRO_LOAD)return TG_INLINE_PRO_LOAD;
+  function add(tag,attrs){
+    return new Promise(function(resolve,reject){
+      var node=document.createElement(tag);
+      Object.keys(attrs).forEach(function(k){node[k]=attrs[k]});
+      node.onload=resolve;node.onerror=reject;document.head.appendChild(node);
+    });
+  }
+  TG_INLINE_PRO_LOAD=Promise.all([
+    add("link",{rel:"stylesheet",href:"/course_v3_data/iphone-pwa-inline-pro.css?v=20261214-8ad90624efcf"}),add("link",{rel:"stylesheet",href:"/assets/characters/hsk-pro-panda.css?v=20261214-b48b02e34932"}),window.HSKProPanda?null:add("script",{src:"/assets/characters/hsk-pro-panda.js?v=20261214-4395f420130b"}),
+    /* split URL: the PWA server injects this script only when its literal URL is absent */window.HSKSubscriptionPresentation?null:add("script",{src:"/course_v3_data/hsk-subscription-presentation"+".js?v=20261128-fb4f323eb5f7"})
+  ]).then(function(){
+    return add("script",{src:"/course_v3_data/iphone-pwa-inline-pro.js?v=20261214-f5ae125b582c"});
+  }).then(function(){
+    if(!window.HSKPwaInlinePro)throw Error("inline_pro_unavailable");
+    return window.HSKPwaInlinePro;
+  }).catch(function(e){TG_INLINE_PRO_LOAD=null;throw e});
+  return TG_INLINE_PRO_LOAD;
+}
+function openSubscriptionPage(source){
+  CHECKOUT_NAVIGATING=true;
+  var url="/subscription.html?lang="+LANG+"&source="+encodeURIComponent(source)+"&mode=subscription"
+    +"&"+courseCheckoutReturnParams().toString();
+  /* Same-origin subscription page: navigate inside the Telegram Mini App webview.
+     This is not a Mini App exit, so pagehide must not notify the bot. */
+  beginInternalNavigation();
+  setTimeout(function(){location.href=url},40);
 }
 function trackCheckoutOpenedForRedirect(source,clickId){
   if(!INIT_DATA)return;
@@ -3120,14 +3161,19 @@ var App={
     var source=src||PAY_SOURCE||"v3_paywall";
     SALES_PAYWALL_ACTIVE=false;SALES_PAYWALL_IMPRESSION="";
     if(PWA_COURSE_HOST){var query=courseCheckoutReturnParams();query.set("lang",LANG);query.set("source",source);query.set("mode","subscription");App.openPwaCheckout(query);return}
-    var url="/subscription.html?lang="+LANG+"&source="+encodeURIComponent(source)+"&mode=subscription"
-      +"&"+courseCheckoutReturnParams().toString();
     var clickId=["checkout",COURSE_SESSION_ID,Date.now(),Math.random().toString(36).slice(2,8)].join(":");
-    if(!PWA_COURSE_HOST)trackCheckoutOpenedForRedirect(source,clickId);
-    /* Same-origin subscription page: navigate inside the Telegram Mini App webview.
-       This is not a Mini App exit, so pagehide must not notify the bot. */
-    beginInternalNavigation();
-    setTimeout(function(){location.href=url},40);
+    trackCheckoutOpenedForRedirect(source,clickId);
+    /* NXT-019: a server-confirmed limit opens the same inline Pro sheet as the
+       PWA, loaded only on that tap. Any failure keeps the subscription page. */
+    if(TG_INLINE_PRO_SOURCES[source]){
+      loadTelegramInlinePro().then(function(pro){
+        CHECKOUT_NAVIGATING=false;
+        if($("#paywall").classList.contains("on"))$("#paywall").classList.remove("on");
+        if(!pro.open({source:source,lang:LANG,onManual:function(){openSubscriptionPage(source)}}))openSubscriptionPage(source);
+      },function(){CHECKOUT_NAVIGATING=false;openSubscriptionPage(source)});
+      return;
+    }
+    openSubscriptionPage(source);
   },
   requestExitFlow:function(){
     if(!$("#flow").classList.contains("on"))return;
@@ -3404,7 +3450,7 @@ var App={
   /* Sovg'a sandig'i: yo'ldagi chest bosilganda */
   openChest:function(){
     var ct=chestT();var rc=(MAP&&MAP.progress&&MAP.progress.reward_chest)||null;
-    if(!INIT_DATA){App.renderChestOverlay(15);return}
+    if(!INIT_DATA&&!PWA_COURSE_HOST){App.renderChestOverlay(15);return}
     if(!rc||!rc.ready){
       var prog=rc?Math.min(100,Math.round((rc.progress||0)/80*100)):0,leftXp=rc?(rc.next_xp||0):0;
       App.openSheet('<div class="shead"><div class="chest-fig" style="margin:0 auto 6px">'+chestSvg()+'</div>'
@@ -4347,6 +4393,18 @@ function foundationEntryHtml(){
   })[LANG];m.go=done?m.review:m.start;
   return '<div class="foundation-entry"><span class="fi han">零</span><span class="ft"><b>'+esc(m.h)+(done?' <i class="ti ti-circle-check" style="color:var(--jade)"></i>':'')+'</b><small>'+esc(m.p)+'</small></span><button onclick="startFoundationFromMap(true)">'+esc(m.go)+'</button></div>';
 }
+/* NXT-022 (both course hosts): when the server's map raises the verified XP or streak (a finished lesson), the course chips count up once from the value this page last showed, as soon as the course is in view again. The chip always holds the real value; the count only replays the change. First paint, a drop, reduced motion or a newer render show the value at once; nothing is stored or sent. */
+var CHIP_SHOWN={},CHIP_PENDING=null,CHIP_RUN=0,CHIP_WAIT=null;
+function countVerifiedChips(){var next={};["xp","streak"].forEach(function(kind){var to=Number(MAP&&MAP.progress&&MAP.progress[kind]||0),from=CHIP_SHOWN[kind];CHIP_SHOWN[kind]=to;if(typeof from==="number"&&to>from)next[kind]=CHIP_PENDING&&CHIP_PENDING[kind]?CHIP_PENDING[kind][0]:from});
+  CHIP_RUN++;CHIP_PENDING=Object.keys(next).length?next:null;clearTimeout(CHIP_WAIT);if(CHIP_PENDING)playChipCount(Date.now())}
+function playChipCount(since){if(!CHIP_PENDING)return;var reduce=false;try{reduce=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+  if(reduce||!window.requestAnimationFrame||Date.now()-since>120000){CHIP_PENDING=null;return}
+  if(SCREEN!=="course"||document.hidden||document.querySelector("#flow.on,#sheet.on,#paywall.on,#levelup.on,#hsk-inline-pro:not([hidden])")){CHIP_WAIT=setTimeout(function(){playChipCount(since)},500);return}
+  var run=CHIP_RUN,jobs=CHIP_PENDING;CHIP_PENDING=null;
+  Object.keys(jobs).forEach(function(kind){var el=document.querySelector('#s-course [data-progress="'+kind+'"]'),icon=el&&el.querySelector("i"),node=icon&&icon.nextSibling;if(!node||node.nodeType!==3)return;
+    var from=jobs[kind],to=CHIP_SHOWN[kind],ms=Math.min(700,240+(to-from)*8),t0=null,fmt=function(v){return " "+(kind==="xp"?v.toLocaleString("ru"):String(v))};
+    node.nodeValue=fmt(from);
+    requestAnimationFrame(function step(now){if(run!==CHIP_RUN||!node.isConnected)return;if(t0===null)t0=now;var p=Math.min(1,(now-t0)/ms);node.nodeValue=fmt(Math.round(from+(to-from)*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(step)})})}
 function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
   if(MAP&&MAP.course_access_locked)return;
   /* Daraja yagona manbadan (botdagi user.level) keladi — mini app ichida daraja
@@ -4358,8 +4416,8 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
      reja birga tepada qoladi. Ilgari faqat `.htop` yopishqoq edi va reja
      tasmasi pastga suriganda uning ostiga kirib ko'rinmay ketardi. */
   var h='<div class="cleft"><div class="ctop"><div class="htop"><h1 class="section-title"><button type="button" class="course-heading-button" onclick="App.courseTrackPicker()" aria-label="'+esc(trackUi().courseVersion)+'">'+esc(courseLevelLabel((MAP&&MAP.level)||getSelectedLevel()))+'</button></h1>'
-    +(PWA_COURSE_HOST?'<button type="button" class="chip p45-progress-chip" data-progress="streak" style="margin-left:auto;color:var(--cin)" onclick="window.HskPwaProgress&&HskPwaProgress.open(\'streak\')" aria-label="'+esc(courseMessage("pwaProgress.streak","STREAK"))+'"><i class="ti ti-flame" aria-hidden="true"></i> '+(MAP.progress.streak||0)+'</button>':'<span class="chip" style="margin-left:auto;color:var(--cin)"><i class="ti ti-flame"></i> '+(MAP.progress.streak||0)+'</span>')
-    +(PWA_COURSE_HOST?'<button type="button" class="chip p45-progress-chip" data-progress="xp" style="color:var(--gold)" onclick="window.HskPwaProgress&&HskPwaProgress.open(\'xp\')" aria-label="'+esc(courseMessage("pwaProgress.xp","XP"))+'"><i class="ti ti-diamond" aria-hidden="true"></i> '+(MAP.progress.xp||0).toLocaleString("ru")+'</button>':'<span class="chip" style="color:var(--gold)"><i class="ti ti-diamond"></i> '+(MAP.progress.xp||0).toLocaleString("ru")+'</span>')
+    +'<button type="button" class="chip p45-progress-chip" data-progress="streak" style="margin-left:auto;color:var(--cin)" onclick="window.HskPwaProgress&&HskPwaProgress.open(\'streak\')" aria-label="'+esc(courseMessage("pwaProgress.streak","STREAK"))+'"><i class="ti ti-flame" aria-hidden="true"></i> '+(MAP.progress.streak||0)+'</button>'
+    +'<button type="button" class="chip p45-progress-chip" data-progress="xp" style="color:var(--gold)" onclick="window.HskPwaProgress&&HskPwaProgress.open(\'xp\')" aria-label="'+esc(courseMessage("pwaProgress.xp","XP"))+'"><i class="ti ti-diamond" aria-hidden="true"></i> '+(MAP.progress.xp||0).toLocaleString("ru")+'</button>'
     +goalRingHtml()+'</div>'
     /* Starter 0 hali MAJBURIY va tugatilmagan bo'lsa reja ko'rsatilmaydi:
        boshlovchida ikkita raqobatchi chaqiriq bo'lmasin. Starter tugagach
@@ -4419,6 +4477,7 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
   h+='<div style="height:14px"></div></div></div>'+courseRailHtml();
   /* PWA launch: the skeleton gives way in place. The path is drawn and the current lesson is scrolled into view before the first paint, so nothing jumps; the swap fades in 200 ms (none with reduced motion). */  var courseRoot=$("#s-course"),settling=PWA_COURSE_HOST&&!!courseRoot.querySelector(":scope>.pwa-initial-shell");courseRoot.innerHTML=h;
   if(settling&&SCREEN==="course"&&courseRoot.classList.contains("on")){drawTrails();scrollToCurrentNode();var settled=Array.prototype.slice.call(courseRoot.children);settled.forEach(function(n){n.classList.add("pwa-course-settle")});setTimeout(function(){settled.forEach(function(n){n.classList.remove("pwa-course-settle")})},220)}else if(SCREEN==="course")requestAnimationFrame(drawTrails);
+  countVerifiedChips();
 }
 function secNames(){var m=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.m.copy3",{ru:["Новые слова","Закрепление","Аудирование","В речи","Диалог","Повторение"],uz:["Yangi so'zlar","Mustahkamlash","Tinglash","Gapda ishlatish","Qisqa dialog","Review"],tj:["Калимаҳои нав","Мустаҳкамкунӣ","Шунидан","Дар ҷумла","Гуфтугӯ","Такрор"]});return m[LANG]||m.ru}
 /* Tugun ostidagi kichik yorliq: qism raqami yoki checkpoint belgisi. */
@@ -6565,7 +6624,7 @@ function adaptiveLoad(level,lessonOrder){
   adaptiveFlushOutbox();
   var ctrl=window.AbortController?new AbortController():null;
   var timer=setTimeout(function(){if(ctrl)ctrl.abort()},6000);
-  _apiPost("/api/v3/adaptive/plan",{level:level,lesson_order:lessonOrder,formats:ADAPTIVE_FORMATS,language:LANG,local_grading:PWA_COURSE_HOST||undefined},{signal:ctrl&&ctrl.signal}) /* 2.11: the PWA grades on the device; Telegram keeps server grading. */
+  _apiPost("/api/v3/adaptive/plan",{level:level,lesson_order:lessonOrder,formats:ADAPTIVE_FORMATS,language:LANG,local_grading:true},{signal:ctrl&&ctrl.signal}) /* 2.11 + NXT-019: both web hosts grade on the device. */
     .then(function(r){return r.ok?r.json():null})
     .then(function(d){
       clearTimeout(timer);
@@ -6624,7 +6683,7 @@ function adaptivePick(k){
   adaptiveSubmit(card,{selected_index:k});
 }
 function adaptiveSubmit(card,answer){
-  var body={plan_id:card.plan,item_id:card.item.id};for(var key in answer)body[key]=answer[key];var local=PWA_COURSE_HOST?localGrade(card.item.question,"selected_tokens" in answer?answer.selected_tokens:answer.selected_index):null;if(local){body.local_correct=local.correct;adaptiveFeedback(local)} /* 2.11: feedback at once; the answer is recorded in the background, a failure goes to the outbox. */
+  var body={plan_id:card.plan,item_id:card.item.id};for(var key in answer)body[key]=answer[key];var local=localGrade(card.item.question,"selected_tokens" in answer?answer.selected_tokens:answer.selected_index);if(local){body.local_correct=local.correct;adaptiveFeedback(local)} /* 2.11: feedback at once; the answer is recorded in the background, a failure goes to the outbox. */
   var ctrl=window.AbortController?new AbortController():null;
   var timer=setTimeout(function(){if(ctrl)ctrl.abort()},8000);
   _apiPost("/api/v3/adaptive/answer",body,{signal:ctrl&&ctrl.signal})
@@ -7494,7 +7553,7 @@ function flowDone(){
   if(!cur){App.showLevelUp("lesson");return}
   if(!INIT_DATA&&!PWA_COURSE_HOST){applyLessonDone(cur,null);return}
   var doneIdx=Flow.lessonIdx;
-  var resultOwner=PWA_COURSE_USER_ID,resultLevel=MAP.level;
+  var resultOwner=PWA_COURSE_HOST?PWA_COURSE_USER_ID:localUserScope(),resultLevel=MAP.level;
   _apiPost("/api/v3/lesson/complete",{lesson_id:cur.n,level:MAP.level||"hsk1",lang:LANG,session_id:COURSE_SESSION_ID,completion_proof:LESSON_COMPLETION_PROOF,mistakes:(Flow.mistakes||[]).slice(0,50)},{headers:loopHeaders()})
     .then(function(r){
       if(window.HskDiag)HskDiag.report("lessons","save_unconfirmed","lesson_complete",r.status);
@@ -7516,13 +7575,14 @@ function flowDone(){
         showLessonCompleteRetry(serverSaveErrorText(d.error,d.limit_text));return;
       }
       var result=d.learning_result;
-      var showLearningResult=PWA_COURSE_HOST&&resultOwner&&resultOwner===PWA_COURSE_USER_ID&&
-        !PWA_LOGOUT_PENDING&&MAP&&MAP.level===resultLevel&&d._status>=200&&d._status<300&&
+      /* NXT-019: the same first-part result on both hosts, for the account that finished it. */
+      var showLearningResult=(PWA_COURSE_HOST?resultOwner&&resultOwner===PWA_COURSE_USER_ID&&!PWA_LOGOUT_PENDING:resultOwner===localUserScope())&&
+        MAP&&MAP.level===resultLevel&&d._status>=200&&d._status<300&&
         d.ok===true&&!d.duplicate&&!(d.gamification&&d.gamification.duplicate)&&
         result&&Object.prototype.hasOwnProperty.call(result,"review");
       applyLessonDone(cur,d,showLearningResult,loopResultFrame(d,resultOwner,resultLevel));
     })
-    .catch(function(){showLessonCompleteRetry(serverSaveErrorText())}).then(function(){if(PWA_COURSE_HOST)adaptiveFlushOutbox()}); /* 2.11: answers kept on the device are sent once lesson/complete has settled. */
+    .catch(function(){showLessonCompleteRetry(serverSaveErrorText())}).then(function(){adaptiveFlushOutbox()}); /* 2.11: answers kept on the device are sent once lesson/complete has settled. */
 }
 
 /* ---------- Mashq ---------- */
@@ -8747,7 +8807,7 @@ function settingsRowsHtml(){
     +pwaPushSettingsRowHtml()
     +pwaSettingsRow("school",courseMessage("pwaSettings.sectionStudy",""),(studySetupT().goals||{})[setup.goal]||"","App.pwaStudySheet()")
     +'<div data-settings-signin>'+signInMethodsRowsHtml()+'</div>'
-    +(PWA_COURSE_HOST && window.HskPwaShake ? window.HskPwaShake.settingsRowHtml() : "")
+    +(window.HskPwaShake ? window.HskPwaShake.settingsRowHtml() : "")
     +'<button class="srow" onclick="App.openHelp()"><i class="ti ti-help-circle"></i> '+courseMessage("help",t.help)+'<span class="sv"><i class="ti ti-chevron-right"></i></span></button>'
     +pwaLogoutSettingsRowHtml()
     +'</div>'+socialLinksHtml();
@@ -11038,13 +11098,13 @@ var NavBack={
   MIN:88,    /* The browser PWA uses a shorter, position-aware horizontal threshold. */
   SYS_EDGE:16, /* Browser PWA: left strip where iOS/Android start their own history swipe. */
   /* Qatlamlar ustkisidan boshlab tekshiriladi. */
-  LAYERS:[{id:"pwa-shake",target:function(){return PWA_COURSE_HOST&&window.HskPwaShake&&HskPwaShake.backTarget()},close:function(){HskPwaShake.close()}},
+  LAYERS:[{id:"pwa-shake",target:function(){return window.HskPwaShake&&HskPwaShake.backTarget()},close:function(){HskPwaShake.close()}},
     {id:"pwa-checkout-layer",target:function(){return $("#pwa-checkout-layer")},close:pwaCheckoutBack,inner:function(){try{var f=PWA_CHECKOUT_FRAME.contentWindow.hskPwaCheckoutBackCloses;return typeof f==="function"&&!f()}catch(e){return false}}}, /* A step inside checkout goes back in place: the layer does not slide away. */
     {id:"pwa-practice-layer",target:function(){return PWA_COURSE_HOST&&RESOURCE.practiceBackTarget()},close:function(){RESOURCE.practiceBack()},inner:function(){return RESOURCE.practiceBackStays()}},
     {id:"pwa-inbox",target:function(){return PWA_COURSE_HOST&&window.HskPwaInbox&&HskPwaInbox.backTarget&&HskPwaInbox.backTarget()},close:function(){HskPwaInbox.back()}},
     {id:"pwa-feedback",target:function(){return PWA_COURSE_HOST&&window.HskPwaFeedback&&HskPwaFeedback.backTarget()},close:function(){HskPwaFeedback.back()}},
     {id:"pwa-voice",target:function(){return PWA_COURSE_HOST&&window.VOICE&&VOICE.backTarget&&VOICE.backTarget()},close:function(){VOICE.back()}},
-    {id:"p45-progress",target:function(){return PWA_COURSE_HOST&&window.HskPwaProgress&&HskPwaProgress.backTarget()},close:function(){HskPwaProgress.close()}},{id:"tour",    close:function(){App.tourEnd()}},
+    {id:"p45-progress",target:function(){return window.HskPwaProgress&&HskPwaProgress.backTarget()},close:function(){HskPwaProgress.close()}},{id:"tour",    close:function(){App.tourEnd()}},
     {id:"sheet",   close:function(){App.closeSheet()}},
     {id:"upov",    close:function(){closeUserProfile()}},
     {id:"writeov", close:function(){App.closeWriter()}},
@@ -11280,7 +11340,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-47bb033cfb83"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/iphone-pwa-refresh.js?v=20261214-a8b1f874aa5d"></script>
+<script src="/course_v3_data/iphone-pwa-refresh.js?v=20261214-5ac9ea7a3ffe"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>
 <script>if(location.pathname==="/iphone-pwa/course")window.addEventListener("load",function(){setTimeout(function(){
@@ -11289,6 +11349,6 @@ window.addEventListener("pageshow",function(ev){
   HskPwaFeedback.openRelease({canOpen:function(){return SCREEN==="course"&&document.visibilityState==="visible"&&!NavBack.blocked()&&!NavBack.top()&&
     !document.querySelector("#hsk-launch-splash:not(.is-done),#hsk-pwa-notice-root:not([hidden]),#tour.on,#sheet.on,#flow.on")}});
 },6000)},{once:true});</script>
-<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261105-cde548d60e7a"></script><script>if(location.pathname==="/iphone-pwa/course"){var hskPwaInvite=document.createElement("script");hskPwaInvite.src="/course_v3_data/iphone-pwa-invite.js?v=20261105-f6bf81e66fe4";document.head.appendChild(hskPwaInvite)}</script><script>if(location.pathname==="/iphone-pwa/course"&&new URLSearchParams(location.search).get("pwa_perf")==="1"){var hskPwaPerfScript=document.createElement("script");hskPwaPerfScript.src="/course_v3_data/iphone-pwa-perf.js?v=20261105-0dbef5d08a9d";document.head.appendChild(hskPwaPerfScript)}</script>
+<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261213-ecaf0256b199"></script><script>if(location.pathname==="/iphone-pwa/course"){var hskPwaInvite=document.createElement("script");hskPwaInvite.src="/course_v3_data/iphone-pwa-invite.js?v=20261105-f6bf81e66fe4";document.head.appendChild(hskPwaInvite)}</script><script>if(location.pathname==="/iphone-pwa/course"&&new URLSearchParams(location.search).get("pwa_perf")==="1"){var hskPwaPerfScript=document.createElement("script");hskPwaPerfScript.src="/course_v3_data/iphone-pwa-perf.js?v=20261105-0dbef5d08a9d";document.head.appendChild(hskPwaPerfScript)}</script>
 </body>
 </html>

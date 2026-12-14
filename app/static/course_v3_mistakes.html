@@ -327,7 +327,7 @@ function clearReviewAccessRef(){REVIEW_REF_MEMORY="";try{sessionStorage.removeIt
 function startReview(adSupported){
   if(busy())return;RV={loading:true};
   var accessRef=reviewAccessRef(true);
-  mistakesPost("/api/miniapp/mistakes/review/start",{ad_supported:false,access_ref:accessRef,category:ACTIVE_CAT==="all"?null:ACTIVE_CAT,formats:SUPPORTED_FORMATS,language:LANG,local_grading:PWA_MISTAKES_HOST||undefined})
+  mistakesPost("/api/miniapp/mistakes/review/start",{ad_supported:false,access_ref:accessRef,category:ACTIVE_CAT==="all"?null:ACTIVE_CAT,formats:SUPPORTED_FORMATS,language:LANG,local_grading:true})
   .then(function(r){return r.json().then(function(d){return{status:r.status,d:d}})})
   .then(function(res){
     var d=res.d||{};
@@ -500,9 +500,9 @@ function showOptionResult(q,btns,d){
 /* NXT-001 2.11 (PWA): with a key from the server, an answer is graded on the device and its
    feedback shows at once. The answers are recorded in order in the background, each with the
    verdict shown (the server re-grades and only logs a mismatch). review/complete first waits
-   until all of them are committed; Telegram keeps server grading. */
+   until all of them are committed. NXT-019: the Telegram Mini App does the same. */
 function localAnswer(q,answer,body){
-  if(!PWA_MISTAKES_HOST||!RV)return null;
+  if(!RV)return null;
   var graded=localGrade(q,answer);if(!graded)return null;
   body.local_correct=graded.correct;(RV.unsent=RV.unsent||[]).push(body);reviewFlush(RV);
   return graded;
@@ -587,6 +587,6 @@ function loadMistakes(append){
 loadMistakes(false);
 </script>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/tabler-icons.min.css" rel="stylesheet">
-<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261105-cde548d60e7a"></script>
+<script src="/course_v3_data/iphone-pwa-shake-report.js?v=20261213-ecaf0256b199"></script>
 </body>
 </html>

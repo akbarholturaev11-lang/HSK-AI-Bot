@@ -326,20 +326,20 @@ async function main() {
     assert.deepEqual(sent, { plan_id: 41, item_id: "a2:12:sentence_builder", selected_tokens: ["是", "我", "学生"], local_correct: false });
   }
 
-  // 9) Telegram keeps server grading, even if a key were present.
+  // 9) NXT-019: the Telegram Mini App grades on the device too, and still logs the device's verdict.
   {
     const h = harness();
     h.run("PWA_COURSE_HOST = false; INIT_DATA = \"telegram-init\"");
     await loadPlan(h, plan([item(1, "meaning_choice", { key: { answer_index: 1, correct_answer: "好", explanation: "" } })]));
-    assert.equal("local_grading" in h.posts[0].body, false);
+    assert.equal(h.posts[0].body.local_grading, true, "the Mini App declares local grading");
     h.Flow.i = 2;
     h.run("Flow.next()");
     h.respond.answer = [200, { ok: true, correct: true, correct_index: 1, selected_index: 1 }];
     h.$("#f-body").querySelectorAll(".opt")[1].onclick();
-    assert.doesNotMatch(h.$("#f-bar").className, /show/, "no feedback before the server's reply");
+    assert.match(h.$("#f-bar").className, /show ok/, "feedback before the server's reply");
     await settle();
     assert.match(h.$("#f-bar").className, /show ok/);
-    assert.equal("local_correct" in h.posts.filter((p) => p.url.endsWith("/answer")).pop().body, false);
+    assert.equal(h.posts.filter((p) => p.url.endsWith("/answer")).pop().body.local_correct, true);
   }
 
   console.log("course adaptive PWA module: ok");

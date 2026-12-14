@@ -103,12 +103,37 @@ class PwaExitOfferTests(unittest.IsolatedAsyncioTestCase):
                                       language="ru", context_mode="exit_discount")
         self.assertEqual(caught.exception.code, "discount_unavailable")
 
-    async def test_discount_is_pwa_only_and_real_provider_invoice(self):
+    async def test_miniapp_shares_the_account_offer_and_fails_closed_unclaimed(self):
+        # NXT-019: the Telegram Mini App uses the same account-keyed offer.
+        with self.assertRaises(LavaCheckoutError) as caught:
+            await self.checkout.start(self.sessions, user_id=1, plan_type="1_month",
+                                      email="student@example.com", source="miniapp",
+                                      language="ru", context_mode="exit_discount")
+        self.assertEqual(caught.exception.code, "discount_unavailable")
+        await self.action("view")
+        await self.action("claim")
+        created = await self.checkout.start(self.sessions, user_id=1, plan_type="1_month",
+                                            email="student@example.com", source="miniapp",
+                                            language="ru", context_mode="exit_discount")
+        self.assertEqual(created["amount"], "8.00")
+        self.assertEqual(self.fake.last_create_body["promoCode"], "HSKEXIT20")
+        contract = created["payment_url"].rsplit("/", 1)[1]
+        self.fake.complete(contract)
+        self.assertEqual((await events.verify_and_apply(self.runtime, contract))[0], "applied")
+        async with self.sessions() as db:
+            self.assertIsNotNone((await db.get(PwaExitOffer, 1)).consumed_at)
+            # The PWA attempt funnel stays PWA-only.
+            paid = (await db.execute(select(ConversionFunnelEvent.id).where(
+                ConversionFunnelEvent.event_name == "pwa_pro_checkout_paid",
+            ))).scalars().all()
+            self.assertEqual(paid, [])
+
+    async def test_discount_needs_a_supported_source_and_real_provider_invoice(self):
         await self.action("view")
         await self.action("claim")
         with self.assertRaises(LavaCheckoutError) as caught:
             await self.checkout.start(self.sessions, user_id=1, plan_type="1_month",
-                                      email="student@example.com", source="miniapp",
+                                      email="student@example.com", source="desktop",
                                       language="ru", context_mode="exit_discount")
         self.assertEqual(caught.exception.code, "invalid_request")
         async with self.sessions() as db:

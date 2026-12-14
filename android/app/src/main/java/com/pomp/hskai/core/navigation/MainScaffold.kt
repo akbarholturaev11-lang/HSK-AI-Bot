@@ -1,7 +1,14 @@
 package com.pomp.hskai.core.navigation
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,7 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -104,6 +111,9 @@ private val NAV_PILL_HEIGHT = 82.dp
 
 /** The gap the pill keeps from the screen edge and from the content under it. */
 private val NAV_PILL_MARGIN = 8.dp
+
+/** NXT-022: tab colour change, matching the web bottom bar's 150 ms. */
+private const val NAV_TAB_COLOUR_MS = 150
 
 /**
  * What the floating tab bar covers at the bottom of a main screen, above the
@@ -228,14 +238,38 @@ private fun NavItem(
     modifier: Modifier = Modifier,
 ) {
     val label = stringResource(tab.labelRes)
-    val tint = if (selected) PompColors.Cinnabar else PompColors.InkSecondary
-    val labelTint = if (selected) PompColors.CinnabarInk else PompColors.InkSecondary
+    // NXT-022: the chosen tab changes colour over a short tween, the same
+    // 150 ms the web bottom bar uses, instead of snapping. A new tap simply
+    // retargets it, and Compose runs it instantly when the system animator
+    // scale is 0 (reduced motion).
+    val tint by animateColorAsState(
+        targetValue = if (selected) PompColors.Cinnabar else PompColors.InkSecondary,
+        animationSpec = tween(NAV_TAB_COLOUR_MS),
+        label = "nav-tab-tint",
+    )
+    val labelTint by animateColorAsState(
+        targetValue = if (selected) PompColors.CinnabarInk else PompColors.InkSecondary,
+        animationSpec = tween(NAV_TAB_COLOUR_MS),
+        label = "nav-tab-label",
+    )
     val itemShape = PompShapes.Medium
-    val selectedBackground = if (selected && !tab.isCentre) {
-        PompColors.CinnabarSoft.copy(alpha = if (PompColors.IsDark) 0.72f else 0.78f)
-    } else {
-        Color.Transparent
-    }
+    val selectedBackground by animateColorAsState(
+        targetValue = if (selected && !tab.isCentre) {
+            PompColors.CinnabarSoft.copy(alpha = if (PompColors.IsDark) 0.72f else 0.78f)
+        } else {
+            PompColors.CinnabarSoft.copy(alpha = 0f)
+        },
+        animationSpec = tween(NAV_TAB_COLOUR_MS),
+        label = "nav-tab-background",
+    )
+    // The centre button dips while held, like `.nav .center:active .fab`.
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val centreScale by animateFloatAsState(
+        targetValue = if (pressed && tab.isCentre) 0.94f else 1f,
+        animationSpec = spring(stiffness = 700f, dampingRatio = 0.82f),
+        label = "nav-centre-scale",
+    )
 
     Column(
         modifier = modifier
@@ -245,6 +279,8 @@ private fun NavItem(
             .background(selectedBackground)
             .selectable(
                 selected = selected,
+                interactionSource = interaction,
+                indication = LocalIndication.current,
                 role = Role.Tab,
                 onClick = onClick,
             )
@@ -254,7 +290,12 @@ private fun NavItem(
     ) {
         if (tab.isCentre) {
             Surface(
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier
+                    .size(48.dp)
+                    .graphicsLayer {
+                        scaleX = centreScale
+                        scaleY = centreScale
+                    },
                 shape = CircleShape,
                 color = PompColors.Cinnabar,
                 border = BorderStroke(1.dp, PompColors.PaperRaised),

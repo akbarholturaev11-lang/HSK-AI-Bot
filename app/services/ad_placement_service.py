@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select
 
@@ -46,6 +46,21 @@ AUDIENCES = frozenset({AUDIENCE_FREE_ONLY, AUDIENCE_EVERYONE})
 MAX_DAILY_CAP = 50
 MAX_SKIP_SECONDS = 60
 
+#: Reklama chiqadigan platformalar (NXT-019). `miniapp` — Telegram Mini App,
+#: `pwa` — iPhone brauzer ilovasi. Ikkalasi bitta reklama dvigateli va bitta
+#: kunlik hisobni bo'lishadi, lekin Admin ularni alohida yoqib-o'chiradi.
+CLIENT_MINIAPP = "miniapp"
+CLIENT_PWA = "pwa"
+CLIENT_ANDROID = "android"
+CLIENT_DESKTOP = "desktop"
+AD_CLIENTS = (CLIENT_MINIAPP, CLIENT_PWA, CLIENT_ANDROID, CLIENT_DESKTOP)
+
+#: 2-versiyadan boshlab `pwa` alohida saqlanadi. Undan oldingi qoidalarda
+#: PWA `miniapp` nomi ostida ishlagan, shuning uchun eski qoida `miniapp` ni
+#: yoqqan bo'lsa, PWA ham yoqilgan deb o'qiladi — saqlangan sozlama jimgina
+#: o'zgarib qolmaydi.
+SETTINGS_VERSION = 2
+
 #: Standart reklama rejimi: faqat bepul userlar, har bir joyda
 #: kuniga ko'pi bilan bittadan (ikkala joyda jami ko'pi bilan 2 ta),
 #: yopish tugmasi 5 soniyadan keyin. Saqlangan eski admin qoidalari
@@ -56,14 +71,14 @@ DEFAULT_SETTINGS = {
         "audience": AUDIENCE_FREE_ONLY,
         "daily_cap": 1,
         "skip_after_seconds": 5,
-        "clients": ["miniapp", "android", "desktop"],
+        "clients": list(AD_CLIENTS),
     },
     PLACEMENT_SCREEN_CENTER: {
         "enabled": True,
         "audience": AUDIENCE_FREE_ONLY,
         "daily_cap": 1,
         "skip_after_seconds": 5,
-        "clients": ["miniapp", "android", "desktop"],
+        "clients": list(AD_CLIENTS),
     },
 }
 
@@ -124,7 +139,7 @@ class AdPlacementSettings:
 
     def public_payload(self) -> dict:
         return {
-            "version": 1,
+            "version": SETTINGS_VERSION,
             "placements": {
                 placement: self.rule(placement).as_dict() for placement in AD_PLACEMENTS
             },
@@ -133,7 +148,7 @@ class AdPlacementSettings:
         }
 
 
-def _clean_rule(raw, placement: str) -> PlacementRule:
+def _clean_rule(raw, placement: str, *, legacy: bool = False) -> PlacementRule:
     default = DEFAULT_SETTINGS[placement]
     if not isinstance(raw, dict):
         raw = {}
@@ -157,6 +172,8 @@ def _clean_rule(raw, placement: str) -> PlacementRule:
     clients = raw.get("clients")
     if isinstance(clients, (list, tuple)) and clients:
         cleaned = tuple(str(item).strip().lower() for item in clients if str(item).strip())
+        if legacy and CLIENT_MINIAPP in cleaned and CLIENT_PWA not in cleaned:
+            cleaned = cleaned + (CLIENT_PWA,)
     else:
         cleaned = tuple(default["clients"])
 
@@ -179,9 +196,17 @@ def default_settings() -> AdPlacementSettings:
     )
 
 
+def _is_legacy(payload: dict) -> bool:
+    try:
+        return int(payload.get("version") or 0) < SETTINGS_VERSION
+    except (TypeError, ValueError):
+        return True
+
+
 def settings_from_payload(payload) -> AdPlacementSettings:
     if not isinstance(payload, dict):
         return default_settings()
+    legacy = _is_legacy(payload)
     raw = payload.get("placements")
     raw = raw if isinstance(raw, dict) else {}
     try:
@@ -197,7 +222,7 @@ def settings_from_payload(payload) -> AdPlacementSettings:
             parsed = None
     return AdPlacementSettings(
         rules={
-            placement: _clean_rule(raw.get(placement), placement)
+            placement: _clean_rule(raw.get(placement), placement, legacy=legacy)
             for placement in AD_PLACEMENTS
         },
         saved_at=parsed,
@@ -235,9 +260,12 @@ class AdPlacementService:
             if placement not in AD_PLACEMENTS:
                 raise ValueError("invalid_ad_placements")
 
+        # Eski Admin sahifasi (versiyasiz) yuborgan ro'yxat PWA'ni o'chirib
+        # qo'ymasin: u `pwa` haqida hali bilmaydi.
+        legacy = _is_legacy(payload)
         settings = AdPlacementSettings(
             rules={
-                placement: _clean_rule(raw.get(placement), placement)
+                placement: _clean_rule(raw.get(placement), placement, legacy=legacy)
                 for placement in AD_PLACEMENTS
             },
             saved_at=datetime.now(timezone.utc),
@@ -394,6 +422,7 @@ class AdPlacementService:
         watched_seconds: int,
         level: str | None = None,
         lesson_order: int | None = None,
+        client: str | None = None,
     ) -> dict:
         """Ko'rsatishni yozadi. Kunlik chegara aynan shu qatorlardan sanaladi.
 
@@ -401,6 +430,10 @@ class AdPlacementService:
         eski `start/middle/end` ro'yxati bo'yicha normalizatsiya qiladi va
         `screen_center` ni jimgina `start` ga aylantirib yuborardi — ya'ni
         chegara hech qachon to'lmasdi.
+
+        `client` — so'rovni server tasdiqlagan yo'l (Telegram imzosi, PWA
+        sessiyasi yoki Android tokeni). Noma'lum qiymat yozilmaydi: eski
+        qatorlar kabi u ham "noma'lum" bo'lib qoladi.
         """
         from app.db.models.course_ad import CourseAdCreative
 
@@ -430,6 +463,7 @@ class AdPlacementService:
                 placement=placement,
                 watched_seconds=watched,
                 completed=watched >= required,
+                client=_clean_client(client),
                 created_at=datetime.now(timezone.utc),
             )
         )
@@ -440,6 +474,45 @@ class AdPlacementService:
             "required_seconds": required,
             "watched_seconds": watched,
         }
+
+
+    async def view_stats(self, *, days: int = 7) -> dict:
+        """Oxirgi kunlardagi ko'rsatishlar: joy va platforma bo'yicha.
+
+        Faqat jami sonlar — hech qanday foydalanuvchi ma'lumoti yo'q. Platforma
+        yozilmagan (2-versiyadan oldingi) qatorlar `unknown` ga tushadi;
+        ular hech qaysi platformaga taxminan qo'shilmaydi.
+        """
+        days = max(1, min(int(days or 7), 30))
+        since = datetime.now(timezone.utc) - timedelta(days=days)
+        rows = (
+            await self.session.execute(
+                select(
+                    CourseAdView.placement,
+                    CourseAdView.client,
+                    func.count(CourseAdView.id),
+                    func.count(CourseAdView.id).filter(CourseAdView.completed.is_(True)),
+                )
+                .where(CourseAdView.created_at >= since)
+                .group_by(CourseAdView.placement, CourseAdView.client)
+            )
+        ).all()
+        totals = {
+            placement: {client: {"views": 0, "completed": 0} for client in (*AD_CLIENTS, "unknown")}
+            for placement in AD_PLACEMENTS
+        }
+        for placement, client, views, completed in rows:
+            if placement not in totals:
+                continue
+            key = client if client in AD_CLIENTS else "unknown"
+            totals[placement][key]["views"] += int(views or 0)
+            totals[placement][key]["completed"] += int(completed or 0)
+        return {"days": days, "placements": totals}
+
+
+def _clean_client(value) -> str | None:
+    client = str(value or "").strip().lower()
+    return client if client in AD_CLIENTS else None
 
 
 def _has_full_access(user) -> bool:

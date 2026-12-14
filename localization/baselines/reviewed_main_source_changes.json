@@ -58,12 +58,6 @@
       "upstream_main_sha1": "f92d3057951d13800721cabb379fbfa78e6aace1",
       "group": "ui_catalog_origins",
       "reason": "Verified exact current main Android/admin UI revision; source copy and platform resource alignment requires runtime QA."
-    },
-    "app/static/admin.html": {
-      "baseline_sha1": "67ca1e578f701ad523344d8599556d790e36a6cb",
-      "upstream_main_sha1": "4cde89f1992c5d495fd6e47df01084149b2e6e24",
-      "group": "ui_catalog_origins",
-      "reason": "Verified exact app/static/admin.html blob at current origin/main 66ac3d4e; includes main's 16cc47cd public-site traffic panel and canonical account-ID display. Main provenance only, not UI/runtime QA certification."
     }
   }
 }

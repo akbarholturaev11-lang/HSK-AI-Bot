@@ -257,6 +257,23 @@ def create_lava_router(*, runtime_getter, session_factory, settings_obj) -> APIR
         except LavaCheckoutError as exc:
             return _checkout_error(exc)
 
+    @router.post("/api/subscription-miniapp/exit-offer")
+    async def miniapp_exit_offer(request: Request):
+        # NXT-019: the shared web checkout keeps one account-keyed exit offer
+        # on every host; the discount itself is still re-resolved at start.
+        from app.db.models.user import User
+        from app.services.pwa_exit_offer_service import PwaExitOfferService
+        try:
+            user = await _miniapp_user(request)
+            data = await _parse(request, AndroidExitAction, limit=512)
+            async with session_factory() as db:
+                actor = await db.get(User, user.id)
+                result = await PwaExitOfferService(db, settings_obj).action(actor, action=data.action)
+                await db.commit()
+            return JSONResponse(result, headers=_NO_STORE)
+        except LavaCheckoutError as exc:
+            return _checkout_error(exc)
+
     # -- learner iPhone PWA -------------------------------------------------
     async def _pwa_user(request: Request):
         from app.services.pwa_auth_service import (
