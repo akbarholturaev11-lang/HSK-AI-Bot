@@ -448,6 +448,7 @@ All eight tasks are done as draft PRs, each built on the previous branch. Nothin
 - T1: the PWA learning e2e `test_completed_part_continues_to_one_line_next_part_sheet` asserted the old `onclick` of the streak button; it now waits for the moment's button.
 - T1: migration `0170_course_moment_state` skips the column when it already exists, like 0154 and 0171, so the admin "real 0103 through head" DDL test passes on PostgreSQL. The owner's plan PR #436 still carries the old 0170.
 - T2: the private colour `MomentLine` in `StreakMoments.kt` clashed with the `MomentLine` enum and broke the Kotlin build; renamed to `MomentStroke`.
+- T3: Android lint rejected the four Russian year-tile plurals without `%d` (ImpliedQuantity); the number is drawn above the label, so the check is ignored for those four only.
 - T6: the three `widget_strings.xml` files are recorded in `localization/baselines/reviewed_ui_changes.json` for the i18n baseline guard.
 - `main` (`1d54e7ea`, #435) was merged into T1 and forward.
 
