@@ -84,6 +84,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-12 | P1 | Adaptive win-back (Master Plan D37): phase 1 rhythm-aware `slipping`/`habit` copy (OpenSpec `smart-reminder-adaptive-winback`); ALR-12b per-situation readout in the anonymous monthly aggregate; phase 2 second same-day contact for slipping learners | Owner direction 2026-12-13; phase 2 touches the one-job-per-day ledger and D03/D31, so it waits for ALR-12b data and owner numbers. | phase 1 done (merged `58922b987`); ALR-12b in progress (parked behind ALR-14 on branch `codex/smart-situation-readout-20261214`); phase 2 planned |
 | ALR-13 | P0 | Smart as the only study reminder, day-one coverage and fast, continuous adaptation (Master Plan D38; OpenSpec `smart-reminder-adaptive-core`, `smart-reminder-sole-sender`; NXT-016) | Owner direction 2026-12-14; legacy senders duplicated Smart and D1 recovery blocked it for 48 hours. | done: adaptive core (merged `8642d144a`), sole sender (merged `fc080d1e7`) |
 | ALR-14 | P0 | Smart coverage gaps found in production (read-only check 2026-12-14): (a) the observed cadence refused learners with any uncorroborated history row — voice, mistake review, challenge or another level's lesson (151 accounts in three days, 131 idle a week+) and froze their habit time (OpenSpec `smart-reminder-partial-evidence`); (b) Android-only learners held for Smart get no study reminder: 43 Android-only accounts active in 30 days are held since 2026-11-22, no Android Smart job was ever created, and the app stays server-only once held | D32/D38: Smart must cover every account; these learners were silent. | (a) PR #425; (b) in progress (owner 2026-12-14: "fix it fully, an APK release is fine if needed"; server-only fix, OpenSpec `smart-reminder-android-delivery`) |
+| ALR-14c | P0 | Smart reminders sent late: Telegram median 40.6 / p90 68.6 minutes after the personal time (read-only, 3 days to 2026-12-14) because due jobs waited for a ~68-minute round-robin cycle over ~1,100 reviewed accounts (OpenSpec `smart-reminder-due-first`) | D38 "right time"; NXT-016 worker latency. | in progress |
 
 ## Decisions
 
@@ -135,6 +136,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 
 ## Session log (newest first)
 
+- 2026-12-14 — #425 and #426 merged and deployed (`c3cd669c1`, `40b04de9c`); first 36-hour phone report and native review seen in production at 06:33 UTC. Measured send delay → ALR-14c.
 - 2026-12-14 — ALR-14 (b): Android Smart never delivered (capability tied to the 15-minute token); fixed server-side: 36-hour report, FCM wake, Telegram keeps a working path, phones are destinations only for a native owner. Also fixed a CI hang (rollout test fixture left open on skip).
 - 2026-12-14 — #423 merged and deployed. Read-only production check found ALR-14 (a) and (b); ALR-12b parked, ALR-14 (a) fixed first (PR #425).
 - 2026-12-14 — D38: #419 (ALR-12 phase 1) and #420 (adaptive habit, no gap wait) merged and deployed; Smart sole-sender PR next.
