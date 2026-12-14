@@ -1,4 +1,4 @@
-"""Once-only, server-decided learner moments (ALR-15/16/17/18/19).
+"""Once-only, server-decided learner moments (ALR-05/15/16/17/18/19).
 
 The award that starts a streak at 1 is the only place that knows the
 transition (the previous activity day and streak); later reads see only the
@@ -14,6 +14,9 @@ ALR-18 adds two moments decided by the same award: ``goal_reached`` when the
 award credits the streak goal's XP, and ``record`` when the streak first beats
 the learner's longest streak in a run (7 days or more, and not on the day the
 goal is reached). Both use the same ``pending`` slot, bound to the local day.
+
+ALR-05 adds ``freeze_used``: the award that resumes a streak with freezes
+plans it in the same slot. A goal reached or a record the same day replaces it.
 
 ALR-19 adds the year in review (``year:YYYY``). It is not decided by an award:
 the course home offers it in its window (``course_year_review``) until a
@@ -40,6 +43,9 @@ MILESTONE_KEY = re.compile(r"(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}")
 MILESTONE_KINDS = {"goal-reached": "goal_reached", "record": "record"}
 MILESTONE_ACTIONS = {"goal_reached": frozenset({"shown", "goal", "close"}),
                      "record": frozenset({"shown", "close"})}
+# ALR-05: ``freeze-used:<day>``.
+FREEZE_KEY = re.compile(r"freeze-used:\d{4}-\d{2}-\d{2}")
+FREEZE_ACTIONS = frozenset({"shown", "close"})
 RECORD_MIN_DAYS = 7
 YEAR_KEY = re.compile(r"year:(\d{4})")
 YEAR_CARDS = frozenset({"intro", "days", "lessons", "xp", "words", "streak", "level",
@@ -133,6 +139,21 @@ def plan_milestone(profile, *, day: date, streak: int, previous_longest: int,
     return pending
 
 
+def plan_freeze_used(profile, *, day: date, streak: int, days: int, remaining: int) -> dict | None:
+    """ALR-05: the award resumed the streak with ``days`` freezes."""
+    if int(days or 0) <= 0:
+        return None
+    key = "freeze-used:" + day.isoformat()
+    state = _state(profile)
+    if state.get("shown") == key:
+        return None
+    pending = {"kind": "freeze_used", "key": key, "day": day.isoformat(), "streak": int(streak or 0),
+               "days": int(days), "remaining": max(0, int(remaining or 0))}
+    state["pending"] = pending
+    _store(profile, state)
+    return pending
+
+
 def _milestone(profile, pending: dict) -> dict:
     if pending["kind"] == "record":
         return {"kind": "record", "key": pending["key"], "streak": int(pending.get("streak") or 0),
@@ -149,6 +170,11 @@ def pending_moment(profile, day: date) -> dict | None:
     pending = _state(profile).get("pending")
     if not isinstance(pending, dict):
         return None
+    if pending.get("kind") == "freeze_used":
+        if pending.get("day") != day.isoformat() or not FREEZE_KEY.fullmatch(str(pending.get("key"))):
+            return None
+        return {"kind": "freeze_used", "key": pending["key"], "streak": int(pending.get("streak") or 0),
+                "days": int(pending.get("days") or 0), "remaining": int(pending.get("remaining") or 0)}
     if pending.get("kind") in MILESTONE_ACTIONS:
         if pending.get("day") != day.isoformat() or not MILESTONE_KEY.fullmatch(str(pending.get("key"))):
             return None
@@ -208,6 +234,10 @@ def acknowledge(profile, key: str, action: str, card: str | None = None) -> list
         kind = MILESTONE_KINDS[key.split(":", 1)[0]]
         if action not in MILESTONE_ACTIONS[kind]:
             return []
+    elif FREEZE_KEY.fullmatch(key):
+        kind = "freeze_used"
+        if action not in FREEZE_ACTIONS:
+            return []
     elif action in ACTIONS and KEY.fullmatch(key):
         kind = "ignite"
     else:
@@ -224,6 +254,8 @@ def acknowledge(profile, key: str, action: str, card: str | None = None) -> list
                      "ask_goal": bool(pending.get("ask_goal"))}
         else:
             shown = {"kind": kind, "streak": int(pending.get("streak") or 0)}
+            if kind == "freeze_used":
+                shown["days"] = int(pending.get("days") or 0)
             if kind == "goal_reached":
                 shown["xp"] = int(pending.get("xp") or 0)
         facts.append({"event": "moment_shown", "key": key, "payload": shown})

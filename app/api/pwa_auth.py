@@ -2378,7 +2378,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     request.cookies.get(PWA_SESSION_COOKIE),
                     request.headers.get("X-HSK-PWA-CSRF"),
                 )
-                profile = await apply_course_preferences(CourseMiniAppProfileService(db), actor.id, payload)
+                profile = await apply_course_preferences(
+                    CourseMiniAppProfileService(db), actor.id, payload, user=actor)
                 await db.commit()
                 return JSONResponse(
                     {"ok": True, "profile": course_preferences_payload(profile)}, headers=_NO_STORE,

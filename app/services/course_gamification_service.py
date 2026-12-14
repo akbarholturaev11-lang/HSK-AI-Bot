@@ -10,7 +10,10 @@ from app.db.models.user import User
 from app.services.course_miniapp_access_service import CourseMiniAppAccessService
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
-from app.services.course_moments import goal_bonus, pending_moment, plan_after_award, plan_milestone
+from app.services import course_streak_freeze as freezes
+from app.services.course_moments import (
+    goal_bonus, pending_moment, plan_after_award, plan_freeze_used, plan_milestone,
+)
 
 
 LEAGUES = (
@@ -93,17 +96,24 @@ class CourseGamificationService:
         day = self._local_day(profile.timezone_offset_minutes)
         previous_streak = int(profile.current_streak or 0)
         previous_activity_date = profile.last_activity_date
+        # ALR-05: freezes cover the missed days only when the reserve covers
+        # them all; the streak then resumes as if yesterday was kept.
+        frozen_days = freezes.use_freezes(profile, day)
+        resumed_from = day - timedelta(days=1) if frozen_days else previous_activity_date
         streak, first_activity_today = self.next_streak(
-            previous_activity_date,
+            resumed_from,
             profile.current_streak,
             day,
         )
         streak_reset = bool(
             first_activity_today
             and previous_streak > 0
-            and previous_activity_date is not None
-            and previous_activity_date not in {day, day - timedelta(days=1)}
+            and resumed_from is not None
+            and resumed_from not in {day, day - timedelta(days=1)}
         )
+        if streak_reset:
+            freezes.record_break(profile, previous_streak=previous_streak,
+                                 previous_activity_date=previous_activity_date)
         streak_bonus = 5 if first_activity_today else 0
         awarded_xp = max(1, min(200, int(base_xp or 0))) + streak_bonus
         profile.xp_total = int(profile.xp_total or 0) + awarded_xp
@@ -113,8 +123,11 @@ class CourseGamificationService:
         profile.last_activity_date = day
         # ALR-16: only this transition knows that a streak just (re)started.
         plan_after_award(profile, day=day, streak=streak, previous_streak=previous_streak,
-                         previous_activity_date=previous_activity_date,
+                         previous_activity_date=resumed_from,
                          first_activity_today=first_activity_today)
+        freeze_earned = freezes.earn_for_streak(profile, streak=streak, first_activity_today=first_activity_today)
+        plan_freeze_used(profile, day=day, streak=streak, days=len(frozen_days),
+                         remaining=freezes.reserve(profile))
         event = CourseXpEvent(
             user_id=user.id,
             activity_type=activity_type,
@@ -184,6 +197,8 @@ class CourseGamificationService:
             activity_date=day,
         )
         snapshot["goal_xp"] = goal_xp
+        snapshot["freeze_used"] = len(frozen_days)
+        snapshot["freeze_earned"] = freeze_earned
         return snapshot
 
     async def snapshot(
@@ -231,10 +246,13 @@ class CourseGamificationService:
         ]
         last_activity_date = profile.last_activity_date
         display_streak = int(profile.current_streak or 0)
-        if last_activity_date not in {day, day - timedelta(days=1)}:
+        # ALR-05: a gap the freeze reserve covers keeps the streak alive.
+        if last_activity_date not in {day, day - timedelta(days=1)} and not freezes.coverable_gap(profile, day):
             display_streak = 0
         chest_progress = int(profile.xp_total or 0) % 100
-        energy_current = max(0, min(5, 3 + weekly_xp // 120))
+        # ALR-10: each hundred of XP opens one chest.
+        chest_ready = (chest_progress >= 80 and int(profile.xp_total or 0) > 0
+                       and not freezes.chest_opened(profile, profile.xp_total))
         weekly_reset_at, weekly_reset_seconds = self._weekly_reset(profile.timezone_offset_minutes)
         return {
             "xp": int(profile.xp_total or 0),
@@ -259,19 +277,31 @@ class CourseGamificationService:
             "weekly_reset_day": "monday",
             "weekly_reset_at": weekly_reset_at,
             "weekly_reset_seconds": weekly_reset_seconds,
-            "energy": {
-                "current": energy_current,
-                "max": 5,
-                "blocks_study": False,
-            },
             # ALR-15: at most one once-only moment, for today only.
             "moment": pending_moment(profile, day),
+            # ALR-05: the freeze reserve, this week's covered days, the Pro repair.
+            **freezes.snapshot_fields(profile, day, week_start, is_pro=self._is_pro(user)),
             "reward_chest": {
-                "ready": chest_progress >= 80 and int(profile.xp_total or 0) > 0,
+                "ready": chest_ready,
                 "progress": chest_progress,
-                "next_xp": 0 if chest_progress >= 80 else 80 - chest_progress,
+                "next_xp": (0 if chest_ready
+                            else 180 - chest_progress if chest_progress >= 80
+                            else 80 - chest_progress),
             },
         }
+
+    @staticmethod
+    def _is_pro(user) -> bool:
+        try:
+            return bool(CourseMiniAppAccessService.is_paid_user(user))
+        except (AttributeError, TypeError, ValueError):
+            return False
+
+    async def repair_streak(self, user, profile=None) -> int | None:
+        """ALR-05: the Pro learner's monthly repair; the restored streak or ``None``."""
+        profile = profile or await self.profiles.get_or_create(user.id)
+        day = self._local_day(profile.timezone_offset_minutes)
+        return freezes.repair(profile, day, is_pro=self._is_pro(user))
 
     async def leaderboard(
         self,
@@ -402,7 +432,13 @@ class CourseGamificationService:
         snapshot = await self.snapshot(user, profile=profile)
         if not snapshot["reward_chest"]["ready"]:
             return {"ok": False, "error": "reward_chest_not_ready", **snapshot}
-        reward_xp = (5, 10, 20)[int(profile.xp_total or 0) % 3]
+        # ALR-10: a freeze while the reserve has room, otherwise XP.
+        opened_at = int(profile.xp_total or 0)
+        freezes.mark_chest(profile, opened_at)
+        if freezes.chest_gives_freeze(profile):
+            return {"ok": True, "reward_type": "freeze", "reward_value": 1,
+                    **await self.snapshot(user, profile=profile)}
+        reward_xp = (5, 10, 20)[opened_at % 3]
         reward = await self.award(
             user,
             activity_type="reward_chest",

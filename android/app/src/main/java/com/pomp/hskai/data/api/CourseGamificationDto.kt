@@ -36,6 +36,30 @@ data class CourseGamificationDto(
     @SerialName("moment") val moment: CourseMomentDto? = null,
     /** XP the server credited this completion for reaching the streak goal (ALR-17). */
     @SerialName("goal_xp") val goalXp: Int = 0,
+    /** ALR-05: the freeze reserve and this week's days a freeze or a repair kept. */
+    @SerialName("streak_freezes") val streakFreezes: StreakFreezesDto? = null,
+    /** ALR-05: the Pro learner's monthly repair, when the server offers one. */
+    @SerialName("streak_repair") val streakRepair: StreakRepairDto? = null,
+    /** ALR-05: missed days a freeze covered in this completion. */
+    @SerialName("freeze_used") val freezeUsed: Int = 0,
+    /** ALR-05: 1 when this completion earned a freeze (a 7-day run). */
+    @SerialName("freeze_earned") val freezeEarned: Int = 0,
+)
+
+/** ALR-05: `course_streak_freeze.snapshot_fields`; every value is the server's. */
+@Serializable
+data class StreakFreezesDto(
+    @SerialName("count") val count: Int = 0,
+    @SerialName("max") val max: Int = 2,
+    /** This week's ISO dates a freeze or a repair kept. */
+    @SerialName("days") val days: List<String> = emptyList(),
+)
+
+/** ALR-05: the streak a repair restores and the last day the offer stands. */
+@Serializable
+data class StreakRepairDto(
+    @SerialName("streak") val streak: Int = 0,
+    @SerialName("until") val until: String? = null,
 )
 
 /**
@@ -59,6 +83,10 @@ data class CourseMomentDto(
     /** ALR-18: the larger goals offered after `goal_reached`. */
     @SerialName("next_choices") val nextChoices: List<Int> = emptyList(),
     @SerialName("previous_longest") val previousLongest: Int = 0,
+    /** ALR-05: how many missed days the freeze covered (`freeze_used`). */
+    @SerialName("days") val days: Int = 0,
+    /** ALR-05: freezes left after a `freeze_used` moment. */
+    @SerialName("remaining") val remaining: Int = 0,
 )
 
 /** The streak-goal offer that follows an ignition; the XP is the server's own. */

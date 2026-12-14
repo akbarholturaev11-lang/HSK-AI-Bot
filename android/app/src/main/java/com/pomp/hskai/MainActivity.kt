@@ -104,6 +104,7 @@ import com.pomp.hskai.feature.moments.LocalStreakMoments
 import com.pomp.hskai.feature.moments.ProvideStreakMoments
 import com.pomp.hskai.feature.moments.StreakMomentEnvironment
 import com.pomp.hskai.feature.moments.StreakMomentScreen
+import com.pomp.hskai.feature.moments.StreakRepairDialog
 import com.pomp.hskai.feature.moments.StreakMoments
 import com.pomp.hskai.feature.moments.YearReviewPlan
 import com.pomp.hskai.feature.moments.YearReviewScreen
@@ -1786,6 +1787,7 @@ private fun AppRoot(
                                         weekStart = progress.weekStart,
                                         activityDates = progress.weekActivityDates,
                                         localDate = progress.localDate,
+                                        keptDays = progress.streakFreezes?.days.orEmpty(),
                                     )
                                 }?.takeIf { it.key != idleMomentClosed && momentIdle }
                                 if (idleMoment != null) {
@@ -1841,6 +1843,24 @@ private fun AppRoot(
                                             },
                                         )
                                     }
+                                }
+                                // ALR-05: the Pro repair the server offers within 48 hours of a
+                                // break, idle only and after any moment, once per offer.
+                                var repairClosed by remember { mutableStateOf<String?>(null) }
+                                val repairOffer = courseState.map?.progress?.streakRepair
+                                    ?.takeIf {
+                                        StreakMoments.validRepair(it) && it.until != repairClosed &&
+                                            idleMoment == null && yearKey == null && momentIdle
+                                    }
+                                if (repairOffer != null) {
+                                    StreakRepairDialog(
+                                        offer = repairOffer,
+                                        onRepair = { app.studyPreferencesRepository.repairStreak() },
+                                        onDone = { repaired ->
+                                            repairClosed = repairOffer.until
+                                            if (repaired) courseViewModel.load()
+                                        },
+                                    )
                                 }
                                 // One sheet at a time: onboarding/study prompts
                                 // first, then the next part waits on the map.

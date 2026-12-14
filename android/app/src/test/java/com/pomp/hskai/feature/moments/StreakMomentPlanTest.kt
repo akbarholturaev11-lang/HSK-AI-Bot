@@ -328,4 +328,85 @@ class StreakMomentPlanTest {
             ),
         )
     }
+
+    // ALR-05: the streak freeze, from the server's own payload.
+    private fun frozen(streak: Int = 6, key: String = "freeze-used:2026-12-17") = CourseMomentDto(
+        kind = "freeze_used",
+        key = key,
+        streak = streak,
+        days = 1,
+        remaining = 0,
+    )
+
+    @Test
+    fun aFreezeMomentReplacesTheDaysLineAndDrawsTheKeptDayInIce() {
+        val gamification = snapshot(6, frozen()).copy(
+            streakFreezes = com.pomp.hskai.data.api.StreakFreezesDto(count = 0, max = 2, days = listOf("2026-12-16", "bad")),
+            freezeUsed = 1,
+        )
+        val moment = checkNotNull(StreakMoments.afterCompletion(gamification, duplicate = false))
+        assertEquals(StreakMoment.Kind.FREEZE_USED, moment.kind)
+        assertEquals(MomentLine.FREEZE, StreakMoments.line(moment))
+        assertEquals("freeze-used:2026-12-17", moment.key)
+        assertEquals(setOf("2026-12-16"), moment.iceDays)
+        assertFalse(moment.freezeEarned)
+    }
+
+    @Test
+    fun onlyAWellFormedFreezeMomentIsDrawn() {
+        assertTrue(StreakMoments.validFreeze(frozen()))
+        assertFalse(StreakMoments.validFreeze(frozen(streak = 0)))
+        assertFalse(StreakMoments.validFreeze(frozen(key = "freeze-used:2026-12-17x")))
+        assertFalse(StreakMoments.validFreeze(frozen().copy(kind = "record")))
+        val daily = checkNotNull(
+            StreakMoments.afterCompletion(snapshot(6, frozen()), duplicate = false, handled = setOf("freeze-used:2026-12-17")),
+        )
+        assertEquals(StreakMoment.Kind.DAILY, daily.kind)
+    }
+
+    @Test
+    fun theSeventhDayShowsTheEarnedFreeze() {
+        val moment = checkNotNull(StreakMoments.afterCompletion(snapshot(7).copy(freezeEarned = 1), duplicate = false))
+        assertEquals(StreakMoment.Kind.DAILY, moment.kind)
+        assertTrue(moment.freezeEarned)
+        val plain = checkNotNull(StreakMoments.afterCompletion(snapshot(8), duplicate = false))
+        assertFalse(plain.freezeEarned)
+    }
+
+    @Test
+    fun aFreezeUsedElsewhereShowsOnTheCourseHomeWithItsIce() {
+        val moment = checkNotNull(
+            StreakMoments.idle(frozen(), "2026-12-14", listOf("2026-12-17"), "2026-12-17", keptDays = listOf("2026-12-16")),
+        )
+        assertEquals(StreakMoment.Kind.FREEZE_USED, moment.kind)
+        assertEquals(setOf("2026-12-16"), moment.iceDays)
+    }
+
+    @Test
+    fun theRepairOfferNeedsAStreakAndALastDay() {
+        assertTrue(StreakMoments.validRepair(com.pomp.hskai.data.api.StreakRepairDto(streak = 12, until = "2026-12-20")))
+        assertFalse(StreakMoments.validRepair(com.pomp.hskai.data.api.StreakRepairDto(streak = 0, until = "2026-12-20")))
+        assertFalse(StreakMoments.validRepair(com.pomp.hskai.data.api.StreakRepairDto(streak = 12, until = null)))
+        assertFalse(StreakMoments.validRepair(null))
+    }
+
+    @Test
+    fun theServerFreezeFieldsDecode() {
+        val decoded = json.decodeFromString<CourseGamificationDto>(
+            """{"streak":6,"freeze_used":1,"freeze_earned":0,
+               "streak_freezes":{"count":1,"max":2,"days":["2026-12-16"]},
+               "streak_repair":{"streak":12,"until":"2026-12-20"},
+               "moment":{"kind":"freeze_used","key":"freeze-used:2026-12-17","streak":6,"days":1,"remaining":1}}""",
+        )
+        assertEquals(1, decoded.freezeUsed)
+        assertEquals(listOf("2026-12-16"), decoded.streakFreezes?.days)
+        assertEquals(12, decoded.streakRepair?.streak)
+        assertEquals(1, decoded.moment?.remaining)
+    }
+
+    @Test
+    fun theRepairRequestSendsOnlyTheRepair() {
+        val encoded = Json { explicitNulls = false }.encodeToString(StudyPreferencesRequestDto(streakRepair = true))
+        assertEquals("""{"streak_repair":true}""", encoded)
+    }
 }

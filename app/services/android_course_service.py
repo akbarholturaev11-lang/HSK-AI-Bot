@@ -607,6 +607,7 @@ class AndroidCourseService(DesktopCourseService):
         daily_goal_xp: int | None = None,
         streak_target_days: int | None = None,
         moment=None,
+        streak_repair: bool = False,
     ) -> dict:
         """Persist the same progressive-personalization answers as Mini App."""
         study_answer = not (
@@ -615,7 +616,7 @@ class AndroidCourseService(DesktopCourseService):
             and preferred_focus is None
             and daily_goal_xp is None
         )
-        if not study_answer and streak_target_days is None and moment is None:
+        if not study_answer and streak_target_days is None and moment is None and not streak_repair:
             raise DesktopCourseError("android_request_invalid", status_code=422)
         if streak_target_days is not None and streak_target_days not in course_moments.GOAL_CHOICES:
             raise DesktopCourseError("android_request_invalid", status_code=422)
@@ -643,6 +644,11 @@ class AndroidCourseService(DesktopCourseService):
                 )
             except (TypeError, ValueError) as exc:
                 raise DesktopCourseError("android_request_invalid", status_code=422) from exc
+
+        if streak_repair:
+            # ALR-05: the same Pro monthly repair as the Mini App and the PWA.
+            if await CourseGamificationService(self.session).repair_streak(context.user, profile) is None:
+                raise DesktopCourseError("streak_repair_unavailable", status_code=409)
 
         if streak_target_days is not None:
             profile.streak_target_days = int(streak_target_days)

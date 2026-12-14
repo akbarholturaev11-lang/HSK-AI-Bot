@@ -41,6 +41,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Share
@@ -156,6 +157,9 @@ private val MomentMuted = Color(0xFF52656D)
 private val MomentInk = Color(0xFFF1F7FB)
 private val MomentOrange = Color(0xFFFF9600)
 private val MomentGold = Color(0xFFFFC800)
+/** ALR-05: the ice of a day a freeze kept, as on the web (`.mo-dot.ice`). */
+private val MomentIce = Color(0xFF1CB0F6)
+private val MomentIceInk = Color(0xFF84D8FF)
 private val MomentRed = Color(0xFFFF4B4B)
 private val MomentHeat = Color(0xFFC8202F)
 private val MomentPickBorder = Color(0xFF3F8EC0)
@@ -198,6 +202,7 @@ private fun lineRes(line: MomentLine): Int = when (line) {
     MomentLine.D3 -> R.string.moments_line_d3
     MomentLine.REACHED -> R.string.moments_line_reached
     MomentLine.RECORD -> R.string.moments_line_record
+    MomentLine.FREEZE -> R.string.moments_line_freeze
 }
 
 private fun dayLabelRes(n: Int): Int = when (StreakMoments.dayForm(n)) {
@@ -454,6 +459,18 @@ private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
                         modifier = Modifier
                             .alpha(if (labelIn) 1f else 0f)
                             .testTag("moment-goal-xp"),
+                    )
+                }
+                if (moment.freezeEarned) {
+                    // ALR-05: the freeze this completion earned (a 7-day run).
+                    Text(
+                        text = stringResource(R.string.moments_freeze_earned),
+                        color = MomentIceInk,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier
+                            .alpha(if (labelIn) 1f else 0f)
+                            .testTag("moment-freeze-earned"),
                     )
                 }
                 MomentWeek(
@@ -757,6 +774,9 @@ private fun MomentWeek(
             val today = index == week.todayIndex
             val studied = week.fromServer && !today && week.activeDates.contains(week.dates.getOrNull(index))
             val on = studied || (today && todayOn)
+            // ALR-05: a past day a freeze or a repair kept, from the server's dates only.
+            val frozen = week.fromServer && !today && !studied &&
+                week.dates.getOrNull(index) in moment.iceDays
             val pop by animateFloatAsState(
                 targetValue = if (today && todayOn) 1f else if (today) 0.4f else 1f,
                 animationSpec = spring(dampingRatio = 0.4f, stiffness = 400f),
@@ -780,12 +800,27 @@ private fun MomentWeek(
                             scaleX = s
                             scaleY = s
                         }
-                        .background(if (on) MomentOrange else MomentLine, CircleShape),
+                        .background(
+                            when {
+                                on -> MomentOrange
+                                frozen -> MomentIce
+                                else -> MomentLine
+                            },
+                            CircleShape,
+                        )
+                        .testTag(if (frozen) "moment-day-ice-$index" else "moment-day-$index"),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (on) {
                         Icon(
                             imageVector = Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    } else if (frozen) {
+                        Icon(
+                            imageVector = Icons.Filled.AcUnit,
                             contentDescription = null,
                             tint = Color.White,
                             modifier = Modifier.size(18.dp),

@@ -125,6 +125,8 @@ class AndroidStudyPreferencesRequest(BaseModel):
     # the moment's once-only report, with the same rules as the Mini App.
     streak_target_days: Literal[7, 14, 30, 50] | None = None
     moment: MomentAck | None = None
+    # ALR-05: the Pro learner's explicit monthly streak repair.
+    streak_repair: bool = False
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -135,6 +137,7 @@ class AndroidStudyPreferencesRequest(BaseModel):
             and self.daily_goal_xp is None
             and self.streak_target_days is None
             and self.moment is None
+            and not self.streak_repair
         ):
             raise ValueError("at least one study preference is required")
         return self
@@ -741,6 +744,7 @@ def create_android_course_router(
                     daily_goal_xp=payload.daily_goal_xp,
                     streak_target_days=payload.streak_target_days,
                     moment=payload.moment,
+                    streak_repair=payload.streak_repair,
                 )
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except (DesktopAuthError, DesktopCourseError) as exc:

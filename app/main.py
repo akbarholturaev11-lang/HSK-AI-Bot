@@ -2900,6 +2900,9 @@ async def _course_v3_map_for_user(
         "week_start": gamification.get("week_start"),
         "week_activity_dates": gamification.get("week_activity_dates", []),
         "reward_chest": gamification.get("reward_chest"),
+        # ALR-05: the freeze reserve, covered days this week and the Pro repair.
+        "streak_freezes": gamification.get("streak_freezes"),
+        "streak_repair": gamification.get("streak_repair"),
         # ALR-15: a pending once-only moment (e.g. a streak started by voice or the bot).
         # ALR-19: otherwise the year in review, in its window, once.
         "moment": await _course_year_review_home_moment(

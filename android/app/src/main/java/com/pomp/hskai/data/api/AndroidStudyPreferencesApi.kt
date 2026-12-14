@@ -32,6 +32,8 @@ data class StudyPreferencesRequestDto(
     @SerialName("streak_target_days") val streakTargetDays: Int? = null,
     /** A moment acknowledgement, reported through the same helper the Mini App uses. */
     @SerialName("moment") val moment: MomentAckDto? = null,
+    /** ALR-05: the Pro learner's explicit monthly streak repair; left out otherwise. */
+    @SerialName("streak_repair") val streakRepair: Boolean? = null,
 )
 
 /**

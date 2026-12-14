@@ -24,6 +24,9 @@
   var YEAR_KEY = /^year:(\d{4})$/;
   /* ALR-18: goal reached and a new record, decided by the award like the ignition. */
   var MILESTONE_KEY = /^(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}$/;
+  /* ALR-05: a freeze kept the streak; decided by the award like the ignition. */
+  var FREEZE_KEY = /^freeze-used:\d{4}-\d{2}-\d{2}$/;
+  var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
   var COPY = {
     uz: {
@@ -37,6 +40,9 @@
       d3: "Zo'r ketyapsiz! Ertaga ham shunday.", d0: "Olov kuchayyapti!",
       d1: "Har kuni bir qadam — ana natija!", d2b: "Sizdan faxrlanaman!",
       reached: "Maqsadga yetdingiz!", nextGoal: "Keyingi maqsad", record: "Yangi rekord: {n} kun!",
+      freezeUsed: "Muzlatish seriyangizni saqlab qoldi!", freezeEarned: "+1 muzlatish",
+      repairLine: "{n} kunlik seriyangiz uzildi. Pro bilan uni oyiga bir marta tiklash mumkin.",
+      repair: "Tiklash", repaired: "Seriya qaytdi! Davom etamiz.",
       year: {
         intro: "{year}-yil natijalaringizni ko'ring!", start: "Boshladik", next: "Davom etish", close: "Yopish",
         days: "Bu yil {n} kun o'qidingiz.", lessons: "{n} ta dars tugatdingiz.", xp: "{n} XP to'pladingiz.",
@@ -60,6 +66,9 @@
       d3: "Отличный темп! Завтра так же.", d0: "Огонь разгорается!",
       d1: "Шаг за шагом — вот результат!", d2b: "Горжусь вами!",
       reached: "Цель достигнута!", nextGoal: "Следующая цель", record: "Новый рекорд: {n} дн.!",
+      freezeUsed: "Заморозка спасла ваш ударный режим!", freezeEarned: "+1 заморозка",
+      repairLine: "Ваш ударный режим ({n} дн.) прервался. С Pro его можно вернуть раз в месяц.",
+      repair: "Вернуть", repaired: "Ударный режим вернулся! Продолжаем.",
       year: {
         intro: "Оцените свой прогресс за год!", start: "Поехали", next: "Далее", close: "Закрыть",
         days: ["В этом году вы занимались {n} день.", "В этом году вы занимались {n} дня.", "В этом году вы занимались {n} дней."],
@@ -88,6 +97,9 @@
       d3: "Олӣ меравед! Фардо ҳам ҳамин тавр.", d0: "Оташ қавитар мешавад!",
       d1: "Ҳар рӯз як қадам — ана натиҷа!", d2b: "Аз шумо фахр мекунам!",
       reached: "Ба мақсад расидед!", nextGoal: "Мақсади навбатӣ", record: "Рекорди нав: {n} рӯз!",
+      freezeUsed: "Яхкунӣ силсилаи шуморо наҷот дод!", freezeEarned: "+1 яхкунӣ",
+      repairLine: "Силсилаи {n}-рӯзаи шумо қатъ шуд. Бо Pro онро моҳе як бор барқарор кардан мумкин.",
+      repair: "Барқарор кардан", repaired: "Силсила барқарор шуд! Идома медиҳем.",
       year: {
         intro: "Натиҷаҳои соли {year}-ро бинед!", start: "Оғоз", next: "Идома", close: "Пӯшидан",
         days: "Имсол {n} рӯз хондед.", lessons: "{n} дарс анҷом додед.", xp: "{n} XP ҷамъ кардед.",
@@ -145,6 +157,10 @@
     ".mo-label.in{opacity:1;transform:none}",
     ".mo-xp{font-size:34px;font-weight:900;color:#FFC800;opacity:0;transform:scale(.6);transition:opacity .3s,transform .35s cubic-bezier(.2,1.4,.4,1)}",
     ".mo-xp.in{opacity:1;transform:none}",
+    ".mo-xp.mo-ice{font-size:24px;color:#84D8FF;margin-top:4px}",
+    ".mo-dot.ice{background:#1CB0F6}.mo-dot.ice svg{opacity:1}",
+    ".mo-repair .mo-hero{transform:none}.mo-repair .mo-count{opacity:1}.mo-repair .mo-hint,.mo-repair .mo-chev{display:none}",
+    ".mo-repair .mo-week{opacity:1}.mo-repair .mo-later{display:inline-block;margin-top:8px}",
     ".mo-week{display:flex;gap:8px;justify-content:center;margin-top:26px;opacity:0;transition:opacity .35s}",
     ".mo-week.in{opacity:1}",
     ".mo-wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#52656D}",
@@ -224,6 +240,8 @@
 
   var pending = null;
   var active = null;
+  /* ALR-05: the award's «+1 freeze», shown once with that day's screen. */
+  var earned = 0;
 
   function lang() {
     var value = typeof root.LANG === "string" ? root.LANG : "uz";
@@ -270,8 +288,20 @@
     return !!(moment && (moment.kind === "goal_reached" || moment.kind === "record")
       && typeof moment.key === "string" && MILESTONE_KEY.test(moment.key) && Number(moment.streak) > 0);
   }
-  function report(key, action, extra, card) {
+  function validFreeze(moment) {
+    return !!(moment && moment.kind === "freeze_used" && typeof moment.key === "string"
+      && FREEZE_KEY.test(moment.key) && Number(moment.streak) > 0);
+  }
+  /* ALR-05: this week's days a freeze or a repair kept, from the server. */
+  function iceDays(source) {
+    var box = (source && source.streak_freezes) || (root.MAP && root.MAP.progress && root.MAP.progress.streak_freezes);
+    var days = box && Array.isArray(box.days) ? box.days : [], out = {};
+    days.forEach(function (d) { if (ISO_DAY.test(String(d))) out[d] = true; });
+    return out;
+  }
+  function report(key, action, extra, card, bare) {
     if (typeof root.savePreferences !== "function") return Promise.resolve(null);
+    if (bare) return root.savePreferences(bare);
     var body = { moment: { key: key, action: action } };
     if (card) body.moment.card = card;
     if (extra) for (var k in extra) body[k] = extra[k];
@@ -319,16 +349,20 @@
     })();
   }
 
+  var ICE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/></svg>';
   /* Real week: the server's local week and active dates when known. */
   function weekHtml(source) {
     var labels = ["1", "2", "3", "4", "5", "6", "7"], meta = null;
     try { if (typeof root.pl === "function") labels = root.pl().calDays || labels; } catch (e) {}
     try { if (typeof root.weekCalendarMeta === "function") meta = root.weekCalendarMeta(source); } catch (e) {}
-    var today = meta ? meta.today : 0;
+    var today = meta ? meta.today : 0, ice = iceDays(source);
     return labels.map(function (label, i) {
       var on = !!(meta && meta.real && meta.active[meta.dates[i]] && i !== today);
+      var frozen = !!(meta && meta.real && !on && i !== today && ice[meta.dates[i]]);
       return '<div class="mo-wd' + (i === today ? " tod" : "") + '"><span>' + esc(label) + "</span>"
-        + '<div class="mo-dot' + (on ? " on" : "") + (i === today ? " today" : "") + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div>';
+        + '<div class="mo-dot' + (on ? " on" : "") + (frozen ? " ice" : "") + (i === today ? " today" : "") + '">'
+        + (frozen ? ICE_SVG : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>')
+        + "</div></div>";
     }).join("");
   }
 
@@ -639,6 +673,7 @@
     ov.classList.remove("cine", "flying", "sales-bridge");
     ov.classList.add("mo-mode", "mo-nocta");
     stage.innerHTML = igniteHtml(c, Math.max(0, n - 1), n, label, true);
+    showEarned(stage);
     stage.scrollTop = 0;
     var hero = stage.querySelector(".mo-hero");
     hero.removeAttribute("role");
@@ -649,6 +684,113 @@
     if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
     play(stage.querySelector(".mo"), dailyLine(n), n > 1 ? c.back : c.tomorrow, function () { finish(null); });
     return true;
+  }
+
+  /* ALR-05: «+1 freeze» under the day's label, once, when the award earned one. */
+  function showEarned(stage) {
+    if (earned !== 1) return;
+    earned = 0;
+    var anchor = stage.querySelector(".mo-xp") || stage.querySelector(".mo-label");
+    if (!anchor) return;
+    anchor.insertAdjacentHTML("afterend", '<div class="mo-xp mo-ice">' + esc(copy().freezeEarned) + "</div>");
+    later(function () { var b = stage.querySelector(".mo-ice"); if (b) b.classList.add("in"); }, 900);
+  }
+
+  /* ALR-05: a freeze kept the streak; the daily layout, the used days in ice. */
+  function renderFreeze(moment, ctx) {
+    var ov = el("levelup"), stage = el("lu-stage"), cta = el("lu-cta");
+    if (!ov || !stage || !cta) return false;
+    var c = copy(), n = Number(moment.streak), label = dayLabel(n);
+    ensureStyle();
+    markHandled(moment.key);
+    pending = null;
+    active = { moment: moment, done: ctx.done, source: ctx.source, lit: true, goal: 0, saving: false,
+      shareText: fill(c.shareDay, { n: n, label: label }) };
+    report(moment.key, "shown");
+    ov.classList.remove("cine", "flying", "sales-bridge");
+    ov.classList.add("mo-mode", "mo-nocta");
+    stage.innerHTML = igniteHtml(c, Math.max(0, n - 1), n, label, true);
+    showEarned(stage);
+    stage.scrollTop = 0;
+    var hero = stage.querySelector(".mo-hero");
+    hero.removeAttribute("role");
+    hero.removeAttribute("tabindex");
+    hero.removeAttribute("aria-label");
+    setCta(c.back, function () {}, true);
+    ov.classList.add("on");
+    if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
+    play(stage.querySelector(".mo"), c.freezeUsed, c.back, function () { finish("close"); });
+    return true;
+  }
+  function freezeMoment() {
+    if (validFreeze(pending) && !isHandled(pending.key)) return pending;
+    var fromMap = root.MAP && root.MAP.progress && root.MAP.progress.moment;
+    return validFreeze(fromMap) && !isHandled(fromMap.key) ? fromMap : null;
+  }
+
+  /* ALR-05: the Pro learner's monthly repair, offered by the server within
+     48 hours of a break. Nothing changes until the learner presses it. */
+  function validRepair(offer) {
+    return !!(offer && Number(offer.streak) > 0 && ISO_DAY.test(String(offer.until)));
+  }
+  function renderRepair(offer) {
+    var ov = el("levelup"), stage = el("lu-stage"), cta = el("lu-cta");
+    if (!ov || !stage || !cta) return false;
+    var c = copy(), n = Number(offer.streak), key = "repair:" + offer.until, label = dayLabel(n);
+    ensureStyle();
+    markHandled(key);
+    active = { moment: { kind: "repair", key: null }, done: closeOverlay, source: root.MAP && root.MAP.progress,
+      lit: false, goal: 0, saving: false };
+    var mine = active;
+    ov.classList.remove("cine", "flying", "sales-bridge", "mo-nocta");
+    ov.classList.add("mo-mode");
+    stage.innerHTML = igniteHtml(c, n, n, label, false).replace('<div class="mo">', '<div class="mo mo-repair">');
+    var box = stage.querySelector(".mo"), hero = stage.querySelector(".mo-hero");
+    hero.removeAttribute("role");
+    hero.removeAttribute("tabindex");
+    hero.removeAttribute("aria-label");
+    box.querySelector(".mo-hint").textContent = "";
+    box.querySelector(".mo-count").classList.add("roll");
+    box.querySelector(".mo-label").classList.add("in");
+    box.insertAdjacentHTML("beforeend", '<div class="mo-err" role="status"></div>'
+      + '<button type="button" class="mo-later">' + esc(c.later) + "</button>");
+    box.querySelector(".mo-say").classList.add("in");
+    typeLine(box.querySelector(".mo-bubble"), fill(c.repairLine, { n: n }));
+    box.querySelector(".mo-later").addEventListener("click", function () { if (active === mine && !mine.saving) finish(null); });
+    setCta(c.repair, function () {
+      if (active !== mine || mine.saving) return;
+      mine.saving = true;
+      el("lu-cta").disabled = true;
+      box.querySelector(".mo-later").disabled = true;
+      box.querySelector(".mo-err").textContent = "";
+      report(null, null, null, null, { streak_repair: true }).then(function (j) {
+        if (!j || !j.ok) throw new Error("repair_rejected");
+        if (active !== mine) return;
+        if (root.MAP && root.MAP.progress) root.MAP.progress.streak_repair = null;
+        if (typeof root.refreshCourseProgress === "function") root.refreshCourseProgress(true);
+        mine.lit = true;
+        box.classList.add("lit");
+        box.querySelector(".mo-later").remove();
+        haptic("heavy");
+        beep([392, 523, 659, 784]);
+        typeLine(box.querySelector(".mo-bubble"), c.repaired);
+        setCta(c.back, function () { finish(null); });
+      }).catch(function () {
+        if (active !== mine) return;
+        mine.saving = false;
+        box.querySelector(".mo-later").disabled = false;
+        box.querySelector(".mo-err").textContent = c.error;
+        el("lu-cta").disabled = false;
+      });
+    });
+    ov.classList.add("on");
+    try { el("lu-cta").focus({ preventScroll: true }); } catch (e) {}
+    if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
+    return true;
+  }
+  function repairOffer() {
+    var offer = root.MAP && root.MAP.progress && root.MAP.progress.streak_repair;
+    return validRepair(offer) && !isHandled("repair:" + offer.until) ? offer : null;
   }
 
   /* ALR-18: goal reached («+XP» and the next, larger goals) or a new record,
@@ -673,6 +815,7 @@
       stage.querySelector(".mo-label").insertAdjacentHTML("afterend", '<div class="mo-xp">+' + xp + " XP</div>");
       later(function () { var b = stage.querySelector(".mo-xp"); if (b) b.classList.add("in"); }, 800);
     }
+    showEarned(stage);
     stage.scrollTop = 0;
     var hero = stage.querySelector(".mo-hero");
     hero.removeAttribute("role");
@@ -869,7 +1012,8 @@
     /* Lesson completion response: remember the server's moment, if any. */
     capture: function (gamification) {
       var moment = gamification && gamification.moment;
-      pending = valid(moment) || validMilestone(moment) ? moment : null;
+      pending = valid(moment) || validMilestone(moment) || validFreeze(moment) ? moment : null;
+      earned = gamification && Number(gamification.freeze_earned) === 1 ? 1 : 0;
     },
     /* Called by showStreakScreen. Draws the ignition in place of that day's
        flame screen and keeps its `next` path; false leaves the old screen. */
@@ -900,6 +1044,17 @@
           }
         });
       }
+      /* ALR-05: the day a freeze kept the streak replaces the day's line. */
+      var kept = freezeMoment();
+      if (kept && Number(kept.streak) === Number(streak.now)) {
+        return renderFreeze(kept, {
+          source: streak,
+          done: function () {
+            if (next === "checkpoint" || next === "next") App.openCheckpointNext();
+            else App.closeLevelUp();
+          }
+        });
+      }
       return renderDaily(streak, next);
     },
     /* Course home, idle only: a streak started elsewhere (voice, practice,
@@ -912,14 +1067,23 @@
         /* ALR-18: a goal reached or a record set elsewhere (voice, practice). */
         var reached = milestone();
         if (reached) { renderMilestone(reached, { source: root.MAP && root.MAP.progress, done: closeOverlay }); return; }
+        /* ALR-05: a freeze used by a lesson elsewhere, then the Pro repair offer. */
+        var kept = freezeMoment();
+        if (kept) { renderFreeze(kept, { source: root.MAP && root.MAP.progress, done: closeOverlay }); return; }
+        var offer = repairOffer();
+        if (offer) { renderRepair(offer); return; }
         /* ALR-19: the year in review, offered by the server on the course home only. */
         var year = root.MAP && root.MAP.progress && root.MAP.progress.moment;
         if (validYear(year) && !isHandled(year.key)) loadYear(year);
       }, 900);
     },
+    /* ALR-10: the path chest's freeze reward, in the learner's language. */
+    freezeEarned: function () { return copy().freezeEarned; },
     _copy: COPY,
     /* Read-only, for tests: which server moments count as goal reached / record. */
     _milestone: { valid: validMilestone },
+    /* Read-only, for tests: the freeze moment, the week's ice days, the repair offer. */
+    _freeze: { valid: validFreeze, ice: iceDays, repair: validRepair },
     /* Read-only, for tests: the story cards and share text for a review. */
     _year: { cards: yearCards, shareText: yearShareText },
     /* Read-only, for tests: the day's line and label for a streak count. */

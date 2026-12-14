@@ -3451,7 +3451,7 @@ var App={
     var ct=chestT();var rc=(MAP&&MAP.progress&&MAP.progress.reward_chest)||null;
     if(!INIT_DATA&&!PWA_COURSE_HOST){App.renderChestOverlay(15);return}
     if(!rc||!rc.ready){
-      var prog=rc?Math.min(100,Math.round((rc.progress||0)/80*100)):0,leftXp=rc?(rc.next_xp||0):0;
+      var prog=rc?Math.max(0,Math.min(100,Math.round((typeof rc.next_xp==="number"?80-rc.next_xp:(rc.progress||0))/80*100))):0,leftXp=rc?(rc.next_xp||0):0; /* ALR-10: one chest per hundred XP */
       App.openSheet('<div class="shead"><div class="chest-fig" style="margin:0 auto 6px">'+chestSvg()+'</div>'
         +'<div class="tr" style="font-size:16px;color:var(--ink)">'+esc(ct.soon)+'</div><div class="tr">'+esc(ct.note)+'</div></div>'
         +'<div class="chestbar"><i style="width:'+prog+'%"></i></div>'
@@ -3468,17 +3468,17 @@ var App={
           if(typeof d.daily_xp!=="undefined")MAP.progress.daily_xp=d.daily_xp;
           if(d.reward_chest)MAP.progress.reward_chest=d.reward_chest;
         }
-        App.renderChestOverlay(Number(d.reward_value||0));
+        if(MAP&&MAP.progress&&d.streak_freezes)MAP.progress.streak_freezes=d.streak_freezes;App.renderChestOverlay(Number(d.reward_value||0),d.reward_type); /* ALR-10: a freeze or XP */
       })
       .catch(function(){toast(serverSaveErrorText(),2200)});
   },
-  renderChestOverlay:function(val){
+  renderChestOverlay:function(val,type){
     var ct=chestT();
     /* Yaqin kadr: panda dumalab kirib keladi — sandiq keyin ko'rinadi */
     cinePanda("roll","roll",function(){
       $("#lu-panda").innerHTML=pandaChar("celebrate");
       $("#lu-stage").innerHTML='<div class="chest-fig shake" id="chestfig"><div class="chest-burst"></div>'+chestSvg()+'</div>'
-        +'<div class="chest-xp" id="chestxp">+'+val+' XP</div><h2>'+esc(ct.got)+'</h2>';
+        +'<div class="chest-xp" id="chestxp">'+esc(type==="freeze"&&window.HSKMoments?HSKMoments.freezeEarned():'+'+val+' XP')+'</div><h2>'+esc(ct.got)+'</h2>';
       $("#lu-cta").setAttribute("onclick","App.closeChest()");
       $("#lu-cta").innerHTML='<i class="ti ti-arrow-right"></i> '+ct.cont;
       $("#levelup").classList.add("on");
@@ -7498,11 +7498,11 @@ function applyLessonDone(cur,d,showLearningResult,loopResult){
     var duplicate=!!(d.duplicate||g.duplicate);
     var extended=typeof g.streak_updated!=="undefined"?(!!g.streak_updated&&!duplicate):(newStreak>prevStreak&&!duplicate);
     if(newStreak>0)window._pendingStreak={prev:prevStreak,now:newStreak,extended:extended,reset:!!g.streak_reset,
-      local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates};
+      local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};
     window._pendingXpFly=Number(g.awarded_xp||0);
     if(typeof g.xp!=="undefined")MAP.progress.xp=g.xp;
     if(typeof g.streak!=="undefined")MAP.progress.streak=g.streak;
-    ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates"].forEach(function(k){
+    ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){
       if(typeof g[k]!=="undefined")MAP.progress[k]=g[k];
     });
     if(typeof g.daily_xp!=="undefined")MAP.progress.daily_xp=g.daily_xp;
@@ -8040,7 +8040,7 @@ function applyRatingPayload(d){
       if(typeof d.xp!=="undefined")MAP.progress.xp=d.xp;
       MAP.progress.weekly_xp=Number(d.weekly_xp||0);
       if(typeof d.streak!=="undefined")MAP.progress.streak=d.streak;
-      ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates"].forEach(function(k){if(typeof d[k]!=="undefined")MAP.progress[k]=d[k]});
+      ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){if(typeof d[k]!=="undefined")MAP.progress[k]=d[k]});
     }
 	}
 	function invitePayloadUrl(){return "/api/v3/invite?lang="+LANG+"&tz="+encodeURIComponent(-new Date().getTimezoneOffset())}
@@ -11330,7 +11330,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261215-5a41e4ac0c0d"></script>
+<script src="/course_v3_data/course-moments.js?v=20261215-e3bf354eb354"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261214-5ac9ea7a3ffe"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>

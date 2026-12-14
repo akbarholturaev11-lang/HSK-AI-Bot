@@ -31,4 +31,10 @@
     <string name="moments_line_reached">Цель достигнута!</string>
     <string name="moments_line_record">Новый рекорд: %1$d дн.!</string>
     <string name="moments_next_goal">Следующая цель</string>
+    <!-- ALR-05: a freeze kept the streak; a freeze earned; the Pro repair. -->
+    <string name="moments_line_freeze">Заморозка спасла ваш ударный режим!</string>
+    <string name="moments_freeze_earned">+1 заморозка</string>
+    <string name="moments_repair_line">Ваш ударный режим (%1$d дн.) прервался. С Pro его можно вернуть раз в месяц.</string>
+    <string name="moments_repair">Вернуть</string>
+    <string name="moments_repaired">Ударный режим вернулся! Продолжаем.</string>
 </resources>

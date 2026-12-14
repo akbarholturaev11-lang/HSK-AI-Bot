@@ -60,6 +60,28 @@ class StudyPreferencesRepository(
         return ApiResult.Success(payload.streakTargetDays)
     }
 
+    /**
+     * ALR-05: the Pro learner's monthly repair. True only when the server
+     * restored the streak; a refusal (409) or a failed call leaves it broken.
+     */
+    suspend fun repairStreak(): Boolean {
+        val token = when (val result = accessToken()) {
+            is ApiResult.Failure -> return false
+            is ApiResult.Success -> result.value
+        }
+        val result = apiCall {
+            api.setStudyPreferences(
+                authorization = "Bearer $token",
+                body = StudyPreferencesRequestDto(streakRepair = true),
+            )
+        }
+        if (result is ApiResult.Failure) {
+            if (result.error is ApiError.SessionExpired) onSessionExpired()
+            return false
+        }
+        return (result as ApiResult.Success).value.ok
+    }
+
     suspend fun lastSetupPromptAskedAtMillis(): Long? = try {
         readLastSetupPromptAskedAtMillis()
     } catch (_: Exception) {

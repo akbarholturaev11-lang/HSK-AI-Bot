@@ -67,7 +67,7 @@ class MomentAck(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     key: str = Field(
-        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4})$",
+        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}|freeze-used:\d{4}-\d{2}-\d{2})$",
         max_length=32,
     )
     action: Literal["shown", "goal", "close", "share", "done"]
@@ -91,6 +91,8 @@ class CoursePreferencesUpdate(BaseModel):
     # ALR-15: acknowledging a moment rides on this call so Telegram and the
     # PWA share one authenticated path; the goal is saved in the same request.
     moment: Optional[MomentAck] = None
+    # ALR-05: the Pro learner's explicit monthly streak repair.
+    streak_repair: bool = False
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -102,6 +104,7 @@ class CoursePreferencesUpdate(BaseModel):
             and not self.daily_goal_auto
             and self.streak_target_days is None
             and self.moment is None
+            and not self.streak_repair
         ):
             raise ValueError("no preference supplied")
         if self.daily_minutes is not None and self.daily_minutes not in COURSE_DAILY_MINUTES:
@@ -133,8 +136,17 @@ async def validated_preferences_payload(
         raise PreferencesError("preferences_request_invalid", status_code=422) from exc
 
 
-async def apply_course_preferences(service, user_id: int, payload: CoursePreferencesUpdate):
+async def apply_course_preferences(service, user_id: int, payload: CoursePreferencesUpdate, user=None):
     profile = await service.get_or_create(user_id)
+    if payload.streak_repair:
+        # Imported here: the gamification service imports this module's peers.
+        from app.services.course_gamification_service import CourseGamificationService
+
+        repaired = None
+        if user is not None:
+            repaired = await CourseGamificationService(service.session).repair_streak(user, profile)
+        if repaired is None:
+            raise PreferencesError("streak_repair_unavailable", status_code=409)
     before = (
         getattr(profile, "goal", None),
         getattr(profile, "daily_minutes", None),
@@ -257,7 +269,7 @@ def create_miniapp_preferences_router(
                         headers={"Cache-Control": "no-store"},
                     )
                 service = profile_service_factory(session)
-                profile = await apply_course_preferences(service, user.id, payload)
+                profile = await apply_course_preferences(service, user.id, payload, user=user)
                 await session.commit()
                 body = course_preferences_payload(profile)
             return JSONResponse(
