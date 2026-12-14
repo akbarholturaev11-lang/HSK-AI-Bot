@@ -25,6 +25,11 @@ ALR-18. Owner brief 2026-12-15. A checkbox records verified local evidence only.
   Evidence: the Android CI Python checks all pass, run from `android/` (`check_interface_fakes`, `check_named_arguments`, `check_flavor_parity`, `check_play_release_contract`, `check_strings_translated`, `check_palette_matches_miniapp`, `check_stroke_assets`, `check_dictionary_assets`, `check_unresolved_references`), plus `sync_profile_avatar_drawables.mjs --check`.
 - [ ] 3.2 JVM tests in `StreakMomentPlanTest` (written, not run); `assembleDirectDebug`; emulator screenshots.
 
+## Follow-up fixes
+
+- [x] Full unit suite on the T4 branch (cefb7f6b, scratch worktree): 6063 passed, 1124 skipped, 19 failed. Every failure outside the merge-base set (14 `test_native_account_rehearsal`, `test_pwa_course_runtime::test_changed_anchor_preserves_the_working_inline_fallback`) came from T1–T3 and is fixed there and merged here: the `course-moments.js` route, the canonical Android source for the moment copy, and the HSK 3.0 map test. This branch adds its own `moments.xml` lines to the localization source.
+  Evidence (2026-12-15): `i18n_build_all_catalogs.py --check`: 0 stale; the i18n, HSK 3.0 map, asset and coverage contract tests: 80 passed, 1 skipped; analytics check valid.
+
 ## Blocked
 
 - 2.2: Playwright browsers cannot be downloaded in the executor's environment (pending local run).
