@@ -23,6 +23,7 @@ from itertools import islice
 from urllib.parse import quote
 from uuid import uuid4
 import wave
+from weakref import WeakValueDictionary
 
 import httpx
 
@@ -33,7 +34,9 @@ GEMINI_VOICE = "Kore"
 log = logging.getLogger(__name__)
 _edge_retry_at = 0.0
 _gemini_retry_at = 0.0
-_locks: dict[str, asyncio.Lock] = {}
+# Requests keep their phrase lock alive while running or waiting. Once
+# all have finished, avoid keeping a permanent entry for every sentence.
+_locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
 _edge_gate = asyncio.Semaphore(2)
 _paid_gate = asyncio.Semaphore(3)
 _paid_times: deque[float] = deque()

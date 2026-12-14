@@ -77,6 +77,12 @@ class NativeAccountLearningTests(unittest.IsolatedAsyncioTestCase):
             payload = await StudyMiniAppService(session).get_profile_payload(alice)
             self.assertTrue(payload["ok"], payload)
             self.assertEqual(payload["user"]["name"], "Google learner")
+            self.assertIn("answer_accuracy", payload["stats"])
+            with patch("app.services.study_miniapp_service.CourseAnswerAccuracyService.summarize") as recent:
+                compact = await StudyMiniAppService(session).get_profile_payload(alice, include_accuracy=False)
+                recent.assert_not_called()
+            self.assertEqual(compact["stats"], {k: v for k, v in payload["stats"].items() if k != "answer_accuracy"})
+            self.assertEqual(compact["subscription"], payload["subscription"])
             self.assertEqual(payload["user"]["telegram_username"], "")
             events = (await session.execute(select(CourseMiniAppEvent))).scalars().all()
             self.assertTrue(events)

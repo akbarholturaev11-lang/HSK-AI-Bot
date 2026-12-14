@@ -662,7 +662,6 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .lr{display:flex;align-items:center;gap:11px;width:calc(100% - 32px);padding:10px 0;border:0;border-bottom:1px solid var(--line);margin:0 16px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
 	.lr .rk{width:26px;text-align:center;font-weight:600;font-size:14px;color:var(--ink2)}
 	.lr .av{width:34px;height:34px;border-radius:10px;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--ink2);position:relative}
-	.avp{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 	.lr .nm{flex:1;font-size:14px}.lr .xp{font-size:13px;color:var(--ink2);font-weight:500}
 	.lr .nm small{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
 	.lr.me{background:var(--cinbg);border-radius:11px;border-bottom:none;padding:10px 12px}
@@ -718,7 +717,6 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .upx{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:18px;display:flex;align-items:center;justify-content:center}
 .uphero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 18px 0}
 .uphero .av{width:80px;height:80px;border-radius:22px;background:var(--cin);border:2px solid var(--cin2);color:var(--cin-ink);display:flex;align-items:center;justify-content:center;font-size:34px;position:relative}
-.uphero .av .avp{border-radius:20px}
 .uphero .av .cr{position:absolute;right:-5px;bottom:-5px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid var(--paper)}
 .uphero .nm{font-size:21px;font-weight:500;margin:10px 0 2px}.uphero .un{font-size:13px;color:var(--ink3)}
 .uphero .badges{display:flex;gap:7px;justify-content:center;margin-top:9px;flex-wrap:wrap}
@@ -1844,7 +1842,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 </script>
 <!-- Reklama moduli: dars yakuni bloki uchun (mashq bo'limlari ham shu moduldan foydalanadi) -->
 <script src="/voice-live.js?v=20261114-43a09dcc7b1d"></script>
-<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-7f5961469fe1"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
+<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
 <script>
 /* ---------- i18n (default RU) ---------- */
 var I18N={
@@ -3722,7 +3720,6 @@ var App={
       .catch(function(){toast(serverSaveErrorText(),2200)})
       .finally(function(){App._profileSaving=false;fields.forEach(function(field){field.disabled=false});App.pwaProfileDirty()});
   },
-  avatarEdit:function(){var t=T();var note=courseMessage("avatarEdit.note",LANG==="ru"?"Аватар берётся из вашего профиля Telegram":LANG==="tj"?"Аватар аз профили Telegram шумо гирифта мешавад":"Avatar Telegram profilingizdan olinadi");App.openSheet('<div class="shead"><div class="pav" style="margin:0 auto;cursor:default">'+(PROF.avatar||"阿")+myAvatarImgHtml()+'</div><div class="tr" style="margin-top:10px">'+esc(note)+'</div></div><button class="scta ghost" onclick="App.closeSheet()">OK</button>')},
   /* Duolingo uslubi: pinyin ko'rsatish sozlamasi (dars oqimida) */
   pinyinSheet:function(){
     var legacy={uz:{h:"Pinyin (talaffuz yozuvi)",all:"Hammasida ko'rsatish",nw:"Faqat yangi so'zlarda",off:"Yashirish"},
@@ -7991,16 +7988,6 @@ function ratingCountdownText(){
 	  // NEW belongs to the rating presentation of an HSK 3.0 band.
 	  return courseLevelLabel(lv)+(isHsk30Level(lv)?" NEW":"");
 	}
-	/* Haqiqiy Telegram avatarlari: harf zaxira bo'lib qoladi, rasm ustidan yopadi.
-	   Rasm topilmasa (404) img o'chadi va harf ko'rinaveradi. */
-	function avatarImgHtml(tgId){return !PWA_COURSE_HOST&&tgId?'<img class="avp" alt="" loading="lazy" src="/api/v3/avatar/'+Number(tgId)+'" onerror="this.remove()">':""}
-	function myTgUser(){try{return (tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)||{}}catch(e){return{}}}
-	function myAvatarImgHtml(){
-	  if(PWA_COURSE_HOST)return "";
-	  var u=myTgUser();
-	  var src=u.photo_url?String(u.photo_url):(u.id?"/api/v3/avatar/"+Number(u.id):"");
-	  return src?'<img class="avp" alt="" src="'+esc(src)+'" onerror="this.remove()">':"";
-	}
 	function normalizeSocialUser(u){
 	  u=u||{};
 	  return {
@@ -8195,7 +8182,7 @@ function _renderRatingContent(){
 	      var st=u.refStatus==="active"?r.active:r.pending;
 	      var badge='<span class="ref-badge '+(u.refStatus==="active"?"":"wait")+'">'+esc(st)+'</span>';
 	      var pm=u.p?'<span class="pm"><i class="ti ti-crown"></i></span>':'';
-	    h+='<button type="button" class="lr" onclick="openRatingUser('+i+',\'referrals\')"><span class="rk">'+(i+1)+'</span><span class="av">'+u.a+avatarImgHtml(u.tgId)+'</span><span class="nm">'+esc(u.n)+pm+'<small>'+badge+' · '+esc(ratingLevelLabel(u.level||((MAP&&MAP.level)||"hsk1")))+' · '+esc(r.totalXp)+': '+u.totalXp.toLocaleString("ru")+'</small></span><span class="xp">'+ratingScore(u).toLocaleString("ru")+'</span></button>';
+	    h+='<button type="button" class="lr" onclick="openRatingUser('+i+',\'referrals\')"><span class="rk">'+(i+1)+'</span><span class="av">'+esc(u.a)+'</span><span class="nm">'+esc(u.n)+pm+'<small>'+badge+' · '+esc(ratingLevelLabel(u.level||((MAP&&MAP.level)||"hsk1")))+' · '+esc(r.totalXp)+': '+u.totalXp.toLocaleString("ru")+'</small></span><span class="xp">'+ratingScore(u).toLocaleString("ru")+'</span></button>';
 	    });
 	    $("#s-rating").innerHTML=h;return;
 	  }
@@ -8214,7 +8201,7 @@ function _renderRatingContent(){
 
     var rk=i<3?'<span class="med '+med[i]+'">'+(i+1)+'</span>':'<span class="rk">'+(i+1)+'</span>';
     var pm=u.p?'<span class="pm"><i class="ti ti-crown"></i></span>':'';
-	    h+='<button type="button" class="lr'+(u.me?' me':'')+'" onclick="openRatingUser('+i+',\'rating\')">'+rk+'<span class="av'+(u.me?' han':'')+'">'+esc(u.a)+(u.me?myAvatarImgHtml():avatarImgHtml(u.tgId))+'</span><span class="nm">'+esc(u.n)+pm+'</span><span class="xp">'+ratingScore(u).toLocaleString("ru")+'</span></button>';
+	    h+='<button type="button" class="lr'+(u.me?' me':'')+'" onclick="openRatingUser('+i+',\'rating\')">'+rk+'<span class="av'+(u.me?' han':'')+'">'+esc(u.a)+'</span><span class="nm">'+esc(u.n)+pm+'</span><span class="xp">'+ratingScore(u).toLocaleString("ru")+'</span></button>';
 	  });
   var ratingRoot=$("#s-rating"),settling=PWA_COURSE_HOST&&!!ratingRoot.querySelector("[aria-busy=true]");ratingRoot.innerHTML=h;if(settling){ratingRoot.classList.add("pwa-rating-settle");setTimeout(function(){ratingRoot.classList.remove("pwa-rating-settle")},220)}
 }
@@ -8506,7 +8493,7 @@ function openInviteSheet(){
   $("#upov").innerHTML=
     '<div class="uptop"><button class="upx hsk-native-back-duplicate" onclick="closeUserProfile()"><i class="ti ti-arrow-left"></i></button>'
     +'<span style="font-size:14px;font-weight:500">'+esc(u.n)+'</span><div style="width:34px"></div></div>'
-    +'<div class="uphero"><div class="av'+(isHan?" han":"")+'">'+esc(u.a)+(u.me?myAvatarImgHtml():avatarImgHtml(u.tgId))+(u.p?'<span class="cr"><i class="ti ti-crown" style="font-size:11px"></i></span>':'')+'</div>'
+    +'<div class="uphero"><div class="av'+(isHan?" han":"")+'">'+esc(u.a)+(u.p?'<span class="cr"><i class="ti ti-crown" style="font-size:11px"></i></span>':'')+'</div>'
     +'<div class="nm">'+esc(u.n)+'</div><div class="un">'+esc(courseMessage("league",t.league))+'</div>'
 	    +'<div class="badges"><span class="bg bg-lv"><i class="ti ti-bolt" style="font-size:10px"></i> '+esc(uLevel)+'</span>'
 	    +(leagueGlyph?'<span class="bg bg-lg han" style="font-size:12px">'+leagueGlyph+'</span>':'')
@@ -8925,7 +8912,7 @@ function loadProfileDetail(force){if(PROFILE_DETAIL_PENDING)return PROFILE_DETAI
   }
   /* A pull-to-refresh (force) shows the placeholders and keeps the verified stats if it fails. */var previous=force?PROFILE_DETAIL:null;PROFILE_DETAIL_REFRESH=!!force;PROFILE_DETAIL_PENDING=true;PROFILE_DETAIL_FAILED=false;
   var controller=typeof AbortController==="function"?new AbortController():null;
-  var opts=controller?{signal:controller.signal}:{};
+  var opts={headers:{"X-HSK-Profile":"compact"},signal:controller?controller.signal:undefined};
   var result=_apiGet("/api/miniapp/profile",opts).then(function(r){
     if(!r.ok)throw Error("profile_http");return r.json();
   }).then(function(d){if(!d||!d.ok)throw Error("profile");return d});
@@ -9565,7 +9552,7 @@ var PRON=(function(){
   function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
   function live(){return SECTION===API}
   function ensureData(){
-    if(!DATA)DATA=Promise.all([loadJsOnce("hsk-words.js?v=20260720"),loadJsOnce("/course_v3_data/lesson_gate.js?v=20260719")]);
+    if(!DATA)DATA=Promise.all([loadJsOnce("hsk-words.js?v=20260905"),loadJsOnce("/course_v3_data/lesson_gate.js?v=20260719")]);
     return DATA;
   }
 
@@ -11337,7 +11324,7 @@ window.addEventListener("pageshow",function(ev){
   NavBack.sync(); /* Restore the Telegram BackButton on bfcache return. */
 });
 </script>
-<script src="/course_v3_data/desktop-download.js?v=20261021-47bb033cfb83"></script>
+<script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261214-5ac9ea7a3ffe"></script>

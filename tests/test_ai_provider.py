@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import json
 import unittest
@@ -26,6 +27,8 @@ def _mock_response():
 def _build_chain(*, gemini=False, openai=False, gemini_side_effect=None, openai_side_effect=None):
     """__init__ ni chetlab o'tib, mijozlarni mock bilan quramiz (real API kalit kerak emas)."""
     chain = AIProviderChain.__new__(AIProviderChain)
+    chain._gemini_key = "gemini" if gemini else None
+    chain._openai_key = "openai" if openai else None
     chain._gemini_native = None
     if gemini:
         chain._gemini_compat = MagicMock()
@@ -45,6 +48,44 @@ def _build_chain(*, gemini=False, openai=False, gemini_side_effect=None, openai_
 
 
 class AIProviderChainTests(unittest.IsolatedAsyncioTestCase):
+    async def test_pronunciation_reserves_time_and_cancels_stalled_primary(self):
+        chain = _build_chain(gemini=True, openai=True)
+        budgets = []
+        cancelled = asyncio.Event()
+        async def stall(**kwargs):
+            try:
+                await asyncio.sleep(10)
+            finally:
+                cancelled.set()
+
+        wait_for = asyncio.wait_for
+        async def short_wait(call, timeout):
+            budgets.append(timeout)
+            return await wait_for(call, 0.02)
+
+        chain._gemini_transcribe = stall
+        chain._openai_transcribe = AsyncMock(return_value=("你好", {}, "fallback"))
+        with patch.object(ai_provider.settings, "GEMINI_API_KEY", "synthetic"), \
+                patch.object(asyncio, "wait_for", short_wait):
+            out = await chain.transcribe(audio_bytes=b"x", filename="x", mime_type="audio/wav",
+                                         prompt="", gemini_model="test", pronunciation=True)
+        self.assertTrue(cancelled.is_set())
+        self.assertEqual(budgets[0], 14)
+        self.assertEqual(out[2], "fallback")
+        chain._openai_transcribe.assert_awaited_once()
+
+    async def test_native_success_never_builds_unused_http_clients(self):
+        with patch.object(ai_provider.settings, "GEMINI_API_KEY", "synthetic"), \
+                patch.object(ai_provider.settings, "OPENAI_API_KEY", "synthetic"):
+            chain = AIProviderChain()
+            self.assertTrue(chain.available)
+            chain._gemini_transcribe = AsyncMock(return_value=("你好", {}, "native"))
+            out = await chain.transcribe(audio_bytes=b"x", filename="x", mime_type="audio/wav",
+                                         prompt="", gemini_model="test", pronunciation=True)
+            self.assertEqual(out[2], "native")
+            self.assertNotIn("_openai", vars(chain))
+            self.assertNotIn("_gemini_compat", vars(chain))
+
     async def test_native_transcription_preserves_audio_prompt_and_billed_usage_with_real_sdk(self):
         requests = []
 

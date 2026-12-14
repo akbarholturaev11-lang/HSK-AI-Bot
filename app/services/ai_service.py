@@ -253,6 +253,7 @@ class AIService:
         speech_hint: str | None = None,
         gemini_model: str | None = None,
         expect_chinese: bool = False,
+        pronunciation: bool = False,
     ) -> AIUsageResult:
         lang_labels = {
             "tj": "Tajik",
@@ -301,6 +302,7 @@ class AIService:
             mime_type=mime_type,
             prompt=prompt,
             gemini_model=gemini_model,
+            **({"pronunciation": True} if pronunciation else {}),
         )
         # Untrusted output: an echoed prompt reaches the tutor as if the learner
         # had said it, which both scores as real speech and steers the reply.
