@@ -117,6 +117,7 @@ from app.api.android_push import create_android_push_router
 from app.api.smart_reminder import create_smart_reminder_router
 from app.services.smart_reminder_shadow_worker import SmartReminderShadowWorker
 from app.services.monitoring.loop_watchdog import LoopWatchdog
+from app.services.smart_reminder_followup import SmartReminderFollowupShadow
 from app.services.smart_reminder_runtime import registered_runtime, android_delivery, build_rules_runtime
 from app.services.smart_reminder_analysis import SmartReminderAnalysisObserver
 from app.api.app_downloads import create_app_downloads_router
@@ -716,6 +717,10 @@ async def lifespan(app: FastAPI):
                            if smart_analysis_observer is not None else None)
     smart_analysis_reconcile_task = (asyncio.create_task(smart_analysis_observer.run_reconciliation())
                                      if smart_analysis_observer is not None else None)
+    # D39 shadow: observes only, and only with analysis on.
+    followup_shadow_task = (asyncio.create_task(SmartReminderFollowupShadow(settings, async_session_maker).run())
+                            if smart_analysis_observer is not None and
+                            getattr(settings, "SMART_REMINDER_FOLLOWUP_SHADOW_ENABLED", False) is True else None)
     desktop_auth_cleanup_task = asyncio.create_task(
         _desktop_auth_retention_scheduler()
     )
@@ -748,6 +753,8 @@ async def lifespan(app: FastAPI):
             smart_analysis_task.cancel()
         if smart_analysis_reconcile_task is not None:
             smart_analysis_reconcile_task.cancel()
+        if followup_shadow_task is not None:
+            followup_shadow_task.cancel()
         desktop_auth_cleanup_task.cancel()
         if apple_push_task is not None:
             apple_push_task.cancel()
@@ -774,6 +781,9 @@ async def lifespan(app: FastAPI):
         if smart_analysis_reconcile_task is not None:
             with contextlib.suppress(asyncio.CancelledError):
                 await smart_analysis_reconcile_task
+        if followup_shadow_task is not None:
+            with contextlib.suppress(asyncio.CancelledError):
+                await followup_shadow_task
         with contextlib.suppress(asyncio.CancelledError):
             await desktop_auth_cleanup_task
         if apple_push_task is not None:
