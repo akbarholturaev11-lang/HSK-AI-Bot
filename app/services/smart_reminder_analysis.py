@@ -21,11 +21,12 @@ from app.db.models.course_miniapp_event import (
 )
 from app.db.models.smart_reminder import SmartReminderAndroidGrant, SmartReminderAttempt, SmartReminderJob
 from app.db.models.smart_reminder_analysis import (
-    SmartReminderAnalysisCheckpoint, SmartReminderAnalysisEvent,
-    SmartReminderAnalysisMonthly, SmartReminderReservationObservation,
+    SITUATION_STAGES, SmartReminderAnalysisCheckpoint, SmartReminderAnalysisEvent,
+    SmartReminderAnalysisMonthly, SmartReminderAnalysisSituationMonthly, SmartReminderReservationObservation,
 )
 from app.db.models.user import User
 from app.services.smart_reminder_policy import _aware_utc, day_window
+from app.services.smart_reminder_messages import situation_of
 from app.services.smart_reminder_preferences import _utc
 from app.services.smart_reminder_shadow_queue import QUEUE_VERSION, ReservationObservation
 from app.services.smart_reminder_analysis_diagnostics import (
@@ -35,6 +36,7 @@ from app.services.smart_reminder_analysis_diagnostics import (
 
 EVENT = SmartReminderAnalysisEvent.__table__
 MONTHLY = SmartReminderAnalysisMonthly.__table__
+SITUATION_MONTHLY = SmartReminderAnalysisSituationMonthly.__table__
 RESERVATION = SmartReminderReservationObservation.__table__
 CHECKPOINT = SmartReminderAnalysisCheckpoint.__table__
 RAW_RETENTION = timedelta(days=90)  # Owner D21; not operational grant/day/OFF retention.
@@ -330,8 +332,12 @@ class SmartReminderAnalysisService:
         if row is not None:
             facts.append(row)
 
-    async def _write_fact_batch(self, session, facts):
-        """Insert bounded chunks; totals advance only for returned new facts."""
+    async def _write_fact_batch(self, session, facts, *, situation=None):
+        """Insert bounded chunks; totals advance only for returned new facts.
+
+        `situation` (ALR-12b) also counts delivered attempts and job study
+        outcomes under the job's copy situation, in the same transaction.
+        """
         inserted = []
         for offset in range(0, len(facts), 64):
             chunk = facts[offset:offset + 64]
@@ -353,6 +359,16 @@ class SmartReminderAnalysisService:
         await session.execute(statement.on_conflict_do_update(
             index_elements=["month", "stage", "channel"],
             set_={"fact_count": MONTHLY.c.fact_count + statement.excluded.fact_count}))
+        split = {key: count for key, count in buckets.items()
+                 if key[1] in SITUATION_STAGES and key[2] != "none"} if situation else {}
+        if split:
+            statement = self._insert(session, SITUATION_MONTHLY).values([
+                {"month": month, "situation": situation, "stage": stage, "channel": channel, "fact_count": count}
+                for (month, stage, channel), count in split.items()
+            ])
+            await session.execute(statement.on_conflict_do_update(
+                index_elements=["month", "situation", "stage", "channel"],
+                set_={"fact_count": SITUATION_MONTHLY.c.fact_count + statement.excluded.fact_count}))
         return len(inserted)
 
     async def _fact(self, session, job, source_id, stage, at, channel, now, *, reason=None):
@@ -489,7 +505,7 @@ class SmartReminderAnalysisService:
                         self._queue_fact(facts, job, source, "study_unit_24h",
                             study.accepted_at, channel, now, reason="original_server_result_24h")
                 set_phase("fact_writes")
-                count = await self._write_fact_batch(session, facts)
+                count = await self._write_fact_batch(session, facts, situation=situation_of(job["content_key"]))
                 await self._mark_checkpoint(session, job_id, self.now())
                 return count
 
@@ -599,12 +615,15 @@ class SmartReminderAnalysisService:
                 traces.c.event_name.in_((SMART_PRACTICE_STARTED, SMART_PRACTICE_SCORED)),
                 traces.c.created_at <= now - RAW_RETENTION)
             old_month = MONTHLY.c.month < oldest_month(now)
+            old_situation_month = SITUATION_MONTHLY.c.month < oldest_month(now)
             expired_checkpoints = CHECKPOINT.c.checked_at <= now - RAW_RETENTION
             counts = {"expired_raw": await session.scalar(select(func.count()).select_from(EVENT).where(expired)),
                 "expired_monthly": await session.scalar(select(func.count()).select_from(MONTHLY).where(old_month)),
+                "expired_situation_monthly": await session.scalar(
+                    select(func.count()).select_from(SITUATION_MONTHLY).where(old_situation_month)),
                 "expired_reservations": await session.scalar(select(func.count()).select_from(RESERVATION).where(expired_reservations)),
                 "expired_checkpoints": await session.scalar(select(func.count()).select_from(CHECKPOINT).where(expired_checkpoints)),
-                "removed_raw": 0, "removed_reservations": 0, "removed_monthly": 0,
+                "removed_raw": 0, "removed_reservations": 0, "removed_monthly": 0, "removed_situation_monthly": 0,
                 "removed_checkpoints": 0, "mode": "purge" if execute else "count_only"}
             counts["expired_practice_traces"] = await session.scalar(select(func.count()).select_from(traces).where(expired_traces))
             counts["removed_practice_traces"] = 0
@@ -623,6 +642,13 @@ class SmartReminderAnalysisService:
                     tuple_(EVENT.c.user_id, EVENT.c.event_key).in_(keys)))).rowcount
                 counts["removed_monthly"] = (await session.execute(delete(MONTHLY).where(
                     tuple_(MONTHLY.c.month, MONTHLY.c.stage, MONTHLY.c.channel).in_(months)))).rowcount
+                situation_months = select(SITUATION_MONTHLY.c.month, SITUATION_MONTHLY.c.situation,
+                    SITUATION_MONTHLY.c.stage, SITUATION_MONTHLY.c.channel).where(old_situation_month).order_by(
+                    SITUATION_MONTHLY.c.month, SITUATION_MONTHLY.c.situation, SITUATION_MONTHLY.c.stage,
+                    SITUATION_MONTHLY.c.channel).limit(limit)
+                counts["removed_situation_monthly"] = (await session.execute(delete(SITUATION_MONTHLY).where(
+                    tuple_(SITUATION_MONTHLY.c.month, SITUATION_MONTHLY.c.situation, SITUATION_MONTHLY.c.stage,
+                           SITUATION_MONTHLY.c.channel).in_(situation_months)))).rowcount
                 counts["removed_reservations"] = (await session.execute(delete(RESERVATION).where(
                     tuple_(RESERVATION.c.user_id, RESERVATION.c.event_key).in_(reservations)))).rowcount
                 counts["removed_checkpoints"] = (await session.execute(delete(CHECKPOINT).where(

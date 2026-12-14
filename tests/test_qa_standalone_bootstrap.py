@@ -62,7 +62,7 @@ class StandaloneQAInitializerTests(unittest.TestCase):
                          [mod.EXPECTED_HEAD])
         self.assertEqual(mod.EXPECTED_BASELINE, "0102_payment_review_preview")
         # This is an explicit reviewed upgrade, not an arbitrary accepted head.
-        self.assertEqual(mod.EXPECTED_HEAD, "0167_course_ad_view_client")
+        self.assertEqual(mod.EXPECTED_HEAD, "0168_smart_analysis_situation")
 
     def test_new_or_multiple_heads_stop_before_any_schema_creation_or_stamp(self):
         for heads in ([], ["0110_unreviewed"], [mod.EXPECTED_HEAD, "other_head"]):
@@ -85,6 +85,7 @@ class StandaloneQAInitializerTests(unittest.TestCase):
         expected = {
             "smart_reminder_baseline_members", "smart_reminder_baseline_totals",
             "smart_reminder_analysis_events", "smart_reminder_analysis_monthly",
+            "smart_reminder_analysis_situation_monthly",
             "smart_reminder_analysis_checkpoints",
             "smart_reminder_reservation_observations",
             "smart_reminder_android_grants", "smart_reminder_rollout", "smart_reminder_routing", "smart_reminder_mutations",

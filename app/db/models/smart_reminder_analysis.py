@@ -18,6 +18,14 @@ STAGE_CHECK = "stage IN (" + ", ".join(repr(s) for s in STAGES) + ")"
 RESERVATION_STAGES = ("shadow_reserved", "shadow_refused")
 RESERVATION_CHECK = "stage IN (" + ", ".join(repr(s) for s in RESERVATION_STAGES) + ")"
 MONTHLY_CHECK = "stage IN (" + ", ".join(repr(s) for s in STAGES + RESERVATION_STAGES) + ")"
+# ALR-12b: the Smart copy situation of the job (`<situation>.v<n>` content
+# key prefix) or `none` for Admin custom/default text and jobs without copy.
+# Kept in step with `smart_reminder_messages.POOLS` by a test.
+SITUATIONS = ("none", "daily", "streak", "comeback", "long_break", "review", "slipping", "habit")
+# Delivered attempts and the job-level study outcomes; nothing else is split.
+SITUATION_STAGES = ("provider_accepted", "client_posted_unverified", "study_day_after_attempt", "contact_study_24h")
+SITUATION_CHECK = "situation IN (" + ", ".join(repr(s) for s in SITUATIONS) + ")"
+SITUATION_STAGE_CHECK = "stage IN (" + ", ".join(repr(s) for s in SITUATION_STAGES) + ")"
 
 
 class SmartReminderAnalysisEvent(Base):
@@ -48,6 +56,25 @@ class SmartReminderAnalysisMonthly(Base):
         CheckConstraint("fact_count >= 0", name="fact_count"),
     )
     month: Mapped[date] = mapped_column(Date, primary_key=True)
+    stage: Mapped[str] = mapped_column(String(32), primary_key=True)
+    channel: Mapped[str] = mapped_column(String(16), primary_key=True)
+    fact_count: Mapped[int] = mapped_column(BigInteger)
+
+
+class SmartReminderAnalysisSituationMonthly(Base):
+    """Anonymous monthly facts by copy situation (ALR-12b); no owner link.
+
+    A sibling of the month x stage x channel totals, which stay unchanged.
+    """
+    __tablename__ = "smart_reminder_analysis_situation_monthly"
+    __table_args__ = (
+        CheckConstraint(SITUATION_CHECK, name="situation"),
+        CheckConstraint(SITUATION_STAGE_CHECK, name="stage"),
+        CheckConstraint("channel IN ('telegram', 'android', 'pwa')", name="channel"),
+        CheckConstraint("fact_count >= 0", name="fact_count"),
+    )
+    month: Mapped[date] = mapped_column(Date, primary_key=True)
+    situation: Mapped[str] = mapped_column(String(16), primary_key=True)
     stage: Mapped[str] = mapped_column(String(32), primary_key=True)
     channel: Mapped[str] = mapped_column(String(16), primary_key=True)
     fact_count: Mapped[int] = mapped_column(BigInteger)

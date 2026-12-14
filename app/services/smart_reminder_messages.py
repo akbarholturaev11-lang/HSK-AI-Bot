@@ -84,6 +84,11 @@ def is_key(value) -> bool:
     return bool(match) and int(match.group(2)) <= POOLS[match.group(1)]
 
 
+def situation_of(key) -> str:
+    """ALR-12b: the stored variant's situation, `none` without a library key."""
+    return key.split(".", 1)[0] if is_key(key) else "none"
+
+
 def opens_practice(key) -> bool:
     """D36: only a stored `review` variant opens Practice; everything else,
     custom Admin text included, keeps the lesson destination."""

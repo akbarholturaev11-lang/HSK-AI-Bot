@@ -316,3 +316,13 @@ class SQLiteMessageStorageTests(StorageChecks, unittest.IsolatedAsyncioTestCase)
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SituationContractTests(unittest.TestCase):
+    def test_alr12b_analysis_situations_match_the_message_pools(self):
+        from app.db.models.smart_reminder_analysis import SITUATIONS
+        from app.services.smart_reminder_messages import POOLS, situation_of
+        self.assertEqual(set(SITUATIONS), {"none"} | set(POOLS))
+        self.assertEqual(situation_of("slipping.v2"), "slipping")
+        for key in (None, "", "custom", "slipping.v99", "slipping.v0", "daily"):
+            self.assertEqual(situation_of(key), "none")
