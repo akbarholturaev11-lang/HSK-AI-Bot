@@ -74,9 +74,7 @@ html.hsk-embedded .view{top:0}
 .search-clear{position:absolute;z-index:1;right:51px;top:50%;width:44px;height:44px;transform:translateY(-50%);border-radius:50%;color:var(--text2);font-size:19px;display:none;align-items:center;justify-content:center}
 .search-clear.visible{display:flex}
 .filter-toggle{position:absolute;z-index:1;right:7px;top:50%;width:44px;height:44px;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--text2);transition:background .15s ease,color .15s ease}
-/* Keep the search controls centered while pressed so the tap target does not jump. */
-.search-wrap > button:active{transform:translateY(-50%)}
-.filter-toggle svg{width:20px;height:20px}
+/* Preserve the centered hitbox while pressed. */ .search-wrap > button:active{transform:translateY(-50%)} .filter-toggle svg{width:20px;height:20px}
 .filter-toggle[aria-expanded="true"]{background:var(--accent-dim);color:var(--accent)}
 .filter-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .filter-count{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 3px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bg2);border-radius:999px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;line-height:1}
