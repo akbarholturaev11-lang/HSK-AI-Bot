@@ -21,6 +21,10 @@ ALR-20. Owner brief 2026-12-15. A checkbox records verified local evidence only.
   Evidence: the Android CI Python checks all pass from `android/`; `i18n_build_all_catalogs.py --check`: 0 stale (94 artifacts, 72 Android files).
 - [ ] 3.2 JVM tests in `RecapPlanTest` (5, written, not run) and `YearReviewPlanTest`; `assembleDirectDebug`; the year's `YearReviewScreenTest` instrumentation test after the pager refactor; screenshots.
 
+## 4. Regression
+
+- [x] 4.1 Targeted run on this branch (course, i18n, Android parity, preferences, desktop course, Telegram SDK, PWA and HSK 3.0 map tests; SQLite and PostgreSQL scratch): 2378 passed, 112 skipped, 1 failed. The failure is the known baseline `test_pwa_course_runtime::test_changed_anchor_preserves_the_working_inline_fallback`.
+
 ## Blocked
 
 - 2.2: Playwright browsers cannot be downloaded in the executor's environment (pending local run).
