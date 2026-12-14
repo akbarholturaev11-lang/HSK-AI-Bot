@@ -275,6 +275,28 @@ def _advance_to_profile(page, *, chosen_track="hsk20", guest=False):
         assert page.locator("#stage .center").is_visible()
 
 
+@pytest.mark.parametrize("reduce", [False, True])
+def test_hello_pose_has_a_bounded_wave_and_stays_visible_without_motion(reduce):
+    with pw.sync_playwright() as playwright:
+        browser = getattr(playwright, os.environ.get("PWA_E2E_ENGINE", "chromium")).launch()
+        page, captured = _page(browser)
+        page.emulate_media(reduced_motion="reduce" if reduce else "no-preference")
+        page.locator("#footer .cta").first.click()
+        hand = page.locator(".hp-guide-wave")
+        assert hand.is_visible()
+        poses = hand.evaluate("""hand => {
+            const animations=hand.getAnimations();
+            if(!animations.length)return [];
+            const wave=animations[0];wave.pause();
+            return [120,405,720].map(t=>{wave.currentTime=t;return getComputedStyle(hand).transform;});
+        }""")
+        assert (not poses) if reduce else len(set(poses)) == 3
+        assert page.locator("#footer .cta").is_enabled()
+        assert captured["post"] == [] and captured["trial_start"] == []
+        assert not captured["pageerrors"]
+        browser.close()
+
+
 def test_li_shell_is_visible_when_external_scripts_fail():
     # Even a blocked CDN/Telegram SDK may not produce a black or blank page.
     with pw.sync_playwright() as playwright:

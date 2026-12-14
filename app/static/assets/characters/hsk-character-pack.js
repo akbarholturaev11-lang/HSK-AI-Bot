@@ -169,7 +169,7 @@ function guideDetails(pose){
   var back="",front="";
   switch(pose){
     case "think": back=leftArm; front=notebook+arm("M70 75Q81 71 67 62")+paw(63,61,-10)+thinkDots; break;
-    case "wave": back=leftArm+arm("M69 72Q84 66 85 47"); front=notebook+paw(85,44,-15); break;
+    case "wave": back=leftArm; front=notebook+'<g class="hp-guide-wave">'+arm("M69 72Q84 66 85 47")+paw(85,44,-15)+'</g>'; break;
     case "point": back=leftArm+arm("M69 72Q83 68 83 52"); front=notebook+raisedPencil+paw(83,50,-8); break;
     case "read": back=arm("M31 70Q22 79 31 86")+arm("M69 70Q78 79 69 86"); front=openBook+paw(31,86,20)+paw(69,86,-20); break;
     case "cheer": back=arm("M33 68Q18 60 18 43")+arm("M67 68Q82 60 82 43"); front=paw(18,40,15)+paw(82,40,-15)+sparks; break;
