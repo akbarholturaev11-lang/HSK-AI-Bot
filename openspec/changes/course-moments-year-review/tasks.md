@@ -33,6 +33,10 @@ ALR-19. Owner brief 2026-12-15. A checkbox records verified local evidence only.
 - [x] The intro is now `{year}-yil natijalaringizni ko'ring!` / «Оцените свой прогресс за год!» / `Натиҷаҳои соли {year}-ро бинед!` with `formatted="false"` in all three, and `YearReviewScreen` puts the year in for the token, so the plan copy stays word for word. The map's moment helper returns the current moment when no local date is known.
   Evidence (2026-12-15): `i18n_build_all_catalogs.py --check`: 0 stale (69 Android files, 91 artifacts); the i18n, HSK 3.0 map, asset, coverage contract and year review tests: 97 passed, 8 skipped; analytics check valid.
 
+## Follow-up fixes
+
+2026-12-15: Android lint on CI (lintPlayDebug) failed with ImpliedQuantity on the four Russian tile-label plurals, which carry no %d because the number is drawn above them. They now carry tools:ignore="ImpliedQuantity" with a comment (8fe49c78).
+
 ## Blocked
 
 - 2.2: Playwright browsers cannot be downloaded in the executor's environment (pending local run).
