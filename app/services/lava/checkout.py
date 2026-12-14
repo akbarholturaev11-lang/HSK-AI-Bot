@@ -271,7 +271,7 @@ class LavaCheckoutService:
             raise LavaCheckoutError("invalid_source", 400)
         if (context_mode or "") not in CHECKOUT_CONTEXT_MODES:
             raise LavaCheckoutError("invalid_request", 400)
-        if context_mode == "exit_discount" and source not in {"pwa", "android"}:
+        if context_mode == "exit_discount" and source not in {"pwa", "android", "miniapp"}:
             raise LavaCheckoutError("invalid_request", 400)
         buyer_email = normalize_email(email)
         if buyer_email is None:

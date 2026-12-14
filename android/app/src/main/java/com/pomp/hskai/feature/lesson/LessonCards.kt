@@ -2,9 +2,12 @@ package com.pomp.hskai.feature.lesson
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -564,6 +567,10 @@ private fun optionState(index: Int, correctIndex: Int, selectedIndex: Int?, isAn
     else -> OptionState.IDLE
 }
 
+/** NXT-022: how far an answer option sinks while held, and how quickly. */
+private val OPTION_PRESS_DEPTH = 2.dp
+private const val OPTION_PRESS_MS = 90
+
 @Composable
 private fun OptionRow(
     text: String,
@@ -598,6 +605,19 @@ private fun OptionRow(
         OptionState.SELECTED_WRONG -> PompColors.Flame
     }
 
+    // NXT-022: the option sinks onto its depth edge while held, as
+    // `.opt:active{transform:translateY(2px)}` does on the web. Only the drawn
+    // surface moves; the touch target and layout stay put, and the depth edge
+    // under it does not move either. Compose skips the tween when the system
+    // animator scale is 0.
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val sink by animateDpAsState(
+        targetValue = if (pressed && enabled) OPTION_PRESS_DEPTH else 0.dp,
+        animationSpec = tween(OPTION_PRESS_MS),
+        label = "option-press-depth",
+    )
+
     Box(modifier = Modifier.fillMaxWidth().padding(top = PompSpacing.XSmall, bottom = PompSpacing.Small)) {
         Box(
             modifier = Modifier.matchParentSize().offset(y = 4.dp).clip(RoundedCornerShape(13.dp)).background(PompColors.OptionDepth),
@@ -606,9 +626,14 @@ private fun OptionRow(
             color = background,
             shape = RoundedCornerShape(13.dp),
             border = BorderStroke(2.dp, border),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp).semantics { contentDescription = description },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 54.dp)
+                .graphicsLayer { translationY = sink.toPx() }
+                .semantics { contentDescription = description },
             onClick = onClick,
             enabled = enabled,
+            interactionSource = interaction,
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = PompSpacing.Large, vertical = PompSpacing.Large),

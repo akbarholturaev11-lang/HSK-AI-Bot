@@ -1,16 +1,46 @@
-/* PWA-only inline Pro checkout. Real price / entitlements always come from the server. */
+/* Shared inline Pro checkout for the iPhone PWA and (NXT-019) the Telegram
+ * Mini App course. Real price / entitlements always come from the server. */
 (function () {
   "use strict";
-  if (!/^\/iphone-pwa\/(?:course|practice\/(?:voice|recognition|pronunciation|memorize|test|mistakes))$/.test(location.pathname)) return;
+  // Telegram: only the top-level course document, identified by its signed
+  // initData (the server verifies it on every request).
+  var TG = window.Telegram && Telegram.WebApp;
+  var TG_HOST = (location.pathname==="/course-v3.html"||location.pathname==="/course-v3") &&
+    window.parent===window && !!(TG && TG.initData);
+  if (!TG_HOST && !/^\/iphone-pwa\/(?:course|practice\/(?:voice|recognition|pronunciation|memorize|test|mistakes))$/.test(location.pathname)) return;
   if (window.HSKPwaInlinePro) return;
 
-  var API = {
+  var API = TG_HOST ? {
+    overview: "/api/subscription-miniapp/overview",
+    start: "/api/subscription-miniapp/lava/start",
+    status: "/api/subscription-miniapp/lava/status",
+    offer: "/api/subscription-miniapp/exit-offer",
+    // Telegram keeps its own funnel: only the opening is recorded, as
+    // checkout_opened; the PWA attempt funnel never counts Telegram.
+    opened: "/api/subscription-miniapp/inline-opened"
+  } : {
     overview: "/api/v3/pwa/subscription/overview",
     start: "/api/v3/pwa/subscription/lava/start",
     status: "/api/v3/pwa/subscription/lava/status",
     offer: "/api/v3/pwa/subscription/exit-offer",
     analytics: "/api/v3/pwa/subscription/inline-event"
   };
+  function tgOwner() {
+    var id=null;
+    try { id=TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id; } catch (_) {}
+    return Number.isSafeInteger(Number(id))&&Number(id)>0 ? Number(id) : null;
+  }
+  // Telegram opens external pages through the client; a link to Telegram
+  // itself stays inside Telegram.
+  function openExternal(url) {
+    if (TG_HOST) {
+      try {
+        if (/^https:\/\/t\.me\//.test(url)&&typeof TG.openTelegramLink==="function") {TG.openTelegramLink(url);return}
+        if (typeof TG.openLink==="function") {TG.openLink(url);return}
+      } catch (_) {}
+    }
+    try { window.open(url,"_blank","noopener,noreferrer"); } catch (_) {}
+  }
   // The learner never sees a payment provider name: one card checkout and
   // one "regular" (bank card / Alipay / WeChat receipt) method.
   var WORDS = {
@@ -181,6 +211,7 @@
   // The course page's verified actor (this window, or the course around a
   // practice frame). Its owner check stays: an owner change leaves the course.
   function courseHost() {
+    if (TG_HOST) return window;
     var hosts=[window];
     try { if (window.parent!==window&&window.parent.location.origin===location.origin) hosts.push(window.parent); } catch (_) {}
     for (var i=0;i<hosts.length;i++) {
@@ -189,6 +220,7 @@
     return null;
   }
   function verifiedOwner() {
+    if (TG_HOST) return tgOwner();
     var host=courseHost(), id=null;
     try { id=host&&host.PWA_COURSE_USER_ID; } catch (_) {}
     return Number.isSafeInteger(Number(id))&&Number(id)>0 ? Number(id) : null;
@@ -199,6 +231,10 @@
     keptOwner=id;
   }
   function session() {
+    if (TG_HOST) {
+      var owner=tgOwner();
+      return owner ? Promise.resolve({ok:true,user_id:owner,csrf:""}) : Promise.reject(Error("session_invalid"));
+    }
     var host=useHost?courseHost():null;
     // One request instead of two: reuse the course's actor when it has one.
     if (host) return host.pwaCourseActor().then(function(data) {
@@ -233,9 +269,10 @@
   }
   function send(a,path,payload) {
     noteOwner(a.user_id);
+    var headers=TG_HOST ? {"Content-Type":"application/json","X-Telegram-Init-Data":TG.initData}
+      : {"Content-Type":"application/json","X-HSK-PWA-CSRF":a.csrf};
     return fetch(path,{method:"POST",credentials:"same-origin",cache:"no-store",redirect:"error",
-      headers:{"Content-Type":"application/json","X-HSK-PWA-CSRF":a.csrf},
-      body:JSON.stringify(payload||{})});
+      headers:headers,body:JSON.stringify(payload||{})});
   }
   function request(path,payload) {
     var checkout=state;
@@ -255,6 +292,10 @@
   // Fire-and-forget analytics: real payment state never depends on telemetry.
   function emit(event,plan,method) {
     if (!state) return;
+    if (TG_HOST) {
+      if (event==="pwa_pro_opened") request(API.opened,{source:state.source,attempt_id:state.attempt}).catch(function(){});
+      return;
+    }
     var payload = {
       event:event,source:state.source,attempt_id:state.attempt,
       event_id:state.attempt+":"+(++state.eventSeq),
@@ -417,6 +458,13 @@
     return grid;
   }
   function openManual(selected) {
+    if (TG_HOST) {
+      // Telegram's manual receipt checkout is its own page; it is not framed.
+      var source=state.source, manual=state.onManual;
+      emit("pwa_pro_method_selected",selected||null,"manual");close();
+      if (typeof manual==="function") manual(source,selected||"");
+      return;
+    }
     state.manualFrom=state.screen;state.manualPlan=selected||"";
     emit("pwa_pro_method_selected",selected||null,"manual");state.screen="manual";state.error="";render();
   }
@@ -505,7 +553,7 @@
       header("",txt("supportTitle"),txt("supportText"));
       var supportUrl=state.data&&state.data.support_url||"";
       try {var parsed=new URL(supportUrl);if(parsed.protocol!=="https:"&&parsed.protocol!=="tg:")supportUrl=""}catch(_){supportUrl=""}
-      if(supportUrl)actions.appendChild(btn(txt("supportButton"),"hip-primary",function(){window.open(supportUrl,"_blank","noopener,noreferrer")}));
+      if(supportUrl)actions.appendChild(btn(txt("supportButton"),"hip-primary",function(){openExternal(supportUrl)}));
       return;
     }
     if (view==="exit") {
@@ -533,7 +581,10 @@
         // Reopen the already-created invoice; never call the start API again.
         var link=el("a","hip-primary",txt("reopen"));
         link.href=state.paymentUrl;link.target="_blank";link.rel="noopener noreferrer";
-        link.addEventListener("click",rememberCheckout);
+        link.addEventListener("click",function(ev){
+          rememberCheckout();
+          if (TG_HOST) {ev.preventDefault();openExternal(state.paymentUrl);}
+        });
         actions.appendChild(link);
       }
       actions.appendChild(btn(txt("return"),"hip-secondary",close));
@@ -724,7 +775,7 @@
     state=null;
     if(window.NavBack)window.NavBack.sync();
     if(wasPaid){
-      if(location.pathname==="/iphone-pwa/course"){
+      if(location.pathname==="/iphone-pwa/course"||TG_HOST){
         try {
           if(typeof window.refreshPwaCheckoutMap==="function") {
             window.refreshPwaCheckoutMap().catch(function(){});
@@ -808,7 +859,8 @@
       // the async open, the visible link above provides a fresh user gesture.
       state.screen="waiting";render();
       rememberCheckout();
-      try { window.open(state.paymentUrl,"_blank","noopener"); } catch (_) {}
+      if (TG_HOST) openExternal(state.paymentUrl);
+      else try { window.open(state.paymentUrl,"_blank","noopener"); } catch (_) {}
       beginPolling();
     }).catch(function(err){
       if(!state||current!==run)return;
@@ -867,7 +919,7 @@
     actorPromise=null;useHost=true;
     state={lang:lang,source:String(opts.source||"v3_paywall").slice(0,80),
       mode:"subscription",screen:"loading",plan:"1_month",email:"",region:"",path:"",lavaCurrency:"",ownerId:opts.resume?.ownerId||0,attempt:"inline-"+Date.now()+"-"+Math.floor(Math.random()*1000000),eventSeq:0,
-      data:null,fresh:false,error:"",pendingError:"",polling:false,paying:false,emailFrom:"main",exitAsked:false,onClose:opts.onClose,
+      data:null,fresh:false,error:"",pendingError:"",polling:false,paying:false,emailFrom:"main",exitAsked:false,onClose:opts.onClose,onManual:opts.onManual,
       previousOverflow:document.documentElement.style.overflow};
     root.hidden=false;
     if(window.NavBack){

@@ -898,6 +898,32 @@ def test_daily_plan_lesson_completion_refreshes_server_plan(page):
     assert completed[0]['lesson_id'] == 1
 
 
+def test_telegram_course_uses_the_shared_liquid_glass_navigation(page):
+    """NXT-019: the Telegram host paints the same glass bottom bar as the PWA."""
+    mock_price_preview(page)
+    mock_telegram_ready(page)
+    mock_course_map(page)
+    mock_learning_audio(page)
+
+    page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
+
+    nav = page.evaluate(
+        """() => {
+            const root = document.documentElement.classList;
+            const style = getComputedStyle(document.querySelector('.nav'));
+            return {
+                web: root.contains('hsk-web'),
+                pwa: root.contains('hsk-pwa-browser'),
+                background: style.backgroundColor,
+                filter: style.backdropFilter || style.webkitBackdropFilter || '',
+            };
+        }"""
+    )
+    assert nav["web"] and not nav["pwa"], "Telegram stays its own host"
+    assert nav["background"] == "rgba(253, 249, 240, 0.87)"
+    assert "blur(26px)" in nav["filter"]
+
+
 def test_course_v3_wide_screen_uses_a_side_rail_instead_of_stretching(page):
     """Telegram Desktop: bo'sh joy yon ustunga ketadi, kartalar cho'zilmaydi.
 
@@ -1691,9 +1717,52 @@ def test_paywall_replaces_the_lesson_sheet_and_checkout_remains_clickable(page, 
     page.locator('#s-course .node[data-lesson-order="1"]').click()
     expect(sheet).to_have_class(re.compile(r"\bon\b"))
     page.evaluate("App.openPaywall({lessonIdx:0,lesson:allLessons()[0]})")
+    # NXT-019: v3_locked_lesson opens the shared inline Pro sheet on Telegram
+    # (covered below). If that sheet cannot load, checkout stays reachable
+    # through the subscription page, which is what this test checks.
+    page.route("**/course_v3_data/iphone-pwa-inline-pro.js*", lambda route: route.abort())
     paywall.locator(".caa-ls-pay").click()
     expect(page).to_have_url(re.compile(r"/subscription\.html\?.*source=v3_locked_lesson"))
     assert parse_qs(urlparse(page.url).query)["lang"] == [language]
+    assert not errors
+
+
+@pytest.mark.parametrize("language", ["uz", "ru", "tj"])
+def test_telegram_locked_lesson_checkout_opens_the_shared_inline_pro_sheet(page, language):
+    errors = []
+    opened = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on(
+        "request",
+        lambda request: opened.append(request)
+        if request.url.endswith("/api/subscription-miniapp/inline-opened")
+        else None,
+    )
+    page.route("**/api/**", lambda route: json_response(route, {"ok": True}))
+    mock_price_preview(page)
+    mock_telegram_ready(page, user_id=4242)
+    mock_learning_audio(page)
+    mock_course_map(page, language=language)
+    page.goto(app_url(f"/course-v3.html?lang={language}&level=hsk1&lesson=1&onboarded=1"), wait_until="networkidle")
+    paywall = page.locator(".caa-ov")
+    page.evaluate("App.openPaywall({lessonIdx:0,lesson:allLessons()[0]})")
+    expect(paywall).to_have_class(re.compile(r"\bon\b"))
+    paywall.locator(".caa-ls-pay").click()
+
+    sheet = page.locator("#hsk-inline-pro")
+    expect(sheet).to_be_visible()
+    expect(paywall).not_to_have_class(re.compile(r"\bon\b"))
+    assert re.search(r"/course-v3\.html\?", page.url)
+    for _ in range(50):
+        if opened:
+            break
+        page.wait_for_timeout(100)
+    assert len(opened) == 1
+    request = opened[0]
+    assert request.headers["x-telegram-init-data"] == "query_id=smoke"
+    payload = request.post_data_json
+    assert payload["source"] == "v3_locked_lesson"
+    assert payload["attempt_id"].startswith("inline-")
     assert not errors
 
 

@@ -871,6 +871,7 @@ def create_android_features_router(
                     watched_seconds=payload.watched_seconds,
                     level=level,
                     lesson_order=payload.lesson_order,
+                    client="android",
                 )
                 # `record_view` withholds "ok" for two different reasons: the
                 # ad is missing (an error) or it was not watched long enough

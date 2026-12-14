@@ -396,27 +396,48 @@ def test_settings_has_no_profile_duplicate_and_course_goal_opens_locally(browser
     assert not page.errors
 
 
-def test_telegram_course_swipe_refreshes_in_place_and_only_owns_course_gesture(browser):
-    # Isolate the same bundled refresh script and the native SDK calls. The
-    # existing shared map consumer is exercised by the sticky-plan test.
+def telegram_course_page(browser, swipes_can_be_disabled):
+    """The bundled refresh script on the Telegram course, with an SDK that, like
+    telegram-web-app.js, only turns its swipe to minimize off on Bot API 7.7+."""
     page = browser.new_page()
+    supported = "true" if swipes_can_be_disabled else "false"
     doc = """<div id="s-course" class="scr on"><div class="tplan"><div class="tplan-c">
       <button id="step">Plan</button></div></div></div>
       <script>window.INIT_DATA='test'; window.__ptr={}; window.__ptrTarget='#step'; window.calls=[];
       window.pwaPullRefresh = tab => { calls.push(tab); return Promise.resolve(true); };
-      window.Telegram={WebApp:{disableVerticalSwipes:()=>calls.push('disable'),
-        enableVerticalSwipes:()=>calls.push('enable')}};
-      </script><script src="/course_v3_data/iphone-pwa-refresh.js"></script>"""
+      window.Telegram={WebApp:{isVerticalSwipesEnabled:true,
+        disableVerticalSwipes(){ calls.push('disable'); if (SUPPORTED) this.isVerticalSwipesEnabled=false; },
+        enableVerticalSwipes(){ calls.push('enable'); if (SUPPORTED) this.isVerticalSwipesEnabled=true; }}};
+      </script><script src="/course_v3_data/iphone-pwa-refresh.js"></script>""".replace("SUPPORTED", supported)
     script = (ROOT / "app/static/course_v3_data/iphone-pwa-refresh.js").read_text()
     page.route("**/course-v3.html", lambda route: route.fulfill(content_type="text/html", body=doc))
     page.route("**/iphone-pwa-refresh.js", lambda route: route.fulfill(content_type="application/javascript", body=script))
     page.goto(ORIGIN + "/course-v3.html")
+    return page
+
+
+def test_telegram_course_swipe_refreshes_in_place_and_only_owns_course_gesture(browser):
+    # Isolate the same bundled refresh script and the native SDK calls. The
+    # existing shared map consumer is exercised by the sticky-plan test.
+    page = telegram_course_page(browser, swipes_can_be_disabled=True)
+    assert page.evaluate("Telegram.WebApp.isVerticalSwipesEnabled") is False
     assert page.evaluate(PULL_JS, [[60, 100, 150], True])["state"] == "armed"
     wait_idle(page)
     page.locator("#s-course").evaluate("(el) => el.classList.remove('on')")
     page.wait_for_function("calls.length === 3")
     assert page.evaluate("calls") == ["disable", "course", "enable"]
     assert page.url.endswith("/course-v3.html")
+
+
+def test_telegram_before_bot_api_7_7_keeps_its_own_pull_and_never_refreshes(browser):
+    # The owner's rule: pulling down must never minimize the Mini App while it
+    # refreshes. An older client cannot turn its swipe off, so no refresh starts.
+    page = telegram_course_page(browser, swipes_can_be_disabled=False)
+    assert page.evaluate("Telegram.WebApp.isVerticalSwipesEnabled") is True
+    assert page.evaluate(PULL_JS, [[60, 100, 150], True])["state"] is None
+    page.wait_for_timeout(700)
+    assert page.evaluate("calls") == ["disable"]
+    assert page.evaluate(RING) is None
 
 
 def seed_today(fixture):

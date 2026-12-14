@@ -202,6 +202,121 @@ class MiniAppCheckoutOpeningTests(_Db):
         self.assertEqual(await _openings(self.sessions), ([], []))
 
 
+
+class MiniAppInlineProOpeningTests(_Db):
+    """NXT-019: the shared inline Pro sheet inside the Telegram Mini App.
+
+    Prices come from the overview with ``inline_preview`` (nothing written);
+    the opening itself is recorded once by /inline-opened, exactly as opening
+    /subscription.html records it for Telegram.
+    """
+
+    signed = staticmethod(MiniAppCheckoutOpeningTests.signed)
+
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        from app.config import settings as main_settings
+        with patch.object(main_settings, "BOT_TOKEN", BOT_TOKEN):
+            import app.main as main
+        self.main = main
+        app = FastAPI()
+        app.add_api_route("/api/subscription-miniapp/overview",
+                          main.subscription_miniapp_overview, methods=["POST"])
+        app.add_api_route("/api/subscription-miniapp/inline-opened",
+                          main.subscription_miniapp_inline_opened, methods=["POST"])
+        self.client = AsyncClient(transport=ASGITransport(app=app), base_url="https://miniapp.test")
+
+    async def asyncTearDown(self):
+        await self.client.aclose()
+        await super().asyncTearDown()
+
+    def patched(self, pending=None):
+        from contextlib import ExitStack
+        main = self.main
+        stack = ExitStack()
+        stack.enter_context(patch.object(main.settings, "BOT_TOKEN", BOT_TOKEN))
+        stack.enter_context(patch.object(main, "async_session_maker", self.sessions))
+        stack.enter_context(patch(FUNNEL_SESSIONS, self.sessions))
+        stack.enter_context(patch.object(
+            main.PaymentRepository, "get_latest_pending_by_user",
+            new_callable=AsyncMock, return_value=pending))
+        return stack
+
+    async def opened(self, telegram_id=1001, **body):
+        payload = {"source": "v3_test_limit", "attempt_id": ATTEMPT}
+        payload.update(body)
+        return await self.client.post("/api/subscription-miniapp/inline-opened",
+                                      headers=self.signed(telegram_id), json=payload)
+
+    async def entries(self):
+        from app.db.models.subscription_entry_event import SubscriptionEntryEvent
+        async with self.sessions() as db:
+            return (await db.execute(select(SubscriptionEntryEvent))).scalars().all()
+
+    async def test_opening_records_entry_and_one_telegram_checkout_opened(self):
+        with self.patched():
+            first = await self.opened()
+            again = await self.opened()  # a retried tap of the same attempt
+        self.assertEqual(first.status_code, 200, first.text)
+        self.assertEqual(first.json(), {"ok": True, "recorded": True})
+        self.assertEqual(again.json(), {"ok": True, "recorded": False})
+        base, stages = await _openings(self.sessions)
+        self.assertEqual(len(base), 1)
+        self.assertEqual(base[0]["transport"], "telegram")
+        self.assertEqual(base[0]["mode"], "subscription")
+        self.assertEqual(stages, [])
+        self.assertEqual(len(await self.entries()), 1)
+
+    async def test_pending_payment_records_entry_but_no_new_opening(self):
+        with self.patched(pending=object()):
+            response = await self.opened()
+        self.assertEqual(response.json(), {"ok": True, "recorded": False})
+        self.assertEqual(await _openings(self.sessions), ([], []))
+        self.assertEqual(len(await self.entries()), 1)
+
+    async def test_route_rejects_unsigned_unknown_and_invalid_requests(self):
+        with self.patched():
+            unsigned = await self.client.post(
+                "/api/subscription-miniapp/inline-opened",
+                json={"source": "v3_test_limit", "attempt_id": ATTEMPT})
+            unknown = await self.opened(telegram_id=9999)
+            bad_source = await self.opened(source="pwa_pro_sheet")
+            bad_attempt = await self.opened(attempt_id="x")
+            not_object = await self.client.post(
+                "/api/subscription-miniapp/inline-opened",
+                headers=self.signed(1001), json=["v3_test_limit"])
+        self.assertEqual(unsigned.status_code, 401)
+        self.assertEqual(unknown.status_code, 404)
+        self.assertEqual(unknown.json()["error"], "access_start_first")
+        self.assertEqual(bad_source.status_code, 422)
+        self.assertEqual(bad_attempt.status_code, 422)
+        self.assertEqual(not_object.status_code, 422)
+        self.assertEqual(await _openings(self.sessions), ([], []))
+        self.assertEqual(await self.entries(), [])
+
+    async def test_inline_preview_overview_writes_nothing(self):
+        main = self.main
+        churn = AsyncMock()
+        with self.patched(), \
+                patch.object(main.SubscriptionMiniAppService, "overview", new_callable=AsyncMock,
+                             return_value={"ok": True, "mode": "subscription", "pending_payment": None,
+                                           "prices": {"visa": {"1_month": {"final_amount": 89}}}}), \
+                patch.object(main.SubscriptionChurnService, "mark_subscription_miniapp_opened", churn), \
+                patch.object(main, "attach_lava_block", new_callable=AsyncMock,
+                             side_effect=lambda _db, _runtime, _user, result, **_kw: result):
+            preview = await self.client.post(
+                "/api/subscription-miniapp/overview", headers=self.signed(1001),
+                json={"source": "v3_locked_lesson", "mode": "subscription",
+                      "attempt_id": ATTEMPT, "inline_preview": True})
+        self.assertEqual(preview.status_code, 200, preview.text)
+        body = preview.json()
+        self.assertEqual(body["prices"]["visa"]["1_month"]["final_amount"], 89)
+        self.assertIn("learning_pro_eligible", body)
+        churn.assert_not_awaited()
+        self.assertEqual(await _openings(self.sessions), ([], []))
+        self.assertEqual(await self.entries(), [])
+
+
 class CheckoutRouteSourceTests(unittest.TestCase):
     """Every route that opens a stage-tracked attempt uses the checked writer."""
 
