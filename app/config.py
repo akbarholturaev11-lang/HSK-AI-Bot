@@ -165,6 +165,9 @@ class Settings(BaseSettings):
     SMART_REMINDER_ANALYSIS_ENABLED: bool = False
     # NXT-017 kill switch: log event-loop stalls (code locations only).
     EVENT_LOOP_WATCHDOG_ENABLED: bool = True
+    # NXT-017 kill switch: load the Gemini SDK in a worker thread at startup so
+    # the first voice request does not import it on the event loop.
+    PROVIDER_SDK_PRELOAD_ENABLED: bool = True
     # Owner test accounts (comma-separated canonical user IDs) that join the
     # first rollout stage early; every consent/fence/drain guard still applies.
     SMART_REMINDER_EARLY_USER_IDS: str = ""

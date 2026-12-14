@@ -14,6 +14,7 @@ Qaysi Gemini modeli ishlashini admin panel belgilaydi (`bot_settings` dagi
 """
 
 import asyncio
+import importlib
 import logging
 import time
 from functools import cached_property
@@ -109,6 +110,23 @@ async def get_active_gemini_model() -> str:
     _model_cache["value"] = value
     _model_cache["ts"] = now
     return value
+
+
+def preload_provider_sdk() -> bool:
+    """Import the Gemini SDK ahead of first use; run it in a worker thread.
+
+    NXT-017 evidence (production, 2026-12-14 13:35 UTC): the first lazy
+    ``google.genai`` import inside a request held the event loop for 1.2 s
+    (``google/genai/types.py`` module body). Imported here once at startup, it
+    is already in ``sys.modules`` when a request needs it. On any failure the
+    lazy import at the call site stays the fallback, unchanged.
+    """
+    try:
+        importlib.import_module("google.genai.types")  # loads google.genai too
+    except Exception:
+        logger.warning("Gemini SDK preload unavailable; first use imports it lazily")
+        return False
+    return True
 
 
 def _usage_int(usage, *names: str) -> int:

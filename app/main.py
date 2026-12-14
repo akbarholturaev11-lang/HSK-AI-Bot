@@ -313,6 +313,7 @@ from app.services.ai_provider import (
     ACTIVE_GEMINI_MODEL_KEY,
     GEMINI_MODEL_OPTIONS,
     get_active_gemini_model,
+    preload_provider_sdk,
     set_active_gemini_model_cache,
 )
 from app.repositories.course_audio_repo import CourseAudioRepository
@@ -694,6 +695,10 @@ async def lifespan(app: FastAPI):
     loop_watchdog = (LoopWatchdog().start()
                      if getattr(settings, "EVENT_LOOP_WATCHDOG_ENABLED", False) is True else None)
     await init_db()                                          # faqat jadval yaratish (tez)
+    # NXT-017: the first lazy `google.genai` import froze the loop for 1.2 s;
+    # a worker thread loads it now, so the first voice request finds it ready.
+    provider_preload_task = (asyncio.create_task(asyncio.to_thread(preload_provider_sdk))
+                             if getattr(settings, "PROVIDER_SDK_PRELOAD_ENABLED", False) is True else None)
     seed_task = asyncio.create_task(_seed_lessons())        # background seeding
     polling_task = asyncio.create_task(dp.start_polling(bot))
     scheduler_task = asyncio.create_task(_background_scheduler(bot))
@@ -737,6 +742,8 @@ async def lifespan(app: FastAPI):
     finally:
         if loop_watchdog is not None:
             await loop_watchdog.stop()
+        if provider_preload_task is not None and not provider_preload_task.done():
+            provider_preload_task.cancel()                # the thread finishes on its own
         seed_task.cancel()
         polling_task.cancel()
         scheduler_task.cancel()
