@@ -158,6 +158,9 @@ class Settings(BaseSettings):
     SMART_REMINDER_ENABLED: bool = False
     # Separate Telegram send boundary; shared runtime/review still required.
     SMART_REMINDER_TELEGRAM_ENABLED: bool = False
+    # ALR-14 (b) kill switch: a data-only FCM hint wakes the selected phone when
+    # its Android Smart job is due. The hint grants nothing; the claim decides.
+    SMART_REMINDER_ANDROID_WAKE_ENABLED: bool = True
     # Post-response/commit analysis and independent analysis-only retention.
     SMART_REMINDER_ANALYSIS_ENABLED: bool = False
     # Owner test accounts (comma-separated canonical user IDs) that join the
