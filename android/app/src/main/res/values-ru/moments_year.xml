@@ -5,7 +5,7 @@
     Mini App, the iPhone PWA and Android say the same words. Every number is
     the server's; Russian uses its plural forms.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="moments_year_intro" formatted="false">Оцените свой прогресс за год!</string>
     <string name="moments_year_start">Поехали</string>
     <string name="moments_year_next">Далее</string>
@@ -45,25 +45,27 @@
         <item quantity="many">%1$d дней — ваш максимум ударного режима в этом году. Сможете продержаться ещё дольше?</item>
         <item quantity="other">%1$d дня — ваш максимум ударного режима в этом году. Сможете продержаться ещё дольше?</item>
     </plurals>
-    <plurals name="moments_year_tile_days">
+    <!-- The tile labels sit under the number, which the screen draws in large type,
+         so the label carries no %d. ImpliedQuantity is ignored for these four only. -->
+    <plurals name="moments_year_tile_days" tools:ignore="ImpliedQuantity">
         <item quantity="one">день</item>
         <item quantity="few">дня</item>
         <item quantity="many">дней</item>
         <item quantity="other">дня</item>
     </plurals>
-    <plurals name="moments_year_tile_lessons">
+    <plurals name="moments_year_tile_lessons" tools:ignore="ImpliedQuantity">
         <item quantity="one">урок</item>
         <item quantity="few">урока</item>
         <item quantity="many">уроков</item>
         <item quantity="other">урока</item>
     </plurals>
-    <plurals name="moments_year_tile_words">
+    <plurals name="moments_year_tile_words" tools:ignore="ImpliedQuantity">
         <item quantity="one">слово</item>
         <item quantity="few">слова</item>
         <item quantity="many">слов</item>
         <item quantity="other">слова</item>
     </plurals>
-    <plurals name="moments_year_tile_streak">
+    <plurals name="moments_year_tile_streak" tools:ignore="ImpliedQuantity">
         <item quantity="one">день подряд</item>
         <item quantity="few">дня подряд</item>
         <item quantity="many">дней подряд</item>
