@@ -12,7 +12,20 @@ ALR-16b. Owner brief 2026-12-15. A checkbox records verified local evidence only
 
 ## Blocked
 
-- 1.3: Playwright browsers cannot be downloaded in the executor's environment (the download hosts are not allowed by its network settings). The tests are written but were not run; they need a run on a machine with Playwright browsers.
+- 1.3: Playwright browsers cannot be downloaded in the executor's environment (the download hosts are not allowed by its network settings). The tests are written but were not run (pending local run); the owner will run them locally over the whole stack at the end.
+
+## What to run locally
+
+From the repository root, with Playwright browsers installed (`python -m playwright install chromium webkit`):
+
+```
+python -m pytest tests/e2e/test_lesson_streak_celebration.py -q
+python -m pytest tests/e2e/test_pwa_course_moments.py -q
+PWA_E2E_ENGINE=webkit python -m pytest tests/e2e/test_pwa_course_moments.py -q
+python -m pytest tests/test_course_moments_daily.py tests/test_course_moments.py -q
+```
+
+Screenshots: the daily moment on day 6 in Uzbek (Telegram host and PWA), plus day 6 in Russian and day 2 in Tajik. Save them under `/mnt/project-files/hsk-ai/emotional-moments/t1/`.
 
 ## 2. Android
 
