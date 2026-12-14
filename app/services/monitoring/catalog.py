@@ -325,7 +325,6 @@ ROUTE_MAP = {
     "/api/v3/android/voice/session/start": ("voice_practice", "v3_android_voice_session_start"),
     "/api/v3/android/voice/status": ("voice_practice", "v3_android_voice_status"),
     "/api/v3/apps/public-status": ("distribution_handoff", "v3_apps_public_status"),
-    "/api/v3/avatar/{telegram_id}": ("app_shell", "v3_avatar_x"),
     "/api/v3/clientlog": ("app_shell", "v3_clientlog"),
     "/api/v3/course-tracks": ("course_track_selection", "v3_course_tracks"),
     "/api/v3/course-tracks/promo-shown": ("course_track_selection", "v3_course_tracks_promo_shown"),

@@ -43,6 +43,38 @@ class NativeSchedulerTransportTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await self.engine.dispose()
 
+    async def test_weekly_reports_skip_impossible_minutes_before_sql(self):
+        session = AsyncMock()
+        with patch("app.services.course_reminder_service.datetime", wraps=datetime) as clock:
+            for minute in (3, 35, 59):
+                clock.now.return_value = self.now.replace(minute=minute)
+                await CourseReminderService(session).send_weekly_progress_reports(AsyncMock())
+        session.execute.assert_not_awaited()
+
+    async def test_daily_reset_only_reads_due_trials(self):
+        from app.services.daily_reset_service import DailyResetService
+        from sqlalchemy import event
+
+        async with self.sessions() as session:
+            midnight = self.now.replace(hour=0)
+            for uid, stamp in enumerate((None, midnight - timedelta(seconds=1), midnight), 1):
+                user = await session.get(User, uid)
+                user.status = "trial"
+                user.last_limit_reset_at = stamp
+            await session.commit()
+        async with self.sessions() as session:
+            loaded = []
+            event.listen(session.sync_session, "loaded_as_persistent",
+                         lambda _, row: loaded.append(row.id) if isinstance(row, User) else None)
+            with patch("app.services.daily_reset_service.datetime", wraps=datetime) as clock:
+                clock.now.return_value = self.now
+                service = DailyResetService(session)
+                self.assertEqual(await service.send_daily_reset_notifications(AsyncMock()), 0)
+                self.assertEqual(sorted(loaded), [1, 2])
+                loaded.clear()
+                await service.send_daily_reset_notifications(AsyncMock())
+                self.assertEqual(loaded, [])
+
     async def test_weekly_reports_never_send_to_missing_telegram_transport(self):
         async with self.sessions() as session:
             bot = AsyncMock()

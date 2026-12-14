@@ -965,13 +965,29 @@
     var host = document.getElementById("pomp-desktop-profile-root");
     if (host && host.childElementCount) host.replaceChildren();
     noteProfileAppsVisible();
-    if (!focusProfileDownload || state.profileFocusDone || !window.HskProfileCarousel) return;
+    if (!focusProfileDownload || !window.HskProfileCarousel) return;
     var screen = document.getElementById("s-profile");
     if (!screen || !screen.classList.contains("on")) return;
+    if (state.profileFocusDone) {
+      // Profile details can replace the focused carousel after its first
+      // paint. Restore that explicit deep-link focus only while focus is
+      // unclaimed, so subsequent user navigation keeps ownership.
+      if (state.profileFocusCard && !state.profileFocusCard.isConnected &&
+          document.activeElement === document.body) {
+        var replacement = document.getElementById("hsk-profile-promo-root");
+        if (replacement) {
+          HskProfileCarousel.select("apps");
+          replacement.focus({preventScroll:true});
+          state.profileFocusCard = replacement;
+        }
+      }
+      return;
+    }
     state.profileFocusDone = true;
     HskProfileCarousel.select("apps");
     var card = document.getElementById("hsk-profile-promo-root");
     if (card) {
+      state.profileFocusCard = card;
       card.classList.add("pdd-card-focus");
       card.focus({preventScroll:true});
       card.scrollIntoView({behavior:"smooth",block:"center"});

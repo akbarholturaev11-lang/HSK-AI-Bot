@@ -1043,7 +1043,7 @@ def create_android_features_router(
             async with session_factory() as session:
                 actor = await _actor(session, request)
                 result = await StudyMiniAppService(session).get_profile_payload(
-                    actor
+                    actor, include_accuracy=request.headers.get("X-HSK-Profile") != "compact",
                 )
                 await session.commit()
             return _service_response(result)
@@ -1075,7 +1075,7 @@ def create_android_features_router(
                 profile.avatar_key = avatar_key
                 await session.flush()
                 result = await StudyMiniAppService(session).get_profile_payload(
-                    user
+                    user, include_accuracy=request.headers.get("X-HSK-Profile") != "compact",
                 )
                 await session.commit()
             return _service_response(result)

@@ -107,15 +107,16 @@ class LabDeliveryTest(unittest.TestCase):
         self.assertEqual(gzip.decompress(body), lab.ALIASED_ASSETS["/audio/words/client.js"].read_bytes())
 
     def test_diagnostics_beacons_stay_out_of_the_network_log(self):
-        self.server.take_log()
-        fetch(self.origin + "/api/v3/clientlog")
-        fetch(self.origin + "/tiny.js?v=3")
-        # The server notes a response after writing its body, so the client can read first.
-        log, until = self.server.take_log(), time.monotonic() + 2
-        while not log and time.monotonic() < until:
-            time.sleep(0.01)
-            log += self.server.take_log()
-        self.assertEqual([row["path"] for row in log], ["/tiny.js?v"])
+        # A previous response may still be logging after its client has
+        # finished reading. Use an isolated request log for this assertion.
+        with lab.LabServer(_Fixture()) as server:
+            fetch(server.origin + "/api/v3/clientlog")
+            fetch(server.origin + "/tiny.js?v=3")
+            log, until = server.take_log(), time.monotonic() + 2
+            while not log and time.monotonic() < until:
+                time.sleep(0.01)
+                log += server.take_log()
+            self.assertEqual([row["path"] for row in log], ["/tiny.js?v"])
 
     def test_every_response_waits_for_the_profile_latency(self):
         started = time.monotonic()
