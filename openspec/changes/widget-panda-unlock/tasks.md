@@ -15,6 +15,10 @@ ALR-22. Owner brief 2026-12-15. A checkbox records verified local evidence only.
   Evidence: the Android CI Python checks all pass from `android/` (strings 2586 in uz/ru/tg), `sync_profile_avatar_drawables.mjs --check` passes, `i18n_build_all_catalogs.py --check`: 0 stale.
 - [ ] 2.2 JVM tests in `WidgetLooksTest` (7, written, not run); `assembleDirectDebug`; widget and unlock screen screenshots on an emulator, UZ/RU/TJ, saved under `/mnt/project-files/hsk-ai/emotional-moments/t6/`.
 
+## Follow-up fixes
+
+2026-12-15: full unit suite on this branch (T1–T6 together, head 67f05cdc before the CI test fix and the main merge): 6104 passed, 1133 skipped, 15 failed. All 15 are known: the baseline `test_pwa_course_runtime::test_changed_anchor_preserves_the_working_inline_fallback` and 14 in `tests/test_native_account_rehearsal.py`, which fail the same way on the merge base b5199c29 (Python 3.12 comprehension scoping). Not from this work.
+
 ## Blocked
 
 - 2.2: the Android SDK and Gradle dependencies cannot be downloaded in the executor's environment (pending local run).
