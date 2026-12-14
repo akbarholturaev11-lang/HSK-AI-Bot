@@ -14,8 +14,12 @@ and then looks back to the learner. Warmth is a soft eye line and open paw;
 intelligence is a small pause before a confident nod. A slightly delayed ear
 or unexpectedly high paw gives the joke, not a caption. On errors, lean
 towards the learner and offer help, never recoil, scold, shake in alarm or
-cry. A second miss gets the opposite paw. A nod is enough for a small win.
-Keep the larger leap for a confirmed result. Leave the learner in control.
+cry. A second miss gets the opposite paw. For small wins alternate a fist pump
+(640 ms) and short hop (690 ms). Let the paw lead and head counter-tilt.
+Reserve the full jump for a confirmed lesson result: gather at 143 ms,
+kick the feet apart and spread both arms at 427 ms, compress on contact,
+rebound and settle by 1140 ms. These are the web timings, not a delay
+on Continue. Leave the learner in control.
 
 ### Model sheet
 

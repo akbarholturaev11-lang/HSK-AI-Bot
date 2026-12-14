@@ -250,7 +250,8 @@ function pandaScene(host,event){
     var svg=host.firstElementChild;
     svg.style.pointerEvents="none";
     svg.querySelectorAll(".hc-core,.hc-mouth,.hc-spark").forEach(function(part){
-      part.style.animation="none";part.style.transform="none";
+      part.style.animation="none";
+      if(!part.classList.contains("hc-spark"))part.style.transform="none";
     });
     host.dataset.pandaScene=kind;
     if(achievement)state.lastResult=event.resultId;
@@ -291,6 +292,41 @@ function pandaScene(host,event){
       move(".hp-feet","50px 94px",["","rotate(6deg)",""],ms*.48,ms*.22);
       move(".hp-ears","50px 23px",["","translateY(1px)","translateY(-2px)",""],ms*.7,ms*.26);
     }
+    function cheerFace(ms){
+      move(".hp-jaw","50px 56px",["scaleY(.18)","scaleY(.22)","scaleY(1.13)","scaleY(.88)",""],ms);
+      move(".hp-ears","50px 25px",["","translateY(2px)","translateY(-2.4px)","translateY(1px)",""],ms*.77,ms*.14);
+    }
+    // A short gather, a single upward punch and an off-axis recovery. The
+    // learner can already continue as soon as their answer is registered.
+    function fistPump(){
+      move(".hc-core","50px 100px",["","rotate(-7deg) scale(1.05,.91)",
+        "translate(3px,-4px) rotate(7deg)","translateY(-1px) rotate(4deg)","rotate(-2deg)",""],640);
+      move(".hp-head","50px 62px",["","rotate(-5deg) translateY(2px)",
+        "rotate(-14deg) translateY(-2px)","rotate(-9deg)","rotate(4deg)",""],620,20);
+      move(".hp-right","66px 73px",["rotate(102deg) scale(.76)","rotate(132deg) scale(.82)",
+        "rotate(-10deg) scale(1.06)","rotate(-4deg)","rotate(11deg)",""],640);
+      move(".hp-left","34px 70px",["","rotate(-12deg)","rotate(54deg)","rotate(31deg)",""],540,65);
+      cheerFace(565);
+    }
+    function victoryJump(ms){
+      // Ground remains fixed. Sweeping paws fan out while airborne. Feet
+      // kick in opposite directions, then tuck back beneath the landing.
+      move(".hc-core","50px 99px",["","scale(1.09,.84) rotate(-4deg)",
+        "translate(-3px,-13px) scale(.95,1.055) rotate(-6deg)",
+        "translate(3px,-21px) rotate(6deg)","translate(4px,-16px) rotate(5deg)",
+        "scale(1.1,.85) rotate(2deg)","translateY(-4px) scale(.985,1.025)","scale(1.01,.99)",""],ms);
+      move(".hc-shadow","50px 103px",["","scaleX(1.14)","scaleX(.65)","scaleX(.42)","scaleX(.51)",
+        "scaleX(1.18)","scaleX(.92)","",""],ms);
+      move(".hp-head","50px 62px",["","translateY(3px) rotate(6deg)","rotate(10deg)",
+        "rotate(-11deg)","rotate(-4deg)","translateY(3px)","rotate(4deg)",""],ms*.88,48);
+      move(".hp-left","35px 66px",["rotate(-84deg)","rotate(-114deg)","rotate(-36deg)",
+        "rotate(11deg)","rotate(6deg)","rotate(-54deg)","rotate(4deg)",""],ms*.93);
+      move(".hp-right","65px 66px",["rotate(84deg)","rotate(114deg)","rotate(36deg)",
+        "rotate(-11deg)","rotate(-6deg)","rotate(54deg)","rotate(-4deg)",""],ms*.93,56);
+      move(".hp-feet ellipse:first-child","38px 98px",["","translate(-9px,-5px) rotate(38deg)",""],ms*.44,ms*.17);
+      move(".hp-feet ellipse:last-child","62px 98px",["","translate(8px,-3px) rotate(-30deg)",""],ms*.44,ms*.2);
+      cheerFace(ms*.74);
+    }
     var side=variant?1:-1;
     switch(kind){
       case "idle":case "wait":case "focus":case "think":case "listen":
@@ -311,13 +347,20 @@ function pandaScene(host,event){
         move(variant?".hp-right":".hp-left",variant?"66px 70px":"34px 70px",
           ["","rotate("+(-side*42)+"deg)",""],630,110);break;
       case "correct":
-        if(variant){nod(6,465);arms(8,478)}
-        else{leap(4,550);arms(12,467);blink(286)}
+        if(variant)fistPump();
+        else{
+          leap(9,690);blink(286);nod(-9,600);
+          move(".hp-left","34px 68px",["rotate(-82deg)","rotate(-120deg)","rotate(-15deg)","rotate(6deg)",""],620);
+          move(".hp-right","66px 68px",["rotate(82deg)","rotate(120deg)","rotate(15deg)","rotate(-6deg)",""],620,55);
+        }
         break;
       case "streak":case "complete":case "celebrate":
         var big=kind==="complete";
-        leap(big?10:6,big?980:680);arms(variant?24:17,big?890:605);
-        move(".hp-head","50px 62px",["","rotate("+side*6+"deg)",""],big?780:530,58);
+        if(big)victoryJump(1140);
+        else{
+          leap(10,760);arms(variant?32:22,690);
+          move(".hp-head","50px 62px",["","rotate("+side*8+"deg)",""],610,58);
+        }
         svg.querySelectorAll(".hc-spark").forEach(function(node,i){
           state.jobs.push(node.animate([{opacity:0},{opacity:1},{opacity:.38},{opacity:1}],
             {duration:440,delay:135+i*85}));

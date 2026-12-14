@@ -216,29 +216,34 @@ class LessonCharacterParityTest {
     fun rig_is_bounded_and_settles_for_every_gesture() {
         for (gesture in PandaGesture.entries) {
             assertEquals(PandaPose(), gesture.poseAt(Float.NaN))
-            assertEquals(PandaPose(), gesture.poseAt(0f))
+            assertEquals(PandaPose(), gesture.poseAt(-1f))
             assertEquals(PandaPose(), gesture.poseAt(gesture.durationMs.toFloat()))
             assertEquals(PandaPose(), gesture.poseAt(Float.POSITIVE_INFINITY))
             for (ms in 0..gesture.durationMs step 10) {
                 val frame = gesture.poseAt(ms.toFloat())
-                assertTrue(frame.width in .96f..1.06f && frame.height in .93f..1.03f)
+                assertTrue(frame.width in .96f..1.06f && frame.height in .90f..1.03f)
                 assertTrue(frame.lid in .07f..1f && frame.shadow in .67f..1.13f)
-                assertTrue(frame.tilt in -10f..10f && frame.earY in -2.1f..1.1f)
-                assertTrue(frame.leftArm in -43f..43f && frame.rightArm in -43f..43f)
-                assertTrue(frame.bodyY in -6.1f..0f)
+                assertTrue(frame.tilt in -14.1f..10f && frame.earY in -2.5f..2.1f)
+                assertTrue(frame.leftArm in -121f..55f && frame.rightArm in -43f..133f)
+                assertTrue(frame.bodyY in -12.1f..0f)
+                assertTrue(frame.jaw in .17f..1.14f && frame.rightScale in .75f..1.07f)
             }
         }
     }
 
     @Test
     fun anticipation_precedes_lift_and_wrong_answer_paws_never_jump() {
-        val prep = PandaGesture.Hop.poseAt(90f)
-        val air = PandaGesture.Hop.poseAt(183f)
-        val landing = PandaGesture.Hop.poseAt(367f)
+        val prep = PandaGesture.Hop.poseAt(115f)
+        val air = PandaGesture.Hop.poseAt(230f)
+        val landing = PandaGesture.Hop.poseAt(460f)
         assertTrue(prep.height < 1f && prep.bodyY == 0f)
-        assertTrue(air.bodyY < -3f && air.shadow < 1f)
+        assertTrue(air.bodyY <= -8.9f && air.shadow < 1f)
+        assertTrue(PandaGesture.Hop.poseAt(155f).leftArm < -119f && air.rightArm > 20f)
+        val pump = PandaGesture.Nod.poseAt(256f)
+        assertTrue(PandaGesture.Nod.poseAt(128f).lean < -6f)
+        assertTrue(pump.rightArm < -9f && pump.tilt < -10f && pump.bodyY < -3f)
         assertTrue(landing.width > 1f && landing.shadow > 1f)
-        assertTrue(PandaGesture.Streak.poseAt(227f).bodyY < air.bodyY)
+        assertTrue(PandaGesture.Streak.poseAt(253f).bodyY < air.bodyY)
         val right = PandaGesture.EncourageRight.poseAt(425f)
         val left = PandaGesture.EncourageLeft.poseAt(425f)
         assertTrue(right.rightArm < -40f && right.leftArm == 0f && right.bodyY == 0f)

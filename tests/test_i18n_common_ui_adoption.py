@@ -57,6 +57,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
             # 2026-12-13 (NXT-019): per-platform ad switches and view table;
             # moved from the verified-main manifest because the two may not overlap.
             "app/static/admin.html",
+            "app/static/character-lab.html",  # Local Panda comparison controls.
         })
         self.assertEqual(approved["baseline_main_commit"],
                          baseline["baseline_main_commit"])

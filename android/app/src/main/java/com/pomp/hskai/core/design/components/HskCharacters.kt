@@ -939,8 +939,10 @@ private fun DrawScope.drawPanda(
         pen.pandaBody(m, wiggle, pose, rigged = false)
     } else {
         withTransform({
-            translate(0f, pen.w(pose.bodyY))
-            scale(pose.width, pose.height, Offset(pen.px(50f), pen.py(104f)))
+            val pivot = Offset(pen.px(50f), pen.py(if (m == HskCharacterMood.Proud) 100f else 104f))
+            translate(pen.w(pose.bodyX), pen.w(pose.bodyY))
+            rotate(pose.lean, pivot)
+            scale(pose.width, pose.height, pivot)
         }) { pen.pandaBody(m, wiggle, pose, rigged = true) }
     }
 }
@@ -948,10 +950,20 @@ private fun DrawScope.drawPanda(
 private fun CharPen.pandaBody(m: HskCharacterMood, wiggle: Float, pose: PandaPose, rigged: Boolean) {
     val ink = Color(0xFF29241F); val fur = Color(0xFFFFFDF7)
     val depth = Color(0xFFD9BE94); val cream = Color(0xFFFFF2D9); val accent = Color(0xFF9A4036)
-    val holdPaws = rigged && m == HskCharacterMood.Proud
-    if (!holdPaws) {
+    val pump = rigged && m == HskCharacterMood.Proud
+    val cheer = rigged && (m == HskCharacterMood.Correct || m == HskCharacterMood.Celebrate)
+    if (cheer) {
+        rotated(pose.leftArm, 34f, 68f) {
+            stroked(path { m(36f, 67f); rq(-18f, -2f, -25f, -20f) }, ink, 13f)
+            oval(ink, 11f, 47f, 7.8f, 7.8f)
+        }
+        rotated(pose.rightArm, 66f, 68f) {
+            stroked(path { m(64f, 67f); rq(18f, -2f, 25f, -20f) }, ink, 13f)
+            oval(ink, 89f, 47f, 7.8f, 7.8f)
+        }
+    } else {
         val up = m == HskCharacterMood.Celebrate || m == HskCharacterMood.Correct
-        val proud = m == HskCharacterMood.Proud
+        val proud = !pump && m == HskCharacterMood.Proud
         val armL = when {
             up -> path { m(35f, 69f); rq(-17f, -8f, -18f, -26f); rq(7f, -5f, 12f, 1f); rq(2f, 12f, 12f, 18f); close() }
             proud -> path { m(34f, 70f); rq(4f, 14f, 16f, 12f); rq(-5f, -8f, -11f, -15f); close() }
@@ -963,7 +975,7 @@ private fun CharPen.pandaBody(m: HskCharacterMood, wiggle: Float, pose: PandaPos
             else -> path { m(66f, 70f); rq(13f, 3f, 14f, 17f); rq(-7f, 5f, -13f, 0f); rq(-1f, -9f, -5f, -13f); close() }
         }
         rotated(pose.leftArm, 34f, 68f) { fill(armL, ink) }
-        rotated(pose.rightArm, 66f, 68f) { fill(armR, ink) }
+        if (!pump) rotated(pose.rightArm, 66f, 68f) { fill(armR, ink) }
     }
     rotated(pose.feet, 50f, 94f) {
         oval(ink, 38f, 98f, 9f, 6f); oval(ink, 62f, 98f, 9f, 6f)
@@ -997,13 +1009,29 @@ private fun CharPen.pandaBody(m: HskCharacterMood, wiggle: Float, pose: PandaPos
         }
         oval(cream, 50f, 53f, 11f, 8f)
         fill(path { m(46f, 49f); rq(4f, -3f, 8f, 0f); rq(-2f, 4f, -4f, 4f); rq(-2f, 0f, -4f, -4f); close() }, ink)
-        val lips = if (rigged && m == HskCharacterMood.Wrong) HskCharacterMood.Idle else m
-        mouth(lips, 50f, 57f, ink, accent)
+        if (cheer || pump) {
+            ds.withTransform({ scale(1f, pose.jaw, Offset(px(50f), py(56f))) }) {
+                fill(path {
+                    m(42f, 55f); rq(8f, 2f, 16f, 0f); rq(-1f, 9f, -8f, 9f); rq(-7f, 0f, -8f, -9f)
+                }, accent)
+                fill(path { m(45.5f, 62f); rq(4.5f, -4.5f, 9f, 0f); rq(-4.5f, 3f, -9f, 0f) }, Color(0xFFF99A8D))
+            }
+        } else {
+            val lips = if (rigged && m == HskCharacterMood.Wrong) HskCharacterMood.Idle else m
+            mouth(lips, 50f, 57f, ink, accent)
+        }
         oval(Color(0xFFF2B4BC), 30f, 50f, 4.5f, 3f); oval(Color(0xFFF2B4BC), 70f, 50f, 4.5f, 3f)
     }
-    if (holdPaws) {
-        rotated(pose.leftArm, 34f, 68f) { rotated(25f, 40f, 79f) { oval(ink, 40f, 79f, 8f, 6f) } }
-        rotated(pose.rightArm, 66f, 68f) { rotated(-25f, 60f, 79f) { oval(ink, 60f, 79f, 8f, 6f) } }
+    if (pump) {
+        ds.withTransform({
+            val shoulder = Offset(px(66f), py(73f))
+            rotate(pose.rightArm, shoulder)
+            scale(pose.rightScale, pose.rightScale, shoulder)
+        }) {
+            fill(path { m(65f, 68f); rq(12f, -1f, 15f, -11f); l(92f, 58f); rq(-4f, 21f, -25f, 22f); close() }, ink)
+            oval(ink, 86f, 54f, 9f, 10f)
+            stroked(path { m(79f, 59f); rq(4f, -6f, 8f, -3f) }, Color(0xFF554C43), 2.6f)
+        }
     }
     if (m == HskCharacterMood.Loading) loadingBook(50f, 82f, wiggle)
 }

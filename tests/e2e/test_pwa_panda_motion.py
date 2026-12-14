@@ -200,3 +200,30 @@ def test_gift_only_after_positive_reward_receipt(page):
     }""")
     expect(page.locator("#lu-panda .hp-prize")).to_have_count(0)
     assert requests == ["POST"]
+
+
+def test_correct_winds_up_and_result_kicks_out_before_settling(page):
+    page.goto(app_url("/character-lab.html"))
+    target = page.locator("#panda-after")
+
+    def frame(ms):
+        return target.evaluate("""(host, ms) => {
+            host.getAnimations({subtree:true}).forEach(a => {a.pause(); a.currentTime=ms;});
+            const box = host.getBoundingClientRect();
+            const bounds = selector => host.querySelector(selector).getBoundingClientRect();
+            const y = selector => (bounds(selector).top - box.top) / box.height;
+            return {
+                paw:y('.hp-right'), head:y('.hp-head'),
+                spread:bounds('.hp-feet').width / box.width,
+                shadow:bounds('.hc-shadow').width / box.width
+            };
+        }""", ms)
+
+    page.locator('button[data-scene="correct"]').click()
+    assert frame(130)["paw"] - frame(270)["paw"] > .17
+    page.locator('button[data-scene="complete"]').click()
+    gather, jump, settle = frame(143), frame(427), frame(1250)
+    assert gather["head"] - jump["head"] > .2
+    assert jump["spread"] > settle["spread"] + .1
+    assert jump["shadow"] < settle["shadow"] * .55
+    assert jump["head"] < settle["head"] < gather["head"]

@@ -73,6 +73,17 @@ function panda(mood,pose){
       front='<g class="hp-left"><ellipse cx="40" cy="79" rx="8" ry="6" fill="'+I+'" transform="rotate(25 40 79)"/></g>'
         +'<g class="hp-right"><ellipse cx="60" cy="79" rx="8" ry="6" fill="'+I+'" transform="rotate(-25 60 79)"/></g>';
     }
+    if(pose==="correct"&&mood==="proud"){
+      // Rounded fist, elbow at the waist. Swing around the shoulder, not the SVG centre.
+      hands='<g class="hp-left">'+restingLeft+'</g>';
+      front='<g class="hp-right"><path d="M65 68 Q77 67 80 57 L92 58 Q88 79 67 80Z" fill="'+I+'"/>'
+        +'<ellipse cx="86" cy="54" rx="9" ry="10" fill="'+I+'"/>'
+        +'<path d="M79 59 q4-6 8-3" fill="none" stroke="#554C43" stroke-width="2.6" stroke-linecap="round"/></g>';
+    }
+    if(pose==="complete"||pose==="streak"||(pose==="correct"&&mood==="correct")){
+      hands='<g class="hp-left"><path d="M36 67 Q18 65 11 47" stroke="'+I+'" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="11" cy="47" r="7.8" fill="'+I+'"/></g>'
+        +'<g class="hp-right"><path d="M64 67 Q82 65 89 47" stroke="'+I+'" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="89" cy="47" r="7.8" fill="'+I+'"/></g>';
+    }
     if(pose==="gift"||pose==="trophy"){
       var object=pose==="gift"?
         '<rect x="38" y="74" width="24" height="17" rx="2" fill="#D84A3F"/><rect x="36" y="71" width="28" height="6" rx="2" fill="#ED6554"/>'
@@ -94,6 +105,10 @@ function panda(mood,pose){
     if(mood==="wrong")lips=mouth("idle",50,57,I,A);
     if(pose==="surprise")lips='<ellipse cx="50" cy="58" rx="2.7" ry="3.1" fill="'+A+'"/>';
     if(pose==="laugh")lips=mouth("talk",50,57,I,A);
+    if(pose==="complete"||pose==="streak"||pose==="correct"){
+      lips='<path d="M42 55 Q50 57 58 55 Q57 64 50 64 Q43 64 42 55" fill="'+A+'"/>'
+        +'<path d="M45.5 62 Q50 57.5 54.5 62 Q50 65 45.5 62" fill="#F99A8D"/>';
+    }
     lips='<g class="hp-jaw">'+lips+'</g>';
   }
   var prop=mood==="loading"?loadingBook(50,82):"";
