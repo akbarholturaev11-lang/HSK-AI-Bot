@@ -27,4 +27,8 @@
     <string name="moments_share_text">Забони чинӣ: силсилаи ман оғоз шуд! 🔥</string>
     <string name="moments_share_day">Забони чинӣ: %1$d %2$s 🔥</string>
     <string name="moments_goal_xp">+%1$d XP</string>
+    <!-- ALR-18: goal reached and a new record. -->
+    <string name="moments_line_reached">Ба мақсад расидед!</string>
+    <string name="moments_line_record">Рекорди нав: %1$d рӯз!</string>
+    <string name="moments_next_goal">Мақсади навбатӣ</string>
 </resources>

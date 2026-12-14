@@ -27,4 +27,8 @@
     <string name="moments_share_text">Китайский: моя серия началась! 🔥</string>
     <string name="moments_share_day">Китайский: %1$d %2$s 🔥</string>
     <string name="moments_goal_xp">+%1$d XP</string>
+    <!-- ALR-18: goal reached and a new record. -->
+    <string name="moments_line_reached">Цель достигнута!</string>
+    <string name="moments_line_record">Новый рекорд: %1$d дн.!</string>
+    <string name="moments_next_goal">Следующая цель</string>
 </resources>
