@@ -13,6 +13,11 @@ ALR-16b. Owner brief 2026-12-15. A checkbox records verified local evidence only
 - [x] 1.4 Full unit suite on this branch (scratch worktree at `c1ba0daa`, SQLite, Python 3.12): 6022 passed, 1115 skipped, 16 failed.
   Evidence (2026-12-15): `test_pwa_course_runtime::test_changed_anchor_preserves_the_working_inline_fallback` is the known baseline failure. The other 15 are in `tests/test_native_account_rehearsal.py`. They fail the same way on the merge-base `b5199c29` without this change: 14 failed, 12 passed, `UnboundLocalError` at line 64, where a set comprehension's `table` shadows the module's `table()` under Python 3.12's inlined comprehensions. They are not caused by this change.
 
+## Follow-up fixes
+
+- [x] The course asset route did not list `course-moments.js`, so `/course_v3_data/course-moments.js` answered 404 and the moment module never loaded. It is now in the route's allow list (`app/main.py`).
+  Evidence (2026-12-15): found by the T3 full unit suite (`tests/test_telegram_sdk_asset.py::test_html_course_scripts_and_stylesheets_are_served_by_real_routes`); after the fix that test passes (4 passed, 50 subtests) and `check_analytics_coverage.py --mode pull_request` is valid.
+
 ## Blocked
 
 - 1.3: Playwright browsers cannot be downloaded in the executor's environment (the download hosts are not allowed by its network settings). The tests are written but were not run (pending local run); the owner will run them locally over the whole stack at the end.

@@ -27,6 +27,12 @@ ALR-19. Owner brief 2026-12-15. A checkbox records verified local evidence only.
   Evidence: the Android CI Python checks all pass, run from `android/`: `check_interface_fakes`, `check_named_arguments`, `check_flavor_parity`, `check_play_release_contract`, `check_strings_translated`, `check_palette_matches_miniapp`, `check_stroke_assets`, `check_dictionary_assets`, `check_unresolved_references`, plus `sync_profile_avatar_drawables.mjs --check`.
 - [ ] 3.2 JVM test `YearReviewPlanTest` and direct-flavour UI test `YearReviewScreenTest` (written, not run); `assembleDirectDebug`; emulator screenshots.
 
+## Follow-up fixes
+
+- [x] Full unit suite on the T3 branch (6f8b293d, scratch worktree): 6054 passed, 1123 skipped, 19 failed. Fixed here: the HSK 3.0 map test compiled the map body without its new moment helper (`NameError`), the year copy had no canonical Android source, and the RU intro has no year while UZ/TJ had a `%1$d` slot (the catalog's placeholder check refused it). Fixed on T1 and merged: `course-moments.js` answered 404. Fixed on T2 and merged: `moments.xml` had no canonical source. Left: 14 `tests/test_native_account_rehearsal.py` failures and `test_pwa_course_runtime::test_changed_anchor_preserves_the_working_inline_fallback`, all present at the merge base.
+- [x] The intro is now `{year}-yil natijalaringizni ko'ring!` / «Оцените свой прогресс за год!» / `Натиҷаҳои соли {year}-ро бинед!` with `formatted="false"` in all three, and `YearReviewScreen` puts the year in for the token, so the plan copy stays word for word. The map's moment helper returns the current moment when no local date is known.
+  Evidence (2026-12-15): `i18n_build_all_catalogs.py --check`: 0 stale (69 Android files, 91 artifacts); the i18n, HSK 3.0 map, asset, coverage contract and year review tests: 97 passed, 8 skipped; analytics check valid.
+
 ## Blocked
 
 - 2.2: Playwright browsers cannot be downloaded in the executor's environment (pending local run).

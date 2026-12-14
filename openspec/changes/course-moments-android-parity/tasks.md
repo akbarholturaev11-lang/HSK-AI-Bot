@@ -15,6 +15,11 @@ T2 (Android parity for ALR-16, ALR-16b and ALR-17). Owner brief 2026-12-15. A ch
 - [x] 2.3 Tests written: JVM `app/src/test/.../feature/moments/StreakMomentPlanTest.kt` (DTO parsing, ignition/daily decisions, ledger, line rotation, Russian plural, share link, highlight, the acknowledgement request body, a refused save) and direct-flavour UI `app/src/androidTestDirect/.../feature/moments/StreakMomentScreenTest.kt` (ignition with the goal step, a later day).
 - [ ] 2.4 Run the JVM tests, the UI tests, lint and the direct build; take the emulator screenshots (pending local run).
 
+## Follow-up fixes
+
+- [x] `moments.xml` (UZ/RU/TJ) was authored only under `res/`, so the canonical Android catalog had no owner for it. It now lives in `localization/android/main/values{,-ru,-tg}/moments.xml` and the Android manifest; the catalog counts (66 Android files, 88 artifacts) and the `hsk_course_streak_display_many` call count (2: the celebration and the moment week row) follow.
+  Evidence (2026-12-15): found by the T3 full unit suite; `i18n_build_all_catalogs.py --check`: 0 stale; `tests/test_i18n_all_catalogs.py`, `test_i18n_android_catalog_adoption.py`, `test_i18n_android_remaining_exact_copy_adoption.py`: 19 passed.
+
 ## Blocked
 
 - 2.4: the Android SDK cannot be downloaded in the executor's environment (its network settings do not allow the SDK host), so Gradle cannot build or test the app here. The tests are written but were not run; the owner will run them locally over the whole stack at the end. Required CI (`android-ci.yml`) also runs them on the PR.
