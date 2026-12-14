@@ -63,6 +63,8 @@ object CourseMapper {
                     )
                 },
                 moment = dto.progress.moment,
+                streakFreezes = dto.progress.streakFreezes,
+                streakRepair = dto.progress.streakRepair,
             ),
             user = CourseUser(
                 name = dto.user.name,
