@@ -53,6 +53,21 @@ class IphonePwaAssetVersionTests(unittest.TestCase):
                 self.assertIsNotNone(match)
                 self.assertTrue(match.group(1).endswith("-" + digest))
 
+    def test_pro_assets_use_identical_bytes_in_shared_and_pwa_checkout(self):
+        course = (STATIC / "course-v3.html").read_text()
+        response = Path("app/api/pwa_auth.py").read_text()
+        for directory, stem in (("assets/characters", "hsk-pro-panda"),
+                                ("course_v3_data", "iphone-pwa-inline-pro")):
+            for extension in ("css", "js"):
+                rel = f"{directory}/{stem}.{extension}"
+                digest = git_blob_sha1((STATIC / rel).read_bytes())[:12]
+                pattern = re.escape(rel) + r"\?v=([a-zA-Z0-9_.-]+)"
+                with self.subTest(asset=rel):
+                    raw = re.findall(pattern, course)
+                    self.assertEqual(raw, re.findall(pattern, response))
+                    self.assertEqual(len(raw), 1)
+                    self.assertTrue(raw[0].endswith("-" + digest))
+
     def test_every_pwa_asset_is_served_by_the_app_route(self):
         # Inspect the route's actual allowlist, including dict.fromkeys. The
         # old grep-based check misclassified bundled JS files as unserved.
