@@ -46,6 +46,9 @@ MILESTONE_ACTIONS = {"goal_reached": frozenset({"shown", "goal", "close"}),
 # ALR-05: ``freeze-used:<day>``.
 FREEZE_KEY = re.compile(r"freeze-used:\d{4}-\d{2}-\d{2}")
 FREEZE_ACTIONS = frozenset({"shown", "close"})
+# ALR-22: ``widget-look:<day>``, the Android widget unlock screen (state["widget"]).
+WIDGET_LOOK_KEY = re.compile(r"widget-look:\d{4}-\d{2}-\d{2}")
+WIDGET_LOOK_ACTIONS = frozenset({"shown", "close"})
 RECORD_MIN_DAYS = 7
 YEAR_KEY = re.compile(r"year:(\d{4})")
 YEAR_CARDS = frozenset({"intro", "days", "lessons", "xp", "words", "streak", "level",
@@ -219,6 +222,26 @@ def _acknowledge_year(profile, key: str, action: str, card: str | None) -> list[
     return facts
 
 
+def _acknowledge_widget_look(profile, key: str, action: str) -> list[dict]:
+    """ALR-22: the unlock screen of the look unlocked that day, once."""
+    if action not in WIDGET_LOOK_ACTIONS:
+        return []
+    state = _state(profile)
+    widget = state.get("widget") if isinstance(state.get("widget"), dict) else {}
+    if "widget-look:" + str(widget.get("day")) != key:
+        return []
+    facts = []
+    if widget.get("shown") != key:
+        state["widget"] = {**widget, "shown": key}
+        _store(profile, state)
+        facts.append({"event": "moment_shown", "key": key,
+                      "payload": {"kind": "widget_look", "unlocked": int(widget.get("n") or 0)}})
+    if action == "close":
+        facts.append({"event": "moment_completed", "key": key,
+                      "payload": {"kind": "widget_look", "action": action}})
+    return facts
+
+
 def acknowledge(profile, key: str, action: str, card: str | None = None) -> list[dict]:
     """Apply a client report; returns the analytics facts to record.
 
@@ -230,6 +253,8 @@ def acknowledge(profile, key: str, action: str, card: str | None = None) -> list
         return _acknowledge_year(profile, key, action, card)
     if not isinstance(key, str):
         return []
+    if WIDGET_LOOK_KEY.fullmatch(key):
+        return _acknowledge_widget_look(profile, key, action)
     if MILESTONE_KEY.fullmatch(key):
         kind = MILESTONE_KINDS[key.split(":", 1)[0]]
         if action not in MILESTONE_ACTIONS[kind]:

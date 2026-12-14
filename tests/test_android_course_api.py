@@ -286,6 +286,30 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         await config.save_config(payload)
         await session.commit()
 
+    async def test_map_carries_the_widget_looks_and_the_unlock_report(self):
+        """ALR-22: the widget's unlocked looks reach the Android map, and the
+        unlock screen reports through the study preferences call once."""
+        from app.services import course_moments
+        from app.services.course_gamification_service import CourseGamificationService
+
+        async with self.sessions() as session:
+            token = await self._token(session)
+            profile = await CourseMiniAppProfileService(session).get_or_create(1)
+            course_moments._store(profile, {"widget": {"n": 3, "day": "2026-12-16"}})
+            await session.commit()
+            android = AndroidCourseService(session, _settings())
+            day = datetime(2026, 12, 16).date()
+            with patch.object(CourseGamificationService, "_local_day", return_value=day):
+                before = await android.course_map(token)
+                await android.set_study_preferences(
+                    token, moment=SimpleNamespace(key="widget-look:2026-12-16", action="shown"))
+                after = await android.course_map(token)
+
+        self.assertEqual({"unlocked": 3, "total": 19, "newest_day": "2026-12-16",
+                          "moment_key": "widget-look:2026-12-16"}, before["progress"]["widget_looks"])
+        self.assertIsNone(before["progress"]["widget_special"])
+        self.assertIsNone(after["progress"]["widget_looks"]["moment_key"])
+
     async def test_map_returns_canonical_progress_and_server_access_state(self):
         async with self.sessions() as session:
             token = await self._token(session)

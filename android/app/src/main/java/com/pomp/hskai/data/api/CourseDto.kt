@@ -230,6 +230,26 @@ data class CourseProgressDto(
     @SerialName("streak_freezes") val streakFreezes: StreakFreezesDto? = null,
     /** ALR-05: the Pro learner's monthly repair offer. */
     @SerialName("streak_repair") val streakRepair: StreakRepairDto? = null,
+    /** ALR-22: the widget panda looks unlocked by streak days. */
+    @SerialName("widget_looks") val widgetLooks: WidgetLooksDto? = null,
+    /** ALR-22: the widget's special state (new_user, comeback, streak_broken), or null. */
+    @SerialName("widget_special") val widgetSpecial: WidgetSpecialDto? = null,
+)
+
+/** ALR-22: exact server counts; [newestDay] is when the newest look was unlocked. */
+@Serializable
+data class WidgetLooksDto(
+    @SerialName("unlocked") val unlocked: Int = 0,
+    @SerialName("total") val total: Int = 0,
+    @SerialName("newest_day") val newestDay: String? = null,
+    /** The once-only unlock screen's report key (`widget-look:<day>`), or null. */
+    @SerialName("moment_key") val momentKey: String? = null,
+)
+
+@Serializable
+data class WidgetSpecialDto(
+    @SerialName("kind") val kind: String = "",
+    @SerialName("streak") val streak: Int = 0,
 )
 
 /** Exact CourseGamificationService reward-chest snapshot used by Mini App. */

@@ -67,7 +67,7 @@ class MomentAck(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     key: str = Field(
-        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}|freeze-used:\d{4}-\d{2}-\d{2})$",
+        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}|(freeze-used|widget-look):\d{4}-\d{2}-\d{2})$",
         max_length=32,
     )
     action: Literal["shown", "goal", "close", "share", "done"]

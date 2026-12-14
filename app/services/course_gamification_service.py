@@ -11,6 +11,7 @@ from app.services.course_miniapp_access_service import CourseMiniAppAccessServic
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
 from app.services import course_streak_freeze as freezes
+from app.services import course_widget_looks as widget_looks
 from app.services.course_moments import (
     goal_bonus, pending_moment, plan_after_award, plan_freeze_used, plan_milestone,
 )
@@ -125,6 +126,10 @@ class CourseGamificationService:
         plan_after_award(profile, day=day, streak=streak, previous_streak=previous_streak,
                          previous_activity_date=resumed_from,
                          first_activity_today=first_activity_today)
+        # ALR-22: each streak day unlocks the next widget panda look.
+        widget_looks.unlock_on_award(profile, day=day, streak=streak, previous_longest=previous_longest,
+                                     previous_activity_date=resumed_from,
+                                     first_activity_today=first_activity_today)
         freeze_earned = freezes.earn_for_streak(profile, streak=streak, first_activity_today=first_activity_today)
         plan_freeze_used(profile, day=day, streak=streak, days=len(frozen_days),
                          remaining=freezes.reserve(profile))
@@ -281,6 +286,8 @@ class CourseGamificationService:
             "moment": pending_moment(profile, day),
             # ALR-05: the freeze reserve, this week's covered days, the Pro repair.
             **freezes.snapshot_fields(profile, day, week_start, is_pro=self._is_pro(user)),
+            # ALR-22: the widget's unlocked panda looks and its special state.
+            **widget_looks.snapshot_fields(profile, day, display_streak=display_streak),
             "reward_chest": {
                 "ready": chest_ready,
                 "progress": chest_progress,

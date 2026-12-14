@@ -4,6 +4,8 @@ import com.pomp.hskai.data.api.AndroidHintDto
 import com.pomp.hskai.data.api.CourseMomentDto
 import com.pomp.hskai.data.api.StreakFreezesDto
 import com.pomp.hskai.data.api.StreakRepairDto
+import com.pomp.hskai.data.api.WidgetLooksDto
+import com.pomp.hskai.data.api.WidgetSpecialDto
 
 /** Where the learner stands on a node of the path. */
 enum class LessonStatus { DONE, CURRENT, LOCKED }
@@ -89,6 +91,9 @@ data class CourseProgress(
     val streakFreezes: StreakFreezesDto? = null,
     /** ALR-05: the Pro learner's monthly repair offer, or null. */
     val streakRepair: StreakRepairDto? = null,
+    /** ALR-22: the widget panda looks and the widget's special state, as the server sent them. */
+    val widgetLooks: WidgetLooksDto? = null,
+    val widgetSpecial: WidgetSpecialDto? = null,
 ) {
     val hasRewardChest: Boolean get() = rewardChest?.ready == true
 }

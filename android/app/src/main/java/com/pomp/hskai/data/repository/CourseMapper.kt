@@ -65,6 +65,8 @@ object CourseMapper {
                 moment = dto.progress.moment,
                 streakFreezes = dto.progress.streakFreezes,
                 streakRepair = dto.progress.streakRepair,
+                widgetLooks = dto.progress.widgetLooks,
+                widgetSpecial = dto.progress.widgetSpecial,
             ),
             user = CourseUser(
                 name = dto.user.name,

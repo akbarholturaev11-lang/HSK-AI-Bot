@@ -1862,6 +1862,26 @@ private fun AppRoot(
                                         },
                                     )
                                 }
+                                // ALR-22: the widget panda today's streak day unlocked, once,
+                                // idle only and after every other moment on the course home.
+                                var lookClosed by remember { mutableStateOf<String?>(null) }
+                                val lookOffer = courseState.map?.progress?.widgetLooks
+                                    ?.takeIf {
+                                        WidgetLookUnlockPlan.valid(it) && it.momentKey != lookClosed &&
+                                            idleMoment == null && yearKey == null && repairOffer == null && momentIdle
+                                    }
+                                val lookKey = lookOffer?.momentKey
+                                if (lookOffer != null && lookKey != null) {
+                                    WidgetLookUnlockScreen(
+                                        looks = lookOffer,
+                                        report = { action ->
+                                            app.applicationScope.launch {
+                                                app.studyPreferencesRepository.reportMoment(lookKey, action)
+                                            }
+                                        },
+                                        onDone = { lookClosed = lookKey },
+                                    )
+                                }
                                 // One sheet at a time: onboarding/study prompts
                                 // first, then the next part waits on the map.
                                 nextPartSheet?.let { offer ->

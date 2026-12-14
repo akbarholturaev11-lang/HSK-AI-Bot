@@ -3,6 +3,7 @@ package com.pomp.hskai.widget
 import java.time.ZonedDateTime
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 
@@ -35,11 +36,11 @@ enum class WidgetVisualState(val urgency: Int, val variants: Int) {
 /**
  * Rare moments that outrank both a finished day and the clock.
  *
- * Only [MILESTONE] has a signal today: a finished day whose server-owned
- * streak has landed on a round number. The other four are named so the
- * resolver, the art map and the priority order can grow without a second
- * migration — nothing emits them, because no local or server field reports
- * them and inventing one would put a lie on the home screen.
+ * [MILESTONE] is a finished day whose server-owned streak has landed on a
+ * round number. ALR-22: [NEW_USER], [COMEBACK] and [STREAK_BROKEN] come only
+ * from the server's `widget_special` (the first streak day, a return after a
+ * long break, a lost streak before today's lesson). [SEASONAL] has no
+ * producer, because inventing one would put a lie on the home screen.
  */
 enum class WidgetSpecialKind { MILESTONE, STREAK_BROKEN, COMEBACK, NEW_USER, SEASONAL }
 
@@ -106,11 +107,44 @@ object WidgetVisualResolver {
         }
         val special = if (phase == "completed" &&
             (personal?.goalState == "met" || personal?.planCompleted == true) && streak in MILESTONE_DAYS)
-            WidgetSpecialState(WidgetSpecialKind.MILESTONE, streak) else null
+            WidgetSpecialState(WidgetSpecialKind.MILESTONE, streak)
+            else if (active) serverSpecial(session.snapshot, secured) else null
         val tier = when { !active || streak == 0 -> 0; streak <= 2 -> 1; streak < 30 -> 2; else -> 3 }
-        return WidgetVisual(state, variantFor(state, session.epoch, now.toLocalDate().toString()), special,
+        return WidgetVisual(state, lookFor(state, session.epoch, now.toLocalDate(), session.snapshot), special,
             phase, personal?.reason, tier, secured,
             active && streak > 0 && !secured && phase == "study_time_reached", returnBand)
+    }
+
+    /**
+     * ALR-22: the server's special state. A lost streak is only drawn while
+     * today is not yet secured; the first day and a comeback only once it is.
+     */
+    private fun serverSpecial(snapshot: WidgetSnapshot?, secured: Boolean): WidgetSpecialState? {
+        val facts = snapshot ?: return null
+        val kind = when (facts.special) {
+            "new_user" -> WidgetSpecialKind.NEW_USER
+            "comeback" -> WidgetSpecialKind.COMEBACK
+            "streak_broken" -> WidgetSpecialKind.STREAK_BROKEN
+            else -> return null
+        }
+        if ((kind == WidgetSpecialKind.STREAK_BROKEN) == secured) return null
+        return WidgetSpecialState(kind, facts.specialStreak.coerceAtLeast(0))
+    }
+
+    /**
+     * ALR-22: which drawing of [state] to show. Only looks the server counts
+     * as unlocked are in play; the newest one is featured on the day it was
+     * unlocked and the next whenever the widget is in its state. Without the
+     * server's count every drawing stays in play, exactly as [variantFor].
+     */
+    fun lookFor(state: WidgetVisualState, key: String, day: LocalDate, snapshot: WidgetSnapshot?): Int {
+        val unlocked = snapshot?.looksUnlocked
+        val newest = WidgetArt.newestLook(unlocked)
+        val newestDay = snapshot?.newestLookDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        if (newest != null && newest.first == state && newestDay != null &&
+            (newestDay == day || newestDay == day.minusDays(1))) return newest.second
+        val pool = WidgetArt.unlockedVariants(state, unlocked)
+        return pool[(fnv1a("$key|$day|${state.name}") % pool.size).toInt()]
     }
 
     /** Legacy caches lack a confirmed binding and can only render neutral art. */
