@@ -14,6 +14,11 @@ depends_on = None
 
 
 def upgrade():
+    # Like 0154: tolerate QA runners that create the latest metadata first.
+    # Production still receives the missing column as an additive ALTER.
+    columns = {column["name"] for column in sa.inspect(op.get_bind()).get_columns("course_miniapp_profiles")}
+    if "moment_state" in columns:
+        return
     with op.batch_alter_table("course_miniapp_profiles") as batch:
         batch.add_column(sa.Column("moment_state", sa.Text(), nullable=True))
 
