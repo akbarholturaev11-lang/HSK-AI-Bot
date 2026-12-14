@@ -18,6 +18,10 @@ ALR-16b. Owner brief 2026-12-15. A checkbox records verified local evidence only
 - [x] The course asset route did not list `course-moments.js`, so `/course_v3_data/course-moments.js` answered 404 and the moment module never loaded. It is now in the route's allow list (`app/main.py`).
   Evidence (2026-12-15): found by the T3 full unit suite (`tests/test_telegram_sdk_asset.py::test_html_course_scripts_and_stylesheets_are_served_by_real_routes`); after the fix that test passes (4 passed, 50 subtests) and `check_analytics_coverage.py --mode pull_request` is valid.
 
+## Follow-up fixes
+
+2026-12-15: GitHub's postgres-locks-and-migrations job failed on the migration rehearsal (`test_empty_qa_table_selection_runs_real_0103_through_reviewed_head_ddl`): it builds the latest metadata, then replays the migrations, so 0170 hit an existing `moment_state` column. 0170 (from the plan PR #436) now skips the column when it already exists, like 0154 and 0171. Before: 1 failed on scratch PostgreSQL 127.0.0.1:55439; after: passed, and `tests/test_admin_pwa_postgres.py` with the moment tests: 48 passed.
+
 ## Blocked
 
 - 1.3: Playwright browsers cannot be downloaded in the executor's environment (the download hosts are not allowed by its network settings). The tests are written but were not run (pending local run); the owner will run them locally over the whole stack at the end.
