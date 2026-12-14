@@ -10,6 +10,9 @@ ALR-16b. Owner brief 2026-12-15. A checkbox records verified local evidence only
   Evidence: passes, with `test_iphone_pwa_asset_versions.py`, the i18n suite (`test_i18n*.py`) and `test_course_moments.py`. `i18n_build_all_catalogs.py --check`: 0 stale; `i18n_baseline_guard.py`: 0 blockers. The `course-v3.html` line count is unchanged, so no re-anchoring was needed. The copy1 hashes in `miniapp_inline_map_migration.json` were updated for the new d3/d14 values.
 - [ ] 1.3 Browser checks: `tests/e2e/test_lesson_streak_celebration.py` (rewritten: day 6, checkpoint, days 1/2/6/7/8/21 in UZ/RU/TJ, no real week, already counted) and the PWA lesson-completion case in `tests/e2e/test_pwa_course_moments.py` (Chromium and WebKit); screenshots.
 
+- [x] 1.4 Full unit suite on this branch (scratch worktree at `c1ba0daa`, SQLite, Python 3.12): 6022 passed, 1115 skipped, 16 failed.
+  Evidence (2026-12-15): `test_pwa_course_runtime::test_changed_anchor_preserves_the_working_inline_fallback` is the known baseline failure. The other 15 are in `tests/test_native_account_rehearsal.py`. They fail the same way on the merge-base `b5199c29` without this change: 14 failed, 12 passed, `UnboundLocalError` at line 64, where a set comprehension's `table` shadows the module's `table()` under Python 3.12's inlined comprehensions. They are not caused by this change.
+
 ## Blocked
 
 - 1.3: Playwright browsers cannot be downloaded in the executor's environment (the download hosts are not allowed by its network settings). The tests are written but were not run (pending local run); the owner will run them locally over the whole stack at the end.
