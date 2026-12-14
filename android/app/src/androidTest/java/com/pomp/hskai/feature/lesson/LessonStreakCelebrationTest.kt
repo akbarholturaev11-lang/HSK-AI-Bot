@@ -160,9 +160,12 @@ class LessonStreakCelebrationTest {
         compose.onNodeWithText(days).assertDoesNotExist()
         compose.onNodeWithText(next).performClick()
         waitForText(days)
-        // ALR-16b: the streak scene is the full-screen moment; its count rolls
-        // from 5 up to 6, and its own button closes it.
-        waitForText("6")
+        // ALR-16b: the streak scene is the full-screen moment. Its count rolls
+        // from 5 to 6 inside a clipped box, so the test checks that the
+        // server's 6 is drawn, not where the roll currently sits.
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodes(hasText("6")).fetchSemanticsNodes().isNotEmpty()
+        }
         assertEquals(0, exits)
         tapMomentButton()
         compose.waitUntil(timeoutMillis = 4_000) { exits == 1 }
