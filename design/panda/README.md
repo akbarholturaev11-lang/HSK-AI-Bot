@@ -35,7 +35,7 @@ on Continue. Leave the learner in control.
 - Keep the head frontal for feedback. For curiosity tilt around (50,62);
   watch with the pupils first. A tilt is **not** a turnaround. Three-quarter
   and side views need separately reviewed silhouettes before any yaw beyond
-  this rig. No costumes, scarf/halo replacement or new cast design here.
+  this rig. The existing scarf and Pro halo are role accessories, not new identities.
 - Web dock 92 × 100 CSS px nominal, secondary feedback 46 × 46, result
   92 × 92. Fit rather than stretch. The bubble, options and Continue own
   layout and taps. No extra text, overlay, remote image or audio dependency.
@@ -48,8 +48,10 @@ on Continue. Leave the learner in control.
 | Surface | Source and decision |
 |---|---|
 | Web, iPhone PWA, Telegram lesson | `app/static/course-v3.html` shares `assets/characters/hsk-character-{pack,motion}.js`. Previously whole-body effects could play in both feedback slots. Now one articulated coach owns the reaction and its small echo is still. |
-| Course map, cutscenes, Pro and practice | Inline `pandaChar`, `hsk-pro-panda.js`, `course_v3_data/iphone-pwa-inline-pro.js`, `hsk-study-preparing.js`, `hsk-practice-coach.js` coexist. Retain existing entry timing, character selection, Pro and launch art contracts; do not silently swap the scarf or premium variant. |
-| Android Play/Direct | `core/design/components/HskCharacters.kt` is the matching lesson drawing. `PandaGesture.kt` drives it only through the lesson presenter. `feature/course/PandaMascot.kt`, `feature/limit/ProPanda.kt`, onboarding/LI raster art, Direct checkout PNGs and `widget/WidgetPandaArt.kt` remain separate. Profile drawables still derive from the static pack. |
+| Shared Web, iPhone PWA, Telegram course | Everyday course-map and tour art uses the canonical front-view rig. Cape flight, roll and legacy cinematic poses retain their existing drawings. Voice Orb, approved profile art and the stage logic are unchanged. |
+| Onboarding (both browser routes) | The shared guide wardrobe preserves the scarf, book and pencil. Selection acknowledges with a bounded nod/writing follow-through. Focus, tracks, login and progress remain unchanged. |
+| Web Pro / Trial / checkout | Existing Pro lazy loader and shared asset tokens. Golden card, book, halo and verified exit-offer red ticket use the canonical silhouette. Generic Pro cannot select the offer-only ticket. Older standalone or cached clients retain the existing fallback drawing. |
+| Android Play/Direct | Lesson, course, onboarding and Pro use the common Panda stage. Native completion already has its own landing and retains ownership. |
 | Desktop | `desktop/ui/css/app.css` and `workspace.css` use different CSS parts. Audit only per freeze. No runtime added. |
 
 Design references: [character development](https://blog.duolingo.com/building-character/),
@@ -88,13 +90,15 @@ daily streak and checkpoint/level presenters in charge.
 | 9 Lesson | Real answer buttons, result CTA, confirmed chest and reduced/no-motion fallback exercised in `tests/e2e/test_pwa_panda_motion.py` against mocked transport. No real learner/reward calls. |
 | 10 Adapters | Shared Web and Android Play/Direct tests. Native completion remains separate. Signed export, cross-runtime parity, offline cache/eviction and full screen replacement are pending; Desktop blocked by freeze. |
 | 11 Device | Required: installed iPhone PWA, Telegram WebView, Play and Direct on physical devices. Check interruption, audio stop/background, repeated failures, one-heart, duplicate save, no-network reopen, dynamic motion preference and return navigation. Not verified. |
-| 12 Performance / UX | No new network hop, no indefinite foreground lesson coach loop; main gestures finish within 2.3s. Compare cold/warm paint, dropped frames, peak RAM, CPU and battery against this baseline on weak hardware; reject any obstructed option, displaced CTA, stale expression or added wait. Hardware profiles, visual acceptance and required CI are release gates. |
+| 12 Performance / UX | No new API request; onboarding reuses the versioned same-origin pack. No indefinite foreground lesson coach loop; main gestures finish within 2.3s. Compare cold/warm paint, dropped frames, peak RAM, CPU and battery against this baseline on weak hardware; reject any obstructed option, displaced CTA, stale expression or added wait. Hardware profiles, visual acceptance and required CI are release gates. |
 
 Run focused checks from repo root:
 
 ```sh
 python -m pytest -q tests/test_course_character_assets.py tests/test_iphone_pwa_asset_versions.py tests/e2e/test_lesson_streak_celebration.py tests/e2e/test_pwa_panda_motion.py
 PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_pwa_panda_motion.py -k authenticated
+python -m pytest -q tests/e2e/test_li_onboarding_loading.py tests/e2e/test_li_onboarding_runtime.py tests/e2e/test_pwa_inline_pro.py
+python scripts/build_pwa_icon_subset.py --check
 (cd android && ./gradlew :app:testPlayDebugUnitTest :app:testDirectDebugUnitTest)
 ```
 

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "SOURCE_CLASSIFIED_ALL_EXPLICIT_LANG_EQUALS_BRANCH_LINES_NOT_RUNTIME_VALIDATION",
   "source": "app/static/course-v3.html",
-  "source_revision": "097acceda2e77dfabac2354e52620b9982aaa7b6",
+  "source_revision": "5d34fd4a6754137a6abffe56536de79104606a81",
   "counting_note": "60 unique physical source lines cover all 126 current LANG ==/=== literal-locale predicates in course-v3.html after main integration and the reviewed PWA browser bridge. Multiple predicates per line remain one classification; source review only, not runtime UI verification. Reviewed PWA browser and shake line shifts against the exact current source blob; the reviewed locale predicate inventory remains unchanged.; 2026-11-04 iPhone PWA-only immediate practice loader adds 20 non-locale lines before the last reviewed access predicate; that predicate now resides at source line 8277.; 2026-11-09 performance audit: re-anchored all 62 reviewed LANG branches using exact, unchanged source lines after progressive loading additions; 130 predicates unchanged.; 2026-11-09 PWA profile memory reuse re-reviewed: identical 62 locale predicate source lines, 130 branches unchanged.; 2026-11-09 PWA Voice quota local failure/retry: retained 62 reviewed literal-locale source lines and 130 predicates, re-anchored exact lines after scoped status UX edit. 2026-11-16: lesson sheet header no longer renders the fixed 你好 greeting line (owner request), so its lesson_example_translation classification and two predicates were removed; remaining 61 lines/128 predicates re-anchored by exact unchanged source identity after the next-part sheet handoff. 2026-11-17 UIUX-007 adaptive review overlay: added the server-planned personal review module (no LANG literal-locale predicates) and one-line hooks; all 61 classified source lines and 128 predicates re-anchored by exact unchanged source identity. 2026-11-20: PWA confirmed first-part result uses the local course catalog; each previously classified predicate line is unchanged and re-anchored. 2026-11-22: PWA edge swipe-back fix (one gesture = one back step) added non-locale NavBack/RESOURCE lines; every classified line is byte-identical and re-anchored, 61 lines/128 predicates unchanged. 2026-11-23: PWA-only real-user launch timing beacon (perf task 1.4) added non-locale lines; every classified line is byte-identical and re-anchored, 61 lines/128 predicates unchanged. 2026-12-06: Learning Loop 3.3 in-lesson scene/mission module, result composition and Profile words block added catalog-only copy (no LANG literal-locale predicates); every classified line is byte-identical and re-anchored, 61 lines/128 predicates unchanged. 2026-12-07: Learning Loop scene staging (place backdrop, cast partner, background audio preload) added non-locale lines only; every classified line is byte-identical and re-anchored, 61 lines/128 predicates unchanged. 2026-12-07: Learning Loop role voices (task 2.3: owner-bound line audio by position, background preload with plain-voice fallback) added non-locale lines only; every classified line is byte-identical and re-anchored, 61 lines/128 predicates unchanged. 2026-12-07 Learning Loop 4.1: the word-meaning question fallback moved unchanged from cardWordMeaning into the shared meaningQuestion() helper (line 5834), which the common probe card reuses; other reviewed lines re-anchored by exact unchanged text; 61 lines and 128 predicates unchanged. 2026-12-07 Learning Loop 4.2: passive exit/audio/fallback observation helpers, the PWA observe route and their hooks were added; no locale line changed; all reviewed lines re-anchored by exact unchanged text; 61 lines and 128 predicates unchanged. Learning Loop probe shown acknowledgement adds no locale predicates or lesson read; current anchors retain exact source-line identity. 2026-12-14: profile layout/styling shifted the anchors; all classified lines were re-anchored by exact source identity. 2026-12-14: Web settings and goal picker move unchanged reviewed source lines. 2026-12-14: Today plan refresh uses existing localized retry copy and retains the exact reviewed locale and lesson-read lines. 2026-12-14: Profile block ordering preserves all existing locale and lesson-read anchors. 2026-12-14: Enlarged existing avatar previews and styled Learning Loop progress; locale and lesson-read anchors are unchanged. 2026-12-13 NXT-019/NXT-022 web parity (Telegram inline Pro loader, shared XP/streak and profile layout, verified chip count, press feedback): no locale line changed; all reviewed lines re-anchored by exact unchanged text; 61 lines and 128 predicates unchanged. 2026-12-14: the Telegram photo explanation (avatarEdit) was removed with the NXT-001 resource follow-up; every remaining line re-anchored by exact source text.",
   "coverage_note": "Current PWA implementation source only: all LANG ==/=== 'uz'|'ru'|'tj' predicates are classified; added PWA unavailable-practice error fallback is canonical; lesson/grade/Pro/auth unaffected. All other localized source expressions, dynamic content and rendered UI require separate QA. 2026-12-15: Verified all 60 original LANG lines are byte-identical after re-anchoring for Panda presentation hooks.",
   "classifications": [
@@ -263,7 +263,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8001,
+      "line": 8002,
       "anchor": "LANG===\"ru\"",
       "category": "error_recovery_copy",
       "reason": "Rating retry-loading CTA Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -271,7 +271,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8006,
+      "line": 8007,
       "anchor": "LANG===\"ru\"",
       "category": "time_formatting_copy",
       "reason": "Countdown abbreviations require locale-aware formatter",
@@ -279,7 +279,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8007,
+      "line": 8008,
       "anchor": "LANG===\"ru\"",
       "category": "time_formatting_copy",
       "reason": "Hours/minutes countdown format keeps its locale-specific hour abbreviation",
@@ -287,7 +287,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8184,
+      "line": 8185,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Rating page heading if friends tab not selected",
@@ -295,7 +295,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8203,
+      "line": 8204,
       "anchor": "LANG===\"ru\"",
       "category": "referral_copy",
       "reason": "Joined and active user counts; preserve referral count calculation",
@@ -303,7 +303,7 @@
       "predicate_occurrences": 4
     },
     {
-      "line": 8225,
+      "line": 8226,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Weekly podium Top-5 heading preserves the exact canonical UZ/RU/TJ catalog/fallbacks; authenticated PWA now retains the heading for 0-4 users including a genuine neutral empty region (no fabricated users) with matching initial slot heights, while Telegram Mini App retains its old empty/short-list behavior.",
@@ -311,7 +311,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8240,
+      "line": 8241,
       "anchor": "LANG===\"ru\"",
       "category": "feedback_copy",
       "reason": "Copy-success toast Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -319,7 +319,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8262,
+      "line": 8263,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Telegram username missing warning Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -327,7 +327,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8274,
+      "line": 8275,
       "anchor": "LANG===\"ru\"",
       "category": "cooldown_copy",
       "reason": "Challenge-rate-limit message uses minutes variable",
@@ -335,7 +335,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8275,
+      "line": 8276,
       "anchor": "LANG===\"tj\"",
       "category": "cooldown_copy",
       "reason": "Tajik branch of duel cooldown with interpolated minutes",
@@ -343,7 +343,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8282,
+      "line": 8283,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel recipient not eligible warning Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -351,7 +351,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8293,
+      "line": 8294,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel invitation submission failure Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -359,7 +359,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8294,
+      "line": 8295,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel request network failure fallback Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -367,7 +367,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8342,
+      "line": 8343,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel rejection state label Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -375,7 +375,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8448,
+      "line": 8449,
       "anchor": "LANG===\"ru\"",
       "category": "navigation_copy",
       "reason": "Copy preset invitation text action",
@@ -383,7 +383,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8450,
+      "line": 8451,
       "anchor": "LANG===\"ru\"",
       "category": "navigation_copy",
       "reason": "Write a message action",
@@ -391,7 +391,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8460,
+      "line": 8461,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Send invitation message action",
@@ -399,7 +399,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8461,
+      "line": 8462,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Invite friend modal title",
@@ -407,7 +407,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8462,
+      "line": 8463,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Share via Telegram instruction body",
@@ -415,7 +415,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8463,
+      "line": 8464,
       "anchor": "LANG===\"ru\"",
       "category": "referral_copy",
       "reason": "Active/joined invite counters; preserve numeric business rules",
@@ -423,7 +423,7 @@
       "predicate_occurrences": 4
     },
     {
-      "line": 8470,
+      "line": 8471,
       "anchor": "LANG===\"ru\"",
       "category": "loading_copy",
       "reason": "Referral URL loading state",
@@ -431,7 +431,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8476,
+      "line": 8477,
       "anchor": "LANG===\"ru\"",
       "category": "error_recovery_copy",
       "reason": "Failed invite-link retrieval fallback",
@@ -439,7 +439,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8491,
+      "line": 8492,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Learner level label on friend profile",
@@ -447,7 +447,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8505,
+      "line": 8506,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Weekly leaderboard rival comparison heading Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -455,7 +455,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8974,
+      "line": 8975,
       "anchor": "profile-title",
       "category": "profile_copy",
       "reason": "Profile heading",
@@ -463,7 +463,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 9246,
+      "line": 9247,
       "anchor": "LANG===\"ru\"",
       "category": "loading_copy",
       "reason": "Resource iframe loading placeholder Local catalog lookup with the exact RU/TJ/UZ inline fallback; existing runtime branch, completion, formatting and physical source line preserved.",
@@ -471,7 +471,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 9373,
+      "line": 9374,
       "anchor": "courseLoadError.title",
       "category": "error_recovery_copy",
       "reason": "PWA-only blocked unported practice route displays the existing canonical course loading error, preserving exact UZ/RU/TJ fallback. Does not open an unsigned Telegram page; source classification only, not runtime QA.",
@@ -479,7 +479,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 10088,
+      "line": 10089,
       "anchor": "LANG===\"ru\"",
       "category": "access_copy",
       "reason": "Test entitlement/limit progress label",

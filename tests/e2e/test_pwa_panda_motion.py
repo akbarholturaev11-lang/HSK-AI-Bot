@@ -24,6 +24,8 @@ def open_lesson(page):
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"),
               wait_until="networkidle")
     page.wait_for_function("() => !!(window.MAP && MAP.units)")
+    expect(page.locator(".pmasc .hp-course .hp-head").first).to_be_visible()
+    assert page.locator(".pmasc .hp-course").first.get_attribute("aria-hidden") == "true"
     page.evaluate("""() => {
         Flow.queue = Array.from({length: 8}, () => ({
             type:'meaning_guess', title:'Ma’nosini tanlang', prompt:'你好',
@@ -163,6 +165,7 @@ def test_pwa_authenticated_document_lesson_on_configured_mobile_engine():
             mobile.route("**/*", serve)
             mobile.goto(ORIGIN + "/iphone-pwa/course?lang=uz", wait_until="domcontentloaded")
             mobile.wait_for_function("() => !!(window.MAP && MAP.units && window.HSKCharacterMotion)")
+            expect(mobile.locator(".pmasc .hp-course .hp-head").first).to_be_visible()
             mobile.evaluate("""() => {
                 Flow.queue=[{type:"meaning_guess",prompt:"我",options:["Men","U"],correct_index:0}];
                 Flow.i=0;Flow.streak=0;

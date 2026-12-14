@@ -121,7 +121,7 @@ button:disabled{cursor:default}
 @keyframes stageEnter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .pd-writing-arm{transform-origin:70px 70px;animation:pdWave 1.2s .2s ease-in-out both}
 @keyframes pdWave{0%,100%{transform:rotate(0)}22%,62%{transform:rotate(-13deg)}42%,82%{transform:rotate(7deg)}}
-.panda.is-pleased .pd-core{animation:pdNod .55s ease-in-out}
+.hp-guide .pd-breathe{animation-iteration-count:1}.panda.is-pleased .pd-core{animation:pdNod .55s ease-in-out}
 .panda.is-pleased .pd-writing-arm{animation:pdWave .75s ease-in-out}
 .pd-smile{display:none}.panda.is-pleased .pd-open-eyes{display:none}.panda.is-pleased .pd-smile{display:block}
 @keyframes pdNod{0%,100%{transform:translateY(0)}35%{transform:translateY(-3px) rotate(-2deg)}65%{transform:translateY(1px) rotate(1deg)}}
@@ -145,6 +145,7 @@ button:disabled{cursor:default}
     <button class="cta" id="cta" type="button" onclick="nextBtn()">Boshlash</button>
   </footer>
 </div>
+<script src="/assets/characters/hsk-character-pack.js?v=20261215-a78a945dd0a5"></script>
 <script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script>
 <script>
 var params=new URLSearchParams(location.search||"");
@@ -191,6 +192,7 @@ function icon(name){
 }
 /* Reuse the course's Li panda proportions and colours for a consistent guide. */
 function panda(m){
+  if(window.HSKCharacters&&HSKCharacters.pandaWardrobe)return HSKCharacters.pandaWardrobe("guide",m==="cheer"?"cheer":"write");
   var happy=m==="cheer",INK="#2B2620",FACE="#FFFDF7",CREAM="#FFF4DE",DEEP="#D4B27C";
   var eyes=happy?'<path d="M32 35q6-7 12 0M56 35q6-7 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':
     '<circle cx="38" cy="34" r="4.8" fill="#fff"/><circle cx="62" cy="34" r="4.8" fill="#fff"/><circle cx="38.6" cy="34.8" r="2.7" fill="'+INK+'"/><circle cx="61.4" cy="34.8" r="2.7" fill="'+INK+'"/><circle cx="39.8" cy="33.2" r="1.1" fill="#fff"/><circle cx="62.6" cy="33.2" r="1.1" fill="#fff"/><rect class="pd-blink" x="32" y="28" width="12" height="12" rx="5" fill="'+INK+'"/><rect class="pd-blink" x="56" y="28" width="12" height="12" rx="5" fill="'+INK+'"/>';

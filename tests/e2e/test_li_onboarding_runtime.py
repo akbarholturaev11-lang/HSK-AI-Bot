@@ -246,6 +246,11 @@ def _advance_to_profile(page, *, chosen_track="hsk20", guest=False):
         assert page.locator('img[src*="hsk30-course-books.jpg"]').is_visible()
     page.locator("#footer .cta").click()  # level
     page.locator(".choices .lv").nth(0 if chosen_track == "hsk30" else 1).click()
+    mascot = page.locator("#guidePanda")
+    assert mascot.locator(".hp-guide .hp-scarf").is_visible()
+    assert mascot.locator(".hp-head circle[cx='50'][cy='40'][r='29']").count() == 1
+    assert mascot.locator(".pd-notebook").is_visible()
+    assert mascot.evaluate("el => el.classList.contains('is-pleased')")
     page.locator("#footer .cta").click()  # multi-goal
     page.locator(".choices .lv").nth(0).click()  # HSK exam
     page.locator(".choices .lv").nth(2).click()  # travel (demo GOALS order)

@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/assets/characters/hsk-character-motion.css?v=20260921c">
 <link rel="stylesheet" href="/assets/characters/hsk-lesson-presentation.css?v=20261123-c588ca1cdad7">
 <link rel="stylesheet" href="/course_v3_data/design-tokens.css?v=20261015-card-surface-1">
-<script src="/assets/characters/hsk-character-pack.js?v=20261215-54334f955726"></script>
+<script src="/assets/characters/hsk-character-pack.js?v=20261215-a78a945dd0a5"></script>
 <script src="/assets/characters/hsk-character-motion.js?v=20261215-ee0d3d0a12b1"></script>
 <script src="/assets/characters/hsk-study-preparing.js?v=20261009-compact-1"></script>
 <script src="/assets/characters/hsk-lesson-presentation.js?v=20261123-9154d4b85204"></script>
@@ -2737,10 +2737,10 @@ function loadTelegramInlinePro(){
     });
   }
   TG_INLINE_PRO_LOAD=Promise.all([
-    add("link",{rel:"stylesheet",href:"/course_v3_data/iphone-pwa-inline-pro.css?v=20261214-8ad90624efcf"}),add("link",{rel:"stylesheet",href:"/assets/characters/hsk-pro-panda.css?v=20261214-b48b02e34932"}),window.HSKProPanda?null:add("script",{src:"/assets/characters/hsk-pro-panda.js?v=20261214-4395f420130b"}),
+    add("link",{rel:"stylesheet",href:"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4"}),add("link",{rel:"stylesheet",href:"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880"}),window.HSKProPanda?null:add("script",{src:"/assets/characters/hsk-pro-panda.js?v=20261215-cc5a39a30518"}),
     /* split URL: the PWA server injects this script only when its literal URL is absent */window.HSKSubscriptionPresentation?null:add("script",{src:"/course_v3_data/hsk-subscription-presentation"+".js?v=20261128-fb4f323eb5f7"})
   ]).then(function(){
-    return add("script",{src:"/course_v3_data/iphone-pwa-inline-pro.js?v=20261214-f5ae125b582c"});
+    return add("script",{src:"/course_v3_data/iphone-pwa-inline-pro.js?v=20261215-3bc551a0f23f"});
   }).then(function(){
     if(!window.HSKPwaInlinePro)throw Error("inline_pro_unavailable");
     return window.HSKPwaInlinePro;
@@ -7896,6 +7896,7 @@ function pandaChar(mood,opts){
      land — qo'nish: tizza bukilgan, qo'llar muvozanat uchun yon tomonda;
      roll — dumalash: qo'llar qorinni quchoqlagan, oyoqlar yig'ilgan. */
   opts=opts||{};var anim=opts.anim!==false;
+  if((mood==="happy"||mood==="celebrate"||mood==="talk")&&window.HSKCharacters&&HSKCharacters.pandaWardrobe)return HSKCharacters.pandaWardrobe("course",mood,anim);
   var INK="#2B2620",MOUTH="#8E3A31",TONGUE="#E07B72",BLUSH="#F5B8C0",GOLD="#E8B84B",CAPE="#D9433C",CAPE2="#B4342E",FACE="#FFFDF7",CREAM="#FFF4DE",DEEP="#D4B27C";
   var eyes,mouth,armL,armR,decor="",bodyCls,back="",front="",box="0 0 100 106";
   var moodCls=String(mood||"happy").replace(/[^a-z0-9_-]/gi,"");
