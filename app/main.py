@@ -2775,7 +2775,7 @@ async def v3_clientlog(request: Request):
 
 
 async def _course_year_review_home_moment(session, user_id, profile, local_date, current):
-    """ALR-19: the map's moment; today's ignition first, then the year in review."""
+    """ALR-19: the map's moment; today's pending moment first, then the year in review."""
     from datetime import date as _date
 
     from app.services import course_year_review

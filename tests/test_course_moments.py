@@ -1,4 +1,4 @@
-"""ALR-15/16/17: once-only ignition moment and the streak goal asked at the right time."""
+"""ALR-15/16/17/18: once-only ignition, the streak goal asked at the right time, goal reached and record."""
 import json
 import os
 import unittest
@@ -117,11 +117,79 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(course_moments.pending_moment(item, DAY)["goal"]["xp"],
                          {"7": 35, "14": 140, "30": 210, "50": 350})
 
+    def test_goal_reached_is_planned_only_when_its_xp_is_credited(self):
+        item = profile(streak_target_days=7)
+        # Day 7 of a first run: no goal XP credited here, so no goal moment and the record waits for 7+ beyond.
+        self.assertEqual(course_moments.plan_milestone(
+            item, day=DAY, streak=7, previous_longest=7, first_activity_today=True, goal_days=None, goal_xp=0), None)
+        reached = course_moments.plan_milestone(
+            item, day=DAY, streak=7, previous_longest=6, first_activity_today=True, goal_days=7, goal_xp=35)
+        self.assertEqual((reached["kind"], reached["key"], reached["xp"], reached["next_choices"]),
+                         ("goal_reached", "goal-reached:2026-12-09:7", 35, [14, 30, 50]))
+        moment = course_moments.pending_moment(item, DAY)
+        self.assertEqual(moment["goal"]["choices"], [14, 30, 50])
+        self.assertEqual(moment["goal"]["xp"], {"14": 140, "30": 210, "50": 350})
+        self.assertIsNone(course_moments.pending_moment(item, DAY + timedelta(days=1)))
+        top = course_moments.plan_milestone(
+            profile(streak_target_days=50), day=DAY, streak=50, previous_longest=60,
+            first_activity_today=True, goal_days=50, goal_xp=350)
+        self.assertEqual(top["next_choices"], [])
+
+    def test_record_is_once_per_streak_run_from_seven_days(self):
+        item = profile()
+        self.assertIsNone(course_moments.plan_milestone(
+            item, day=DAY, streak=6, previous_longest=5, first_activity_today=True))
+        self.assertIsNone(course_moments.plan_milestone(
+            item, day=DAY, streak=8, previous_longest=8, first_activity_today=True))
+        self.assertIsNone(course_moments.plan_milestone(
+            item, day=DAY, streak=9, previous_longest=3, first_activity_today=False))
+        record = course_moments.plan_milestone(
+            item, day=DAY, streak=9, previous_longest=8, first_activity_today=True)
+        self.assertEqual((record["kind"], record["key"], record["previous_longest"]),
+                         ("record", "record:2026-12-15:9", 8))
+        # The same run does not beat its own record again the next day.
+        self.assertIsNone(course_moments.plan_milestone(
+            item, day=DAY + timedelta(days=1), streak=10, previous_longest=9, first_activity_today=True))
+        # A later run that beats it is a new record.
+        later = course_moments.plan_milestone(
+            item, day=DAY + timedelta(days=40), streak=11, previous_longest=10, first_activity_today=True)
+        self.assertEqual(later["key"], "record:2027-01-24:11")
+
+    def test_goal_day_is_not_also_a_record(self):
+        item = profile(streak_target_days=14)
+        moment = course_moments.plan_milestone(
+            item, day=DAY, streak=14, previous_longest=13, first_activity_today=True, goal_days=14, goal_xp=140)
+        self.assertEqual(moment["kind"], "goal_reached")
+
+    def test_milestone_reports_are_once_only(self):
+        item = profile(streak_target_days=7)
+        course_moments.plan_milestone(item, day=DAY, streak=7, previous_longest=6,
+                                      first_activity_today=True, goal_days=7, goal_xp=35)
+        key = "goal-reached:2026-12-09:7"
+        self.assertEqual(course_moments.acknowledge(item, key, "share"), [])
+        shown = course_moments.acknowledge(item, key, "shown")
+        self.assertEqual(shown[0]["payload"], {"kind": "goal_reached", "streak": 7, "xp": 35})
+        self.assertIsNone(course_moments.pending_moment(item, DAY))
+        self.assertEqual(course_moments.acknowledge(item, key, "shown"), [])
+        item.streak_target_days = 14
+        done = course_moments.acknowledge(item, key, "goal")
+        self.assertEqual(done[0]["payload"], {"kind": "goal_reached", "action": "goal", "goal": 14})
+        record = profile()
+        course_moments.plan_milestone(record, day=DAY, streak=9, previous_longest=8, first_activity_today=True)
+        self.assertEqual(course_moments.acknowledge(record, "record:2026-12-15:9", "goal"), [])
+        closed = course_moments.acknowledge(record, "record:2026-12-15:9", "close")
+        self.assertEqual([f["event"] for f in closed], ["moment_shown", "moment_completed"])
+        self.assertEqual(course_moments.acknowledge(record, "record:2026-12-15:8", "close"), [])
+
     def test_acknowledgement_rides_on_the_preferences_model(self):
         payload = CoursePreferencesUpdate.model_validate({"moment": {"key": "ignite:2026-12-15", "action": "shown"}})
         self.assertEqual(payload.moment.action, "shown")
+        for good in ("goal-reached:2026-12-09:7", "record:2026-12-15:9"):
+            self.assertEqual(CoursePreferencesUpdate.model_validate(
+                {"moment": {"key": good, "action": "close"}}).moment.key, good)
         for bad in ({"key": "ignite:15-12-2026", "action": "shown"}, {"key": "ignite:2026-12-15", "action": "x"},
-                    {"key": "ignite:2026-12-15", "action": "shown", "extra": 1}):
+                    {"key": "ignite:2026-12-15", "action": "shown", "extra": 1},
+                    {"key": "goal-reached:2026-12-09", "action": "shown"}, {"key": "record:2026-12-15:x", "action": "shown"}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 CoursePreferencesUpdate.model_validate({"moment": bad})
 
@@ -261,6 +329,36 @@ class AwardFlowChecks:
         await self.acknowledge(body)
         await self.acknowledge(body)
         self.assertEqual([name for name, _ in await self.events()], ["moment_shown", "moment_completed"])
+
+
+    async def test_goal_reached_then_next_goal_then_record(self):
+        """ALR-18 end to end: the goal's XP and its moment, a larger goal, then a record."""
+        await self.award(DAY, "lesson:0")
+        await self.acknowledge({"streak_target_days": 7, "moment": {"key": "ignite:2026-12-15", "action": "goal"}})
+        for offset in range(1, 6):
+            self.assertIsNone((await self.award(DAY + timedelta(days=offset), f"lesson:{offset}"))["moment"])
+        reached = await self.award(DAY + timedelta(days=6), "lesson:6")
+        moment = reached["moment"]
+        self.assertEqual((reached["goal_xp"], moment["kind"], moment["key"], moment["xp"], moment["next_choices"]),
+                         (35, "goal_reached", "goal-reached:2026-12-15:7", 35, [14, 30, 50]))
+        self.assertEqual((await self.snapshot(DAY + timedelta(days=6)))["moment"]["key"], moment["key"])
+        await self.acknowledge({"moment": {"key": moment["key"], "action": "shown"}})
+        await self.acknowledge({"streak_target_days": 14, "moment": {"key": moment["key"], "action": "goal"}})
+        self.assertIsNone((await self.snapshot(DAY + timedelta(days=6)))["moment"])
+        # Day 8 beats the longest streak (7) in this run: a record, once.
+        record = (await self.award(DAY + timedelta(days=7), "lesson:7"))["moment"]
+        self.assertEqual((record["kind"], record["key"], record["streak"], record["previous_longest"]),
+                         ("record", "record:2026-12-22:8", 8, 7))
+        await self.acknowledge({"moment": {"key": record["key"], "action": "close"}})
+        self.assertIsNone((await self.award(DAY + timedelta(days=8), "lesson:8"))["moment"])
+        self.assertEqual(await self.events(), [
+            ("moment_shown", {"kind": "ignite", "trigger": "first", "ask_goal": True}),
+            ("moment_completed", {"kind": "ignite", "action": "goal", "goal": 7}),
+            ("moment_shown", {"kind": "goal_reached", "streak": 7, "xp": 35}),
+            ("moment_completed", {"kind": "goal_reached", "action": "goal", "goal": 14}),
+            ("moment_shown", {"kind": "record", "streak": 8}),
+            ("moment_completed", {"kind": "record", "action": "close", "goal": 14}),
+        ])
 
 
 class SQLiteAwardFlowTests(AwardFlowChecks, unittest.IsolatedAsyncioTestCase):

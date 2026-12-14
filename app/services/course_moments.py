@@ -1,4 +1,4 @@
-"""Once-only, server-decided learner moments (ALR-15/16/17/19).
+"""Once-only, server-decided learner moments (ALR-15/16/17/18/19).
 
 The award that starts a streak at 1 is the only place that knows the
 transition (the previous activity day and streak); later reads see only the
@@ -10,6 +10,11 @@ learner's local day ends or a client reports it shown, which moves the key to
 Nothing here grants, charges or blocks anything; a lost or ignored moment
 simply expires with the local day.
 
+ALR-18 adds two moments decided by the same award: ``goal_reached`` when the
+award credits the streak goal's XP, and ``record`` when the streak first beats
+the learner's longest streak in a run (7 days or more, and not on the day the
+goal is reached). Both use the same ``pending`` slot, bound to the local day.
+
 ALR-19 adds the year in review (``year:YYYY``). It is not decided by an award:
 the course home offers it in its window (``course_year_review``) until a
 client reports it shown, which stores the key under ``year``.
@@ -18,7 +23,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date
+from datetime import date, timedelta
 
 from app.services.smart_reminder_messages import LONG_BREAK_AFTER_DAYS
 
@@ -30,6 +35,12 @@ ACTIONS = frozenset({"shown", "goal", "close"})
 # ALR-19: the year in review is shown once and may be shared from any card.
 YEAR_ACTIONS = frozenset({"shown", "share", "close", "done"})
 KEY = re.compile(r"ignite:\d{4}-\d{2}-\d{2}")
+# ALR-18: ``goal-reached:<streak start>:<goal>`` and ``record:<day>:<streak>``.
+MILESTONE_KEY = re.compile(r"(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}")
+MILESTONE_KINDS = {"goal-reached": "goal_reached", "record": "record"}
+MILESTONE_ACTIONS = {"goal_reached": frozenset({"shown", "goal", "close"}),
+                     "record": frozenset({"shown", "close"})}
+RECORD_MIN_DAYS = 7
 YEAR_KEY = re.compile(r"year:(\d{4})")
 YEAR_CARDS = frozenset({"intro", "days", "lessons", "xp", "words", "streak", "level",
                         "reveal", "persona", "share"})
@@ -88,10 +99,61 @@ def plan_after_award(profile, *, day: date, streak: int, previous_streak: int,
     return pending
 
 
+def plan_milestone(profile, *, day: date, streak: int, previous_longest: int,
+                   first_activity_today: bool, goal_days: int | None = None, goal_xp: int = 0) -> dict | None:
+    """ALR-18: record ``goal_reached`` or ``record`` for this award, if any.
+
+    ``goal_reached`` only when this award credited the goal's XP (``goal_xp``).
+    ``record`` once per streak run: the first day the streak is 7 or more and
+    longer than the longest streak before this award, and not the day the goal
+    is reached.
+    """
+    streak = int(streak or 0)
+    if not first_activity_today or streak < 1:
+        return None
+    state = _state(profile)
+    if goal_xp > 0 and goal_days in GOAL_CHOICES and streak == goal_days:
+        start = day - timedelta(days=goal_days - 1)
+        key = f"goal-reached:{start.isoformat()}:{goal_days}"
+        if state.get("shown") == key:
+            return None
+        pending = {"kind": "goal_reached", "key": key, "day": day.isoformat(), "streak": goal_days,
+                   "xp": int(goal_xp), "next_choices": [n for n in GOAL_CHOICES if n > goal_days]}
+    elif streak >= RECORD_MIN_DAYS and streak > int(previous_longest or 0):
+        run_start = (day - timedelta(days=streak - 1)).isoformat()
+        if state.get("record_run") == run_start:
+            return None
+        state["record_run"] = run_start
+        pending = {"kind": "record", "key": f"record:{day.isoformat()}:{streak}", "day": day.isoformat(),
+                   "streak": streak, "previous_longest": int(previous_longest or 0)}
+    else:
+        return None
+    state["pending"] = pending
+    _store(profile, state)
+    return pending
+
+
+def _milestone(profile, pending: dict) -> dict:
+    if pending["kind"] == "record":
+        return {"kind": "record", "key": pending["key"], "streak": int(pending.get("streak") or 0),
+                "previous_longest": int(pending.get("previous_longest") or 0)}
+    choices = [n for n in pending.get("next_choices") or [] if n in GOAL_CHOICES]
+    return {"kind": "goal_reached", "key": pending["key"], "streak": int(pending.get("streak") or 0),
+            "xp": int(pending.get("xp") or 0), "next_choices": choices,
+            "goal": {"current": _goal(profile), "choices": choices,
+                     "xp": {str(n): GOAL_XP[n] for n in choices}}}
+
+
 def pending_moment(profile, day: date) -> dict | None:
     """The moment to show today, or ``None``; never one from another day."""
     pending = _state(profile).get("pending")
-    if not isinstance(pending, dict) or pending.get("key") != ignite_key(day):
+    if not isinstance(pending, dict):
+        return None
+    if pending.get("kind") in MILESTONE_ACTIONS:
+        if pending.get("day") != day.isoformat() or not MILESTONE_KEY.fullmatch(str(pending.get("key"))):
+            return None
+        return _milestone(profile, pending)
+    if pending.get("key") != ignite_key(day):
         return None
     return {"kind": "ignite", "key": pending["key"], "trigger": pending.get("trigger"),
             "previous_streak": int(pending.get("previous_streak") or 0),
@@ -140,7 +202,15 @@ def acknowledge(profile, key: str, action: str, card: str | None = None) -> list
     """
     if isinstance(key, str) and YEAR_KEY.fullmatch(key):
         return _acknowledge_year(profile, key, action, card)
-    if action not in ACTIONS or not isinstance(key, str) or not KEY.fullmatch(key):
+    if not isinstance(key, str):
+        return []
+    if MILESTONE_KEY.fullmatch(key):
+        kind = MILESTONE_KINDS[key.split(":", 1)[0]]
+        if action not in MILESTONE_ACTIONS[kind]:
+            return []
+    elif action in ACTIONS and KEY.fullmatch(key):
+        kind = "ignite"
+    else:
         return []
     state = _state(profile)
     pending = state.get("pending")
@@ -149,14 +219,19 @@ def acknowledge(profile, key: str, action: str, card: str | None = None) -> list
         state.pop("pending", None)
         state["shown"] = key
         _store(profile, state)
-        facts.append({"event": "moment_shown", "key": key,
-                      "payload": {"kind": "ignite", "trigger": pending.get("trigger"),
-                                  "ask_goal": bool(pending.get("ask_goal"))}})
+        if kind == "ignite":
+            shown = {"kind": "ignite", "trigger": pending.get("trigger"),
+                     "ask_goal": bool(pending.get("ask_goal"))}
+        else:
+            shown = {"kind": kind, "streak": int(pending.get("streak") or 0)}
+            if kind == "goal_reached":
+                shown["xp"] = int(pending.get("xp") or 0)
+        facts.append({"event": "moment_shown", "key": key, "payload": shown})
     elif state.get("shown") != key:
         return []
     if action != "shown":
         facts.append({"event": "moment_completed", "key": key,
-                      "payload": {"kind": "ignite", "action": action, "goal": _goal(profile)}})
+                      "payload": {"kind": kind, "action": action, "goal": _goal(profile)}})
     return facts
 
 

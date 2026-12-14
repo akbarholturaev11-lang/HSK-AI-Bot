@@ -10,7 +10,7 @@ from app.db.models.user import User
 from app.services.course_miniapp_access_service import CourseMiniAppAccessService
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
-from app.services.course_moments import goal_bonus, pending_moment, plan_after_award
+from app.services.course_moments import goal_bonus, pending_moment, plan_after_award, plan_milestone
 
 
 LEAGUES = (
@@ -108,6 +108,7 @@ class CourseGamificationService:
         awarded_xp = max(1, min(200, int(base_xp or 0))) + streak_bonus
         profile.xp_total = int(profile.xp_total or 0) + awarded_xp
         profile.current_streak = streak
+        previous_longest = int(profile.longest_streak or 0)
         profile.longest_streak = max(int(profile.longest_streak or 0), streak)
         profile.last_activity_date = day
         # ALR-16: only this transition knows that a streak just (re)started.
@@ -138,6 +139,10 @@ class CourseGamificationService:
                     user_id=user.id, activity_type="streak_goal", activity_ref=bonus_ref, xp=goal_xp,
                     activity_date=day, week_start=self._week_start(day)))
                 await self.session.flush()
+        # ALR-18: the goal reached (only when its XP was credited now) or a new record.
+        plan_milestone(profile, day=day, streak=streak, previous_longest=previous_longest,
+                       first_activity_today=first_activity_today,
+                       goal_days=streak if goal_xp else None, goal_xp=goal_xp)
 
         analytics = CourseMiniAppAnalyticsService(self.session)
         shared = {

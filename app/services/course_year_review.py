@@ -162,7 +162,7 @@ async def build(session, user_id: int, year: int, *, timezone_offset_minutes: in
 
 
 async def home_moment(session, user_id: int, profile, day: date, current: dict | None) -> dict | None:
-    """The course home's moment: today's ignition first, then the year in review.
+    """The course home's moment: today's pending moment first, then the year in review.
 
     The review is offered in its window, once (until a client reports it
     shown), and only after ``MIN_ACTIVE_DAYS`` days studied in that year.

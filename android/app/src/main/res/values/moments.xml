@@ -27,4 +27,8 @@
     <string name="moments_share_text">Xitoy tili: seriyam boshlandi! 🔥</string>
     <string name="moments_share_day">Xitoy tili: %1$d %2$s 🔥</string>
     <string name="moments_goal_xp">+%1$d XP</string>
+    <!-- ALR-18: goal reached and a new record. -->
+    <string name="moments_line_reached">Maqsadga yetdingiz!</string>
+    <string name="moments_line_record">Yangi rekord: %1$d kun!</string>
+    <string name="moments_next_goal">Keyingi maqsad</string>
 </resources>

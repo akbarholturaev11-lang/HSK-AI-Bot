@@ -26,7 +26,7 @@ import org.junit.Test
 import retrofit2.Response
 
 /**
- * ALR-16/16b/17 on Android: the same decisions as
+ * ALR-16/16b/17/18 on Android: the same decisions as
  * `app/static/course_v3_data/course-moments.js`, from the server's own payload.
  */
 class StreakMomentPlanTest {
@@ -232,5 +232,100 @@ class StreakMomentPlanTest {
             (repository.reportMoment(key, action, days) as? ApiResult.Success)?.value
         }
         assertFalse(environment.saveGoal("ignite:2026-12-17", 30))
+    }
+
+    private fun reached(key: String = "goal-reached:2026-12-11:7") = CourseMomentDto(
+        kind = "goal_reached",
+        key = key,
+        streak = 7,
+        xp = 35,
+        nextChoices = listOf(14, 30, 50),
+        goal = MomentGoalDto(
+            current = 7,
+            choices = listOf(14, 30, 50),
+            xp = mapOf("14" to 140, "30" to 210, "50" to 350),
+        ),
+    )
+
+    private fun record(key: String = "record:2026-12-17:8") = CourseMomentDto(
+        kind = "record",
+        key = key,
+        streak = 8,
+        previousLongest = 7,
+    )
+
+    @Test
+    fun serverSnapshotParsesGoalReachedAndRecord() {
+        val goal = json.decodeFromString<CourseMomentDto>(
+            """{"kind":"goal_reached","key":"goal-reached:2026-12-11:7","streak":7,"xp":35,
+               "next_choices":[14,30,50],"goal":{"current":7,"choices":[14,30,50],
+               "xp":{"14":140,"30":210,"50":350}}}""",
+        )
+        assertTrue(StreakMoments.validMilestone(goal))
+        assertEquals(35, goal.xp)
+        assertEquals(listOf(14, 30, 50), goal.nextChoices)
+        val rec = json.decodeFromString<CourseMomentDto>(
+            """{"kind":"record","key":"record:2026-12-17:8","streak":8,"previous_longest":7}""",
+        )
+        assertTrue(StreakMoments.validMilestone(rec))
+        assertEquals(7, rec.previousLongest)
+        assertFalse(StreakMoments.validMilestone(rec.copy(key = "record:2026-12-17")))
+        assertFalse(StreakMoments.validMilestone(rec.copy(kind = "ignite")))
+        assertFalse(StreakMoments.validMilestone(rec.copy(streak = 0)))
+    }
+
+    @Test
+    fun goalReachedReplacesTheDailyLineAndOffersOnlyLargerGoals() {
+        val moment = checkNotNull(StreakMoments.afterCompletion(snapshot(7, reached()), duplicate = false))
+        assertEquals(StreakMoment.Kind.GOAL_REACHED, moment.kind)
+        assertEquals("goal-reached:2026-12-11:7", moment.key)
+        assertEquals(35, moment.xp)
+        assertTrue(moment.askGoal)
+        assertEquals(listOf(14, 30, 50), moment.goalChoices)
+        assertEquals(mapOf(14 to 140, 30 to 210, 50 to 350), moment.goalXp)
+        assertNull(moment.goalCurrent)
+        assertEquals(6, moment.from)
+        assertEquals(7, moment.to)
+        assertEquals(MomentLine.REACHED, StreakMoments.line(moment))
+    }
+
+    @Test
+    fun goalReachedAtTheLargestGoalOffersNoNextGoal() {
+        val top = reached("goal-reached:2026-11-28:50").copy(streak = 50, xp = 350, nextChoices = emptyList(), goal = null)
+        val moment = checkNotNull(StreakMoments.afterCompletion(snapshot(50, top), duplicate = false))
+        assertFalse(moment.askGoal)
+        assertTrue(moment.goalChoices.isEmpty())
+    }
+
+    @Test
+    fun recordShowsOnceWithItsOwnLineAndNoXp() {
+        val moment = checkNotNull(StreakMoments.afterCompletion(snapshot(8, record()), duplicate = false))
+        assertEquals(StreakMoment.Kind.RECORD, moment.kind)
+        assertEquals(MomentLine.RECORD, StreakMoments.line(moment))
+        assertEquals(0, moment.xp)
+        assertFalse(moment.askGoal)
+        val handled = setOf("record:2026-12-17:8")
+        val daily = checkNotNull(StreakMoments.afterCompletion(snapshot(8, record()), duplicate = false, handled = handled))
+        assertEquals(StreakMoment.Kind.DAILY, daily.kind)
+    }
+
+    @Test
+    fun aMilestoneForAnotherStreakIsNotShownAfterALesson() {
+        val moment = checkNotNull(StreakMoments.afterCompletion(snapshot(9, record()), duplicate = false))
+        assertEquals(StreakMoment.Kind.DAILY, moment.kind)
+    }
+
+    @Test
+    fun aMilestoneEarnedElsewhereShowsOnTheCourseHome() {
+        val moment = checkNotNull(
+            StreakMoments.idle(reached(), "2026-12-14", listOf("2026-12-14", "2026-12-17"), "2026-12-17"),
+        )
+        assertEquals(StreakMoment.Kind.GOAL_REACHED, moment.kind)
+        assertNull(
+            StreakMoments.idle(
+                reached(), "2026-12-14", emptyList(), "2026-12-17",
+                handled = setOf("goal-reached:2026-12-11:7"),
+            ),
+        )
     }
 }

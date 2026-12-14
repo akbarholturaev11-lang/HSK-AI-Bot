@@ -58,13 +58,18 @@ YearReviewCard = Literal[
 class MomentAck(BaseModel):
     """ALR-15: a client reports a once-only moment shown or completed.
 
+    ALR-18 adds ``goal-reached:<start>:<goal>`` (``shown``/``goal``/``close``)
+    and ``record:<day>:<streak>`` (``shown``/``close``).
     ALR-19 adds the year in review (``year:YYYY``), whose report may name the
     card it came from and may be ``share`` or ``done``.
     """
 
     model_config = ConfigDict(extra="forbid")
 
-    key: str = Field(pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4})$", max_length=32)
+    key: str = Field(
+        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4})$",
+        max_length=32,
+    )
     action: Literal["shown", "goal", "close", "share", "done"]
     card: Optional[YearReviewCard] = None
 

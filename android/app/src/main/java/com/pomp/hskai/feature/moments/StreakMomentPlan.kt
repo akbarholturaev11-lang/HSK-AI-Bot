@@ -8,7 +8,7 @@ import com.pomp.hskai.feature.profile.weekCalendarMeta
 /**
  * Which streak moment Android draws, decided the way
  * `app/static/course_v3_data/course-moments.js` decides it for the Telegram
- * Mini App and the iPhone PWA (ALR-15/16/16b/17).
+ * Mini App and the iPhone PWA (ALR-15/16/16b/17/18).
  *
  * The server decides the ignition (`course_moments.pending_moment`); the
  * client only draws it, once. Every other day the streak grows uses the same
@@ -28,14 +28,18 @@ internal data class StreakMoment(
     val from: Int,
     val to: Int,
     val week: WeekMeta,
+    /** ALR-18: the goal XP credited today (`goal_reached` only). */
+    val xp: Int = 0,
+    /** The goals the goal step offers: all four, or only larger ones after a goal is reached. */
+    val goalChoices: List<Int> = StreakMoments.GOALS,
 ) {
-    enum class Kind { IGNITE, DAILY }
+    enum class Kind { IGNITE, DAILY, GOAL_REACHED, RECORD }
 
     val isIgnite: Boolean get() = kind == Kind.IGNITE
 }
 
 /** The panda's line; each maps to one `moments_line_*` string. */
-internal enum class MomentLine { FIRST, RESTART, COMEBACK, D2, D0, D1, D2B, D3 }
+internal enum class MomentLine { FIRST, RESTART, COMEBACK, D2, D0, D1, D2B, D3, REACHED, RECORD }
 
 /** Which `hsk_course_streak_display_*` form labels the count. */
 internal enum class DayForm { ONE, FEW, MANY }
@@ -50,10 +54,16 @@ internal object StreakMoments {
     const val TYPE_MS = 42L
 
     private val KEY = Regex("""^ignite:\d{4}-\d{2}-\d{2}$""")
+    private val MILESTONE_KEY = Regex("""^(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}$""")
 
     /** The web module's `valid()`: only an ignition with a well-formed key is drawn. */
     fun valid(moment: CourseMomentDto?): Boolean =
         moment != null && moment.kind == "ignite" && KEY.matches(moment.key)
+
+    /** The web module's `validMilestone()`: ALR-18 goal reached or a new record. */
+    fun validMilestone(moment: CourseMomentDto?): Boolean =
+        moment != null && (moment.kind == "goal_reached" || moment.kind == "record") &&
+            MILESTONE_KEY.matches(moment.key) && moment.streak > 0
 
     /**
      * After a lesson or practice round: the ignition when the server has one
@@ -77,6 +87,8 @@ internal object StreakMoments {
             return null
         }
         val n = gamification.streak
+        // ALR-18: the day the goal is reached or a record is set replaces the day's line.
+        milestone(gamification.moment, week, handled)?.takeIf { it.to == n }?.let { return it }
         return StreakMoment(
             kind = StreakMoment.Kind.DAILY,
             key = null,
@@ -100,11 +112,32 @@ internal object StreakMoments {
         activityDates: List<String>,
         localDate: String?,
         handled: Set<String> = MomentLedger.keys(),
-    ): StreakMoment? = ignite(
-        moment,
-        weekCalendarMeta(weekStart, activityDates.takeIf { it.isNotEmpty() }, localDate),
-        handled,
-    )
+    ): StreakMoment? {
+        val week = weekCalendarMeta(weekStart, activityDates.takeIf { it.isNotEmpty() }, localDate)
+        return ignite(moment, week, handled) ?: milestone(moment, week, handled)
+    }
+
+    private fun milestone(moment: CourseMomentDto?, week: WeekMeta, handled: Set<String>): StreakMoment? {
+        if (moment == null || !validMilestone(moment) || moment.key in handled) return null
+        val reached = moment.kind == "goal_reached"
+        val choices = if (reached) GOALS.filter { it in moment.nextChoices } else emptyList()
+        val n = moment.streak
+        return StreakMoment(
+            kind = if (reached) StreakMoment.Kind.GOAL_REACHED else StreakMoment.Kind.RECORD,
+            key = moment.key,
+            trigger = null,
+            askGoal = choices.isNotEmpty(),
+            goalCurrent = moment.goal?.current?.takeIf { it in choices },
+            goalXp = moment.goal?.xp.orEmpty()
+                .mapNotNull { (days, xp) -> days.toIntOrNull()?.takeIf { it in choices && xp > 0 }?.let { it to xp } }
+                .toMap(),
+            from = (n - 1).coerceAtLeast(0),
+            to = n,
+            week = week,
+            xp = if (reached) moment.xp.coerceAtLeast(0) else 0,
+            goalChoices = choices,
+        )
+    }
 
     private fun ignite(moment: CourseMomentDto?, week: WeekMeta, handled: Set<String>): StreakMoment? {
         if (moment == null || !valid(moment) || moment.key in handled) return null
@@ -138,8 +171,12 @@ internal object StreakMoments {
         else -> listOf(MomentLine.D0, MomentLine.D1, MomentLine.D2B, MomentLine.D3)[n % 4]
     }
 
-    fun line(moment: StreakMoment): MomentLine =
-        if (moment.isIgnite) igniteLine(moment.trigger) else dailyLine(moment.to)
+    fun line(moment: StreakMoment): MomentLine = when (moment.kind) {
+        StreakMoment.Kind.IGNITE -> igniteLine(moment.trigger)
+        StreakMoment.Kind.GOAL_REACHED -> MomentLine.REACHED
+        StreakMoment.Kind.RECORD -> MomentLine.RECORD
+        StreakMoment.Kind.DAILY -> dailyLine(moment.to)
+    }
 
     /**
      * `dayLabel()`: the Russian plural rule. Uzbek and Tajik give the same

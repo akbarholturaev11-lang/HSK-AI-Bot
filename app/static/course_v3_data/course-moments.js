@@ -1,4 +1,4 @@
-/* HSK AI — once-only full-screen moments (ALR-15/16/16b/17/19).
+/* HSK AI — once-only full-screen moments (ALR-15/16/16b/17/18/19).
  *
  * The server decides (app/services/course_moments.py); this module draws the
  * decision for the Telegram Mini App and the iPhone PWA, which share
@@ -22,6 +22,8 @@
   var KEY = /^ignite:(\d{4})-(\d{2})-(\d{2})$/;
   var STORE = "hsk_moments_handled_v1";
   var YEAR_KEY = /^year:(\d{4})$/;
+  /* ALR-18: goal reached and a new record, decided by the award like the ignition. */
+  var MILESTONE_KEY = /^(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}$/;
 
   var COPY = {
     uz: {
@@ -34,6 +36,7 @@
       d2: "Qaytishingizni bilardim! Ertaga ham kutaman.",
       d3: "Zo'r ketyapsiz! Ertaga ham shunday.", d0: "Olov kuchayyapti!",
       d1: "Har kuni bir qadam — ana natija!", d2b: "Sizdan faxrlanaman!",
+      reached: "Maqsadga yetdingiz!", nextGoal: "Keyingi maqsad", record: "Yangi rekord: {n} kun!",
       year: {
         intro: "{year}-yil natijalaringizni ko'ring!", start: "Boshladik", next: "Davom etish", close: "Yopish",
         days: "Bu yil {n} kun o'qidingiz.", lessons: "{n} ta dars tugatdingiz.", xp: "{n} XP to'pladingiz.",
@@ -56,6 +59,7 @@
       d2: "Я знал, что вы вернётесь! Жду вас и завтра.",
       d3: "Отличный темп! Завтра так же.", d0: "Огонь разгорается!",
       d1: "Шаг за шагом — вот результат!", d2b: "Горжусь вами!",
+      reached: "Цель достигнута!", nextGoal: "Следующая цель", record: "Новый рекорд: {n} дн.!",
       year: {
         intro: "Оцените свой прогресс за год!", start: "Поехали", next: "Далее", close: "Закрыть",
         days: ["В этом году вы занимались {n} день.", "В этом году вы занимались {n} дня.", "В этом году вы занимались {n} дней."],
@@ -83,6 +87,7 @@
       d2: "Медонистам, ки бармегардед! Фардо ҳам интизорам.",
       d3: "Олӣ меравед! Фардо ҳам ҳамин тавр.", d0: "Оташ қавитар мешавад!",
       d1: "Ҳар рӯз як қадам — ана натиҷа!", d2b: "Аз шумо фахр мекунам!",
+      reached: "Ба мақсад расидед!", nextGoal: "Мақсади навбатӣ", record: "Рекорди нав: {n} рӯз!",
       year: {
         intro: "Натиҷаҳои соли {year}-ро бинед!", start: "Оғоз", next: "Идома", close: "Пӯшидан",
         days: "Имсол {n} рӯз хондед.", lessons: "{n} дарс анҷом додед.", xp: "{n} XP ҷамъ кардед.",
@@ -138,6 +143,8 @@
     ".mo-count.roll i{transform:translateY(-84px);transition:transform .55s cubic-bezier(.2,1.4,.4,1)}",
     ".mo-label{font-size:22px;font-weight:800;color:#FF9600;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}",
     ".mo-label.in{opacity:1;transform:none}",
+    ".mo-xp{font-size:34px;font-weight:900;color:#FFC800;opacity:0;transform:scale(.6);transition:opacity .3s,transform .35s cubic-bezier(.2,1.4,.4,1)}",
+    ".mo-xp.in{opacity:1;transform:none}",
     ".mo-week{display:flex;gap:8px;justify-content:center;margin-top:26px;opacity:0;transition:opacity .35s}",
     ".mo-week.in{opacity:1}",
     ".mo-wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#52656D}",
@@ -164,7 +171,7 @@
     ".mo-opt:disabled{opacity:.6}",
     ".mo-err{min-height:20px;margin-top:10px;font-size:14px;color:#FF7A7A;text-align:center}",
     ".mo-later{display:none;margin-top:2px;padding:8px 16px;border:0;background:none;color:#AFB8C1;font-family:inherit;font-size:15px;font-weight:700}",
-    ".mo-goal.failed .mo-later{display:inline-block}",
+    ".mo-goal.failed .mo-later,.mo-goal.mo-next .mo-later{display:inline-block}",
     ".mo-goal.done .mid{animation:moBurst .7s cubic-bezier(.2,1.5,.4,1)}",
     "@keyframes moEmber{0%,100%{opacity:.75;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}",
     "@keyframes moHalo{0%,100%{opacity:.6;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}",
@@ -258,6 +265,10 @@
 
   function valid(moment) {
     return !!(moment && moment.kind === "ignite" && typeof moment.key === "string" && KEY.test(moment.key));
+  }
+  function validMilestone(moment) {
+    return !!(moment && (moment.kind === "goal_reached" || moment.kind === "record")
+      && typeof moment.key === "string" && MILESTONE_KEY.test(moment.key) && Number(moment.streak) > 0);
   }
   function report(key, action, extra, card) {
     if (typeof root.savePreferences !== "function") return Promise.resolve(null);
@@ -483,6 +494,9 @@
 
   function goalTitle(n) {
     var c = copy();
+    /* After a goal is reached the streak is already longer than one day, so
+       «n times» would not be true; the next goal keeps the plain headline. */
+    if (active && active.moment && active.moment.kind === "goal_reached") return "<span>" + esc(c.pick) + "</span>";
     /* Duolingo's headline shape, honest numbers: the goal is asked only on a
        streak's first day, so reaching n days makes the streak n times longer. */
     return "<span>" + (n ? fill(c.goalIs, { n: Number(n) }) : esc(c.pick)) + "</span>";
@@ -492,12 +506,14 @@
     if (!active) return;
     var c = copy(), moment = active.moment, stage = el("lu-stage");
     var xp = (moment.goal && moment.goal.xp) || {};
-    var current = moment.goal && GOALS.indexOf(moment.goal.current) >= 0 ? moment.goal.current : 0;
+    var offered = moment.goal && moment.goal.choices && moment.goal.choices.length
+      ? GOALS.filter(function (n) { return moment.goal.choices.indexOf(n) >= 0; }) : GOALS;
+    var current = moment.goal && offered.indexOf(moment.goal.current) >= 0 ? moment.goal.current : 0;
     showShare(false);
     var embers = [[38, "#FF9600", 0], [70, "#FF4B4B", 0.8], [226, "#FFC800", 1.4], [252, "#FF4B4B", 0.4]].map(function (e) {
       return '<i class="mo-ember-fall" style="left:' + e[0] + "px;background:" + e[1] + ";animation-delay:" + e[2] + 's"></i>';
     }).join("");
-    stage.innerHTML = '<div class="mo mo-goal lit">'
+    stage.innerHTML = '<div class="mo mo-goal lit' + (moment.kind === "goal_reached" ? " mo-next" : "") + '">'
       + '<h2 class="mo-title" aria-live="polite">' + goalTitle(0) + "</h2>"
       + '<div class="mo-fire" aria-hidden="true">' + embers
       + '<div class="mo-f ghost">' + flameSvg(FLAMES.ghost) + "</div>"
@@ -505,7 +521,7 @@
       + '<div class="mo-f side r">' + flameSvg(FLAMES.right) + "</div>"
       + '<div class="mo-f mid">' + flameSvg(FLAMES[7]) + "</div></div>"
       + '<div class="mo-list" role="radiogroup" aria-label="' + esc(c.pick) + '">'
-      + GOALS.map(function (n) {
+      + offered.map(function (n) {
         var reward = Number(xp[String(n)]) > 0 ? "+" + Number(xp[String(n)]) + " XP" : "";
         return '<button type="button" class="mo-opt" role="radio" aria-checked="false" data-goal="' + n + '">'
           + "<span>" + esc(fill(c.days, { n: n })) + "</span><small>" + esc(reward) + "</small></button>";
@@ -524,6 +540,7 @@
 
   function choose(n, quiet) {
     if (!active || active.saving || GOALS.indexOf(n) < 0) return;
+    if (!el("lu-stage").querySelector('.mo-opt[data-goal="' + n + '"]')) return;
     active.goal = n;
     var box = el("lu-stage").querySelector(".mo-goal");
     box.querySelectorAll(".mo-opt").forEach(function (button) {
@@ -632,6 +649,47 @@
     if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
     play(stage.querySelector(".mo"), dailyLine(n), n > 1 ? c.back : c.tomorrow, function () { finish(null); });
     return true;
+  }
+
+  /* ALR-18: goal reached («+XP» and the next, larger goals) or a new record,
+     in the daily layout. Reported shown once; the next goal saves like the
+     ignition's goal step. */
+  function renderMilestone(moment, ctx) {
+    var ov = el("levelup"), stage = el("lu-stage"), cta = el("lu-cta");
+    if (!ov || !stage || !cta) return false;
+    var c = copy(), n = Number(moment.streak), label = dayLabel(n), reached = moment.kind === "goal_reached";
+    var xp = reached ? count(moment.xp) : 0;
+    var more = reached && moment.goal && moment.goal.choices && moment.goal.choices.length > 0;
+    ensureStyle();
+    markHandled(moment.key);
+    pending = null;
+    active = { moment: moment, done: ctx.done, source: ctx.source, lit: true, goal: 0, saving: false,
+      shareText: fill(c.shareDay, { n: n, label: label }) };
+    report(moment.key, "shown");
+    ov.classList.remove("cine", "flying", "sales-bridge");
+    ov.classList.add("mo-mode", "mo-nocta");
+    stage.innerHTML = igniteHtml(c, Math.max(0, n - 1), n, label, true);
+    if (xp) {
+      stage.querySelector(".mo-label").insertAdjacentHTML("afterend", '<div class="mo-xp">+' + xp + " XP</div>");
+      later(function () { var b = stage.querySelector(".mo-xp"); if (b) b.classList.add("in"); }, 800);
+    }
+    stage.scrollTop = 0;
+    var hero = stage.querySelector(".mo-hero");
+    hero.removeAttribute("role");
+    hero.removeAttribute("tabindex");
+    hero.removeAttribute("aria-label");
+    var ctaLabel = more ? c.nextGoal : c.back;
+    setCta(ctaLabel, function () {}, true);
+    ov.classList.add("on");
+    if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
+    play(stage.querySelector(".mo"), reached ? c.reached : fill(c.record, { n: n }), ctaLabel,
+      more ? renderGoal : function () { finish("close"); });
+    return true;
+  }
+  function milestone() {
+    if (validMilestone(pending) && !isHandled(pending.key)) return pending;
+    var fromMap = root.MAP && root.MAP.progress && root.MAP.progress.moment;
+    return validMilestone(fromMap) && !isHandled(fromMap.key) ? fromMap : null;
   }
 
   /* ALR-19: the year in review as story cards. Every value comes from the
@@ -811,7 +869,7 @@
     /* Lesson completion response: remember the server's moment, if any. */
     capture: function (gamification) {
       var moment = gamification && gamification.moment;
-      pending = valid(moment) ? moment : null;
+      pending = valid(moment) || validMilestone(moment) ? moment : null;
     },
     /* Called by showStreakScreen. Draws the ignition in place of that day's
        flame screen and keeps its `next` path; false leaves the old screen. */
@@ -831,6 +889,17 @@
        once, with no swipe and nothing reported to the server. */
     daily: function (next, streak) {
       if (!streak || !streak.extended || !(Number(streak.now) > 0)) return false;
+      var App = root.App, reached = milestone();
+      /* ALR-18: the day the goal is reached or a record is set replaces the day's line. */
+      if (reached && Number(reached.streak) === Number(streak.now)) {
+        return renderMilestone(reached, {
+          source: streak,
+          done: function () {
+            if (next === "checkpoint" || next === "next") App.openCheckpointNext();
+            else App.closeLevelUp();
+          }
+        });
+      }
       return renderDaily(streak, next);
     },
     /* Course home, idle only: a streak started elsewhere (voice, practice,
@@ -840,12 +909,17 @@
         if (!homeIdle()) return;
         var moment = candidate();
         if (moment) { render(moment, { source: root.MAP && root.MAP.progress, done: closeOverlay }); return; }
+        /* ALR-18: a goal reached or a record set elsewhere (voice, practice). */
+        var reached = milestone();
+        if (reached) { renderMilestone(reached, { source: root.MAP && root.MAP.progress, done: closeOverlay }); return; }
         /* ALR-19: the year in review, offered by the server on the course home only. */
         var year = root.MAP && root.MAP.progress && root.MAP.progress.moment;
         if (validYear(year) && !isHandled(year.key)) loadYear(year);
       }, 900);
     },
     _copy: COPY,
+    /* Read-only, for tests: which server moments count as goal reached / record. */
+    _milestone: { valid: validMilestone },
     /* Read-only, for tests: the story cards and share text for a review. */
     _year: { cards: yearCards, shareText: yearShareText },
     /* Read-only, for tests: the day's line and label for a streak count. */

@@ -87,6 +87,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
@@ -195,6 +196,8 @@ private fun lineRes(line: MomentLine): Int = when (line) {
     MomentLine.D1 -> R.string.moments_line_d1
     MomentLine.D2B -> R.string.moments_line_d2b
     MomentLine.D3 -> R.string.moments_line_d3
+    MomentLine.REACHED -> R.string.moments_line_reached
+    MomentLine.RECORD -> R.string.moments_line_record
 }
 
 private fun dayLabelRes(n: Int): Int = when (StreakMoments.dayForm(n)) {
@@ -273,11 +276,20 @@ private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
     val motion = remember { motionEnabled() }
     val scope = rememberCoroutineScope()
 
-    val line = stringResource(lineRes(StreakMoments.line(moment)))
+    val momentLine = StreakMoments.line(moment)
+    val line = if (momentLine == MomentLine.RECORD) {
+        stringResource(R.string.moments_line_record, moment.to)
+    } else {
+        stringResource(lineRes(momentLine))
+    }
     val label = stringResource(dayLabelRes(moment.to))
     val swipeText = stringResource(R.string.moments_swipe)
     val ctaText = stringResource(
-        if (StreakMoments.saysTomorrow(moment)) R.string.moments_tomorrow else R.string.moments_back,
+        when {
+            moment.kind == StreakMoment.Kind.GOAL_REACHED && moment.askGoal -> R.string.moments_next_goal
+            StreakMoments.saysTomorrow(moment) -> R.string.moments_tomorrow
+            else -> R.string.moments_back
+        },
     )
     val shareText = if (moment.isIgnite) {
         stringResource(R.string.moments_share_text)
@@ -432,6 +444,18 @@ private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
                         .alpha(if (labelIn) 1f else 0f)
                         .semantics { liveRegion = LiveRegionMode.Polite },
                 )
+                if (moment.xp > 0) {
+                    // ALR-18: the goal XP the server credited today.
+                    Text(
+                        text = "+${moment.xp} XP",
+                        color = MomentGold,
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Black,
+                        modifier = Modifier
+                            .alpha(if (labelIn) 1f else 0f)
+                            .testTag("moment-goal-xp"),
+                    )
+                }
                 MomentWeek(
                     moment = moment,
                     labels = weekLabels.toList(),
@@ -796,18 +820,23 @@ private fun GoalScene(
     var burst by remember(moment) { mutableStateOf(false) }
 
     LaunchedEffect(selected) { onHeat(HeatByGoal[selected] ?: 0f) }
+    // ALR-18: a next goal is a choice the learner opened, so it can always wait.
+    val canWait = failed || moment.kind == StreakMoment.Kind.GOAL_REACHED
     BackHandler {
         // The goal is asked once; Back never skips it silently.
-        if (failed && !saving) {
+        if (canWait && !saving) {
             environment?.fire(momentKey, "close")
             onDone()
         }
     }
 
     val pick = stringResource(R.string.moments_goal_pick)
-    val goalIs = if (selected != 0) stringResource(R.string.moments_goal_is, selected) else ""
+    // After a goal is reached the streak is longer than one day, so «n times»
+    // would not be true; the next goal keeps the plain headline.
+    val multiplier = moment.kind != StreakMoment.Kind.GOAL_REACHED
+    val goalIs = if (selected != 0 && multiplier) stringResource(R.string.moments_goal_is, selected) else ""
     val title = remember(selected, pick, goalIs) {
-        if (selected == 0) {
+        if (selected == 0 || goalIs.isEmpty()) {
             buildAnnotatedString { append(pick) }
         } else {
             val (before, highlight, after) = StreakMoments.splitHighlight(goalIs)
@@ -923,7 +952,7 @@ private fun GoalScene(
                     .widthIn(max = 360.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                StreakMoments.GOALS.forEach { days ->
+                moment.goalChoices.forEach { days ->
                     GoalCard(
                         days = days,
                         xp = moment.goalXp[days] ?: 0,
@@ -947,7 +976,7 @@ private fun GoalScene(
                     .heightIn(min = 20.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },
             )
-            if (failed) {
+            if (canWait) {
                 TextButton(
                     onClick = {
                         if (!saving) {
