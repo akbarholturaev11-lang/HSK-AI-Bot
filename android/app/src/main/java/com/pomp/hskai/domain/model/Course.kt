@@ -1,6 +1,7 @@
 package com.pomp.hskai.domain.model
 
 import com.pomp.hskai.data.api.AndroidHintDto
+import com.pomp.hskai.data.api.CourseMomentDto
 
 /** Where the learner stands on a node of the path. */
 enum class LessonStatus { DONE, CURRENT, LOCKED }
@@ -80,6 +81,8 @@ data class CourseProgress(
     val localDate: String?,
     val weekStart: String?,
     val rewardChest: RewardChest?,
+    /** A once-only moment still pending on the server (ALR-15); drawn on the course home. */
+    val moment: CourseMomentDto? = null,
 ) {
     val hasRewardChest: Boolean get() = rewardChest?.ready == true
 }
@@ -224,6 +227,8 @@ data class CourseMap(
     val hints: List<AndroidHintDto> = emptyList(),
     /** Today's free lesson allowance, as the server reports it. */
     val lessonLimit: CourseLessonLimit? = null,
+    /** The bot a shared moment links to; null when the server did not send it. */
+    val botUsername: String? = null,
 ) {
     val lessons: List<CourseLesson> get() = units.flatMap { it.lessons }
 

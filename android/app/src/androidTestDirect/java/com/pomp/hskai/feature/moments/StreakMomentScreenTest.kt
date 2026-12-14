@@ -1,0 +1,121 @@
+package com.pomp.hskai.feature.moments
+
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.pomp.hskai.core.design.PompHskAiTheme
+import com.pomp.hskai.data.api.CourseMomentDto
+import com.pomp.hskai.data.api.MomentGoalDto
+import com.pomp.hskai.feature.profile.weekCalendarMeta
+import kotlinx.coroutines.MainScope
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * The Android moments screens (T2, ALR-16/16b/17) in the default (Uzbek) copy:
+ * the ignition with its goal step, and a later streak day.
+ */
+@RunWith(AndroidJUnit4::class)
+class StreakMomentScreenTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val reports = mutableListOf<Triple<String, String, Int?>>()
+    private var done = 0
+
+    @Before
+    fun setUp() = MomentLedger.clearForTest()
+
+    @After
+    fun tearDown() = MomentLedger.clearForTest()
+
+    private fun show(moment: StreakMoment) {
+        val environment = StreakMomentEnvironment(MainScope()) { key, action, days ->
+            synchronized(reports) { reports += Triple(key, action, days) }
+            days
+        }
+        compose.setContent {
+            PompHskAiTheme {
+                ProvideStreakMoments(environment) {
+                    StreakMomentScreen(moment = moment, onDone = { done += 1 })
+                }
+            }
+        }
+    }
+
+    private fun waitForText(text: String) = compose.waitUntil(timeoutMillis = 8_000) {
+        compose.onAllNodes(hasText(text, substring = true, ignoreCase = true)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    @Test
+    fun ignitionGoesThroughTheGoalAndSavesTheChoice() {
+        val moment = checkNotNull(
+            StreakMoments.idle(
+                moment = CourseMomentDto(
+                    kind = "ignite",
+                    key = "ignite:2026-12-17",
+                    trigger = "first",
+                    askGoal = true,
+                    goal = MomentGoalDto(
+                        current = null,
+                        choices = listOf(7, 14, 30, 50),
+                        xp = mapOf("7" to 35, "14" to 140, "30" to 210, "50" to 350),
+                    ),
+                ),
+                weekStart = "2026-12-14",
+                activityDates = listOf("2026-12-17"),
+                localDate = "2026-12-17",
+            ),
+        )
+        show(moment)
+
+        compose.waitUntil(timeoutMillis = 8_000) {
+            compose.onAllNodes(hasContentDescription("Yuqoriga suring")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onAllNodes(hasContentDescription("Yuqoriga suring")).onFirst().performClick()
+        waitForText("Kuniga bitta dars yetadi!")
+        waitForText("Ertagacha!")
+        compose.onAllNodes(hasText("Ertagacha!", ignoreCase = true)).onFirst().performClick()
+
+        waitForText("+140 XP")
+        compose.onAllNodes(hasText("14 kun")).onFirst().performClick()
+        compose.onAllNodes(hasText("Maqsadga!", ignoreCase = true)).onFirst().performClick()
+        compose.waitUntil(timeoutMillis = 8_000) { done == 1 }
+
+        val actions = synchronized(reports) { reports.toList() }
+        assertTrue(actions.contains(Triple("ignite:2026-12-17", "shown", null)))
+        assertTrue(actions.contains(Triple("ignite:2026-12-17", "goal", 14)))
+        assertTrue("ignite:2026-12-17" in MomentLedger.keys())
+    }
+
+    @Test
+    fun aLaterDayIsAlreadyLitAndReportsNothing() {
+        val moment = StreakMoment(
+            kind = StreakMoment.Kind.DAILY,
+            key = null,
+            trigger = null,
+            askGoal = false,
+            goalCurrent = null,
+            goalXp = emptyMap(),
+            from = 5,
+            to = 6,
+            week = weekCalendarMeta("2026-12-14", listOf("2026-12-14", "2026-12-15"), "2026-12-15"),
+        )
+        show(moment)
+
+        waitForText("Sizdan faxrlanaman!")
+        waitForText("Qaytaman!")
+        compose.onAllNodes(hasText("Qaytaman!", ignoreCase = true)).onFirst().performClick()
+        compose.waitUntil(timeoutMillis = 4_000) { done == 1 }
+        assertEquals(emptyList<Triple<String, String, Int?>>(), synchronized(reports) { reports.toList() })
+    }
+}

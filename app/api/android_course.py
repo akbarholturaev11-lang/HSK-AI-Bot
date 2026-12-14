@@ -33,6 +33,7 @@ from app.api.desktop_course import (
     course_error_response,
     validated_course_payload,
 )
+from app.api.miniapp_preferences import MomentAck
 from app.services.android_course_service import AndroidCourseService
 from app.services.hsk30_feature_service import Hsk30FeatureService
 from app.services.course_v3_dictionary import (
@@ -120,6 +121,10 @@ class AndroidStudyPreferencesRequest(BaseModel):
         "grammar",
         "none",
     ] | None = None
+    # ALR-16/17 (Android parity): the streak goal picked in the moment and
+    # the moment's once-only report, with the same rules as the Mini App.
+    streak_target_days: Literal[7, 14, 30, 50] | None = None
+    moment: MomentAck | None = None
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -128,6 +133,8 @@ class AndroidStudyPreferencesRequest(BaseModel):
             and self.daily_minutes is None
             and self.preferred_focus is None
             and self.daily_goal_xp is None
+            and self.streak_target_days is None
+            and self.moment is None
         ):
             raise ValueError("at least one study preference is required")
         return self
@@ -715,6 +722,8 @@ def create_android_course_router(
                     daily_minutes=payload.daily_minutes,
                     preferred_focus=payload.preferred_focus,
                     daily_goal_xp=payload.daily_goal_xp,
+                    streak_target_days=payload.streak_target_days,
+                    moment=payload.moment,
                 )
             return JSONResponse(content=result, headers={"Cache-Control": "no-store"})
         except (DesktopAuthError, DesktopCourseError) as exc:

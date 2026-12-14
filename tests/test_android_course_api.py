@@ -172,6 +172,56 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         progress = await CourseProgressRepository(session).get_by_user_id(1)
         return int(progress.completed_lessons_count or 0)
 
+    async def test_study_preferences_save_the_streak_goal_and_moment_report(self):
+        """ALR-16/17 Android parity: the same goal and once-only report as the Mini App."""
+        from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+        from app.services import course_moments
+
+        async with self.sessions() as session:
+            token = await self._token(session)
+            service = CourseMiniAppProfileService(session)
+            profile = await service.get_or_create(1)
+            before = (profile.goal, profile.daily_minutes, profile.preferred_focus)
+            course_moments._store(profile, {"pending": {
+                "key": "ignite:2026-12-15", "trigger": "comeback", "previous_streak": 9, "ask_goal": True}})
+            await session.commit()
+            android = AndroidCourseService(session, _settings())
+            shown = await android.set_study_preferences(
+                token, moment=SimpleNamespace(key="ignite:2026-12-15", action="shown"))
+            chosen = await android.set_study_preferences(
+                token, streak_target_days=30,
+                moment=SimpleNamespace(key="ignite:2026-12-15", action="goal"))
+            # A repeated report is recorded once.
+            await android.set_study_preferences(
+                token, moment=SimpleNamespace(key="ignite:2026-12-15", action="goal"))
+            # A stale or foreign key changes nothing and is not an error.
+            await android.set_study_preferences(
+                token, moment=SimpleNamespace(key="ignite:2026-12-01", action="shown"))
+            saved = (await session.execute(select(CourseMiniAppProfile))).scalar_one()
+            events = (await session.execute(select(CourseMiniAppEvent).where(
+                CourseMiniAppEvent.event_name.in_(("moment_shown", "moment_completed")))
+                .order_by(CourseMiniAppEvent.id))).scalars().all()
+
+        self.assertIsNone(shown["streak_target_days"])
+        self.assertEqual(30, chosen["streak_target_days"])
+        self.assertEqual(30, saved.streak_target_days)
+        # Only the streak goal and the report: the study answers are untouched.
+        self.assertEqual(before, (saved.goal, saved.daily_minutes, saved.preferred_focus))
+        self.assertEqual(
+            [("moment_shown", {"kind": "ignite", "trigger": "comeback", "ask_goal": True}),
+             ("moment_completed", {"kind": "ignite", "action": "goal", "goal": 30})],
+            [(e.event_name, json.loads(e.payload_json)) for e in events])
+        self.assertTrue(all(e.user_id == 1 for e in events))
+        self.assertIsNone(course_moments.pending_moment(saved, datetime(2026, 12, 15).date()))
+
+    async def test_study_preferences_refuse_an_unknown_streak_goal(self):
+        async with self.sessions() as session:
+            token = await self._token(session)
+            with self.assertRaises(DesktopCourseError) as raised:
+                await AndroidCourseService(session, _settings()).set_study_preferences(
+                    token, streak_target_days=21)
+        self.assertEqual(422, raised.exception.status_code)
+
     async def test_track_switch_records_analytics_for_the_authenticated_user(self):
         async with self.sessions() as session:
             token = await self._token(session)

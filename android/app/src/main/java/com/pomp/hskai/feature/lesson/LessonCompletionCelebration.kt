@@ -57,6 +57,8 @@ import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.data.api.LearningLoopGoal
 import com.pomp.hskai.data.api.LearningLoopMission
+import com.pomp.hskai.feature.moments.StreakMomentScreen
+import com.pomp.hskai.feature.moments.StreakMoments
 import com.pomp.hskai.feature.rating.ratingLevelLabel
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
@@ -114,6 +116,11 @@ internal fun LessonCompletionCelebration(
             null
         }
     }
+    // ALR-16/16b: the streak scene is drawn as a full-screen moment — the
+    // ignition the server decided, or the same layout on every later day.
+    val streakMoment = remember(outcome) {
+        StreakMoments.afterCompletion(gamification, duplicate = outcome.duplicate)
+    }
     // The result comes first; show the streak scene only when the server
     // confirms this completion extended today's run.
     val scenes = remember(outcome, verifiedRankUp) {
@@ -126,7 +133,8 @@ internal fun LessonCompletionCelebration(
                 !outcome.duplicate &&
                 !gamification.duplicate &&
                 gamification.streakUpdated &&
-                gamification.streak > 0
+                gamification.streak > 0 ||
+                streakMoment != null
             ) {
                 add(CelebrationScene.STREAK)
             }
@@ -167,6 +175,24 @@ internal fun LessonCompletionCelebration(
         }
     }
 
+    val advance: () -> Unit = {
+        if (sceneIndex < scenes.lastIndex) {
+            sceneIndex++
+            // The detail step has no entrance of its own: it
+            // simply replaces the result on the same stage.
+            if (scenes[sceneIndex] == CelebrationScene.DETAIL) revealedIndex = sceneIndex
+        } else {
+            onExit()
+        }
+    }
+
+    // On the streak's day the moment replaces the flame screen rather than
+    // following it (one moment at a time, ALR-15 rule 3).
+    if (scene == CelebrationScene.STREAK && streakMoment != null) {
+        StreakMomentScreen(moment = streakMoment, onDone = advance)
+        return
+    }
+
     HskCelebrationStage(
         raysVisible = revealed,
         rainKey = rain.takeIf { it > 0 },
@@ -198,16 +224,7 @@ internal fun LessonCompletionCelebration(
                     rankBoard = rankBoard,
                     showTodayPlanHint = showTodayPlanHint,
                     isLast = index >= scenes.lastIndex,
-                    onNext = {
-                        if (sceneIndex < scenes.lastIndex) {
-                            sceneIndex++
-                            // The detail step has no entrance of its own: it
-                            // simply replaces the result on the same stage.
-                            if (scenes[sceneIndex] == CelebrationScene.DETAIL) revealedIndex = sceneIndex
-                        } else {
-                            onExit()
-                        }
-                    },
+                    onNext = advance,
                 )
             }
         }

@@ -477,6 +477,7 @@ Append a "Executor report" subsection here with a table: task, branch, PR, statu
 
 ## Session log (newest first)
 
+- 2026-12-15 — Executor T2 (Android parity for ALR-16/16b/17): shared `course_moments.record_ack`; the Android study preferences call saves `streak_target_days` and the moment report; `feature/moments` screens (ignition, goal, daily) in the lesson result, practice and course home; server tests pass on SQLite and PostgreSQL; JVM and UI tests written, Gradle build and screenshots pending local run (Android SDK cannot be downloaded here). OpenSpec `course-moments-android-parity`.
 - 2026-12-15 — Executor T1 (ALR-16b): every streak day uses the moments layout (`HSKMoments.daily`), fallback d3/d14 copy corrected; unit tests and guards pass; browser e2e written but not run (Playwright browsers cannot be downloaded in the executor's environment). OpenSpec `course-moments-daily-streak`.
 - 2026-12-15 — Owner: keep the honest goal multiplier; no streak day may keep the old screen (T1); the work goes to an executor agent through the execution queue, the lead reviews at the end.
 - 2026-12-15 — Owner review of the first screens: Duolingo one-to-one look except the brand button; very short copy, typed when longer, a moving panda; XP in place of gems (35/140/210/350, really credited). Day-2 reference recording → ALR-16b; daily widget unlock reference → ALR-22.

@@ -21,7 +21,7 @@ from app.db.models.user import User
 from app.services import course_moments
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
-from tests.test_android_course_api import _isolate_analytics_sessions, _user
+from tests.test_android_course_api import _isolate_analytics_sessions, _settings, _user
 
 DAY = date(2026, 12, 15)
 PG_URL = os.environ.get("SMART_REMINDER_TEST_DATABASE_URL", "")
@@ -229,6 +229,31 @@ class AwardFlowChecks:
             self.assertEqual([(r.activity_ref, r.xp) for r in rows], [("streak-goal:2026-12-15:7", 35)])
             saved = (await session.execute(select(CourseMiniAppProfile))).scalar_one()
             self.assertEqual(saved.xp_total, 7 * 25 + 20 + 35)
+
+    async def test_android_reports_through_the_same_helper(self):
+        """ALR-16/17 Android parity: the APK acknowledges the same server moment."""
+        from app.services.android_course_service import AndroidCourseService
+        from app.services.desktop_auth_service import DesktopAuthService
+
+        await self.award(DAY, "lesson:1")
+        async with self.sessions() as session:
+            auth = DesktopAuthService(session, _settings())
+            started = await auth.start_link(platform="android", app_version="1.0.0", installation_key="m" * 48)
+            await auth.approve_link(display_code=started["display_code"], telegram_id=1001)
+            token = (await auth.poll_link(link_request_id=started["link_request_id"],
+                                          polling_secret=started["polling_secret"]))["access_token"]
+            android = AndroidCourseService(session, _settings())
+            await android.set_study_preferences(token, moment=SimpleNamespace(key="ignite:2026-12-15", action="shown"))
+            result = await android.set_study_preferences(
+                token, streak_target_days=50, moment=SimpleNamespace(key="ignite:2026-12-15", action="goal"))
+        self.assertEqual(result["streak_target_days"], 50)
+        self.assertIsNone((await self.snapshot(DAY))["moment"])
+        # The Mini App reporting the same key afterwards records nothing new.
+        await self.acknowledge({"moment": {"key": "ignite:2026-12-15", "action": "close"}})
+        self.assertEqual(await self.events(), [
+            ("moment_shown", {"kind": "ignite", "trigger": "first", "ask_goal": True}),
+            ("moment_completed", {"kind": "ignite", "action": "goal", "goal": 50}),
+        ])
 
     async def test_repeated_completion_is_recorded_once(self):
         await self.award(DAY, "lesson:1")

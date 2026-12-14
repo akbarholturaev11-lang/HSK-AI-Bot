@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from app.services import course_moments
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_levels import is_hsk30_level
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
@@ -597,14 +598,19 @@ class AndroidCourseService(DesktopCourseService):
         daily_minutes: int | None = None,
         preferred_focus: str | None = None,
         daily_goal_xp: int | None = None,
+        streak_target_days: int | None = None,
+        moment=None,
     ) -> dict:
         """Persist the same progressive-personalization answers as Mini App."""
-        if (
+        study_answer = not (
             goal is None
             and daily_minutes is None
             and preferred_focus is None
             and daily_goal_xp is None
-        ):
+        )
+        if not study_answer and streak_target_days is None and moment is None:
+            raise DesktopCourseError("android_request_invalid", status_code=422)
+        if streak_target_days is not None and streak_target_days not in course_moments.GOAL_CHOICES:
             raise DesktopCourseError("android_request_invalid", status_code=422)
 
         context = await self._context(access_token)
@@ -613,20 +619,26 @@ class AndroidCourseService(DesktopCourseService):
         profile = await service.get_or_create(context.user.id)
         before = (profile.goal, profile.daily_minutes, profile.preferred_focus)
 
-        next_goal = str(goal or profile.goal)
-        next_minutes = int(daily_minutes if daily_minutes is not None else profile.daily_minutes)
-        try:
-            await service.save_preferences(
-                profile,
-                goal=next_goal,
-                daily_minutes=next_minutes,
-                start_mode=profile.start_mode,
-                timezone_offset_minutes=profile.timezone_offset_minutes,
-                preferred_focus=preferred_focus,
-                goal_explicit=goal is not None,
-            )
-        except (TypeError, ValueError) as exc:
-            raise DesktopCourseError("android_request_invalid", status_code=422) from exc
+        # A request that only carries the streak goal or a moment report
+        # leaves the study answers exactly as they are.
+        if study_answer:
+            next_goal = str(goal or profile.goal)
+            next_minutes = int(daily_minutes if daily_minutes is not None else profile.daily_minutes)
+            try:
+                await service.save_preferences(
+                    profile,
+                    goal=next_goal,
+                    daily_minutes=next_minutes,
+                    start_mode=profile.start_mode,
+                    timezone_offset_minutes=profile.timezone_offset_minutes,
+                    preferred_focus=preferred_focus,
+                    goal_explicit=goal is not None,
+                )
+            except (TypeError, ValueError) as exc:
+                raise DesktopCourseError("android_request_invalid", status_code=422) from exc
+
+        if streak_target_days is not None:
+            profile.streak_target_days = int(streak_target_days)
 
         if daily_goal_xp is not None:
             # The same setter the Mini App's preferences endpoint calls, so the
@@ -640,6 +652,9 @@ class AndroidCourseService(DesktopCourseService):
         if (profile.goal, profile.daily_minutes, profile.preferred_focus) != before:
             profile.daily_plan_key = None
             profile.daily_plan_json = None
+        # The same acknowledgement as the Mini App's preferences call, applied
+        # after the goal so `moment_completed` records the saved value.
+        await course_moments.record_ack(self.session, profile, context.user.id, moment)
         await self.session.commit()
         return {
             "ok": True,
@@ -647,6 +662,7 @@ class AndroidCourseService(DesktopCourseService):
                 profile,
                 completed_parts=int(progress.completed_lessons_count or 0),
             ),
+            "streak_target_days": getattr(profile, "streak_target_days", None),
         }
 
     async def open_reward_chest(self, access_token: str) -> dict:

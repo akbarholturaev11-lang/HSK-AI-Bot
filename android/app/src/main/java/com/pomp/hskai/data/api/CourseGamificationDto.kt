@@ -32,6 +32,32 @@ data class CourseGamificationDto(
     @SerialName("weekly_reset_seconds") val weeklyResetSeconds: Int = 0,
     @SerialName("energy") val energy: CourseEnergyDto = CourseEnergyDto(),
     @SerialName("reward_chest") val rewardChest: RewardChestDto? = null,
+    /** ALR-15: at most one once-only moment the server decided to show today. */
+    @SerialName("moment") val moment: CourseMomentDto? = null,
+    /** XP the server credited this completion for reaching the streak goal (ALR-17). */
+    @SerialName("goal_xp") val goalXp: Int = 0,
+)
+
+/**
+ * A once-only full-screen moment (`course_moments.pending_moment`). The server
+ * decides it; Android only draws it, as the Mini App and the PWA do.
+ */
+@Serializable
+data class CourseMomentDto(
+    @SerialName("kind") val kind: String = "",
+    @SerialName("key") val key: String = "",
+    @SerialName("trigger") val trigger: String? = null,
+    @SerialName("previous_streak") val previousStreak: Int = 0,
+    @SerialName("ask_goal") val askGoal: Boolean = false,
+    @SerialName("goal") val goal: MomentGoalDto? = null,
+)
+
+/** The streak-goal offer that follows an ignition; the XP is the server's own. */
+@Serializable
+data class MomentGoalDto(
+    @SerialName("current") val current: Int? = null,
+    @SerialName("choices") val choices: List<Int> = emptyList(),
+    @SerialName("xp") val xp: Map<String, Int> = emptyMap(),
 )
 
 @Serializable

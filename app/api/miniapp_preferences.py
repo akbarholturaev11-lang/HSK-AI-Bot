@@ -25,7 +25,6 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from app.repositories.user_repo import UserRepository
 from app.services import course_moments
-from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.course_miniapp_profile_service import (
     COURSE_DAILY_MINUTES,
     CourseMiniAppProfileService,
@@ -151,12 +150,7 @@ async def apply_course_preferences(service, user_id: int, payload: CoursePrefere
         profile.daily_plan_json = None
     if payload.moment is not None:
         # Applied after the goal so `moment_completed` records the saved value.
-        facts = course_moments.acknowledge(profile, payload.moment.key, payload.moment.action)
-        analytics = CourseMiniAppAnalyticsService(service.session)
-        for fact in facts:
-            await analytics.record_server_event(
-                event_name=fact["event"], user_id=user_id, source="course_moments",
-                dedupe_key="moment:" + fact["key"] + ":" + fact["event"], payload=fact["payload"])
+        await course_moments.record_ack(service.session, profile, user_id, payload.moment)
     return profile
 
 

@@ -100,6 +100,11 @@ import com.pomp.hskai.feature.course.SkipTestScreen
 import com.pomp.hskai.feature.course.SkipTestViewModel
 import com.pomp.hskai.feature.course.StudySetupSheet
 import com.pomp.hskai.feature.course.StudySetupViewModel
+import com.pomp.hskai.feature.moments.LocalStreakMoments
+import com.pomp.hskai.feature.moments.ProvideStreakMoments
+import com.pomp.hskai.feature.moments.StreakMomentEnvironment
+import com.pomp.hskai.feature.moments.StreakMomentScreen
+import com.pomp.hskai.feature.moments.StreakMoments
 import com.pomp.hskai.feature.dictionary.DictionaryActions
 import com.pomp.hskai.feature.dictionary.DictionaryScreen
 import com.pomp.hskai.feature.dictionary.DictionaryViewModel
@@ -198,17 +203,25 @@ class MainActivity : ComponentActivity() {
         deliverDestination(intent?.data?.toString())
         if (savedInstanceState == null) recordNativeEntry(intent)
 
+        // ALR-15: moments report through the study-preferences call, in the
+        // application's scope so a report outlives the screen that sent it.
+        val streakMoments = StreakMomentEnvironment(app.applicationScope) { key, action, days ->
+            (app.studyPreferencesRepository.reportMoment(key, action, days) as? ApiResult.Success)?.value
+        }
+
         setContent {
             PompHskAiTheme {
                 UpdateInstallMonitor()
                 MandatoryUpdateGate {
                     val destination by requestedDestination.collectAsStateWithLifecycle()
                     com.pomp.hskai.feature.assistant.AssistantHost(app, ::deliverDestination) {
-                        AppRoot(
-                            app = app,
-                            requestedDestination = destination,
-                            onDestinationConsumed = { requestedDestination.value = null },
-                        )
+                        ProvideStreakMoments(streakMoments) {
+                            AppRoot(
+                                app = app,
+                                requestedDestination = destination,
+                                onDestinationConsumed = { requestedDestination.value = null },
+                            )
+                        }
                     }
                 }
             }
@@ -460,6 +473,10 @@ private fun AppRoot(
                 factory = CourseViewModel.Factory(app.courseRepository),
             )
             val courseState by courseViewModel.state.collectAsStateWithLifecycle()
+            val streakMomentEnvironment = LocalStreakMoments.current
+            LaunchedEffect(courseState.map?.botUsername) {
+                streakMomentEnvironment?.botUsername = courseState.map?.botUsername
+            }
             // The first automatic widget prompt must wait until the HSK 3.0
             // announcement has either been ruled out or acknowledged by server.
             // Stale cached eligibility is ignored; a failed refresh must not
@@ -1748,6 +1765,44 @@ private fun AppRoot(
                                         },
                                         onDismiss = { expirySheetToken = null },
                                     )
+                                }
+                                // ALR-15: a streak started elsewhere (the bot, voice,
+                                // another device) is marked once on the course home,
+                                // idle only — never over a sheet, a prompt or a loader.
+                                var idleMomentClosed by remember { mutableStateOf<String?>(null) }
+                                val idleMoment = courseState.map?.progress?.let { progress ->
+                                    StreakMoments.idle(
+                                        moment = progress.moment,
+                                        weekStart = progress.weekStart,
+                                        activityDates = progress.weekActivityDates,
+                                        localDate = progress.localDate,
+                                    )
+                                }?.takeIf {
+                                    it.key != idleMomentClosed &&
+                                        !offline && !courseState.isLoading && !courseState.isRefreshing &&
+                                        courseState.error == null && !courseState.hsk30PromoVisible &&
+                                        adRequest == null && !limitOverlayVisible &&
+                                        !widgetSetupOpen && !widgetPlacedNotice && !studySetupState.visible &&
+                                        !languagePickerOpen && !goalPickerOpen && !checkoutVisible &&
+                                        nextPartSheet == null && pendingNextPart == null &&
+                                        expirySheetToken == null && feedbackState.prompt == null
+                                }
+                                if (idleMoment != null) {
+                                    // Full screen over the tabs, left only through its button.
+                                    androidx.compose.ui.window.Dialog(
+                                        onDismissRequest = {},
+                                        properties = androidx.compose.ui.window.DialogProperties(
+                                            dismissOnBackPress = false,
+                                            dismissOnClickOutside = false,
+                                            usePlatformDefaultWidth = false,
+                                            decorFitsSystemWindows = false,
+                                        ),
+                                    ) {
+                                        StreakMomentScreen(
+                                            moment = idleMoment,
+                                            onDone = { idleMomentClosed = idleMoment.key },
+                                        )
+                                    }
                                 }
                                 // One sheet at a time: onboarding/study prompts
                                 // first, then the next part waits on the map.

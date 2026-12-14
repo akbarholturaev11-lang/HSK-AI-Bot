@@ -1,0 +1,192 @@
+package com.pomp.hskai.feature.moments
+
+import com.pomp.hskai.data.api.CourseGamificationDto
+import com.pomp.hskai.data.api.CourseMomentDto
+import com.pomp.hskai.feature.profile.WeekMeta
+import com.pomp.hskai.feature.profile.weekCalendarMeta
+
+/**
+ * Which streak moment Android draws, decided the way
+ * `app/static/course_v3_data/course-moments.js` decides it for the Telegram
+ * Mini App and the iPhone PWA (ALR-15/16/16b/17).
+ *
+ * The server decides the ignition (`course_moments.pending_moment`); the
+ * client only draws it, once. Every other day the streak grows uses the same
+ * layout, already lit, and reports nothing. Every number comes from the
+ * server's own snapshot: the day count, the week and the goal XP.
+ */
+internal data class StreakMoment(
+    val kind: Kind,
+    /** The server's once-only key (`ignite:YYYY-MM-DD`); null for a daily moment. */
+    val key: String?,
+    val trigger: String?,
+    val askGoal: Boolean,
+    /** The streak goal the learner already has, when it is one of [StreakMoments.GOALS]. */
+    val goalCurrent: Int?,
+    /** XP the server credits on reaching each goal (`course_moments.GOAL_XP`). */
+    val goalXp: Map<Int, Int>,
+    val from: Int,
+    val to: Int,
+    val week: WeekMeta,
+) {
+    enum class Kind { IGNITE, DAILY }
+
+    val isIgnite: Boolean get() = kind == Kind.IGNITE
+}
+
+/** The panda's line; each maps to one `moments_line_*` string. */
+internal enum class MomentLine { FIRST, RESTART, COMEBACK, D2, D0, D1, D2B, D3 }
+
+/** Which `hsk_course_streak_display_*` form labels the count. */
+internal enum class DayForm { ONE, FEW, MANY }
+
+internal object StreakMoments {
+    val GOALS = listOf(7, 14, 30, 50)
+
+    /** How far a swipe must travel up before the flame lights (`SWIPE_PX`). */
+    const val SWIPE_DP = 56
+
+    /** Letter-by-letter typing speed of the panda's line (`TYPE_MS`). */
+    const val TYPE_MS = 42L
+
+    private val KEY = Regex("""^ignite:\d{4}-\d{2}-\d{2}$""")
+
+    /** The web module's `valid()`: only an ignition with a well-formed key is drawn. */
+    fun valid(moment: CourseMomentDto?): Boolean =
+        moment != null && moment.kind == "ignite" && KEY.matches(moment.key)
+
+    /**
+     * After a lesson or practice round: the ignition when the server has one
+     * pending and the streak is at 1 (`takeOver`), otherwise the daily moment
+     * on a day the completion extended the streak (`daily`), otherwise none.
+     */
+    fun afterCompletion(
+        gamification: CourseGamificationDto,
+        duplicate: Boolean,
+        handled: Set<String> = MomentLedger.keys(),
+    ): StreakMoment? {
+        val week = weekCalendarMeta(
+            weekStart = gamification.weekStart,
+            activityDates = gamification.weekActivityDates.takeIf { it.isNotEmpty() },
+            localDate = gamification.localDate,
+        )
+        if (gamification.streak == 1) {
+            ignite(gamification.moment, week, handled)?.let { return it }
+        }
+        if (duplicate || gamification.duplicate || !gamification.streakUpdated || gamification.streak <= 0) {
+            return null
+        }
+        val n = gamification.streak
+        return StreakMoment(
+            kind = StreakMoment.Kind.DAILY,
+            key = null,
+            trigger = null,
+            askGoal = false,
+            goalCurrent = null,
+            goalXp = emptyMap(),
+            from = (n - 1).coerceAtLeast(0),
+            to = n,
+            week = week,
+        )
+    }
+
+    /**
+     * Course home, idle only (`home()`): a streak started elsewhere — in the
+     * bot, by voice or on another device — is still marked once.
+     */
+    fun idle(
+        moment: CourseMomentDto?,
+        weekStart: String?,
+        activityDates: List<String>,
+        localDate: String?,
+        handled: Set<String> = MomentLedger.keys(),
+    ): StreakMoment? = ignite(
+        moment,
+        weekCalendarMeta(weekStart, activityDates.takeIf { it.isNotEmpty() }, localDate),
+        handled,
+    )
+
+    private fun ignite(moment: CourseMomentDto?, week: WeekMeta, handled: Set<String>): StreakMoment? {
+        if (moment == null || !valid(moment) || moment.key in handled) return null
+        val goal = moment.goal
+        return StreakMoment(
+            kind = StreakMoment.Kind.IGNITE,
+            key = moment.key,
+            trigger = moment.trigger,
+            askGoal = moment.askGoal,
+            goalCurrent = goal?.current?.takeIf { it in GOALS },
+            goalXp = goal?.xp.orEmpty()
+                .mapNotNull { (days, xp) -> days.toIntOrNull()?.takeIf { it in GOALS && xp > 0 }?.let { it to xp } }
+                .toMap(),
+            from = 0,
+            to = 1,
+            week = week,
+        )
+    }
+
+    /** The ignition's line: what started this streak. */
+    fun igniteLine(trigger: String?): MomentLine = when (trigger) {
+        "restart" -> MomentLine.RESTART
+        "comeback" -> MomentLine.COMEBACK
+        else -> MomentLine.FIRST
+    }
+
+    /** `dailyLine()`: day 1, day 2, then four lines in rotation. */
+    fun dailyLine(n: Int): MomentLine = when {
+        n <= 1 -> MomentLine.FIRST
+        n == 2 -> MomentLine.D2
+        else -> listOf(MomentLine.D0, MomentLine.D1, MomentLine.D2B, MomentLine.D3)[n % 4]
+    }
+
+    fun line(moment: StreakMoment): MomentLine =
+        if (moment.isIgnite) igniteLine(moment.trigger) else dailyLine(moment.to)
+
+    /**
+     * `dayLabel()`: the Russian plural rule. Uzbek and Tajik give the same
+     * word for every form, so the rule is safe to apply in every language.
+     */
+    fun dayForm(n: Int): DayForm = when {
+        n % 10 == 1 && n % 100 != 11 -> DayForm.ONE
+        n % 10 in 2..4 && (n % 100 < 10 || n % 100 >= 20) -> DayForm.FEW
+        else -> DayForm.MANY
+    }
+
+    /** The bottom button reads "See you tomorrow" on day 1 and "I'll be back" after it. */
+    fun saysTomorrow(moment: StreakMoment): Boolean = moment.to <= 1
+
+    /** `https://t.me/<bot>` when the server named a valid bot, else nothing. */
+    fun shareUrl(botUsername: String?): String? =
+        botUsername?.trim()?.removePrefix("@")
+            ?.takeIf { Regex("^[A-Za-z0-9_]{5,32}$").matches(it) }
+            ?.let { "https://t.me/$it" }
+
+    /** The title template marks its highlighted part with [brackets]. */
+    fun splitHighlight(text: String): Triple<String, String, String> {
+        val open = text.indexOf('[')
+        val close = text.indexOf(']', startIndex = open + 1)
+        if (open < 0 || close < 0) return Triple(text, "", "")
+        return Triple(text.substring(0, open), text.substring(open + 1, close), text.substring(close + 1))
+    }
+}
+
+/**
+ * Keys this process has already drawn, like the page's session storage: the
+ * server forgets a moment once it hears "shown", and this keeps a slow report
+ * or a recomposition from drawing it twice in the meantime.
+ */
+internal object MomentLedger {
+    private val handled = LinkedHashSet<String>()
+
+    @Synchronized
+    fun keys(): Set<String> = handled.toSet()
+
+    @Synchronized
+    fun mark(key: String) {
+        handled.remove(key)
+        handled.add(key)
+        while (handled.size > 10) handled.remove(handled.first())
+    }
+
+    @Synchronized
+    internal fun clearForTest() = handled.clear()
+}

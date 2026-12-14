@@ -66,6 +66,8 @@ data class CourseMapDto(
     @SerialName("hints") val hints: List<AndroidHintDto> = emptyList(),
     @SerialName("pro_expiry_notice") val proExpiryNotice: String? = null,
     @SerialName("pro_expiry_title") val proExpiryTitle: String? = null,
+    /** The bot a shared moment links to (`https://t.me/<bot>`), as the Mini App uses. */
+    @SerialName("bot_username") val botUsername: String? = null,
 )
 
 @Serializable
@@ -222,6 +224,8 @@ data class CourseProgressDto(
     @SerialName("local_date") val localDate: String? = null,
     @SerialName("week_start") val weekStart: String? = null,
     @SerialName("reward_chest") val rewardChest: RewardChestDto? = null,
+    /** ALR-15: a moment still pending, e.g. a streak started in the bot or by voice. */
+    @SerialName("moment") val moment: CourseMomentDto? = null,
 )
 
 /** Exact CourseGamificationService reward-chest snapshot used by Mini App. */

@@ -118,6 +118,30 @@ def acknowledge(profile, key: str, action: str) -> list[dict]:
     return facts
 
 
+async def record_ack(session, profile, user_id: int, ack) -> None:
+    """Apply a client's moment report and record its analytics facts.
+
+    The one place the acknowledgement is applied, for the Telegram/PWA
+    preferences call and the Android one alike. ``ack`` has ``key`` and
+    ``action`` (``MomentAck``). Call it after any goal in the same request is
+    saved, so ``moment_completed`` records the saved value.
+    """
+    if ack is None:
+        return
+    facts = acknowledge(profile, ack.key, ack.action)
+    if not facts:
+        return
+    # Imported here: the analytics service is not needed by the pure
+    # decision helpers above, which the gamification service imports.
+    from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
+
+    analytics = CourseMiniAppAnalyticsService(session)
+    for fact in facts:
+        await analytics.record_server_event(
+            event_name=fact["event"], user_id=user_id, source="course_moments",
+            dedupe_key="moment:" + fact["key"] + ":" + fact["event"], payload=fact["payload"])
+
+
 def goal_bonus(profile, *, day: date, streak: int, first_activity_today: bool) -> tuple[str, int] | None:
     """(activity_ref, xp) when this award brings the streak exactly to its goal."""
     goal = _goal(profile)
