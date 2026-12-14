@@ -214,6 +214,27 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(e.user_id == 1 for e in events))
         self.assertIsNone(course_moments.pending_moment(saved, datetime(2026, 12, 15).date()))
 
+    async def test_map_carries_the_pending_moment_like_the_mini_app(self):
+        """T2: the Android course home reads the same pending moment as the Mini App map."""
+        from app.services import course_moments
+
+        async with self.sessions() as session:
+            token = await self._token(session)
+            android = AndroidCourseService(session, _settings())
+            before = await android.course_map(token)
+            profile = await CourseMiniAppProfileService(session).get_or_create(1)
+            today = before["progress"]["local_date"]
+            course_moments._store(profile, {"pending": {
+                "key": "ignite:" + today, "trigger": "first", "previous_streak": 0, "ask_goal": True}})
+            await session.commit()
+            after = await android.course_map(token)
+
+        self.assertIsNone(before["progress"]["moment"])
+        moment = after["progress"]["moment"]
+        self.assertEqual(("ignite", "ignite:" + today, "first"), (moment["kind"], moment["key"], moment["trigger"]))
+        self.assertEqual({"7": 35, "14": 140, "30": 210, "50": 350}, moment["goal"]["xp"])
+        self.assertTrue(after["bot_username"])
+
     async def test_study_preferences_refuse_an_unknown_streak_goal(self):
         async with self.sessions() as session:
             token = await self._token(session)

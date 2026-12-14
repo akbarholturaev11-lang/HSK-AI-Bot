@@ -312,6 +312,9 @@ class DesktopCourseService:
             "week_start": gamification.get("week_start"),
             "week_activity_dates": gamification.get("week_activity_dates", []),
             "reward_chest": gamification.get("reward_chest"),
+            # ALR-15/16: the same pending once-only moment as the Mini App map,
+            # so the Android course home can show a streak started elsewhere.
+            "moment": gamification.get("moment"),
         }
         data["user"] = {
             "name": display_name,
