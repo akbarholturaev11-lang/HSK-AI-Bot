@@ -181,7 +181,13 @@ function guideDetails(pose){
     core:"pd-core pd-breathe",css:"pd-char hp-guide",view:"0 -4 100 114"};
 }
 function proDetails(pose,outer){
-  var INK="#29241F",uid="pandaCard"+(++pandaWardrobeId);
+  // The inline offer owns one document slot (the Trial copy is in a separate
+  // iframe); its deterministic ID keeps the same SVG across the handoff.
+  // Reusable Pro cards can coexist, so they keep separate SVG gradient IDs.
+  var INK="#29241F",uid=outer==="hip-pd"?"hipCard"+pose:"pandaCard"+(++pandaWardrobeId);
+  function star(x,y,scale,delay){
+    return '<path class="'+outer+'-twinkle" style="animation-delay:'+delay+'s" transform="translate('+x+' '+y+') scale('+scale+')" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z" fill="#E9A916"/>';
+  }
   function arm(d){return '<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="10" stroke-linecap="round"/>'}
   function paw(x,y,r){return '<ellipse cx="'+x+'" cy="'+y+'" rx="7" ry="5.8" fill="'+INK+'" transform="rotate('+r+' '+x+' '+y+')"/>'}
   var back="",front="";
@@ -200,7 +206,7 @@ function proDetails(pose,outer){
         +"<g transform=\"rotate(-4 50 79)\"><rect x=\"30\" y=\"66\" width=\"40\" height=\"24\" rx=\"5\" fill=\"url(#"+uid+")\" stroke=\""+(gift?"#A92E27":"#B9790A")+"\" stroke-width=\"1.2\"/>"
         +"<path d=\"M34 69.6 h32\" stroke=\""+(gift?"#FFC9C2":"#FFF1C4")+"\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".8\"/>"
         +"<text x=\"50\" y=\"82\" text-anchor=\"middle\" font-size=\""+(gift?"10":"11")+"\" font-weight=\"900\" letter-spacing=\".4\" fill=\""+(gift?"#fff":"#4A3200")+"\" font-family=\"-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">"+(gift?"−20%":"PRO")+"</text></g>"
-        +paw(34,89,10)+paw(66,88,-10);
+        +paw(34,89,10)+paw(66,88,-10)+star(11,22,.7,0)+star(90,18,.56,.45);
     } else if (pose==="read") {
       back=arm("M31 70 Q22 79 31 86")+arm("M69 70 Q78 79 69 86");
       front="<g transform=\"translate(50 82) scale(1.35)\"><path d=\"M-19 -10q10-5 19 1v25q-9-6-19-1Z\" fill=\"#FFF8E8\" stroke=\"#A8782B\" stroke-width=\"1.6\"/>"

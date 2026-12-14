@@ -416,7 +416,7 @@ html.li-trial-offer .li-pro-welcome-panda .hip-pd-blink{transform-box:fill-box;t
   <footer class="footer" id="footer"><span class="li-skel li-first-cta" aria-hidden="true"></span></footer>
 </div>
 <!-- Display first shell even when the optional character pack or Telegram SDK is delayed. -->
-<script src="/assets/characters/hsk-character-pack.js?v=20261215-74f88fcbd865"></script>
+<script src="/assets/characters/hsk-character-pack.js?v=20261215-ba08df08344a"></script>
 <script src="/assets/telegram-web-app.js?v=20261019-1"></script>
 <script src="/course_v3_data/hsk-li-onboarding-i18n.js?v=20261213-a5c7d2416273"></script>
 <script>
@@ -472,11 +472,16 @@ function icon(name){
   };
   return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(p[name]||p.check)+'</svg>';
 }
+// Use the live shared rig. Preserve the historical fallback body and flame
+// exactly: the legacy Android artwork manifest was exported from those bytes.
+function guidePanda(pose){
+  if(window.HSKCharacters&&HSKCharacters.pandaWardrobe)return HSKCharacters.pandaWardrobe("guide",pose||"write");
+  return panda(pose);
+}
 /* Li panda: body/face/scarf/notebook/pencil copied from course_v3_onboarding.html.
    Only the arms, eyes, mouth and held prop change per screen (pose). */
 function panda(pose){
   pose=pose||"write";
-  if(window.HSKCharacters&&HSKCharacters.pandaWardrobe)return HSKCharacters.pandaWardrobe("guide",pose);
   var INK="#2B2620",FACE="#FFFDF7",CREAM="#FFF4DE",DEEP="#D4B27C",RED="#E04A40",RED2="#B23530";
   function arm(d){return '<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="10" stroke-linecap="round"/>'}
   function paw(x,y,r){return '<ellipse cx="'+x+'" cy="'+y+'" rx="7" ry="5.8" fill="'+INK+'"'+(r?' transform="rotate('+r+' '+x+' '+y+')"':'')+'/>'}
@@ -544,7 +549,7 @@ function panda(pose){
 /* Where the halo sits and which pose each screen uses. */
 var POSE={account:"think",login:"wave",signup:"wave",hello:"wave",intro:"point",loadCourse:"read",version:"point",level:"think",goal:"write",time:"write",focus:"think",ready:"cheer",loadLesson:"read",habit:"point",streak:"point",pro:"cheer",profile:"hug",end:"wave"};
 var HALO={intro:"halo--gold",loadCourse:"halo--gold",loadLesson:"halo--gold",profile:"halo--gold",ready:"halo--jade",end:"halo--jade",habit:"halo--gold",pro:"halo--gold"};
-function haloPanda(){return '<div class="halo '+(HALO[screen]||"")+'"><div class="panda">'+panda(POSE[screen])+'</div></div>'}
+function haloPanda(){return '<div class="halo '+(HALO[screen]||"")+'"><div class="panda">'+guidePanda(POSE[screen])+'</div></div>'}
 function flame(){
   return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 C57 22 76 32 76 56 A26 28 0 0 1 24 56 C24 42 34 33 39 20 C43 29 48 30 50 6 Z" fill="#E04A40"/>'
     +'<path d="M50 36 C55 47 66 51 66 64 A16 17 0 0 1 34 64 C34 54 43 50 46 41 C48 46 49 44 50 36 Z" fill="#E9A916"/>'
@@ -609,7 +614,7 @@ function guidePose(){
   if(screen==="time")return minutes?"write":"think";
   return POSE[screen];
 }
-function guide(text){return '<div class="guide"><div class="panda" id="guidePanda">'+panda(guidePose())+'</div><div class="bub" aria-live="polite">'+text+'</div></div>'}
+function guide(text){return '<div class="guide"><div class="panda" id="guidePanda">'+guidePanda(guidePose())+'</div><div class="bub" aria-live="polite">'+text+'</div></div>'}
 function row(key,title,sub,glyph,selected,handler){
   return '<button type="button" class="lv'+(selected?" sel":"")+'" aria-pressed="'+selected+'" onclick="'+handler+'(\''+key+'\')">'
     +'<span class="glyph" aria-hidden="true">'+glyph+'</span><span class="ot"><span class="hd">'+title+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="chk">'+icon("check")+'</span></button>';
@@ -623,8 +628,8 @@ function providerActions(signup){
 }
 function loginScreen(mode,inProfile){
   var signup=mode==="signup";
-  if(inProfile)return '<div class="center profile-auth"><div class="bub">'+t("profile")+'</div><div class="halo halo--gold"><div class="panda">'+panda(POSE.profile)+'</div></div>'+providerActions(true)+'</div>';
-  return '<div class="login"><div class="hero-panda" aria-hidden="true"><div class="panda">'+panda(POSE[screen])+'</div></div>'
+  if(inProfile)return '<div class="center profile-auth"><div class="bub">'+t("profile")+'</div><div class="halo halo--gold"><div class="panda">'+guidePanda(POSE.profile)+'</div></div>'+providerActions(true)+'</div>';
+  return '<div class="login"><div class="hero-panda" aria-hidden="true"><div class="panda">'+guidePanda(POSE[screen])+'</div></div>'
     +'<h1>'+(signup?t("signupTitle"):t("loginTitle"))+'</h1><p class="subtitle">'+(signup?t("signupSub"):t("loginSub"))+'</p>'
     +providerActions(signup)+'<div class="tagline"><span>'+t("tagline")+'</span></div></div>';
 }
@@ -700,7 +705,7 @@ function render(animate){
     case "streak":
       var sg=streakGoal?find(STREAKS,streakGoal):null;
       html='<div class="center" style="flex:none;padding:18px 24px 8px"><div class="bub" style="margin-bottom:14px">'+(sg?tr(sg.say):t("streakQ"))+'</div></div>'
-        +'<div class="streak-scene"><div class="flame">'+flame()+'<b>'+(streakGoal||7)+'</b></div><div class="panda" id="guidePanda">'+panda(streakGoal?"cheer":"point")+'</div></div>'
+        +'<div class="streak-scene"><div class="flame">'+flame()+'<b>'+(streakGoal||7)+'</b></div><div class="panda" id="guidePanda">'+guidePanda(streakGoal?"cheer":"point")+'</div></div>'
         +'<div class="body"><div class="choices" role="group">'
         +STREAKS.map(function(o){var on=streakGoal===o.k;return '<button type="button" class="lv plain'+(on?" sel":"")+'" aria-pressed="'+on+'" onclick="pickStreak('+o.k+')"><span class="glyph"></span><span class="ot"><span class="hd">'+o.k+' '+t("days")+'</span></span><span class="aside">'+tr(o.len)+'</span></button>'}).join("")+'</div></div>';
       foot=cta(t("streakCta"),"go('profile')",!streakGoal);break;
