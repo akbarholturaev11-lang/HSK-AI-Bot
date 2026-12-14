@@ -1,0 +1,23 @@
+# Tasks
+
+ALR-16b. Owner brief 2026-12-15. A checkbox records verified local evidence only.
+
+## 1. Telegram Mini App + iPhone PWA
+
+- [x] 1.1 `course-moments.js`: `daily(next, streak)` with the shared lit sequence, count roll, plural label, day lines, week, share and the day-1 / later button; one hook line in `course-v3.html`; fallback copy d3/d14 in the inline map and UZ/RU/TJ catalogs.
+  Evidence (2026-12-15): `node --check` passes. A scratch jsdom run of the shipped module (not committed) showed, for UZ/RU/TJ and days 1, 2, 3, 6, 7, 8, 12, 21 and 22: the roll values, label, line and button from the plan, 4 checked days from the server week (1 with no real week), no preferences call, and `openCheckpointNext` for the checkpoint path.
+- [x] 1.2 Unit test `tests/test_course_moments_daily.py` (lines, rotation, Russian plural, share placeholders, hook and fallback copy).
+  Evidence: passes, with `test_iphone_pwa_asset_versions.py`, the i18n suite (`test_i18n*.py`) and `test_course_moments.py`. `i18n_build_all_catalogs.py --check`: 0 stale; `i18n_baseline_guard.py`: 0 blockers. The `course-v3.html` line count is unchanged, so no re-anchoring was needed. The copy1 hashes in `miniapp_inline_map_migration.json` were updated for the new d3/d14 values.
+- [ ] 1.3 Browser checks: `tests/e2e/test_lesson_streak_celebration.py` (rewritten: day 6, checkpoint, days 1/2/6/7/8/21 in UZ/RU/TJ, no real week, already counted) and the PWA lesson-completion case in `tests/e2e/test_pwa_course_moments.py` (Chromium and WebKit); screenshots.
+
+## Blocked
+
+- 1.3: Playwright browsers cannot be downloaded in the executor's environment (the download hosts are not allowed by its network settings). The tests are written but were not run; they need a run on a machine with Playwright browsers.
+
+## 2. Android
+
+- [ ] 2.1 Same daily screen in the APK (T2, `course-moments-android-parity`).
+
+## 3. Acceptance
+
+- [ ] 3.1 Required CI; owner review of the screens and copy; deploy.

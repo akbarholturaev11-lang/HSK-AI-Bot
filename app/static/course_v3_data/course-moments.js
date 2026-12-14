@@ -1,4 +1,4 @@
-/* HSK AI — once-only full-screen moments (ALR-15/16/17).
+/* HSK AI — once-only full-screen moments (ALR-15/16/16b/17).
  *
  * The server decides (app/services/course_moments.py); this module draws the
  * decision for the Telegram Mini App and the iPhone PWA, which share
@@ -28,21 +28,33 @@
       first: "Kuniga bitta dars yetadi!", restart: "Yana boshladik!", comeback: "Qaytganingiz yaxshi!",
       pick: "Keling, seriyaga maqsad qo'yamiz — hammasi jiddiy bo'lsin!", goalIs: "Seriyangiz <em>{n} barobar</em> uzayadi!", days: "{n} kun", cta: "Maqsadga!",
       later: "Keyinroq", error: "Saqlanmadi, qayta bosing",
-      shareText: "Xitoy tili: seriyam boshlandi! 🔥"
+      shareText: "Xitoy tili: seriyam boshlandi! 🔥",
+      back: "Qaytaman!", shareDay: "Xitoy tili: {n} {label} 🔥",
+      d2: "Qaytishingizni bilardim! Ertaga ham kutaman.",
+      d3: "Zo'r ketyapsiz! Ertaga ham shunday.", d0: "Olov kuchayyapti!",
+      d1: "Har kuni bir qadam — ana natija!", d2b: "Sizdan faxrlanaman!"
     },
     ru: {
       swipe: "Смахните вверх", day: "день в ударе!", tomorrow: "До завтра!", share: "Поделиться",
       first: "Хватит одного урока в день!", restart: "Снова в деле!", comeback: "С возвращением!",
       pick: "Давайте поставим цель для ударного режима, чтобы всё было серьёзно!", goalIs: "Ваш ударный режим вырастет <em>в {n} раз</em>!", days: "{n} дней", cta: "К цели!",
       later: "Позже", error: "Не сохранилось, нажмите ещё раз",
-      shareText: "Китайский: моя серия началась! 🔥"
+      shareText: "Китайский: моя серия началась! 🔥",
+      back: "Я вернусь!", shareDay: "Китайский: {n} {label} 🔥",
+      d2: "Я знал, что вы вернётесь! Жду вас и завтра.",
+      d3: "Отличный темп! Завтра так же.", d0: "Огонь разгорается!",
+      d1: "Шаг за шагом — вот результат!", d2b: "Горжусь вами!"
     },
     tj: {
       swipe: "Ба боло кашед", day: "рӯз пайдарпай!", tomorrow: "То фардо!", share: "Мубодила",
       first: "Рӯзе як дарс кифоя!", restart: "Боз сар кардем!", comeback: "Хуш омадед!",
       pick: "Биёед барои силсила мақсад гузорем, то ҳамааш ҷиддӣ бошад!", goalIs: "Силсилаи шумо <em>{n} баробар</em> дароз мешавад!", days: "{n} рӯз", cta: "Ба сӯи мақсад!",
       later: "Баъдтар", error: "Захира нашуд, боз пахш кунед",
-      shareText: "Забони чинӣ: силсилаи ман оғоз шуд! 🔥"
+      shareText: "Забони чинӣ: силсилаи ман оғоз шуд! 🔥",
+      back: "Бармегардам!", shareDay: "Забони чинӣ: {n} {label} 🔥",
+      d2: "Медонистам, ки бармегардед! Фардо ҳам интизорам.",
+      d3: "Олӣ меравед! Фардо ҳам ҳамин тавр.", d0: "Оташ қавитар мешавад!",
+      d1: "Ҳар рӯз як қадам — ана натиҷа!", d2b: "Аз шумо фахр мекунам!"
     }
   };
 
@@ -259,10 +271,11 @@
   }
   function share() {
     var c = copy(), url = shareTarget(), tg = root.Telegram && root.Telegram.WebApp;
+    var text = (active && active.shareText) || c.shareText;
     haptic("light");
-    if (root.navigator.share) { root.navigator.share({ text: c.shareText, url: url }).catch(function () {}); return; }
+    if (root.navigator.share) { root.navigator.share({ text: text, url: url }).catch(function () {}); return; }
     if (tg && tg.openTelegramLink) {
-      tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(c.shareText));
+      tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text));
     }
   }
   function showShare(on) {
@@ -280,8 +293,8 @@
     ov.classList.add("mo-share");
   }
 
-  function igniteHtml(c) {
-    return '<div class="mo">'
+  function igniteHtml(c, from, to, label, lit) {
+    return '<div class="mo' + (lit ? " lit" : "") + '">'
       + '<div class="mo-say"><div class="mo-bubble" aria-live="polite"></div></div>'
       + '<div class="mo-hero" role="button" tabindex="0" aria-label="' + esc(c.swipe) + '">'
       + '<div class="mo-halo"></div>'
@@ -294,8 +307,8 @@
       + '<div class="mo-pd" aria-hidden="true"></div></div>'
       + '<div class="mo-hint">' + esc(c.swipe) + "</div>"
       + '<svg class="mo-chev" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>'
-      + '<div class="mo-count"><i>0</i><i>1</i></div>'
-      + '<div class="mo-label">' + esc(c.day) + "</div>"
+      + '<div class="mo-count"><i>' + esc(from) + "</i><i>" + esc(to) + "</i></div>"
+      + '<div class="mo-label">' + esc(label) + "</div>"
       + '<div class="mo-week">' + weekHtml(active.source) + "</div>"
       + "</div>";
   }
@@ -311,7 +324,7 @@
     var c = copy();
     ov.classList.remove("cine", "flying", "sales-bridge");
     ov.classList.add("mo-mode", "mo-nocta");
-    stage.innerHTML = igniteHtml(c);
+    stage.innerHTML = igniteHtml(c, 0, 1, c.day, false);
     stage.scrollTop = 0;
     setCta(c.tomorrow, function () {}, true);
     ov.classList.add("on");
@@ -357,12 +370,26 @@
       if (!active || !box.isConnected) return;
       box.classList.remove("firing");
       box.classList.add("lit");
-      haptic("heavy");
-      beep([392, 523, 659, 784]);
-      later(function () { box.querySelector(".mo-count").classList.add("roll"); }, 450);
-      later(function () { box.querySelector(".mo-label").classList.add("in"); }, 650);
-      later(arrive, 950);
+      play(box, line, c.tomorrow, moment.ask_goal ? renderGoal : function () { finish("close"); });
     }
+    if (calm()) {
+      light();
+      return;
+    }
+    box.classList.add("firing");
+    haptic("light");
+    setTimeout(light, 360);
+  }
+
+  /* The lit sequence shared by the ignition and every later streak day:
+     count roll, label, the panda arrives and types its line, the week, then
+     share and the button. */
+  function play(box, line, ctaLabel, onCta) {
+    haptic("heavy");
+    beep([392, 523, 659, 784]);
+    later(function () { box.querySelector(".mo-count").classList.add("roll"); }, 450);
+    later(function () { box.querySelector(".mo-label").classList.add("in"); }, 650);
+    later(arrive, 950);
     function arrive() {
       var pd = box.querySelector(".mo-pd");
       pd.innerHTML = panda("talk");
@@ -388,16 +415,9 @@
     function finishIgnite() {
       el("levelup").classList.remove("mo-nocta");
       showShare(true);
-      setCta(c.tomorrow, moment.ask_goal ? renderGoal : function () { finish("close"); });
+      setCta(ctaLabel, onCta);
       try { el("lu-cta").focus({ preventScroll: true }); } catch (e) {}
     }
-    if (calm()) {
-      light();
-      return;
-    }
-    box.classList.add("firing");
-    haptic("light");
-    setTimeout(light, 360);
   }
 
   function goalTitle(n) {
@@ -507,6 +527,48 @@
     if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
   }
 
+  /* ALR-16b: the streak label in the course's own plural forms. */
+  function dayLabel(n) {
+    var c = copy(), msg = typeof root.courseMessage === "function" ? root.courseMessage : function (_, f) { return f; };
+    var one = msg("streakDisplay.one", c.day), few = msg("streakDisplay.few", c.day), many = msg("streakDisplay.many", c.day);
+    if (lang() !== "ru") return one;
+    return n % 10 === 1 && n % 100 !== 11 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
+  }
+  function dailyLine(n) {
+    var c = copy();
+    if (n <= 1) return c.first;
+    if (n === 2) return c.d2;
+    return [c.d0, c.d1, c.d2b, c.d3][n % 4];
+  }
+
+  function renderDaily(streak, next) {
+    var ov = el("levelup"), stage = el("lu-stage"), cta = el("lu-cta");
+    if (!ov || !stage || !cta) return false;
+    var n = Number(streak.now), c = copy(), App = root.App, label = dayLabel(n);
+    ensureStyle();
+    active = {
+      moment: { kind: "daily", key: null }, source: streak, lit: true, goal: 0, saving: false,
+      shareText: fill(c.shareDay, { n: n, label: label }),
+      done: function () {
+        if (next === "checkpoint" || next === "next") App.openCheckpointNext();
+        else App.closeLevelUp();
+      }
+    };
+    ov.classList.remove("cine", "flying", "sales-bridge");
+    ov.classList.add("mo-mode", "mo-nocta");
+    stage.innerHTML = igniteHtml(c, Math.max(0, n - 1), n, label, true);
+    stage.scrollTop = 0;
+    var hero = stage.querySelector(".mo-hero");
+    hero.removeAttribute("role");
+    hero.removeAttribute("tabindex");
+    hero.removeAttribute("aria-label");
+    setCta(n > 1 ? c.back : c.tomorrow, function () {}, true);
+    ov.classList.add("on");
+    if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
+    play(stage.querySelector(".mo"), dailyLine(n), n > 1 ? c.back : c.tomorrow, function () { finish(null); });
+    return true;
+  }
+
   function candidate() {
     if (valid(pending) && !isHandled(pending.key)) return pending;
     var fromMap = root.MAP && root.MAP.progress && root.MAP.progress.moment;
@@ -533,6 +595,12 @@
         }
       });
     },
+    /* ALR-16b: every other day the streak grows uses the same layout, lit at
+       once, with no swipe and nothing reported to the server. */
+    daily: function (next, streak) {
+      if (!streak || !streak.extended || !(Number(streak.now) > 0)) return false;
+      return renderDaily(streak, next);
+    },
     /* Course home, idle only: a streak started elsewhere (voice, practice,
        the bot) is still marked once. Never during a lesson or a sheet. */
     home: function () {
@@ -545,6 +613,8 @@
         render(moment, { source: root.MAP && root.MAP.progress, done: closeOverlay });
       }, 900);
     },
-    _copy: COPY
+    _copy: COPY,
+    /* Read-only, for tests: the day's line and label for a streak count. */
+    _daily: { line: dailyLine, label: dayLabel }
   };
 })(window);
