@@ -8,7 +8,7 @@ import androidx.compose.animation.core.CubicBezierEasing
  * the animation never has to know the device's density or layout.
  */
 internal enum class PandaGesture {
-    Still, LookLeft, LookRight, Listen, Think, Nod, Hop, EncourageLeft, EncourageRight, Streak;
+    Still, LookLeft, LookRight, Listen, Think, Nod, Hop, EncourageLeft, EncourageRight, Streak, Wave, Point, Hold, Write;
 
     val durationMs: Int
         get() = when (this) {
@@ -18,6 +18,8 @@ internal enum class PandaGesture {
             Hop -> 690
             EncourageLeft, EncourageRight -> 745
             Streak -> 760
+            Wave -> 1120
+            Point, Hold, Write -> 900
         }
 }
 
@@ -69,6 +71,8 @@ private val chin = track(0f, -5f, -14f, -9f, 4f, 0f)
 private val chinY = track(0f, 2f, -2f, 0f, 0f, 0f)
 private val cheer = track(.18f, .22f, 1.13f, .88f, 1f)
 private val ears = track(0f, 2f, -2.4f, 1f, 0f)
+private val waveWrist = track(0f, 14f, -9f, 15f, -7f, 0f)
+private val pencilStroke = track(0f, -12f, 6f, -11f, 3f, 0f)
 private val sweep = track(82f, 120f, 15f, -6f, 0f)
 
 internal fun PandaGesture.poseAt(ms: Float): PandaPose {
@@ -131,6 +135,25 @@ internal fun PandaGesture.poseAt(ms: Float): PandaPose {
                 lid = blink(400f),
                 leftArm = if (angle < 0f) offer else 0f,
                 rightArm = if (angle > 0f) -offer else 0f,
+            )
+        }
+        PandaGesture.Wave -> {
+            val t = ms / durationMs
+            PandaPose(leftArm = hskTrack(waveWrist, t), tilt = 5f * beat(1080f), lid = blink(765f),
+                headY = -1.2f * beat(450f), earY = 1.1f * beat(480f, 90f))
+        }
+        PandaGesture.Point, PandaGesture.Hold, PandaGesture.Write -> {
+            val t = ms / durationMs
+            val writing = this == PandaGesture.Write
+            val holding = this == PandaGesture.Hold
+            PandaPose(
+                gazeX = if (holding || writing) 0f else -1.6f * beat(780f),
+                gazeY = if (writing) 2f * beat(820f) else 0f,
+                tilt = (if (holding) 6f else -5f) * beat(835f),
+                leftArm = if (holding) 0f else 12f * beat(650f),
+                rightArm = if (writing) hskTrack(pencilStroke, t) else 0f,
+                lid = blink(700f),
+                headY = if (holding) 1.7f * beat(650f) else -1f * beat(650f),
             )
         }
         PandaGesture.Hop, PandaGesture.Streak -> {

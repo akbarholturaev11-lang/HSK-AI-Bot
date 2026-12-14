@@ -33,8 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -889,10 +891,13 @@ internal fun PandaLessonStage(
     mood: HskCharacterMood,
     reactionKey: Any?,
     modifier: Modifier = Modifier,
+    art: PandaSceneArt? = null,
+    startDelayMillis: Int = 0,
 ) {
     val clock = remember(gesture, reactionKey) { Animatable(0f) }
     if (gesture.durationMs > 0) {
         LaunchedEffect(clock) {
+            if (startDelayMillis > 0) kotlinx.coroutines.delay(startDelayMillis.toLong())
             clock.animateTo(gesture.durationMs.toFloat(), tween(gesture.durationMs, easing = LinearEasing))
         }
     }
@@ -904,9 +909,9 @@ internal fun PandaLessonStage(
     Canvas(modifier) {
         if (!size.width.isFinite() || !size.height.isFinite() || size.minDimension <= 0f) return@Canvas
         runCatching {
-            drawPanda(expression, 0f, frame = gesture.poseAt(clock.value))
+            drawPanda(expression, 0f, frame = gesture.poseAt(clock.value), art = art)
         }.recoverCatching {
-            drawPanda(expression, 0f)
+            drawPanda(expression, 0f, art = art)
         }
     }
 }
@@ -930,24 +935,31 @@ private fun DrawScope.drawPanda(
     wiggle: Float,
     capePhase: Float? = null,
     frame: PandaPose? = null,
+    art: PandaSceneArt? = null,
 ) {
     val pen = CharPen(this, 100f, 110f)
     val pose = frame ?: PandaGesture.Still.poseAt(0f)
     pen.shadow(50f, 103f, 27f * pose.shadow, 5f)
     if (capePhase != null) pen.drawCape(hskTrack(CAPE_SKEW, capePhase), hskTrack(CAPE_STRETCH, capePhase))
     if (frame == null) {
-        pen.pandaBody(m, wiggle, pose, rigged = false)
+        pen.pandaBody(m, wiggle, pose, rigged = false, art = art)
     } else {
         withTransform({
             val pivot = Offset(pen.px(50f), pen.py(if (m == HskCharacterMood.Proud) 100f else 104f))
             translate(pen.w(pose.bodyX), pen.w(pose.bodyY))
             rotate(pose.lean, pivot)
             scale(pose.width, pose.height, pivot)
-        }) { pen.pandaBody(m, wiggle, pose, rigged = true) }
+        }) { pen.pandaBody(m, wiggle, pose, rigged = true, art = art) }
     }
 }
 
-private fun CharPen.pandaBody(m: HskCharacterMood, wiggle: Float, pose: PandaPose, rigged: Boolean) {
+private fun CharPen.pandaBody(
+    m: HskCharacterMood,
+    wiggle: Float,
+    pose: PandaPose,
+    rigged: Boolean,
+    art: PandaSceneArt?,
+) {
     val ink = Color(0xFF29241F); val fur = Color(0xFFFFFDF7)
     val depth = Color(0xFFD9BE94); val cream = Color(0xFFFFF2D9); val accent = Color(0xFF9A4036)
     val pump = rigged && m == HskCharacterMood.Proud
@@ -974,7 +986,12 @@ private fun CharPen.pandaBody(m: HskCharacterMood, wiggle: Float, pose: PandaPos
             proud -> path { m(66f, 70f); rq(-4f, 14f, -16f, 12f); rq(5f, -8f, 11f, -15f); close() }
             else -> path { m(66f, 70f); rq(13f, 3f, 14f, 17f); rq(-7f, 5f, -13f, 0f); rq(-1f, -9f, -5f, -13f); close() }
         }
-        rotated(pose.leftArm, 34f, 68f) { fill(armL, ink) }
+        val restingLeftArm = when (art?.paw) {
+            PandaPaw.Wave -> 105f
+            PandaPaw.Point -> 55f
+            else -> 0f
+        }
+        rotated(restingLeftArm + pose.leftArm, 34f, 68f) { fill(armL, ink) }
         if (!pump) rotated(pose.rightArm, 66f, 68f) { fill(armR, ink) }
     }
     rotated(pose.feet, 50f, 94f) {
@@ -1033,7 +1050,82 @@ private fun CharPen.pandaBody(m: HskCharacterMood, wiggle: Float, pose: PandaPos
             stroked(path { m(79f, 59f); rq(4f, -6f, 8f, -3f) }, Color(0xFF554C43), 2.6f)
         }
     }
+    if (art != null) pandaSceneWear(art, ink, pose.rightArm)
     if (m == HskCharacterMood.Loading) loadingBook(50f, 82f, wiggle)
+}
+
+/** Existing accessories ride on the shared anatomy, never a second drawing of the Panda. */
+private fun CharPen.pandaSceneWear(art: PandaSceneArt, ink: Color, wrist: Float) {
+    val red = Color(0xFFE04A40)
+    val deepRed = Color(0xFFB23530)
+    val gold = Color(0xFFE9A916)
+    if (art.scarf) {
+        fill(path { m(55f, 67f); l(65f, 67f); l(62f, 83f); l(54f, 80f); close() }, deepRed)
+        fill(path {
+            m(32f, 64f); rq(18f, 8f, 36f, 0f)
+            l(65f, 72f); rq(-15f, 7f, -30f, 0f); close()
+        }, red)
+    }
+    when (art.prop) {
+        PandaProp.None -> if (art.paw == PandaPaw.Hug) {
+            stroked(path { m(27f, 81f); rq(7f, 5f, 16f, -2f); m(73f, 81f); rq(-7f, 5f, -16f, -2f) }, ink, 8f)
+        }
+        PandaProp.Book -> {
+            loadingBook(50f, 82f, 0f)
+            stroked(path {
+                m(35f, 79f); rq(6f, -2f, 11f, 1f); m(54f, 79f); rq(6f, -3f, 11f, -1f)
+                m(35f, 84f); rq(6f, -2f, 11f, 1f); m(54f, 84f); rq(6f, -3f, 11f, -1f)
+            }, Color(0xFFD9C7A4), 1.1f)
+            oval(ink, 31f, 86f, 6f, 4.3f); oval(ink, 69f, 86f, 6f, 4.3f)
+        }
+        PandaProp.Notebook, PandaProp.Pencil -> {
+            fill(path { m(17f, 71f); rq(12f, -4f, 30f, 2f); l(47f, 98f); rq(-16f, -6f, -30f, -3f); close() }, deepRed)
+            stroked(path { m(45f, 74f); l(45f, 95f); m(26f, 77f); l(38f, 79f); m(26f, 82f); l(36f, 84f) },
+                Color(0xFFF5C5B1), 1.7f)
+            oval(ink, 19f, 86f, 6f, 4.3f)
+            if (art.prop == PandaProp.Pencil) rotated(wrist, 68f, 72f) {
+                stroked(path { m(65f, 73f); rq(12f, 5f, 17f, -4f) }, ink, 9f)
+                rotated(16f, 83f, 64f) {
+                    stroked(path { m(83f, 61f); l(83f, 78f) }, gold, 4.3f)
+                    fill(path { m(80.9f, 62f); l(83f, 54f); l(85.1f, 62f); close() }, Color(0xFFC89D63))
+                    stroked(path { m(83f, 55f); l(83f, 56f) }, ink, 1.3f)
+                }
+                oval(ink, 82f, 69f, 5f, 3.4f)
+            }
+        }
+        PandaProp.ProCard, PandaProp.Gift -> {
+            val gift = art.prop == PandaProp.Gift
+            rotated(-4f, 50f, 81f) {
+                val colors = if (gift) listOf(Color(0xFFF0675C), deepRed)
+                    else listOf(Color(0xFFF8D376), gold, Color(0xFFD18C0B))
+                val top = Offset(px(30f), py(70f))
+                val size = Size(w(40f), w(24f))
+                val corner = CornerRadius(w(5f))
+                ds.drawRoundRect(Brush.linearGradient(colors, start = top,
+                    end = Offset(px(70f), py(94f))), topLeft = top, size = size, cornerRadius = corner)
+                ds.drawRoundRect(if (gift) Color(0xFFA92E27) else Color(0xFFB9790A), topLeft = top,
+                    size = size, cornerRadius = corner, style = Stroke(width = w(1.2f)))
+                stroked(path { m(34f, 73.6f); l(66f, 73.6f) }, if (gift) Color(0xFFFFC9C2) else Color(0xFFFFF1C4), 1.2f)
+                if (gift) {
+                    // The decorative ticket is not a source for a discount amount.
+                    stroked(path {
+                        m(42f, 82f); l(58f, 82f); m(50f, 77f); l(50f, 90f)
+                        m(50f, 82f); rq(-10f, -6f, -6f, -8f); rq(5f, -1f, 6f, 8f)
+                        rq(4f, -9f, 7f, -7f); rq(3f, 2f, -7f, 7f)
+                    }, Color(0xFFFFE2D8), 1.9f)
+                } else {
+                    // Existing PRO badge, drawn as local artwork, not spoken text.
+                    stroked(path {
+                        m(39f, 88f); l(39f, 79f); l(43f, 79f); rq(4f, 2f, 0f, 5f); l(39f, 84f)
+                        m(47f, 88f); l(47f, 79f); l(51f, 79f); rq(4f, 2f, 0f, 5f); l(47f, 84f)
+                        m(50f, 84f); l(54f, 88f)
+                    }, Color(0xFF4A3200), 1.6f)
+                    ovalOutlined(Color.Transparent, Color(0xFF4A3200), 1.6f, 59f, 83.5f, 3.4f, 4.5f)
+                }
+            }
+            oval(ink, 34f, 91f, 6f, 4f); oval(ink, 66f, 91f, 6f, 4f)
+        }
+    }
 }
 
 // --------------------------------------------------------------------------
