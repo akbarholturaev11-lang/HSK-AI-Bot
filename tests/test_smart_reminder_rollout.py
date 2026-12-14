@@ -861,6 +861,10 @@ class AndroidAdmissionChecks:
         cls = native.PostgreSQLAndroidProtocolTests if self.postgres else native.SQLiteAndroidProtocolTests
         self.q = cls(methodName="test_due_is_non_persisting_and_claim_commits_once_before_response")
         await self.q.asyncSetUp()
+        # A cleanup also runs when setup skips below. Without it the open
+        # aiosqlite engine's non-daemon threads kept the process alive after
+        # the suite (CI timeout in the last UTC hour of every day).
+        self.addAsyncCleanup(self.q.asyncTearDown)
         self.q.tick = self.q.tick.replace(second=0, microsecond=0)
         self.day_end = day_window("Etc/UTC", self.q.tick.date().isoformat())[1]
         if self.day_end - self.q.tick < timedelta(hours=1):
@@ -869,9 +873,6 @@ class AndroidAdmissionChecks:
             await s.execute(delete(JOB))
             await s.execute(delete(ROUTING))
             await self.capability(s)
-
-    async def asyncTearDown(self):
-        await self.q.asyncTearDown()
 
     async def capability(self, s):
         await s.execute(update(SmartReminderCapability).values(observed_at=self.q.tick - timedelta(seconds=1),
