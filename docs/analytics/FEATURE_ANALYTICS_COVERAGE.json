@@ -3807,7 +3807,9 @@
           "names": [
             "xp_earned",
             "streak_updated",
-            "league_points_earned"
+            "league_points_earned",
+            "moment_shown",
+            "moment_completed"
           ]
         }
       ],
@@ -4674,7 +4676,7 @@
     },
     {
       "path": "app/services/course_miniapp_analytics_service.py",
-      "reason": "NXT-013 only adds android_widget_daily_prompt_viewed to PASSIVE_SERVER_EVENT_NAMES, so the automatically opened daily widget offer never refreshes last_active_at. The event itself is declared in the notifications flow. Every other event's activity touch, dedupe, storage and payload handling are unchanged; tests/test_android_events_api.py verifies the passive path."
+      "reason": "NXT-013 only adds android_widget_daily_prompt_viewed to PASSIVE_SERVER_EVENT_NAMES, so the automatically opened daily widget offer never refreshes last_active_at. The event itself is declared in the notifications flow. Every other event's activity touch, dedupe, storage and payload handling are unchanged; tests/test_android_events_api.py verifies the passive path. ALR-15 only adds moment_shown and moment_completed to PASSIVE_SERVER_EVENT_NAMES: a once-only moment follows the activity that earned it, so reporting it never refreshes last_active_at. Both events are declared in the learning_rewards flow; every other event's activity touch, dedupe, storage and payload handling are unchanged; tests/test_course_moments.py records them through the real service."
     },
     {
       "path": "app/services/voice_practice_service.py",

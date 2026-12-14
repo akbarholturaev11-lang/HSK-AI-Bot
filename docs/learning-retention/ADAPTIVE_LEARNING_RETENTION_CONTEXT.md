@@ -91,6 +91,7 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-18 | P1 | Goal reached / record: a celebration when the streak reaches the goal (with the ALR-05 freeze as the real reward) or beats the personal record; then offer the next, larger goal | Nothing marks a reached goal today. | planned (after ALR-05) |
 | ALR-19 | P2 | Year in review as stories (2026): about seven full-screen cards with one real fact each (days studied, lessons, words learned, longest streak, HSK level reached, strongest month), a "reveal" step and a share card; shown once, at app open on the course home, from late December to early January | Brief: weekly, monthly and yearly stories. Time-boxed: its value drops after early January. Facts come only from existing server data. | planned (seasonal) |
 | ALR-20 | P2 | Weekly and monthly recap, reusing the ALR-19 stories engine (Monday / first day of the month, only after ≥ 2 active days) | Same brief; after ALR-19 proves the format. | planned |
+| ALR-22 | P2 | Living Android widget: the arbiter's state feeds the widget's named but never-emitted special states (`COMEBACK`, `STREAK_BROKEN`, `NEW_USER`, goal reached), and the install prompt promises only what is true (a panda that changes with the learner's day), offered once right after ignition/goal | Owner 2026-12-15: Duolingo shows a new widget every day and makes it feel serious; ours only says "add". The widget already has 7 day states with variants and a milestone special (`widget/WidgetVisualState.kt`). iPhone PWA and Telegram have no home-screen widget. | planned (after ALR-17) |
 | ALR-21 | P3 | HSK level-up as its own moment (the lesson-end "level" variant exists) and a short daily-goal-reached beat (`daily_goal_xp` exists) | Lower gap: both exist in a plainer form. | planned |
 
 ## Emotional moments plan (ALR-15 – ALR-21, owner brief 2026-12-15)
@@ -132,7 +133,10 @@ own sake. Each moment is earned by a real state change and shown once.
 
 1. **Server decides, clients render.** The award or progress response carries
    at most one `moment` (`kind`, `key`, real numbers). Telegram, iPhone PWA and
-   Android only draw it, so the logic is the same everywhere.
+   Android only draw it, so the logic is the same everywhere. **The Telegram
+   Mini App is never left out (owner 2026-12-15):** every moment ships in
+   `course-v3.html` for Telegram and the PWA together and is checked in both
+   hosts; nothing goes into a PWA-only module.
 2. **Never before a lesson.** After-lesson moments come after the lesson
    result. App-open moments (year or week recap) appear only on the course
    home and never during a lesson, practice or paywall.
@@ -165,8 +169,11 @@ own sake. Each moment is earned by a real state change and shown once.
 
 - **Full screen, one idea per screen** (owner rule 2026-12-07). Big visual,
   one line, one CTA; a second idea goes on a second step.
+- **Panda is the main character (owner 2026-12-15).** Like Duo, the panda is
+  the face of every moment and speaks its line in a speech bubble; the
+  moments introduce it. Other cast members appear only as guests.
 - **Brand look.** The dark result stage with a soft glow, the cinnabar/gold
-  palette (not "Duolingo orange"), our cast (panda; dragon for HSK level).
+  palette (not "Duolingo orange").
   Effects belong to their moment only. No dark theme elsewhere.
 - **Interaction.** Swipe or hold to ignite (with a tap fallback and
   reduced-motion support); pick a goal; swipe between story cards; a reveal
@@ -181,7 +188,7 @@ own sake. Each moment is earned by a real state change and shown once.
 
 ### Order
 
-ALR-15 + ALR-16 + ALR-17 come first: they share the arbiter, use only
+ALR-15 + ALR-16 + ALR-17 come first (owner 2026-12-15: "whichever you find best"): they share the arbiter, use only
 existing data and matter every day. Then ALR-05/ALR-10 (freeze, chest), then
 ALR-18, then ALR-19. ALR-19 is seasonal and needs to be live before about
 2026-12-28; the owner may move it ahead. ALR-20 and ALR-21 come later. Each
@@ -238,6 +245,7 @@ first, and Android in the next APK.
 
 ## Session log (newest first)
 
+- 2026-12-15 — Owner replies: the panda is the main character; the Telegram Mini App must never be left out; the widget should be a living, daily-changing companion (ALR-22). Order left to us: ALR-15/16/17 first.
 - 2026-12-15 — Owner brief: emotional moments (Duolingo references: ignition, goal, year in review). Audit of the existing streak, goal, celebration, share and analytics pieces; ALR-15 – ALR-21 added with trigger rules, design rules and order; awaiting the owner's go on the order and copy.
 - 2026-12-14 — #430 (ALR-12b), #431 (D39 shadow), #432 (NXT-017 SDK preload) merged and deployed.
 - 2026-12-14 — #425 and #426 merged and deployed (`c3cd669c1`, `40b04de9c`); first 36-hour phone report and native review seen in production at 06:33 UTC. Measured send delay → ALR-14c.

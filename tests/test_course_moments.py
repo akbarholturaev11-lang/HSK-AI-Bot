@@ -1,0 +1,190 @@
+"""ALR-15/16/17: once-only ignition moment and the streak goal asked at the right time."""
+import json
+import unittest
+from datetime import date, timedelta
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.pool import StaticPool
+
+from app.api.miniapp_preferences import CoursePreferencesUpdate, apply_course_preferences
+from app.db.base import Base
+from app.db.models.course_miniapp_event import CourseMiniAppEvent
+from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+from app.db.models.user import User
+from app.services import course_moments
+from app.services.course_gamification_service import CourseGamificationService
+from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
+from tests.test_android_course_api import _isolate_analytics_sessions, _user
+
+DAY = date(2026, 12, 15)
+
+
+def profile(**kwargs):
+    base = {"moment_state": None, "streak_target_days": None}
+    base.update(kwargs)
+    return SimpleNamespace(**base)
+
+
+def plan(item, *, previous=None, streak=1, previous_streak=0, first=True, day=DAY):
+    return course_moments.plan_after_award(
+        item, day=day, streak=streak, previous_streak=previous_streak,
+        previous_activity_date=previous, first_activity_today=first)
+
+
+class DecisionTests(unittest.TestCase):
+    def test_first_streak_asks_the_goal_only_when_onboarding_did_not(self):
+        self.assertEqual(plan(profile())["trigger"], "first")
+        self.assertTrue(plan(profile())["ask_goal"])
+        self.assertFalse(plan(profile(streak_target_days=7))["ask_goal"])
+
+    def test_a_break_is_restart_until_the_smart_long_break_threshold(self):
+        restart = plan(profile(streak_target_days=30), previous=DAY - timedelta(days=7), previous_streak=12)
+        comeback = plan(profile(streak_target_days=30), previous=DAY - timedelta(days=8), previous_streak=12)
+        self.assertEqual((restart["trigger"], comeback["trigger"]), ("restart", "comeback"))
+        # A new streak after a break is a new commitment: the goal is asked again.
+        self.assertTrue(restart["ask_goal"] and comeback["ask_goal"])
+        self.assertEqual(comeback["previous_streak"], 12)
+        self.assertEqual(course_moments.COMEBACK_AFTER_DAYS, 8)
+
+    def test_continuing_streak_or_a_later_award_today_plans_nothing(self):
+        self.assertIsNone(plan(profile(), streak=2, previous=DAY - timedelta(days=1)))
+        self.assertIsNone(plan(profile(), first=False))
+
+    def test_pending_is_for_its_own_local_day_only(self):
+        item = profile(streak_target_days=14)
+        plan(item)
+        moment = course_moments.pending_moment(item, DAY)
+        self.assertEqual(moment["key"], "ignite:2026-12-15")
+        self.assertEqual(moment["goal"], {"current": 14, "choices": [7, 14, 30, 50]})
+        self.assertIsNone(course_moments.pending_moment(item, DAY + timedelta(days=1)))
+
+    def test_shown_is_once_only_and_completion_records_the_goal(self):
+        item = profile()
+        plan(item)
+        key = "ignite:2026-12-15"
+        shown = course_moments.acknowledge(item, key, "shown")
+        self.assertEqual([f["event"] for f in shown], ["moment_shown"])
+        self.assertIsNone(course_moments.pending_moment(item, DAY))
+        self.assertEqual(course_moments.acknowledge(item, key, "shown"), [])
+        # Another award the same day cannot bring it back.
+        self.assertIsNone(plan(item))
+        item.streak_target_days = 30
+        done = course_moments.acknowledge(item, key, "goal")
+        self.assertEqual(done, [{"event": "moment_completed", "key": key,
+                                 "payload": {"kind": "ignite", "action": "goal", "goal": 30}}])
+
+    def test_a_lost_shown_report_is_covered_by_the_completion(self):
+        item = profile()
+        plan(item)
+        facts = course_moments.acknowledge(item, "ignite:2026-12-15", "close")
+        self.assertEqual([f["event"] for f in facts], ["moment_shown", "moment_completed"])
+        self.assertIsNone(course_moments.pending_moment(item, DAY))
+
+    def test_foreign_stale_or_malformed_reports_change_nothing(self):
+        item = profile()
+        plan(item)
+        before = item.moment_state
+        for key, action in (("ignite:2026-12-14", "shown"), ("ignite:2026-12-15", "jump"),
+                            ("goal:2026-12-15", "shown"), (None, "shown")):
+            with self.subTest(key=key, action=action):
+                self.assertEqual(course_moments.acknowledge(item, key, action), [])
+                self.assertEqual(item.moment_state, before)
+
+    def test_corrupt_state_is_read_as_empty(self):
+        item = profile(moment_state="{not json")
+        self.assertIsNone(course_moments.pending_moment(item, DAY))
+        self.assertEqual(plan(item)["trigger"], "first")
+        self.assertIn("pending", json.loads(item.moment_state))
+
+    def test_acknowledgement_rides_on_the_preferences_model(self):
+        payload = CoursePreferencesUpdate.model_validate({"moment": {"key": "ignite:2026-12-15", "action": "shown"}})
+        self.assertEqual(payload.moment.action, "shown")
+        for bad in ({"key": "ignite:15-12-2026", "action": "shown"}, {"key": "ignite:2026-12-15", "action": "x"},
+                    {"key": "ignite:2026-12-15", "action": "shown", "extra": 1}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                CoursePreferencesUpdate.model_validate({"moment": bad})
+
+
+class AwardFlowTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.engine = create_async_engine("sqlite+aiosqlite:///:memory:", poolclass=StaticPool)
+        async with self.engine.begin() as connection:
+            await connection.run_sync(Base.metadata.create_all)
+        self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
+        _isolate_analytics_sessions(self, self.sessions)
+        async with self.sessions() as session:
+            session.add(_user(1, 1001, "Moments"))
+            await session.commit()
+
+    async def asyncTearDown(self):
+        await self.engine.dispose()
+
+    async def award(self, day, ref):
+        async with self.sessions() as session:
+            user = await session.get(User, 1)
+            service = CourseGamificationService(session)
+            with patch.object(CourseGamificationService, "_local_day", return_value=day):
+                snapshot = await service.award(user, activity_type="lesson", activity_ref=ref, base_xp=20)
+            await session.commit()
+            return snapshot
+
+    async def snapshot(self, day):
+        async with self.sessions() as session:
+            user = await session.get(User, 1)
+            with patch.object(CourseGamificationService, "_local_day", return_value=day):
+                return await CourseGamificationService(session).snapshot(user)
+
+    async def acknowledge(self, body):
+        async with self.sessions() as session:
+            service = CourseMiniAppProfileService(session)
+            await apply_course_preferences(service, 1, CoursePreferencesUpdate.model_validate(body))
+            await session.commit()
+
+    async def events(self):
+        async with self.sessions() as session:
+            rows = (await session.execute(select(CourseMiniAppEvent).where(
+                CourseMiniAppEvent.event_name.in_(("moment_shown", "moment_completed")))
+                .order_by(CourseMiniAppEvent.id))).scalars().all()
+            return [(row.event_name, json.loads(row.payload_json or "{}")) for row in rows]
+
+    async def test_first_day_comeback_and_goal_end_to_end(self):
+        first = await self.award(DAY, "lesson:1")
+        moment = first["moment"]
+        self.assertEqual((first["streak"], moment["kind"], moment["trigger"], moment["ask_goal"]),
+                         (1, "ignite", "first", True))
+        # The course map path (a later snapshot) still carries it until shown.
+        self.assertEqual((await self.snapshot(DAY))["moment"]["key"], "ignite:2026-12-15")
+        # Until a client reports it shown, a later award the same day still carries it.
+        self.assertEqual((await self.award(DAY, "lesson:2"))["moment"]["key"], "ignite:2026-12-15")
+        await self.acknowledge({"moment": {"key": "ignite:2026-12-15", "action": "shown"}})
+        self.assertIsNone((await self.snapshot(DAY))["moment"])
+        await self.acknowledge({"streak_target_days": 7, "moment": {"key": "ignite:2026-12-15", "action": "goal"}})
+        # A continuing streak gets the ordinary flame screen, no moment.
+        self.assertIsNone((await self.award(DAY + timedelta(days=1), "lesson:3"))["moment"])
+        comeback = (await self.award(DAY + timedelta(days=13), "lesson:4"))["moment"]
+        self.assertEqual((comeback["trigger"], comeback["previous_streak"], comeback["ask_goal"],
+                          comeback["goal"]["current"]), ("comeback", 2, True, 7))
+        await self.acknowledge({"streak_target_days": 14, "moment": {"key": comeback["key"], "action": "goal"}})
+        async with self.sessions() as session:
+            saved = (await session.execute(select(CourseMiniAppProfile))).scalar_one()
+            self.assertEqual(saved.streak_target_days, 14)
+        self.assertEqual(await self.events(), [
+            ("moment_shown", {"kind": "ignite", "trigger": "first", "ask_goal": True}),
+            ("moment_completed", {"kind": "ignite", "action": "goal", "goal": 7}),
+            ("moment_shown", {"kind": "ignite", "trigger": "comeback", "ask_goal": True}),
+            ("moment_completed", {"kind": "ignite", "action": "goal", "goal": 14}),
+        ])
+
+    async def test_repeated_completion_is_recorded_once(self):
+        await self.award(DAY, "lesson:1")
+        body = {"moment": {"key": "ignite:2026-12-15", "action": "close"}}
+        await self.acknowledge(body)
+        await self.acknowledge(body)
+        self.assertEqual([name for name, _ in await self.events()], ["moment_shown", "moment_completed"])
+
+
+if __name__ == "__main__":
+    unittest.main()

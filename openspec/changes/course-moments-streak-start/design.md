@@ -1,0 +1,36 @@
+# Design
+
+## Decisions
+
+1. **Decide at award, deliver anywhere.** `award()` knows the transition: previous streak, previous day, first activity today. Later reads do not, so the decision is taken there and stored as `moment_state.pending`:
+
+   ```
+   {kind: "ignite", key: "ignite:<local date>", trigger, previous_streak, ask_goal}
+   ```
+
+   `snapshot()` returns it as `moment` only while `key` is today's local date and has not been shown. The course map carries it too, so a streak started by voice practice, mistake review or the bot is still shown once on the course home.
+2. **Trigger and goal rule.**
+   - `first`: no earlier activity day.
+   - `comeback`: gap ≥ `LONG_BREAK_AFTER_DAYS` (8).
+   - `restart`: any other new streak.
+   - `ask_goal`: no goal, or `restart` / `comeback`. The previous goal is preselected. A goal chosen in onboarding is not asked again on the first day.
+3. **Once only.** Acknowledging (`moment: {key, action}`) with `action = shown` moves the pending key to `moment_state.shown` and records `moment_shown`. `goal` and `close` record `moment_completed`; the goal itself is the existing `streak_target_days` field, saved in the same request. A stale or foreign key is ignored, not an error.
+4. **Placement.**
+   - After a lesson: the moment replaces `showStreakScreen` on that day and keeps its `next` path (checkpoint sheet or close). Rank-up, ads, study setup and feedback run after it, unchanged.
+   - On the course home: only when no lesson, sheet or overlay is open.
+   - Never before a lesson starts.
+5. **Look.**
+   - The existing dark result stage with its soft glow; the cinnabar/gold flame (`flameSvg`); the panda as the speaker, with a speech bubble.
+   - Reduced motion: no fly or burst; the swipe gives way to a button.
+   - Swipe is a pointer drag of 56 px or more upward; a visible button does the same for taps and keyboards.
+6. **Storage.** One nullable `Text` column on the existing profile row, holding JSON with at most two small entries. It is not a log, needs no retention, and is removed with the account.
+
+## Risks / Trade-offs
+
+- [The client never acknowledges (old Android)] → the moment expires with the local day; nothing repeats.
+- [Two tabs or devices at once] → the first `shown` acknowledgement wins and later ones are ignored.
+- [The goal question adds a step] → it is asked only on a first day without a goal, or on a restart or comeback.
+
+## Migration Plan
+
+`0170` adds one nullable column (instant in PostgreSQL). Rollback: hide it in the clients (they ignore `moment`), or revert; the downgrade drops the column.

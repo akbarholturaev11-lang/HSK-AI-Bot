@@ -10,6 +10,7 @@ from app.db.models.user import User
 from app.services.course_miniapp_access_service import CourseMiniAppAccessService
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
+from app.services.course_moments import pending_moment, plan_after_award
 
 
 LEAGUES = (
@@ -109,6 +110,10 @@ class CourseGamificationService:
         profile.current_streak = streak
         profile.longest_streak = max(int(profile.longest_streak or 0), streak)
         profile.last_activity_date = day
+        # ALR-16: only this transition knows that a streak just (re)started.
+        plan_after_award(profile, day=day, streak=streak, previous_streak=previous_streak,
+                         previous_activity_date=previous_activity_date,
+                         first_activity_today=first_activity_today)
         event = CourseXpEvent(
             user_id=user.id,
             activity_type=activity_type,
@@ -232,6 +237,8 @@ class CourseGamificationService:
                 "max": 5,
                 "blocks_study": False,
             },
+            # ALR-15: at most one once-only moment, for today only.
+            "moment": pending_moment(profile, day),
             "reward_chest": {
                 "ready": chest_progress >= 80 and int(profile.xp_total or 0) > 0,
                 "progress": chest_progress,

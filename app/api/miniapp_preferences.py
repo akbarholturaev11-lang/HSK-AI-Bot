@@ -24,6 +24,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from app.repositories.user_repo import UserRepository
+from app.services import course_moments
+from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.course_miniapp_profile_service import (
     COURSE_DAILY_MINUTES,
     CourseMiniAppProfileService,
@@ -49,6 +51,15 @@ class PreferencesError(RuntimeError):
         self.status_code = status_code
 
 
+class MomentAck(BaseModel):
+    """ALR-15: a client reports a once-only moment shown or completed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    key: str = Field(pattern=r"^ignite:\d{4}-\d{2}-\d{2}$", max_length=32)
+    action: Literal["shown", "goal", "close"]
+
+
 class CoursePreferencesUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -63,6 +74,9 @@ class CoursePreferencesUpdate(BaseModel):
     daily_goal_auto: bool = False
     # Bu maydon mavjud CourseMiniAppProfile CHECK constraintiga mos.
     streak_target_days: Optional[Literal[7, 14, 30, 50]] = None
+    # ALR-15: acknowledging a moment rides on this call so Telegram and the
+    # PWA share one authenticated path; the goal is saved in the same request.
+    moment: Optional[MomentAck] = None
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -73,6 +87,7 @@ class CoursePreferencesUpdate(BaseModel):
             and self.daily_goal_xp is None
             and not self.daily_goal_auto
             and self.streak_target_days is None
+            and self.moment is None
         ):
             raise ValueError("no preference supplied")
         if self.daily_minutes is not None and self.daily_minutes not in COURSE_DAILY_MINUTES:
@@ -134,6 +149,14 @@ async def apply_course_preferences(service, user_id: int, payload: CoursePrefere
     if after != before:
         profile.daily_plan_key = None
         profile.daily_plan_json = None
+    if payload.moment is not None:
+        # Applied after the goal so `moment_completed` records the saved value.
+        facts = course_moments.acknowledge(profile, payload.moment.key, payload.moment.action)
+        analytics = CourseMiniAppAnalyticsService(service.session)
+        for fact in facts:
+            await analytics.record_server_event(
+                event_name=fact["event"], user_id=user_id, source="course_moments",
+                dedupe_key="moment:" + fact["key"] + ":" + fact["event"], payload=fact["payload"])
     return profile
 
 
