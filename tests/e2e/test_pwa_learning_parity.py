@@ -412,7 +412,11 @@ def test_completed_part_continues_to_one_line_next_part_sheet(lang, chip):
             page.wait_for_function('''document.querySelector("#levelup.on") &&
                 document.querySelector("#lu-cta").getAttribute("onclick").endsWith("App.showStreakScreen('next')")''')
             page.locator('#lu-cta').click()
-            page.wait_for_function('document.querySelector("#lu-cta").getAttribute("onclick") === "App.openCheckpointNext()"')
+            # ALR-16b: the streak day is the moments layout; its button keeps the
+            # next step (the next part's sheet) once the panda's line is typed.
+            page.wait_for_function('''document.querySelector("#lu-stage .mo.lit") &&
+                !document.querySelector("#levelup").classList.contains("mo-nocta") &&
+                !document.querySelector("#lu-cta").disabled''')
             page.locator('#lu-cta').click()
             head = page.locator('#sheet.on .shead')
             head.wait_for()
