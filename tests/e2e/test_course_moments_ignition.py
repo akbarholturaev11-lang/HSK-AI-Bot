@@ -121,7 +121,7 @@ def test_first_streak_ignites_by_swipe_then_saves_the_goal(page, tmp_path):
     page.locator("#lu-cta").click()
     options = page.locator(".mo-opt")
     expect(options).to_have_count(4)
-    expect(page.locator(".mo-title")).to_have_text("Maqsad tanlang")
+    expect(page.locator(".mo-title")).to_have_text("Keling, seriyaga maqsad qo'yamiz — hammasi jiddiy bo'lsin!")
     expect(page.locator("#lu-cta")).to_be_disabled()
     # XP, not gems: the real amounts the server credits on reaching the goal.
     expect(options.nth(0)).to_contain_text("+35 XP")
@@ -129,7 +129,7 @@ def test_first_streak_ignites_by_swipe_then_saves_the_goal(page, tmp_path):
     expect(page.locator(".mo-later")).to_be_hidden()
     options.nth(1).click()
     expect(options.nth(1)).to_have_attribute("aria-checked", "true")
-    expect(page.locator(".mo-title")).to_have_text("Maqsad — 14 kun!")
+    expect(page.locator(".mo-title")).to_have_text("Seriyangiz 14 barobar uzayadi!")
     expect(page.locator("#lu-cta")).to_be_enabled()
     page.wait_for_timeout(700)
     page.screenshot(path=str(tmp_path / "goal_pick.png"))

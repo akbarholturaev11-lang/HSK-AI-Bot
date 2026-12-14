@@ -25,6 +25,7 @@
 7. **Look (owner 2026-12-15).**
    - Duolingo's ignition and goal screens, one to one; only the bottom button keeps the brand cinnabar.
    - Copy is very short and never repeats what the screen shows.
+   - The goal screen uses Duolingo's headline: before a choice, «Давайте поставим цель для ударного режима, чтобы всё было серьёзно!»; after it, a red multiplier. Duolingo's «шансы пройти курс вырастут в N раз» is a statistic we cannot back, so the multiplier says what is true by construction: the streak, 1 day today, grows N times at the goal («Ваш ударный режим вырастет в N раз!»).
    - The panda's line is typed letter by letter while it talks, and the panda moves into place with a short arrival and a poof.
 8. **Storage.** One nullable `Text` column on the existing profile row, holding JSON with at most two small entries. It is not a log, needs no retention, and is removed with the account.
 

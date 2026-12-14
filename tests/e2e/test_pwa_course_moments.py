@@ -34,9 +34,9 @@ class MomentPage(LearningPage):
 
 
 @pytest.mark.parametrize("lang,title", [
-    ("uz", "Maqsad — 30 kun!"),
-    ("ru", "Цель — 30 дней!"),
-    ("tj", "Мақсад — 30 рӯз!"),
+    ("uz", "Seriyangiz 30 barobar uzayadi!"),
+    ("ru", "Ваш ударный режим вырастет в 30 раз!"),
+    ("tj", "Силсилаи шумо 30 баробар дароз мешавад!"),
 ])
 def test_pwa_course_home_ignites_and_saves_the_goal_through_the_pwa_transport(lang, title, tmp_path):
     fixture = MomentPage(lang=lang)

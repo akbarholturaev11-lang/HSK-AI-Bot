@@ -26,21 +26,21 @@
     uz: {
       swipe: "Yuqoriga suring", day: "kun ketma-ket!", tomorrow: "Ertagacha!", share: "Ulashish",
       first: "Kuniga bitta dars yetadi!", restart: "Yana boshladik!", comeback: "Qaytganingiz yaxshi!",
-      pick: "Maqsad tanlang", goalIs: "Maqsad — <em>{n}</em>!", days: "{n} kun", cta: "Maqsadga!",
+      pick: "Keling, seriyaga maqsad qo'yamiz — hammasi jiddiy bo'lsin!", goalIs: "Seriyangiz <em>{n} barobar</em> uzayadi!", days: "{n} kun", cta: "Maqsadga!",
       later: "Keyinroq", error: "Saqlanmadi, qayta bosing",
       shareText: "Xitoy tili: seriyam boshlandi! 🔥"
     },
     ru: {
       swipe: "Смахните вверх", day: "день в ударе!", tomorrow: "До завтра!", share: "Поделиться",
       first: "Хватит одного урока в день!", restart: "Снова в деле!", comeback: "С возвращением!",
-      pick: "Выберите цель", goalIs: "Цель — <em>{n}</em>!", days: "{n} дней", cta: "К цели!",
+      pick: "Давайте поставим цель для ударного режима, чтобы всё было серьёзно!", goalIs: "Ваш ударный режим вырастет <em>в {n} раз</em>!", days: "{n} дней", cta: "К цели!",
       later: "Позже", error: "Не сохранилось, нажмите ещё раз",
       shareText: "Китайский: моя серия началась! 🔥"
     },
     tj: {
       swipe: "Ба боло кашед", day: "рӯз пайдарпай!", tomorrow: "То фардо!", share: "Мубодила",
       first: "Рӯзе як дарс кифоя!", restart: "Боз сар кардем!", comeback: "Хуш омадед!",
-      pick: "Мақсадро интихоб кунед", goalIs: "Мақсад — <em>{n}</em>!", days: "{n} рӯз", cta: "Ба сӯи мақсад!",
+      pick: "Биёед барои силсила мақсад гузорем, то ҳамааш ҷиддӣ бошад!", goalIs: "Силсилаи шумо <em>{n} баробар</em> дароз мешавад!", days: "{n} рӯз", cta: "Ба сӯи мақсад!",
       later: "Баъдтар", error: "Захира нашуд, боз пахш кунед",
       shareText: "Забони чинӣ: силсилаи ман оғоз шуд! 🔥"
     }
@@ -77,7 +77,7 @@
     ".mo-poof{position:absolute;right:6px;bottom:10px;width:100px;height:100px;pointer-events:none}",
     ".mo-poof i{position:absolute;border-radius:50%;background:#fff;opacity:0}",
     ".mo-poof.go i{animation:moPoof .6s ease-out forwards}",
-    ".mo-hint{margin-top:150px;font-size:19px;font-weight:800;text-align:center;color:#F1F7FB;transition:opacity .2s}",
+    ".mo-hint{margin-top:215px;font-size:19px;font-weight:800;text-align:center;color:#F1F7FB;transition:opacity .2s}",
     ".mo-chev{margin-top:10px;color:#FFC800;animation:moChev 1.3s ease-in-out infinite}",
     ".mo.lit .mo-hint,.mo.lit .mo-chev{opacity:0;display:none}",
     ".mo-count{height:84px;overflow:hidden;font-size:80px;font-weight:900;line-height:84px;color:#FF9600;opacity:0;margin-top:6px}",
@@ -95,7 +95,7 @@
     ".mo-dot.on{background:#FF9600}.mo-dot svg{opacity:0}.mo-dot.on svg{opacity:1}",
     ".mo-dot.pop{animation:moDot .5s cubic-bezier(.2,1.6,.4,1)}",
     ".mo-goal{padding-top:10px;touch-action:pan-y;overflow-y:auto}",
-    ".mo-title{position:relative;font-size:27px;line-height:1.2;font-weight:800;text-align:center;max-width:340px;min-height:66px;margin:0;display:flex;align-items:center;justify-content:center;color:#F1F7FB}",
+    ".mo-title{position:relative;font-size:26px;line-height:1.22;font-weight:800;text-align:center;max-width:350px;min-height:96px;margin:0;display:flex;align-items:center;justify-content:center;color:#F1F7FB}",
     ".mo-title em{font-style:normal;color:#FF4B4B}",
     ".mo-fire{position:relative;width:300px;height:220px;margin:8px 0 18px}",
     ".mo-fire .mo-f{position:absolute;bottom:0;transition:transform .55s cubic-bezier(.2,1.5,.4,1)}",
@@ -402,7 +402,9 @@
 
   function goalTitle(n) {
     var c = copy();
-    return "<span>" + (n ? fill(c.goalIs, { n: esc(fill(c.days, { n: n })) }) : esc(c.pick)) + "</span>";
+    /* Duolingo's headline shape, honest numbers: the goal is asked only on a
+       streak's first day, so reaching n days makes the streak n times longer. */
+    return "<span>" + (n ? fill(c.goalIs, { n: Number(n) }) : esc(c.pick)) + "</span>";
   }
 
   function renderGoal() {
