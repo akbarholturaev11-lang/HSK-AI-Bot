@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ALR-15/16/16b/17 streak moments (feature/moments/StreakMoments.kt).
+    The same copy as app/static/course_v3_data/course-moments.js, so the
+    Telegram Mini App, the iPhone PWA and Android say the same words.
+    In moments_goal_is the part in [brackets] is drawn in red.
+-->
+<resources>
+    <string name="moments_swipe">Ба боло кашед</string>
+    <string name="moments_tomorrow">То фардо!</string>
+    <string name="moments_back">Бармегардам!</string>
+    <string name="moments_share">Мубодила</string>
+    <string name="moments_line_first">Рӯзе як дарс кифоя!</string>
+    <string name="moments_line_restart">Боз сар кардем!</string>
+    <string name="moments_line_comeback">Хуш омадед!</string>
+    <string name="moments_line_d2">Медонистам, ки бармегардед! Фардо ҳам интизорам.</string>
+    <string name="moments_line_d3">Олӣ меравед! Фардо ҳам ҳамин тавр.</string>
+    <string name="moments_line_d0">Оташ қавитар мешавад!</string>
+    <string name="moments_line_d1">Ҳар рӯз як қадам — ана натиҷа!</string>
+    <string name="moments_line_d2b">Аз шумо фахр мекунам!</string>
+    <string name="moments_goal_pick">Биёед барои силсила мақсад гузорем, то ҳамааш ҷиддӣ бошад!</string>
+    <string name="moments_goal_is">Силсилаи шумо [%1$d баробар] дароз мешавад!</string>
+    <string name="moments_goal_days">%1$d рӯз</string>
+    <string name="moments_goal_cta">Ба сӯи мақсад!</string>
+    <string name="moments_later">Баъдтар</string>
+    <string name="moments_error">Захира нашуд, боз пахш кунед</string>
+    <string name="moments_share_text">Забони чинӣ: силсилаи ман оғоз шуд! 🔥</string>
+    <string name="moments_share_day">Забони чинӣ: %1$d %2$s 🔥</string>
+    <string name="moments_goal_xp">+%1$d XP</string>
+</resources>
