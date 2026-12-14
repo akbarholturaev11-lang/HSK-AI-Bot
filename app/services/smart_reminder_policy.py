@@ -67,6 +67,16 @@ APPROVED_HABIT_CALIBRATION = HabitCalibration(
 # habit or saved legacy reminder time is known. The habit replaces it once found.
 DEFAULT_STUDY_TIME = time(21, 0)
 
+# D38: these limits only say that some history rows are not corroborated
+# lesson/practice completions (voice, mistake review, challenges, lessons of
+# another level). The habit is voted from the corroborated days alone, so they
+# do not stop adaptation. Truncated or unknown windows still do.
+PARTIAL_EVIDENCE_LIMITS = frozenset({"uncorroborated_study", "unsupported_study_type"})
+
+
+def _history_blocked(limits) -> bool:
+    return bool(set(limits) - PARTIAL_EVIDENCE_LIMITS)
+
 
 
 @dataclass(frozen=True)
@@ -198,7 +208,7 @@ def _study_day_votes(context, studies, zone, calibration):
 
 
 def habit_history_needs_extension(context, calibration):
-    if context.time_mode != "auto" or context.coverage_limits or not context.timezone_name:
+    if context.time_mode != "auto" or _history_blocked(context.coverage_limits) or not context.timezone_name:
         return False
     try:
         recent, _ = _study_day_votes(context, context.studies, ZoneInfo(context.timezone_name), calibration)
@@ -216,7 +226,7 @@ def _personal_time(context, studies, zone, calibration):
                 (context.default_time, "default") if context.default_time else (None, "unknown"))
     if calibration is None:
         return *fallback, "habit_threshold_unconfigured"
-    if context.coverage_limits:
+    if _history_blocked(context.coverage_limits):
         return *fallback, "history_coverage_limited"
     recent, extended = _study_day_votes(context, studies, zone, calibration)
     if calibration.recent_study_days is not None:

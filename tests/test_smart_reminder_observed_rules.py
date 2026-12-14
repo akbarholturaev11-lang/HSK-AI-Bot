@@ -78,6 +78,27 @@ class ProfileTests(unittest.TestCase):
         self.assertIsNone(d.unsuccessful_count)
         self.assertFalse(d.dispatch_allowed)
 
+    def test_uncorroborated_history_never_silences_observed_reminders(self):
+        # D32/D38: a voice session, mistake review, challenge or a lesson of
+        # another level in the history is partial evidence in observed mode.
+        # Before the fix every later day was refused with coverage limits.
+        snapshot = cadence.context(complete=False, observed_sources=True,
+                                   studies=cadence.history((2, 3, 5)))
+        for limits in (('uncorroborated_study',), ('unsupported_study_type', 'uncorroborated_study'),
+                       ('observation_window_over_limit',)):
+            with self.subTest(limits=limits):
+                limited = replace(snapshot, policy=replace(snapshot.policy, coverage_limits=limits))
+                self.assertEqual(evaluate_cadence(limited, calibration=OBSERVED_RULES).reason,
+                                 'shadow_candidate')
+                # Study observed today (any source) still suppresses today.
+                self.assertEqual(evaluate_cadence(replace(limited, observed_activity_at=cadence.NOW),
+                    calibration=OBSERVED_RULES).reason, 'personal_cadence_cooldown')
+                # Without the positive observation of all sources it stays strict.
+                self.assertEqual(evaluate_cadence(replace(limited, observed_sources=False),
+                    calibration=OBSERVED_RULES).reason, 'cadence_source_coverage_limited')
+                self.assertEqual(evaluate_cadence(limited, calibration=cadence.QA).reason,
+                                 'cadence_source_coverage_limited')
+
     def test_positive_return_without_click_or_xp_suppresses_same_day(self):
         self.assertEqual(self.decision(observed_activity_at=cadence.NOW).reason, 'personal_cadence_cooldown')
         self.assertEqual(self.decision(observed_activity_at=cadence.NOW+timedelta(seconds=1)).reason,
@@ -322,6 +343,21 @@ class TelegramChecks:
         self.q.bot.send_message.side_effect=TimeoutError('synthetic')
         sent,=await self.r.tick();self.assertEqual(sent.reason,'telegram_unknown')
         await self.r.tick();self.assertEqual(self.q.bot.send_message.await_count,1)
+
+    async def test_voice_and_other_level_history_do_not_silence_the_reminder(self):
+        # Production 2026-12-14: 151 accounts in three days were refused with
+        # cadence_source_coverage_limited because of such rows.
+        async with self.q.sessions.begin() as s:
+            for days, kind, ref in ((6, 'voice', uuid4().hex), (9, 'mistake_review', uuid4().hex),
+                                    (12, 'lesson', 'hsk9:1')):
+                at = self.q.tick - timedelta(days=days)
+                s.add(CourseXpEvent(user_id=1, activity_type=kind, activity_ref=ref, xp=5, created_at=at,
+                    activity_date=at.date(), week_start=at.date()-timedelta(days=at.weekday())))
+        planned,=await self.r.tick();self.assertEqual(planned.reason,'telegram_not_due')
+        self.q.tick=self.q.tick.replace(hour=14,minute=1)
+        sent,=await self.r.tick()
+        self.assertEqual(sent.reason,'telegram_provider_accepted')
+        self.assertEqual(self.q.bot.send_message.await_count,1)
 
     async def test_day_one_saved_time_sends_without_invented_learning_history(self):
         async with self.q.sessions.begin() as s:
