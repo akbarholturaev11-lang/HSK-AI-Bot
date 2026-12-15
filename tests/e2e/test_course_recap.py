@@ -104,3 +104,32 @@ def test_pwa_course_home_shows_the_week_recap_through_the_pwa_transport(lang, tm
             assert not errors
         finally:
             browser.close()
+
+
+@pytest.mark.parametrize("lang", ["uz", "ru", "tj"])
+def test_pwa_course_home_monthly_recap_uses_month_key_and_reports_once(lang, tmp_path):
+    fixture = RecapPage(lang=lang)
+    key = "month:2026-11"
+    fixture.data["progress"].update(
+        local_date="2026-12-01", week_start="2026-11-30",
+        moment={**RECAP, "key": key, "period": "month", "start": "2026-11-01", "end": "2026-11-30"},
+    )
+    with sync_playwright() as pw:
+        browser = getattr(pw, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
+        try:
+            page = fixture.open(browser)
+            overlay = page.locator("#levelup")
+            expect(overlay.locator(".mo-yr-big")).to_have_text("11.2026", timeout=7000)
+            page.screenshot(path=str(tmp_path / f"recap_month_{lang}.png"))
+            overlay.locator("#lu-cta").click()
+            expect(overlay.locator(".mo-yr-big")).to_have_text("5")
+            overlay.locator(".mo-yr-x").click()
+            expect(overlay).not_to_have_class(re.compile(r"\bon\b"))
+            page.evaluate("renderAll()")
+            page.wait_for_timeout(1100)
+            expect(overlay).not_to_have_class(re.compile(r"\bon\b"))
+            assert [(body["moment"]["key"], body["moment"]["action"]) for body in fixture.preferences] == [
+                (key, "shown"), (key, "close"),
+            ]
+        finally:
+            browser.close()
