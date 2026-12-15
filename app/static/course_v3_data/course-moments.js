@@ -1,0 +1,550 @@
+/* HSK AI — once-only full-screen moments (ALR-15/16/17).
+ *
+ * The server decides (app/services/course_moments.py); this module draws the
+ * decision for the Telegram Mini App and the iPhone PWA, which share
+ * course-v3.html. Owner direction 2026-12-15: the screens match Duolingo's
+ * streak ignition and streak-goal screens one to one, except the bottom
+ * button, which keeps the brand colour; the panda is the speaker; copy is
+ * short, typed out letter by letter, and the panda moves smoothly into place.
+ *
+ * Rules: never before a lesson; at most one moment, drawn on the existing
+ * result stage (#levelup, back navigation blocked like any reward); shown once
+ * (the server forgets it after the "shown" report and this page remembers
+ * handled keys for the session); every number is real (goal XP comes from the
+ * server, which credits it when the streak reaches the goal).
+ */
+(function (root) {
+  "use strict";
+
+  var GOALS = [7, 14, 30, 50];
+  var SWIPE_PX = 56;
+  var TYPE_MS = 42;
+  var KEY = /^ignite:(\d{4})-(\d{2})-(\d{2})$/;
+  var STORE = "hsk_moments_handled_v1";
+
+  var COPY = {
+    uz: {
+      swipe: "Yuqoriga suring", day: "kun ketma-ket!", tomorrow: "Ertagacha!", share: "Ulashish",
+      first: "Kuniga bitta dars yetadi!", restart: "Yana boshladik!", comeback: "Qaytganingiz yaxshi!",
+      pick: "Keling, seriyaga maqsad qo'yamiz — hammasi jiddiy bo'lsin!", goalIs: "Seriyangiz <em>{n} barobar</em> uzayadi!", days: "{n} kun", cta: "Maqsadga!",
+      later: "Keyinroq", error: "Saqlanmadi, qayta bosing",
+      shareText: "Xitoy tili: seriyam boshlandi! 🔥"
+    },
+    ru: {
+      swipe: "Смахните вверх", day: "день в ударе!", tomorrow: "До завтра!", share: "Поделиться",
+      first: "Хватит одного урока в день!", restart: "Снова в деле!", comeback: "С возвращением!",
+      pick: "Давайте поставим цель для ударного режима, чтобы всё было серьёзно!", goalIs: "Ваш ударный режим вырастет <em>в {n} раз</em>!", days: "{n} дней", cta: "К цели!",
+      later: "Позже", error: "Не сохранилось, нажмите ещё раз",
+      shareText: "Китайский: моя серия началась! 🔥"
+    },
+    tj: {
+      swipe: "Ба боло кашед", day: "рӯз пайдарпай!", tomorrow: "То фардо!", share: "Мубодила",
+      first: "Рӯзе як дарс кифоя!", restart: "Боз сар кардем!", comeback: "Хуш омадед!",
+      pick: "Биёед барои силсила мақсад гузорем, то ҳамааш ҷиддӣ бошад!", goalIs: "Силсилаи шумо <em>{n} баробар</em> дароз мешавад!", days: "{n} рӯз", cta: "Ба сӯи мақсад!",
+      later: "Баъдтар", error: "Захира нашуд, боз пахш кунед",
+      shareText: "Забони чинӣ: силсилаи ман оғоз шуд! 🔥"
+    }
+  };
+
+  /* Duolingo dark-mode palette; only .lu-cta keeps the brand cinnabar. */
+  var CSS = [
+    ".levelup.mo-mode{background:#131F24}.levelup.mo-mode::before{background:linear-gradient(#C8202F,rgba(200,32,47,0) 46%);opacity:var(--mo-heat,0);transition:opacity .5s}.levelup.mo-mode .lu-panda{display:none}",
+    ".levelup.mo-mode .lu-cta{text-transform:uppercase;letter-spacing:.06em;font-weight:800;border-radius:16px;box-shadow:0 4px 0 #A8332C;transition:opacity .3s,background .2s,box-shadow .2s,color .2s}",
+    ".levelup.mo-mode .lu-cta:active{transform:translateY(2px);box-shadow:0 2px 0 #A8332C}",
+    ".levelup.mo-mode .lu-cta:disabled{background:#37464F;color:#52656D;box-shadow:none;opacity:1}",
+    ".levelup.mo-mode.mo-nocta .lu-cta{visibility:hidden}",
+    ".levelup.mo-mode.mo-share .lu-cta{margin-left:84px}",
+    "#mo-share{position:absolute;left:16px;bottom:calc(16px + var(--safe-b,0px));width:56px;height:52px;border:2px solid #37464F;border-bottom-width:4px;border-radius:16px;background:transparent;color:#AFB8C1;display:flex;align-items:center;justify-content:center;z-index:3;animation:moUp .4s both}",
+    ".mo{position:relative;flex:1;width:100%;display:flex;flex-direction:column;align-items:center;padding:18px 20px 0;color:#F1F7FB;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden}",
+    ".mo-say{width:100%;max-width:350px;min-height:64px;position:relative;opacity:0;transform:scale(.85);transform-origin:50% 100%;transition:opacity .3s,transform .45s cubic-bezier(.2,1.5,.4,1)}",
+    ".mo-say.in{opacity:1;transform:none}",
+    ".mo-bubble{position:relative;border:2px solid #37464F;border-radius:16px;padding:12px 16px;font-size:16px;line-height:1.4;text-align:left;background:#131F24;min-height:48px}",
+    ".mo-bubble::after{content:'';position:absolute;left:62%;bottom:-9px;width:14px;height:14px;background:#131F24;border-right:2px solid #37464F;border-bottom:2px solid #37464F;transform:rotate(45deg)}",
+    ".mo-hero{position:relative;width:210px;height:196px;margin-top:14px;transform:translateY(130px);transition:transform .7s cubic-bezier(.3,1.2,.5,1)}",
+    ".mo.lit .mo-hero{transform:none}",
+    ".mo-flame{position:absolute;left:50%;bottom:6px;width:150px;height:168px;margin-left:-75px}",
+    ".mo-flame svg{width:100%;height:100%;display:block;overflow:visible}",
+    ".mo-dark .mo-core{animation:moEmber 1.6s ease-in-out infinite;transform-origin:50% 80%}",
+    ".mo-halo{position:absolute;left:50%;top:58%;width:120px;height:120px;margin:-60px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,200,0,.42),rgba(255,200,0,0));animation:moHalo 1.6s ease-in-out infinite}",
+    ".mo-lit{opacity:0;transform:scale(.3);transform-origin:50% 92%}",
+    ".mo.lit .mo-lit{animation:moPop .7s cubic-bezier(.2,1.5,.4,1) forwards}",
+    ".mo.lit .mo-dark,.mo.lit .mo-halo{opacity:0;transition:opacity .25s}",
+    ".mo-spark{position:absolute;left:50%;bottom:-140px;width:12px;height:56px;margin-left:-6px;border-radius:8px;background:linear-gradient(#FFF3B0,#FFC800 55%,rgba(255,150,0,0));opacity:0;pointer-events:none}",
+    ".mo.firing .mo-spark{animation:moSpark .38s cubic-bezier(.4,0,.2,1) forwards}",
+    ".mo-pd{position:absolute;right:-8px;bottom:-4px;width:112px;height:118px;opacity:0;transform:translate(46px,40px) scale(.45) rotate(-10deg)}",
+    ".mo-pd svg{width:100%;height:100%;display:block}",
+    ".mo-pd.in{animation:moArrive .75s cubic-bezier(.2,1.4,.4,1) forwards}",
+    ".mo-poof{position:absolute;right:6px;bottom:10px;width:100px;height:100px;pointer-events:none}",
+    ".mo-poof i{position:absolute;border-radius:50%;background:#fff;opacity:0}",
+    ".mo-poof.go i{animation:moPoof .6s ease-out forwards}",
+    ".mo-hint{margin-top:215px;font-size:19px;font-weight:800;text-align:center;color:#F1F7FB;transition:opacity .2s}",
+    ".mo-chev{margin-top:10px;color:#FFC800;animation:moChev 1.3s ease-in-out infinite}",
+    ".mo.lit .mo-hint,.mo.lit .mo-chev{opacity:0;display:none}",
+    ".mo-count{height:84px;overflow:hidden;font-size:80px;font-weight:900;line-height:84px;color:#FF9600;opacity:0;margin-top:6px}",
+    ".mo.lit .mo-count{opacity:1;transition:opacity .2s .25s}",
+    ".mo-count i{display:block;font-style:normal;text-align:center}",
+    ".mo-count i:first-child{color:#52656D}",
+    ".mo-count.roll i{transform:translateY(-84px);transition:transform .55s cubic-bezier(.2,1.4,.4,1)}",
+    ".mo-label{font-size:22px;font-weight:800;color:#FF9600;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}",
+    ".mo-label.in{opacity:1;transform:none}",
+    ".mo-week{display:flex;gap:8px;justify-content:center;margin-top:26px;opacity:0;transition:opacity .35s}",
+    ".mo-week.in{opacity:1}",
+    ".mo-wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#52656D}",
+    ".mo-wd.tod{color:#FF9600}",
+    ".mo-dot{width:34px;height:34px;border-radius:50%;background:#37464F;display:flex;align-items:center;justify-content:center}",
+    ".mo-dot.on{background:#FF9600}.mo-dot svg{opacity:0}.mo-dot.on svg{opacity:1}",
+    ".mo-dot.pop{animation:moDot .5s cubic-bezier(.2,1.6,.4,1)}",
+    ".mo-goal{padding-top:10px;touch-action:pan-y;overflow-y:auto}",
+    ".mo-title{position:relative;font-size:26px;line-height:1.22;font-weight:800;text-align:center;max-width:350px;min-height:96px;margin:0;display:flex;align-items:center;justify-content:center;color:#F1F7FB}",
+    ".mo-title em{font-style:normal;color:#FF4B4B}",
+    ".mo-fire{position:relative;width:300px;height:220px;margin:8px 0 18px}",
+    ".mo-fire .mo-f{position:absolute;bottom:0;transition:transform .55s cubic-bezier(.2,1.5,.4,1)}",
+    ".mo-fire .mo-f svg{width:100%;height:100%;display:block;overflow:visible}",
+    ".mo-fire .ghost{left:50%;width:236px;height:212px;margin-left:-118px;opacity:.22}",
+    ".mo-fire .mid{left:50%;width:150px;height:170px;margin-left:-75px;transform-origin:50% 100%}",
+    ".mo-fire .side.l{left:10px;width:70px;height:80px;bottom:14px}",
+    ".mo-fire .side.r{right:10px;width:70px;height:80px;bottom:14px}",
+    ".mo-ember-fall{position:absolute;top:0;width:7px;height:18px;border-radius:5px;opacity:0;animation:moFall 2.4s linear infinite}",
+    ".mo-list{position:relative;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}",
+    ".mo-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:17px 20px;border-radius:16px;border:2px solid #37464F;border-bottom-width:4px;background:transparent;color:#F1F7FB;font-family:inherit;font-size:18px;font-weight:800;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,color .15s}",
+    ".mo-opt small{font-size:16px;font-weight:500;color:#DCE6EC}",
+    ".mo-opt[aria-checked=true]{border-color:#3F8EC0;background:#1B2B33;color:#49C0F8}",
+    ".mo-opt[aria-checked=true] small{color:#49C0F8}",
+    ".mo-opt:disabled{opacity:.6}",
+    ".mo-err{min-height:20px;margin-top:10px;font-size:14px;color:#FF7A7A;text-align:center}",
+    ".mo-later{display:none;margin-top:2px;padding:8px 16px;border:0;background:none;color:#AFB8C1;font-family:inherit;font-size:15px;font-weight:700}",
+    ".mo-goal.failed .mo-later{display:inline-block}",
+    ".mo-goal.done .mid{animation:moBurst .7s cubic-bezier(.2,1.5,.4,1)}",
+    "@keyframes moEmber{0%,100%{opacity:.75;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}",
+    "@keyframes moHalo{0%,100%{opacity:.6;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}",
+    "@keyframes moPop{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}",
+    "@keyframes moSpark{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-200px) scaleY(.5)}}",
+    "@keyframes moArrive{0%{opacity:0;transform:translate(46px,40px) scale(.45) rotate(-10deg)}60%{opacity:1;transform:translate(-4px,-10px) scale(1.06) rotate(4deg)}80%{transform:translate(2px,2px) scale(.97) rotate(-2deg)}100%{opacity:1;transform:none}}",
+    "@keyframes moPoof{0%{opacity:.95;transform:scale(.2)}100%{opacity:0;transform:scale(1.6)}}",
+    "@keyframes moChev{0%,100%{transform:translateY(5px);opacity:.5}50%{transform:translateY(-5px);opacity:1}}",
+    "@keyframes moUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}",
+    "@keyframes moDot{0%{transform:scale(.4)}100%{transform:scale(1)}}",
+    "@keyframes moFall{0%{opacity:0;transform:translateY(-30px) rotate(-20deg)}15%{opacity:1}100%{opacity:0;transform:translateY(190px) rotate(25deg)}}",
+    "@keyframes moBurst{0%{transform:scale(var(--mo-scale,1))}45%{transform:scale(calc(var(--mo-scale,1)*1.25))}100%{transform:scale(var(--mo-scale,1))}}",
+    "@media (prefers-reduced-motion:reduce){.mo *,#mo-share{animation:none!important;transition:none!important}}"
+  ].join("\n");
+
+  /* One rounded flame with a left tongue, as on Duolingo's streak screens. */
+  var BODY = "M50 108C27 108 12 92 12 70C12 55 19 43 26 33C28 30 32 31 33 34L36 42C39 29 46 18 55 9C57 7 60 7 62 9C76 24 88 44 88 70C88 92 73 108 50 108Z";
+  var CORE = "M50 97C40 97 34 90 34 82C34 73 42 65 48 59C49 58 51 58 52 59C58 65 66 73 66 82C66 90 60 97 50 97Z";
+  var FLAMES = {
+    lit: ["#FFD93B", "#FFB800", "#FFF0B3"],
+    dark: ["#2B3A42", "#25333A", "#FFC800"],
+    ghost: ["#5A3A2E", "#3A2A25", "#5A3A2E"],
+    left: ["#C45BFF", "#FF9A3C", "#F4C9A0"],
+    right: ["#FF7A00", "#FF9600", "#FFC800"],
+    7: ["#FFC800", "#FF9600", "#FFE99A"],
+    14: ["#FF9F1A", "#FF6B2C", "#FFD19A"],
+    30: ["#FF4B5C", "#FF8A00", "#FFB27A"],
+    50: ["#E0408A", "#FF4B4B", "#FFB4C2"]
+  };
+  var HEAT = { 7: 0.15, 14: 0.35, 30: 0.6, 50: 0.9 };
+  var SCALE = { 7: 0.84, 14: 0.94, 30: 1.04, 50: 1.14 };
+  var svgSeq = 0;
+
+  var pending = null;
+  var active = null;
+
+  function lang() {
+    var value = typeof root.LANG === "string" ? root.LANG : "uz";
+    return COPY[value] ? value : "uz";
+  }
+  function copy() { return COPY[lang()]; }
+  function esc(value) {
+    return String(value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fill(text, values) {
+    return String(text).replace(/\{(\w+)\}/g, function (_, k) { return values[k] == null ? "" : values[k]; });
+  }
+  function el(id) { return document.getElementById(id); }
+  function calm() { try { return typeof root.fxOff === "function" && !!root.fxOff(); } catch (e) { return false; } }
+  function haptic(kind) { try { if (typeof root.haptic === "function") root.haptic(kind); } catch (e) {} }
+  function beep(seq) { try { if (typeof root.beep === "function") root.beep(seq); } catch (e) {} }
+  function later(fn, ms) {
+    var mine = active;
+    if (calm()) { fn(); return; }
+    setTimeout(function () { if (active && active === mine) fn(); }, ms);
+  }
+
+  function handled() {
+    try { return JSON.parse(root.sessionStorage.getItem(STORE) || "[]"); } catch (e) { return []; }
+  }
+  function isHandled(key) { return handled().indexOf(key) >= 0; }
+  function markHandled(key) {
+    try {
+      var list = handled().filter(function (k) { return k !== key; }).slice(-9);
+      list.push(key);
+      root.sessionStorage.setItem(STORE, JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  function valid(moment) {
+    return !!(moment && moment.kind === "ignite" && typeof moment.key === "string" && KEY.test(moment.key));
+  }
+  function report(key, action, extra) {
+    if (typeof root.savePreferences !== "function") return Promise.resolve(null);
+    var body = { moment: { key: key, action: action } };
+    if (extra) for (var k in extra) body[k] = extra[k];
+    return root.savePreferences(body);
+  }
+
+  function flameSvg(colors) {
+    var id = "moG" + (++svgSeq);
+    return '<svg viewBox="0 -4 100 118" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="' + colors[0] + '"/><stop offset="1" stop-color="' + colors[1] + '"/></linearGradient></defs>'
+      + '<ellipse cx="50" cy="109" rx="30" ry="6" fill="rgba(0,0,0,.28)"/>'
+      + '<path d="' + BODY + '" fill="url(#' + id + ')"/>'
+      + '<path class="mo-core" d="' + CORE + '" fill="' + colors[2] + '"/></svg>';
+  }
+  function panda(mood) { return typeof root.pandaChar === "function" ? root.pandaChar(mood) : ""; }
+
+  function ensureStyle() {
+    if (document.getElementById("hsk-moments-css")) return;
+    var style = document.createElement("style");
+    style.id = "hsk-moments-css";
+    style.textContent = CSS;
+    document.head.appendChild(style);
+  }
+
+  function setCta(label, handler, disabled) {
+    var cta = el("lu-cta");
+    cta.removeAttribute("onclick");
+    cta.onclick = function (event) { event.stopPropagation(); handler(); };
+    cta.disabled = !!disabled;
+    cta.textContent = label;
+  }
+
+  /* Letter by letter; the panda talks while it types, then settles. */
+  function typeLine(node, text, done) {
+    if (!node) return;
+    if (calm()) { node.textContent = text; if (done) done(); return; }
+    var i = 0, mine = active;
+    node.textContent = "";
+    (function next() {
+      if (!node.isConnected || active !== mine) return;
+      i += 1;
+      node.textContent = text.slice(0, i);
+      if (i < text.length) setTimeout(next, TYPE_MS);
+      else if (done) done();
+    })();
+  }
+
+  /* Real week: the server's local week and active dates when known. */
+  function weekHtml(source) {
+    var labels = ["1", "2", "3", "4", "5", "6", "7"], meta = null;
+    try { if (typeof root.pl === "function") labels = root.pl().calDays || labels; } catch (e) {}
+    try { if (typeof root.weekCalendarMeta === "function") meta = root.weekCalendarMeta(source); } catch (e) {}
+    var today = meta ? meta.today : 0;
+    return labels.map(function (label, i) {
+      var on = !!(meta && meta.real && meta.active[meta.dates[i]] && i !== today);
+      return '<div class="mo-wd' + (i === today ? " tod" : "") + '"><span>' + esc(label) + "</span>"
+        + '<div class="mo-dot' + (on ? " on" : "") + (i === today ? " today" : "") + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div>';
+    }).join("");
+  }
+
+  function shareTarget() {
+    var bot = root.MAP && root.MAP.bot_username;
+    return /^[A-Za-z0-9_]{5,32}$/.test(String(bot || "")) ? "https://t.me/" + bot : root.location.origin;
+  }
+  function canShare() {
+    var tg = root.Telegram && root.Telegram.WebApp;
+    return !!(root.navigator.share || (tg && typeof tg.openTelegramLink === "function"));
+  }
+  function share() {
+    var c = copy(), url = shareTarget(), tg = root.Telegram && root.Telegram.WebApp;
+    haptic("light");
+    if (root.navigator.share) { root.navigator.share({ text: c.shareText, url: url }).catch(function () {}); return; }
+    if (tg && tg.openTelegramLink) {
+      tg.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(c.shareText));
+    }
+  }
+  function showShare(on) {
+    var ov = el("levelup"), btn = el("mo-share");
+    if (!on || !canShare()) { if (btn) btn.remove(); if (ov) ov.classList.remove("mo-share"); return; }
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "mo-share";
+      btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
+      btn.onclick = function (event) { event.stopPropagation(); share(); };
+      ov.appendChild(btn);
+    }
+    btn.setAttribute("aria-label", copy().share);
+    ov.classList.add("mo-share");
+  }
+
+  function igniteHtml(c) {
+    return '<div class="mo">'
+      + '<div class="mo-say"><div class="mo-bubble" aria-live="polite"></div></div>'
+      + '<div class="mo-hero" role="button" tabindex="0" aria-label="' + esc(c.swipe) + '">'
+      + '<div class="mo-halo"></div>'
+      + '<div class="mo-flame mo-dark">' + flameSvg(FLAMES.dark) + "</div>"
+      + '<div class="mo-flame mo-lit">' + flameSvg(FLAMES.lit) + "</div>"
+      + '<div class="mo-spark"></div>'
+      + '<div class="mo-poof">' + [[30, 40, 44], [58, 22, 38], [64, 58, 34], [18, 64, 30], [44, 70, 40]].map(function (p) {
+        return '<i style="left:' + p[0] + 'px;top:' + p[1] + 'px;width:' + p[2] + 'px;height:' + p[2] + 'px"></i>';
+      }).join("") + "</div>"
+      + '<div class="mo-pd" aria-hidden="true"></div></div>'
+      + '<div class="mo-hint">' + esc(c.swipe) + "</div>"
+      + '<svg class="mo-chev" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>'
+      + '<div class="mo-count"><i>0</i><i>1</i></div>'
+      + '<div class="mo-label">' + esc(c.day) + "</div>"
+      + '<div class="mo-week">' + weekHtml(active.source) + "</div>"
+      + "</div>";
+  }
+
+  function render(moment, ctx) {
+    var ov = el("levelup"), stage = el("lu-stage"), cta = el("lu-cta");
+    if (!ov || !stage || !cta) return false;
+    ensureStyle();
+    markHandled(moment.key);
+    pending = null;
+    active = { moment: moment, done: ctx.done, source: ctx.source, lit: false, goal: 0, saving: false };
+    report(moment.key, "shown");
+    var c = copy();
+    ov.classList.remove("cine", "flying", "sales-bridge");
+    ov.classList.add("mo-mode", "mo-nocta");
+    stage.innerHTML = igniteHtml(c);
+    stage.scrollTop = 0;
+    setCta(c.tomorrow, function () {}, true);
+    ov.classList.add("on");
+    var hero = stage.querySelector(".mo-hero");
+    bindSwipe(stage.querySelector(".mo"), hero);
+    hero.addEventListener("click", ignite);
+    hero.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); ignite(); }
+    });
+    try { hero.focus({ preventScroll: true }); } catch (e) {}
+    if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
+    return true;
+  }
+
+  function bindSwipe(box, hero) {
+    if (!box) return;
+    var start = null;
+    box.addEventListener("pointerdown", function (event) {
+      if (active && !active.lit) start = event.clientY;
+    });
+    box.addEventListener("pointermove", function (event) {
+      if (start == null || !hero) return;
+      var dy = Math.max(-44, Math.min(0, event.clientY - start));
+      hero.style.transform = "translateY(" + (130 + dy) + "px)";
+    });
+    function end(event) {
+      if (start == null) return;
+      var dy = event.clientY - start;
+      start = null;
+      if (hero) hero.style.transform = "";
+      if (dy <= -SWIPE_PX) ignite();
+    }
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", function () { start = null; if (hero) hero.style.transform = ""; });
+  }
+
+  function ignite() {
+    if (!active || active.lit) return;
+    active.lit = true;
+    var box = el("lu-stage").querySelector(".mo"), c = copy(), moment = active.moment;
+    var line = c[moment.trigger] || c.first;
+    function light() {
+      if (!active || !box.isConnected) return;
+      box.classList.remove("firing");
+      box.classList.add("lit");
+      haptic("heavy");
+      beep([392, 523, 659, 784]);
+      later(function () { box.querySelector(".mo-count").classList.add("roll"); }, 450);
+      later(function () { box.querySelector(".mo-label").classList.add("in"); }, 650);
+      later(arrive, 950);
+    }
+    function arrive() {
+      var pd = box.querySelector(".mo-pd");
+      pd.innerHTML = panda("talk");
+      pd.classList.add("in");
+      box.querySelector(".mo-poof").classList.add("go");
+      haptic("light");
+      later(function () {
+        box.querySelector(".mo-say").classList.add("in");
+        typeLine(box.querySelector(".mo-bubble"), line, function () {
+          later(function () { pd.innerHTML = panda("happy"); }, 250);
+          later(week, 200);
+        });
+      }, 420);
+    }
+    function week() {
+      box.querySelector(".mo-week").classList.add("in");
+      later(function () {
+        var dot = box.querySelector(".mo-dot.today");
+        if (dot) { dot.classList.add("on", "pop"); haptic("light"); beep([784, 1046]); }
+        later(finishIgnite, 450);
+      }, 300);
+    }
+    function finishIgnite() {
+      el("levelup").classList.remove("mo-nocta");
+      showShare(true);
+      setCta(c.tomorrow, moment.ask_goal ? renderGoal : function () { finish("close"); });
+      try { el("lu-cta").focus({ preventScroll: true }); } catch (e) {}
+    }
+    if (calm()) {
+      light();
+      return;
+    }
+    box.classList.add("firing");
+    haptic("light");
+    setTimeout(light, 360);
+  }
+
+  function goalTitle(n) {
+    var c = copy();
+    /* Duolingo's headline shape, honest numbers: the goal is asked only on a
+       streak's first day, so reaching n days makes the streak n times longer. */
+    return "<span>" + (n ? fill(c.goalIs, { n: Number(n) }) : esc(c.pick)) + "</span>";
+  }
+
+  function renderGoal() {
+    if (!active) return;
+    var c = copy(), moment = active.moment, stage = el("lu-stage");
+    var xp = (moment.goal && moment.goal.xp) || {};
+    var current = moment.goal && GOALS.indexOf(moment.goal.current) >= 0 ? moment.goal.current : 0;
+    showShare(false);
+    var embers = [[38, "#FF9600", 0], [70, "#FF4B4B", 0.8], [226, "#FFC800", 1.4], [252, "#FF4B4B", 0.4]].map(function (e) {
+      return '<i class="mo-ember-fall" style="left:' + e[0] + "px;background:" + e[1] + ";animation-delay:" + e[2] + 's"></i>';
+    }).join("");
+    stage.innerHTML = '<div class="mo mo-goal lit">'
+      + '<h2 class="mo-title" aria-live="polite">' + goalTitle(0) + "</h2>"
+      + '<div class="mo-fire" aria-hidden="true">' + embers
+      + '<div class="mo-f ghost">' + flameSvg(FLAMES.ghost) + "</div>"
+      + '<div class="mo-f side l">' + flameSvg(FLAMES.left) + "</div>"
+      + '<div class="mo-f side r">' + flameSvg(FLAMES.right) + "</div>"
+      + '<div class="mo-f mid">' + flameSvg(FLAMES[7]) + "</div></div>"
+      + '<div class="mo-list" role="radiogroup" aria-label="' + esc(c.pick) + '">'
+      + GOALS.map(function (n) {
+        var reward = Number(xp[String(n)]) > 0 ? "+" + Number(xp[String(n)]) + " XP" : "";
+        return '<button type="button" class="mo-opt" role="radio" aria-checked="false" data-goal="' + n + '">'
+          + "<span>" + esc(fill(c.days, { n: n })) + "</span><small>" + esc(reward) + "</small></button>";
+      }).join("")
+      + '</div><div class="mo-err" role="status"></div>'
+      + '<button type="button" class="mo-later">' + esc(c.later) + "</button></div>";
+    stage.scrollTop = 0;
+    var box = stage.querySelector(".mo-goal");
+    box.querySelectorAll(".mo-opt").forEach(function (button) {
+      button.addEventListener("click", function () { choose(Number(button.getAttribute("data-goal"))); });
+    });
+    box.querySelector(".mo-later").addEventListener("click", function () { if (active && !active.saving) finish("close"); });
+    setCta(c.cta, confirm, true);
+    if (current) choose(current, true);
+  }
+
+  function choose(n, quiet) {
+    if (!active || active.saving || GOALS.indexOf(n) < 0) return;
+    active.goal = n;
+    var box = el("lu-stage").querySelector(".mo-goal");
+    box.querySelectorAll(".mo-opt").forEach(function (button) {
+      button.setAttribute("aria-checked", String(Number(button.getAttribute("data-goal")) === n));
+    });
+    box.querySelector(".mo-title").innerHTML = goalTitle(n);
+    var mid = box.querySelector(".mid");
+    mid.innerHTML = flameSvg(FLAMES[n]);
+    mid.style.setProperty("--mo-scale", SCALE[n]);
+    mid.style.transform = "scale(" + SCALE[n] + ")";
+    el("levelup").style.setProperty("--mo-heat", HEAT[n]);
+    box.querySelector(".mo-err").textContent = "";
+    el("lu-cta").disabled = false;
+    if (!quiet) haptic("light");
+  }
+
+  function confirm() {
+    if (!active || active.saving || !active.goal) return;
+    var c = copy(), n = active.goal, key = active.moment.key, mine = active;
+    var box = el("lu-stage").querySelector(".mo-goal");
+    active.saving = true;
+    el("lu-cta").disabled = true;
+    box.querySelectorAll(".mo-opt,.mo-later").forEach(function (b) { b.disabled = true; });
+    report(key, "goal", { streak_target_days: n }).then(function (j) {
+      if (!j || !j.ok || !j.profile || j.profile.streak_target_days !== n) throw new Error("goal_rejected");
+      if (active !== mine) return;
+      if (root.MAP && root.MAP.study_setup) root.MAP.study_setup.streak_target_days = n;
+      box.classList.add("done");
+      haptic("heavy");
+      beep([523, 659, 784, 1046]);
+      setTimeout(function () { if (active === mine) finish(null); }, calm() ? 0 : 750);
+    }).catch(function () {
+      if (active !== mine) return;
+      active.saving = false;
+      box.classList.add("failed");
+      box.querySelectorAll(".mo-opt,.mo-later").forEach(function (b) { b.disabled = false; });
+      box.querySelector(".mo-err").textContent = c.error;
+      el("lu-cta").disabled = false;
+    });
+  }
+
+  function cleanup() {
+    var ov = el("levelup"), cta = el("lu-cta");
+    showShare(false);
+    if (ov) { ov.classList.remove("mo-mode", "mo-nocta"); ov.style.removeProperty("--mo-heat"); }
+    if (cta) { cta.onclick = null; cta.disabled = false; }
+  }
+
+  function finish(action) {
+    if (!active) return;
+    var moment = active.moment, done = active.done;
+    active = null;
+    if (action) report(moment.key, action);
+    cleanup();
+    done();
+  }
+
+  function closeOverlay() {
+    var ov = el("levelup"), stage = el("lu-stage");
+    if (ov) ov.classList.remove("on");
+    if (stage) stage.innerHTML = "";
+    if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
+  }
+
+  function candidate() {
+    if (valid(pending) && !isHandled(pending.key)) return pending;
+    var fromMap = root.MAP && root.MAP.progress && root.MAP.progress.moment;
+    return valid(fromMap) && !isHandled(fromMap.key) ? fromMap : null;
+  }
+
+  root.HSKMoments = {
+    /* Lesson completion response: remember the server's moment, if any. */
+    capture: function (gamification) {
+      var moment = gamification && gamification.moment;
+      pending = valid(moment) ? moment : null;
+    },
+    /* Called by showStreakScreen. Draws the ignition in place of that day's
+       flame screen and keeps its `next` path; false leaves the old screen. */
+    takeOver: function (next, streak) {
+      var moment = candidate();
+      if (!moment || !streak || Number(streak.now) !== 1) return false;
+      var App = root.App;
+      return render(moment, {
+        source: streak,
+        done: function () {
+          if (next === "checkpoint" || next === "next") App.openCheckpointNext();
+          else App.closeLevelUp();
+        }
+      });
+    },
+    /* Course home, idle only: a streak started elsewhere (voice, practice,
+       the bot) is still marked once. Never during a lesson or a sheet. */
+    home: function () {
+      setTimeout(function () {
+        var moment = candidate();
+        if (!moment || active) return;
+        if (root.SCREEN !== "course" || document.visibilityState !== "visible") return;
+        var NavBack = root.NavBack;
+        if (NavBack && (NavBack.blocked() || NavBack.top())) return;
+        render(moment, { source: root.MAP && root.MAP.progress, done: closeOverlay });
+      }, 900);
+    },
+    _copy: COPY
+  };
+})(window);

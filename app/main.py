@@ -2611,6 +2611,8 @@ async def course_v3_data_file(filename: str):
         "iphone-pwa-practice-boot.js": "application/javascript",
         "iphone-pwa-practice-boot.css": "text/css",
         "iphone-pwa-fx.js": "application/javascript",
+        # ALR-15: once-only full-screen moments shared by Telegram and the PWA.
+        "course-moments.js": "application/javascript",
         "iphone-pwa-refresh.js": "application/javascript",
         "iphone-pwa-invite.js": "application/javascript",
         "iphone-pwa-progress.js": "application/javascript",
@@ -2889,6 +2891,8 @@ async def _course_v3_map_for_user(
         "week_start": gamification.get("week_start"),
         "week_activity_dates": gamification.get("week_activity_dates", []),
         "reward_chest": gamification.get("reward_chest"),
+        # ALR-15: a pending once-only moment (e.g. a streak started by voice or the bot).
+        "moment": gamification.get("moment"),
     }
     # Holat markaziy dvigateldan: profil ekrani "sinov muddati" (trial),
     # "Pro faol" yoki "bepul" ni AYNI shu holatga qarab ko'rsatadi. Muddat
