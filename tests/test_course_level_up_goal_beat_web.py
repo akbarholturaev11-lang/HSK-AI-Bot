@@ -98,6 +98,52 @@ class GoalBeatTests(unittest.TestCase):
                 self.assertIsNone(out["beats"][1])
                 self.assertIn("30 / 30 XP", out["beats"][2])
 
+    def test_shared_tab_scopes_history_by_host_and_learner_without_storing_ids(self):
+        # Reuse the host scope and expose only the private ledger in this test VM.
+        host = re.search(r"function localUserScope\(\)\{.*?\n\}", HOST.read_text(), re.S).group(0)
+        src = MODULE.read_text().replace("root.HSKMoments = {",
+            "root.testLedger = {ledger,isHandled,markHandled}; root.HSKMoments = {")
+        script = r"""
+const vm = require("vm"), assert = require("assert").strict;
+const {host, src} = JSON.parse(require("fs").readFileSync(0, "utf8"));
+const store = new Map([["hsk_moments_handled_v1",'["year:2026"]']]);
+function openTab(pwa, id, storage=true) {
+  const w = {PWA_COURSE_HOST:pwa, PWA_COURSE_USER_ID:id, tg:{initDataUnsafe:{user:{id}}},
+    TextEncoder, crypto:require("crypto").webcrypto,
+    sessionStorage:storage?{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)}:null};
+  w.window=w;
+  vm.runInNewContext(host+"\n"+src,w);
+  return w;
+}
+(async()=>{
+  for (const storage of [true,false]) {
+    const w=openTab(true,825531121,storage), l=w.testLedger, k="year:2026";
+    assert.equal(l.isHandled(k),false);
+    l.markHandled(k);
+    await l.ledger().ready;
+    assert.equal(l.isHandled(k),true);
+    w.PWA_COURSE_USER_ID=825531122;
+    await l.ledger().ready;
+    assert.equal(l.isHandled(k),false);
+    w.PWA_COURSE_USER_ID=825531121;
+    assert.equal(l.isHandled(k),true);
+    if(storage) {
+      const reload=openTab(true,825531121).testLedger;
+      await reload.ledger().ready;
+      assert.equal(reload.isHandled(k),true);
+      const tg=openTab(false,825531121).testLedger;
+      await tg.ledger().ready;
+      assert.equal(tg.isHandled(k),false);
+      tg.markHandled(k);
+      assert.equal(tg.isHandled(k),true);
+    }
+  }
+  assert.ok(!JSON.stringify([...store]).includes("82553112"));
+})().catch(err=>{console.error(err);process.exitCode=1;});
+"""
+        subprocess.run(["node", "-e", script], input=json.dumps({"src": src, "host": host}),
+                       text=True, timeout=30, check=True)
+
     def test_nothing_without_real_numbers(self):
         cases = [{"local_date": "2026-12-16", "daily_goal_reached": None},
                  {"local_date": "2026-12-16", "daily_goal_reached": {"goal": 0, "xp": 10}},

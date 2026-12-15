@@ -20,7 +20,7 @@
   var SWIPE_PX = 56;
   var TYPE_MS = 42;
   var KEY = /^ignite:(\d{4})-(\d{2})-(\d{2})$/;
-  var STORE = "hsk_moments_handled_v1";
+  var STORE = "hsk_moments_handled_v2:";
   var YEAR_KEY = /^year:(\d{4})$/;
   /* ALR-20: the week's and the month's recap, offered by the server on the course home. */
   var RECAP_KEY = /^(week:\d{4}-\d{2}-\d{2}|month:\d{4}-\d{2})$/;
@@ -302,19 +302,46 @@
     setTimeout(function () { if (active && active === mine) fn(); }, ms);
   }
 
-  function handled() {
-    try { return JSON.parse(root.sessionStorage.getItem(STORE) || "[]"); } catch (e) { return []; }
-  }
-  /* Kept in memory too, for a host whose session storage is unavailable. */
-  var seen = [];
-  function isHandled(key) { return seen.indexOf(key) >= 0 || handled().indexOf(key) >= 0; }
-  function markHandled(key) {
-    if (seen.indexOf(key) < 0) seen.push(key);
+  /* A date or year is not a learner identity. Keep the old unscoped v1
+     cache out of every account. localUserScope separates the PWA cookie
+     owner and Telegram user; this is a UI cache, never authorization.
+     Persist no raw id: use a tab-salted digest, or just memory without
+     storage/Web Crypto. The server remains the source of truth. */
+  var histories = Object.create(null);
+  function ledger() {
+    var scope = typeof root.localUserScope === "function" ? root.localUserScope() : "preview";
+    if (histories[scope]) return histories[scope];
+    var entry = histories[scope] = { keys: [], slot: null };
+    if (!/^(pwa:)?[1-9][0-9]*$/.test(scope)) return entry;
     try {
-      var list = handled().filter(function (k) { return k !== key; }).slice(-9);
-      list.push(key);
-      root.sessionStorage.setItem(STORE, JSON.stringify(list));
+      var storage = root.sessionStorage, crypto = root.crypto;
+      if (!storage || !crypto || !crypto.subtle) return entry;
+      var salt = storage.getItem(STORE + "salt");
+      if (!salt) {
+        salt = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+        storage.setItem(STORE + "salt", salt);
+      }
+      var bytes = new TextEncoder().encode(salt + ":" + scope);
+      entry.ready = crypto.subtle.digest("SHA-256", bytes).then(function (hash) {
+        entry.slot = STORE + Array.from(new Uint8Array(hash)).map(function (v) {
+          return v.toString(16).padStart(2, "0");
+        }).join("");
+        var prior = JSON.parse(storage.getItem(entry.slot) || "[]");
+        var early = entry.keys.length;
+        if (Array.isArray(prior)) entry.keys = Array.from(new Set(prior.concat(entry.keys))).slice(-10);
+        if (early) storage.setItem(entry.slot, JSON.stringify(entry.keys));
+      }).catch(function () {});
     } catch (e) {}
+    return entry;
+  }
+  function isHandled(key) { return ledger().keys.indexOf(key) >= 0; }
+  function markHandled(key) {
+    var entry = ledger();
+    entry.keys = entry.keys.filter(function (k) { return k !== key; }).slice(-9);
+    entry.keys.push(key);
+    if (entry.slot) {
+      try { root.sessionStorage.setItem(entry.slot, JSON.stringify(entry.keys)); } catch (e) {}
+    }
   }
 
   function valid(moment) {
@@ -1136,13 +1163,14 @@
   /* The facts are fetched only when the server offers the moment. */
   function loadYear(moment) {
     if (typeof root._apiPost !== "function" || loadYear.busy) return;
+    var owner = ledger();
     loadYear.busy = true;
     root._apiPost("/api/v3/year-review", {}).then(function (r) {
       return r && r.ok ? r.json() : null;
     }).then(function (j) {
       loadYear.busy = false;
       var review = j && j.ok && j.review;
-      if (!review || review.key !== moment.key || isHandled(moment.key) || !homeIdle()) return;
+      if (owner !== ledger() || !review || review.key !== moment.key || isHandled(moment.key) || !homeIdle()) return;
       renderYear(review, closeOverlay);
     }).catch(function () { loadYear.busy = false; });
   }
@@ -1211,8 +1239,13 @@
     /* Course home, idle only: a streak started elsewhere (voice, practice,
        the bot) is still marked once. Never during a lesson or a sheet. */
     home: function () {
+      var owner = ledger();
       setTimeout(function () {
-        if (!homeIdle()) return;
+        if (owner.ready) owner.ready.then(offer);
+        else offer();
+      }, 900);
+      function offer() {
+        if (owner !== ledger() || !homeIdle()) return;
         var moment = candidate();
         if (moment) { render(moment, { source: root.MAP && root.MAP.progress, done: closeOverlay }); return; }
         /* ALR-18: a goal reached or a record set elsewhere (voice, practice). */
@@ -1228,7 +1261,7 @@
         if (validYear(year) && !isHandled(year.key)) loadYear(year);
         /* ALR-20: otherwise the week's or the month's recap. */
         else if (validRecap(year) && !isHandled(year.key)) renderRecap(year, closeOverlay);
-      }, 900);
+      }
     },
     /* ALR-10: the path chest's freeze reward, in the learner's language. */
     freezeEarned: function () { return copy().freezeEarned; },

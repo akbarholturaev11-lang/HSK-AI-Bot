@@ -1,5 +1,6 @@
 package com.pomp.hskai.feature.moments
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
@@ -7,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
@@ -134,4 +136,54 @@ class StreakMomentScreenTest {
         compose.waitUntil(timeoutMillis = 4_000) { done.get() == 1 }
         assertEquals(emptyList<Triple<String, String, Int?>>(), synchronized(reports) { reports.toList() })
     }
+    @Test
+    fun aReachedGoalShowsOnlyServerXpAndCanChooseAHigherGoal() {
+        show(StreakMoment(
+            kind = StreakMoment.Kind.GOAL_REACHED,
+            key = "goal-reached:2026-12-17:7",
+            trigger = null,
+            askGoal = true,
+            goalCurrent = null,
+            goalXp = mapOf(14 to 140),
+            from = 6,
+            to = 7,
+            week = weekCalendarMeta("2026-12-21", listOf("2026-12-23"), "2026-12-23"),
+            xp = 35,
+            goalChoices = listOf(14),
+        ))
+        waitForText("Maqsadga yetdingiz!")
+        waitForText("+35 XP")
+        compose.onNodeWithTag("moment-goal-xp").assertIsDisplayed()
+        tapEnabled("Keyingi maqsad")
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("14 kun"))
+        waitForText("+140 XP")
+        compose.onAllNodes(hasText("14 kun")).onFirst().performClick()
+        tapEnabled("Maqsadga!")
+        compose.waitUntil(timeoutMillis = 8_000) { done.get() == 1 }
+        assertTrue(synchronized(reports) { Triple("goal-reached:2026-12-17:7", "goal", 14) in reports })
+    }
+
+    @Test
+    fun aProtectedDayIsDrawnInIceAndReportedOnlyAsAFreezeMoment() {
+        show(StreakMoment(
+            kind = StreakMoment.Kind.FREEZE_USED,
+            key = "freeze-used:2026-12-23",
+            trigger = null,
+            askGoal = false,
+            goalCurrent = null,
+            goalXp = emptyMap(),
+            from = 4,
+            to = 5,
+            week = weekCalendarMeta("2026-12-21", listOf("2026-12-21", "2026-12-23"), "2026-12-23"),
+            iceDays = setOf("2026-12-22"),
+        ))
+        waitForText("Muzlatish seriyangizni saqlab qoldi!")
+        compose.onNodeWithTag("moment-day-ice-1").assertIsDisplayed()
+        tapEnabled("Qaytaman!")
+        compose.waitUntil(timeoutMillis = 4_000) { done.get() == 1 }
+        compose.waitUntil(timeoutMillis = 4_000) {
+            synchronized(reports) { reports.map { it.second } == listOf("shown", "close") }
+        }
+    }
+
 }

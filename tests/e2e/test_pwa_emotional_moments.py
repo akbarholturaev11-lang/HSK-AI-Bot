@@ -170,3 +170,59 @@ def test_pwa_chest_shows_freeze_not_xp_even_without_moments_script(lang, expecte
             assert fixture.chest_requests == 1
         finally:
             browser.close()
+
+
+class RepairPage(LearningPage):
+    def __init__(self, *, lang, pro):
+        super().__init__(lang=lang)
+        self.data["user"]["is_paid"] = pro
+        self.data["progress"].update(
+            local_date="2026-12-23", week_start="2026-12-21", moment=None,
+            streak_repair={"streak": 9, "until": "2026-12-24"} if pro else None,
+        )
+        self.repairs = []
+
+    def serve(self, route):
+        if urlsplit(route.request.url).path != "/api/v3/pwa/preferences":
+            return super().serve(route)
+        assert route.request.headers.get("x-hsk-pwa-csrf") == "test-csrf"
+        body = route.request.post_data_json
+        assert body == {"streak_repair": True}
+        self.repairs.append(body)
+        if len(self.repairs) == 1:
+            route.fulfill(status=409, json={"ok": False, "error": "streak_repair_unavailable"})
+        else:
+            self.data["progress"]["streak_repair"] = None
+            route.fulfill(json={"ok": True, "profile": {}})
+
+
+@pytest.mark.parametrize("lang", ["uz", "ru", "tj"])
+@pytest.mark.parametrize("pro", [False, True])
+def test_pwa_repair_respects_server_eligibility_and_does_not_claim_failed_save(lang, pro, tmp_path):
+    fixture = RepairPage(lang=lang, pro=pro)
+    with sync_playwright() as pw:
+        browser = getattr(pw, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
+        try:
+            page = fixture.open(browser)
+            overlay = page.locator("#levelup")
+            repair = page.locator(".mo-repair")
+            button = overlay.locator("#lu-cta")
+            if not pro:
+                page.wait_for_timeout(1100)
+                expect(repair).to_have_count(0)
+                assert not fixture.repairs
+                return
+            expect(repair).to_be_visible(timeout=7000)
+            button.click()
+            expect(repair.locator(".mo-err")).not_to_be_empty()
+            expect(repair).not_to_have_class(re.compile(r"\blit\b"))
+            expect(repair.locator(".mo-later")).to_be_enabled()
+            button.click()
+            expect(repair).to_have_class(re.compile(r"\blit\b"))
+            expect(repair.locator(".mo-later")).to_have_count(0)
+            page.screenshot(path=str(tmp_path / f"streak_repaired_{lang}.png"))
+            button.click()
+            expect(overlay).not_to_have_class(re.compile(r"\bon\b"))
+            assert len(fixture.repairs) == 2
+        finally:
+            browser.close()
