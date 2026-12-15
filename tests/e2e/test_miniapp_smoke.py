@@ -37,6 +37,11 @@ def route_static_files(page):
 
     def handle_static(route):
         path = urlparse(route.request.url).path.lstrip("/") or "course-v3.html"
+        if path == "course_v3_data/hsk-pwa-icons.css":
+            # Like the stubbed cdnjs stylesheet: icon glyphs stay out of the
+            # accessible names these checks match (NXT-019 moved Telegram to the subset).
+            route.fulfill(status=200, content_type="text/css", body="")
+            return
         aliases = {"audio/words/index.js": "audio/words-index.js", "audio/words/client.js": "audio/words-client.js"}
         file_path = (STATIC_ROOT / aliases.get(path, path)).resolve()
         if not str(file_path).startswith(str(static_root)) or not file_path.exists():
