@@ -1,5 +1,6 @@
 package com.pomp.hskai.feature.moments
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -7,6 +8,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pomp.hskai.core.design.PompHskAiTheme
+import com.pomp.hskai.data.api.CourseMomentDto
 import com.pomp.hskai.data.api.YearReviewDto
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -77,6 +79,39 @@ class YearReviewScreenTest {
 
         assertEquals(listOf("shown" to "intro", "done" to "share"), synchronized(reports) { reports.toList() })
         assertTrue("year:2026" in MomentLedger.keys())
+    }
+
+    @Test
+    fun aParentRefreshDoesNotDismissAnOpenStoryOrReplayItOnReentry() {
+        val step = mutableStateOf(0)
+        val offer = CourseMomentDto(kind = "year", key = review.key)
+        val rendered = mutableListOf<Pair<Int, String?>>()
+        compose.setContent {
+            val revision = step.value
+            val history = rememberHomeMomentHistory(offer.key, idle = revision != 2)
+            val offered = YearReviewPlan.offered(offer, history)
+            androidx.compose.runtime.SideEffect { rendered += revision to offered }
+            if (offered != null && revision != 2) {
+                PompHskAiTheme {
+                    YearReviewScreen(review = review, report = { _, _ -> }, onDone = {})
+                }
+            }
+        }
+        waitForText("2026-yil natijalaringizni")
+        compose.runOnIdle {
+            assertTrue(review.key in MomentLedger.keys())
+            step.value = 1
+        }
+        compose.runOnIdle {
+            assertEquals(1 to review.key, rendered.last())
+            step.value = 2
+        }
+        compose.runOnIdle { step.value = 3 }
+        compose.runOnIdle {
+            assertEquals(3 to null, rendered.last())
+            MomentLedger.clearSession()
+            assertEquals(review.key, YearReviewPlan.offered(offer))
+        }
     }
 
     @Test

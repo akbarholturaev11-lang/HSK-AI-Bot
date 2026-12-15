@@ -46,6 +46,28 @@ class DailyGoalFlowChecks:
     award = FreezeFlowChecks.award
     set_profile = FreezeFlowChecks.set_profile
 
+    async def test_raising_the_goal_after_a_crossing_cannot_replay_the_beat(self):
+        await self.set_profile(daily_goal_xp=30)
+        await self.award(DAY, "first")
+        self.assertEqual((await self.award(DAY, "cross"))["daily_goal_reached"], {"goal": 30, "xp": 45})
+        await self.set_profile(daily_goal_xp=60)
+        raised = await self.award(DAY, "raised")
+        self.assertEqual(raised["daily_xp"], 65)
+        self.assertIsNone(raised["daily_goal_reached"])
+        tomorrow = DAY + timedelta(days=1)
+        await self.award(tomorrow, "next-first")
+        await self.award(tomorrow, "next-second")
+        self.assertEqual((await self.award(tomorrow, "next-cross"))["daily_goal_reached"], {"goal": 60, "xp": 65})
+
+    async def test_streak_bonus_is_included_for_both_ways_to_cross(self):
+        for i, goal in enumerate((20, 50)):
+            day = DAY + timedelta(days=i * 10)
+            await self.set_profile(current_streak=6, last_activity_date=day - timedelta(days=1),
+                                   streak_target_days=7, daily_goal_xp=goal)
+            result = await self.award(day, f"bonus-{i}")
+            self.assertEqual(result["daily_goal_reached"], {"goal": goal, "xp": 60})
+            self.assertEqual(result["daily_xp"], 60)
+
     async def test_the_beat_comes_once_on_the_crossing_lesson_and_again_the_next_day(self):
         await self.set_profile(daily_goal_xp=30)
         first = await self.award(DAY, "goal-1")

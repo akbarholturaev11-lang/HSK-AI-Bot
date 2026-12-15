@@ -121,6 +121,7 @@ class FreezeRuleTests(unittest.TestCase):
         self.assertEqual(freezes.repair_offer(profile, DAY, is_pro=True)["streak"], 10)
         self.assertEqual(freezes.repair(profile, DAY, is_pro=True), 10)
         self.assertEqual(profile.current_streak, 10)
+        self.assertEqual(freezes.streak_start(profile, DAY, 10), DAY - timedelta(days=10))
         self.assertEqual(profile.longest_streak, 10)
         self.assertEqual(profile.last_activity_date, DAY)
 
@@ -245,6 +246,23 @@ class FreezeFlowChecks:
         self.assertEqual(after["streak_freezes"]["days"], [(start + timedelta(days=5)).isoformat()])
         self.assertNotIn("energy", after)
 
+    async def test_a_frozen_gap_preserves_the_record_and_goal_run(self):
+        start = date(2026, 12, 1)
+        await self.set_profile(streak_target_days=14)
+        day7 = await self.run_days(start, 7)
+        self.assertEqual(day7["moment"]["kind"], "record")
+        resumed = await self.award(start + timedelta(days=8), "resume-record")
+        self.assertEqual((resumed["streak"], resumed["moment"]["kind"]), (8, "freeze_used"))
+        for offset in range(9, 15):
+            result = await self.award(start + timedelta(days=offset), f"post-freeze-{offset}")
+        self.assertEqual(result["moment"]["key"], "goal-reached:2026-12-01:14")
+        self.assertEqual(result["goal_xp"], 140)
+        self.assertEqual(course_moments.goal_bonus(await self.profile(), day=start + timedelta(days=14),
+                         streak=14, first_activity_today=True), ("streak-goal:2026-12-01:14", 140))
+        restart = start + timedelta(days=20)
+        await self.award(restart, "actual-break")
+        self.assertEqual(freezes.streak_start(await self.profile(), restart, 1), restart)
+
     async def test_a_gap_longer_than_the_reserve_breaks_the_streak_and_keeps_the_freeze(self):
         start = date(2026, 12, 1)
         await self.run_days(start, 5)
@@ -313,7 +331,9 @@ class FreezeFlowChecks:
         repaired = await self.snapshot(broken, user_id=2)
         self.assertEqual(repaired["streak"], 9)
         self.assertIsNone(repaired["streak_repair"])
-        self.assertEqual((await self.award(broken, "after-repair", 2))["streak"], 10)
+        resumed = await self.award(broken, "after-repair", 2)
+        self.assertEqual(resumed["streak"], 10)
+        self.assertIsNone(resumed["moment"])  # Not another record in the repaired run.
 
     async def test_free_learner_cannot_repair(self):
         start = date(2026, 12, 1)

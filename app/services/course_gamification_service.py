@@ -13,7 +13,7 @@ from app.services.course_miniapp_profile_service import CourseMiniAppProfileServ
 from app.services import course_streak_freeze as freezes
 from app.services import course_widget_looks as widget_looks
 from app.services.course_moments import (
-    goal_bonus, pending_moment, plan_after_award, plan_freeze_used, plan_milestone,
+    claim_daily_goal_beat, goal_bonus, pending_moment, plan_after_award, plan_freeze_used, plan_milestone,
 )
 
 
@@ -95,6 +95,9 @@ class CourseGamificationService:
             return await self.snapshot(user, profile=profile, awarded_xp=0, duplicate=True)
 
         day = self._local_day(profile.timezone_offset_minutes)
+        # get_or_create holds this learner's row lock. Move the snapshot's
+        # daily aggregate here, so a beat can share the normal profile write.
+        daily_before = await self._daily_xp(user.id, day)
         previous_streak = int(profile.current_streak or 0)
         previous_activity_date = profile.last_activity_date
         # ALR-05: freezes cover the missed days only when the reserve covers
@@ -142,6 +145,10 @@ class CourseGamificationService:
             week_start=self._week_start(day),
         )
         self.session.add(event)
+        daily_xp = daily_before + awarded_xp
+        beat = self.daily_goal_crossed(profile, daily_xp=daily_xp, earned=awarded_xp)
+        if beat and not claim_daily_goal_beat(profile, day):
+            beat = None
         await self.session.flush()
         # ALR-17: reaching the chosen streak goal credits its promised XP once.
         goal_xp = 0
@@ -153,6 +160,15 @@ class CourseGamificationService:
             if taken.scalar_one_or_none() is None:
                 goal_xp = bonus_xp
                 profile.xp_total = int(profile.xp_total or 0) + goal_xp
+                daily_xp += goal_xp
+                # Include all the XP from this award, even if the base award
+                # alone crossed the goal. Otherwise the bonus can cross it.
+                if beat:
+                    beat["xp"] = daily_xp
+                else:
+                    beat = self.daily_goal_crossed(profile, daily_xp=daily_xp, earned=goal_xp)
+                    if beat and not claim_daily_goal_beat(profile, day):
+                        beat = None
                 self.session.add(CourseXpEvent(
                     user_id=user.id, activity_type="streak_goal", activity_ref=bonus_ref, xp=goal_xp,
                     activity_date=day, week_start=self._week_start(day)))
@@ -200,13 +216,13 @@ class CourseGamificationService:
             previous_streak=previous_streak,
             streak_reset=streak_reset,
             activity_date=day,
+            award_daily_xp=daily_xp,
         )
         snapshot["goal_xp"] = goal_xp
         snapshot["freeze_used"] = len(frozen_days)
         snapshot["freeze_earned"] = freeze_earned
         # ALR-21: the award that first takes today's XP to the daily goal.
-        snapshot["daily_goal_reached"] = self.daily_goal_crossed(
-            profile, daily_xp=int(snapshot.get("daily_xp") or 0), earned=awarded_xp + goal_xp)
+        snapshot["daily_goal_reached"] = beat
         return snapshot
 
     @staticmethod
@@ -214,8 +230,8 @@ class CourseGamificationService:
         """ALR-21: ``{goal, xp}`` when this award took today's XP from below the
         learner's daily goal to the goal or above; ``None`` otherwise.
 
-        Today's XP only grows, so this happens at most once a day; a duplicate
-        award never reaches here.
+        The caller claims the day separately because the learner can change
+        the goal after crossing it. A duplicate award never reaches here.
         """
         goal = CourseMiniAppProfileService.resolve_daily_goal_xp(profile)
         if goal <= 0 or earned <= 0:
@@ -224,6 +240,15 @@ class CourseGamificationService:
         if before < goal <= daily_xp:
             return {"goal": goal, "xp": daily_xp}
         return None
+
+    async def _daily_xp(self, user_id: int, day: date) -> int:
+        result = await self.session.execute(
+            select(func.coalesce(func.sum(CourseXpEvent.xp), 0)).where(
+                CourseXpEvent.user_id == user_id,
+                CourseXpEvent.activity_date == day,
+            )
+        )
+        return int(result.scalar_one() or 0)
 
     async def snapshot(
         self,
@@ -236,9 +261,10 @@ class CourseGamificationService:
         previous_streak: int | None = None,
         streak_reset: bool = False,
         activity_date: date | None = None,
+        award_daily_xp: int | None = None,
     ) -> dict:
         profile = profile or await self.profiles.get_or_create(user.id)
-        day = self._local_day(profile.timezone_offset_minutes)
+        day = activity_date or self._local_day(profile.timezone_offset_minutes)
         week_start = self._week_start(day)
         weekly_result = await self.session.execute(
             select(func.coalesce(func.sum(CourseXpEvent.xp), 0)).where(
@@ -247,13 +273,7 @@ class CourseGamificationService:
             )
         )
         weekly_xp = int(weekly_result.scalar_one() or 0)
-        daily_result = await self.session.execute(
-            select(func.coalesce(func.sum(CourseXpEvent.xp), 0)).where(
-                CourseXpEvent.user_id == user.id,
-                CourseXpEvent.activity_date == day,
-            )
-        )
-        daily_xp = int(daily_result.scalar_one() or 0)
+        daily_xp = award_daily_xp if award_daily_xp is not None else await self._daily_xp(user.id, day)
         activity_days_result = await self.session.execute(
             select(CourseXpEvent.activity_date)
             .where(

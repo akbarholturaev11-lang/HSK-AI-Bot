@@ -115,6 +115,7 @@
     "ui.course_v3.W.copy2.title": "Ҳафтаи шумо",
     "ui.course_v3.W.copy2.left": "Боз {n} рӯз — ҳафта пурра пӯшида мешавад",
     "ui.course_v3.W.copy2.done": "Ҳафтаи пурра. Ягон рӯз партофта нашуд!",
+    "ui.course_v3.chestT.copy1.freeze": "+1 яхкунӣ",
     "ui.course_v3.chestT.copy1.soon": "Сандуқ ҳоло пӯшида аст",
     "ui.course_v3.chestT.copy1.left": "Боз {n} XP лозим",
     "ui.course_v3.chestT.copy1.got": "Тӯҳфа аз сандуқ!",
@@ -2324,6 +2325,9 @@
     },
     "ui.course_v3.chestT.copy1": {
       "object": {
+        "freeze": {
+          "message": "ui.course_v3.chestT.copy1.freeze"
+        },
         "soon": {
           "message": "ui.course_v3.chestT.copy1.soon"
         },

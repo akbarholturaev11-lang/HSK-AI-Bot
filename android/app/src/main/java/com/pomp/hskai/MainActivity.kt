@@ -101,6 +101,8 @@ import com.pomp.hskai.feature.course.SkipTestViewModel
 import com.pomp.hskai.feature.course.StudySetupSheet
 import com.pomp.hskai.feature.course.StudySetupViewModel
 import com.pomp.hskai.feature.moments.LocalStreakMoments
+import com.pomp.hskai.feature.moments.MomentLedger
+import com.pomp.hskai.feature.moments.rememberHomeMomentHistory
 import com.pomp.hskai.feature.moments.ProvideStreakMoments
 import com.pomp.hskai.feature.moments.StreakMomentEnvironment
 import com.pomp.hskai.feature.moments.StreakMomentScreen
@@ -1783,9 +1785,12 @@ private fun AppRoot(
                                     !languagePickerOpen && !goalPickerOpen && !checkoutVisible &&
                                     nextPartSheet == null && pendingNextPart == null &&
                                     expirySheetToken == null && feedbackState.prompt == null
+                                val homeMoment = courseState.map?.progress?.moment
+                                val handledAtEntry = rememberHomeMomentHistory(homeMoment?.key, momentIdle)
                                 val idleMoment = courseState.map?.progress?.let { progress ->
                                     StreakMoments.idle(
-                                        moment = progress.moment,
+                                        moment = homeMoment,
+                                        handled = handledAtEntry,
                                         weekStart = progress.weekStart,
                                         activityDates = progress.weekActivityDates,
                                         localDate = progress.localDate,
@@ -1814,7 +1819,7 @@ private fun AppRoot(
                                 // on its cards is the server's.
                                 var yearClosed by remember { mutableStateOf<String?>(null) }
                                 var yearReview by remember { mutableStateOf<YearReviewDto?>(null) }
-                                val yearKey = YearReviewPlan.offered(courseState.map?.progress?.moment)
+                                val yearKey = YearReviewPlan.offered(homeMoment, handledAtEntry)
                                     ?.takeIf { it != yearClosed && idleMoment == null && momentIdle }
                                 LaunchedEffect(yearKey) {
                                     if (yearKey == null || yearReview?.key == yearKey) return@LaunchedEffect
@@ -1850,7 +1855,7 @@ private fun AppRoot(
                                 // with its facts on the course home, idle only, once, and never
                                 // beside the year in review.
                                 var recapClosed by remember { mutableStateOf<String?>(null) }
-                                val recapOffer = RecapPlan.offered(courseState.map?.progress?.moment)
+                                val recapOffer = RecapPlan.offered(homeMoment, handledAtEntry)
                                     ?.takeIf { it.key != recapClosed && idleMoment == null && yearKey == null && momentIdle }
                                 if (recapOffer != null) {
                                     androidx.compose.ui.window.Dialog(
@@ -1894,9 +1899,12 @@ private fun AppRoot(
                                 // ALR-22: the widget panda today's streak day unlocked, once,
                                 // idle only and after every other moment on the course home.
                                 var lookClosed by remember { mutableStateOf<String?>(null) }
-                                val lookOffer = courseState.map?.progress?.widgetLooks
+                                val looks = courseState.map?.progress?.widgetLooks
+                                val looksHandledAtEntry = rememberHomeMomentHistory(looks?.momentKey, momentIdle)
+                                val lookOffer = looks
                                     ?.takeIf {
                                         WidgetLookUnlockPlan.valid(it) && it.momentKey != lookClosed &&
+                                            it.momentKey.orEmpty() !in looksHandledAtEntry &&
                                             idleMoment == null && yearKey == null && recapOffer == null &&
                                             repairOffer == null && momentIdle
                                     }
@@ -1905,6 +1913,7 @@ private fun AppRoot(
                                     WidgetLookUnlockScreen(
                                         looks = lookOffer,
                                         report = { action ->
+                                            if (action == "shown") MomentLedger.mark(lookKey)
                                             app.applicationScope.launch {
                                                 app.studyPreferencesRepository.reportMoment(lookKey, action)
                                             }

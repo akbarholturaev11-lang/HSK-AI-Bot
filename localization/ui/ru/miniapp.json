@@ -115,6 +115,7 @@
     "ui.course_v3.W.copy2.title": "Ваша неделя",
     "ui.course_v3.W.copy2.left": "Ещё {n} дн. — и неделя закрыта полностью",
     "ui.course_v3.W.copy2.done": "Полная неделя. Ни одного пропуска!",
+    "ui.course_v3.chestT.copy1.freeze": "+1 заморозка",
     "ui.course_v3.chestT.copy1.soon": "Сундук ещё закрыт",
     "ui.course_v3.chestT.copy1.left": "Осталось {n} XP",
     "ui.course_v3.chestT.copy1.got": "Награда из сундука!",
@@ -2324,6 +2325,9 @@
     },
     "ui.course_v3.chestT.copy1": {
       "object": {
+        "freeze": {
+          "message": "ui.course_v3.chestT.copy1.freeze"
+        },
         "soon": {
           "message": "ui.course_v3.chestT.copy1.soon"
         },

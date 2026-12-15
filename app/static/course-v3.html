@@ -3478,7 +3478,7 @@ var App={
     cinePanda("roll","roll",function(){
       $("#lu-panda").innerHTML=pandaChar("celebrate");
       $("#lu-stage").innerHTML='<div class="chest-fig shake" id="chestfig"><div class="chest-burst"></div>'+chestSvg()+'</div>'
-        +'<div class="chest-xp" id="chestxp">'+esc(type==="freeze"&&window.HSKMoments?HSKMoments.freezeEarned():'+'+val+' XP')+'</div><h2>'+esc(ct.got)+'</h2>';
+        +'<div class="chest-xp" id="chestxp">'+esc(type==="freeze"?ct.freeze:'+'+val+' XP')+'</div><h2>'+esc(ct.got)+'</h2>';
       $("#lu-cta").setAttribute("onclick","App.closeChest()");
       $("#lu-cta").innerHTML='<i class="ti ti-arrow-right"></i> '+ct.cont;
       $("#levelup").classList.add("on");
@@ -5698,9 +5698,9 @@ function skWeekGoalHtml(source){
   return '<div class="sk-weekgoal'+(count===7?" done":"")+'"><div class="sk-weekhead"><b>'+W.title+'</b><span>'+count+' / 7</span></div><div class="sk-weekbar"><i style="width:'+Math.round(count/7*100)+'%"></i></div><div style="font-size:11px;color:rgba(255,255,255,.58);margin-top:7px">'+(count===7?W.done:W.left.replace("{n}",left))+'</div></div>';
 }
 function chestT(){return (window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.chestT.copy1",{
-  ru:{soon:"Сундук ещё закрыт",left:"Осталось {n} XP",got:"Награда из сундука!",cont:"Продолжить",note:"Зарабатывай XP на уроках — и сундук откроется!"},
-  uz:{soon:"Sandiq hali yopiq",left:"Yana {n} XP kerak",got:"Sandiqdan sovg'a!",cont:"Davom etish",note:"Darslarda XP yig'ing — sandiq ochiladi!"},
-  tj:{soon:"Сандуқ ҳоло пӯшида аст",left:"Боз {n} XP лозим",got:"Тӯҳфа аз сандуқ!",cont:"Идома",note:"Дар дарсҳо XP ҷамъ кунед — сандуқ кушода мешавад!"}})[LANG]}
+  ru:{freeze:"+1 заморозка",soon:"Сундук ещё закрыт",left:"Осталось {n} XP",got:"Награда из сундука!",cont:"Продолжить",note:"Зарабатывай XP на уроках — и сундук откроется!"},
+  uz:{freeze:"+1 muzlatish",soon:"Sandiq hali yopiq",left:"Yana {n} XP kerak",got:"Sandiqdan sovg'a!",cont:"Davom etish",note:"Darslarda XP yig'ing — sandiq ochiladi!"},
+  tj:{freeze:"+1 яхкунӣ",soon:"Сандуқ ҳоло пӯшида аст",left:"Боз {n} XP лозим",got:"Тӯҳфа аз сандуқ!",cont:"Идома",note:"Дар дарсҳо XP ҷамъ кунед — сандуқ кушода мешавад!"}})[LANG]}
 function chestSvg(){
   return '<svg viewBox="0 0 120 100"><g>'
     +'<rect x="14" y="44" width="92" height="46" rx="8" fill="#8A5A2B" stroke="#5C3A18" stroke-width="3"/>'

@@ -496,6 +496,36 @@ jobs:
         env:
           NATIVE_ACCOUNT_TEST_DATABASE_URL: "postgresql+asyncpg://hsk_critical_qa:hsk-critical-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/hsk_critical_test"
         run: python scripts/check_li_migration_postgres.py
+      - name: Verify emotional moments against disposable PostgreSQL
+        env:
+          ADMIN_PWA_TEST_DATABASE_URL: "postgresql+asyncpg://hsk_critical_qa:hsk-critical-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/smart_reminder_qa_emotional"
+          SMART_REMINDER_TEST_DATABASE_URL: "postgresql+asyncpg://hsk_critical_qa:hsk-critical-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/smart_reminder_qa_emotional"
+        run: |
+          python - <<'PYCODE'
+          import asyncio
+          import os
+          from urllib.parse import urlsplit
+          import asyncpg
+
+          async def create_fixture():
+              target = urlsplit(os.environ["SMART_REMINDER_TEST_DATABASE_URL"])
+              assert target.scheme == "postgresql+asyncpg"
+              assert target.hostname == "127.0.0.1" and target.port
+              assert target.path == "/smart_reminder_qa_emotional"
+              connection = await asyncpg.connect(target._replace(
+                  scheme="postgresql", path="/hsk_critical_test",
+              ).geturl())
+              try:
+                  await connection.execute("CREATE DATABASE smart_reminder_qa_emotional")
+              finally:
+                  await connection.close()
+
+          asyncio.run(create_fixture())
+          PYCODE
+          python -m pytest -q --tb=short \
+            tests/test_admin_pwa_postgres.py::AdminPwaPostgresConcurrencyTests::test_empty_qa_table_selection_runs_real_0103_through_reviewed_head_ddl \
+            tests/test_course_moments.py tests/test_course_year_review.py tests/test_course_streak_freeze.py \
+            tests/test_course_daily_goal_beat.py tests/test_course_widget_looks.py tests/test_course_recap.py
       - name: Save PostgreSQL regression report
         if: always()
         continue-on-error: true
@@ -544,7 +574,7 @@ jobs:
       - name: Verify emotional moments in Telegram and PWA
         run: |
           python -m pytest -q tests/e2e/test_course_moments_ignition.py tests/e2e/test_lesson_streak_celebration.py tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py
-          PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py -k pwa
+          PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py -k "pwa and not telegram"
       - name: Verify PWA first paint and the cross-engine learner profile
         run: |
           python -m pytest -q tests/e2e/test_pwa_progressive_shell.py

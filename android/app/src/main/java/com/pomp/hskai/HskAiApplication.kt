@@ -460,6 +460,8 @@ class HskAiApplication : Application() {
     }
 
     suspend fun clearLocalData() {
+        // Server moment keys (such as year:2026) are shared across learners.
+        com.pomp.hskai.feature.moments.MomentLedger.clearSession()
         courseRepository.clearCache()
         appSettings.clearDictionaryHistory()
         appSettings.clearReadyPhraseFavorites()

@@ -76,6 +76,11 @@ def coverable_gap(profile, day: date) -> list[date]:
     return gap if 0 < len(gap) <= reserve(profile) else []
 
 
+def streak_start(profile, day: date, streak: int) -> date:
+    """Protected gaps preserve the run's start without adding studied days."""
+    return _day(_state(profile).get("run_start")) or day - timedelta(days=streak - 1)
+
+
 def _add_days(state: dict, days: list[date], source: str) -> None:
     kept = {str(row.get("d")): row for row in state.get("days") or [] if isinstance(row, dict)}
     for value in days:
@@ -90,6 +95,9 @@ def use_freezes(profile, day: date) -> list[date]:
         return []
     profile.streak_freezes = reserve(profile) - len(gap)
     state = _state(profile)
+    # Capture the start before the first protected gap. The week-history
+    # list is bounded, so recounting frozen days from it would eventually drift.
+    state["run_start"] = streak_start(profile, profile.last_activity_date, profile.current_streak).isoformat()
     _add_days(state, gap, "freeze")
     state.pop("break", None)
     _store(profile, state)
@@ -109,7 +117,10 @@ def record_break(profile, *, previous_streak: int, previous_activity_date: date 
     if int(previous_streak or 0) <= 0 or previous_activity_date is None:
         return
     state = _state(profile)
-    state["break"] = {"streak": int(previous_streak), "last": previous_activity_date.isoformat()}
+    start = streak_start(profile, previous_activity_date, previous_streak)
+    state.pop("run_start", None)
+    state["break"] = {"streak": int(previous_streak), "last": previous_activity_date.isoformat(),
+                      "start": start.isoformat()}
     _store(profile, state)
 
 
@@ -165,6 +176,12 @@ def repair(profile, day: date, *, is_pro: bool) -> int | None:
     if plan is None:
         return None
     state = _state(profile)
+    if plan["restarted"]:
+        broken = state["break"]
+        start = _day(broken.get("start")) or _day(broken["last"]) - timedelta(days=int(broken["streak"]) - 1)
+    else:
+        start = streak_start(profile, plan["last"], plan["streak"])
+    state["run_start"] = start.isoformat()
     _add_days(state, plan["missed"], "repair")
     state["repair_month"] = day.strftime("%Y-%m")
     state.pop("break", None)

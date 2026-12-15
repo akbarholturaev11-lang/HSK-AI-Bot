@@ -272,5 +272,7 @@ internal object MomentLedger {
     }
 
     @Synchronized
-    internal fun clearForTest() = handled.clear()
+    fun clearSession() = handled.clear()
+
+    internal fun clearForTest() = clearSession()
 }

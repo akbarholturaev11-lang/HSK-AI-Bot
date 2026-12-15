@@ -26,8 +26,9 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, timedelta
+from datetime import date
 
+from app.services.course_streak_freeze import streak_start
 from app.services.smart_reminder_messages import LONG_BREAK_AFTER_DAYS
 
 GOAL_CHOICES = (7, 14, 30, 50)
@@ -74,6 +75,16 @@ def _state(profile) -> dict:
 
 def _store(profile, state: dict) -> None:
     profile.moment_state = json.dumps(state, separators=(",", ":"), sort_keys=True)
+
+
+def claim_daily_goal_beat(profile, day: date) -> bool:
+    """A changed goal must not trigger a second celebration on the same day."""
+    state = _state(profile)
+    if state.get("daily_goal_day") == day.isoformat():
+        return False
+    state["daily_goal_day"] = day.isoformat()
+    _store(profile, state)
+    return True
 
 
 def _goal(profile) -> int | None:
@@ -125,14 +136,14 @@ def plan_milestone(profile, *, day: date, streak: int, previous_longest: int,
         return None
     state = _state(profile)
     if goal_xp > 0 and goal_days in GOAL_CHOICES and streak == goal_days:
-        start = day - timedelta(days=goal_days - 1)
+        start = streak_start(profile, day, goal_days)
         key = f"goal-reached:{start.isoformat()}:{goal_days}"
         if state.get("shown") == key:
             return None
         pending = {"kind": "goal_reached", "key": key, "day": day.isoformat(), "streak": goal_days,
                    "xp": int(goal_xp), "next_choices": [n for n in GOAL_CHOICES if n > goal_days]}
     elif streak >= RECORD_MIN_DAYS and streak > int(previous_longest or 0):
-        run_start = (day - timedelta(days=streak - 1)).isoformat()
+        run_start = streak_start(profile, day, streak).isoformat()
         if state.get("record_run") == run_start:
             return None
         state["record_run"] = run_start
@@ -378,5 +389,5 @@ def goal_bonus(profile, *, day: date, streak: int, first_activity_today: bool) -
     goal = _goal(profile)
     if not first_activity_today or goal is None or int(streak or 0) != goal:
         return None
-    start = date.fromordinal(day.toordinal() - goal + 1)
+    start = streak_start(profile, day, goal)
     return f"streak-goal:{start.isoformat()}:{goal}", GOAL_XP[goal]

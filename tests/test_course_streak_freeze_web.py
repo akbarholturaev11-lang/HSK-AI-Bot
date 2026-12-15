@@ -68,7 +68,11 @@ class FreezeWebTests(unittest.TestCase):
         self.assertEqual(module({"source": {"streak_freezes": {"days": "2026-12-14"}}})["ice"], [])
 
     def test_chest_label_is_the_earned_copy(self):
-        self.assertEqual(module({})["chest"], "+1 muzlatish")
+        web = module({})
+        self.assertEqual(web["chest"], "+1 muzlatish")
+        for lang, values in web["copy"].items():
+            catalog = json.loads((ROOT / f"localization/ui/{lang}/miniapp.json").read_text(encoding="utf-8"))
+            self.assertEqual(catalog["messages"]["ui.course_v3.chestT.copy1.freeze"], values[1])
 
     def test_lesson_home_and_chest_paths(self):
         source = MODULE.read_text(encoding="utf-8")
@@ -78,7 +82,7 @@ class FreezeWebTests(unittest.TestCase):
         self.assertIn("{ streak_repair: true }", source)
         host = HOST.read_text(encoding="utf-8")
         self.assertIn("App.renderChestOverlay(Number(d.reward_value||0),d.reward_type);", host)
-        self.assertIn('type==="freeze"&&window.HSKMoments?HSKMoments.freezeEarned()', host)
+        self.assertIn('type==="freeze"?ct.freeze', host)
         self.assertIn("week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};", host)
         self.assertEqual(host.count('"week_activity_dates","streak_freezes","streak_repair"]'), 2)
         self.assertNotIn('"energy"', host[host.find("renderChestOverlay"):host.find("renderChestOverlay") + 2000])

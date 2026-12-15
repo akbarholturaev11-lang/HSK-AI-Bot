@@ -142,6 +142,15 @@ internal class StreakMomentEnvironment(
     }
 }
 
+/**
+ * The child marks its key on first frame. Re-reading that mark in its parent
+ * on an unrelated recomposition would dismiss the open screen without a tap.
+ * Check the ledger again only for a new offer or after leaving the idle home.
+ */
+@Composable
+internal fun rememberHomeMomentHistory(key: String?, idle: Boolean): Set<String> =
+    remember(key, idle) { MomentLedger.keys() }
+
 internal val LocalStreakMoments = staticCompositionLocalOf<StreakMomentEnvironment?> { null }
 
 @Composable

@@ -115,6 +115,7 @@
     "ui.course_v3.W.copy2.title": "Sizning haftangiz",
     "ui.course_v3.W.copy2.left": "Yana {n} kun — hafta to'liq yopiladi",
     "ui.course_v3.W.copy2.done": "To'liq hafta. Bironta ham kun tashlanmadi!",
+    "ui.course_v3.chestT.copy1.freeze": "+1 muzlatish",
     "ui.course_v3.chestT.copy1.soon": "Sandiq hali yopiq",
     "ui.course_v3.chestT.copy1.left": "Yana {n} XP kerak",
     "ui.course_v3.chestT.copy1.got": "Sandiqdan sovg'a!",
@@ -2324,6 +2325,9 @@
     },
     "ui.course_v3.chestT.copy1": {
       "object": {
+        "freeze": {
+          "message": "ui.course_v3.chestT.copy1.freeze"
+        },
         "soon": {
           "message": "ui.course_v3.chestT.copy1.soon"
         },
