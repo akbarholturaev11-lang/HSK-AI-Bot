@@ -70,6 +70,28 @@ class CourseGamificationService:
             return max(1, int(current_streak or 0) + 1), True
         return 1, True
 
+    @staticmethod
+    def visible_streak(profile, day: date) -> int:
+        """ALR-06: the streak the learner sees on their local ``day``.
+
+        The one rule for the learner snapshot and the admin views: the stored
+        streak counts only while yesterday or today was a study day, or while
+        the freeze reserve covers the gap (ALR-05).
+        """
+        if profile is None:
+            return 0
+        if (profile.last_activity_date not in {day, day - timedelta(days=1)}
+                and not freezes.coverable_gap(profile, day)):
+            return 0
+        return int(profile.current_streak or 0)
+
+    @classmethod
+    def visible_streak_now(cls, profile, now: datetime | None = None) -> int:
+        """``visible_streak`` on the learner's current local day."""
+        if profile is None:
+            return 0
+        return cls.visible_streak(profile, cls._local_day(profile.timezone_offset_minutes, now))
+
     async def award(
         self,
         user,
@@ -289,10 +311,7 @@ class CourseGamificationService:
             if isinstance(value, date)
         ]
         last_activity_date = profile.last_activity_date
-        display_streak = int(profile.current_streak or 0)
-        # ALR-05: a gap the freeze reserve covers keeps the streak alive.
-        if last_activity_date not in {day, day - timedelta(days=1)} and not freezes.coverable_gap(profile, day):
-            display_streak = 0
+        display_streak = self.visible_streak(profile, day)
         chest_progress = int(profile.xp_total or 0) % 100
         # ALR-10: each hundred of XP opens one chest.
         chest_ready = (chest_progress >= 80 and int(profile.xp_total or 0) > 0
