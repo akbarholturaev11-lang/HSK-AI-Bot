@@ -5184,6 +5184,40 @@ def test_rating_pending_request_survives_render_all_without_duplicate_or_empty_r
     assert page.evaluate("ratingMeta.loading") is None or page.evaluate("ratingMeta.loading") is False
 
 
+def test_rating_repeat_open_keeps_the_list_and_refreshes_in_place(page):
+    """NXT-019 (NXT-001 2.16 on Telegram): after progress changes, a repeat
+    open keeps the verified list on screen while one fresh read replaces it."""
+    mock_price_preview(page)
+    mock_telegram_ready(page)
+    mock_course_map(page)
+    pending = []
+    page.route("**/api/miniapp/gamification?*", lambda route: pending.append(route))
+    page.add_init_script(
+        "localStorage.setItem('hsk_v3_onb','1'); localStorage.setItem('hsk_v3_level','hsk1');"
+    )
+    page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
+
+    def board(name):
+        return {"ok": True, "league": "Bronze", "league_size": 1, "weekly_reset_seconds": 3600,
+                "weekly_xp": 35, "xp": 60, "streak": 1,
+                "leaderboard": [{"rank": 1, "name": name, "weekly_xp": 35, "xp": 60, "level": "hsk1", "me": True}]}
+
+    page.locator('#nav button[data-s="rating"]').click()
+    expect(page.locator("#s-rating")).to_contain_text("…")
+    json_response(pending.pop(), board("First learner"))
+    expect(page.locator("#s-rating")).to_contain_text("First learner")
+
+    page.locator('#nav button[data-s="course"]').click()
+    page.evaluate("ratingLoaded = false")  # what a finished lesson or refresh does
+    page.locator('#nav button[data-s="rating"]').click()
+    expect(page.locator("#s-rating")).to_contain_text("First learner")
+    expect(page.locator("#s-rating")).not_to_contain_text("…")
+    page.wait_for_function("() => ratingPending === true")
+    assert len(pending) == 1
+    json_response(pending.pop(), board("Fresh learner"))
+    expect(page.locator("#s-rating")).to_contain_text("Fresh learner")
+
+
 def test_friends_pending_request_keeps_its_own_loading_boundary(page):
     """A slow referrals API cannot hide its own skeleton on a second render."""
     mock_price_preview(page)

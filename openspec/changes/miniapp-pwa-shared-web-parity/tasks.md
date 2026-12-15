@@ -18,21 +18,22 @@
 - [ ] 4.2 All required CI checks green on the final head.
 
 ## 5. Full parity guard (owner, 2026-12-15)
-- [ ] 5.1 AGENTS.md/CLAUDE.md state that limit, Pro/checkout UI and optimizations are shared; `tests/test_web_host_parity_guard.py` ratchets host gates and PWA-only assets against `tests/fixtures/web_host_parity_baseline.json` in backend-ci. Each package below lowers the baseline.
+- [x] 5.1 AGENTS.md/CLAUDE.md state that limit, Pro/checkout UI and optimizations are shared; `tests/test_web_host_parity_guard.py` ratchets host gates and PWA-only assets against `tests/fixtures/web_host_parity_baseline.json` in backend-ci. Each package below lowers the baseline.
 
 ## 6. Package 1: low-risk shared screens and loading
-- [ ] 6.1 Ready phrases: the prepared design and the Chinese audio cache on both hosts (`hsk-gaplar.html`).
-- [ ] 6.2 Profile: the Streak heading opens the Streak sheet; the goal shows only when the learner chose it.
-- [ ] 6.3 Pull-to-refresh on Rating and Profile in Telegram under the existing Bot API 7.7 swipe guard.
-- [ ] 6.4 Telegram loads the local icon subset instead of the icon CDN.
-- [ ] 6.5 Tab, Dictionary/Phrases and practice-hub skeletons on both hosts; the panda only for a slow start.
-- [ ] 6.6 Rating: a repeat open shows the list it has and refreshes in place; the same empty state and Top 5 block.
+- [x] 6.1 Ready phrases: the prepared design and the Chinese audio cache on both hosts (`hsk-gaplar.html`).
+- [x] 6.2 Profile: the Streak heading opens the Streak sheet; the goal shows only when the learner chose it.
+- [x] 6.3 Pull-to-refresh on Rating and Profile in Telegram under the existing Bot API 7.7 swipe guard.
+- [x] 6.4 Both hosts load the local icon subset; the PWA response no longer swaps the icon CDN.
+- [x] 6.5 Lesson entry: the panda only after 300 ms, then at least 300 ms, on both hosts (Telegram waited at least 720 ms). Skeletons moved to 7.5.
+- [x] 6.6 Rating: a repeat open keeps the list and refreshes it in place; the same Top 5 heading. The empty state moved to 7.5.
 
 ## 7. Package 2: launch, settings and placement
 - [ ] 7.1 Settings as the same full screen with Study and Notifications sheets; Telegram rows keep the bot reminder transport.
 - [ ] 7.2 Telegram launch without the 2.9 s splash: the course skeleton swaps in place like the PWA.
 - [ ] 7.3 Course code cached apart from the HTML for Telegram too (`hsk-course-runtime.js`).
 - [ ] 7.4 PWA placement test through the PWA practice gate (reverse gap; the Mini App already has it).
+- [ ] 7.5 Launch, tab, Rating (with its empty state) and Dictionary/Phrases cover skeletons on both hosts: one CSS scope move from `hsk-pwa-browser` to `hsk-web` for the skeleton rules, the Telegram header geometry for the layer covers, and per-host geometry tests. Practice-hub skeletons stay with the PWA practice layers; Telegram opens the in-page practice modules.
 
 ## 8. Package 3: limit windows and Pro (UI shared, provider transport stays per host)
 - [ ] 8.1 Every server-confirmed limit opens the Pro limit sheet directly on both hosts; the `ads.js` limit window retires; `paywall_seen` sources unchanged.

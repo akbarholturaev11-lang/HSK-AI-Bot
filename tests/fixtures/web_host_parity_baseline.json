@@ -8,8 +8,8 @@
   ],
   "gate_counts": {
     "app/static/course-v3.html": {
-      "PWA_COURSE_HOST": 195,
-      "/iphone-pwa": 47,
+      "PWA_COURSE_HOST": 191,
+      "/iphone-pwa": 46,
       "hsk-pwa-browser": 157
     },
     "app/static/course_v3_li_onboarding.html": {
@@ -120,7 +120,6 @@
     "app/static/iphone-pwa-handoff.js": "Platform exception: Telegram to PWA sign-in handoff.",
     "app/static/iphone-pwa-sw.js": "Platform exception: Home Screen service worker.",
     "/course_v3_data/hsk-course-runtime.js": "GAP: course code cached apart from the HTML. NXT-019 package 2.",
-    "/course_v3_data/hsk-pwa-icons.css": "GAP: local icon subset instead of the icon CDN. NXT-019 package 1.",
     "/course_v3_data/iphone-pwa-inline-pro-bridge.js": "GAP: limit windows open the Pro sheet directly. NXT-019 package 3.",
     "/course_v3_data/li-onboarding-install.js": "Platform exception: Home Screen install guide.",
     "/course_v3_data/li-onboarding-install.css": "Platform exception: Home Screen install guide.",

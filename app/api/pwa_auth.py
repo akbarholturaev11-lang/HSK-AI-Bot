@@ -127,8 +127,6 @@ _PWA_TELEGRAM_SDK_SCRIPT = b'<script src="/assets/telegram-web-app.js?v=20261019
 # same rules and glyphs, 35 KB of font instead of 870 KB from cdnjs. A glyph
 # outside the subset falls back to the full cdnjs font. Telegram's pages keep
 # the cdnjs stylesheet.
-_TABLER_CDN_CSS = b"https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/tabler-icons.min.css"
-_PWA_ICONS_CSS = b"/course_v3_data/hsk-pwa-icons.css?v=20261130-0e4d3802a396"
 _PWA_CHARACTER_SCRIPT_NAMES = (b"character-pack", b"character-motion",
                                b"study-preparing", b"lesson-presentation")
 _PWA_CHARACTER_SCRIPT_TAG = re.compile(
@@ -266,7 +264,6 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
             source = handle.read()
         if source.count(b"</body>") != 1:
             raise RuntimeError("pwa_inline_html_invalid")
-        source = source.replace(_TABLER_CDN_CSS, _PWA_ICONS_CSS)
         if path == _PWA_COURSE_HTML:
             # Safari does not use Telegram WebApp. Remove its blocking SDK
             # from the authenticated PWA response only, never shared source.

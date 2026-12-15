@@ -12,8 +12,8 @@ and the practice pages served the way app/api/pwa_auth.py serves them.
   the Mistakes list loads under row placeholders, not a spinner.
 - One loader at a time: the course entry and the child's loader are never
   on screen together.
-- Lesson entry: the PWA passes 300/300 to the existing component; Telegram
-  keeps the panda at once and its 720 ms minimum.
+- Lesson entry: both web hosts pass 300/300 to the existing component
+  (NXT-019); the component's own default stays at once, 720 ms minimum.
 """
 import ast
 import json
@@ -592,14 +592,14 @@ def test_pwa_lesson_entry_shows_the_panda_at_300_ms_for_at_least_300_ms(entry_pa
     assert r["built"] >= 598, r  # 300 + 300 (Date.now() has 1 ms steps)
 
 
-def test_telegram_lesson_entry_shows_its_overlay_at_once_for_720_ms(entry_page):
+def test_component_default_lesson_entry_shows_its_overlay_at_once_for_720_ms(entry_page):
     r = entry_page.evaluate(ENTRY_JS, [{"lang": "uz", "character": "panda"}, 50])
     assert r["waiting"] is False and r["opacity"] == "1"
     assert r["shown"] is not None and r["shown"] < 100, r
     assert r["built"] >= 718, r
 
 
-def test_the_course_passes_the_rule_to_the_pwa_lesson_entry_only():
+def test_the_course_passes_the_rule_to_the_lesson_entry_on_both_hosts():
     source = (STATIC / "course-v3.html").read_text(encoding="utf-8")
-    assert source.count('beginLessonEntry(PWA_COURSE_HOST?{lang:LANG,character:"panda",showAfterMs:300,'
-                        'minVisibleMs:300}:{lang:LANG,character:"panda"})') == 1
+    assert source.count('beginLessonEntry({lang:LANG,character:"panda",showAfterMs:300,minVisibleMs:300})') == 1
+    assert source.count("beginLessonEntry(") == 1  # no host-specific second call

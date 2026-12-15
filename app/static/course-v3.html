@@ -1832,11 +1832,10 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 <script>
 (function(){
   var icons=document.createElement("link");icons.rel="stylesheet";
-  icons.href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/tabler-icons.min.css";
-  if(location.pathname==="/iphone-pwa/course"){
-    // Icons can finish after the course shell. A slow CDN must not block boot JS.
-    icons.media="print";icons.onload=function(){icons.media="all"};
-  }
+  icons.href="/course_v3_data/hsk-pwa-icons.css?v=20261130-0e4d3802a396";
+  // NXT-019: both web hosts draw the app's icon subset (NXT-001 2.14); icons can
+  // finish after the course shell and never block boot JS.
+  icons.media="print";icons.onload=function(){icons.media="all"};
   document.head.appendChild(icons);
 })();
 </script>
@@ -5168,10 +5167,10 @@ function startLesson(idx,opts){
   if(isPremiumLocked(l)){openLockedLessonSheet(idx);return}
   if(l.status==="locked")return;
   clearDeferredCourseUnlock();
-  /* Presentation only: the centered HSK AI mascot covers the reserve/data requests (PWA: only after 300 ms,
-     then at least 300 ms; Telegram: at once, at least 720 ms). Business logic remains unchanged. */
+  /* Presentation only: the centered HSK AI mascot covers the reserve/data requests only after 300 ms,
+     then for at least 300 ms, on both web hosts (NXT-001 2.8, NXT-019). Business logic remains unchanged. */
   var lessonEntry=(window.HSKLessonPresentation&&HSKLessonPresentation.beginLessonEntry)
-    ?HSKLessonPresentation.beginLessonEntry(PWA_COURSE_HOST?{lang:LANG,character:"panda",showAfterMs:300,minVisibleMs:300}:{lang:LANG,character:"panda"}):null;
+    ?HSKLessonPresentation.beginLessonEntry({lang:LANG,character:"panda",showAfterMs:300,minVisibleMs:300}):null;
   var lv=MAP.level||"hsk1";
   reserveLessonStart(l).then(function(){return loadLessonData(lv,l.n)}).then(function(d){d=applyReservedP3Grammar(d,lv,l.n);
     Flow.queue=buildQueue(d,{previewHalf:!!l.preview_half});Flow.exitRequired=((d.exit_ticket&&d.exit_ticket.required_objectives)||[]).slice();Flow.queue=restoreLessonMastery(lv,l.n,Flow.queue);
@@ -8035,7 +8034,7 @@ function applyRatingPayload(d){
     resetAtMs:Number(d.weekly_reset_seconds||0)>0?Date.now()+Number(d.weekly_reset_seconds||0)*1000:null
   };
 	  ratingUsers=(d.leaderboard||[]).map(normalizeSocialUser);
-	  ratingLoaded=true;RATING_OWNER=PWA_COURSE_HOST?PWA_COURSE_USER_ID:null;
+	  ratingLoaded=true;RATING_OWNER=localUserScope();
 	  if(MAP&&MAP.progress){
       if(typeof d.xp!=="undefined")MAP.progress.xp=d.xp;
       MAP.progress.weekly_xp=Number(d.weekly_xp||0);
@@ -8096,7 +8095,7 @@ function renderRating(){
   // Friends and leaderboard use independent requests and loading boundaries.
   if(ratingTabCur==="friends"){_renderRatingContent();return}
   if(PWA_COURSE_HOST&&ratingPending){if(!$("#s-rating").querySelector(".pwa-initial-shell"))_renderRatingContent();return}
-  if(ratingMeta.loading){_renderRatingContent();return}if(PWA_COURSE_HOST&&!ratingLoaded&&ratingMeta.loaded&&!ratingMeta.error&&RATING_OWNER&&RATING_OWNER===PWA_COURSE_USER_ID){ratingLoaded=true;ratingPending=true;_renderRatingContent();loadLatestRating().then(function(){ratingPending=false;_renderRatingContent()}).catch(function(){ratingPending=false;ratingLoaded=false;_renderRatingContent()});return}
+  if(ratingMeta.loading){_renderRatingContent();return}/* NXT-001 2.16, NXT-019: a repeat open keeps the owner's list and refreshes it in place on both hosts. */if(!ratingLoaded&&ratingMeta.loaded&&!ratingMeta.error&&RATING_OWNER&&RATING_OWNER===localUserScope()){ratingLoaded=true;ratingPending=true;_renderRatingContent();loadLatestRating().then(function(){ratingPending=false;_renderRatingContent()}).catch(function(){ratingPending=false;ratingLoaded=false;_renderRatingContent()});return}
   if(!ratingLoaded&&(INIT_DATA||PWA_COURSE_HOST)){
     ratingLoaded=true;ratingMeta.loading=true;ratingPending=true;
     if(!PWA_COURSE_HOST||!$("#s-rating").querySelector(".pwa-initial-shell"))_renderRatingContent();
@@ -8197,7 +8196,7 @@ function _renderRatingContent(){
     h+='<div class="rt-invite"><span class="han">榜</span><p>'+esc(r.empty)+'</p></div>';
     $("#s-rating").innerHTML=h;return;
   }
-  if(PWA_COURSE_HOST||ratingUsers.length>=5)h+='<div class="rating-podium-queue"><i class="ti ti-chart-no-axes-column-increasing"></i> '+esc(courseMessage("rating.weeklyTopFive",LANG==="ru"?"Недельный рейтинг · Топ 5":LANG==="tj"?"Рейтинги ҳафта · Топ 5":"Haftalik reyting · Top 5"))+'</div>';if(PWA_COURSE_HOST&&!ratingUsers.length){h+='<div class="pwa-rating-empty" role="status"><span class="han">榜</span><p>'+esc(r.empty)+'</p></div>';$("#s-rating").innerHTML=h;return;}
+  /* NXT-019: the same weekly Top 5 heading on both hosts. */h+='<div class="rating-podium-queue"><i class="ti ti-chart-no-axes-column-increasing"></i> '+esc(courseMessage("rating.weeklyTopFive",LANG==="ru"?"Недельный рейтинг · Топ 5":LANG==="tj"?"Рейтинги ҳафта · Топ 5":"Haftalik reyting · Top 5"))+'</div>';if(PWA_COURSE_HOST&&!ratingUsers.length){h+='<div class="pwa-rating-empty" role="status"><span class="han">榜</span><p>'+esc(r.empty)+'</p></div>';$("#s-rating").innerHTML=h;return;}
   var med=["g","s","b"];
   ratingUsers.forEach(function(u,i){
 
@@ -11330,7 +11329,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
 <script src="/course_v3_data/course-moments.js?v=20261215-ae2a453a8d2d"></script>
-<script src="/course_v3_data/iphone-pwa-refresh.js?v=20261214-5ac9ea7a3ffe"></script>
+<script src="/course_v3_data/iphone-pwa-refresh.js?v=20261216-f2c3b9f849e3"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>
 <script>if(location.pathname==="/iphone-pwa/course")window.addEventListener("load",function(){setTimeout(function(){

@@ -43,12 +43,13 @@ The owner confirmed on 2026-12-15 that the Mini App keeps only its own analytics
 | Area | Telegram Mini App | iPhone PWA | Package |
 |---|---|---|---|
 | AI Voice | inline call in `course-v3.html` | V8 page `iphone-pwa-voice.html` (topics, typing, what-to-say) | 4 (9.1) |
-| Ready phrases | older look, no audio cache | prepared design, audio cache | 1 (6.1) |
-| Profile streak and goal | heading not a link; unchosen goal shown | link to the Streak sheet; chosen goal only | 1 (6.2) |
-| Pull-to-refresh | Course | Course, Rating, Profile | 1 (6.3) |
-| Icons | icon CDN | local subset | 1 (6.4) |
-| Skeletons | launch splash and spinners | per-tab, layer and hub skeletons | 1 (6.5) |
-| Rating repeat open | reloads | list kept, refreshed in place | 1 (6.6) |
+| Ready phrases | older look, no audio cache | prepared design, audio cache | 1 (6.1), done |
+| Profile streak and goal | heading not a link; unchosen goal shown | link to the Streak sheet; chosen goal only | 1 (6.2), done |
+| Pull-to-refresh | Course | Course, Rating, Profile | 1 (6.3), done |
+| Icons | icon CDN | local subset | 1 (6.4), done |
+| Lesson entry panda | at once, at least 720 ms | after 300 ms, at least 300 ms | 1 (6.5), done |
+| Skeletons | launch splash and spinners | per-tab, Rating and layer skeletons | 2 (7.5) |
+| Rating repeat open, Top 5 | reloads; Top 5 from five learners | list kept, refreshed in place; Top 5 always | 1 (6.6), done |
 | Settings | one bottom sheet | full screen and sheets | 2 (7.1) |
 | Launch | splash for at least 2.9 s | skeleton swap, no splash | 2 (7.2) |
 | Course code cache | inside the HTML | `hsk-course-runtime.js` | 2 (7.3) |
