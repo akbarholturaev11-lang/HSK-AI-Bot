@@ -99,6 +99,9 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-25 | P1 | Lesson emotional rhythm: timely praise for correct runs, a short mid-lesson beat, a distinct perfect-lesson reaction, a stronger lesson end and a pull to the next lesson or tomorrow, from the existing characters, animations and results | Owner brief 2026-12-15: the lesson must not feel flat, but must not slow down either. Most pieces exist and only need timing, caps and copy. | planned (after ALR-24) |
 | ALR-26 | P1 | Contextual Trial offer: the server offers the 7-day Trial at a fitting moment to an eligible learner who never used it, so nobody has to find it in Profile or the subscription page | Owner brief 2026-12-15. Today the Trial is offered only where the learner goes looking (limit paywall, subscription, profile, onboarding). | planned (after ALR-25; trigger numbers need the owner) |
 | ALR-27 | P2 | Short-copy audit of every remaining UI surface in UZ/RU/TJ (course home and map, practice, progress, profile, onboarding, paywall/checkout, notifications) | ALR-23 rule applied to existing text; lesson copy is done inside ALR-24/25. | planned (after ALR-26) |
+| ALR-28 | P0 | One Panda everywhere: the #434 front-view model is the only Panda; every other drawing (widget sheets and webp, Android moment `LiPanda`, web cinematic poses, raster exports) becomes an export of that model | Owner 2026-12-15: "use the #434 Panda everywhere, one centralised look". The 2026-12-15 audit found at least four different pandas. Rule written into the hsk-ai-ui Illustration guideline. | planned (gate: #434 lands) |
+| ALR-29 | P1 | Owner revisions of the T1 – T8 moments: hanzi emblems 毕/胜/二 replaced by the centred Panda in a per-screen pose with motion; hybrid congratulation layout (colour and shine on top, white below); the widget unlock plays and closes by itself with no button; shorter copy | Owner review of the T1 – T8 screenshots, 2026-12-15. Mockups in Penpot "HSK AI", pages 01 – 04. | designed (Penpot); code after the owner approves the mockups |
+| ALR-30 | P1 | Month and year recap in the Duolingo story format: vertical swipe with no Next buttons, a ready share image per card and for the summary, auto-open once on the first app open, then a badge beside the course map until the next period | Owner 2026-12-15 with a full Duolingo Year in Review recording. Replaces the button-driven T3/T7 stories (#439, #443). Mockups in Penpot page 05. | designed (Penpot); code after the owner approves the mockups |
 
 ## Emotional moments plan (ALR-15 – ALR-21, owner brief 2026-12-15)
 
@@ -249,6 +252,63 @@ The owner provided a full Duolingo lesson recording as the reference for ALR-24 
    - Analytics: `trial_started` with a new `source`, plus `moment_shown` / `moment_action`.
    - Unchanged: Trial, Pro, payment and entitlement rules.
 5. **ALR-27 — copy audit of the remaining surfaces**, one surface per PR, UZ/RU/TJ together, canonical catalogs only.
+
+## Owner review of T1 – T8, one Panda and the recap format (ALR-28 – ALR-30, 2026-12-15)
+
+**Workflow (owner):** every visible change is drawn first in Penpot (local file "HSK AI"), following the project design, and coded only after the owner approves it. The Trial screens (ALR-26) are drawn next in the same way.
+
+### Penpot pages
+
+| Page | Content |
+|---|---|
+| 00 Panda pozalari | The #434 model in 12 poses, rendered from `hsk-character-pack.js` (no redrawing) |
+| 01 Dars yakuni | Lesson end, perfect lesson, checkpoint (胜 removed), HSK level (二 removed), daily goal; UZ/RU/TJ; motion keyframes 0 / 430 / 800 / 1140 ms |
+| 02 Yillik va haftalik | First pass of the story cards in the hybrid layout (superseded by page 05) |
+| 03 Tabrik ekranlari | Streak day, goal reached, record, freeze used, chest freeze, streak repaired; UZ/RU/TJ |
+| 04 Vidjet | Widget unlock as a self-running sequence (about 3.5 s, tap skips, no button); home-screen widget with the centred model; the widget audit |
+| 05 Oylik va yillik xulosa | Auto-open and course-map badge; year story (10 cards) and month story (5 cards), UZ/RU/TJ; share images 1080 × 1920 with the real logo (`branding/hsk-ai-logo.svg`); rules |
+
+### Design decisions in the mockups (to be approved by the owner)
+
+- **Congratulation layout:** each moment has its own colour on top with rays, glow, sparkles and a pedestal; the bottom is white. The colours are jade (lesson), gold (perfect, goal), blue (checkpoint), flame (streak, daily goal), ice (freeze) and violet (level, record). Violet is a proposed new role, not an existing token.
+- **The Panda stands in the centre on the pedestal.** It gathers, jumps with the rays at their peak, lands in its own pose and settles in about 1.1 s, once. The CTA is active from the first frame, and reduced motion shows the final frame.
+- **Recap:**
+  - X closes it.
+  - Each card is the hybrid layout with one sentence (the number highlighted) and one short quip.
+  - An outlined «Ulashish» button and "↓ n / N" sit at the bottom. There are no Next buttons.
+  - The reveal card is dark.
+  - The final card shows the summary share image and one share button.
+  - Cards whose value is 0 stay hidden.
+- **Share image:** the logo, the period tag, the Panda on the pedestal, the big figure, a first-person line («Men bu yil 42 kun xitoy tilini o'rgandim!») and up to four real tiles, with no reward promise.
+- **Entry:**
+  - The recap opens by itself once, on the first app open after it becomes available. The server moment key stays once-only.
+  - After that a badge on the left of the course map reopens it.
+  - The month badge stays until the next month's recap replaces it. The year badge stays for the current window (20 December – 10 January); the owner should confirm this.
+  - When both exist they stack, and the year opens first.
+- **Weekly recap:** the owner named the month and the year only. Retiring the weekly recap from #443 needs the owner's confirmation.
+
+### Panda audit (ALR-28)
+
+| Surface | Draws today | Target |
+|---|---|---|
+| Web lesson coach, course map, onboarding, Pro/Trial | The #434 model (draft, not on `main`) | Keep once #434 lands |
+| Web moments and lesson end (`course-moments.js`, `pandaChar`) | `happy`/`celebrate`/`talk` route to the model in #434; cinematic `fly`/`land`/`roll` are the legacy drawing | Add these poses to the model |
+| Android lesson, course, Li onboarding, Pro, Direct checkout | `PandaScene` in #434; `li_panda_*.png` and `checkout_panda_*.png` rasters on `main` | Exports of the model |
+| Android moments (`StreakMoments`, `YearReviewScreen`) | `LiPanda` | `PandaScene` |
+| Android widget | `widget_panda_duo_sheet.png` (36 stickers), 28 `widget_panda_*.webp`, `widget_panda_flat_sheet.png`, `widget_prompt_panda.webp`, `widget_panda_{cheer,streak,worried}.xml` | Static exports of the model (Glance cannot run the rig) |
+| Android profile avatars | `profile_avatar_panda_*.xml` (`scripts/sync_profile_avatar_drawables.mjs`) | Verify against the model |
+| Other Android call sites | `StudyNotifications`, `RatingScreen`, `AssistantHost`, `SkipTestScreen`, `NotificationPrimerScreen`, `SectionLimitOverlay`, `IdentitiesSheet`, `CourseScreen` | Audit each one |
+| Desktop | `desktop/ui/assets/panda-real.webp` | After the Desktop freeze |
+
+The sticker sheet contains crying, angry and skeleton pandas. The Panda Bible forbids crying and scolding.
+
+**Order:**
+1. #434 lands, after owner visual approval, device QA and CI.
+2. A pose export script turns model poses into PNG/WebP for the widget, share and notification art.
+3. Widget art.
+4. Android moments and the web cinematic poses.
+5. The remaining call sites.
+6. A guard test fails on a panda raster that is not an export of the model.
 
 ## Execution queue (for the executor agent)
 
@@ -531,6 +591,15 @@ Append a "Executor report" subsection here with a table: task, branch, PR, statu
   unverified.
 
 ## Session log (newest first)
+
+- 2026-12-15 — The owner reviewed the T1 – T8 screenshots and asked for these changes:
+  - the centred #434 Panda in place of the hanzi emblems, with per-screen poses and motion;
+  - hybrid congratulation screens;
+  - a widget unlock without a button;
+  - one Panda everywhere (ALR-28);
+  - month and year recaps in the Duolingo story format, with share images and a course-map badge (ALR-30).
+
+  Mockups were drawn in Penpot pages 00 – 05. The Panda rule was written into the hsk-ai-ui Illustration guideline. The widget audit found three non-canonical panda sets. No app code was changed.
 
 - 2026-12-15 — Owner brief, part 2: lesson focus (ALR-24), lesson emotional rhythm (ALR-25), contextual Trial (ALR-26), and short UI copy as a permanent rule (ALR-23, written into the hsk-ai-ui Typography guideline, the skill entry and `localization/README.md`) with a copy audit of the remaining surfaces (ALR-27). Audit of the existing praise, reactions, lesson-end chain, Trial and Trial-end reminders recorded above. Gates: the owner's full Duolingo lesson recording (not found on this Mac) and the open lesson PRs #433/#434 and #437 – #444.
 - 2026-12-15 — ALR-06: the old Admin Mini App (`admin.html` user list and detail) showed the legacy bot `daily_practice_streak` (UTC day, never reset on a missed day) as "Серия"; it now shows the course streak the learner sees through the shared `visible_streak` rule, read-only and in one query per search. Remaining catalog items are data-gated or blocked: ALR-03/08 need ≥ 4 weeks of ALR-01 evidence (from 2026-12-13), ALR-09 needs reminder outcome volume, ALR-12 phase 2 delivery needs ~2 weeks of D39 shadow data (from 2026-12-14), ALR-07 waits for the Loop evaluation.
