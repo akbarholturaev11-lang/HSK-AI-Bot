@@ -1,6 +1,7 @@
 package com.pomp.hskai.widget
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -23,6 +24,28 @@ import org.junit.runner.RunWith
 class WidgetLookUnlockScreenTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun launcherAndInstallPreviewDecodeTheSameNineteenDrawingsAsTheCarousel() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        WidgetArt.unlockLooks().forEachIndexed { index, asset ->
+            val phase = when (asset.state) {
+                WidgetVisualState.COMPLETED -> "completed"
+                WidgetVisualState.DAY -> "before_study"
+                else -> "study_time_reached"
+            }
+            val visual = WidgetVisual(asset.state, asset.variant, personalPhase = phase,
+                streakTier = 2, streakSecured = phase == "completed", looksUnlocked = index + 1)
+            val expected = requireNotNull(BitmapFactory.decodeResource(context.resources, asset.image,
+                BitmapFactory.Options().apply { inScaled = false; inSampleSize = 4 }))
+            val rendered = WidgetPandaArt.bitmap(context, WidgetAccess.ACTIVE, visual)
+            check(rendered.sameAs(expected)) { "Wrong launcher bitmap for reward ${index + 1}" }
+            check(rendered.byteCount <= 256 * 160 * 4)
+            expected.recycle()
+            val before = visual.copy(looksUnlocked = index)
+            check(WidgetPandaArt.rewardImage(WidgetAccess.ACTIVE, before) == null)
+        }
+    }
 
     @Test
     fun showsNewArtAndLockedNextLookThenReportsClose() {

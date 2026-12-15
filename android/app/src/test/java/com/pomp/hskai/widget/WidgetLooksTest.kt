@@ -62,6 +62,30 @@ class WidgetLooksTest {
         assertEquals(0, WidgetVisualResolver.lookFor(WidgetVisualState.COMPLETED, PersonalFixtures.EPOCH, day, none))
     }
 
+    @Test fun `the actual renderer gets only fresh eligible unlocks, never a legacy hash`() {
+        val raw = PersonalFixtures.raw("server_plan_complete")
+        val now = PersonalFixtures.now(raw)
+        val base = PersonalFixtures.session(raw)
+        val fresh = base.copy(snapshot = base.snapshot!!.copy(streak = 3, looksUnlocked = 3,
+            newestLookDay = now.toLocalDate().toString()))
+        val visual = WidgetVisualResolver.resolve(fresh, now)
+        fun image(v: WidgetVisual) = WidgetPandaArt.rewardImage(WidgetAccess.ACTIVE, v)
+        assertEquals(WidgetArt.unlockLooks()[2].image, image(visual))
+        assertNull(image(visual.copy(variant = 0)))
+        assertNull(image(visual.copy(looksUnlocked = 1)))
+        assertNull(image(visual.copy(looksUnlocked = null)))
+        assertNull(image(visual.copy(looksUnlocked = 20)))
+        assertNull(image(visual.copy(personalPhase = "quiet")))
+        assertNull(image(visual.copy(returnBand = 2)))
+        assertNull(image(WidgetVisualResolver.resolve(fresh.copy(contextBinding = null), now)))
+        for (special in WidgetSpecialKind.entries) {
+            assertNull(image(visual.copy(special = WidgetSpecialState(special))))
+        }
+        for (access in WidgetAccess.entries.filterNot { it == WidgetAccess.ACTIVE }) {
+            assertNull(WidgetPandaArt.rewardImage(access, visual))
+        }
+    }
+
     @Test fun `a first day and a comeback speak once the day is secured`() {
         val raw = PersonalFixtures.raw("server_plan_complete")
         val base = PersonalFixtures.session(raw)

@@ -58,6 +58,8 @@ data class WidgetVisual(
     val streakSecured: Boolean = false,
     val streakAtRisk: Boolean = false,
     val returnBand: Int = 0,
+    /** Set only from a fresh, bound server projection; legacy visual callers keep atlas poses. */
+    val looksUnlocked: Int? = null,
 )
 
 /** Personal semantics come only from the current authenticated shared projection. */
@@ -112,7 +114,8 @@ object WidgetVisualResolver {
         val tier = when { !active || streak == 0 -> 0; streak <= 2 -> 1; streak < 30 -> 2; else -> 3 }
         return WidgetVisual(state, lookFor(state, session.epoch, now.toLocalDate(), session.snapshot), special,
             phase, personal?.reason, tier, secured,
-            active && streak > 0 && !secured && phase == "study_time_reached", returnBand)
+            active && streak > 0 && !secured && phase == "study_time_reached", returnBand,
+            looksUnlocked = session.snapshot?.looksUnlocked?.takeIf { active })
     }
 
     /**
