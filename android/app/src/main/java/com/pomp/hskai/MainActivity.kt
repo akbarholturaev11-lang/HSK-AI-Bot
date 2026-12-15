@@ -100,10 +100,23 @@ import com.pomp.hskai.feature.course.SkipTestScreen
 import com.pomp.hskai.feature.course.SkipTestViewModel
 import com.pomp.hskai.feature.course.StudySetupSheet
 import com.pomp.hskai.feature.course.StudySetupViewModel
+import com.pomp.hskai.feature.moments.LocalStreakMoments
+import com.pomp.hskai.feature.moments.MomentLedger
+import com.pomp.hskai.feature.moments.rememberHomeMomentHistory
+import com.pomp.hskai.feature.moments.ProvideStreakMoments
+import com.pomp.hskai.feature.moments.StreakMomentEnvironment
+import com.pomp.hskai.feature.moments.StreakMomentScreen
+import com.pomp.hskai.feature.moments.StreakRepairDialog
+import com.pomp.hskai.feature.moments.StreakMoments
+import com.pomp.hskai.feature.moments.RecapPlan
+import com.pomp.hskai.feature.moments.RecapScreen
+import com.pomp.hskai.feature.moments.YearReviewPlan
+import com.pomp.hskai.feature.moments.YearReviewScreen
 import com.pomp.hskai.feature.dictionary.DictionaryActions
 import com.pomp.hskai.feature.dictionary.DictionaryScreen
 import com.pomp.hskai.feature.dictionary.DictionaryViewModel
 import com.pomp.hskai.feature.foundation.FoundationActivity
+import com.pomp.hskai.data.api.YearReviewDto
 import com.pomp.hskai.data.api.AndroidOnboardingStatusDto
 import com.pomp.hskai.feature.onboarding.GuestLiDraft
 import com.pomp.hskai.feature.onboarding.LiGuestEntry
@@ -198,17 +211,25 @@ class MainActivity : ComponentActivity() {
         deliverDestination(intent?.data?.toString())
         if (savedInstanceState == null) recordNativeEntry(intent)
 
+        // ALR-15: moments report through the study-preferences call, in the
+        // application's scope so a report outlives the screen that sent it.
+        val streakMoments = StreakMomentEnvironment(app.applicationScope) { key, action, days ->
+            (app.studyPreferencesRepository.reportMoment(key, action, days) as? ApiResult.Success)?.value
+        }
+
         setContent {
             PompHskAiTheme {
                 UpdateInstallMonitor()
                 MandatoryUpdateGate {
                     val destination by requestedDestination.collectAsStateWithLifecycle()
                     com.pomp.hskai.feature.assistant.AssistantHost(app, ::deliverDestination) {
-                        AppRoot(
-                            app = app,
-                            requestedDestination = destination,
-                            onDestinationConsumed = { requestedDestination.value = null },
-                        )
+                        ProvideStreakMoments(streakMoments) {
+                            AppRoot(
+                                app = app,
+                                requestedDestination = destination,
+                                onDestinationConsumed = { requestedDestination.value = null },
+                            )
+                        }
                     }
                 }
             }
@@ -460,6 +481,10 @@ private fun AppRoot(
                 factory = CourseViewModel.Factory(app.courseRepository),
             )
             val courseState by courseViewModel.state.collectAsStateWithLifecycle()
+            val streakMomentEnvironment = LocalStreakMoments.current
+            LaunchedEffect(courseState.map?.botUsername) {
+                streakMomentEnvironment?.botUsername = courseState.map?.botUsername
+            }
             // The first automatic widget prompt must wait until the HSK 3.0
             // announcement has either been ruled out or acknowledged by server.
             // Stale cached eligibility is ignored; a failed refresh must not
@@ -1747,6 +1772,153 @@ private fun AppRoot(
                                             checkoutVisible = true
                                         },
                                         onDismiss = { expirySheetToken = null },
+                                    )
+                                }
+                                // ALR-15: a streak started elsewhere (the bot, voice,
+                                // another device) is marked once on the course home,
+                                // idle only — never over a sheet, a prompt or a loader.
+                                var idleMomentClosed by remember { mutableStateOf<String?>(null) }
+                                val momentIdle = !offline && !courseState.isLoading && !courseState.isRefreshing &&
+                                    courseState.error == null && !courseState.hsk30PromoVisible &&
+                                    adRequest == null && !limitOverlayVisible &&
+                                    !widgetSetupOpen && !widgetPlacedNotice && !studySetupState.visible &&
+                                    !languagePickerOpen && !goalPickerOpen && !checkoutVisible &&
+                                    nextPartSheet == null && pendingNextPart == null &&
+                                    expirySheetToken == null && feedbackState.prompt == null
+                                val homeMoment = courseState.map?.progress?.moment
+                                val handledAtEntry = rememberHomeMomentHistory(homeMoment?.key, momentIdle)
+                                val idleMoment = courseState.map?.progress?.let { progress ->
+                                    StreakMoments.idle(
+                                        moment = homeMoment,
+                                        handled = handledAtEntry,
+                                        weekStart = progress.weekStart,
+                                        activityDates = progress.weekActivityDates,
+                                        localDate = progress.localDate,
+                                        keptDays = progress.streakFreezes?.days.orEmpty(),
+                                    )
+                                }?.takeIf { it.key != idleMomentClosed && momentIdle }
+                                if (idleMoment != null) {
+                                    // Full screen over the tabs, left only through its button.
+                                    androidx.compose.ui.window.Dialog(
+                                        onDismissRequest = {},
+                                        properties = androidx.compose.ui.window.DialogProperties(
+                                            dismissOnBackPress = false,
+                                            dismissOnClickOutside = false,
+                                            usePlatformDefaultWidth = false,
+                                            decorFitsSystemWindows = false,
+                                        ),
+                                    ) {
+                                        StreakMomentScreen(
+                                            moment = idleMoment,
+                                            onDone = { idleMomentClosed = idleMoment.key },
+                                        )
+                                    }
+                                }
+                                // ALR-19: the year in review, offered by the server on the
+                                // course home inside its window, idle only, once; every number
+                                // on its cards is the server's.
+                                var yearClosed by remember { mutableStateOf<String?>(null) }
+                                var yearReview by remember { mutableStateOf<YearReviewDto?>(null) }
+                                val yearKey = YearReviewPlan.offered(homeMoment, handledAtEntry)
+                                    ?.takeIf { it != yearClosed && idleMoment == null && momentIdle }
+                                LaunchedEffect(yearKey) {
+                                    if (yearKey == null || yearReview?.key == yearKey) return@LaunchedEffect
+                                    val loaded = (app.yearReviewRepository.load() as? ApiResult.Success)?.value
+                                    if (loaded?.key == yearKey) yearReview = loaded else yearClosed = yearKey
+                                }
+                                val review = yearReview?.takeIf { it.key == yearKey }
+                                if (review != null) {
+                                    androidx.compose.ui.window.Dialog(
+                                        onDismissRequest = {},
+                                        properties = androidx.compose.ui.window.DialogProperties(
+                                            dismissOnBackPress = false,
+                                            dismissOnClickOutside = false,
+                                            usePlatformDefaultWidth = false,
+                                            decorFitsSystemWindows = false,
+                                        ),
+                                    ) {
+                                        YearReviewScreen(
+                                            review = review,
+                                            report = { action, card ->
+                                                app.applicationScope.launch {
+                                                    app.studyPreferencesRepository.reportMoment(review.key, action, card = card)
+                                                }
+                                            },
+                                            onDone = {
+                                                yearClosed = review.key
+                                                yearReview = null
+                                            },
+                                        )
+                                    }
+                                }
+                                // ALR-20: the week's or the month's recap, offered by the server
+                                // with its facts on the course home, idle only, once, and never
+                                // beside the year in review.
+                                var recapClosed by remember { mutableStateOf<String?>(null) }
+                                val recapOffer = RecapPlan.offered(homeMoment, handledAtEntry)
+                                    ?.takeIf { it.key != recapClosed && idleMoment == null && yearKey == null && momentIdle }
+                                if (recapOffer != null) {
+                                    androidx.compose.ui.window.Dialog(
+                                        onDismissRequest = {},
+                                        properties = androidx.compose.ui.window.DialogProperties(
+                                            dismissOnBackPress = false,
+                                            dismissOnClickOutside = false,
+                                            usePlatformDefaultWidth = false,
+                                            decorFitsSystemWindows = false,
+                                        ),
+                                    ) {
+                                        RecapScreen(
+                                            moment = recapOffer,
+                                            report = { action, card ->
+                                                app.applicationScope.launch {
+                                                    app.studyPreferencesRepository.reportMoment(recapOffer.key, action, card = card)
+                                                }
+                                            },
+                                            onDone = { recapClosed = recapOffer.key },
+                                        )
+                                    }
+                                }
+                                // ALR-05: the Pro repair the server offers within 48 hours of a
+                                // break, idle only and after any moment, once per offer.
+                                var repairClosed by remember { mutableStateOf<String?>(null) }
+                                val repairOffer = courseState.map?.progress?.streakRepair
+                                    ?.takeIf {
+                                        StreakMoments.validRepair(it) && it.until != repairClosed &&
+                                            idleMoment == null && yearKey == null && recapOffer == null && momentIdle
+                                    }
+                                if (repairOffer != null) {
+                                    StreakRepairDialog(
+                                        offer = repairOffer,
+                                        onRepair = { app.studyPreferencesRepository.repairStreak() },
+                                        onDone = { repaired ->
+                                            repairClosed = repairOffer.until
+                                            if (repaired) courseViewModel.load()
+                                        },
+                                    )
+                                }
+                                // ALR-22: the widget panda today's streak day unlocked, once,
+                                // idle only and after every other moment on the course home.
+                                var lookClosed by remember { mutableStateOf<String?>(null) }
+                                val looks = courseState.map?.progress?.widgetLooks
+                                val looksHandledAtEntry = rememberHomeMomentHistory(looks?.momentKey, momentIdle)
+                                val lookOffer = looks
+                                    ?.takeIf {
+                                        WidgetLookUnlockPlan.valid(it) && it.momentKey != lookClosed &&
+                                            it.momentKey.orEmpty() !in looksHandledAtEntry &&
+                                            idleMoment == null && yearKey == null && recapOffer == null &&
+                                            repairOffer == null && momentIdle
+                                    }
+                                val lookKey = lookOffer?.momentKey
+                                if (lookOffer != null && lookKey != null) {
+                                    WidgetLookUnlockScreen(
+                                        looks = lookOffer,
+                                        report = { action ->
+                                            if (action == "shown") MomentLedger.mark(lookKey)
+                                            app.applicationScope.launch {
+                                                app.studyPreferencesRepository.reportMoment(lookKey, action)
+                                            }
+                                        },
+                                        onDone = { lookClosed = lookKey },
                                     )
                                 }
                                 // One sheet at a time: onboarding/study prompts

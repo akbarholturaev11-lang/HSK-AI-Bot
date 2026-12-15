@@ -1,6 +1,11 @@
 package com.pomp.hskai.domain.model
 
 import com.pomp.hskai.data.api.AndroidHintDto
+import com.pomp.hskai.data.api.CourseMomentDto
+import com.pomp.hskai.data.api.StreakFreezesDto
+import com.pomp.hskai.data.api.StreakRepairDto
+import com.pomp.hskai.data.api.WidgetLooksDto
+import com.pomp.hskai.data.api.WidgetSpecialDto
 
 /** Where the learner stands on a node of the path. */
 enum class LessonStatus { DONE, CURRENT, LOCKED }
@@ -80,6 +85,15 @@ data class CourseProgress(
     val localDate: String?,
     val weekStart: String?,
     val rewardChest: RewardChest?,
+    /** A once-only moment still pending on the server (ALR-15); drawn on the course home. */
+    val moment: CourseMomentDto? = null,
+    /** ALR-05: the freeze reserve and this week's kept days, exactly as the server sent them. */
+    val streakFreezes: StreakFreezesDto? = null,
+    /** ALR-05: the Pro learner's monthly repair offer, or null. */
+    val streakRepair: StreakRepairDto? = null,
+    /** ALR-22: the widget panda looks and the widget's special state, as the server sent them. */
+    val widgetLooks: WidgetLooksDto? = null,
+    val widgetSpecial: WidgetSpecialDto? = null,
 ) {
     val hasRewardChest: Boolean get() = rewardChest?.ready == true
 }
@@ -224,6 +238,8 @@ data class CourseMap(
     val hints: List<AndroidHintDto> = emptyList(),
     /** Today's free lesson allowance, as the server reports it. */
     val lessonLimit: CourseLessonLimit? = null,
+    /** The bot a shared moment links to; null when the server did not send it. */
+    val botUsername: String? = null,
 ) {
     val lessons: List<CourseLesson> get() = units.flatMap { it.lessons }
 

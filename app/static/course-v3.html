@@ -1842,7 +1842,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 </script>
 <!-- Reklama moduli: dars yakuni bloki uchun (mashq bo'limlari ham shu moduldan foydalanadi) -->
 <script src="/voice-live.js?v=20261114-43a09dcc7b1d"></script>
-<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
+<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
 <script>
 /* ---------- i18n (default RU) ---------- */
 var I18N={
@@ -2521,7 +2521,7 @@ var PWA_COURSE_POST_PATHS={
   "/api/v3/learning-loop/receipts/observe":"/api/v3/pwa/learning-loop/receipts/observe",
   "/api/v3/learning-loop/collection":"/api/v3/pwa/learning-loop/collection",
   "/api/v3/language":"/api/v3/pwa/language",
-  "/api/v3/preferences":"/api/v3/pwa/preferences",
+  "/api/v3/preferences":"/api/v3/pwa/preferences","/api/v3/year-review":"/api/v3/pwa/year-review",
   "/api/v3/hints/dismiss":"/api/v3/pwa/hints/dismiss",
   "/api/v3/notify":"/api/v3/pwa/notify",
   "/api/v3/pwa/profile":"/api/v3/pwa/profile",
@@ -3296,7 +3296,7 @@ var App={
   /* Duolingo uslubidagi alanga ekrani — dars tugagach */
   showStreakScreen:function(next){
     var ps=window._pendingStreak;window._pendingStreak=null;
-    if(ps&&window.HSKMoments&&HSKMoments.takeOver(next,ps))return; /* ALR-16: day 1 of a streak */
+    if(ps&&window.HSKMoments&&(HSKMoments.takeOver(next,ps)||HSKMoments.daily(next,ps)))return; /* ALR-16/16b: every streak day in the moments layout; the code below is the fallback */
     var n=ps?ps.now:0;
     var toNext=next==="checkpoint"||next==="next";
     if(!ps||!n||!ps.extended){if(toNext)App.openCheckpointNext();else App.closeLevelUp();return}
@@ -3461,7 +3461,7 @@ var App={
     var ct=chestT();var rc=(MAP&&MAP.progress&&MAP.progress.reward_chest)||null;
     if(!INIT_DATA&&!PWA_COURSE_HOST){App.renderChestOverlay(15);return}
     if(!rc||!rc.ready){
-      var prog=rc?Math.min(100,Math.round((rc.progress||0)/80*100)):0,leftXp=rc?(rc.next_xp||0):0;
+      var prog=rc?Math.max(0,Math.min(100,Math.round((typeof rc.next_xp==="number"?80-rc.next_xp:(rc.progress||0))/80*100))):0,leftXp=rc?(rc.next_xp||0):0; /* ALR-10: one chest per hundred XP */
       App.openSheet('<div class="shead"><div class="chest-fig" style="margin:0 auto 6px">'+chestSvg()+'</div>'
         +'<div class="tr" style="font-size:16px;color:var(--ink)">'+esc(ct.soon)+'</div><div class="tr">'+esc(ct.note)+'</div></div>'
         +'<div class="chestbar"><i style="width:'+prog+'%"></i></div>'
@@ -3478,12 +3478,14 @@ var App={
           if(typeof d.daily_xp!=="undefined")MAP.progress.daily_xp=d.daily_xp;
           if(d.reward_chest)MAP.progress.reward_chest=d.reward_chest;
         }
+        if(MAP&&MAP.progress&&d.streak_freezes)MAP.progress.streak_freezes=d.streak_freezes;
         App.renderChestOverlay(Number(d.reward_value||0),d);
       })
       .catch(function(){toast(serverSaveErrorText(),2200)});
   },
   renderChestOverlay:function(val,receipt){
     var ct=chestT();
+    var type=receipt&&receipt.reward_type;
     var confirmed=receipt&&receipt.ok===true&&!receipt.duplicate&&receipt.reward_type==="xp"
       &&val>0&&Number(receipt.awarded_xp)>0;
     var presented=pandaPresentation($("#lu-panda"),confirmed?
@@ -3491,7 +3493,7 @@ var App={
     function revealChest(){
       if(!presented)$("#lu-panda").innerHTML=pandaChar("celebrate");
       $("#lu-stage").innerHTML='<div class="chest-fig shake" id="chestfig"><div class="chest-burst"></div>'+chestSvg()+'</div>'
-        +'<div class="chest-xp" id="chestxp">+'+val+' XP</div><h2>'+esc(ct.got)+'</h2>';
+        +'<div class="chest-xp" id="chestxp">'+esc(type==="freeze"?ct.freeze:'+'+val+' XP')+'</div><h2>'+esc(ct.got)+'</h2>';
       $("#lu-cta").setAttribute("onclick","App.closeChest()");
       $("#lu-cta").innerHTML='<i class="ti ti-arrow-right"></i> '+ct.cont;
       $("#levelup").classList.add("on");
@@ -5580,25 +5582,25 @@ function streakCopy(n,reset){
     uz:{reset:"Muhimi — qaytding. Bugundan yangi hisob boshlandi.",
       d1:"Birinchi uchqun sizniki. Ertaga yana kelsangiz — alanga o'chmaydi.",
       d2:"Ikki kun. Endi bu tasodif emas — bu odat boshlanishi.",
-      d3:"Uch kun ketma-ket. Ko'pchilik shu yerda to'xtaydi, siz esa yo'q.",
+      d3:"Uch kun ketma-ket!",
       d7:"Bir hafta to'liq. Xitoy tili endi kunlik hayotingizning bir qismi.",
-      d14:"Ikki hafta. Bu darajaga har o'ninchi o'quvchi yetadi.",
+      d14:"Ikki hafta ketma-ket!",
       d30:"Bir oy uzluksiz. Siz o'zingizga so'zingizni bajarib chiqdingiz.",
       d100:"Yuz kun. Bu shunchaki seriya emas — bu xarakter."},
     ru:{reset:"Главное — вы вернулись. С сегодняшнего дня счёт начат заново.",
       d1:"Первая искра ваша. Придёте завтра — пламя не погаснет.",
       d2:"Два дня. Это уже не случайность — это начало привычки.",
-      d3:"Три дня подряд. Большинство сходит с дистанции здесь, а вы — нет.",
+      d3:"Три дня подряд!",
       d7:"Целая неделя. Китайский стал частью вашего дня.",
-      d14:"Две недели. До этой отметки доходит один из десяти.",
+      d14:"Две недели подряд!",
       d30:"Месяц без пропусков. Вы сдержали слово, данное самому себе.",
       d100:"Сто дней. Это уже не серия — это характер."},
     tj:{reset:"Муҳим он аст, ки баргаштед. Аз имрӯз ҳисоб аз нав оғоз шуд.",
       d1:"Аввалин шарора аз они шумост. Фардо биёед — аланга хомӯш намешавад.",
       d2:"Ду рӯз. Ин дигар тасодуф нест — ин оғози одат аст.",
-      d3:"Се рӯзи пайдарпай. Аксарият дар ҳамин ҷо бозмеистанд, шумо не.",
+      d3:"Се рӯз пайдарпай!",
       d7:"Як ҳафтаи пурра. Забони чинӣ қисми рӯзи шумо шуд.",
-      d14:"Ду ҳафта. Ба ин нишона аз даҳ нафар яке мерасад.",
+      d14:"Ду ҳафта пайдарпай!",
       d30:"Як моҳ бе танаффус. Ба худатон додаи ваъдаро иҷро кардед.",
       d100:"Сад рӯз. Ин дигар силсила нест — ин хислат аст."}
   })[LANG]||{};
@@ -5725,9 +5727,9 @@ function skWeekGoalHtml(source){
   return '<div class="sk-weekgoal'+(count===7?" done":"")+'"><div class="sk-weekhead"><b>'+W.title+'</b><span>'+count+' / 7</span></div><div class="sk-weekbar"><i style="width:'+Math.round(count/7*100)+'%"></i></div><div style="font-size:11px;color:rgba(255,255,255,.58);margin-top:7px">'+(count===7?W.done:W.left.replace("{n}",left))+'</div></div>';
 }
 function chestT(){return (window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.chestT.copy1",{
-  ru:{soon:"Сундук ещё закрыт",left:"Осталось {n} XP",got:"Награда из сундука!",cont:"Продолжить",note:"Зарабатывай XP на уроках — и сундук откроется!"},
-  uz:{soon:"Sandiq hali yopiq",left:"Yana {n} XP kerak",got:"Sandiqdan sovg'a!",cont:"Davom etish",note:"Darslarda XP yig'ing — sandiq ochiladi!"},
-  tj:{soon:"Сандуқ ҳоло пӯшида аст",left:"Боз {n} XP лозим",got:"Тӯҳфа аз сандуқ!",cont:"Идома",note:"Дар дарсҳо XP ҷамъ кунед — сандуқ кушода мешавад!"}})[LANG]}
+  ru:{freeze:"+1 заморозка",soon:"Сундук ещё закрыт",left:"Осталось {n} XP",got:"Награда из сундука!",cont:"Продолжить",note:"Зарабатывай XP на уроках — и сундук откроется!"},
+  uz:{freeze:"+1 muzlatish",soon:"Sandiq hali yopiq",left:"Yana {n} XP kerak",got:"Sandiqdan sovg'a!",cont:"Davom etish",note:"Darslarda XP yig'ing — sandiq ochiladi!"},
+  tj:{freeze:"+1 яхкунӣ",soon:"Сандуқ ҳоло пӯшида аст",left:"Боз {n} XP лозим",got:"Тӯҳфа аз сандуқ!",cont:"Идома",note:"Дар дарсҳо XP ҷамъ кунед — сандуқ кушода мешавад!"}})[LANG]}
 function chestSvg(){
   return '<svg viewBox="0 0 120 100"><g>'
     +'<rect x="14" y="44" width="92" height="46" rx="8" fill="#8A5A2B" stroke="#5C3A18" stroke-width="3"/>'
@@ -7525,11 +7527,11 @@ function applyLessonDone(cur,d,showLearningResult,loopResult){
     var duplicate=!!(d.duplicate||g.duplicate);
     var extended=typeof g.streak_updated!=="undefined"?(!!g.streak_updated&&!duplicate):(newStreak>prevStreak&&!duplicate);
     if(newStreak>0)window._pendingStreak={prev:prevStreak,now:newStreak,extended:extended,reset:!!g.streak_reset,
-      local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates};
+      local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};
     window._pendingXpFly=Number(g.awarded_xp||0);
     if(typeof g.xp!=="undefined")MAP.progress.xp=g.xp;
     if(typeof g.streak!=="undefined")MAP.progress.streak=g.streak;
-    ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates"].forEach(function(k){
+    ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){
       if(typeof g[k]!=="undefined")MAP.progress[k]=g[k];
     });
     if(typeof g.daily_xp!=="undefined")MAP.progress.daily_xp=g.daily_xp;
@@ -7562,7 +7564,7 @@ function applyLessonDone(cur,d,showLearningResult,loopResult){
     var hasReleaseFields=!!(d&&("next_level" in d||"next_level_pending" in d));
     var nxt=hasReleaseFields?(d.next_level||""):_NEXT_LEVEL[MAP.level||"hsk1"];
     var pending=hasReleaseFields?(d.next_level_pending||""):"";
-    if(nxt){App.showLevelUp("level",d);setTimeout(function(){loadLevel(nxt)},2200);return;}
+    if(nxt){if(!(window.HSKMoments&&HSKMoments.levelUp(courseLevelLabel(nxt))))App.showLevelUp("level",d);setTimeout(function(){loadLevel(nxt)},2200);return;}
     if(pending){App.showLevelUp("level",d);return;}
   }
   /* Checkpoint (HSK darsining yakuniy qismi) — kattaroq bayram varianti. */
@@ -8068,7 +8070,7 @@ function applyRatingPayload(d){
       if(typeof d.xp!=="undefined")MAP.progress.xp=d.xp;
       MAP.progress.weekly_xp=Number(d.weekly_xp||0);
       if(typeof d.streak!=="undefined")MAP.progress.streak=d.streak;
-      ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates"].forEach(function(k){if(typeof d[k]!=="undefined")MAP.progress[k]=d[k]});
+      ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){if(typeof d[k]!=="undefined")MAP.progress[k]=d[k]});
     }
 	}
 	function invitePayloadUrl(){return "/api/v3/invite?lang="+LANG+"&tz="+encodeURIComponent(-new Date().getTimezoneOffset())}
@@ -11358,7 +11360,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261215-ae2a453a8d2d"></script>
+<script src="/course_v3_data/course-moments.js?v=20261215-fa681d22ba6d"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261214-5ac9ea7a3ffe"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>

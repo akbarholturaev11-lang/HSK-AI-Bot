@@ -315,6 +315,7 @@ fun CourseScreen(
         state.chestRewardXp?.let { reward ->
             RewardChestOverlay(
                 rewardXp = reward,
+                isFreeze = state.chestRewardIsFreeze,
                 onContinue = onChestRewardConsumed,
             )
         }
@@ -1778,7 +1779,7 @@ private fun PathPanda(
 }
 
 @Composable
-private fun RewardChestOverlay(rewardXp: Int, onContinue: () -> Unit) {
+private fun RewardChestOverlay(rewardXp: Int, isFreeze: Boolean, onContinue: () -> Unit) {
     Surface(
         color = PompColors.Overlay.copy(alpha = 0.56f),
         modifier = Modifier.fillMaxSize(),
@@ -1798,7 +1799,12 @@ private fun RewardChestOverlay(rewardXp: Int, onContinue: () -> Unit) {
                     ChestGlyph(Modifier.size(58.dp))
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = stringResource(R.string.course_chest_reward, rewardXp),
+                        text = if (isFreeze) {
+                            // ALR-10: the path chest's freeze, while the reserve has room.
+                            stringResource(R.string.moments_freeze_earned)
+                        } else {
+                            stringResource(R.string.course_chest_reward, rewardXp)
+                        },
                         style = MaterialTheme.typography.headlineSmall,
                         color = PompColors.Gold,
                         fontWeight = FontWeight.Bold,

@@ -28,6 +28,7 @@ import com.pomp.hskai.data.api.AndroidOnboardingApi
 import com.pomp.hskai.data.api.AndroidGuestOnboardingApi
 import com.pomp.hskai.feature.onboarding.GuestLiDraftStore
 import com.pomp.hskai.data.api.AndroidStudyPreferencesApi
+import com.pomp.hskai.data.api.AndroidYearReviewApi
 import com.pomp.hskai.data.api.AndroidAdaptiveApi
 import com.pomp.hskai.data.api.AndroidLearningLoopApi
 import com.pomp.hskai.data.repository.AdaptiveLessonRepository
@@ -46,6 +47,7 @@ import com.pomp.hskai.data.repository.DictionaryRepository
 import com.pomp.hskai.data.repository.FeatureRepository
 import com.pomp.hskai.data.repository.OnboardingRepository
 import com.pomp.hskai.data.repository.StudyPreferencesRepository
+import com.pomp.hskai.data.repository.YearReviewRepository
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
@@ -301,6 +303,14 @@ class HskAiApplication : Application() {
         retrofit.create(AndroidStudyPreferencesApi::class.java)
     }
 
+    val yearReviewRepository: YearReviewRepository by lazy {
+        YearReviewRepository(
+            api = retrofit.create(AndroidYearReviewApi::class.java),
+            accessToken = authRepository::accessToken,
+            onSessionExpired = authRepository::invalidateSession,
+        )
+    }
+
     private val database: HskAiDatabase by lazy {
         Room.databaseBuilder(this, HskAiDatabase::class.java, HskAiDatabase.NAME)
             .fallbackToDestructiveMigration(dropAllTables = true)
@@ -450,6 +460,8 @@ class HskAiApplication : Application() {
     }
 
     suspend fun clearLocalData() {
+        // Server moment keys (such as year:2026) are shared across learners.
+        com.pomp.hskai.feature.moments.MomentLedger.clearSession()
         courseRepository.clearCache()
         appSettings.clearDictionaryHistory()
         appSettings.clearReadyPhraseFavorites()

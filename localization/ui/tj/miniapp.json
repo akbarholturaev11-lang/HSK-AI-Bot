@@ -85,9 +85,9 @@
     "ui.course_v3.C.copy1.reset": "Муҳим он аст, ки баргаштед. Аз имрӯз ҳисоб аз нав оғоз шуд.",
     "ui.course_v3.C.copy1.d1": "Аввалин шарора аз они шумост. Фардо биёед — аланга хомӯш намешавад.",
     "ui.course_v3.C.copy1.d2": "Ду рӯз. Ин дигар тасодуф нест — ин оғози одат аст.",
-    "ui.course_v3.C.copy1.d3": "Се рӯзи пайдарпай. Аксарият дар ҳамин ҷо бозмеистанд, шумо не.",
+    "ui.course_v3.C.copy1.d3": "Се рӯз пайдарпай!",
     "ui.course_v3.C.copy1.d7": "Як ҳафтаи пурра. Забони чинӣ қисми рӯзи шумо шуд.",
-    "ui.course_v3.C.copy1.d14": "Ду ҳафта. Ба ин нишона аз даҳ нафар яке мерасад.",
+    "ui.course_v3.C.copy1.d14": "Ду ҳафта пайдарпай!",
     "ui.course_v3.C.copy1.d30": "Як моҳ бе танаффус. Ба худатон додаи ваъдаро иҷро кардед.",
     "ui.course_v3.C.copy1.d100": "Сад рӯз. Ин дигар силсила нест — ин хислат аст.",
     "ui.course_v3.H.copy1.perfect.item1": "Шумо одам нестед, ҳамин тавр? 🤖",
@@ -115,6 +115,7 @@
     "ui.course_v3.W.copy2.title": "Ҳафтаи шумо",
     "ui.course_v3.W.copy2.left": "Боз {n} рӯз — ҳафта пурра пӯшида мешавад",
     "ui.course_v3.W.copy2.done": "Ҳафтаи пурра. Ягон рӯз партофта нашуд!",
+    "ui.course_v3.chestT.copy1.freeze": "+1 яхкунӣ",
     "ui.course_v3.chestT.copy1.soon": "Сандуқ ҳоло пӯшида аст",
     "ui.course_v3.chestT.copy1.left": "Боз {n} XP лозим",
     "ui.course_v3.chestT.copy1.got": "Тӯҳфа аз сандуқ!",
@@ -2324,6 +2325,9 @@
     },
     "ui.course_v3.chestT.copy1": {
       "object": {
+        "freeze": {
+          "message": "ui.course_v3.chestT.copy1.freeze"
+        },
         "soon": {
           "message": "ui.course_v3.chestT.copy1.soon"
         },

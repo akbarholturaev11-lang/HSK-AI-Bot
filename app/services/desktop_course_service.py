@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,7 @@ from app.db.models.user import User
 from app.services.account_identity import owner_clause
 from app.repositories.course_lesson_repo import CourseLessonRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
+from app.services import course_year_review
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_levels import (
     content_level,
@@ -312,6 +314,18 @@ class DesktopCourseService:
             "week_start": gamification.get("week_start"),
             "week_activity_dates": gamification.get("week_activity_dates", []),
             "reward_chest": gamification.get("reward_chest"),
+            # ALR-05: the freeze reserve, covered days this week and the Pro repair.
+            "streak_freezes": gamification.get("streak_freezes"),
+            "streak_repair": gamification.get("streak_repair"),
+            # ALR-22: the Android widget's panda looks and special state.
+            "widget_looks": gamification.get("widget_looks"),
+            "widget_special": gamification.get("widget_special"),
+            # ALR-15/16: the same pending once-only moment as the Mini App map,
+            # so the Android course home can show a streak started elsewhere.
+            "moment": await course_year_review.home_moment(
+                self.session, user.id, profile, date.fromisoformat(gamification["local_date"]),
+                gamification.get("moment"),
+            ),
         }
         data["user"] = {
             "name": display_name,

@@ -62,6 +62,11 @@ object CourseMapper {
                         nextXp = chest.nextXp.coerceAtLeast(0),
                     )
                 },
+                moment = dto.progress.moment,
+                streakFreezes = dto.progress.streakFreezes,
+                streakRepair = dto.progress.streakRepair,
+                widgetLooks = dto.progress.widgetLooks,
+                widgetSpecial = dto.progress.widgetSpecial,
             ),
             user = CourseUser(
                 name = dto.user.name,
@@ -166,6 +171,7 @@ object CourseMapper {
                     resetAt = limit.resetAt?.takeIf { it.isNotBlank() },
                 )
             },
+            botUsername = dto.botUsername?.trim()?.removePrefix("@")?.takeIf { it.isNotBlank() },
         )
     }
 

@@ -70,13 +70,13 @@ def test_panda_on_real_answer_buttons_and_existing_cast(page):
 
 @pytest.mark.parametrize("duplicate", [False, True])
 def test_result_is_presentation_only_and_never_replays_duplicates(page, duplicate):
-    sent = complete_lesson(page, duplicate=duplicate)
+    completed, _preferences = complete_lesson(page, duplicate=duplicate)
     expect(page.locator("#lu-panda")).to_have_attribute(
         "data-panda-scene", "idle" if duplicate else "complete"
     )
     expect(page.locator("#lu-cta")).to_be_enabled()
     assert not page.locator("#levelup").evaluate("el=>el.classList.contains('cine')")
-    assert len(sent) == 1
+    assert len(completed) == 1
 
 
 def test_missing_motion_and_reduced_motion_keep_visible_static_pose(page):

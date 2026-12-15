@@ -2378,7 +2378,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     request.cookies.get(PWA_SESSION_COOKIE),
                     request.headers.get("X-HSK-PWA-CSRF"),
                 )
-                profile = await apply_course_preferences(CourseMiniAppProfileService(db), actor.id, payload)
+                profile = await apply_course_preferences(
+                    CourseMiniAppProfileService(db), actor.id, payload, user=actor)
                 await db.commit()
                 return JSONResponse(
                     {"ok": True, "profile": course_preferences_payload(profile)}, headers=_NO_STORE,
@@ -2394,6 +2395,28 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             # progress screen must receive a failure, never a saved response.
             logging.getLogger(__name__).exception("PWA preferences update failed")
             return _error(PwaAuthError("preferences_unavailable", status_code=503))
+
+    @router.post("/api/v3/pwa/year-review")
+    async def pwa_year_review(request: Request):
+        """ALR-19: the verified browser owner's year in review (read-only)."""
+        from app.services import course_year_review
+
+        try:
+            require_same_origin(request, settings_obj)
+            if request.headers.get("X-Telegram-Init-Data"):
+                raise PwaAuthError("pwa_request_invalid", status_code=422)
+            async with session_factory() as db:
+                actor, _ = await PwaAuthService(db, settings_obj).mutation_actor(
+                    request.cookies.get(PWA_SESSION_COOKIE),
+                    request.headers.get("X-HSK-PWA-CSRF"),
+                )
+                review = await course_year_review.review_for(db, actor.id)
+            return JSONResponse({"ok": True, "review": review}, headers=_NO_STORE)
+        except PwaAuthError as exc:
+            return _error(exc)
+        except Exception:
+            logging.getLogger(__name__).exception("PWA year review failed")
+            return _error(PwaAuthError("year_review_unavailable", status_code=503))
 
     @router.post("/api/v3/pwa/language")
     async def pwa_set_language(request: Request):
