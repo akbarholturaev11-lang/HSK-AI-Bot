@@ -1830,6 +1830,22 @@ async def _admin_referral_meta(session, user) -> dict:
     }
 
 
+async def _admin_course_streaks(session, user_ids, *, now: datetime) -> dict[int, int]:
+    """ALR-06: the course streak each learner sees, read-only (no profile is created)."""
+    ids = [int(value) for value in user_ids if value]
+    if not ids:
+        return {}
+    profiles = (
+        await session.execute(
+            select(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id.in_(ids))
+        )
+    ).scalars().all()
+    return {
+        int(profile.user_id): CourseGamificationService.visible_streak_now(profile, now)
+        for profile in profiles
+    }
+
+
 async def _admin_user_payload(session, user) -> dict:
     payments = await PaymentRepository(session).list_by_user(user, limit=10)
     access = await _admin_access_meta(session, user, payments)
@@ -1895,6 +1911,7 @@ async def _admin_user_payload(session, user) -> dict:
     now = datetime.now(timezone.utc)
     today_start = admin_miniapp_today_start(now)
     hot_since = now - HOT_LEAD_ACTIVITY_WINDOW
+    course_streak = (await _admin_course_streaks(session, [user.id], now=now)).get(user.id, 0)
     return {
         "ok": True,
         "user": {
@@ -1920,7 +1937,7 @@ async def _admin_user_payload(session, user) -> dict:
             "end_date": _mini_dt(user.end_date),
             "questions": f"{user.questions_used}/{user.question_limit}",
             "bonus_left": max((user.bonus_questions or 0) - (user.bonus_questions_used or 0), 0),
-            "streak": user.daily_practice_streak or 0,
+            "streak": course_streak,
             "created_at": _mini_dt(user.created_at),
             "last_active_at": _mini_dt(user.last_active_at),
             "active_today": is_admin_active_today(user, today_start),
@@ -1972,6 +1989,7 @@ def _admin_user_card_payload(
     *,
     now: datetime | None = None,
     has_pending_payment: bool = False,
+    course_streak: int = 0,
 ) -> dict:
     now = now or datetime.now(timezone.utc)
     today_start = admin_miniapp_today_start(now)
@@ -2011,7 +2029,7 @@ def _admin_user_card_payload(
         ),
         "questions": f"{user.questions_used}/{user.question_limit}",
         "bonus_left": bonus_left,
-        "streak": user.daily_practice_streak or 0,
+        "streak": int(course_streak or 0),
     }
 
 
@@ -4521,8 +4539,9 @@ async def admin_miniapp_users_search(request: Request):
             ).scalars().all()
             if value
         } if user_ids else set()
+        now = datetime.now(timezone.utc)
+        course_streaks = await _admin_course_streaks(session, user_ids, now=now)
 
-    now = datetime.now(timezone.utc)
     return JSONResponse(content={
         "ok": True,
         "total": total,
@@ -4531,6 +4550,7 @@ async def admin_miniapp_users_search(request: Request):
                 user,
                 now=now,
                 has_pending_payment=user.id in pending_ids,
+                course_streak=course_streaks.get(user.id, 0),
             )
             for user in users
         ],
