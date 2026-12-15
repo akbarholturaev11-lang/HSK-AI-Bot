@@ -510,7 +510,7 @@ jobs:
     runs-on: ubuntu-24.04
     # A cold Ubuntu runner used almost 14 minutes before WebKit tests started.
     # Keep time for the complete Chromium/WebKit suite after dependency setup.
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -541,6 +541,10 @@ jobs:
         run: python -m pytest -q tests/e2e/test_li_onboarding_install.py
       - name: Install WebKit for iPhone Safari payment and limit regression
         run: python -m playwright install --with-deps webkit
+      - name: Verify emotional moments in Telegram and PWA
+        run: |
+          python -m pytest -q tests/e2e/test_course_moments_ignition.py tests/e2e/test_lesson_streak_celebration.py tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py
+          PWA_E2E_ENGINE=webkit python -m pytest -q tests/e2e/test_pwa_course_moments.py tests/e2e/test_pwa_emotional_moments.py tests/e2e/test_course_recap.py tests/e2e/test_course_level_up_goal_beat.py -k pwa
       - name: Verify PWA first paint and the cross-engine learner profile
         run: |
           python -m pytest -q tests/e2e/test_pwa_progressive_shell.py

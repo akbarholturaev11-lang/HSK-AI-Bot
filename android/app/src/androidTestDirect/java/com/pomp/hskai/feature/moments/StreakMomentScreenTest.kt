@@ -1,15 +1,22 @@
 package com.pomp.hskai.feature.moments
 
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.data.api.CourseMomentDto
 import com.pomp.hskai.data.api.MomentGoalDto
 import com.pomp.hskai.feature.profile.weekCalendarMeta
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.MainScope
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -30,7 +37,7 @@ class StreakMomentScreenTest {
     val compose = createComposeRule()
 
     private val reports = mutableListOf<Triple<String, String, Int?>>()
-    private var done = 0
+    private val done = AtomicInteger()
 
     @Before
     fun setUp() = MomentLedger.clearForTest()
@@ -46,7 +53,7 @@ class StreakMomentScreenTest {
         compose.setContent {
             PompHskAiTheme {
                 ProvideStreakMoments(environment) {
-                    StreakMomentScreen(moment = moment, onDone = { done += 1 })
+                    StreakMomentScreen(moment = moment, onDone = { done.incrementAndGet() })
                 }
             }
         }
@@ -54,6 +61,14 @@ class StreakMomentScreenTest {
 
     private fun waitForText(text: String) = compose.waitUntil(timeoutMillis = 8_000) {
         compose.onAllNodes(hasText(text, substring = true, ignoreCase = true)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun tapEnabled(text: String) {
+        val matcher = hasText(text, ignoreCase = true) and isEnabled() and hasClickAction()
+        compose.waitUntil(timeoutMillis = 8_000) {
+            compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onAllNodes(matcher).onFirst().performClick()
     }
 
     @Test
@@ -81,15 +96,16 @@ class StreakMomentScreenTest {
         compose.waitUntil(timeoutMillis = 8_000) {
             compose.onAllNodes(hasContentDescription("Yuqoriga suring")).fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onAllNodes(hasContentDescription("Yuqoriga suring")).onFirst().performClick()
+        compose.onAllNodes(hasContentDescription("Yuqoriga suring")).onFirst().performTouchInput { swipeUp() }
         waitForText("Kuniga bitta dars yetadi!")
         waitForText("Ertagacha!")
-        compose.onAllNodes(hasText("Ertagacha!", ignoreCase = true)).onFirst().performClick()
+        tapEnabled("Ertagacha!")
 
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText("14 kun"))
         waitForText("+140 XP")
         compose.onAllNodes(hasText("14 kun")).onFirst().performClick()
-        compose.onAllNodes(hasText("Maqsadga!", ignoreCase = true)).onFirst().performClick()
-        compose.waitUntil(timeoutMillis = 8_000) { done == 1 }
+        tapEnabled("Maqsadga!")
+        compose.waitUntil(timeoutMillis = 8_000) { done.get() == 1 }
 
         val actions = synchronized(reports) { reports.toList() }
         assertTrue(actions.contains(Triple("ignite:2026-12-17", "shown", null)))
@@ -114,8 +130,8 @@ class StreakMomentScreenTest {
 
         waitForText("Sizdan faxrlanaman!")
         waitForText("Qaytaman!")
-        compose.onAllNodes(hasText("Qaytaman!", ignoreCase = true)).onFirst().performClick()
-        compose.waitUntil(timeoutMillis = 4_000) { done == 1 }
+        tapEnabled("Qaytaman!")
+        compose.waitUntil(timeoutMillis = 4_000) { done.get() == 1 }
         assertEquals(emptyList<Triple<String, String, Int?>>(), synchronized(reports) { reports.toList() })
     }
 }

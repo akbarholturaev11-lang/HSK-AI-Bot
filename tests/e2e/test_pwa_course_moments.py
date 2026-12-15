@@ -77,10 +77,27 @@ DAILY = {
 }
 
 
+class DailyMomentPage(LearningPage):
+    def serve(self, route):
+        if urlsplit(route.request.url).path != "/api/v3/pwa/lesson/complete":
+            return super().serve(route)
+        # Capture and answer from the same route handler, before waiting on the UI.
+        super().serve(route)
+        self.data["progress"]["completed"] = 1
+        route.fulfill(json={
+            "ok": True, "duplicate": False, "completed_lessons_count": 1,
+            "gamification": {
+                "duplicate": False, "streak": 6, "previous_streak": 5, "streak_updated": True,
+                "awarded_xp": 20, "local_date": "2026-12-17", "week_start": "2026-12-14",
+                "week_activity_dates": ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"],
+            },
+        })
+
+
 @pytest.mark.parametrize("lang", ["uz", "ru", "tj"])
 def test_pwa_lesson_completion_shows_the_daily_streak_moment(lang, tmp_path):
     """ALR-16b on the PWA host: a server-confirmed sixth day after a lesson."""
-    fixture = LearningPage(lang=lang)
+    fixture = DailyMomentPage(lang=lang)
     label, line, button = DAILY[lang]
     with sync_playwright() as pw:
         browser = getattr(pw, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
@@ -91,22 +108,13 @@ def test_pwa_lesson_completion_shows_the_daily_streak_moment(lang, tmp_path):
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on("request", lambda request: preferences.append(request.url)
                     if urlsplit(request.url).path == "/api/v3/pwa/preferences" else None)
-            with page.expect_request("**/api/v3/pwa/lesson/complete"):
+            with page.expect_response("**/api/v3/pwa/lesson/complete"):
                 page.evaluate("""() => {
                     document.querySelector('#flow').classList.add('on');
                     Object.assign(Flow, {lessonIdx: 0, exitRequired: [], graded: 1, correct: 1,
                                          startedAt: Date.now() - 21000});
                     flowDone();
                 }""")
-            fixture.data["progress"]["completed"] = 1
-            fixture.lesson_completions[0].fulfill(json={
-                "ok": True, "duplicate": False, "completed_lessons_count": 1,
-                "gamification": {
-                    "duplicate": False, "streak": 6, "previous_streak": 5, "streak_updated": True,
-                    "awarded_xp": 20, "local_date": "2026-12-17", "week_start": "2026-12-14",
-                    "week_activity_dates": ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"],
-                },
-            })
             result = page.locator("#levelup.on")
             result.locator("#lu-cta").wait_for()
             for _ in range(3):
@@ -124,7 +132,7 @@ def test_pwa_lesson_completion_shows_the_daily_streak_moment(lang, tmp_path):
             expect(page.locator("#lu-cta")).to_have_text(button)
             page.screenshot(path=str(tmp_path / f"pwa_daily_{lang}.png"))
             page.locator("#lu-cta").click()
-            expect(page.locator("#lu-stage .mo")).to_have_count(0)
+            expect(page.locator("#levelup")).not_to_have_class(re.compile(r"\bon\b"))
             # Nothing is reported for a daily streak day.
             assert preferences == []
             assert len(fixture.lesson_completions) == 1
