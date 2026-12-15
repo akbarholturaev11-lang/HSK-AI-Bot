@@ -8517,7 +8517,7 @@ function pl(){return (window.HSKAILocaleMap||function(_,fallback){return fallbac
    Nomlar `studySetupT().goals` da — onboarding bilan AYNI manba, shunda
    profildagi maqsad tanlov ekranidagidek yoziladi. */
 function goalLabel(){
-  var setup=(MAP&&MAP.study_setup)||{},code=String(setup.goal||"");if(PWA_COURSE_HOST&&setup.goal_chosen!==true)return "";
+  var setup=(MAP&&MAP.study_setup)||{},code=String(setup.goal||"");if(setup.goal_chosen!==true)return "";
   if(!code)return "";
   var goals=(studySetupT&&studySetupT().goals)||{};
   return goals[code]||"";
@@ -8941,7 +8941,6 @@ function renderProfile(){
   var streak=Number(MAP&&MAP.progress&&MAP.progress.streak||0);
   var completedLessons=Number(MAP&&MAP.progress&&MAP.progress.completed||0);
   var lessonAchPct=Math.min(100,Math.round(completedLessons/100*100));
-  var streakAchPct=Math.min(100,Math.round(streak/30*100));
   var access=profileAccess(),paid=access.paid,trialActive=access.trialActive,temporaryActive=access.temporaryActive;PROFILE_RENDERED_PAID=paid;
   /* Karusel: Pro bo'lmaganga ism ostida birinchi (Pro kartasidan), Pro obunachiga pastda (egasi, 2026-12-07). */
   var promoFirst=!paid,promo='<div id="hsk-profile-promo-root">'+(PWA_COURSE_HOST?'<button type="button" class="profile-pro-link" onclick="App.goPay(\'profile_subscription\')"><i class="ti ti-crown" aria-hidden="true"></i><span>'+esc(paid?p.renew:c.pro)+'</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>':'')+'</div>';
@@ -8956,13 +8955,13 @@ function renderProfile(){
     +(goalLabel()?'<div class="profile-goal-row"><span class="lvb goal"><i class="ti ti-target"></i> '+esc(goalLabel())+'</span></div>':'')+'</div></div>'
     +(promoFirst?promo:"")
     +loopWordsHtml()
-    +(PWA_COURSE_HOST?'<div class="sech p45-profile-streak-heading"><span>'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'</span><button type="button" class="p45-profile-streak-link" data-progress="streak" onclick="window.HskPwaProgress&&HskPwaProgress.open(\'streak\')" aria-label="'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'"><i class="ti ti-flame" aria-hidden="true"></i> '+streak+' <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="card2"><div class="cal">'+streakCalHtml()+'</div></div>':'<div class="sech" style="display:flex;justify-content:space-between"><span>'+p.calTitle+'</span><span style="color:var(--cin)"><i class="ti ti-flame" style="font-size:12px"></i> '+streak+' '+courseMessage("streak",t.streak)+'</span></div><div class="card2"><div class="cal">'+streakCalHtml()+'</div></div>')
+    +'<div class="sech p45-profile-streak-heading"><span>'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'</span><button type="button" class="p45-profile-streak-link" data-progress="streak" onclick="window.HskPwaProgress&&HskPwaProgress.open(\'streak\')" aria-label="'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'"><i class="ti ti-flame" aria-hidden="true"></i> '+streak+' <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="card2"><div class="cal">'+streakCalHtml()+'</div></div>'
     +friendsLink
     +(promoFirst?"":promo)
     +'<div id="pomp-desktop-profile-root"></div>'
     +'<div class="sech">'+p.ach+'</div><div class="profile-compact-ach">'
     +'<div class="arow"><div class="aic c1"><i class="ti ti-book"></i></div><div class="at"><div class="ah"><span>'+p.a2+'</span><small>'+completedLessons+' / 100</small></div><div class="abar"><i style="width:'+lessonAchPct+'%"></i></div></div></div>'
-    +(PWA_COURSE_HOST?"":'<div class="arow"><div class="aic c2"><i class="ti ti-flame"></i></div><div class="at"><div class="ah"><span>'+p.a3+'</span><small>'+streak+' / 30</small></div><div class="abar"><i style="width:'+streakAchPct+'%"></i></div></div></div>')+'</div>'
+    +'</div>'
 
     +(SIGNIN_STATE.note?'<p class="hp-promo-note" role="status">'+esc(SIGNIN_STATE.note)+'</p>':"")
     +'<div style="height:14px"></div>';

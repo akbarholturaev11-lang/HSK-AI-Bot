@@ -12,7 +12,8 @@ from tests.e2e.test_ready_phrases import BASE_URL, STATIC_ROOT, _serve_static, s
     ("/iphone-pwa/dictionary", "hsk-lugat.html", "#list .row", ("#audio-btn", ".detail-header .back-btn")),
     ("/hsk-lugat.html", None, "#list .row", ("#audio-btn", ".detail-header .back-btn")),
     ("/iphone-pwa/phrases", None, ".phrase-toggle", (".phrase-play", ".phrase-actions .save", ".phrase-details .copy")),
-    ("/hsk-gaplar.html", None, None, (".save", ".copy")),
+    # NXT-019: the Telegram path renders the same prepared phrase card.
+    ("/hsk-gaplar.html", None, ".phrase-toggle", (".phrase-play", ".phrase-actions .save", ".phrase-details .copy")),
     ("/iphone-pwa/voice", "iphone-pwa-voice.html", None, ("#history", "#settings", "#micmuted", "#close")),
     ("/course_v3_voice.html", None, None, (".top .ic", "#ctrlRow button.sq", "#mic")),
     ("/course-v3.html", None, None, ("#vc-root .top .ic", "#vc-ctrlRow button.sq", "#vc-mic")),

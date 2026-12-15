@@ -1,39 +1,116 @@
 {
   "rule": "AGENTS.md > Web parity by default. The Telegram Mini App and the learner PWA are one web product. Counts below are a ratchet: they may only go down. A new host gate or PWA-only asset needs a written platform-exception reason in this file, reviewed in the same PR.",
-  "markers": ["PWA_COURSE_HOST", "PWA_CHECKOUT_HOST", "/iphone-pwa", "hsk-pwa-browser"],
+  "markers": [
+    "PWA_COURSE_HOST",
+    "PWA_CHECKOUT_HOST",
+    "/iphone-pwa",
+    "hsk-pwa-browser"
+  ],
   "gate_counts": {
-    "app/static/course-v3.html": {"PWA_COURSE_HOST": 198, "/iphone-pwa": 47, "hsk-pwa-browser": 157},
-    "app/static/course_v3_li_onboarding.html": {"/iphone-pwa": 1},
-    "app/static/course_v3_memorize.html": {"/iphone-pwa": 8},
-    "app/static/course_v3_mistakes.html": {"/iphone-pwa": 9},
-    "app/static/course_v3_onboarding.html": {"/iphone-pwa": 5, "hsk-pwa-browser": 4},
-    "app/static/course_v3_pronunciation.html": {"/iphone-pwa": 8},
-    "app/static/course_v3_recognition.html": {"/iphone-pwa": 9},
-    "app/static/course_v3_test.html": {"/iphone-pwa": 8},
-    "app/static/course_v3_voice.html": {"/iphone-pwa": 7, "hsk-pwa-browser": 4},
-    "app/static/subscription.html": {"PWA_CHECKOUT_HOST": 43, "/iphone-pwa": 15, "hsk-pwa-browser": 16},
-    "app/static/hsk-lugat.html": {"hsk-pwa-browser": 1},
-    "app/static/hsk-gaplar.html": {"/iphone-pwa": 3, "hsk-pwa-browser": 39},
-    "app/static/course_v3_data/desktop-download.js": {"/iphone-pwa": 2},
-    "app/static/course_v3_data/hsk-diagnostics.js": {"/iphone-pwa": 12},
-    "app/static/course_v3_data/iphone-pwa-feedback.js": {"/iphone-pwa": 5},
-    "app/static/course_v3_data/iphone-pwa-fx.js": {"/iphone-pwa": 2},
-    "app/static/course_v3_data/iphone-pwa-inline-pro-bridge.js": {"/iphone-pwa": 12},
-    "app/static/course_v3_data/iphone-pwa-inline-pro.js": {"PWA_COURSE_HOST": 1, "/iphone-pwa": 6},
-    "app/static/course_v3_data/iphone-pwa-invite.js": {"/iphone-pwa": 1},
-    "app/static/course_v3_data/iphone-pwa-notices.js": {"/iphone-pwa": 10},
-    "app/static/course_v3_data/iphone-pwa-perf.js": {"/iphone-pwa": 3},
-    "app/static/course_v3_data/iphone-pwa-practice-boot.js": {"/iphone-pwa": 3},
-    "app/static/course_v3_data/iphone-pwa-refresh.js": {"/iphone-pwa": 1},
-    "app/static/course_v3_data/iphone-pwa-shake-report.js": {"/iphone-pwa": 6},
-    "app/static/course_v3_data/li-onboarding-install.js": {"/iphone-pwa": 5},
-    "app/static/course_v3_data/li-onboarding-runtime.js": {"/iphone-pwa": 9},
-    "app/static/course_v3_data/profile-carousel.js": {"/iphone-pwa": 1},
-    "app/static/course_v3_data/iphone-pwa-glass.css": {"hsk-pwa-browser": 79},
-    "app/static/course_v3_data/iphone-pwa-inline-pro.css": {"/iphone-pwa": 1},
-    "app/static/course_v3_data/iphone-pwa-practice-boot.css": {"/iphone-pwa": 1},
-    "app/static/course_v3_data/profile-carousel.css": {"hsk-pwa-browser": 29},
-    "app/static/assets/characters/hsk-pro-panda.js": {"/iphone-pwa": 1}
+    "app/static/course-v3.html": {
+      "PWA_COURSE_HOST": 195,
+      "/iphone-pwa": 47,
+      "hsk-pwa-browser": 157
+    },
+    "app/static/course_v3_li_onboarding.html": {
+      "/iphone-pwa": 1
+    },
+    "app/static/course_v3_memorize.html": {
+      "/iphone-pwa": 8
+    },
+    "app/static/course_v3_mistakes.html": {
+      "/iphone-pwa": 9
+    },
+    "app/static/course_v3_onboarding.html": {
+      "/iphone-pwa": 5,
+      "hsk-pwa-browser": 4
+    },
+    "app/static/course_v3_pronunciation.html": {
+      "/iphone-pwa": 8
+    },
+    "app/static/course_v3_recognition.html": {
+      "/iphone-pwa": 9
+    },
+    "app/static/course_v3_test.html": {
+      "/iphone-pwa": 8
+    },
+    "app/static/course_v3_voice.html": {
+      "/iphone-pwa": 7,
+      "hsk-pwa-browser": 4
+    },
+    "app/static/subscription.html": {
+      "PWA_CHECKOUT_HOST": 43,
+      "/iphone-pwa": 15,
+      "hsk-pwa-browser": 16
+    },
+    "app/static/hsk-lugat.html": {
+      "hsk-pwa-browser": 1
+    },
+    "app/static/hsk-gaplar.html": {
+      "/iphone-pwa": 1,
+      "hsk-pwa-browser": 2
+    },
+    "app/static/course_v3_data/desktop-download.js": {
+      "/iphone-pwa": 2
+    },
+    "app/static/course_v3_data/hsk-diagnostics.js": {
+      "/iphone-pwa": 12
+    },
+    "app/static/course_v3_data/iphone-pwa-feedback.js": {
+      "/iphone-pwa": 5
+    },
+    "app/static/course_v3_data/iphone-pwa-fx.js": {
+      "/iphone-pwa": 2
+    },
+    "app/static/course_v3_data/iphone-pwa-inline-pro-bridge.js": {
+      "/iphone-pwa": 12
+    },
+    "app/static/course_v3_data/iphone-pwa-inline-pro.js": {
+      "PWA_COURSE_HOST": 1,
+      "/iphone-pwa": 6
+    },
+    "app/static/course_v3_data/iphone-pwa-invite.js": {
+      "/iphone-pwa": 1
+    },
+    "app/static/course_v3_data/iphone-pwa-notices.js": {
+      "/iphone-pwa": 10
+    },
+    "app/static/course_v3_data/iphone-pwa-perf.js": {
+      "/iphone-pwa": 3
+    },
+    "app/static/course_v3_data/iphone-pwa-practice-boot.js": {
+      "/iphone-pwa": 3
+    },
+    "app/static/course_v3_data/iphone-pwa-refresh.js": {
+      "/iphone-pwa": 1
+    },
+    "app/static/course_v3_data/iphone-pwa-shake-report.js": {
+      "/iphone-pwa": 6
+    },
+    "app/static/course_v3_data/li-onboarding-install.js": {
+      "/iphone-pwa": 5
+    },
+    "app/static/course_v3_data/li-onboarding-runtime.js": {
+      "/iphone-pwa": 9
+    },
+    "app/static/course_v3_data/profile-carousel.js": {
+      "/iphone-pwa": 1
+    },
+    "app/static/course_v3_data/iphone-pwa-glass.css": {
+      "hsk-pwa-browser": 79
+    },
+    "app/static/course_v3_data/iphone-pwa-inline-pro.css": {
+      "/iphone-pwa": 1
+    },
+    "app/static/course_v3_data/iphone-pwa-practice-boot.css": {
+      "/iphone-pwa": 1
+    },
+    "app/static/course_v3_data/profile-carousel.css": {
+      "hsk-pwa-browser": 29
+    },
+    "app/static/assets/characters/hsk-pro-panda.js": {
+      "/iphone-pwa": 1
+    }
   },
   "pwa_only_assets": {
     "app/static/iphone-pwa-voice.html": "GAP: AI Voice V8. NXT-019 package 4 serves it to Telegram too.",
