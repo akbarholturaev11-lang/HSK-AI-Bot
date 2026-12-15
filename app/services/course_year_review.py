@@ -5,9 +5,11 @@ keeps: XP events (``course_xp_events``), learned words
 (``course_word_mastery``) and course progress. Nothing is stored, estimated or
 rounded up; a card whose value is zero is left out by the clients.
 
-The review is a once-only moment (``year:YYYY``, see ``course_moments``)
-offered on the course home from 20 December to 10 January, only to a learner
-with at least three active days in that year.
+The review is offered on the course home from 20 December to 31 December
+(ALR-30, owner 2026-12-15: it is gone at 00:00 on 1 January), only to a
+learner with at least three active days in that year. It opens by itself once
+(``year:YYYY``, see ``course_moments``) and stays as the course map's badge
+for the rest of the window. December has no monthly recap.
 """
 from __future__ import annotations
 
@@ -22,9 +24,8 @@ from app.db.models.course_xp_event import CourseXpEvent
 from app.services import course_moments
 
 MIN_ACTIVE_DAYS = 3
-# The window: 20 December of the reviewed year to 10 January of the next.
+# The window: 20 December to 31 December of the reviewed year (ALR-30).
 WINDOW_START = (12, 20)
-WINDOW_END = (1, 10)
 STREAK_KEEPER_DAYS = 14
 
 # XP rows that are bonuses, not study: they never count as a day studied.
@@ -45,8 +46,6 @@ def review_year(day: date) -> int | None:
     """The year whose review is offered on ``day``, or ``None`` outside the window."""
     if (day.month, day.day) >= WINDOW_START:
         return day.year
-    if (day.month, day.day) <= WINDOW_END:
-        return day.year - 1
     return None
 
 
@@ -191,22 +190,41 @@ async def build(session, user_id: int, year: int, *, timezone_offset_minutes: in
     }
 
 
-async def home_moment(session, user_id: int, profile, day: date, current: dict | None) -> dict | None:
-    """The course home's moment: today's pending moment first, then the year in
-    review, then the week's or the month's recap (ALR-20).
-
-    The review is offered in its window, once (until a client reports it
-    shown), and only after ``MIN_ACTIVE_DAYS`` days studied in that year.
-    """
-    if current:
-        return current
+async def year_offer(session, user_id: int, day: date) -> dict | None:
+    """The year in review the course home offers on ``day``, shown or not."""
     year = review_year(day)
-    if year is not None and not course_moments.year_shown(profile, year):
-        if await active_days(session, user_id, year) >= MIN_ACTIVE_DAYS:
-            return {"kind": "year", "key": course_moments.year_key(year), "year": year}
-    from app.services import course_recap
+    if year is None or await active_days(session, user_id, year) < MIN_ACTIVE_DAYS:
+        return None
+    return {"kind": "year", "key": course_moments.year_key(year), "year": year}
 
-    return await course_recap.home_moment(session, user_id, profile, day)
+
+def _shown(profile, offer: dict) -> bool:
+    if offer["kind"] == "year":
+        return course_moments.year_shown(profile, int(offer["year"]))
+    return course_moments.recap_shown(profile, offer["key"])
+
+
+async def home_state(session, user_id: int, profile, day: date, current: dict | None) -> dict:
+    """ALR-30: the course home's ``moment`` and ``recap_badge``.
+
+    The badge is the year in review in its window, otherwise the month's
+    recap in its window, whether or not it was shown; it stays on the course
+    map until the window ends. The moment is today's pending moment first,
+    then the badge once (until a client reports it shown), so the review or
+    the recap opens by itself the first time only.
+    """
+    badge = await year_offer(session, user_id, day)
+    if badge is None:
+        from app.services import course_recap
+
+        badge = await course_recap.offer(session, user_id, profile, day)
+    moment = current or (badge if badge is not None and not _shown(profile, badge) else None)
+    return {"moment": moment, "recap_badge": badge}
+
+
+async def home_moment(session, user_id: int, profile, day: date, current: dict | None) -> dict | None:
+    """The course home's moment (see ``home_state``)."""
+    return (await home_state(session, user_id, profile, day, current))["moment"]
 
 
 async def review_for(session, user_id: int) -> dict | None:

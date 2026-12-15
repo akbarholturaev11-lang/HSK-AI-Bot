@@ -2794,15 +2794,16 @@ async def v3_clientlog(request: Request):
     return JSONResponse(content={"ok": True})
 
 
-async def _course_year_review_home_moment(session, user_id, profile, local_date, current):
-    """ALR-19: the map's moment; today's pending moment first, then the year in review."""
+async def _course_year_review_home_state(session, user_id, profile, local_date, current):
+    """ALR-19/30: the map's moment (today's pending moment first, then the year
+    in review or the month's recap once) and the recap badge for its window."""
     from datetime import date as _date
 
     from app.services import course_year_review
 
     if not local_date:
-        return current
-    return await course_year_review.home_moment(
+        return {"moment": current, "recap_badge": None}
+    return await course_year_review.home_state(
         session, user_id, profile, _date.fromisoformat(local_date), current,
     )
 
@@ -2926,11 +2927,12 @@ async def _course_v3_map_for_user(
         "streak_freezes": gamification.get("streak_freezes"),
         "streak_repair": gamification.get("streak_repair"),
         # ALR-15: a pending once-only moment (e.g. a streak started by voice or the bot).
-        # ALR-19: otherwise the year in review, in its window, once.
-        "moment": await _course_year_review_home_moment(
+        # ALR-19/30: otherwise the year in review or the month's recap, once;
+        # ``recap_badge`` keeps it on the course map for the rest of its window.
+        **(await _course_year_review_home_state(
             session, user.id, profile, gamification.get("local_date"),
             gamification.get("moment"),
-        ),
+        )),
     }
     # Holat markaziy dvigateldan: profil ekrani "sinov muddati" (trial),
     # "Pro faol" yoki "bepul" ni AYNI shu holatga qarab ko'rsatadi. Muddat

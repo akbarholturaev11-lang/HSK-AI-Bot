@@ -1,4 +1,4 @@
-"""ALR-20: the week's and the month's recap, from the learner's own rows only."""
+"""ALR-20/30: the month's recap, from the learner's own rows only (25th to month end, no December)."""
 import json
 import os
 import unittest
@@ -26,9 +26,8 @@ from tests.test_android_course_api import _isolate_analytics_sessions, _user
 
 PG_URL = os.environ.get("SMART_REMINDER_TEST_DATABASE_URL", "")
 
-MONDAY = date(2026, 12, 14)  # recaps Mon 7 – Sun 13 December 2026
-FIRST = date(2026, 12, 1)  # a Tuesday; recaps November 2026
-FIRST_MONDAY = date(2027, 2, 1)  # a Monday and the 1st: the month wins
+MONDAY = date(2026, 12, 14)
+NOV_25 = date(2026, 11, 25)  # November's recap opens; it covers 1 – 25 November
 
 
 def state(**kwargs):
@@ -38,15 +37,14 @@ def state(**kwargs):
 
 
 class PureRuleTests(unittest.TestCase):
-    def test_mondays_recap_the_week_before_and_the_first_recaps_the_month_before(self):
-        self.assertEqual(course_recap.period(MONDAY),
-                         ("week", "week:2026-12-07", date(2026, 12, 7), date(2026, 12, 13)))
-        self.assertEqual(course_recap.period(FIRST),
+    def test_the_month_recap_runs_from_the_25th_to_the_month_end_except_december(self):
+        self.assertEqual(course_recap.period(NOV_25),
+                         ("month", "month:2026-11", date(2026, 11, 1), date(2026, 11, 25)))
+        self.assertEqual(course_recap.period(date(2026, 11, 30)),
                          ("month", "month:2026-11", date(2026, 11, 1), date(2026, 11, 30)))
-        self.assertEqual(course_recap.period(FIRST_MONDAY),
-                         ("month", "month:2027-01", date(2027, 1, 1), date(2027, 1, 31)))
-        self.assertEqual(course_recap.period(date(2027, 1, 1))[1], "month:2026-12")
-        for day in (date(2026, 12, 15), date(2026, 12, 13), date(2026, 12, 2)):
+        self.assertEqual(course_recap.period(date(2027, 2, 28))[1], "month:2027-02")
+        # Before the 25th, on the 1st (gone at 00:00), on a Monday and in December: none.
+        for day in (date(2026, 11, 24), date(2026, 12, 1), MONDAY, date(2026, 12, 25), date(2026, 12, 31)):
             self.assertIsNone(course_recap.period(day))
 
     def test_recap_reports_are_once_only_per_period_and_name_their_card(self):
@@ -144,57 +142,67 @@ class RecapChecks:
         async with self.sessions() as session:
             return await course_year_review.home_moment(session, 1, item or state(), day, current)
 
-    async def test_the_week_recap_carries_only_the_learners_own_numbers(self):
+    async def state_at(self, day, item):
+        async with self.sessions() as session:
+            return await course_year_review.home_state(session, 1, item, day, None)
+
+    async def test_the_month_recap_carries_only_the_learners_own_numbers(self):
         await self.xp([
-            (date(2026, 12, 7), "lesson", 20), (date(2026, 12, 8), "lesson", 20),
-            (date(2026, 12, 8), "training", 10), (date(2026, 12, 10), "test", 15),
+            (date(2026, 11, 2), "lesson", 20), (date(2026, 11, 3), "lesson", 20),
+            (date(2026, 11, 3), "training", 10), (date(2026, 11, 20), "test", 15),
             # A bonus adds XP but is no day studied.
-            (date(2026, 12, 11), "streak_goal", 35),
-            # The days around the week and other learners are not counted.
-            (date(2026, 12, 6), "lesson", 20), (date(2026, 12, 14), "lesson", 20),
+            (date(2026, 11, 21), "streak_goal", 35),
+            # The days around the month so far and other learners are not counted.
+            (date(2026, 10, 31), "lesson", 20), (date(2026, 11, 26), "lesson", 20),
         ])
-        await self.xp([(date(2026, 12, 9), "lesson", 99)], user_id=2)
-        await self.word("你好", datetime(2026, 12, 9, 9, tzinfo=timezone.utc))
-        await self.word("谢谢", datetime(2026, 12, 14, 9, tzinfo=timezone.utc))
-        await self.word("朋友", datetime(2026, 12, 9, 9, tzinfo=timezone.utc), user_id=2)
-        self.assertEqual(await self.home(MONDAY), {
-            "kind": "recap", "key": "week:2026-12-07", "period": "week",
-            "start": "2026-12-07", "end": "2026-12-13",
+        await self.xp([(date(2026, 11, 9), "lesson", 99)], user_id=2)
+        await self.word("你好", datetime(2026, 11, 9, 9, tzinfo=timezone.utc))
+        await self.word("谢谢", datetime(2026, 11, 26, 9, tzinfo=timezone.utc))
+        await self.word("朋友", datetime(2026, 11, 9, 9, tzinfo=timezone.utc), user_id=2)
+        self.assertEqual(await self.home(NOV_25), {
+            "kind": "recap", "key": "month:2026-11", "period": "month",
+            "start": "2026-11-01", "end": "2026-11-25",
             "days": 3, "lessons": 2, "xp": 20 + 20 + 10 + 15 + 35, "words": 1, "longest_streak": 2,
         })
 
-    async def test_the_month_recap_wins_on_the_first(self):
+    async def test_the_month_recap_is_gone_at_00_00_on_the_first(self):
         await self.xp([(date(2027, 1, 4), "lesson", 20), (date(2027, 1, 20), "voice", 5),
                        (date(2027, 1, 26), "lesson", 20)])
-        found = await self.home(FIRST_MONDAY)
-        self.assertEqual((found["key"], found["period"], found["start"], found["end"], found["days"]),
-                         ("month:2027-01", "month", "2027-01-01", "2027-01-31", 3))
+        self.assertIsNone(await self.home(date(2027, 1, 24)))
+        found = await self.home(date(2027, 1, 31))
+        self.assertEqual((found["key"], found["start"], found["end"], found["days"]),
+                         ("month:2027-01", "2027-01-01", "2027-01-31", 3))
+        self.assertIsNone(await self.home(date(2027, 2, 1)))
 
     async def test_one_day_studied_is_no_recap(self):
-        await self.xp([(date(2026, 12, 9), "lesson", 20), (date(2026, 12, 10), "streak_goal", 35)])
-        self.assertIsNone(await self.home(MONDAY))
-        self.assertIsNone(await self.home(MONDAY + timedelta(days=1)))
+        await self.xp([(date(2026, 11, 9), "lesson", 20), (date(2026, 11, 10), "streak_goal", 35)])
+        self.assertIsNone(await self.home(NOV_25))
 
-    async def test_once_shown_the_recap_is_not_offered_again(self):
-        await self.xp([(date(2026, 12, 8), "lesson", 20), (date(2026, 12, 9), "lesson", 20)])
+    async def test_shown_once_it_opens_no_more_but_stays_as_the_badge_until_the_month_ends(self):
+        await self.xp([(date(2026, 11, 8), "lesson", 20), (date(2026, 11, 9), "lesson", 20)])
         item = state()
-        self.assertEqual((await self.home(MONDAY, item=item))["key"], "week:2026-12-07")
-        course_moments.acknowledge(item, "week:2026-12-07", "shown", card="intro")
-        self.assertIsNone(await self.home(MONDAY, item=item))
-        # Today's own moment goes first.
-        ignite = {"kind": "ignite", "key": "ignite:2026-12-14"}
-        self.assertIs(await self.home(MONDAY, current=ignite), ignite)
+        first = await self.state_at(NOV_25, item)
+        self.assertEqual(first["moment"]["key"], "month:2026-11")
+        self.assertEqual(first["recap_badge"], first["moment"])
+        course_moments.acknowledge(item, "month:2026-11", "shown", card="intro")
+        later = await self.state_at(date(2026, 11, 30), item)
+        self.assertIsNone(later["moment"])
+        self.assertEqual((later["recap_badge"]["key"], later["recap_badge"]["end"]), ("month:2026-11", "2026-11-30"))
+        self.assertEqual(await self.state_at(date(2026, 12, 1), item), {"moment": None, "recap_badge": None})
+        # Today's own moment goes first; the badge stays beside it.
+        ignite = {"kind": "ignite", "key": "ignite:2026-11-26"}
+        async with self.sessions() as session:
+            both = await course_year_review.home_state(session, 1, state(), date(2026, 11, 26), ignite)
+        self.assertIs(both["moment"], ignite)
+        self.assertEqual(both["recap_badge"]["key"], "month:2026-11")
 
-    async def test_the_year_in_review_goes_first_and_takes_the_day(self):
-        await self.xp([(date(2026, 4, 1), "lesson", 20), (date(2026, 4, 2), "lesson", 20),
-                       (date(2026, 4, 3), "lesson", 20),
-                       (date(2026, 12, 22), "lesson", 20), (date(2026, 12, 23), "lesson", 20)])
-        monday = date(2026, 12, 28)
-        item = state()
-        self.assertEqual((await self.home(monday, item=item))["kind"], "year")
-        with patch.object(CourseGamificationService, "_local_day", return_value=monday):
-            course_moments.acknowledge(item, "year:2026", "shown", card="intro")
-        self.assertIsNone(await self.home(monday, item=item))
+    async def test_december_has_the_year_in_review_not_a_month(self):
+        await self.xp([(date(2026, 12, 22), "lesson", 20), (date(2026, 12, 23), "lesson", 20)])
+        # Two December days but under three days in the year: nothing at all.
+        self.assertEqual(await self.state_at(date(2026, 12, 28), state()), {"moment": None, "recap_badge": None})
+        await self.xp([(date(2026, 4, 1), "lesson", 20)])
+        year = {"kind": "year", "key": "year:2026", "year": 2026}
+        self.assertEqual(await self.state_at(date(2026, 12, 28), state()), {"moment": year, "recap_badge": year})
 
     async def test_reports_ride_on_the_preferences_call_and_dedupe(self):
         async with self.sessions() as session:

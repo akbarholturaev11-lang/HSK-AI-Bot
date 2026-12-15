@@ -84,6 +84,16 @@
                 <data android:scheme="${pompDeepLinkScheme}" />
             </intent-filter>
         </activity>
+        <!-- ALR-30: the recap's ready share image, read by the chosen app through a one-shot grant. -->
+        <provider
+            android:name="com.pomp.hskai.feature.moments.ShareFileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
     </application>
 
 </manifest>

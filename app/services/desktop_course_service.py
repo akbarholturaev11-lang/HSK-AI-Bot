@@ -322,10 +322,11 @@ class DesktopCourseService:
             "widget_special": gamification.get("widget_special"),
             # ALR-15/16: the same pending once-only moment as the Mini App map,
             # so the Android course home can show a streak started elsewhere.
-            "moment": await course_year_review.home_moment(
+            # ALR-30: and the same recap badge for the course map.
+            **(await course_year_review.home_state(
                 self.session, user.id, profile, date.fromisoformat(gamification["local_date"]),
                 gamification.get("moment"),
-            ),
+            )),
         }
         data["user"] = {
             "name": display_name,

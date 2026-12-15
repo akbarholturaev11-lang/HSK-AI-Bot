@@ -4442,7 +4442,9 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
     +(foundationMustComeFirst()?"":todayPlanHtml())
     +'</div><div class="cmain">'
     /* Tanishtiruv endi #hint-float da suzadi (renderFloatHint). */
-    +foundationEntryHtml();
+    +foundationEntryHtml()
+    /* ALR-30: the year in review or the month's recap stays here as a badge for its whole window. */
+    +(window.HSKMoments&&HSKMoments.badgeHtml?HSKMoments.badgeHtml():"");
   var mascP=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.mascP.copy1",{ru:["Продолжаем!","Так держать!","Ещё урок!","У тебя получится!"],
     uz:["Davom etamiz!","Zo'r ketyapsan!","Yana bir dars!","Sen uddalaysan!"],
     tj:["Идома медиҳем!","Офарин!","Боз як дарс!","Ту метавонӣ!"]})[LANG]||["Davom etamiz!"];
@@ -4492,6 +4494,8 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
   });
   h+='<div style="height:14px"></div></div></div>'+courseRailHtml();
   /* PWA launch: the skeleton gives way in place. The path is drawn and the current lesson is scrolled into view before the first paint, so nothing jumps; the swap fades in 200 ms (none with reduced motion). */  var courseRoot=$("#s-course"),settling=PWA_COURSE_HOST&&!!courseRoot.querySelector(":scope>.pwa-initial-shell");courseRoot.innerHTML=h;
+  /* ALR-30: the recap badge floats at the left under the sticky course header, like a side tile. */
+  var recapDock=courseRoot.querySelector(".rcb-dock"),courseTop=courseRoot.querySelector(".ctop");if(recapDock&&courseTop)courseRoot.style.setProperty("--rcb-top",(courseTop.offsetHeight+8)+"px");
   if(settling&&SCREEN==="course"&&courseRoot.classList.contains("on")){drawTrails();scrollToCurrentNode();var settled=Array.prototype.slice.call(courseRoot.children);settled.forEach(function(n){n.classList.add("pwa-course-settle")});setTimeout(function(){settled.forEach(function(n){n.classList.remove("pwa-course-settle")})},220)}else if(SCREEN==="course")requestAnimationFrame(drawTrails);
   countVerifiedChips();
 }

@@ -63,9 +63,10 @@ def map_handler(session_factory):
                    if isinstance(node, ast.AsyncFunctionDef) and node.name == "v3_course_map")
     shared = next(node for node in tree
                   if isinstance(node, ast.AsyncFunctionDef) and node.name == "_course_v3_map_for_user")
-    # ALR-19: the map's moment helper is compiled with it, so the year review runs for real.
+    # ALR-19/30: the map's moment and recap-badge helper is compiled with it, so
+    # the year review and the month's recap run for real.
     moment = next(node for node in tree
-                  if isinstance(node, ast.AsyncFunctionDef) and node.name == "_course_year_review_home_moment")
+                  if isinstance(node, ast.AsyncFunctionDef) and node.name == "_course_year_review_home_state")
     handler.decorator_list = []
     snapshot = {"xp": 0, "streak": 0, "weekly_xp": 0, "league": "bronze"}
     namespace = dict(globals())

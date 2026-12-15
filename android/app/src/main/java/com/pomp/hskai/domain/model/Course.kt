@@ -87,6 +87,8 @@ data class CourseProgress(
     val rewardChest: RewardChest?,
     /** A once-only moment still pending on the server (ALR-15); drawn on the course home. */
     val moment: CourseMomentDto? = null,
+    /** ALR-30: the year in review or the month's recap, as a course map badge for its window. */
+    val recapBadge: CourseMomentDto? = null,
     /** ALR-05: the freeze reserve and this week's kept days, exactly as the server sent them. */
     val streakFreezes: StreakFreezesDto? = null,
     /** ALR-05: the Pro learner's monthly repair offer, or null. */

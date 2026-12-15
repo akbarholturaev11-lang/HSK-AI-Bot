@@ -1736,6 +1736,8 @@ private fun AppRoot(
                                     }
                                 }
                                 val expiryNoticeVisible = expiryCandidate != null && expirySheetToken == expiryCandidate
+                                // ALR-30: the key of the recap the course map badge asked to reopen.
+                                var recapRequest by remember { mutableStateOf<String?>(null) }
                                 CourseScreen(
                                     state = courseState,
                                     dailyGoal = dailyGoal,
@@ -1760,6 +1762,7 @@ private fun AppRoot(
                                         nextPartSheet == null && expirySheetToken == null,
                                     expiryNoticeVisible = expiryNoticeVisible,
                                     onUnlockHsk30 = ::openHsk30ContentGate,
+                                    onOpenRecap = { key -> recapRequest = key },
                                     onRetry = courseViewModel::load,
                                     modifier = contentModifier,
                                 )
@@ -1819,12 +1822,15 @@ private fun AppRoot(
                                 // on its cards is the server's.
                                 var yearClosed by remember { mutableStateOf<String?>(null) }
                                 var yearReview by remember { mutableStateOf<YearReviewDto?>(null) }
-                                val yearKey = YearReviewPlan.offered(homeMoment, handledAtEntry)
-                                    ?.takeIf { it != yearClosed && idleMoment == null && momentIdle }
+                                // ALR-30: once by itself, or again from the course map badge.
+                                val recapBadge = RecapPlan.badge(courseState.map?.progress?.recapBadge)
+                                val yearKey = (YearReviewPlan.offered(homeMoment, handledAtEntry)?.takeIf { it != yearClosed }
+                                    ?: recapBadge?.takeIf { it.kind == "year" && it.key == recapRequest }?.key)
+                                    ?.takeIf { idleMoment == null && momentIdle }
                                 LaunchedEffect(yearKey) {
                                     if (yearKey == null || yearReview?.key == yearKey) return@LaunchedEffect
                                     val loaded = (app.yearReviewRepository.load() as? ApiResult.Success)?.value
-                                    if (loaded?.key == yearKey) yearReview = loaded else yearClosed = yearKey
+                                    if (loaded?.key == yearKey) yearReview = loaded else { yearClosed = yearKey; recapRequest = null }
                                 }
                                 val review = yearReview?.takeIf { it.key == yearKey }
                                 if (review != null) {
@@ -1847,6 +1853,7 @@ private fun AppRoot(
                                             onDone = {
                                                 yearClosed = review.key
                                                 yearReview = null
+                                                recapRequest = null
                                             },
                                         )
                                     }
@@ -1855,8 +1862,9 @@ private fun AppRoot(
                                 // with its facts on the course home, idle only, once, and never
                                 // beside the year in review.
                                 var recapClosed by remember { mutableStateOf<String?>(null) }
-                                val recapOffer = RecapPlan.offered(homeMoment, handledAtEntry)
-                                    ?.takeIf { it.key != recapClosed && idleMoment == null && yearKey == null && momentIdle }
+                                val recapOffer = (RecapPlan.offered(homeMoment, handledAtEntry)?.takeIf { it.key != recapClosed }
+                                    ?: recapBadge?.takeIf { it.key == recapRequest && it.kind == "recap" })
+                                    ?.takeIf { idleMoment == null && yearKey == null && momentIdle }
                                 if (recapOffer != null) {
                                     androidx.compose.ui.window.Dialog(
                                         onDismissRequest = {},
@@ -1874,7 +1882,10 @@ private fun AppRoot(
                                                     app.studyPreferencesRepository.reportMoment(recapOffer.key, action, card = card)
                                                 }
                                             },
-                                            onDone = { recapClosed = recapOffer.key },
+                                            onDone = {
+                                                recapClosed = recapOffer.key
+                                                recapRequest = null
+                                            },
                                         )
                                     }
                                 }

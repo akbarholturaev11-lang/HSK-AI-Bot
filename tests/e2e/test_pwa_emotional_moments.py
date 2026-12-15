@@ -58,11 +58,12 @@ def walk_moment(page, fixture, kind, lang, tmp_path):
     button = overlay.locator("#lu-cta")
     expect(overlay).to_have_class(re.compile(r"\bon\b"), timeout=7000)
     if kind == "year":
-        expect(overlay.locator(".mo-yr-big")).to_have_text("2026")
-        button.click()
-        expect(overlay.locator(".mo-yr-big")).to_have_text("42")
+        # ALR-30: story cards changed by a vertical swipe, no Next button.
+        expect(overlay.locator(".mo-st-big")).to_have_text("2026")
+        page.keyboard.press("ArrowDown")
+        expect(overlay.locator(".mo-st-line .mo-st-num")).to_have_text("42")
         page.screenshot(path=str(tmp_path / f"{kind}_{lang}.png"))
-        overlay.locator(".mo-yr-x").click()
+        overlay.locator(".mo-st-x").click()
         assert fixture.year_requests == 1
     elif kind == "goal_reached":
         expect(overlay.locator(".mo-bubble")).to_have_text(COPY[lang][0])

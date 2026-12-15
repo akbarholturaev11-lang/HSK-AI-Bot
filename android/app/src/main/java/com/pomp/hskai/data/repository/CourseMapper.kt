@@ -63,6 +63,7 @@ object CourseMapper {
                     )
                 },
                 moment = dto.progress.moment,
+                recapBadge = dto.progress.recapBadge,
                 streakFreezes = dto.progress.streakFreezes,
                 streakRepair = dto.progress.streakRepair,
                 widgetLooks = dto.progress.widgetLooks,

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ALR-30 (owner 2026-12-15): the year in review and the month's recap as
+         story cards. [..] marks the highlighted figure; %1$s is the period. -->
+    <string name="moments_story_close">Пӯшидан</string>
+    <string name="moments_story_intro_year">Соли шуморо мебинем!</string>
+    <string name="moments_story_intro_month">Моҳи шуморо мебинем!</string>
+    <string name="moments_story_period_year">Имсол</string>
+    <string name="moments_story_period_month">Дар %1$s</string>
+    <plurals name="moments_story_days">
+        <item quantity="one">%1$s [%2$s рӯз] хондед.</item>
+        <item quantity="few">%1$s [%2$s рӯз] хондед.</item>
+        <item quantity="many">%1$s [%2$s рӯз] хондед.</item>
+        <item quantity="other">%1$s [%2$s рӯз] хондед.</item>
+    </plurals>
+    <plurals name="moments_story_lessons">
+        <item quantity="one">%1$s [%2$s дарс] гузаштед.</item>
+        <item quantity="few">%1$s [%2$s дарс] гузаштед.</item>
+        <item quantity="many">%1$s [%2$s дарс] гузаштед.</item>
+        <item quantity="other">%1$s [%2$s дарс] гузаштед.</item>
+    </plurals>
+    <string name="moments_story_xp">%1$s [%2$s XP] ҷамъ кардед.</string>
+    <plurals name="moments_story_words">
+        <item quantity="one">%1$s [%2$s калимаи нав] омӯхтед.</item>
+        <item quantity="few">%1$s [%2$s калимаи нав] омӯхтед.</item>
+        <item quantity="many">%1$s [%2$s калимаи нав] омӯхтед.</item>
+        <item quantity="other">%1$s [%2$s калимаи нав] омӯхтед.</item>
+    </plurals>
+    <plurals name="moments_story_streak">
+        <item quantity="one">Силсилаи дарозтарин — [%1$s рӯз].</item>
+        <item quantity="few">Силсилаи дарозтарин — [%1$s рӯз].</item>
+        <item quantity="many">Силсилаи дарозтарин — [%1$s рӯз].</item>
+        <item quantity="other">Силсилаи дарозтарин — [%1$s рӯз].</item>
+    </plurals>
+    <string name="moments_story_level">Ҳоло сатҳи шумо — [%1$s].</string>
+    <string name="moments_story_persona_label">Унвони шумо дар ин сол</string>
+    <string name="moments_story_quip_days">Қадам ба қадам.</string>
+    <string name="moments_story_quip_lessons">Натиҷаи олӣ!</string>
+    <string name="moments_story_quip_xp">Ҳосили бой!</string>
+    <string name="moments_story_quip_words">Луғататон меафзояд.</string>
+    <string name="moments_story_quip_streak">Навбатӣ — боз ҳам дарозтар?</string>
+    <string name="moments_story_quip_level">Идома медиҳем!</string>
+    <string name="moments_story_reveal">Лаҳза расид. Натиҷаро мекушоем?</string>
+    <string name="moments_story_summary_year">Натиҷаи солро мубодила кунед!</string>
+    <string name="moments_story_summary_month">Натиҷаи моҳро мубодила кунед!</string>
+    <plurals name="moments_story_tile_days">
+        <item quantity="one">рӯз</item>
+        <item quantity="few">рӯз</item>
+        <item quantity="many">рӯз</item>
+        <item quantity="other">рӯз</item>
+    </plurals>
+    <plurals name="moments_story_tile_lessons">
+        <item quantity="one">дарс</item>
+        <item quantity="few">дарс</item>
+        <item quantity="many">дарс</item>
+        <item quantity="other">дарс</item>
+    </plurals>
+    <string name="moments_story_tile_xp">XP</string>
+    <plurals name="moments_story_tile_words">
+        <item quantity="one">калимаи нав</item>
+        <item quantity="few">калимаи нав</item>
+        <item quantity="many">калимаи нав</item>
+        <item quantity="other">калимаи нав</item>
+    </plurals>
+    <plurals name="moments_story_share_days">
+        <item quantity="one">%1$s %2$s рӯз забони чинӣ хондам!</item>
+        <item quantity="few">%1$s %2$s рӯз забони чинӣ хондам!</item>
+        <item quantity="many">%1$s %2$s рӯз забони чинӣ хондам!</item>
+        <item quantity="other">%1$s %2$s рӯз забони чинӣ хондам!</item>
+    </plurals>
+    <plurals name="moments_story_share_lessons">
+        <item quantity="one">%1$s %2$s дарс гузаштам!</item>
+        <item quantity="few">%1$s %2$s дарс гузаштам!</item>
+        <item quantity="many">%1$s %2$s дарс гузаштам!</item>
+        <item quantity="other">%1$s %2$s дарс гузаштам!</item>
+    </plurals>
+    <string name="moments_story_share_xp">%1$s %2$s XP ҷамъ кардам!</string>
+    <plurals name="moments_story_share_words">
+        <item quantity="one">%1$s %2$s калимаи чинӣ омӯхтам!</item>
+        <item quantity="few">%1$s %2$s калимаи чинӣ омӯхтам!</item>
+        <item quantity="many">%1$s %2$s калимаи чинӣ омӯхтам!</item>
+        <item quantity="other">%1$s %2$s калимаи чинӣ омӯхтам!</item>
+    </plurals>
+    <plurals name="moments_story_share_streak">
+        <item quantity="one">Силсилаи дарозтаринам — %1$s рӯз!</item>
+        <item quantity="few">Силсилаи дарозтаринам — %1$s рӯз!</item>
+        <item quantity="many">Силсилаи дарозтаринам — %1$s рӯз!</item>
+        <item quantity="other">Силсилаи дарозтаринам — %1$s рӯз!</item>
+    </plurals>
+    <string name="moments_story_share_level">Сатҳи ман — %1$s!</string>
+    <string name="moments_story_share_persona">Ман — %1$s!</string>
+    <string name="moments_story_tag_year">Натиҷаҳои соли %1$s</string>
+    <string name="moments_story_tag_month">Натиҷаҳои %1$s</string>
+    <string name="moments_story_brand">HSK AI — забони чинӣ бо забони худатон</string>
+    <string name="moments_story_page">%1$d / %2$d</string>
+    <string-array name="moments_story_months">
+        <item>Январ</item><item>Феврал</item><item>Март</item><item>Апрел</item><item>Май</item><item>Июн</item>
+        <item>Июл</item><item>Август</item><item>Сентябр</item><item>Октябр</item><item>Ноябр</item><item>Декабр</item>
+    </string-array>
+    <string-array name="moments_story_months_in">
+        <item>январ</item><item>феврал</item><item>март</item><item>апрел</item><item>май</item><item>июн</item>
+        <item>июл</item><item>август</item><item>сентябр</item><item>октябр</item><item>ноябр</item><item>декабр</item>
+    </string-array>
+    <string-array name="moments_story_months_tag">
+        <item>январ</item><item>феврал</item><item>март</item><item>апрел</item><item>май</item><item>июн</item>
+        <item>июл</item><item>август</item><item>сентябр</item><item>октябр</item><item>ноябр</item><item>декабр</item>
+    </string-array>
+</resources>

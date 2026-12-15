@@ -1,9 +1,10 @@
-"""ALR-20: the week's and the month's recap cards in the shared web module (Telegram and PWA).
+"""ALR-19/20/30: the year-in-review and month-recap story cards of the shared web
+module (Telegram and PWA), run in Node.
 
-Runs the shipped course-moments.js in Node to pin the owner's exact strings in
-UZ, RU and TJ, the skipped zero cards, the Russian plural forms and the
-real-number share text. The browser flow is listed for a local run in the
-OpenSpec change's tasks.md.
+Pins the owner's short copy in UZ, RU and TJ (one sentence with the figure
+highlighted, one short quip), the period words, the skipped zero cards, the
+Russian plural forms, the first-person share line and the card colours chosen
+by meaning (owner 2026-12-15).
 """
 import json
 import subprocess
@@ -12,102 +13,146 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "app/static/course_v3_data/course-moments.js"
+COURSE = ROOT / "app/static/course-v3.html"
 
-WEEK = {"kind": "recap", "key": "week:2026-12-07", "period": "week", "start": "2026-12-07", "end": "2026-12-13",
-        "days": 5, "lessons": 3, "xp": 210, "words": 12, "longest_streak": 4}
-MONTH = {"kind": "recap", "key": "month:2026-11", "period": "month", "start": "2026-11-01", "end": "2026-11-30",
+YEAR = {"year": 2026, "key": "year:2026", "days": 42, "lessons": 21, "xp": 1350, "words": 7,
+        "longest_streak": 14, "level": "HSK 4 上", "top_month": 3, "persona": "streak"}
+MONTH = {"kind": "recap", "key": "month:2026-11", "period": "month", "start": "2026-11-01", "end": "2026-11-25",
          "days": 21, "lessons": 22, "xp": 1500, "words": 31, "longest_streak": 11}
 
 
-def run(lang, moment):
+def run(lang, kind, data):
     script = r'''
 const vm=require("vm"),arg=JSON.parse(require("fs").readFileSync(0,"utf8"));
 const window={LANG:arg.lang};
 vm.runInNewContext(arg.src,{window,document:{}});
-const R=window.HSKMoments._recap,list=R.cards(arg.moment);
-process.stdout.write(JSON.stringify({valid:R.valid(arg.moment),
-  cards:list.map(c=>Object.assign({share:R.shareText(arg.moment,c)},c))}));
+const S=window.HSKMoments._story,list=S.cards(arg.kind,arg.data);
+process.stdout.write(JSON.stringify({
+  valid:{year:S.valid.year(Object.assign({kind:"year"},arg.data)),recap:S.valid.recap(arg.data)},
+  cards:list.map(c=>({card:c.card,big:c.big||"",line:S.line(c),quip:c.quip||"",share:S.share(arg.kind,arg.data,c),
+    tiles:(c.tiles||[]).map(t=>t.n+" "+t.label)}))}));
 '''
     result = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True,
                             input=json.dumps({"src": MODULE.read_text(encoding="utf-8"), "lang": lang,
-                                              "moment": moment}))
+                                              "kind": kind, "data": data}))
     return json.loads(result.stdout)
 
 
-class RecapCardTests(unittest.TestCase):
-    WEEK_LINES = {
-        "uz": ["O'tgan haftangizga nazar tashlaymiz!", "O'tgan hafta 5 kun o'qidingiz.", "3 ta dars tugatdingiz.",
-               "210 XP to'pladingiz.", "12 ta yangi so'z o'rgandingiz.", "4 kun ketma-ket o'qidingiz.",
-               "Yangi haftada ham davom etamiz!"],
-        "ru": ["Посмотрим на вашу прошлую неделю!", "На прошлой неделе вы занимались 5 дней.", "Вы прошли 3 урока.",
-               "Вы заработали 210 XP.", "Вы выучили 12 новых слов.", "4 дня подряд без пропусков.",
-               "Продолжаем и на новой неделе!"],
-        "tj": ["Ба ҳафтаи гузаштаатон назар мекунем!", "Ҳафтаи гузашта 5 рӯз хондед.", "3 дарс анҷом додед.",
-               "210 XP ҷамъ кардед.", "12 калимаи нав омӯхтед.", "4 рӯз пайдарпай хондед.",
-               "Дар ҳафтаи нав ҳам идома медиҳем!"],
-    }
-    MONTH_EDGES = {
-        "uz": ("O'tgan oyingizga nazar tashlaymiz!", "O'tgan oy 21 kun o'qidingiz.", "Yangi oyda ham davom etamiz!"),
-        "ru": ("Посмотрим на ваш прошлый месяц!", "В прошлом месяце вы занимались 21 день.",
-               "Продолжаем и в новом месяце!"),
-        "tj": ("Ба моҳи гузаштаатон назар мекунем!", "Моҳи гузашта 21 рӯз хондед.", "Дар моҳи нав ҳам идома медиҳем!"),
+class YearCardTests(unittest.TestCase):
+    LINES = {
+        "uz": ["Yilingizni ko'rib chiqamiz!", "Bu yil 42 kun o'qidingiz.", "Bu yil 21 ta dars o'tdingiz.",
+               "Bu yil 1 350 XP to'pladingiz.", "Bu yil 7 ta yangi so'z o'rgandingiz.", "Eng uzun seriya — 14 kun.",
+               "Hozir siz HSK 4 上 darajasidasiz.", "Moment keldi. Natijani ochamizmi?", "Bu yilgi unvoningiz",
+               "Yilingizni ulashing!"],
+        "ru": ["Посмотрим ваш год!", "В этом году вы занимались 42 дня.", "В этом году вы прошли 21 урок.",
+               "В этом году вы набрали 1 350 XP.", "В этом году вы выучили 7 новых слов.",
+               "Самая длинная серия — 14 дней.", "Сейчас ваш уровень — HSK 4 上.", "Момент настал. Откроем итог?",
+               "Ваше звание года", "Поделитесь итогами года!"],
+        "tj": ["Соли шуморо мебинем!", "Имсол 42 рӯз хондед.", "Имсол 21 дарс гузаштед.",
+               "Имсол 1 350 XP ҷамъ кардед.", "Имсол 7 калимаи нав омӯхтед.", "Силсилаи дарозтарин — 14 рӯз.",
+               "Ҳоло сатҳи шумо — HSK 4 上.", "Лаҳза расид. Натиҷаро мекушоем?", "Унвони шумо дар ин сол",
+               "Натиҷаи солро мубодила кунед!"],
     }
 
-    def test_the_week_uses_the_owners_copy_in_every_language(self):
-        for lang, lines in self.WEEK_LINES.items():
+    def test_every_card_uses_the_short_copy_in_every_language(self):
+        for lang, lines in self.LINES.items():
             with self.subTest(lang=lang):
-                out = run(lang, WEEK)
-                self.assertTrue(out["valid"])
+                out = run(lang, "year", YEAR)
                 self.assertEqual([c["card"] for c in out["cards"]],
-                                 ["intro", "days", "lessons", "xp", "words", "streak", "share"])
-                self.assertEqual([c["line"] for c in out["cards"]], lines)
-                self.assertEqual(out["cards"][0]["big"], "07.12–13.12")
+                                 ["intro", "days", "lessons", "xp", "words", "streak", "level", "reveal", "persona",
+                                  "share"])
+                self.assertEqual([c["line"].replace(" ", " ") for c in out["cards"]], lines)
+                self.assertEqual(out["cards"][0]["big"], "2026")
 
-    def test_the_month_uses_the_owners_copy_in_every_language(self):
-        for lang, (intro, days, closing) in self.MONTH_EDGES.items():
-            with self.subTest(lang=lang):
-                out = run(lang, MONTH)["cards"]
-                self.assertEqual((out[0]["big"], out[0]["line"], out[1]["line"], out[-1]["line"]),
-                                 ("11.2026", intro, days, closing))
+    def test_the_persona_card_names_the_title_and_comes_after_the_reveal(self):
+        out = run("uz", "year", YEAR)
+        self.assertEqual(out["cards"][8]["big"], "Olov qo'riqchisi")
+        self.assertEqual(out["cards"][8]["share"], "Men — Olov qo'riqchisi!")
 
-    def test_zero_cards_and_a_one_day_streak_are_skipped(self):
-        out = run("uz", dict(WEEK, lessons=0, words=0, longest_streak=1))["cards"]
-        self.assertEqual([c["card"] for c in out], ["intro", "days", "xp", "share"])
-        self.assertEqual([(t["card"], t["n"]) for t in out[-1]["tiles"]], [("days", 5), ("xp", 210)])
+    def test_zero_cards_are_skipped_and_numbers_are_the_servers(self):
+        sparse = dict(YEAR, xp=0, words=0, longest_streak=1, level=None, persona=None)
+        out = run("uz", "year", sparse)
+        self.assertEqual([c["card"] for c in out["cards"]], ["intro", "days", "lessons", "share"])
+        self.assertEqual(out["cards"][-1]["tiles"], ["42 kun", "21 dars"])
 
     def test_russian_forms_follow_the_plural_rule(self):
-        def lines(n):
-            return [c["line"] for c in run("ru", dict(WEEK, days=n, longest_streak=n))["cards"]
-                    if c["card"] in ("days", "streak")]
-        self.assertEqual(lines(2), ["На прошлой неделе вы занимались 2 дня.", "2 дня подряд без пропусков."])
-        self.assertEqual(lines(7)[1], "7 дней подряд без пропусков.")
-        self.assertEqual(run("ru", dict(MONTH, days=21, longest_streak=21))["cards"][5]["line"],
-                         "21 день подряд без пропусков.")
+        for n, word in ((1, "день"), (3, "дня"), (11, "дней"), (21, "день"), (25, "дней")):
+            out = run("ru", "year", dict(YEAR, days=n))
+            self.assertEqual(out["cards"][1]["line"], f"В этом году вы занимались {n} {word}.")
 
-    def test_share_text_carries_only_real_numbers(self):
-        out = run("uz", WEEK)["cards"]
-        self.assertEqual(out[0]["share"], "Xitoy tili, o'tgan hafta: 07.12–13.12")
-        self.assertEqual(out[-1]["share"], "Xitoy tili, o'tgan hafta: 5 kun · 3 dars · 210 XP · 12 so'z")
-        self.assertEqual(run("ru", MONTH)["cards"][-1]["share"],
-                         "Китайский, прошлый месяц: 21 день · 22 урока · 1500 XP · 31 слово")
-        self.assertEqual(run("tj", WEEK)["cards"][1]["share"],
-                         "Забони чинӣ, ҳафтаи гузашта: Ҳафтаи гузашта 5 рӯз хондед.")
+    def test_the_share_line_is_first_person_with_real_numbers(self):
+        out = run("uz", "year", YEAR)
+        self.assertEqual([c["share"].replace(" ", " ") for c in out["cards"][1:5]],
+                         ["Bu yil 42 kun xitoy tilini o'qidim!", "Bu yil 21 ta dars o'tdim!",
+                          "Bu yil 1 350 XP to'pladim!", "Bu yil 7 ta xitoycha so'z o'rgandim!"])
+        self.assertEqual(run("ru", "year", YEAR)["cards"][-1]["share"], "В этом году: 42 дня китайского!")
+        self.assertEqual(run("tj", "year", YEAR)["cards"][-1]["share"], "Имсол 42 рӯз забони чинӣ хондам!")
 
-    def test_a_broken_moment_draws_nothing(self):
+    def test_the_pwa_reaches_the_review_through_its_own_route(self):
+        self.assertIn('"/api/v3/year-review":"/api/v3/pwa/year-review"', COURSE.read_text(encoding="utf-8"))
+
+
+class MonthCardTests(unittest.TestCase):
+    EDGES = {
+        "uz": ("Noyabr", "Oyingizni ko'rib chiqamiz!", "Noyabrda 21 kun o'qidingiz.", "Oyingizni ulashing!",
+               "Noyabrda 22 ta dars o'tdim!"),
+        "ru": ("Ноябрь", "Посмотрим ваш месяц!", "В ноябре вы занимались 21 день.", "Поделитесь итогами месяца!",
+               "В ноябре: 22 урока китайского!"),
+        "tj": ("Ноябр", "Моҳи шуморо мебинем!", "Дар ноябр 21 рӯз хондед.", "Натиҷаи моҳро мубодила кунед!",
+               "Дар ноябр 22 дарс гузаштам!"),
+    }
+
+    def test_the_month_uses_its_name_and_the_short_copy_in_every_language(self):
+        for lang, (name, intro, days, summary, share) in self.EDGES.items():
+            with self.subTest(lang=lang):
+                out = run(lang, "month", MONTH)
+                self.assertTrue(out["valid"]["recap"])
+                self.assertEqual([c["card"] for c in out["cards"]],
+                                 ["intro", "days", "lessons", "xp", "words", "streak", "share"])
+                self.assertEqual((out["cards"][0]["big"], out["cards"][0]["line"]), (name, intro))
+                self.assertEqual(out["cards"][1]["line"], days)
+                self.assertEqual(out["cards"][-1]["line"], summary)
+                self.assertEqual(out["cards"][2]["share"], share)
+
+    def test_a_one_day_streak_and_zero_cards_are_skipped(self):
+        out = run("uz", "month", dict(MONTH, words=0, longest_streak=1))
+        self.assertEqual([c["card"] for c in out["cards"]], ["intro", "days", "lessons", "xp", "share"])
+
+    def test_a_week_or_broken_moment_draws_nothing(self):
         for moment in (
-            dict(WEEK, key="week:2026-12"), dict(WEEK, period="month"), dict(WEEK, start="7 Dec"),
-            dict(WEEK, kind="year"), {"kind": "recap", "key": "week:2026-12-07"},
+            dict(MONTH, key="week:2026-12-07", period="week"), dict(MONTH, key="month:2026-11-01"),
+            dict(MONTH, period="week"), dict(MONTH, start="1 Nov"), dict(MONTH, kind="year"),
         ):
             with self.subTest(moment=moment):
-                out = run("uz", moment)
-                self.assertFalse(out["valid"])
+                out = run("uz", "month", moment)
+                self.assertFalse(out["valid"]["recap"])
                 self.assertEqual(out["cards"], [])
 
-    def test_the_course_home_offers_the_recap_after_the_year(self):
-        src = MODULE.read_text(encoding="utf-8")
-        year = src.index("if (validYear(year) && !isHandled(year.key)) loadYear(year);")
-        recap = src.index("else if (validRecap(year) && !isHandled(year.key)) renderRecap(year, closeOverlay);")
+
+class StoryDesignTests(unittest.TestCase):
+    SRC = MODULE.read_text(encoding="utf-8")
+
+    def test_cards_change_by_vertical_swipe_without_a_next_button(self):
+        self.assertIn("storyStep(dy < 0 ? 1 : -1)", self.SRC)
+        self.assertIn('ov.classList.add("mo-mode", "mo-nocta", "mo-st-on")', self.SRC)
+        self.assertIn("#levelup.mo-st-on #lu-cta{display:none}", self.SRC)
+
+    def test_colours_follow_meaning_and_no_card_background_is_red(self):
+        expected = {"intro": "blue", "days": "ice", "lessons": "jade", "xp": "gold", "words": "violet",
+                    "streak": "flame", "level": "indigo", "reveal": "night"}
+        for card, pal in expected.items():
+            self.assertIn(f'{card}: ["{pal}"', self.SRC)
+        self.assertNotIn("#E04A40", self.SRC[self.SRC.index("var ST_PAL"):self.SRC.index("var ST_CARD")])
+
+    def test_the_panda_is_the_canonical_model(self):
+        self.assertIn('H.pandaWardrobe("guide", spec[2], false)', self.SRC)
+        self.assertIn("H.pandaRig(rig[0], rig[1])", self.SRC)
+
+    def test_the_course_home_opens_the_story_once_and_the_map_keeps_the_badge(self):
+        year = self.SRC.index("if (validYear(year) && !isHandled(year.key)) loadYear(year);")
+        recap = self.SRC.index('else if (validRecap(year) && !isHandled(year.key)) renderStory("month", year, closeOverlay);')
         self.assertLess(year, recap)
+        self.assertIn("HSKMoments.badgeHtml?HSKMoments.badgeHtml()", COURSE.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

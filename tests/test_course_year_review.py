@@ -43,12 +43,13 @@ def state(**kwargs):
 
 
 class PureRuleTests(unittest.TestCase):
-    def test_the_window_runs_from_20_december_to_10_january(self):
+    def test_the_window_runs_from_20_december_to_31_december(self):
+        # ALR-30 (owner 2026-12-15): the review is gone at 00:00 on 1 January.
         self.assertIsNone(review.review_year(date(2026, 12, 19)))
         self.assertEqual(review.review_year(date(2026, 12, 20)), 2026)
         self.assertEqual(review.review_year(date(2026, 12, 31)), 2026)
-        self.assertEqual(review.review_year(date(2027, 1, 10)), 2026)
-        self.assertIsNone(review.review_year(date(2027, 1, 11)))
+        self.assertIsNone(review.review_year(date(2027, 1, 1)))
+        self.assertIsNone(review.review_year(date(2027, 1, 10)))
         self.assertIsNone(review.review_year(date(2026, 6, 1)))
 
     def test_level_labels_follow_the_course_names(self):
@@ -254,9 +255,9 @@ class ReviewChecks:
         self.assertIsNone(await self.home(date(2026, 12, 21)))
         await self.xp([(date(2026, 4, 5), "test", 15)])
         self.assertEqual(await self.home(date(2026, 12, 21)), {"kind": "year", "key": "year:2026", "year": 2026})
-        self.assertEqual((await self.home(date(2027, 1, 10)))["key"], "year:2026")
+        self.assertEqual((await self.home(date(2026, 12, 31)))["key"], "year:2026")
         self.assertIsNone(await self.home(date(2026, 12, 19)))
-        self.assertIsNone(await self.home(date(2027, 1, 11)))
+        self.assertIsNone(await self.home(date(2027, 1, 1)))
         # Today's ignition goes first; a review already shown is not offered again.
         ignite = {"kind": "ignite", "key": "ignite:2026-12-21"}
         self.assertIs(await self.home(date(2026, 12, 21), current=ignite), ignite)
@@ -264,12 +265,32 @@ class ReviewChecks:
         course_moments.acknowledge(item, "year:2026", "shown")
         self.assertIsNone(await self.home(date(2026, 12, 22), item=item))
 
+    async def test_the_badge_stays_for_the_whole_window_after_the_review_was_shown(self):
+        await self.xp([(date(2026, 4, 1), "lesson", 20), (date(2026, 4, 2), "lesson", 20),
+                       (date(2026, 4, 5), "test", 15)])
+        item = state()
+        async with self.sessions() as session:
+            first = await review.home_state(session, 1, item, date(2026, 12, 20), None)
+            offer = {"kind": "year", "key": "year:2026", "year": 2026}
+            self.assertEqual(first, {"moment": offer, "recap_badge": offer})
+            course_moments.acknowledge(item, "year:2026", "shown")
+            # Shown once: it no longer opens by itself but stays on the map.
+            self.assertEqual(await review.home_state(session, 1, item, date(2026, 12, 31), None),
+                             {"moment": None, "recap_badge": offer})
+            # Gone at 00:00 on 1 January; December has no monthly recap.
+            self.assertEqual(await review.home_state(session, 1, item, date(2027, 1, 1), None),
+                             {"moment": None, "recap_badge": None})
+            self.assertEqual((await review.home_state(session, 1, item, date(2026, 12, 26), None))["recap_badge"],
+                             offer)
+
     async def test_review_for_reads_today_in_the_learners_time_and_stores_nothing(self):
         await self.xp([(date(2026, 4, 1), "lesson", 20)])
         async with self.sessions() as session:
             with patch.object(CourseGamificationService, "_local_day", return_value=date(2026, 7, 1)):
                 self.assertIsNone(await review.review_for(session, 1))
             with patch.object(CourseGamificationService, "_local_day", return_value=date(2027, 1, 2)):
+                self.assertIsNone(await review.review_for(session, 1))
+            with patch.object(CourseGamificationService, "_local_day", return_value=date(2026, 12, 28)):
                 facts = await review.review_for(session, 1)
             self.assertEqual((facts["year"], facts["days"]), (2026, 1))
             self.assertIsNone(await session.scalar(select(CourseMiniAppProfile.id)))

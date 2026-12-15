@@ -163,6 +163,8 @@ fun CourseScreen(
     hsk30PromoAllowed: Boolean = true,
     expiryNoticeVisible: Boolean = false,
     onUnlockHsk30: () -> Unit = {},
+    /** ALR-30: the recap badge was tapped; the host reopens the year in review or the month's recap. */
+    onOpenRecap: (String) -> Unit = {},
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -250,9 +252,10 @@ fun CourseScreen(
                             }
                             if (state.isStale) StaleBanner()
 
+                            Box(Modifier.fillMaxWidth().weight(1f)) {
                             LazyColumn(
                                 state = listState,
-                                modifier = Modifier.fillMaxWidth().weight(1f),
+                                modifier = Modifier.fillMaxSize(),
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
                                     top = 8.dp,
                                     // The tab bar floats over the list now, so the
@@ -291,6 +294,16 @@ fun CourseScreen(
                                     }
                                 }
                                 item { Spacer(Modifier.height(14.dp)) }
+                            }
+                            // ALR-30: the year in review or the month's recap, as a side tile
+                            // under the header for its whole window (as on the web).
+                            com.pomp.hskai.feature.moments.RecapPlan.badge(map.progress.recapBadge)?.let { badge ->
+                                com.pomp.hskai.feature.moments.RecapBadge(
+                                    badge = badge,
+                                    onOpen = { onOpenRecap(badge.key) },
+                                    modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 54.dp),
+                                )
+                            }
                             }
                         }
                     }

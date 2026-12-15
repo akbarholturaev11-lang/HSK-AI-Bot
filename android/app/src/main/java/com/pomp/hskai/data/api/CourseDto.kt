@@ -226,6 +226,8 @@ data class CourseProgressDto(
     @SerialName("reward_chest") val rewardChest: RewardChestDto? = null,
     /** ALR-15: a moment still pending, e.g. a streak started in the bot or by voice. */
     @SerialName("moment") val moment: CourseMomentDto? = null,
+    /** ALR-30: the year in review or the month's recap, kept on the course map for its window. */
+    @SerialName("recap_badge") val recapBadge: CourseMomentDto? = null,
     /** ALR-05: the freeze reserve and this week's kept days. */
     @SerialName("streak_freezes") val streakFreezes: StreakFreezesDto? = null,
     /** ALR-05: the Pro learner's monthly repair offer. */
