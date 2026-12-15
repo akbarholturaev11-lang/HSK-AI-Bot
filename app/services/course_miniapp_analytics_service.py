@@ -46,6 +46,9 @@ PASSIVE_SERVER_EVENT_NAMES = frozenset({
     "adaptive_shadow_planned",
     # The app opens this daily widget offer by itself; seeing it is not activity.
     "android_widget_daily_prompt_viewed",
+    # A moment follows the activity that earned it; seeing it is not activity.
+    "moment_shown",
+    "moment_completed",
 })
 
 

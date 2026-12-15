@@ -10,6 +10,7 @@ from app.db.models.user import User
 from app.services.course_miniapp_access_service import CourseMiniAppAccessService
 from app.services.course_miniapp_analytics_service import CourseMiniAppAnalyticsService
 from app.services.course_miniapp_profile_service import CourseMiniAppProfileService
+from app.services.course_moments import goal_bonus, pending_moment, plan_after_award
 
 
 LEAGUES = (
@@ -109,6 +110,10 @@ class CourseGamificationService:
         profile.current_streak = streak
         profile.longest_streak = max(int(profile.longest_streak or 0), streak)
         profile.last_activity_date = day
+        # ALR-16: only this transition knows that a streak just (re)started.
+        plan_after_award(profile, day=day, streak=streak, previous_streak=previous_streak,
+                         previous_activity_date=previous_activity_date,
+                         first_activity_today=first_activity_today)
         event = CourseXpEvent(
             user_id=user.id,
             activity_type=activity_type,
@@ -119,6 +124,20 @@ class CourseGamificationService:
         )
         self.session.add(event)
         await self.session.flush()
+        # ALR-17: reaching the chosen streak goal credits its promised XP once.
+        goal_xp = 0
+        bonus = goal_bonus(profile, day=day, streak=streak, first_activity_today=first_activity_today)
+        if bonus is not None:
+            bonus_ref, bonus_xp = bonus
+            taken = await self.session.execute(select(CourseXpEvent.id).where(
+                CourseXpEvent.user_id == user.id, CourseXpEvent.activity_ref == bonus_ref))
+            if taken.scalar_one_or_none() is None:
+                goal_xp = bonus_xp
+                profile.xp_total = int(profile.xp_total or 0) + goal_xp
+                self.session.add(CourseXpEvent(
+                    user_id=user.id, activity_type="streak_goal", activity_ref=bonus_ref, xp=goal_xp,
+                    activity_date=day, week_start=self._week_start(day)))
+                await self.session.flush()
 
         analytics = CourseMiniAppAnalyticsService(self.session)
         shared = {
@@ -137,22 +156,30 @@ class CourseGamificationService:
             payload={"activity_type": activity_type, "xp": awarded_xp},
             **shared,
         )
+        if goal_xp:
+            await analytics.record_server_event(
+                event_name="xp_earned",
+                payload={"activity_type": "streak_goal", "xp": goal_xp, "streak_bonus": 0},
+                **{**shared, "dedupe_key": bonus_ref},
+            )
         if first_activity_today:
             await analytics.record_server_event(
                 event_name="streak_updated",
                 payload={"streak": streak, "activity_date": day.isoformat()},
                 **shared,
             )
-        return await self.snapshot(
+        snapshot = await self.snapshot(
             user,
             profile=profile,
-            awarded_xp=awarded_xp,
+            awarded_xp=awarded_xp + goal_xp,
             duplicate=False,
             streak_updated=first_activity_today,
             previous_streak=previous_streak,
             streak_reset=streak_reset,
             activity_date=day,
         )
+        snapshot["goal_xp"] = goal_xp
+        return snapshot
 
     async def snapshot(
         self,
@@ -232,6 +259,8 @@ class CourseGamificationService:
                 "max": 5,
                 "blocks_study": False,
             },
+            # ALR-15: at most one once-only moment, for today only.
+            "moment": pending_moment(profile, day),
             "reward_chest": {
                 "ready": chest_progress >= 80 and int(profile.xp_total or 0) > 0,
                 "progress": chest_progress,

@@ -3296,6 +3296,7 @@ var App={
   /* Duolingo uslubidagi alanga ekrani — dars tugagach */
   showStreakScreen:function(next){
     var ps=window._pendingStreak;window._pendingStreak=null;
+    if(ps&&window.HSKMoments&&HSKMoments.takeOver(next,ps))return; /* ALR-16: day 1 of a streak */
     var n=ps?ps.now:0;
     var toNext=next==="checkpoint"||next==="next";
     if(!ps||!n||!ps.extended){if(toNext)App.openCheckpointNext();else App.closeLevelUp();return}
@@ -6371,13 +6372,13 @@ function cardMatch(c){
   var left=pairs.map(function(p){return p[0]}),right=pairs.map(function(p){return tr(p[1])});
   var ri=right.map(function(x,i){return i}).sort(function(){return Math.random()-.5});
   $("#f-body").innerHTML='<div class="qq">'+courseMessage("matchPairs",T().matchPairs)+'</div><div class="pairs"><div class="col" id="mL"></div><div class="col" id="mR"></div></div>';
-  var selL=null,matched=0;
+  var selL=null,matchedPairs=new Set();
   function draw(){
     $("#mL").innerHTML=left.map(function(x,i){return '<button class="pcell han" type="button" aria-pressed="false" data-i="'+i+'" onclick="window._mL('+i+')">'+esc(x)+'</button>'}).join("");
     $("#mR").innerHTML=ri.map(function(idx){return '<button class="pcell sm" type="button" aria-pressed="false" data-i="'+idx+'" onclick="window._mR('+idx+')">'+esc(right[idx])+'</button>'}).join("");
   }
-  window._mL=function(i){if(Flow.answered)return;selL=i;document.querySelectorAll("#mL .pcell").forEach(function(b){var selected=+b.dataset.i===i&&!b.classList.contains("ok");b.classList.toggle("sel",selected);b.setAttribute("aria-pressed",String(selected||b.classList.contains("ok")))})};
-  window._mR=function(i){if(Flow.answered||selL===null)return;if(i===selL){document.querySelectorAll("#mL .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.classList.remove("sel");b.setAttribute("aria-pressed","true")}});document.querySelectorAll("#mR .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.setAttribute("aria-pressed","true")}});selL=null;matched++;beep([660,880]);if(matched===left.length){Flow.answered=true;Flow.graded=(Flow.graded||0)+1;Flow.correct=(Flow.correct||0)+1;haptic("ok");showBar(true,courseMessage("correct",T().correct),"")}}else{beep([200,150]);haptic("no");flashLessonReaction("monkey","wrong");document.querySelectorAll("#mL .pcell").forEach(function(b){b.classList.remove("sel");b.setAttribute("aria-pressed",String(b.classList.contains("ok")))});selL=null}};
+  window._mL=function(i){if(Flow.answered||matchedPairs.has(i))return;selL=i;document.querySelectorAll("#mL .pcell").forEach(function(b){var selected=+b.dataset.i===i&&!b.classList.contains("ok");b.classList.toggle("sel",selected);b.setAttribute("aria-pressed",String(selected||b.classList.contains("ok")))})};
+  window._mR=function(i){if(Flow.answered||selL===null||matchedPairs.has(i))return;if(i===selL){matchedPairs.add(i);document.querySelectorAll("#mL .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.disabled=true;b.classList.remove("sel");b.setAttribute("aria-pressed","true")}});document.querySelectorAll("#mR .pcell").forEach(function(b){if(+b.dataset.i===i){b.classList.add("ok");b.disabled=true;b.setAttribute("aria-pressed","true")}});selL=null;beep([660,880]);if(matchedPairs.size===left.length){Flow.answered=true;Flow.graded=(Flow.graded||0)+1;Flow.correct=(Flow.correct||0)+1;haptic("ok");showBar(true,courseMessage("correct",T().correct),"")}}else{beep([200,150]);haptic("no");flashLessonReaction("monkey","wrong");document.querySelectorAll("#mL .pcell").forEach(function(b){b.classList.remove("sel");b.setAttribute("aria-pressed",String(b.classList.contains("ok")))});selL=null}};
   draw();
 }
 function initData(){return (tg&&tg.initData)?tg.initData:""}
@@ -7516,6 +7517,7 @@ function applyLessonDone(cur,d,showLearningResult,loopResult){
   window._pendingLessonEndAd=(INIT_DATA||PWA_COURSE_HOST)?(Number(cur.n)||0):0;
   if(d&&d.gamification&&MAP.progress){
     var g=d.gamification;
+    if(window.HSKMoments)HSKMoments.capture(g); /* ALR-15: server-decided once-only moment */
     var prevStreak=Number(typeof g.previous_streak!=="undefined"?g.previous_streak:(MAP.progress.streak||0)),newStreak=Number(g.streak||0);
     /* Server aniq aytadi: bugun streak yangilandimi (streak_updated) va u
        uzilishdan keyin qayta boshlanganmi (streak_reset). Eski javob uchun
@@ -10923,6 +10925,7 @@ return API;
 window.VOICE=VOICE;
 
 function renderAll(){
+  if(window.HSKMoments)HSKMoments.home(); /* ALR-15: checks idle course home itself */
   document.querySelectorAll("#nav [data-i]").forEach(function(s){s.textContent=courseMessage("nav."+s.dataset.i,T().nav[s.dataset.i])});hydratePwaPracticeShell();
   if(MAP){scheduleShortAccessRefresh(MAP.user);renderCourse();if(!PWA_COURSE_HOST||SCREEN==="mashq"||($("#s-mashq").firstElementChild&&!$("#s-mashq").querySelector(".pwa-initial-shell")))renderMashq();if(SCREEN==="rating")renderRating();if(!PWA_COURSE_HOST||SCREEN==="profile")renderProfile();if(SCREEN==="voice")renderVoice();maybeShowProExpiryNotice()}
 }
@@ -11355,6 +11358,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
+<script src="/course_v3_data/course-moments.js?v=20261215-ae2a453a8d2d"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261214-5ac9ea7a3ffe"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>

@@ -49,6 +49,9 @@ class CourseMiniAppProfile(Base):
     goals_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     # An aspiration only: never a substitute for verified current_streak.
     streak_target_days: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    # ALR-15/16/17: tiny JSON with the pending once-only moment and the key
+    # last reported shown (`app/services/course_moments.py`).
+    moment_state: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     daily_minutes: Mapped[int] = mapped_column(Integer, default=10, nullable=False)
     start_mode: Mapped[str] = mapped_column(String(24), default="continue", nullable=False)
     # Onboardingdagi "nimaga urg'u beraylik" javobi. Kuzatilgan zaiflikning

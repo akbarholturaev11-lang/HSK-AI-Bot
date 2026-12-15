@@ -141,6 +141,10 @@ COURSE_MINIAPP_EVENT_NAMES = (
     "android_play_opened",
     "pwa_handoff_issued",
     "pwa_handoff_completed",
+    # ALR-15: a once-only moment reported shown / completed (server-recorded
+    # from the preferences acknowledgement, so every platform counts alike).
+    "moment_shown",
+    "moment_completed",
 )
 
 CLIENT_COURSE_MINIAPP_EVENT_NAMES = (
