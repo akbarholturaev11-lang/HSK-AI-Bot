@@ -37,6 +37,28 @@ Status words: shared, platform exception, missing, partial, unverified (needs a 
 | Pull-to-refresh | Course tab only, while the native swipe to minimize is off (Bot API 7.7+; older clients keep their own pull) | Course, Rating, Profile | native | shared; real Telegram device QA unverified |
 | Microinteractions | press, tab, counter | press, tab, counter | tab colour, answer press, centre tab, counter | shared; TalkBack/VoiceOver unverified |
 
+## Remaining gaps (audit 2026-12-15, main 229f4687)
+The owner confirmed on 2026-12-15 that the Mini App keeps only its own analytics, ads, sign-in/onboarding and Telegram-only features; limit windows, Pro/checkout UI and optimizations are shared. Tasks 5–9 close these rows.
+
+| Area | Telegram Mini App | iPhone PWA | Package |
+|---|---|---|---|
+| AI Voice | inline call in `course-v3.html` | V8 page `iphone-pwa-voice.html` (topics, typing, what-to-say) | 4 (9.1) |
+| Ready phrases | older look, no audio cache | prepared design, audio cache | 1 (6.1) |
+| Profile streak and goal | heading not a link; unchosen goal shown | link to the Streak sheet; chosen goal only | 1 (6.2) |
+| Pull-to-refresh | Course | Course, Rating, Profile | 1 (6.3) |
+| Icons | icon CDN | local subset | 1 (6.4) |
+| Skeletons | launch splash and spinners | per-tab, layer and hub skeletons | 1 (6.5) |
+| Rating repeat open | reloads | list kept, refreshed in place | 1 (6.6) |
+| Settings | one bottom sheet | full screen and sheets | 2 (7.1) |
+| Launch | splash for at least 2.9 s | skeleton swap, no splash | 2 (7.2) |
+| Course code cache | inside the HTML | `hsk-course-runtime.js` | 2 (7.3) |
+| Placement test | yes | hidden | 2 (7.4) |
+| Limit window | `ads.js` limit window, then the Pro sheet | Pro limit sheet at once | 3 (8.1) |
+| Pro from Profile and paywall | `subscription.html` page | sheet, trial offer, checkout layer | 3 (8.2) |
+| Checkout price prefetch | no | after Profile settles | 3 (8.3) |
+
+Unchanged platform exceptions: sign-in and onboarding transport, bot chat vs Inbox/Push and in-app feedback, ads and analytics attribution, checkout provider auth/return/receipt, referral share, duel and chat, install guide and service worker.
+
 ## Desktop compatibility
 The Tauri Desktop client keeps its own UI (`desktop/ui`) and does not load `course-v3.html`. A later Desktop revival can reuse the server parts of this change without new routes: `desktop` is already an ad client in Admin and the reward chest lives in `CourseGamificationService`, which `desktop_course_service.py` already reads. No Desktop code, build or stub is part of this change.
 

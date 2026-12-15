@@ -17,6 +17,31 @@
 - [x] 4.1 Analytics and monitoring registry updated; verify `scripts/check_analytics_coverage.py`.
 - [ ] 4.2 All required CI checks green on the final head.
 
+## 5. Full parity guard (owner, 2026-12-15)
+- [ ] 5.1 AGENTS.md/CLAUDE.md state that limit, Pro/checkout UI and optimizations are shared; `tests/test_web_host_parity_guard.py` ratchets host gates and PWA-only assets against `tests/fixtures/web_host_parity_baseline.json` in backend-ci. Each package below lowers the baseline.
+
+## 6. Package 1: low-risk shared screens and loading
+- [ ] 6.1 Ready phrases: the prepared design and the Chinese audio cache on both hosts (`hsk-gaplar.html`).
+- [ ] 6.2 Profile: the Streak heading opens the Streak sheet; the goal shows only when the learner chose it.
+- [ ] 6.3 Pull-to-refresh on Rating and Profile in Telegram under the existing Bot API 7.7 swipe guard.
+- [ ] 6.4 Telegram loads the local icon subset instead of the icon CDN.
+- [ ] 6.5 Tab, Dictionary/Phrases and practice-hub skeletons on both hosts; the panda only for a slow start.
+- [ ] 6.6 Rating: a repeat open shows the list it has and refreshes in place; the same empty state and Top 5 block.
+
+## 7. Package 2: launch, settings and placement
+- [ ] 7.1 Settings as the same full screen with Study and Notifications sheets; Telegram rows keep the bot reminder transport.
+- [ ] 7.2 Telegram launch without the 2.9 s splash: the course skeleton swaps in place like the PWA.
+- [ ] 7.3 Course code cached apart from the HTML for Telegram too (`hsk-course-runtime.js`).
+- [ ] 7.4 PWA placement test through the PWA practice gate (reverse gap; the Mini App already has it).
+
+## 8. Package 3: limit windows and Pro (UI shared, provider transport stays per host)
+- [ ] 8.1 Every server-confirmed limit opens the Pro limit sheet directly on both hosts; the `ads.js` limit window retires; `paywall_seen` sources unchanged.
+- [ ] 8.2 Profile and paywall Pro open the same sheet with the unused-trial offer and the in-page checkout layer; Telegram keeps its auth, provider return and receipt delivery; `subscription.html` colours unchanged.
+- [ ] 8.3 Checkout prices fetched quietly once Profile settles, on both hosts.
+
+## 9. Package 4: AI Voice V8 on Telegram
+- [ ] 9.1 Telegram opens `iphone-pwa-voice.html` through its signed voice routes (session, mode, message, end) with the same AI budget and Live checks; the inline voice call retires after device QA.
+
 ## Device QA (separate from CI)
 - [ ] Telegram iOS, Android and Desktop: glass, inline Pro and payment, Shake Report, reward chest, ads switch.
 - [ ] Safari PWA and Home Screen: reward chest, ads switch, counters.

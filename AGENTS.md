@@ -30,6 +30,16 @@ Admin PWA, public sayt va infratuzilma shu faol client'larni qo‘llab-quvvatlay
   qayta ishlatilsin; platforma uchun nusxa yaratish, alohida feature fork,
   keraksiz servis, jadval yoki abstraksiya taqiqlanadi. UI parity — bir xil
   maqsad, komponent va xulq, majburiy native chrome/viewport farqlariga mos.
+  Bunga limit oynalari, Pro/obuna oynasi va checkout UI oqimi (faqat
+  provider auth/return/receipt transporti alohida), shuningdek launch,
+  skeleton, kesh va boshqa optimizatsiyalar ham kiradi (egasi, 2026-12-15).
+- **Avtomatik guard:** `tests/test_web_host_parity_guard.py` learner web
+  fayllaridagi host gate'lar (`PWA_COURSE_HOST`, `PWA_CHECKOUT_HOST`,
+  `/iphone-pwa`, `hsk-pwa-browser`) va faqat PWA'ga beriladigan asset'larni
+  `tests/fixtures/web_host_parity_baseline.json` bilan solishtiradi; sonlar
+  faqat kamayadi. Yangi gate yoki PWA-only asset faqat quyidagi chegaralardan
+  biri sababi yozilgan holda, shu PR ichida ko‘rib chiqiladi. Guard'ni
+  chetlab o‘tma va baseline'ni sababsiz oshirma.
 - **Faqat asoslangan platforma chegaralari:** account registration/login/link
   va onboarding transporti; bot chat orqali xabar/reminder va feedback
   (PWA inbox/Push va in-app feedback); profile carousel kontenti/tartibi;
@@ -52,8 +62,9 @@ Admin PWA, public sayt va infratuzilma shu faol client'larni qo‘llab-quvvatlay
   Desktop compatibility) yozing; umumiy web o‘zgarishida ikkala web runtime
   uchun focused regression/CI, zarur real WebView/Safari QA va Analytics/
   Monitoring Impact bo‘lsin. Istisno yoki no-impact sababini yozing.
-  Mavjud farqlarni tiklash alohida kelgusi vazifa (NEXTATION NXT-019);
-  bu qoida uni avtomatik implementatsiyaga ruxsat bermaydi.
+  Mavjud farqlarni tiklash NEXTATION NXT-019 da (egasi 2026-12-15 da
+  to‘liq tenglashtirishni tasdiqladi; paketlar OpenSpec
+  `miniapp-pwa-shared-web-parity` da).
 - **macOS/Windows Desktop — development freeze saqlanadi.** Har shared
   feature/API/domain o‘zgarishida mavjud contracts, data shapes, service
   boundaries, localization/content va UI komponentlarining keyinchalik
@@ -90,7 +101,7 @@ Mavjud project style va tuzilishini saqla. Talabni bajaradigan eng sodda, tushun
 
 ## Permanent Backend / learner PWA performance contract
 
-Before implementing **any future** Backend API or learner PWA screen, section or feature (including modifications to existing ones), read and apply [docs/PERFORMANCE_PWA_PROGRESSIVE_LOADING.md](docs/PERFORMANCE_PWA_PROGRESSIVE_LOADING.md). These rules remain active after the current optimization PR is merged; do not treat them as a one-time sprint.
+Before implementing **any future** Backend API or learner web screen, section or feature (learner web = the iPhone PWA and the Telegram Mini App, both `course-v3.html`; a loading/performance rule applies to both hosts unless a host lacks the capability, such as a service worker), including modifications to existing ones, read and apply [docs/PERFORMANCE_PWA_PROGRESSIVE_LOADING.md](docs/PERFORMANCE_PWA_PROGRESSIVE_LOADING.md). These rules remain active after the current optimization PR is merged; do not treat them as a one-time sprint.
 
 **Permanent outcome/requirements source for future planning:** [docs/PERFORMANCE_BACKEND_PWA_GOALS_REQUIREMENTS.md](docs/PERFORMANCE_BACKEND_PWA_GOALS_REQUIREMENTS.md). Read it together with the detailed performance contract before expanding or replacing a performance plan; it defines the goals and non-negotiable requirements, **not** an implementation plan. The current owner-directed performance initiative **includes PWA, Android native and shared Backend together from the outset**. Audit and plan all three in one OpenSpec effort based on the latest main; use smaller testable work packages only when needed, without deferring Android to a separate later project. Older Backend/PWA-only documentation is historical scope, not a current Android prohibition. Follow the active PWA/Android product priority above and the repository OpenSpec skill.
 
