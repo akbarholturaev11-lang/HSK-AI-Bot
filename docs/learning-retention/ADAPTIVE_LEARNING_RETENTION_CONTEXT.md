@@ -94,6 +94,11 @@ Status: **done** (merged and tested), **in progress**, **planned**,
 | ALR-20 | P2 | Weekly and monthly recap, reusing the ALR-19 stories engine (Monday / first day of the month, only after ≥ 2 active days) | Same brief; after ALR-19 proves the format. | planned |
 | ALR-22 | P2 | Living Android widget: the arbiter's state feeds the widget's named but never-emitted special states (`COMEBACK`, `STREAK_BROKEN`, `NEW_USER`, goal reached), and the install prompt promises only what is true (a panda that changes with the learner's day), offered once right after ignition/goal. Owner reference recording 2026-12-15: after each streak day Duolingo shows «Вы открыли Duo-оптимиста для виджета! Возвращайтесь и завтра» with a carousel of widget looks (unlocked in colour, locked in grey) and «Далее» — a daily unlock of a new panda look for the widget | Owner 2026-12-15: Duolingo shows a new widget every day and makes it feel serious; ours only says "add". The widget already has 7 day states with variants and a milestone special (`widget/WidgetVisualState.kt`). iPhone PWA and Telegram have no home-screen widget. | planned (after ALR-17) |
 | ALR-21 | P3 | HSK level-up as its own moment (the lesson-end "level" variant exists) and a short daily-goal-reached beat (`daily_goal_xp` exists) | Lower gap: both exist in a plainer form. | planned |
+| ALR-23 | P0 | Short UI copy as a permanent product rule: maximum meaning, minimum text (owner 2026-12-15) | Every later screen and string in this plan depends on it; it belongs in the canonical design and localization rules, not in one task. | done in the rules on `codex/alr-lesson-rhythm-plan-20261215`: `.agents/skills/hsk-ai-ui` Typography → Short UI Copy, linked from the skill entry and `localization/README.md` |
+| ALR-24 | P1 | Lesson focus: re-audit every lesson screen (web and Android) so each shows one task, one visual focus and one primary action, without extra blocks, cards, borders or text | Owner brief 2026-12-15 (full Duolingo lesson reference). The lesson is the product's core screen. | planned (gates: the owner's lesson video; the open lesson PRs below) |
+| ALR-25 | P1 | Lesson emotional rhythm: timely praise for correct runs, a short mid-lesson beat, a distinct perfect-lesson reaction, a stronger lesson end and a pull to the next lesson or tomorrow, from the existing characters, animations and results | Owner brief 2026-12-15: the lesson must not feel flat, but must not slow down either. Most pieces exist and only need timing, caps and copy. | planned (after ALR-24) |
+| ALR-26 | P1 | Contextual Trial offer: the server offers the 7-day Trial at a fitting moment to an eligible learner who never used it, so nobody has to find it in Profile or the subscription page | Owner brief 2026-12-15. Today the Trial is offered only where the learner goes looking (limit paywall, subscription, profile, onboarding). | planned (after ALR-25; trigger numbers need the owner) |
+| ALR-27 | P2 | Short-copy audit of every remaining UI surface in UZ/RU/TJ (course home and map, practice, progress, profile, onboarding, paywall/checkout, notifications) | ALR-23 rule applied to existing text; lesson copy is done inside ALR-24/25. | planned (after ALR-26) |
 
 ## Emotional moments plan (ALR-15 – ALR-21, owner brief 2026-12-15)
 
@@ -195,6 +200,55 @@ own sake. Each moment is earned by a real state change and shown once.
 ### Order
 
 ALR-15/16/17 are implemented on `codex/alr-moments-plan-20261215` (PR #436, not merged yet). The rest runs strictly in the order of the execution queue below. Each step is its own OpenSpec change and PR, ships UZ/RU/TJ, and covers Telegram and the PWA together; Android work is built and tested locally but not released.
+
+## Lesson focus, rhythm and contextual Trial (ALR-23 – ALR-27, owner brief 2026-12-15)
+
+**Principle (owner):** a calm interface, short copy, a clear focus, and emotion at the right moment.
+
+These requirements extend ALR-15 – ALR-22; they do not start a parallel system. Every stage reuses the moments arbiter (`app/services/course_moments.py`), the shared `course-v3.html` (Telegram Mini App and iPhone PWA together), the existing characters and motion, the existing Trial service and analytics, and ships Android in the same stage. A/B tests are not required: existing analytics, functional tests and real-screen checks are used instead.
+
+### Reference
+
+The owner provided a full Duolingo lesson recording as the reference for ALR-24 – ALR-26 (focus, in-lesson praise such as «Супер!», «Идеально!», «Без ошибок! Это вообще законно?», «Вот это я молодец!», the Trial offer screen, its short copy and the reminder before the Trial ends). **Not yet studied:** the file was not found on this Mac (Desktop and the readable folders; Downloads is not readable to the agent). Study it before the ALR-24 design and record the findings here, in the same form as "References studied" above. Copy is adapted, never copied: no gems, no claims we cannot prove.
+
+### What already exists (code, `origin/main` `229f4687e`)
+
+| Piece | Where | Gap for this brief |
+|---|---|---|
+| Praise on correct runs | `course-v3.html` `comboPop` (:5506), fired every 5 correct answers in a row (:5498), plus `edgeGlow` (:5504) at 3/5/10 | Fires at 5, 10, 15 … with no per-lesson cap; full-screen overlay with sound; copy («Davom et!», «Olov kabi!») not yet tuned to the short-copy rule |
+| Per-answer reaction | `feedbackReaction` (:5348), `renderFeedbackCharacter`, `reactLessonCoach` (:5420), `HSKCharacterMotion`; Android `LessonViewModel` consecutive count (:218) mirrors `Flow.streak` | Same reaction weight on every answer; Panda feedback rework is in open draft #433/#434 |
+| Lesson-end headline by accuracy | `lessonHeadline` (:5592, perfect/high/mid/low bands), `lessonMotivation` (:5612); Android `LessonCompletionCelebration.kt` (`lesson_done_perfect_*`) | Perfect lesson has a line, not its own reaction; several motivation lines are two sentences long |
+| Lesson-end chain | lesson result → streak moment (T1, #437) → goal / record (T4) → daily goal beat and level-up (T8, #444) → rank-up, one moment at a time through the arbiter | Next lesson / "see you tomorrow" pull exists in the streak moment CTA; no review of the whole chain's length |
+| Trial | `ProTrialService.eligibility/start` (`app/services/pro_trial_service.py:67,154`), risk engine `trial_risk_service.py`; web `trialFetchStatus`/`trialStart` (`course-v3.html:4011,4028`), PWA `HskPwaTrialOffer`; offered in the limit paywall (:9432 …), subscription page, profile; Android `LiTrialIntroduction`, `LimitGate`, profile | Offered only where the learner looks for it; no contextual moment |
+| Trial-end reminder | `trial_reminder_service.py`: two notices, 2 days before and on the last day (`REMINDER_DAYS = (2, 0)`), deduped in `course_user_notifications` | Delivery per channel (Telegram, PWA push, Android) to be checked in ALR-26 |
+
+### Dependencies
+
+- **Open lesson PRs.** ALR-24 and ALR-25 change the same lesson code as the open drafts #433 and #434 (Panda lesson feedback, web and Android) and the T1 – T8 chain #437 – #444 (`course-v3.html`, `course-moments.js`). Implementation starts from `main` after those land, or from an integration head the owner names; building beside them would fork the lesson UI.
+- **ALR-23 first.** Every string written in ALR-24 – ALR-27 follows the short-copy rule.
+
+### Stages (one at a time, each finished and verified before the next)
+
+1. **ALR-23 — the rule.** Done in the canonical rules (see the catalog row). From now on it applies to every new design and string.
+2. **ALR-24 — lesson focus.**
+   - Inventory every lesson card family (word, choice, listening, pronunciation, builder, match, dialogue, grammar, picture review, adaptive review, exit check) on the web (Telegram host and PWA, 320/390/430 CSS px) and Android, in UZ, RU and TJ, with screenshots.
+   - For each screen, list what is not the task, the visual focus or the primary action (frames, nested cards, borders, helper lines, duplicate labels) and remove or merge it. The header keeps progress, hearts and close; the feedback bar keeps the verdict, the correction and one button.
+   - Unchanged: grading, card order, lesson data, hearts, answer reveal, progress saving and analytics.
+   - Done when: before/after screenshots for every family, the existing lesson e2e (both web hosts, Chromium and WebKit) and Android lesson tests pass, the guards pass, and the full suite has no new failures.
+3. **ALR-25 — emotional rhythm.**
+   - Correct runs: praise at 5 and 10 in a row, at most twice per lesson, never blocking input (≤ 1.2 s, no lock, reduced-motion respected); short lines in the spirit of «Супер!», «Идеально!».
+   - Mid-lesson: one short character beat at the halfway point when the learner is doing well, inside the feedback bar, not a new overlay.
+   - Perfect lesson (0 mistakes): its own reaction at the lesson end («Без ошибок!» in spirit), from real results only.
+   - Lesson end: one clear feeling of achievement with real numbers, then one pull — the next lesson or «Ertagacha!» — through the existing arbiter so nothing stacks.
+   - Measured with existing facts: lesson completion, next-lesson start in the same session, D1 return. Android in the same stage.
+4. **ALR-26 — contextual Trial.**
+   - Server decides: a once-only `trial` moment in `course_moments`, planned only when `ProTrialService.eligibility` says eligible (the risk engine stays), at a lower priority than every streak, goal and level moment, never during a lesson, practice, paywall or checkout.
+   - Draft triggers for the owner: after a lesson with ≥ 80 % accuracy once the learner has completed at least 2 lessons; on the 2nd – 3rd day of a streak; the existing limit-paywall offer stays.
+   - Draft caps for the owner: at most one offer per 3 local days and 3 in total; two «Keyinroq» in a row stop it.
+   - Screen (to be shaped by the video): the panda, «Pro — 7 kun bepul», at most three real Pro benefits, and an honest timeline matching the existing reminders: today Pro opens, on day 5 we remind, on day 7 it ends with no charge. CTA «Sinab ko'rish» / «Попробовать» / «Санҷидан»; dismiss «Keyinroq» / «Позже» / «Баъдтар». The accept path is the existing `trialStart` (Telegram), `HskPwaTrialOffer` (PWA) and the Android Trial start.
+   - Analytics: `trial_started` with a new `source`, plus `moment_shown` / `moment_action`.
+   - Unchanged: Trial, Pro, payment and entitlement rules.
+5. **ALR-27 — copy audit of the remaining surfaces**, one surface per PR, UZ/RU/TJ together, canonical catalogs only.
 
 ## Execution queue (for the executor agent)
 
@@ -478,6 +532,7 @@ Append a "Executor report" subsection here with a table: task, branch, PR, statu
 
 ## Session log (newest first)
 
+- 2026-12-15 — Owner brief, part 2: lesson focus (ALR-24), lesson emotional rhythm (ALR-25), contextual Trial (ALR-26), and short UI copy as a permanent rule (ALR-23, written into the hsk-ai-ui Typography guideline, the skill entry and `localization/README.md`) with a copy audit of the remaining surfaces (ALR-27). Audit of the existing praise, reactions, lesson-end chain, Trial and Trial-end reminders recorded above. Gates: the owner's full Duolingo lesson recording (not found on this Mac) and the open lesson PRs #433/#434 and #437 – #444.
 - 2026-12-15 — ALR-06: the old Admin Mini App (`admin.html` user list and detail) showed the legacy bot `daily_practice_streak` (UTC day, never reset on a missed day) as "Серия"; it now shows the course streak the learner sees through the shared `visible_streak` rule, read-only and in one query per search. Remaining catalog items are data-gated or blocked: ALR-03/08 need ≥ 4 weeks of ALR-01 evidence (from 2026-12-13), ALR-09 needs reminder outcome volume, ALR-12 phase 2 delivery needs ~2 weeks of D39 shadow data (from 2026-12-14), ALR-07 waits for the Loop evaluation.
 - 2026-12-15 — Owner: keep the honest goal multiplier; no streak day may keep the old screen (T1); the work goes to an executor agent through the execution queue, the lead reviews at the end.
 - 2026-12-15 — Owner review of the first screens: Duolingo one-to-one look except the brand button; very short copy, typed when longer, a moving panda; XP in place of gems (35/140/210/350, really credited). Day-2 reference recording → ALR-16b; daily widget unlock reference → ALR-22.
