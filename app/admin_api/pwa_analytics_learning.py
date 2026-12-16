@@ -24,6 +24,7 @@ from app.services.admin_analytics_identity import analytics_user_join
 from app.services.admin_miniapp_service import (
     _activation_funnel, _duration_seconds, _lesson_attempt_durations, lesson_session_column,
     _client_session_rows, _miniapp_session_durations, _payment_attempt_funnel,
+    SERVER_SESSION_PREFIXES, SESSION_ANCHOR_EVENTS,
 )
 from app.services.course_miniapp_admin_analytics_service import (
     FOUNDATION_FUNNEL_EVENT_NAMES, build_foundation_metrics,
@@ -372,8 +373,16 @@ async def learning_metrics(db, *, period, since, now):
         Voice.status=='completed',Voice.turn_count>0,Voice.ended_at<=now,*_window(Voice.started_at,detail_since,now)))
     durations=[seconds for start,end in voice_rows for seconds in [_duration_seconds(start,end)] if seconds] if voice_rows is not None else None
     # Only Mini App sessions (ids the client sent); server-made ids are not sessions.
+    # Restrict before the sentinel read: unrelated server IDs must not exhaust
+    # the client-session limit. Canonical ownership also joins legacy anchors.
+    client_sessions=select(User.id.label('account'),Event.session_id.label('session'))\
+        .select_from(Event).join(User,owner(Event)).where(
+            Event.event_name.in_(SESSION_ANCHOR_EVENTS),Event.session_id.is_not(None),Event.session_id!='',
+            *[~Event.session_id.startswith(prefix,autoescape=True) for prefix in SERVER_SESSION_PREFIXES],
+            *_window(Event.created_at,detail_since,now)).distinct().subquery()
     session_rows=await bounded_rows(db,select(User.id,Event.session_id,Event.event_name,Event.created_at)
-        .select_from(Event).join(User,owner(Event)).where(Event.session_id.is_not(None),Event.session_id!='',
+        .select_from(Event).join(User,owner(Event)).join(client_sessions,and_(
+            client_sessions.c.account==User.id,client_sessions.c.session==Event.session_id)).where(
             *_window(Event.created_at,detail_since,now)).order_by(Event.created_at,Event.id))
     sessions,session_durations=_miniapp_session_durations(_client_session_rows(session_rows)) if session_rows is not None else (None,None)
     # Android starts pair with the next Android completion of the same lesson

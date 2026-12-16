@@ -14,6 +14,7 @@ from app.db.models.subscription_entry_event import SubscriptionEntryEvent as Ent
 from app.db.models.user import User
 from app.services.admin_miniapp_service import _payment_user_join
 from app.services.hsk30_unlock_service import HSK30_UNLOCK_PLAN_TYPE
+from app.services.lava.ledger import GRANTED_STATUSES
 from app.services.subscription_currency_service import DEFAULT_USD_CNY_RATE, DEFAULT_VISA_LOCAL_RATES
 from app.services.subscription_entry_analytics_service import SubscriptionEntryAnalyticsService as Sources
 
@@ -84,11 +85,11 @@ async def lava_metrics(db, *, since, now, platform="overall"):
     excluded from approved revenue because their status is not approved."""
     scope = [] if platform == "overall" else [LavaInvoice.source == LAVA_PLATFORM_SOURCES[platform]]
     active=int(await db.scalar(select(func.count(LavaInvoice.id)).where(
-        LavaInvoice.kind.in_(('first','external')),LavaInvoice.status=='paid',
+        LavaInvoice.kind.in_(('first','external')),LavaInvoice.status.in_(GRANTED_STATUSES),
         or_(LavaInvoice.subscription_status.is_(None),LavaInvoice.subscription_status=='active'),
         *scope)) or 0)
     row=(await db.execute(select(
-        func.count().filter(and_(LavaInvoice.kind=='renewal',LavaInvoice.status=='paid',
+        func.count().filter(and_(LavaInvoice.kind=='renewal',LavaInvoice.status.in_(GRANTED_STATUSES),
                                  *_window(LavaInvoice.paid_at,since,now))),
         func.count().filter(and_(LavaInvoice.kind!='renewal',LavaInvoice.subscription_status=='cancelled',
                                  *_window(LavaInvoice.cancelled_at,since,now))),

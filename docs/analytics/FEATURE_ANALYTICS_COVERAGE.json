@@ -1758,7 +1758,7 @@
       "platforms": {
         "android": {
           "status": "not_instrumented",
-          "reason": "The session grouping combines all CME session IDs and lacks complete Android session provenance."
+          "reason": "Browser sessions require client-sent anchors; server-generated feature IDs are excluded before the V10 detail limit. Android has no browser-session writer, so this remains Overall-only."
         },
         "telegram": {
           "status": "not_instrumented",

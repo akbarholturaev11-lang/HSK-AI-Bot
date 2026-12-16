@@ -312,6 +312,70 @@ class CompleteAnalyticsTests(AnalyticsProjectionTests):
         self.assertEqual(len(ids),result['metrics']['expiring_pro'])
 
 class AnalyticsDefinitionTests(AnalyticsProjectionTests):
+    async def test_server_session_ids_do_not_exhaust_the_client_session_detail_limit(self):
+        from unittest.mock import patch
+        from app.admin_api.pwa_analytics_learning import learning_metrics
+
+        started = NOW - timedelta(hours=2)
+        async with self.sessions() as db:
+            db.add_all([
+                Event(user_id=1, event_name='miniapp_opened', session_id='client-sid', created_at=started),
+                Event(user_id=1, event_name='lesson_completed', session_id='client-sid',
+                      created_at=started + timedelta(minutes=2)),
+                # Another account cannot borrow account 1's session anchor.
+                *[Event(user_id=2, event_name='voice_started', session_id='client-sid',
+                        created_at=started + timedelta(seconds=i)) for i in range(4)],
+                Event(user_id=1, event_name='test_started', session_id='practice:1:tests:test:day:v5', created_at=started),
+                Event(user_id=1, event_name='test_started', session_id='hsk-exam:1:hsk1:v1:hash', created_at=started),
+                Event(user_id=1, event_name='mistake_review_started', session_id='mistake-review:1:v3:hash', created_at=started),
+            ])
+            await db.commit()
+            with patch('app.admin_api.pwa_analytics_learning.DETAIL_LIMIT', 3):
+                result = await learning_metrics(db, period='weekly', since=NOW-timedelta(days=7), now=NOW)
+            self.assertEqual((result['sessions'], result['session_seconds']), (1, 120))
+            self.assertFalse(result['detail_limited'])
+
+            db.add_all([Event(user_id=1, event_name='card_seen', session_id='client-sid',
+                             created_at=started + timedelta(minutes=i)) for i in (3, 4)])
+            await db.commit()
+            with patch('app.admin_api.pwa_analytics_learning.DETAIL_LIMIT', 3):
+                limited = await learning_metrics(db, period='weekly', since=NOW-timedelta(days=7), now=NOW)
+            self.assertIsNone(limited['sessions'])
+            self.assertTrue(limited['detail_limited'])
+
+    async def test_android_skip_test_is_counted_without_an_unrelated_tagged_event(self):
+        from app.admin_api.pwa_analytics_course_platform import course_platform_metrics
+
+        async with self.sessions() as db:
+            (await db.get(User, 1)).created_at = NOW-timedelta(days=10)
+            db.add(Event(user_id=1, event_name='test_completed', source='android_course_skip_test',
+                         created_at=NOW-timedelta(hours=2), payload_json='{}'))
+            await db.commit()
+            android = await course_platform_metrics(db, platform='android', since=NOW-timedelta(days=7), now=NOW)
+            telegram = await course_platform_metrics(db, platform='telegram', since=NOW-timedelta(days=7), now=NOW)
+        self.assertEqual(android['features'], [{'key': 'tests', 'paid': 0, 'free': 1}])
+        self.assertIsNone(telegram['features'])
+
+    async def test_won_chargebacks_rejoin_the_active_and_renewal_lava_counts(self):
+        from app.admin_api.pwa_analytics_finance import lava_metrics
+        from app.db.models.lava import LavaInvoice
+
+        recent = NOW-timedelta(days=1)
+        def invoice(letter, kind, *, source='android', status='chargeback_won', subscription_status='active'):
+            return LavaInvoice(contract_id=letter*36, kind=kind, user_id=1, plan_type='1_month', currency='USD',
+                source=source, status=status, subscription_status=subscription_status,
+                paid_at=recent, created_at=recent, updated_at=recent)
+        async with self.sessions() as db:
+            db.add_all([invoice('w', 'first'), invoice('r', 'renewal'), invoice('p', 'first', source='pwa'),
+                        invoice('c', 'first', subscription_status='cancelled'),
+                        invoice('o', 'first', status='chargeback_open'),
+                        invoice('l', 'first', status='chargeback_lost')])
+            await db.commit()
+            overall = await lava_metrics(db, since=NOW-timedelta(days=7), now=NOW)
+            android = await lava_metrics(db, since=NOW-timedelta(days=7), now=NOW, platform='android')
+        self.assertEqual((overall['active_subscriptions'], overall['renewals']), (2, 1))
+        self.assertEqual((android['active_subscriptions'], android['renewals']), (1, 1))
+
     async def test_retention_maturity_and_exact_window_boundaries(self):
         from app.admin_api.pwa_analytics_learning import retention
         async with self.sessions() as db:

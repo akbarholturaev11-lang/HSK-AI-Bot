@@ -226,13 +226,21 @@ async def course_platform_metrics(db, *, platform, since, now):
         Event.event_name.in_(SERVER_ONLY_TAGGED), client_tag(platform), Event.created_at <= now))
     attributed = [client_tag(platform), Event.created_at >= boundary] if boundary else None
     since_iso = boundary.isoformat() if boundary else None
+    skip_since = None
+    if platform == 'android' and boundary is None:
+        skip_since = await db.scalar(select(func.min(Event.created_at)).where(
+            Event.event_name == 'test_completed', Event.source == ANDROID_SKIP_TEST_SOURCE, Event.created_at <= now))
 
-    attributed_since = {'features': since_iso}
+    attributed_since = {'features': since_iso or (skip_since.isoformat() if skip_since else None)}
     features = None
-    if attributed is not None:
+    if attributed is not None or skip_since is not None:
         paid = _user_segment_clause('paid', now=now)
         features = []
         for key, names in FEATURE_EVENTS:
+            # The skip-test route is sufficient evidence for tests by itself;
+            # unrelated tagged learning must not be required first.
+            if attributed is None and key != 'tests':
+                continue
             conditions = attributed
             if platform == 'android' and key == 'lessons':
                 lessons_since = await db.scalar(select(func.min(Event.created_at)).where(
@@ -242,7 +250,8 @@ async def course_platform_metrics(db, *, platform, since, now):
                 names, conditions = (ANDROID_LESSON_STARTED,), [client_tag(platform), Event.created_at >= lessons_since]
                 attributed_since['features_lessons'] = lessons_since.isoformat()
             if platform == 'android' and key == 'tests':
-                conditions = [or_(and_(*attributed), Event.source == ANDROID_SKIP_TEST_SOURCE)]
+                skip_test = and_(Event.event_name == 'test_completed', Event.source == ANDROID_SKIP_TEST_SOURCE)
+                conditions = [or_(and_(*attributed), skip_test) if attributed is not None else skip_test]
             values = (await db.execute(select(func.count(func.distinct(User.id)).filter(paid),
                 func.count(func.distinct(User.id)).filter(~paid)).select_from(Event).join(User, owner(Event))
                 .where(Event.event_name.in_(names), *conditions, *_window(Event.created_at, detail_since, now),
