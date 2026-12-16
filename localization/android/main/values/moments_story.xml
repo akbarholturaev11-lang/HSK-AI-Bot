@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- ALR-30 (owner 2026-12-15): the year in review and the month's recap as
          story cards. [..] marks the highlighted figure; %1$s is the period. -->
     <string name="moments_story_close">Yopish</string>
@@ -43,20 +43,22 @@
     <string name="moments_story_reveal">Moment keldi. Natijani ochamizmi?</string>
     <string name="moments_story_summary_year">Yilingizni ulashing!</string>
     <string name="moments_story_summary_month">Oyingizni ulashing!</string>
-    <plurals name="moments_story_tile_days">
+    <!-- A share tile sits under its number, so the label carries no %d;
+         ImpliedQuantity is ignored for the three tile labels only. -->
+    <plurals name="moments_story_tile_days" tools:ignore="ImpliedQuantity">
         <item quantity="one">kun</item>
         <item quantity="few">kun</item>
         <item quantity="many">kun</item>
         <item quantity="other">kun</item>
     </plurals>
-    <plurals name="moments_story_tile_lessons">
+    <plurals name="moments_story_tile_lessons" tools:ignore="ImpliedQuantity">
         <item quantity="one">dars</item>
         <item quantity="few">dars</item>
         <item quantity="many">dars</item>
         <item quantity="other">dars</item>
     </plurals>
     <string name="moments_story_tile_xp">XP</string>
-    <plurals name="moments_story_tile_words">
+    <plurals name="moments_story_tile_words" tools:ignore="ImpliedQuantity">
         <item quantity="one">yangi so\'z</item>
         <item quantity="few">yangi so\'z</item>
         <item quantity="many">yangi so\'z</item>

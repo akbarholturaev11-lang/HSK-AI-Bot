@@ -715,8 +715,8 @@ internal fun ShareCard(period: StoryPeriod, story: YearStory, tiles: List<YearSt
             )
             drawSparkles(1f)
         }
-        Pedestal(pal, Modifier.align(Alignment.TopCenter).offset(y = 392.dp))
-        Box(Modifier.align(Alignment.TopCenter).offset(y = 210.dp).size(170.dp, 187.dp)) {
+        Pedestal(pal, Modifier.align(Alignment.TopCenter).offset(y = 356.dp))
+        Box(Modifier.align(Alignment.TopCenter).offset(y = 176.dp).size(170.dp, 187.dp)) {
             PandaCompanion(scene = StoryLook.scene(story.card), modifier = Modifier.fillMaxSize(), allowMotion = false)
         }
         Row(Modifier.padding(18.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -730,21 +730,21 @@ internal fun ShareCard(period: StoryPeriod, story: YearStory, tiles: List<YearSt
             Text(StoryText.tag(r, period).uppercase(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
         }
         Column(
-            modifier = Modifier.fillMaxWidth().offset(y = 452.dp).padding(horizontal = 18.dp),
+            modifier = Modifier.fillMaxWidth().offset(y = 414.dp).padding(horizontal = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(big, color = pal.ink, fontSize = if (big.length > 8) 30.sp else 46.sp, fontWeight = FontWeight.Black, maxLines = 1)
+            Text(big, color = pal.ink, fontSize = if (big.length > 8) 28.sp else 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.Black, maxLines = 1)
             Text(
                 StoryText.shareLine(r, period, story, days),
                 color = Ink, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center, maxLines = 2,
             )
             if (summary && tiles.isNotEmpty()) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
                 tiles.take(4).chunked(2).forEach { row ->
-                    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { t ->
-                            Column(Modifier.weight(1f).background(pal.soft, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                            Column(Modifier.weight(1f).background(pal.soft, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 4.dp)) {
                                 Text(StoryText.group(t.number), color = pal.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(StoryText.tile(r, t), color = InkSoft, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                             }
