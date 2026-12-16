@@ -1161,8 +1161,11 @@
       shareImage(story, item).then(function (blob) {
         var img = box.querySelector(".mo-st-prev");
         if (!blob || !img || !box.isConnected) return;
-        img.src = root.URL.createObjectURL(blob);
-        img.hidden = false;
+        return dataUrl(blob).then(function (url) {
+          if (!box.isConnected) return;
+          img.src = url;
+          img.hidden = false;
+        });
       }).catch(function () {});
     }
     countUp(box);
@@ -1241,15 +1244,23 @@
       if (svg.indexOf("xmlns=") < 0) svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
       /* The guide's smile eyes are a hidden state (pages switch them with CSS). */
       svg = svg.replace(/<g class="pd-smile">[\s\S]*?<\/g>/g, "");
+      /* WebKit (iPhone PWA) gives an SVG image with a percentage or missing size
+         no intrinsic size, so it cannot be drawn: pin pixels from the viewBox. */
+      svg = svg.replace(/<svg\b[^>]*>/, function (tag) {
+        var box = /viewBox="([^"]+)"/.exec(tag), parts = box ? box[1].split(/[\s,]+/).map(Number) : [0, 0, 100, 110];
+        var w = Math.round((parts[2] || 100) * 6), h = Math.round((parts[3] || 110) * 6);
+        return tag.replace(/\s(width|height)="[^"]*"/g, "").replace("<svg", '<svg width="' + w + '" height="' + h + '"');
+      });
       /* The pack's CSS opacities, inline: an image has no stylesheet. */
       /* (only where the tag has none yet: a second attribute breaks the XML). */
       svg = svg.replace(/class="hc-depth"(?![^>]*\sopacity=)/g, 'class="hc-depth" opacity=".26"')
         .replace(/class="hc-highlight"(?![^>]*\sopacity=)/g, 'class="hc-highlight" opacity=".72"')
         .replace(/class="hc-shadow"(?![^>]*\sopacity=)/g, 'class="hc-shadow" opacity=".18"');
-      var img = new root.Image(), url = root.URL.createObjectURL(new root.Blob([svg], { type: "image/svg+xml" }));
-      img.onload = function () { resolve(img); setTimeout(function () { root.URL.revokeObjectURL(url); }, 0); };
+      /* A data URL, not a blob URL: the iPhone PWA's WebKit will not load an SVG blob. */
+      var img = new root.Image();
+      img.onload = function () { resolve(img); };
       img.onerror = function () { reject(new Error("svg")); };
-      img.src = url;
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     });
   }
   function roundRect(ctx, x, y, w, h, r) {
@@ -1327,6 +1338,15 @@
       return new Promise(function (resolve) { canvas.toBlob(function (blob) { resolve(blob); }, "image/png"); });
     });
   }
+  /* Blob -> data URL, for images WebKit shows inside the installed PWA. */
+  function dataUrl(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new root.FileReader();
+      reader.onload = function () { resolve(String(reader.result)); };
+      reader.onerror = function () { reject(new Error("read")); };
+      reader.readAsDataURL(blob);
+    });
+  }
   function storyShare(item) {
     var story = active && active.story;
     if (!story) return;
@@ -1351,7 +1371,7 @@
     var sheet = root.document.createElement("div");
     sheet.className = "mo-st-sheet";
     sheet.innerHTML = '<img alt=""><p>' + esc(c.save) + '</p><button type="button" class="mo-st-main">' + esc(c.share) + "</button>";
-    sheet.querySelector("img").src = root.URL.createObjectURL(blob);
+    dataUrl(blob).then(function (url) { sheet.querySelector("img").src = url; });
     sheet.addEventListener("click", function (event) { if (event.target === sheet) sheet.remove(); });
     sheet.querySelector("button").addEventListener("click", function (event) { event.stopPropagation(); share(); });
     box.appendChild(sheet);
