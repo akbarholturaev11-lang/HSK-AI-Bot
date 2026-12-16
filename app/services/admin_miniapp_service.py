@@ -15,7 +15,7 @@ from app.db.models.ai_usage import AIUsageEvent
 from app.db.models.bot_feedback import BotFeedback
 from app.db.models.bot_reachability_event import BotReachabilityEvent
 from app.db.models.conversion_funnel_event import ConversionFunnelEvent
-from app.db.models.course_miniapp_event import CourseMiniAppEvent
+from app.db.models.course_miniapp_event import CLIENT_COURSE_MINIAPP_EVENT_NAMES, CourseMiniAppEvent
 from app.db.models.course_miniapp_profile import CourseMiniAppProfile
 from app.db.models.course_xp_event import CourseXpEvent
 from app.db.models.message import Message
@@ -249,6 +249,16 @@ def _payment_attempt_funnel(rows: list[tuple]) -> dict:
     }
 
 
+# A lesson open on any client. Android writes its own server-only name (R1);
+# it is a start like the Mini App and PWA `lesson_started`.
+ACTIVATION_LESSON_STARTS = frozenset({"lesson_started", "android_lesson_started"})
+
+
+def _onboarded_on_android(payload: dict) -> bool:
+    """The Android onboarding route sets the final `client` key itself."""
+    return payload.get("client") == "android"
+
+
 def _activation_funnel(rows: list[tuple], *, now: datetime) -> dict:
     events_by_user: dict[int, list[tuple[str, datetime, dict]]] = defaultdict(list)
     for row in rows:
@@ -276,21 +286,24 @@ def _activation_funnel(rows: list[tuple], *, now: datetime) -> dict:
         }
         for events in cohort.values():
             events.sort(key=lambda item: item[1])
-            onboarding_at = next(
-                (at for name, at, _payload in events if name == "onboarding_completed"),
+            onboarding = next(
+                ((at, payload) for name, at, payload in events if name == "onboarding_completed"),
                 None,
             )
-            if not onboarding_at:
+            if not onboarding:
                 continue
+            onboarding_at, onboarding_payload = onboarding
             result["onboarded"] += 1
             if onboarding_at <= now - timedelta(minutes=2):
                 result["lesson_started_eligible"] += 1
                 if any(
-                    name == "lesson_started" and onboarding_at <= at <= onboarding_at + timedelta(minutes=2)
+                    name in ACTIVATION_LESSON_STARTS and onboarding_at <= at <= onboarding_at + timedelta(minutes=2)
                     for name, at, _payload in events
                 ):
                     result["lesson_started_2m"] += 1
-            if onboarding_at <= now - timedelta(minutes=15):
+            # No Android route writes `section_completed`: an Android anchor
+            # could never reach this step, so it is outside its cohort.
+            if onboarding_at <= now - timedelta(minutes=15) and not _onboarded_on_android(onboarding_payload):
                 result["section_completed_eligible"] += 1
                 if any(
                     name == "section_completed" and onboarding_at <= at <= onboarding_at + timedelta(minutes=15)
@@ -1072,6 +1085,23 @@ def _duration_seconds(start: datetime | None, end: datetime | None, *, cap_secon
     return seconds
 
 
+# Android lessons: the server-only start (one per account, level, lesson and
+# UTC day) has no session, and each completion carries its own event id as the
+# session, so neither side can match by session. Readers fold both onto this
+# key and the completion pairs with the latest Android start of that lesson.
+ANDROID_LESSON_SOURCE = "android_course"
+ANDROID_LESSON_SESSION = "android-lesson"
+LESSON_START_NAMES = frozenset({"lesson_started", "android_lesson_started"})
+
+
+def lesson_session_column(model):
+    """The lesson-timing session: Android rows fold onto one pairing key."""
+    return case(
+        (model.source == ANDROID_LESSON_SOURCE, literal(ANDROID_LESSON_SESSION)),
+        else_=model.session_id,
+    )
+
+
 def _lesson_attempt_durations(
     rows: list[tuple],
     *,
@@ -1092,9 +1122,9 @@ def _lesson_attempt_durations(
     for events in grouped.values():
         starts: dict[str | None, datetime] = {}
         last_completion_at: datetime | None = None
-        events.sort(key=lambda item: (item[0], 0 if item[1] == "lesson_started" else 1))
+        events.sort(key=lambda item: (item[0], 0 if item[1] in LESSON_START_NAMES else 1))
         for created, event_name, session_id in events:
-            if event_name == "lesson_started":
+            if event_name in LESSON_START_NAMES:
                 starts[session_id] = created
                 continue
             if event_name not in completed_names:
@@ -1118,6 +1148,33 @@ def _lesson_attempt_durations(
                 durations.append(seconds)
                 last_completion_at = created
     return durations
+
+
+# A Mini App session is a session id that the Mini App itself sent: on a
+# client telemetry event or on the course map open (its `sid`). Server rows
+# that carry the same id (a lesson completion) extend that session; ids the
+# server makes up on its own (the "lesson-start" grant, a practice feature key,
+# a voice or practice session, an Android or Desktop completion's event id)
+# are never a session by themselves.
+SESSION_ANCHOR_EVENTS = frozenset((*CLIENT_COURSE_MINIAPP_EVENT_NAMES, "miniapp_opened"))
+# These feature-attempt IDs are generated by the practice, exam and mistake
+# services, whose start names are also accepted as browser telemetry.
+SERVER_SESSION_PREFIXES = ("practice:", "hsk-exam:", "mistake-review:")
+
+
+def _client_session_rows(rows: list[tuple]) -> list[tuple]:
+    """(account, session, event, time) rows -> (account, session, time) rows of client sessions."""
+    anchored = {
+        (analytics_identity(account), str(session_id))
+        for account, session_id, event_name, _created in rows
+        if account and session_id and event_name in SESSION_ANCHOR_EVENTS
+        and not str(session_id).startswith(SERVER_SESSION_PREFIXES)
+    }
+    return [
+        (account, session_id, created)
+        for account, session_id, _event_name, created in rows
+        if account and session_id and (analytics_identity(account), str(session_id)) in anchored
+    ]
 
 
 def _miniapp_session_durations(rows: list[tuple], *, idle_minutes: int = 30) -> tuple[int, list[int]]:
@@ -2377,6 +2434,7 @@ class AdminMiniAppService:
         event_names = (
             "onboarding_completed",
             "lesson_started",
+            "android_lesson_started",
             "section_completed",
             "lesson_completed",
             "book_lesson_completed",
@@ -2454,11 +2512,12 @@ class AdminMiniAppService:
                 select(
                     analytics_account_key(CourseMiniAppEvent).label("telegram_id"),
                     CourseMiniAppEvent.session_id,
+                    CourseMiniAppEvent.event_name,
                     CourseMiniAppEvent.created_at,
                 ).where(*conditions)
             )
         ).all()
-        sessions, durations = _miniapp_session_durations([tuple(row) for row in rows])
+        sessions, durations = _miniapp_session_durations(_client_session_rows([tuple(row) for row in rows]))
         avg_seconds = round(sum(durations) / len(durations)) if durations else 0
         return {
             "sessions": sessions,
@@ -2472,6 +2531,7 @@ class AdminMiniAppService:
     async def _lesson_time(self, *, since: datetime | None) -> dict:
         event_names = (
             "lesson_started",
+            "android_lesson_started",
             "book_lesson_completed",
             "lesson_completed",
         )
@@ -2485,7 +2545,7 @@ class AdminMiniAppService:
                     CourseMiniAppEvent.level,
                     CourseMiniAppEvent.lesson_id,
                     CourseMiniAppEvent.lesson_order,
-                    CourseMiniAppEvent.session_id,
+                    lesson_session_column(CourseMiniAppEvent),
                     CourseMiniAppEvent.event_name,
                     CourseMiniAppEvent.created_at,
                 ).where(*conditions)
