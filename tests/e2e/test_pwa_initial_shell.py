@@ -246,6 +246,7 @@ def test_every_learner_icon_draws_from_the_app_subset_and_a_missing_one_falls_ba
     classes, quoted = builder.used_icons(set(rules))
     used = sorted(set(classes) | quoted)
     assert len(classes) >= 70 and "abacus" not in used
+    assert "transform" not in quoted  # An SVG attribute, not a learner icon.
     with pw.sync_playwright() as playwright:
         browser, page, fixture, errors = launch(playwright, None)
         cdn = []

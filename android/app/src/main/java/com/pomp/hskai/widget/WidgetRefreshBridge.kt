@@ -24,6 +24,11 @@ internal fun widgetSnapshot(map: CourseMap, fetchedAt: Long, zoneId: String) = W
     streakRecordedToday = map.progress.localDate?.let { day ->
         day == (map.today?.localDay ?: map.progress.localDate) && day in map.progress.weekActivityDates
     } ?: false,
+    looksUnlocked = map.progress.widgetLooks
+        ?.takeIf { it.total == WidgetArt.UNLOCK_ORDER.size && it.unlocked in 0..it.total }?.unlocked,
+    newestLookDay = map.progress.widgetLooks?.newestDay,
+    special = map.progress.widgetSpecial?.kind?.takeIf { it.isNotBlank() },
+    specialStreak = map.progress.widgetSpecial?.streak?.coerceAtLeast(0) ?: 0,
 )
 
 /** Live passive reads only: no Room replay, consent, notification or learning event. */

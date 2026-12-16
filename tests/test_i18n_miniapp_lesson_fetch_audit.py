@@ -27,9 +27,10 @@ class MiniAppLessonFetchIntentTests(unittest.TestCase):
         ]
         self.assertEqual([row["intent"] for row in report["calls"]], expected)
         self.assertTrue(all(row["cost_sensitive"] for row in report["calls"]))
+        # Re-anchored 2026-12-15 after merging #434 with emotional-moments prep.
         self.assertEqual(
             [row["line"] for row in report["calls"]],
-            [2927, 4014, 5206],
+            [2930, 4032, 5228],
         )
         self.assertIn('fetch("/api/v3/lesson/sales-preview"', self.source)
         self.assertIn('fetch("/api/v3/lesson/foundation"', self.source)

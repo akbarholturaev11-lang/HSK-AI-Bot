@@ -1,8 +1,7 @@
 /* HSK AI Pro panda — reusable, visual-only Pro/Trial mascot with effects.
  *
- * The drawing is the canonical course panda exactly as the inline Pro sheet
- * draws it (course_v3_data/iphone-pwa-inline-pro.js pandaSvg; same head, ears,
- * body, colours and breathing). No new character is introduced.
+ * Prefer the shared canonical drawing; retain the old static fallback when
+ * the optional character pack is not available (e.g. a cached public page).
  *
  * API (no globals other than window.HSKProPanda):
  *   HSKProPanda.render(pose)             -> markup string ("pro" | "celebrate" | "read")
@@ -96,7 +95,8 @@
     seq+=1;
     return "<div class=\"hpp\" data-pose=\""+pose+"\" aria-hidden=\"true\">"
       +"<span class=\"hpp-halo\"></span>"
-      +"<span class=\"hpp-figure\">"+pandaSvg(pose,"hppCard"+seq)+"</span>"
+      +"<span class=\"hpp-figure\">"+(global.HSKCharacters&&global.HSKCharacters.pandaWardrobe
+        ?global.HSKCharacters.pandaWardrobe("pro",pose):pandaSvg(pose,"hppCard"+seq))+"</span>"
       +"<span class=\"hpp-sparks\"></span></div>";
   }
   function burst(el){

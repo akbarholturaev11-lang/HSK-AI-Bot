@@ -132,6 +132,7 @@
      colors and motion) in a pose that belongs to each Pro moment. Local SVG,
      no network/font dependency, identical on course and practice pages. */
   function pandaSvg(pose) {
+    if(window.HSKCharacters&&window.HSKCharacters.pandaWardrobe)return window.HSKCharacters.pandaWardrobe("offer",pose);
     var INK="#2B2620",MOUTH="#8E3A31",TONGUE="#E07B72",BLUSH="#F5B8C0",GOLD="#E9A916",FACE="#FFFDF7",CREAM="#FFF4DE",DEEP="#D4B27C";
     if (["celebrate","gift","read"].indexOf(pose)<0) pose="pro";
     var celebrate=pose==="celebrate", py=pose==="read"?36.2:34.8;

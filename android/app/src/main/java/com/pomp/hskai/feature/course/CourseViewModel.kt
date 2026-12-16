@@ -24,6 +24,8 @@ data class CourseUiState(
     val error: ApiError? = null,
     val isOpeningChest: Boolean = false,
     val chestRewardXp: Int? = null,
+    /** ALR-10: the chest gave a freeze rather than XP (`reward_type == "freeze"`). */
+    val chestRewardIsFreeze: Boolean = false,
     val chestError: ApiError? = null,
     val isSwitchingTrack: Boolean = false,
     val trackError: ApiError? = null,
@@ -294,6 +296,7 @@ class CourseViewModel(
                             it.copy(
                                 isOpeningChest = false,
                                 chestRewardXp = result.value.rewardValue.coerceAtLeast(0),
+                                chestRewardIsFreeze = result.value.rewardType == "freeze",
                                 chestError = null,
                             )
                         }
@@ -319,7 +322,7 @@ class CourseViewModel(
     }
 
     fun consumeChestReward() {
-        _state.update { it.copy(chestRewardXp = null) }
+        _state.update { it.copy(chestRewardXp = null, chestRewardIsFreeze = false) }
     }
 
     fun consumeLessonUnlock() {

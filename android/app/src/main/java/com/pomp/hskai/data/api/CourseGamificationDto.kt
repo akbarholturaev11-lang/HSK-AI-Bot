@@ -32,6 +32,89 @@ data class CourseGamificationDto(
     @SerialName("weekly_reset_seconds") val weeklyResetSeconds: Int = 0,
     @SerialName("energy") val energy: CourseEnergyDto = CourseEnergyDto(),
     @SerialName("reward_chest") val rewardChest: RewardChestDto? = null,
+    /** ALR-15: at most one once-only moment the server decided to show today. */
+    @SerialName("moment") val moment: CourseMomentDto? = null,
+    /** XP the server credited this completion for reaching the streak goal (ALR-17). */
+    @SerialName("goal_xp") val goalXp: Int = 0,
+    /** ALR-05: the freeze reserve and this week's days a freeze or a repair kept. */
+    @SerialName("streak_freezes") val streakFreezes: StreakFreezesDto? = null,
+    /** ALR-05: the Pro learner's monthly repair, when the server offers one. */
+    @SerialName("streak_repair") val streakRepair: StreakRepairDto? = null,
+    /** ALR-05: missed days a freeze covered in this completion. */
+    @SerialName("freeze_used") val freezeUsed: Int = 0,
+    /** ALR-05: 1 when this completion earned a freeze (a 7-day run). */
+    @SerialName("freeze_earned") val freezeEarned: Int = 0,
+    /** ALR-21: set only on the award that first took today's XP to the daily goal. */
+    @SerialName("daily_goal_reached") val dailyGoalReached: DailyGoalReachedDto? = null,
+)
+
+/** ALR-21: the learner's daily goal and today's XP, both the server's. */
+@Serializable
+data class DailyGoalReachedDto(
+    @SerialName("goal") val goal: Int = 0,
+    @SerialName("xp") val xp: Int = 0,
+)
+
+/** ALR-05: `course_streak_freeze.snapshot_fields`; every value is the server's. */
+@Serializable
+data class StreakFreezesDto(
+    @SerialName("count") val count: Int = 0,
+    @SerialName("max") val max: Int = 2,
+    /** This week's ISO dates a freeze or a repair kept. */
+    @SerialName("days") val days: List<String> = emptyList(),
+)
+
+/** ALR-05: the streak a repair restores and the last day the offer stands. */
+@Serializable
+data class StreakRepairDto(
+    @SerialName("streak") val streak: Int = 0,
+    @SerialName("until") val until: String? = null,
+)
+
+/**
+ * A once-only full-screen moment (`course_moments.pending_moment`). The server
+ * decides it; Android only draws it, as the Mini App and the PWA do.
+ */
+@Serializable
+data class CourseMomentDto(
+    @SerialName("kind") val kind: String = "",
+    @SerialName("key") val key: String = "",
+    @SerialName("trigger") val trigger: String? = null,
+    @SerialName("previous_streak") val previousStreak: Int = 0,
+    @SerialName("ask_goal") val askGoal: Boolean = false,
+    @SerialName("goal") val goal: MomentGoalDto? = null,
+    /** ALR-19: the year a `year:YYYY` review moment is about. */
+    @SerialName("year") val year: Int? = null,
+    /** ALR-18: the streak a `goal_reached` or `record` moment marks. */
+    @SerialName("streak") val streak: Int = 0,
+    /** ALR-18: the goal XP the server credited for `goal_reached`. */
+    @SerialName("xp") val xp: Int = 0,
+    /** ALR-18: the larger goals offered after `goal_reached`. */
+    @SerialName("next_choices") val nextChoices: List<Int> = emptyList(),
+    @SerialName("previous_longest") val previousLongest: Int = 0,
+    /** ALR-05: how many missed days the freeze covered (`freeze_used`). */
+    @SerialName("days") val days: Int = 0,
+    /** ALR-05: freezes left after a `freeze_used` moment. */
+    @SerialName("remaining") val remaining: Int = 0,
+    /**
+     * ALR-20: a `recap` moment's period (`week` or `month`) and its first and
+     * last day (ISO); its facts ride on [days], [xp], [lessons], [words] and
+     * [longestStreak], all counted by the server (`course_recap`).
+     */
+    @SerialName("period") val period: String? = null,
+    @SerialName("start") val start: String? = null,
+    @SerialName("end") val end: String? = null,
+    @SerialName("lessons") val lessons: Int = 0,
+    @SerialName("words") val words: Int = 0,
+    @SerialName("longest_streak") val longestStreak: Int = 0,
+)
+
+/** The streak-goal offer that follows an ignition; the XP is the server's own. */
+@Serializable
+data class MomentGoalDto(
+    @SerialName("current") val current: Int? = null,
+    @SerialName("choices") val choices: List<Int> = emptyList(),
+    @SerialName("xp") val xp: Map<String, Int> = emptyMap(),
 )
 
 @Serializable
