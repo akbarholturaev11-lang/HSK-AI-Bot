@@ -127,7 +127,14 @@ class ProPandaContractTests(unittest.TestCase):
         self.assertIn(".hpp-bounce{animation:hpp-bounce .8s ease-in-out 3}", PANDA_CSS)
 
     def test_android_reuses_the_course_panda(self):
-        self.assertIn("CoursePandaMascot(", PRO_PANDA_KT)
+        course = (ANDROID / "feature/course/PandaMascot.kt").read_text(encoding="utf-8")
+        scene = (ANDROID / "core/design/components/PandaScene.kt").read_text(encoding="utf-8")
+        lesson = (ANDROID / "feature/lesson/LessonBubble.kt").read_text(encoding="utf-8")
+        self.assertIn("PandaCompanion(", course)
+        self.assertIn("PandaCompanion(", PRO_PANDA_KT)
+        self.assertIn("PandaLessonStage(", scene)
+        self.assertIn("PandaLessonStage(", lesson)
+        self.assertIn("PandaScene.ProCelebration else PandaScene.Pro", PRO_PANDA_KT)
         self.assertIn("clearAndSetSemantics", PRO_PANDA_KT)
         self.assertIn("hskMotionOff(context)", PRO_PANDA_KT)
         self.assertRegex(PANDA_JS, r"i<8;")

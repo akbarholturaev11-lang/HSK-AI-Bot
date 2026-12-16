@@ -17,4 +17,7 @@
     <string name="widget_duo_streak_safe">Силсила нигоҳ дошта шуд!</string>
     <string name="widget_duo_see_tomorrow">То пагоҳ!</string>
     <string name="widget_duo_milestone">Силсилаи олӣ!</string>
+    <string name="widget_duo_new_user">Рӯзи аввал! Фардо ҳам интизорам.</string>
+    <string name="widget_duo_comeback">Хуб шуд, ки баргаштед!</string>
+    <string name="widget_duo_streak_broken">Силсила қатъ шуд. Навашро оғоз кунем?</string>
 </resources>

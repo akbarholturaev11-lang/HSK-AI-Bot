@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
+import com.pomp.hskai.core.design.components.PandaGesture
+import com.pomp.hskai.core.design.components.PandaLessonStage
 import androidx.compose.ui.unit.Dp
 
 /*
@@ -99,6 +101,7 @@ internal fun LessonCoach(
     showCharacter: Boolean = true,
     showBubble: Boolean = true,
     characterSize: Dp = 72.dp,
+    pandaGesture: PandaGesture? = null,
     bubble: @Composable ColumnScope.() -> Unit,
 ) {
     Row(
@@ -107,7 +110,11 @@ internal fun LessonCoach(
         horizontalArrangement = Arrangement.spacedBy(PompSpacing.Medium),
     ) {
         val stage = Modifier.size(characterSize, characterSize * 1.1f)
-        if (showCharacter) LessonCharacterStage(character, mood, reaction, reactionKey, stage) else Spacer(stage)
+        when {
+            !showCharacter -> Spacer(stage)
+            pandaGesture != null -> PandaLessonStage(pandaGesture, mood, reactionKey, stage)
+            else -> LessonCharacterStage(character, mood, reaction, reactionKey, stage)
+        }
         if (showBubble) {
             Surface(
                 modifier = Modifier.weight(1f),

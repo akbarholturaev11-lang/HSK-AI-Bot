@@ -14,6 +14,7 @@ import com.pomp.hskai.R
 internal object WidgetPandaArt {
     private var sprites: List<Bitmap>? = null
     private var portrait: Bitmap? = null
+    private var cachedReward: Pair<Int, Bitmap>? = null
     private val frames = arrayOf(
         intArrayOf(33,34,193,206),intArrayOf(241,36,394,206),intArrayOf(424,29,601,206),
         intArrayOf(637,84,813,207),intArrayOf(839,32,1023,204),intArrayOf(1043,29,1224,205),
@@ -74,8 +75,31 @@ internal object WidgetPandaArt {
 
     }
 
+    /** The carousel's exact resource, only for an earned variant in its own mood.
+     * Keep the existing atlas for access states, special poses and old caches. */
+    internal fun rewardImage(access: WidgetAccess, visual: WidgetVisual): Int? {
+        val count = visual.looksUnlocked ?: return null
+        if (access != WidgetAccess.ACTIVE || count !in 1..WidgetArt.UNLOCK_ORDER.size ||
+            visual.special != null || visual.returnBand != 0 || visual.variant <= 0 ||
+            visual.personalPhase !in setOf("before_study", "study_time_reached", "completed") ||
+            (visual.streakSecured && visual.state != WidgetVisualState.COMPLETED)) return null
+        val index = WidgetArt.UNLOCK_ORDER.indexOf(visual.state to visual.variant)
+        if (index !in 0 until count) return null
+        return WidgetArt.variants(visual.state)[visual.variant].image
+    }
+
     @Synchronized
     fun bitmap(context: Context, access: WidgetAccess, visual: WidgetVisual): Bitmap {
+        rewardImage(access, visual)?.let { id ->
+            cachedReward?.takeIf { it.first == id }?.let { return it.second }
+            // 512px source -> 128px, smaller than one atlas bitmap in RemoteViews.
+            val reward = BitmapFactory.decodeResource(context.resources, id,
+                BitmapFactory.Options().apply { inScaled = false; inSampleSize = 4 })
+            if (reward != null) {
+                cachedReward = id to reward
+                return reward
+            }
+        }
         val images = sprites ?: run {
             val sheet = BitmapFactory.decodeResource(context.resources,R.drawable.widget_panda_duo_sheet,
                 BitmapFactory.Options().apply { inScaled=false })

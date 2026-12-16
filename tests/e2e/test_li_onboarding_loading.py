@@ -43,7 +43,16 @@ window.fetch = function(path) {
                   route.request.url.split("/assets/")[1].split("?")[0]).read_bytes(),
             status=200, content_type="image/jpeg",
         ))
+        # Serve the real renderer; the initial shell must keep the same geometry.
+        page.route("**/assets/characters/hsk-character-pack.js*", lambda router: router.fulfill(
+            path=Path("app/static/assets/characters/hsk-character-pack.js"),
+            content_type="application/javascript",
+        ))
         page.goto("https://hsk.test/iphone-pwa/onboarding")
+        panda = page.locator("#stage .hp-guide")
+        assert panda.is_visible()
+        assert panda.locator(".hp-scarf").count() == 1
+        assert panda.locator(".pd-notebook").count() == 1
 
         page.locator("#cta").click()
         assert page.locator(".onb-remote-state").is_visible()

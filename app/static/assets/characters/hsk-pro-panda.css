@@ -15,6 +15,7 @@
 .hpp-bounce{animation:hpp-bounce .8s ease-in-out 3}
 .hpp-blink{animation:hpp-blink 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .hpp-twinkle{animation:hpp-twinkle 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.hp-pro .hpp-breathe{animation-iteration-count:1}
 .hpp-ground{transform-box:fill-box;transform-origin:center;animation:hpp-ground 2.6s ease-in-out infinite}
 
 /* One-time spark burst: 8 small gold diamonds fly out from the panda's chest. */

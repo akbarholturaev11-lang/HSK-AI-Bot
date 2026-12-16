@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_name">HSK AI — Panda</string>
-    <string name="widget_description">Dars, XP va streak — bosh ekranda</string>
+    <string name="widget_description">Kuningizga qarab o‘zgaradigan panda va seriyangiz</string>
     <string name="widget_unlinked">Hisobni ulang</string>
     <string name="widget_stale">Yangilab olamizmi?</string>
     <string name="widget_foundation">Asoslardan boshlaymiz</string>
@@ -10,11 +10,11 @@
     <string name="widget_lesson">%1$s · %2$d-dars</string>
     <string name="widget_open">Ilovani ochish</string>
         <string name="widget_prompt_title">Vidjet o‘rnating</string>
-    <string name="widget_prompt_body">Dars, streak va kunlik holatni bosh ekrandan ko‘rib turing.</string>
+    <string name="widget_prompt_body">Panda kuningizga qarab o‘zgaradi va seriyangizni ko‘rsatadi. Har bir seriya kuni yangi panda ochiladi.</string>
     <string name="widget_prompt_install">O‘rnatish</string>
     <string name="widget_prompt_not_now">Hozir emas</string>
     <string name="widget_prompt_installed_title">Vidjet o‘rnatildi</string>
-    <string name="widget_prompt_installed_body">HSK AI endi bosh ekranda. Dars va streak holatini bir qarashda ko‘rasiz.</string>
+    <string name="widget_prompt_installed_body">HSK AI endi bosh ekranda. Panda kuningizga qarab o‘zgaradi.</string>
     <string name="widget_prompt_manual_hint">Agar tizim oynasi ochilmasa: bosh ekranni bosib turing → Vidjetlar → HSK AI.</string>
     <string name="widget_prompt_placed">Vidjet ekranga o‘rnatildi</string>
     <string name="widget_prompt_blocked_hint">Telefoningiz vidjet qo‘yishni to‘sib qo‘ydi. Sozlamalarda «Ish stoli yorliqlari» ruxsatini yoqing.</string>
@@ -65,4 +65,8 @@
     <string name="widget_completed_04">Dam oling, uddaladingiz</string>
     <string name="widget_completed_05">Kun yopildi!</string>
     <string name="widget_milestone">%1$d kun ketma-ket!</string>
+    <string name="widget_look_unlocked">Vidjet uchun yangi panda ochdingiz! Ertaga ham qayting.</string>
+    <string name="widget_look_continue">Davom etish</string>
+    <string name="widget_look_open">Ochilgan panda</string>
+    <string name="widget_look_locked">Yopiq panda</string>
 </resources>

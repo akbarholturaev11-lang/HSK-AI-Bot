@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_name">HSK AI — Панда</string>
-    <string name="widget_description">Урок, XP и серия — на главном экране</string>
+    <string name="widget_description">Панда, которая меняется вместе с вашим днём, и ваша серия</string>
     <string name="widget_unlinked">Подключите аккаунт</string>
     <string name="widget_stale">Обновим прогресс?</string>
     <string name="widget_foundation">Начнём с основ</string>
@@ -10,11 +10,11 @@
     <string name="widget_lesson">%1$s · Урок %2$d</string>
     <string name="widget_open">Открыть приложение</string>
         <string name="widget_prompt_title">Установите виджет</string>
-    <string name="widget_prompt_body">Урок, серия и прогресс дня — прямо на главном экране.</string>
+    <string name="widget_prompt_body">Панда меняется вместе с вашим днём и показывает вашу серию. Каждый день серии открывает новую панду.</string>
     <string name="widget_prompt_install">Установить</string>
     <string name="widget_prompt_not_now">Не сейчас</string>
     <string name="widget_prompt_installed_title">Виджет установлен</string>
-    <string name="widget_prompt_installed_body">HSK AI теперь на главном экране. Урок и серия всегда перед глазами.</string>
+    <string name="widget_prompt_installed_body">HSK AI теперь на главном экране. Панда меняется вместе с вашим днём.</string>
     <string name="widget_prompt_manual_hint">Если системное окно не открылось: удерживайте главный экран → Виджеты → HSK AI.</string>
     <string name="widget_prompt_placed">Виджет добавлен на экран</string>
     <string name="widget_prompt_blocked_hint">Телефон заблокировал добавление виджета. Включите в настройках разрешение «Ярлыки на рабочем столе».</string>
@@ -65,4 +65,8 @@
     <string name="widget_completed_04">Отдыхайте, вы справились</string>
     <string name="widget_completed_05">День закрыт!</string>
     <string name="widget_milestone">%1$d дней подряд!</string>
+    <string name="widget_look_unlocked">Вы открыли новую панду для виджета! Возвращайтесь и завтра.</string>
+    <string name="widget_look_continue">Далее</string>
+    <string name="widget_look_open">Открытая панда</string>
+    <string name="widget_look_locked">Закрытая панда</string>
 </resources>

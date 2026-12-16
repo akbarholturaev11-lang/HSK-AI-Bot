@@ -28,10 +28,28 @@ data class StudyPreferencesRequestDto(
      * App and 50 here.
      */
     @SerialName("daily_goal_xp") val dailyGoalXp: Int? = null,
+    /** The streak goal (7, 14, 30 or 50 days) chosen on a moment's goal screen. */
+    @SerialName("streak_target_days") val streakTargetDays: Int? = null,
+    /** A moment acknowledgement, reported through the same helper the Mini App uses. */
+    @SerialName("moment") val moment: MomentAckDto? = null,
+    /** ALR-05: the Pro learner's explicit monthly streak repair; left out otherwise. */
+    @SerialName("streak_repair") val streakRepair: Boolean? = null,
+)
+
+/**
+ * `MomentAck`: the moment key and what the learner did (`shown`, `goal`,
+ * `close`; ALR-19 adds `share` and `done` and the story card it came from).
+ */
+@Serializable
+data class MomentAckDto(
+    @SerialName("key") val key: String,
+    @SerialName("action") val action: String,
+    @SerialName("card") val card: String? = null,
 )
 
 @Serializable
 data class StudyPreferencesResponseDto(
     @SerialName("ok") val ok: Boolean = false,
     @SerialName("study_setup") val studySetup: CourseStudySetupDto? = null,
+    @SerialName("streak_target_days") val streakTargetDays: Int? = null,
 )

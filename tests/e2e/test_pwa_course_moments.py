@@ -68,3 +68,74 @@ def test_pwa_course_home_ignites_and_saves_the_goal_through_the_pwa_transport(la
             assert not errors
         finally:
             browser.close()
+
+
+DAILY = {
+    "uz": ("kun ketma-ket!", "Sizdan faxrlanaman!", "Qaytaman!"),
+    "ru": ("дней в ударе!", "Горжусь вами!", "Я вернусь!"),
+    "tj": ("рӯз пайдарпай!", "Аз шумо фахр мекунам!", "Бармегардам!"),
+}
+
+
+class DailyMomentPage(LearningPage):
+    def serve(self, route):
+        if urlsplit(route.request.url).path != "/api/v3/pwa/lesson/complete":
+            return super().serve(route)
+        # Capture and answer from the same route handler, before waiting on the UI.
+        super().serve(route)
+        self.data["progress"]["completed"] = 1
+        route.fulfill(json={
+            "ok": True, "duplicate": False, "completed_lessons_count": 1,
+            "gamification": {
+                "duplicate": False, "streak": 6, "previous_streak": 5, "streak_updated": True,
+                "awarded_xp": 20, "local_date": "2026-12-17", "week_start": "2026-12-14",
+                "week_activity_dates": ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"],
+            },
+        })
+
+
+@pytest.mark.parametrize("lang", ["uz", "ru", "tj"])
+def test_pwa_lesson_completion_shows_the_daily_streak_moment(lang, tmp_path):
+    """ALR-16b on the PWA host: a server-confirmed sixth day after a lesson."""
+    fixture = DailyMomentPage(lang=lang)
+    label, line, button = DAILY[lang]
+    with sync_playwright() as pw:
+        browser = getattr(pw, os.getenv("PWA_E2E_ENGINE", "chromium")).launch()
+        try:
+            page = fixture.open(browser)
+            errors = []
+            preferences = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on("request", lambda request: preferences.append(request.url)
+                    if urlsplit(request.url).path == "/api/v3/pwa/preferences" else None)
+            with page.expect_response("**/api/v3/pwa/lesson/complete"):
+                page.evaluate("""() => {
+                    document.querySelector('#flow').classList.add('on');
+                    Object.assign(Flow, {lessonIdx: 0, exitRequired: [], graded: 1, correct: 1,
+                                         startedAt: Date.now() - 21000});
+                    flowDone();
+                }""")
+            result = page.locator("#levelup.on")
+            result.locator("#lu-cta").wait_for()
+            for _ in range(3):
+                if page.locator("#lu-stage .mo").count():
+                    break
+                page.locator("#lu-cta").click()
+                page.wait_for_timeout(400)
+            moment = page.locator("#lu-stage .mo")
+            expect(moment).to_have_class(re.compile(r"\blit\b"))
+            # Reduced motion: everything is in place at once.
+            expect(page.locator(".mo-count i")).to_have_text(["5", "6"])
+            expect(page.locator(".mo-label")).to_have_text(label)
+            expect(page.locator(".mo-bubble")).to_have_text(line)
+            expect(page.locator(".mo-dot.on")).to_have_count(4)
+            expect(page.locator("#lu-cta")).to_have_text(button)
+            page.screenshot(path=str(tmp_path / f"pwa_daily_{lang}.png"))
+            page.locator("#lu-cta").click()
+            expect(page.locator("#levelup")).not_to_have_class(re.compile(r"\bon\b"))
+            # Nothing is reported for a daily streak day.
+            assert preferences == []
+            assert len(fixture.lesson_completions) == 1
+            assert not errors
+        finally:
+            browser.close()
