@@ -31,7 +31,7 @@ from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from urllib.parse import urlencode, urlsplit
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 from fastapi import FastAPI
@@ -52,6 +52,7 @@ from app.db.base import Base
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.course_miniapp_event import CourseMiniAppEvent as Event
 from app.db.models.course_progress import CourseProgress
+from app.db.models.user import User
 from app.services.desktop_app_promo_settings_service import save_desktop_app_promo_settings
 from app.services.desktop_auth_service import DesktopAuthService
 from app.services.identity_link_service import IdentityLinkService
@@ -318,6 +319,91 @@ class CoursePlatformChainTests(unittest.IsolatedAsyncioTestCase):
         telegram_view = await self.admin_read("telegram")
         self.assertEqual(telegram_view["metric_states"]["activation"]["state"], "unavailable")
         self.assertNotIn("handoff_activation", telegram_view["metrics"])
+
+    async def test_pwa_manual_receipt_reaches_its_own_admin_funnel_without_replaying(self):
+        from app.db.models.bot_setting import BotSetting
+        from app.db.models.conversion_funnel_event import ConversionFunnelEvent as Funnel
+        from app.db.models.payment import Payment
+
+        headers = await self.pwa_headers()
+        attempt = 'sub-pr451-receipt'
+        async with self.sessions() as db:
+            (await db.get(User, 2)).payment_preview_available = False
+            db.add(BotSetting(key='subscription_payment_details', value='Synthetic test bank details'))
+            db.add(Funnel(user_id=2, event_name='checkout_opened', source='v3_paywall',
+                payload_json=json.dumps({'attempt_id': attempt, 'transport': 'iphone_pwa'})))
+            await db.commit()
+        body = {'attempt_id': attempt, 'source': 'v3_paywall', 'mode': 'subscription',
+                'plan_type': '1_month', 'payment_method': 'visa', 'card_country': 'tj',
+                'screenshot_data_url': 'data:image/png;base64,aGVsbG8='}
+        # Only provider delivery is replaced. Checkout, ownership, payment
+        # persistence, receipt instrumentation and Admin SQL are real.
+        with patch('app.services.admin_notify_service.AdminNotifyService.notify_payment_review',
+                   new=AsyncMock(return_value='synthetic-receipt')):
+            submitted = await self.client.post('/api/v3/pwa/subscription/submit', headers=headers, json=body)
+            self.assertEqual(submitted.status_code, 200, submitted.text)
+            repeated = await self.client.post('/api/v3/pwa/subscription/submit', headers=headers, json=body)
+            self.assertEqual(repeated.status_code, 200, repeated.text)
+            self.assertTrue(repeated.json()['already_pending'])
+        async with self.sessions() as db:
+            receipts = (await db.scalars(select(Funnel).where(Funnel.event_name=='payment_screenshot_submitted'))).all()
+            self.assertEqual(len(receipts), 1)
+            receipt = receipts[0]
+            self.assertEqual((receipt.user_id, receipt.telegram_id, receipt.payment_id),
+                             (2, None, submitted.json()['payment_id']))
+            self.assertEqual(json.loads(receipt.payload_json)['transport'], 'iphone_pwa')
+            payment = await db.get(Payment, receipt.payment_id)
+            self.assertEqual((payment.user_id, payment.payment_status), (2, 'pending'))
+        for platform in ('overall', 'iphone_pwa', 'android', 'telegram'):
+            view = await self.admin_read(platform, section='funnel')
+            funnel = view['metrics']['attempt_funnel']
+            reached = {row['key']: row['accounts'] for row in funnel['steps']}
+            if platform in ('overall', 'iphone_pwa'):
+                self.assertEqual(funnel['attempts'], 1)
+                self.assertEqual(reached['payment_screenshot_submitted'], 1)
+                self.assertEqual(reached['payment_approved'], 0)
+            else:
+                self.assertEqual(funnel['attempts'], 0)
+                self.assertEqual(reached, {})
+
+    async def test_android_onboarding_and_lesson_open_reach_the_android_activation(self):
+        # The Android account onboards with the route's default variant and
+        # opens lesson 1; the route writes the start as `android_lesson_started`.
+        android = await self.android_headers()
+        finished = await self.client.post("/api/v3/android/course/onboarding", headers=android,
+                                          json={"level": "hsk1", "goal": "hsk_exam", "start_mode": "placement",
+                                                "language": "uz"})
+        self.assertEqual(finished.status_code, 200, finished.text)
+        self.assertTrue(finished.json().get("ok"), finished.text)
+        opened = await self.client.get("/api/v3/android/course/lesson/1", headers=android)
+        self.assertEqual(opened.status_code, 200, opened.text)
+        # A Telegram learner onboards and never starts: Telegram stays outside
+        # the Android cohort, and a caller `client` cannot move it there.
+        finished = await self.client.post("/api/miniapp/onboarding", headers=self.telegram_headers(), json={
+            "level": "hsk1", "goal": "hsk_exam", "daily_minutes": 10, "start_mode": "placement", "language": "uz",
+            "timezone_offset_minutes": 0, "activation_variant": "direct_start_v1", "client": "android"})
+        self.assertEqual(finished.status_code, 200, finished.text)
+        async with self.sessions() as db:
+            rows = (await db.execute(select(Event.event_name, Event.user_id, Event.payload_json).where(
+                Event.event_name.in_(("onboarding_completed", "android_lesson_started"))).order_by(Event.id))).all()
+        self.assertEqual([(name, uid, json.loads(payload).get("client"), json.loads(payload).get("activation_variant"))
+                          for name, uid, payload in rows],
+                         [("onboarding_completed", 3, "android", "direct_start_v1"),
+                          ("android_lesson_started", 3, "android", None),
+                          ("onboarding_completed", 1, "telegram", "direct_start_v1")])
+        await self.age_rows(1)
+
+        android_view, overall_view = await self.admin_read("android"), await self.admin_read("overall")
+        metrics = android_view["metrics"]
+        self.assertEqual(metrics["activation"], {"eligible": 1, "started": 1, "percent": 100.0})
+        self.assertEqual(metrics["direct_activation"], {"eligible": 1, "started": 1, "percent": 100.0})
+        self.assertIsNotNone(metrics["attributed_since"]["activation"])
+        for key in ("activation", "direct_activation"):
+            self.assertEqual(android_view["metric_states"][key], {"state": "available", "reason": None}, key)
+        # Overall counts the Android start beside the Telegram account's none.
+        self.assertEqual(overall_view["metrics"]["activation"], {"eligible": 2, "started": 1, "percent": 50.0})
+        self.assertEqual(overall_view["metrics"]["direct_activation"], {"eligible": 2, "started": 1, "percent": 50.0})
+        self.assertNotIn("handoff_activation", android_view["metrics"])
 
     async def age_rows(self, hours):
         async with self.sessions() as db:

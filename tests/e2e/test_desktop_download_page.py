@@ -106,6 +106,7 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
             "/public-assets/language.js": "/public-site-language.js",
             "/public-assets/media.js": "/public-site-media.js",
             "/public-assets/pro-panda.js": "/assets/characters/hsk-pro-panda.js",
+            "/public-assets/character-pack.js": "/assets/characters/hsk-character-pack.js",
             **{"/public-assets/" + file.name: "/assets/site-preview/" + file.name
                for file in (STATIC_ROOT / "assets/site-preview").glob("product-*")},
             "/public-assets/logo.png": "/assets/hsk-ai-logo-256.png",
@@ -474,6 +475,37 @@ def test_referral_copy_failure_keeps_code_available_for_manual_copy(desktop_down
     assert errors == []
     context.close()
 
+def _assert_flat_mobile_header_icons(page):
+    # Keep the invisible tap targets and the existing dark icons; only their
+    # decorative backplates disappear. The actual dropdowns remain surfaces.
+    for name in ("language-switch", "mobile-nav"):
+        control = page.locator(f".site-header details.{name}")
+        playwright.expect(control).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+        playwright.expect(control).to_have_css("border-top-color", "rgba(0, 0, 0, 0)")
+        summary = control.locator("summary")
+        playwright.expect(summary).to_be_visible()
+        playwright.expect(summary.locator("svg")).to_be_visible()
+        rect = summary.bounding_box()
+        assert rect is not None and rect["width"] >= 44 and rect["height"] >= 44
+
+
+def test_localized_home_header_icons_have_no_mobile_backplates(desktop_download_url, browser):
+    origin = desktop_download_url.rsplit("/", 1)[0]
+    context, page, errors = _page(browser, viewport={"width": 390, "height": 844},
+                                  has_touch=True, java_script_enabled=False)
+    context.route("**/*", lambda route: route.continue_()
+                  if route.request.url.startswith(origin + "/") else route.abort())
+    try:
+        for path in ("/ru/", "/uz/", "/tj/"):
+            response = page.goto(origin + path, wait_until="load")
+            assert response is not None and response.status == 200
+            _assert_flat_mobile_header_icons(page)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not errors, errors
+    finally:
+        context.close()
+
+
 def test_mobile_site_header_and_ios_pwa_video_without_desktop_nav_regression(desktop_download_url, browser):
     context, page, errors = _page(
         browser,
@@ -486,6 +518,7 @@ def test_mobile_site_header_and_ios_pwa_video_without_desktop_nav_regression(des
     playwright.expect(page.locator(".site-header .mobile-nav")).to_be_visible()
     playwright.expect(page.locator(".site-header .language-switch summary span")).to_be_hidden()
     playwright.expect(page.locator(".site-header .mobile-nav summary")).to_have_attribute("aria-label", "Меню")
+    _assert_flat_mobile_header_icons(page)
     page.locator(".site-header .mobile-nav summary").click()
     playwright.expect(page.locator(".site-header .mobile-nav-links a")).to_have_count(4)
     page.locator(".site-header .language-switch summary").click()
@@ -513,6 +546,10 @@ def test_mobile_site_header_and_ios_pwa_video_without_desktop_nav_regression(des
     playwright.expect(page.locator(".site-header .main-nav")).to_be_visible()
     playwright.expect(page.locator(".site-header .mobile-nav")).to_be_hidden()
     playwright.expect(page.locator(".site-header .language-switch summary span")).to_be_visible()
+    # The desktop language switch retains its original surface.
+    assert page.locator(".site-header details.language-switch").evaluate(
+        "element => getComputedStyle(element).backgroundColor"
+    ) != "rgba(0, 0, 0, 0)"
     # The new mutual-exclusion/outside-click controls are mobile-only.
     page.locator(".site-header .language-switch summary").click()
     page.locator(".hero h1").click()

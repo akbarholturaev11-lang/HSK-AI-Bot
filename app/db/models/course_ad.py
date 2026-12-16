@@ -104,6 +104,9 @@ class CourseAdView(Base):
     placement: Mapped[str] = mapped_column(String(16), index=True, nullable=False)
     watched_seconds: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     completed: Mapped[bool] = mapped_column(Boolean, default=False, index=True, nullable=False)
+    # NXT-019: server-verified platform of the view (miniapp, pwa, android,
+    # desktop). NULL for rows written before the split: unknown, never guessed.
+    client: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

@@ -237,6 +237,7 @@ def test_every_learner_icon_draws_from_the_app_subset_and_a_missing_one_falls_ba
     classes, quoted = builder.used_icons(set(rules))
     used = sorted(set(classes) | quoted)
     assert len(classes) >= 70 and "abacus" not in used
+    assert "transform" not in quoted  # An SVG attribute, not a learner icon.
     with pw.sync_playwright() as playwright:
         browser, page, fixture, errors = launch(playwright, None)
         cdn = []
@@ -246,7 +247,7 @@ def test_every_learner_icon_draws_from_the_app_subset_and_a_missing_one_falls_ba
             widths = page.evaluate(DRAW_ICONS, used)
             assert ["tabler-icons-pwa", "loaded"] in page.evaluate(ICON_FACES)
             # Every Tabler glyph is 1 em wide: each icon is drawn by the font.
-            assert set(widths) == {20.0}, dict(zip(used, widths))
+            assert set(widths) == {20.0}, [(icon, width) for icon, width in zip(used, widths) if width != 20.0]
             page.wait_for_timeout(300)
             assert cdn == [], cdn
             page.evaluate(DRAW_ICONS, ["abacus"])

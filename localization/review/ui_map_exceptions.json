@@ -196,12 +196,6 @@
     },
     {
       "source": "app/services/motivation_reminder_service.py",
-      "sha256": "8a7e5995ce7115610cc0b232f9b6cb2d0309f6b1927228c23ed7c71379e9876f",
-      "category": "legacy_fallback",
-      "count": 1
-    },
-    {
-      "source": "app/services/motivation_reminder_service.py",
       "sha256": "b0b76ffd54a0c8522fc14c67f0b27abd3622298748f5b9ea19bdca9e88e0f540",
       "category": "legacy_fallback",
       "count": 1

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ALR-20 the week's and the month's recap (feature/moments/Recap*.kt). The
+    same copy as app/static/course_v3_data/course-moments.js (COPY.*.recap),
+    so the Telegram Mini App, the iPhone PWA and Android say the same words.
+    Lessons, XP, words and the tiles reuse the year in review's strings.
+-->
+<resources>
+    <string name="moments_recap_week_intro">Ба ҳафтаи гузаштаатон назар мекунем!</string>
+    <string name="moments_recap_month_intro">Ба моҳи гузаштаатон назар мекунем!</string>
+    <string name="moments_recap_week_closing">Дар ҳафтаи нав ҳам идома медиҳем!</string>
+    <string name="moments_recap_month_closing">Дар моҳи нав ҳам идома медиҳем!</string>
+    <string name="moments_recap_week_share_text">Забони чинӣ, ҳафтаи гузашта: %1$s</string>
+    <string name="moments_recap_month_share_text">Забони чинӣ, моҳи гузашта: %1$s</string>
+    <plurals name="moments_recap_week_days">
+        <item quantity="one">Ҳафтаи гузашта %1$d рӯз хондед.</item>
+        <item quantity="few">Ҳафтаи гузашта %1$d рӯз хондед.</item>
+        <item quantity="many">Ҳафтаи гузашта %1$d рӯз хондед.</item>
+        <item quantity="other">Ҳафтаи гузашта %1$d рӯз хондед.</item>
+    </plurals>
+    <plurals name="moments_recap_month_days">
+        <item quantity="one">Моҳи гузашта %1$d рӯз хондед.</item>
+        <item quantity="few">Моҳи гузашта %1$d рӯз хондед.</item>
+        <item quantity="many">Моҳи гузашта %1$d рӯз хондед.</item>
+        <item quantity="other">Моҳи гузашта %1$d рӯз хондед.</item>
+    </plurals>
+    <plurals name="moments_recap_streak">
+        <item quantity="one">%1$d рӯз пайдарпай хондед.</item>
+        <item quantity="few">%1$d рӯз пайдарпай хондед.</item>
+        <item quantity="many">%1$d рӯз пайдарпай хондед.</item>
+        <item quantity="other">%1$d рӯз пайдарпай хондед.</item>
+    </plurals>
+</resources>

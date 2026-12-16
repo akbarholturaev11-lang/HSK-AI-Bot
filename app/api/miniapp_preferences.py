@@ -24,6 +24,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from app.repositories.user_repo import UserRepository
+from app.services import course_moments
 from app.services.course_miniapp_profile_service import (
     COURSE_DAILY_MINUTES,
     CourseMiniAppProfileService,
@@ -49,6 +50,32 @@ class PreferencesError(RuntimeError):
         self.status_code = status_code
 
 
+YearReviewCard = Literal[
+    "intro", "days", "lessons", "xp", "words", "streak", "level", "reveal", "persona", "share",
+]
+
+
+class MomentAck(BaseModel):
+    """ALR-15: a client reports a once-only moment shown or completed.
+
+    ALR-18 adds ``goal-reached:<start>:<goal>`` (``shown``/``goal``/``close``)
+    and ``record:<day>:<streak>`` (``shown``/``close``).
+    ALR-19 adds the year in review (``year:YYYY``), whose report may name the
+    card it came from and may be ``share`` or ``done``.
+    ALR-20 adds the week's and the month's recap (``week:<monday>``,
+    ``month:<yyyy-mm>``), reported like the year in review.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    key: str = Field(
+        pattern=r"^(ignite:\d{4}-\d{2}-\d{2}|year:\d{4}|(goal-reached|record):\d{4}-\d{2}-\d{2}:\d{1,4}|(freeze-used|widget-look|week):\d{4}-\d{2}-\d{2}|month:\d{4}-\d{2})$",
+        max_length=32,
+    )
+    action: Literal["shown", "goal", "close", "share", "done"]
+    card: Optional[YearReviewCard] = None
+
+
 class CoursePreferencesUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -63,6 +90,11 @@ class CoursePreferencesUpdate(BaseModel):
     daily_goal_auto: bool = False
     # Bu maydon mavjud CourseMiniAppProfile CHECK constraintiga mos.
     streak_target_days: Optional[Literal[7, 14, 30, 50]] = None
+    # ALR-15: acknowledging a moment rides on this call so Telegram and the
+    # PWA share one authenticated path; the goal is saved in the same request.
+    moment: Optional[MomentAck] = None
+    # ALR-05: the Pro learner's explicit monthly streak repair.
+    streak_repair: bool = False
 
     @model_validator(mode="after")
     def _at_least_one_change(self):
@@ -73,6 +105,8 @@ class CoursePreferencesUpdate(BaseModel):
             and self.daily_goal_xp is None
             and not self.daily_goal_auto
             and self.streak_target_days is None
+            and self.moment is None
+            and not self.streak_repair
         ):
             raise ValueError("no preference supplied")
         if self.daily_minutes is not None and self.daily_minutes not in COURSE_DAILY_MINUTES:
@@ -104,8 +138,17 @@ async def validated_preferences_payload(
         raise PreferencesError("preferences_request_invalid", status_code=422) from exc
 
 
-async def apply_course_preferences(service, user_id: int, payload: CoursePreferencesUpdate):
+async def apply_course_preferences(service, user_id: int, payload: CoursePreferencesUpdate, user=None):
     profile = await service.get_or_create(user_id)
+    if payload.streak_repair:
+        # Imported here: the gamification service imports this module's peers.
+        from app.services.course_gamification_service import CourseGamificationService
+
+        repaired = None
+        if user is not None:
+            repaired = await CourseGamificationService(service.session).repair_streak(user, profile)
+        if repaired is None:
+            raise PreferencesError("streak_repair_unavailable", status_code=409)
     before = (
         getattr(profile, "goal", None),
         getattr(profile, "daily_minutes", None),
@@ -134,6 +177,9 @@ async def apply_course_preferences(service, user_id: int, payload: CoursePrefere
     if after != before:
         profile.daily_plan_key = None
         profile.daily_plan_json = None
+    if payload.moment is not None:
+        # Applied after the goal so `moment_completed` records the saved value.
+        await course_moments.record_ack(service.session, profile, user_id, payload.moment)
     return profile
 
 
@@ -174,6 +220,43 @@ def create_miniapp_preferences_router(
             raise PreferencesError("invalid_telegram_init_data", status_code=401)
         return int(telegram_id)
 
+    @router.post("/api/v3/year-review")
+    async def miniapp_year_review(request: Request):
+        """ALR-19: the signed Telegram learner's own year in review (read-only)."""
+        from app.services import course_year_review
+
+        init_data = str(request.headers.get("X-Telegram-Init-Data", "") or "")[:MAX_INIT_DATA_CHARS]
+        telegram_id = (
+            extract_verified_webapp_user_id(init_data, settings_obj.BOT_TOKEN) if init_data else None
+        )
+        if not telegram_id:
+            return JSONResponse(
+                status_code=401,
+                content={"ok": False, "error": "invalid_telegram_init_data"},
+                headers={"Cache-Control": "no-store"},
+            )
+        try:
+            async with session_factory() as session:
+                user = await UserRepository(session).get_by_telegram_id(int(telegram_id))
+                if not user:
+                    return JSONResponse(
+                        status_code=403,
+                        content={"ok": False, "error": "access_start_first"},
+                        headers={"Cache-Control": "no-store"},
+                    )
+                review = await course_year_review.review_for(session, user.id)
+            return JSONResponse(
+                content={"ok": True, "review": review},
+                headers={"Cache-Control": "no-store"},
+            )
+        except Exception:
+            logger.exception("Mini App year review failed")
+            return JSONResponse(
+                status_code=503,
+                content={"ok": False, "error": "year_review_unavailable"},
+                headers={"Cache-Control": "no-store"},
+            )
+
     @router.post("/api/v3/preferences")
     async def miniapp_preferences(request: Request):
         try:
@@ -188,7 +271,7 @@ def create_miniapp_preferences_router(
                         headers={"Cache-Control": "no-store"},
                     )
                 service = profile_service_factory(session)
-                profile = await apply_course_preferences(service, user.id, payload)
+                profile = await apply_course_preferences(service, user.id, payload, user=user)
                 await session.commit()
                 body = course_preferences_payload(profile)
             return JSONResponse(

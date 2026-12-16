@@ -1,16 +1,46 @@
-/* PWA-only inline Pro checkout. Real price / entitlements always come from the server. */
+/* Shared inline Pro checkout for the iPhone PWA and (NXT-019) the Telegram
+ * Mini App course. Real price / entitlements always come from the server. */
 (function () {
   "use strict";
-  if (!/^\/iphone-pwa\/(?:course|practice\/(?:voice|recognition|pronunciation|memorize|test|mistakes))$/.test(location.pathname)) return;
+  // Telegram: only the top-level course document, identified by its signed
+  // initData (the server verifies it on every request).
+  var TG = window.Telegram && Telegram.WebApp;
+  var TG_HOST = (location.pathname==="/course-v3.html"||location.pathname==="/course-v3") &&
+    window.parent===window && !!(TG && TG.initData);
+  if (!TG_HOST && !/^\/iphone-pwa\/(?:course|practice\/(?:voice|recognition|pronunciation|memorize|test|mistakes))$/.test(location.pathname)) return;
   if (window.HSKPwaInlinePro) return;
 
-  var API = {
+  var API = TG_HOST ? {
+    overview: "/api/subscription-miniapp/overview",
+    start: "/api/subscription-miniapp/lava/start",
+    status: "/api/subscription-miniapp/lava/status",
+    offer: "/api/subscription-miniapp/exit-offer",
+    // Telegram keeps its own funnel: only the opening is recorded, as
+    // checkout_opened; the PWA attempt funnel never counts Telegram.
+    opened: "/api/subscription-miniapp/inline-opened"
+  } : {
     overview: "/api/v3/pwa/subscription/overview",
     start: "/api/v3/pwa/subscription/lava/start",
     status: "/api/v3/pwa/subscription/lava/status",
     offer: "/api/v3/pwa/subscription/exit-offer",
     analytics: "/api/v3/pwa/subscription/inline-event"
   };
+  function tgOwner() {
+    var id=null;
+    try { id=TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id; } catch (_) {}
+    return Number.isSafeInteger(Number(id))&&Number(id)>0 ? Number(id) : null;
+  }
+  // Telegram opens external pages through the client; a link to Telegram
+  // itself stays inside Telegram.
+  function openExternal(url) {
+    if (TG_HOST) {
+      try {
+        if (/^https:\/\/t\.me\//.test(url)&&typeof TG.openTelegramLink==="function") {TG.openTelegramLink(url);return}
+        if (typeof TG.openLink==="function") {TG.openLink(url);return}
+      } catch (_) {}
+    }
+    try { window.open(url,"_blank","noopener,noreferrer"); } catch (_) {}
+  }
   // The learner never sees a payment provider name: one card checkout and
   // one "regular" (bank card / Alipay / WeChat receipt) method.
   var WORDS = {
@@ -100,82 +130,26 @@
   }
   /* The course mascot (course-v3.html pandaChar: same head, ears, body,
      colors and motion) in a pose that belongs to each Pro moment. Local SVG,
-     no network/font dependency, identical on course and practice pages. */
+  /* ALR-28 (owner 2026-12-15): one Panda everywhere: the canonical model
+     from the shared character pack in the pose of each Pro moment. */
   function pandaSvg(pose) {
-    var INK="#2B2620",MOUTH="#8E3A31",TONGUE="#E07B72",BLUSH="#F5B8C0",GOLD="#E9A916",FACE="#FFFDF7",CREAM="#FFF4DE",DEEP="#D4B27C";
-    if (["celebrate","gift","read"].indexOf(pose)<0) pose="pro";
-    var celebrate=pose==="celebrate", py=pose==="read"?36.2:34.8;
-    function arm(d){return "<path d=\""+d+"\" fill=\"none\" stroke=\""+INK+"\" stroke-width=\"10\" stroke-linecap=\"round\"/>"}
-    function paw(x,y,r){return "<ellipse cx=\""+x+"\" cy=\""+y+"\" rx=\"7\" ry=\"5.8\" fill=\""+INK+"\" transform=\"rotate("+r+" "+x+" "+y+")\"/>"}
-    function star(x,y,s,delay){return "<path class=\"hip-pd-twinkle\" style=\"animation-delay:"+delay+"s\" transform=\"translate("+x+" "+y+") scale("+s+")\" d=\"M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z\" fill=\""+GOLD+"\"/>"}
-    var eyes=celebrate
-      ? "<path d=\"M32 35 q6 -7 12 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M56 35 q6 -7 12 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
-      : "<circle cx=\"38\" cy=\"34\" r=\"4.8\" fill=\"#fff\"/><circle cx=\"62\" cy=\"34\" r=\"4.8\" fill=\"#fff\"/>"
-        +"<circle cx=\"38.6\" cy=\""+py+"\" r=\"2.7\" fill=\""+INK+"\"/><circle cx=\"61.4\" cy=\""+py+"\" r=\"2.7\" fill=\""+INK+"\"/>"
-        +"<circle cx=\"39.8\" cy=\""+(py-1.6)+"\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"62.6\" cy=\""+(py-1.6)+"\" r=\"1.1\" fill=\"#fff\"/>"
-        +"<rect class=\"hip-pd-blink\" x=\"32\" y=\"28\" width=\"12\" height=\"12\" rx=\"5\" fill=\""+INK+"\"/><rect class=\"hip-pd-blink\" x=\"56\" y=\"28\" width=\"12\" height=\"12\" rx=\"5\" fill=\""+INK+"\"/>";
-    var mouth=(celebrate||pose==="gift")
-      ? "<path d=\"M41 52 q9 11 18 0 q-9 5 -18 0 z\" fill=\""+MOUTH+"\"/><path d=\"M45.5 56.5 q4.5 3.5 9 0 q-4.5 3 -9 0 z\" fill=\""+TONGUE+"\"/>"
-      : "<path d=\"M43 53 q7 5 14 0\" stroke=\""+INK+"\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/>";
-    var back="",front="";
-    if (pose==="celebrate") {
-      back="<path d=\"M30 62 q-15 -7 -17 -23 q6 -6 12 -2 q3 11 11 18 z\" fill=\""+INK+"\"/><path d=\"M70 62 q15 -7 17 -23 q-6 -6 -12 -2 q-3 11 -11 18 z\" fill=\""+INK+"\"/>";
-      front=star(10,16,1,0)+star(92,12,.8,.3)+star(52,0,.68,.6);
-    } else if (pose==="pro"||pose==="gift") {
-      // Both paws present a card from its lower corners: a gold Pro card on
-      // the limit screen, a red ticket only for the server-verified offer.
-      var gift=pose==="gift";
-      back=arm("M31 68 Q24 82 34 88")+arm("M69 68 Q76 82 66 88");
-      front="<defs><linearGradient id=\"hipCard"+pose+"\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">"
-        +(gift?"<stop offset=\"0\" stop-color=\"#F0675C\"/><stop offset=\"1\" stop-color=\"#C93A31\"/>"
-              :"<stop offset=\"0\" stop-color=\"#F8D376\"/><stop offset=\".55\" stop-color=\"#E9A916\"/><stop offset=\"1\" stop-color=\"#D18C0B\"/>")
-        +"</linearGradient></defs>"
-        +"<g transform=\"rotate(-4 50 79)\"><rect x=\"30\" y=\"66\" width=\"40\" height=\"24\" rx=\"5\" fill=\"url(#hipCard"+pose+")\" stroke=\""+(gift?"#A92E27":"#B9790A")+"\" stroke-width=\"1.2\"/>"
-        +"<path d=\"M34 69.6 h32\" stroke=\""+(gift?"#FFC9C2":"#FFF1C4")+"\" stroke-width=\"1.2\" stroke-linecap=\"round\" opacity=\".8\"/>"
-        +"<text x=\"50\" y=\"82\" text-anchor=\"middle\" font-size=\""+(gift?"10":"11")+"\" font-weight=\"900\" letter-spacing=\".4\" fill=\""+(gift?"#fff":"#4A3200")+"\" font-family=\"-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif\">"+(gift?"−20%":"PRO")+"</text></g>"
-        +paw(34,89,10)+paw(66,88,-10)
-        +star(11,22,.7,0)+star(90,18,.56,.45);
-    } else if (pose==="read") {
-      back=arm("M31 70 Q22 79 31 86")+arm("M69 70 Q78 79 69 86");
-      front="<g transform=\"translate(50 82) scale(1.35)\"><path d=\"M-19 -10q10-5 19 1v25q-9-6-19-1Z\" fill=\"#FFF8E8\" stroke=\"#A8782B\" stroke-width=\"1.6\"/>"
-        +"<path d=\"M19 -10q-10-5-19 1v25q9-6 19-1Z\" fill=\"#FFF8E8\" stroke=\"#A8782B\" stroke-width=\"1.6\"/><path d=\"M0 -9v25\" stroke=\"#D5A84C\" stroke-width=\"1.2\"/>"
-        +"<path d=\"M-15 -4q6-2 11 1M-15 1q6-2 11 1M4 -3q6-3 11-1M4 2q6-3 11-1\" stroke=\"#D9C7A4\" stroke-width=\"1.1\" fill=\"none\" stroke-linecap=\"round\"/></g>"
-        +paw(31,86,20)+paw(69,86,-20);
-    }
-    return "<svg class=\"hip-pd-char\" viewBox=\"-6 -8 112 116\" width=\"100%\" height=\"100%\" aria-hidden=\"true\" focusable=\"false\">"
-      +"<ellipse class=\"hip-pd-ground\" cx=\"50\" cy=\"102\" rx=\"30\" ry=\"6\" fill=\"#211D17\" opacity=\".16\"/>"
-      +"<g class=\"hip-pd-core "+(celebrate?"hip-pd-bounce":"hip-pd-breathe")+"\">"
-      +back
-      +"<ellipse cx=\"38\" cy=\"97\" rx=\"9.5\" ry=\"6.5\" fill=\""+INK+"\"/><ellipse cx=\"62\" cy=\"97\" rx=\"9.5\" ry=\"6.5\" fill=\""+INK+"\"/>"
-      +"<path d=\"M31 96 q-7 -29 9 -40 h23 q17 10 10 40 q-20 10 -42 0 z\" fill=\""+DEEP+"\" opacity=\".34\"/>"
-      +"<path d=\"M28 94 q-5 -28 9 -36 h26 q14 8 9 36 q-22 7 -44 0 z\" fill=\""+FACE+"\" stroke=\""+INK+"\" stroke-width=\"3\"/>"
-      +"<path d=\"M61 61 q13 10 9 31 q-8 4 -18 5 q10 -13 9 -36 z\" fill=\"#B98442\" opacity=\".34\"/>"
-      +"<ellipse cx=\"50\" cy=\"80\" rx=\"14\" ry=\"10.5\" fill=\""+CREAM+"\"/>"
-      +"<circle cx=\"27\" cy=\"15\" r=\"12\" fill=\""+INK+"\"/><circle cx=\"73\" cy=\"15\" r=\"12\" fill=\""+INK+"\"/>"
-      +"<circle cx=\"27\" cy=\"15\" r=\"5\" fill=\"#4A443C\"/><circle cx=\"73\" cy=\"15\" r=\"5\" fill=\"#4A443C\"/>"
-      +"<circle cx=\"50\" cy=\"38\" r=\"30\" fill=\""+FACE+"\" stroke=\""+INK+"\" stroke-width=\"3\"/>"
-      +"<path d=\"M61 12 q18 12 17 28 q-1 19 -20 27 q13 -17 3 -55 z\" fill=\""+DEEP+"\" opacity=\".34\"/>"
-      +"<ellipse cx=\"40\" cy=\"24\" rx=\"13\" ry=\"8\" fill=\"#fff\" opacity=\".72\"/>"
-      +"<ellipse cx=\"38\" cy=\"35\" rx=\"9\" ry=\"12\" fill=\""+INK+"\" transform=\"rotate(-12 38 35)\"/>"
-      +"<ellipse cx=\"62\" cy=\"35\" rx=\"9\" ry=\"12\" fill=\""+INK+"\" transform=\"rotate(12 62 35)\"/>"
-      +eyes
-      +"<ellipse cx=\"50\" cy=\"51\" rx=\"11\" ry=\"8\" fill=\""+CREAM+"\" opacity=\".94\"/>"
-      +"<path d=\"M46 46.5 q4 -3 8 0 q-2 4 -4 4 q-2 0 -4 -4 z\" fill=\""+INK+"\"/>"
-      +"<path d=\"M50 50 v2.6\" stroke=\""+INK+"\" stroke-width=\"2\" stroke-linecap=\"round\"/>"
-      +mouth
-      +"<ellipse cx=\"29\" cy=\"46\" rx=\"4.8\" ry=\"3.2\" fill=\""+BLUSH+"\" opacity=\".85\"/><ellipse cx=\"71\" cy=\"46\" rx=\"4.8\" ry=\"3.2\" fill=\""+BLUSH+"\" opacity=\".85\"/>"
-      +front
-      +"</g></svg>";
+    return window.HSKCharacters&&window.HSKCharacters.pandaWardrobe?window.HSKCharacters.pandaWardrobe("offer",pose):"";
   }
   function setPanda(pose) {
     panda.hidden=!pose;
     if (!pose || panda.dataset.pose===pose) return;
     panda.dataset.pose=pose;
-    panda.innerHTML=pandaSvg(pose);
+    if(window.HSKProPanda&&pose!=="gift"){
+      window.HSKProPanda.mount(panda,{pose:pose,burst:pose==="celebrate"});
+    }else{
+      // Keep the existing art usable if the optional asset has not loaded.
+      panda.innerHTML=pandaSvg(pose);
+    }
   }
   // The course page's verified actor (this window, or the course around a
   // practice frame). Its owner check stays: an owner change leaves the course.
   function courseHost() {
+    if (TG_HOST) return window;
     var hosts=[window];
     try { if (window.parent!==window&&window.parent.location.origin===location.origin) hosts.push(window.parent); } catch (_) {}
     for (var i=0;i<hosts.length;i++) {
@@ -184,6 +158,7 @@
     return null;
   }
   function verifiedOwner() {
+    if (TG_HOST) return tgOwner();
     var host=courseHost(), id=null;
     try { id=host&&host.PWA_COURSE_USER_ID; } catch (_) {}
     return Number.isSafeInteger(Number(id))&&Number(id)>0 ? Number(id) : null;
@@ -194,6 +169,10 @@
     keptOwner=id;
   }
   function session() {
+    if (TG_HOST) {
+      var owner=tgOwner();
+      return owner ? Promise.resolve({ok:true,user_id:owner,csrf:""}) : Promise.reject(Error("session_invalid"));
+    }
     var host=useHost?courseHost():null;
     // One request instead of two: reuse the course's actor when it has one.
     if (host) return host.pwaCourseActor().then(function(data) {
@@ -228,9 +207,10 @@
   }
   function send(a,path,payload) {
     noteOwner(a.user_id);
+    var headers=TG_HOST ? {"Content-Type":"application/json","X-Telegram-Init-Data":TG.initData}
+      : {"Content-Type":"application/json","X-HSK-PWA-CSRF":a.csrf};
     return fetch(path,{method:"POST",credentials:"same-origin",cache:"no-store",redirect:"error",
-      headers:{"Content-Type":"application/json","X-HSK-PWA-CSRF":a.csrf},
-      body:JSON.stringify(payload||{})});
+      headers:headers,body:JSON.stringify(payload||{})});
   }
   function request(path,payload) {
     var checkout=state;
@@ -250,6 +230,10 @@
   // Fire-and-forget analytics: real payment state never depends on telemetry.
   function emit(event,plan,method) {
     if (!state) return;
+    if (TG_HOST) {
+      if (event==="pwa_pro_opened") request(API.opened,{source:state.source,attempt_id:state.attempt}).catch(function(){});
+      return;
+    }
     var payload = {
       event:event,source:state.source,attempt_id:state.attempt,
       event_id:state.attempt+":"+(++state.eventSeq),
@@ -412,6 +396,13 @@
     return grid;
   }
   function openManual(selected) {
+    if (TG_HOST) {
+      // Telegram's manual receipt checkout is its own page; it is not framed.
+      var source=state.source, manual=state.onManual;
+      emit("pwa_pro_method_selected",selected||null,"manual");close();
+      if (typeof manual==="function") manual(source,selected||"");
+      return;
+    }
     state.manualFrom=state.screen;state.manualPlan=selected||"";
     emit("pwa_pro_method_selected",selected||null,"manual");state.screen="manual";state.error="";render();
   }
@@ -500,7 +491,7 @@
       header("",txt("supportTitle"),txt("supportText"));
       var supportUrl=state.data&&state.data.support_url||"";
       try {var parsed=new URL(supportUrl);if(parsed.protocol!=="https:"&&parsed.protocol!=="tg:")supportUrl=""}catch(_){supportUrl=""}
-      if(supportUrl)actions.appendChild(btn(txt("supportButton"),"hip-primary",function(){window.open(supportUrl,"_blank","noopener,noreferrer")}));
+      if(supportUrl)actions.appendChild(btn(txt("supportButton"),"hip-primary",function(){openExternal(supportUrl)}));
       return;
     }
     if (view==="exit") {
@@ -528,7 +519,10 @@
         // Reopen the already-created invoice; never call the start API again.
         var link=el("a","hip-primary",txt("reopen"));
         link.href=state.paymentUrl;link.target="_blank";link.rel="noopener noreferrer";
-        link.addEventListener("click",rememberCheckout);
+        link.addEventListener("click",function(ev){
+          rememberCheckout();
+          if (TG_HOST) {ev.preventDefault();openExternal(state.paymentUrl);}
+        });
         actions.appendChild(link);
       }
       actions.appendChild(btn(txt("return"),"hip-secondary",close));
@@ -719,7 +713,7 @@
     state=null;
     if(window.NavBack)window.NavBack.sync();
     if(wasPaid){
-      if(location.pathname==="/iphone-pwa/course"){
+      if(location.pathname==="/iphone-pwa/course"||TG_HOST){
         try {
           if(typeof window.refreshPwaCheckoutMap==="function") {
             window.refreshPwaCheckoutMap().catch(function(){});
@@ -803,7 +797,8 @@
       // the async open, the visible link above provides a fresh user gesture.
       state.screen="waiting";render();
       rememberCheckout();
-      try { window.open(state.paymentUrl,"_blank","noopener"); } catch (_) {}
+      if (TG_HOST) openExternal(state.paymentUrl);
+      else try { window.open(state.paymentUrl,"_blank","noopener"); } catch (_) {}
       beginPolling();
     }).catch(function(err){
       if(!state||current!==run)return;
@@ -845,7 +840,10 @@
     var wasClosed=!root||root.hidden, shown=openSheet(opts);
     // NXT-001: focus after the first render. Focusing first made the browser
     // lay the sheet out twice before its first frame.
-    if (wasClosed&&state&&!root.hidden) sheet.focus({preventScroll:true});
+    if (wasClosed&&state&&!root.hidden) {
+      sheet.focus({preventScroll:true});
+      if(window.HSKProPanda) window.HSKProPanda.glint(heading);
+    }
     return shown;
   }
   function openSheet(opts) {
@@ -859,7 +857,7 @@
     actorPromise=null;useHost=true;
     state={lang:lang,source:String(opts.source||"v3_paywall").slice(0,80),
       mode:"subscription",screen:"loading",plan:"1_month",email:"",region:"",path:"",lavaCurrency:"",ownerId:opts.resume?.ownerId||0,attempt:"inline-"+Date.now()+"-"+Math.floor(Math.random()*1000000),eventSeq:0,
-      data:null,fresh:false,error:"",pendingError:"",polling:false,paying:false,emailFrom:"main",exitAsked:false,onClose:opts.onClose,
+      data:null,fresh:false,error:"",pendingError:"",polling:false,paying:false,emailFrom:"main",exitAsked:false,onClose:opts.onClose,onManual:opts.onManual,
       previousOverflow:document.documentElement.style.overflow};
     root.hidden=false;
     if(window.NavBack){

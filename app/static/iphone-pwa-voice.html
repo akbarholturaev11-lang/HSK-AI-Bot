@@ -14,9 +14,9 @@ button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:tran
 #app{position:relative;width:100%;max-width:430px;height:var(--vh);max-height:100dvh;margin:auto;overflow:clip;background:#000;touch-action:pan-x;isolation:isolate}
 @media(min-width:480px){body{display:grid;place-items:center;background:#0c0c0c}#app{height:min(900px,96vh);max-height:none;border:1px solid #262626;border-radius:44px;box-shadow:0 20px 75px #000}}
 .top{position:absolute;z-index:20;top:calc(10px + var(--safe-top));left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 17px;pointer-events:none}
-.circle{border:1px solid #3a3a3a;background:linear-gradient(140deg,#303030,#171717);color:#fff;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);pointer-events:auto}
+.circle{border:0;background:transparent;color:#fff;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;box-shadow:none;pointer-events:auto}
 .circle.topbtn{width:49px;height:49px}.circle svg{width:25px;height:25px;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke:currentColor;stroke-width:2.4}
-.circle.on{background:linear-gradient(140deg,#303030,#171717);border-color:#3a3a3a}
+.circle:active:not(:disabled){opacity:.72}
 #orb{--orb-w:173px;position:absolute;z-index:5;left:50%;top:45.2%;width:var(--orb-w);height:var(--orb-w);transform:translate(-50%,-50%);border-radius:50%;overflow:visible;cursor:grab;touch-action:none;transition:top 660ms cubic-bezier(.23,1,.32,1),width 660ms cubic-bezier(.23,1,.32,1),height 660ms cubic-bezier(.23,1,.32,1);user-select:none;-webkit-user-select:none;outline:none}
 #orb::before{content:"";display:block;position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 50% 56%,rgba(233,101,81,.16),transparent 68%);transform:scale(1.3);pointer-events:none;filter:blur(10px)}
 #orb canvas{position:relative;width:100%;height:100%;border-radius:50%;display:block;box-shadow:0 0 1px 1px rgba(255,255,255,.04);animation:float 3.4s ease-in-out infinite;pointer-events:none}
@@ -39,7 +39,7 @@ button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:tran
 #send{border:none;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:none;place-items:center;transition:background .2s}
 #send.ready{display:grid}#send svg{width:25px;height:25px;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .footbtn{width:53px;height:53px;border-radius:50%}.footbtn svg{width:25px;height:25px}
-#close{background:#fff;border-color:#fff;color:#000}#close svg{width:26px;height:26px}
+#close svg{width:26px;height:26px}
 #mutedMuted{display:none}#micmuted.off #mutedMuted{display:none}#micmuted.off #micnormal{display:block}
 #micmuted:not(.off) #mutedMuted{display:block}#micmuted:not(.off) #micnormal{display:none}
 /* Voice status is anchored to the orb, so it follows either focus or transcript mode. */
@@ -93,7 +93,7 @@ button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:tran
 #topicsLayer.open .topicsSheet{transform:translateX(0)}
 .topicsHeader{padding:8px 20px 13px;gap:12px}
 .brandSmall{font-size:25px;font-weight:720;letter-spacing:-1.25px}.brandSmall span{color:#f16d5b}
-.dismissX{width:34px;height:34px;flex:0 0 34px;border:1px solid #444;background:#303033;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer}
+.dismissX{width:34px;height:34px;flex:0 0 34px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer}
 .dismissX svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
 .topicScroll{padding:0 12px 10px;scrollbar-width:none}
 .topicScroll::-webkit-scrollbar{display:none}

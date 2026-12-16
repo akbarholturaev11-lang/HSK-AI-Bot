@@ -64,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -632,7 +633,7 @@ private fun StrokeControl(
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
-        color = if (enabled) PompColors.CinnabarSoft else PompColors.PaperRaised,
+        color = Color.Transparent,
         modifier = Modifier.size(68.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -720,7 +721,7 @@ private fun EntryAction(
             onClick = onClick,
             enabled = enabled,
             shape = CircleShape,
-            color = if (enabled || loading) PompColors.CinnabarSoft else PompColors.Divider,
+            color = Color.Transparent,
             modifier = Modifier.size(56.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {

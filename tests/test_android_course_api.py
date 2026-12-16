@@ -172,6 +172,77 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         progress = await CourseProgressRepository(session).get_by_user_id(1)
         return int(progress.completed_lessons_count or 0)
 
+    async def test_study_preferences_save_the_streak_goal_and_moment_report(self):
+        """ALR-16/17 Android parity: the same goal and once-only report as the Mini App."""
+        from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+        from app.services import course_moments
+
+        async with self.sessions() as session:
+            token = await self._token(session)
+            service = CourseMiniAppProfileService(session)
+            profile = await service.get_or_create(1)
+            before = (profile.goal, profile.daily_minutes, profile.preferred_focus)
+            course_moments._store(profile, {"pending": {
+                "key": "ignite:2026-12-15", "trigger": "comeback", "previous_streak": 9, "ask_goal": True}})
+            await session.commit()
+            android = AndroidCourseService(session, _settings())
+            shown = await android.set_study_preferences(
+                token, moment=SimpleNamespace(key="ignite:2026-12-15", action="shown"))
+            chosen = await android.set_study_preferences(
+                token, streak_target_days=30,
+                moment=SimpleNamespace(key="ignite:2026-12-15", action="goal"))
+            # A repeated report is recorded once.
+            await android.set_study_preferences(
+                token, moment=SimpleNamespace(key="ignite:2026-12-15", action="goal"))
+            # A stale or foreign key changes nothing and is not an error.
+            await android.set_study_preferences(
+                token, moment=SimpleNamespace(key="ignite:2026-12-01", action="shown"))
+            saved = (await session.execute(select(CourseMiniAppProfile))).scalar_one()
+            events = (await session.execute(select(CourseMiniAppEvent).where(
+                CourseMiniAppEvent.event_name.in_(("moment_shown", "moment_completed")))
+                .order_by(CourseMiniAppEvent.id))).scalars().all()
+
+        self.assertIsNone(shown["streak_target_days"])
+        self.assertEqual(30, chosen["streak_target_days"])
+        self.assertEqual(30, saved.streak_target_days)
+        # Only the streak goal and the report: the study answers are untouched.
+        self.assertEqual(before, (saved.goal, saved.daily_minutes, saved.preferred_focus))
+        self.assertEqual(
+            [("moment_shown", {"kind": "ignite", "trigger": "comeback", "ask_goal": True}),
+             ("moment_completed", {"kind": "ignite", "action": "goal", "goal": 30})],
+            [(e.event_name, json.loads(e.payload_json)) for e in events])
+        self.assertTrue(all(e.user_id == 1 for e in events))
+        self.assertIsNone(course_moments.pending_moment(saved, datetime(2026, 12, 15).date()))
+
+    async def test_map_carries_the_pending_moment_like_the_mini_app(self):
+        """T2: the Android course home reads the same pending moment as the Mini App map."""
+        from app.services import course_moments
+
+        async with self.sessions() as session:
+            token = await self._token(session)
+            android = AndroidCourseService(session, _settings())
+            before = await android.course_map(token)
+            profile = await CourseMiniAppProfileService(session).get_or_create(1)
+            today = before["progress"]["local_date"]
+            course_moments._store(profile, {"pending": {
+                "key": "ignite:" + today, "trigger": "first", "previous_streak": 0, "ask_goal": True}})
+            await session.commit()
+            after = await android.course_map(token)
+
+        self.assertIsNone(before["progress"]["moment"])
+        moment = after["progress"]["moment"]
+        self.assertEqual(("ignite", "ignite:" + today, "first"), (moment["kind"], moment["key"], moment["trigger"]))
+        self.assertEqual({"7": 35, "14": 140, "30": 210, "50": 350}, moment["goal"]["xp"])
+        self.assertTrue(after["bot_username"])
+
+    async def test_study_preferences_refuse_an_unknown_streak_goal(self):
+        async with self.sessions() as session:
+            token = await self._token(session)
+            with self.assertRaises(DesktopCourseError) as raised:
+                await AndroidCourseService(session, _settings()).set_study_preferences(
+                    token, streak_target_days=21)
+        self.assertEqual(422, raised.exception.status_code)
+
     async def test_track_switch_records_analytics_for_the_authenticated_user(self):
         async with self.sessions() as session:
             token = await self._token(session)
@@ -214,6 +285,30 @@ class AndroidCourseServiceTests(unittest.IsolatedAsyncioTestCase):
         payload["plans"]["FREE"][A.LESSON_START] = {"limit": limit, "window": window}
         await config.save_config(payload)
         await session.commit()
+
+    async def test_map_carries_the_widget_looks_and_the_unlock_report(self):
+        """ALR-22: the widget's unlocked looks reach the Android map, and the
+        unlock screen reports through the study preferences call once."""
+        from app.services import course_moments
+        from app.services.course_gamification_service import CourseGamificationService
+
+        async with self.sessions() as session:
+            token = await self._token(session)
+            profile = await CourseMiniAppProfileService(session).get_or_create(1)
+            course_moments._store(profile, {"widget": {"n": 3, "day": "2026-12-16"}})
+            await session.commit()
+            android = AndroidCourseService(session, _settings())
+            day = datetime(2026, 12, 16).date()
+            with patch.object(CourseGamificationService, "_local_day", return_value=day):
+                before = await android.course_map(token)
+                await android.set_study_preferences(
+                    token, moment=SimpleNamespace(key="widget-look:2026-12-16", action="shown"))
+                after = await android.course_map(token)
+
+        self.assertEqual({"unlocked": 3, "total": 19, "newest_day": "2026-12-16",
+                          "moment_key": "widget-look:2026-12-16"}, before["progress"]["widget_looks"])
+        self.assertIsNone(before["progress"]["widget_special"])
+        self.assertIsNone(after["progress"]["widget_looks"]["moment_key"])
 
     async def test_map_returns_canonical_progress_and_server_access_state(self):
         async with self.sessions() as session:
@@ -1017,6 +1112,7 @@ class AndroidCourseApiTests(unittest.IsolatedAsyncioTestCase):
             ),
             ("post", "/api/v3/android/preferences/language", {"language": "uz"}),
             ("post", "/api/v3/android/lesson/unlock", {"lesson_order": 2}),
+            ("get", "/api/v3/android/course/year-review", None),
         ]
         for method, path, body in cases:
             with self.subTest(path=path):
@@ -1588,6 +1684,33 @@ class AndroidCourseApiTests(unittest.IsolatedAsyncioTestCase):
             signals = LearningSignalsService(session)
             self.assertEqual(await signals._today(1, next_day), (0, set(), set()))
             self.assertEqual(await signals._evidence_and_pace(1, next_day), (1, 1))
+
+    async def test_year_review_is_the_learners_own_and_read_only(self):
+        """ALR-19: the Android course reads the same review as the Mini App."""
+        from datetime import date
+
+        from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+        from app.services.course_gamification_service import CourseGamificationService
+
+        headers = await self._bearer()
+        async with self.sessions() as session:
+            for index, day in enumerate((date(2026, 3, 1), date(2026, 3, 2), date(2026, 3, 4))):
+                session.add(CourseXpEvent(user_id=1, activity_type="lesson", activity_ref=f"year:{index}", xp=20,
+                                          activity_date=day, week_start=day))
+            await session.commit()
+        path = "/api/v3/android/course/year-review"
+        self.assertEqual(422, (await self.client.get(path + "?user_id=2", headers=headers)).status_code)
+        with patch.object(CourseGamificationService, "_local_day", return_value=date(2026, 7, 1)):
+            outside = await self.client.get(path, headers=headers)
+        with patch.object(CourseGamificationService, "_local_day", return_value=date(2026, 12, 21)):
+            inside = await self.client.get(path, headers=headers)
+        self.assertEqual((200, {"ok": True, "review": None}), (outside.status_code, outside.json()))
+        review = inside.json()["review"]
+        self.assertEqual((review["key"], review["days"], review["lessons"], review["xp"], review["longest_streak"]),
+                         ("year:2026", 3, 3, 60, 2))
+        self.assertEqual("no-store", inside.headers.get("Cache-Control"))
+        async with self.sessions() as session:
+            self.assertIsNone(await session.scalar(select(CourseMiniAppProfile.moment_state)))
 
     async def _completion_mutation_state(self, headers):
         response = await self.client.get("/api/v3/android/course/map", headers=headers)

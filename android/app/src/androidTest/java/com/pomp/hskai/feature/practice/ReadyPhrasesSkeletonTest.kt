@@ -54,12 +54,15 @@ class ReadyPhrasesSkeletonTest {
 
         val search = compose.onNode(hasSetTextAction())
         search.assertIsDisplayed()
+        val heading = compose.onNodeWithText(context.getString(R.string.hsk_course_ready_phrases))
+        heading.assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.hsk_course_ready_phrases_all)).assertIsDisplayed()
         compose.onAllNodesWithTag(HSK_SKELETON_TAG, useUnmergedTree = true).onFirst().assertIsDisplayed()
         compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo.Indeterminate))
             .assertCountEquals(0)
         compose.onAllNodesWithText(context.getString(R.string.ready_phrases_count, 0, 0)).assertCountEquals(0)
         val searchTop = search.getUnclippedBoundsInRoot().top
+        assertTrue(heading.getUnclippedBoundsInRoot().bottom <= searchTop)
         val placeholderTop = compose.onAllNodesWithTag(HSK_SKELETON_TAG, useUnmergedTree = true).onFirst()
             .getUnclippedBoundsInRoot().top
 

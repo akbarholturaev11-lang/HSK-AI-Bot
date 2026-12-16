@@ -219,6 +219,9 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         db.add(CourseMiniAppEvent(user_id=1,telegram_id=1001,event_name='android_lesson_started',source='android_course',
                                   level='hsk1',lesson_order=1,dedupe_key='android-lesson-start:qa',
                                   payload_json='{"client":"android"}',created_at=datetime.now(timezone.utc)-timedelta(hours=1)))
+        db.add(CourseMiniAppEvent(user_id=1,telegram_id=1001,event_name='onboarding_completed',source='course_onboarding',
+                                  payload_json='{"activation_variant":"direct_start_v1","client":"android"}',
+                                  created_at=datetime.now(timezone.utc)-timedelta(hours=1,minutes=1)))
         # R2 UI half: PWA rows as the PWA onboarding, event and handoff routes
         # write them; tests/test_analytics_platform_chain.py proves the routes.
         for name,hours,payload in (('test_completed',30,'{"score":1,"client":"iphone_pwa"}'),
@@ -228,6 +231,13 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                                    ('lesson_started',2.99,'{"lesson_order":1,"client":"iphone_pwa"}')):
             db.add(CourseMiniAppEvent(user_id=2,telegram_id=2002,event_name=name,source='pwa_course_v3',
                                       payload_json=payload,created_at=datetime.now(timezone.utc)-timedelta(hours=hours)))
+        # ALR-01 UI half: SRS review evidence as CourseWordMasteryService writes it;
+        # tests/test_course_review_evidence*.py prove the writer and the reader.
+        from app.db.models.course_word_review_daily import CourseWordReviewDaily
+        yesterday=(datetime.now(timezone.utc)-timedelta(days=1)).date()
+        for uid,source,box,timing,correct,wrong in ((1,'practice',1,'due',3,1),(2,'voice',2,'due',1,0),(1,'practice',0,'new',2,1)):
+            db.add(CourseWordReviewDaily(review_day=yesterday,user_id=uid,skill='recognition',source=source,
+                                         box_before=box,timing=timing,correct_count=correct,wrong_count=wrong))
         # R3 UI half: an Android entry as the Android subscription routes write
         # it; tests/test_analytics_platform_chain.py proves the routes.
         from app.db.models.subscription_entry_event import SubscriptionEntryEvent
@@ -715,7 +725,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await page.keyboard.press('Home')
         await expect(page.locator('[data-stats-tab=overview]')).to_have_attribute('aria-selected','true')
         await page.locator('[data-stats-tab=course]').click()
-        await expect(page.locator('.stats-category-metrics .metric')).to_have_count(11)
+        await expect(page.locator('.stats-category-metrics .metric')).to_have_count(12)
         course_experiment_reads=sum(body.get('section')=='experiments' for path,method,body in calls if path=='/api/admin/v1/analytics' and body)
         # The Course > Sales A/B tab requests its own real metrics; the Stats disclosure
         # must remain lazy and issue exactly one *additional* read when expanded.
@@ -772,6 +782,20 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                         assert names[0]!=names[1],names
                         for name in names:
                             await expect(page.locator('.stats-category-metrics .metric',has_text=name)).to_have_count(1)
+                        # ALR-01: on-time recall 4/5 and the 1-day interval 3/4, in the active locale.
+                        labels=await page.evaluate(f"window.HSKAI_ADMIN_I18N.{language}")
+                        knowledge=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsKnowledgeRetention']))
+                        await expect(knowledge).to_have_count(1)
+                        await expect(knowledge.locator('tbody tr').first.locator('td')).to_have_text([labels['analyticsKnowOnTime'],'5','80%'])
+                        await expect(knowledge.locator('tbody tr').nth(1).locator('td')).to_have_text([labels['analyticsKnowAfter'].replace('{days}','1'),'4','75%'])
+                        await expect(page.locator('.stats-category-metrics .metric',has_text=labels['analyticsKnowledgeRetention'])).to_contain_text('80%')
+                        # ALR-02: five states plus the declining subset, and D14/D30 cohort rows (Overall).
+                        lifecycle=page.locator('.analytics-panel',has=page.locator('h2',has_text=labels['analyticsLifecycle']))
+                        await expect(lifecycle.locator('tbody tr')).to_have_count(6)
+                        await expect(lifecycle.locator('tbody tr').first.locator('td').first).to_have_text(labels['analyticsLifecyclenew'])
+                        await expect(lifecycle.locator('.stat-info-row',has_text=labels['analyticsStickiness'])).to_have_count(1)
+                        for key in ('analyticsReturnD14','analyticsReturnD30'):
+                            await expect(page.locator('.analytics-panel tr',has_text=labels[key])).to_have_count(1)
                     if section=='funnel':
                         # Overall shows the iPhone PWA Pro attempts beside the shared funnel.
                         title=await page.evaluate(f"window.HSKAI_ADMIN_I18N.{language}.analyticsPwaPro")
@@ -816,8 +840,8 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                     elif section=='course':
                         # Course open: Android not_applicable, Telegram not_instrumented, PWA not
                         # audited: listed below, not drawn. R4: D1/D7 return is attributed on
-                        # every platform. Telegram and PWA add Starter 0; R2: PWA adds activation.
-                        await expect(page.locator('.stats-category-metrics .metric')).to_have_count({'android':2,'telegram':4,'iphone_pwa':5}[platform])
+                        # every platform. Telegram and PWA add Starter 0; PWA and Android add activation.
+                        await expect(page.locator('.stats-category-metrics .metric')).to_have_count({'android':3,'telegram':4,'iphone_pwa':5}[platform])
                         reasons={'android':{'not_instrumented':1,'attribution_not_audited':1,'not_applicable':1},
                             'telegram':{'not_instrumented':1},'iphone_pwa':{'not_instrumented':1,'attribution_not_audited':1}}[platform]
                         for reason in ('not_instrumented','attribution_not_audited','not_applicable'):
@@ -834,11 +858,13 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                         await expect(handoff).to_have_count(1 if platform=='iphone_pwa' else 0)
                         await expect(page.locator('.analytics-since',has_text=labels['analyticsPlatformReturnNote']+' · ')).to_have_count(1)
                         for key in ('analyticsActivation','analyticsHandoffActivation'):
-                            await expect(page.locator('.analytics-since',has_text=labels[key]+' · ')).to_have_count(1 if platform=='iphone_pwa' else 0)
-                        if platform=='iphone_pwa':
-                            await expect(handoff.locator('td')).to_have_text([labels['analyticsHandoffActivation'],'1','1'])
+                            shown=platform=='iphone_pwa' or (platform=='android' and key=='analyticsActivation')
+                            await expect(page.locator('.analytics-since',has_text=labels[key]+' · ')).to_have_count(1 if shown else 0)
+                        if platform in ('android','iphone_pwa'):
                             activation=page.locator('.analytics-panel tr',has_text=labels['analyticsActivation'])
                             await expect(activation.locator('td')).to_have_text([labels['analyticsActivation'],'1','1'])
+                        if platform=='iphone_pwa':
+                            await expect(handoff.locator('td')).to_have_text([labels['analyticsHandoffActivation'],'1','1'])
                     elif section=='funnel':
                         # Registration conversion has no platform cohort: no card grid at all.
                         await expect(page.locator('.stats-category-metrics')).to_have_count(0)

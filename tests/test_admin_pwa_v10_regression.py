@@ -48,7 +48,7 @@ SINCE = {"weekly": "2026-11-05T12:00:00+00:00", "monthly": "2026-10-13T12:00:00+
 # Section/filter cells that task 3.2 moved from `attribution_not_audited` to a
 # platform predicate. Every other cell must stay byte-identical to the golden.
 # Keys added beside unchanged legacy series (task 4.1); pinned in their own tests.
-ADDED_METRICS = {"funnel": frozenset({"pwa_pro_attempt_funnel", "android_pro_attempt_funnel"}), "course": frozenset({"return_retention"}),
+ADDED_METRICS = {"funnel": frozenset({"pwa_pro_attempt_funnel", "android_pro_attempt_funnel"}), "course": frozenset({"return_retention", "knowledge_retention", "lifecycle"}),
                  "report": frozenset({"platform_freshness"}), "experiments": frozenset({"learning_loop"})}
 # Audit #34 (a main defect): averages divided USD revenue by payments and payers
 # that have no USD price. Only these two keys of the Overall money cell change;
@@ -58,6 +58,17 @@ CORRECTED_METRICS = {("money", "overall"): {
     "weekly": {"average_payment_usd": 9.138, "arppu_usd": 36.552},
     "monthly": {"average_payment_usd": 9.4734, "arppu_usd": 23.6835},
     "all_time": {"average_payment_usd": 9.5612, "arppu_usd": 19.1223},
+},
+# Course-open retention counts only accounts that ever opened the course map:
+# the fixture's account without a Mini App or PWA open leaves both cohorts.
+# Sessions are Mini App sessions only: the voice practice session id that the
+# server writes on voice_started/voice_completed is no longer a session.
+("course", "overall"): {
+    "weekly": {"sessions": 3, "session_seconds": 300},
+    "monthly": {"sessions": 3, "session_seconds": 300},
+    "all_time": {"sessions": 3, "session_seconds": 300, "retention": {
+        "d1": {"cohort_end": "2026-11-10T12:00:00+00:00", "cohort_start": None, "eligible": 2, "percent": 50.0, "returned": 1},
+        "d7": {"cohort_end": "2026-11-04T12:00:00+00:00", "cohort_start": None, "eligible": 1, "percent": 100.0, "returned": 1}}},
 }}
 # ("report", "iphone_pwa"): the Report is one global list under every filter;
 # the baseline refused it for the PWA filter alone (integration audit 2026-11-16).
@@ -377,10 +388,12 @@ class AdminPwaV10RegressionTests(unittest.IsolatedAsyncioTestCase):
                 corrected = CORRECTED_METRICS.get(case[:2], {}).get(case[2])
                 if corrected:
                     golden_metrics = expected[case]["metrics"]
-                    # The fixture has an unpriced payment, so the old values differ.
+                    # Each corrected value differs from the unchanged main.
                     self.assertTrue(all(golden_metrics[key] != value for key, value in corrected.items()))
                     self.assertEqual({key: legacy["metrics"][key] for key in corrected}, corrected)
                     expected[case] = {**expected[case], "metrics": {**golden_metrics, **corrected}}
+                if corrected and case[0] == "money":
+                    # The fixture has an unpriced payment, so the old values differ.
                     self.assertEqual(legacy["metrics"]["average_payment_usd"], round(
                         legacy["metrics"]["revenue_usd"]
                         / (legacy["metrics"]["payments"] - legacy["metrics"]["unpriced_payments"]), 4))

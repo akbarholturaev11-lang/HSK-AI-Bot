@@ -15,6 +15,14 @@ CHARACTER_ASSETS = {
     "hsk-scene-settings.js": "application/javascript",
 }
 
+# NXT-019: the Pro panda of the shared inline Pro sheet. The Telegram course
+# loads it lazily, only when a limit opens the sheet (the PWA gets it from the
+# server's injected HTML); it is not part of the lesson's character set.
+TELEGRAM_INLINE_PRO_ASSETS = {
+    "hsk-pro-panda.css": "text/css",
+    "hsk-pro-panda.js": "application/javascript",
+}
+
 # The dock the standalone practice pages share. Serving these is allowlisted
 # exactly like the lesson's, so a file added to the folder is not reachable
 # until someone says so.
@@ -42,9 +50,9 @@ class CourseCharacterAssetWiringTests(unittest.TestCase):
         refs = set(
             re.findall(r"/assets/characters/([^?\"']+)\?v=[^\"']+", html)
         )
-        self.assertEqual(refs, set(CHARACTER_ASSETS))
+        self.assertEqual(refs, set(CHARACTER_ASSETS) | set(TELEGRAM_INLINE_PRO_ASSETS))
 
-        for filename in CHARACTER_ASSETS:
+        for filename in {**CHARACTER_ASSETS, **TELEGRAM_INLINE_PRO_ASSETS}:
             with self.subTest(filename=filename):
                 self.assertTrue((root / filename).is_file())
                 self.assertIn(f"/assets/characters/{filename}?v=", html)
@@ -54,7 +62,7 @@ class CourseCharacterAssetWiringTests(unittest.TestCase):
         self.assertIn('@app.get("/assets/characters/{filename}")', source)
         self.assertIn("COURSE_CHARACTER_ASSETS", source)
 
-        for filename, media_type in CHARACTER_ASSETS.items():
+        for filename, media_type in {**CHARACTER_ASSETS, **TELEGRAM_INLINE_PRO_ASSETS}.items():
             with self.subTest(filename=filename):
                 self.assertIn(f'"{filename}": "{media_type}"', source)
 

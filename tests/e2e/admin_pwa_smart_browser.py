@@ -15,7 +15,7 @@ from app.admin_api.pwa_notifications import create_admin_pwa_notifications_route
 from app.db.base import Base
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.notification_template import NotificationTemplate
-from app.db.models.smart_reminder_analysis import SmartReminderAnalysisMonthly
+from app.db.models.smart_reminder_analysis import SmartReminderAnalysisMonthly, SmartReminderAnalysisSituationMonthly
 from tests.e2e.admin_pwa_browser import (
     Fixture, ORIGIN, authenticate_fresh_launch, setup_fresh_login, wait_js,
     create_admin_pwa_bootstrap_router, create_admin_pwa_read_router,
@@ -33,6 +33,10 @@ async def check(output):
     async with fixture.sessions.begin() as db:
         db.add(SmartReminderAnalysisMonthly(month=datetime.now(timezone.utc).date().replace(day=1),
             stage='contact_study_24h',channel='android',fact_count=7))
+        month=datetime.now(timezone.utc).date().replace(day=1)
+        db.add_all([SmartReminderAnalysisSituationMonthly(month=month,situation=s,stage=st,channel=c,fact_count=n)
+            for s,st,c,n in [('slipping','provider_accepted','telegram',8),('slipping','contact_study_24h','telegram',2),
+                             ('daily','provider_accepted','telegram',5)]])
     fixture.settings.SMART_REMINDER_ANALYSIS_ENABLED=False
     app=FastAPI()
     for factory in (create_admin_pwa_bootstrap_router,create_admin_pwa_read_router,
@@ -87,6 +91,13 @@ async def check(output):
                     await expect(page.locator('.smart-results .num')).to_have_text(['—','7','—'])
                     await expect(page.locator('.smart-results-head')).to_contain_text(
                         datetime.now(timezone.utc).strftime('%Y-%m'))
+                    # ALR-12b: delivered, studied within 24 h and share by copy situation.
+                    daily,slipping=await page.evaluate('(lang)=>[HSKAI_ADMIN_I18N[lang].smartSituationDaily,'
+                        'HSKAI_ADMIN_I18N[lang].smartSituationSlipping]',lang)
+                    rows=page.locator('#managementForm .analytics-table-wrap tbody tr')
+                    await expect(rows).to_have_count(2)
+                    await expect(rows.nth(0).locator('td')).to_have_text([daily,'5','—','0%'])
+                    await expect(rows.nth(1).locator('td')).to_have_text([slipping,'8','2','25%'])
                     # Owner rule: a long hint shows one line and opens on tap.
                     hint=page.locator('.smart-status .source-note')
                     await expect(hint).to_have_attribute('aria-expanded','false')

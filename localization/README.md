@@ -57,6 +57,12 @@ Bu yo‘riqnoma feature branch va keyinchalik `main`da ham amal qiladi.
    kalitga aylantirma. `{count}` kabi placeholder nomlari va ularning
    namespace talab qilgan takror sonini barcha tillarda saqla. Gapni so‘zma-so‘z
    bo‘laklardan yig‘ish o‘rniga mavjud interpolation/plural usulidan foydalan.
+   **Qisqa matn — doimiy qoida (egasi, 2026-12-15):** maksimal ma’no, minimal
+   matn. Sarlavha qisqa, izoh bitta qisqa gap, tugma 1–3 so‘z; bir ma’no
+   takrorlanmaydi, AI uslubidagi ortiqcha gap yo‘q, har til tabiiy inson tilida.
+   Ta’limiy tushuntirish va to‘lov shartlari qisqartirilmaydi — uzun tafsilot
+   ochiladigan joyga. To‘liq qoida va misollar:
+   [Typography → Short UI Copy](../.agents/skills/hsk-ai-ui/references/guidelines/design-foundations/typography.md#short-ui-copy--permanent-product-rule).
 3. **Consumer’ni ula.** Faqat JSON’ga kalit qo‘shish uni ekranga chiqarmaydi.
    Quyidagi adapterdan foydalan; kerak bo‘lsa uning mapping/layout/reference’ini
    yangila. Mavjud label, callback, icon identifikatori, resource ID, argument

@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
+import com.pomp.hskai.core.design.components.hskProGlint
 import com.pomp.hskai.BuildConfig
 import com.pomp.hskai.feature.course.Hsk30BookSecondary
 import com.pomp.hskai.feature.course.Hsk30BookPrimary
@@ -250,6 +251,7 @@ private fun ProfilePromoCard(
     }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("profile-promo-card-${kind.key}")
+            .then(if (kind == ProfilePromoPage.PRO) Modifier.hskProGlint(kind) else Modifier)
             .clickable(enabled = actionEnabled, onClick = openCard),
         shape = RoundedCornerShape(17.dp),
         color = PromoPaper,

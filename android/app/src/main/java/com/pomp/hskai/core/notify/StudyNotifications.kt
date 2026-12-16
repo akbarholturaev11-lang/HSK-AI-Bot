@@ -104,8 +104,9 @@ object StudyNotifications {
      */
     private fun panda(context: Context, reminder: Reminder): Bitmap? {
         val art = when (reminder) {
-            Reminder.STREAK_AT_RISK -> R.drawable.widget_panda_worried
-            Reminder.DAILY_GOAL -> R.drawable.widget_panda_cheer
+            // ALR-28: the one canonical Panda (generated from the web character pack).
+            Reminder.STREAK_AT_RISK -> R.drawable.panda_pose_worried
+            Reminder.DAILY_GOAL -> R.drawable.panda_pose_cheer
             Reminder.NONE -> return null
         }
         // A missing or unrenderable asset must not cost the learner the
@@ -157,10 +158,12 @@ object StudyNotifications {
         val body = server?.body ?: localized.getString(bodyRes)
         val art = if (server?.worried() == true) Reminder.STREAK_AT_RISK else reminder
 
-        // Tapping opens the lesson the server says is next. Resolving the link
-        // is not authorisation: the app still checks entitlement before the
-        // lesson renders.
-        val intent = WidgetIntents.open(context, "notification").apply {
+        // Tapping opens the lesson the server says is next, or Practice when
+        // the server's copy says due words await review (D36). Resolving the
+        // link is not authorisation: the app still checks entitlement before
+        // the screen renders.
+        val destination = if (server?.opensPractice() == true) AppDestination.Practice() else null
+        val intent = WidgetIntents.open(context, "notification", destination = destination).apply {
             putExtra(WidgetIntents.EVENT_ID, java.util.UUID.randomUUID().toString())
             // Explicit nulls also clear prior optional metadata when a legacy
             // notification replaces this PendingIntent. Never put proof in URI.

@@ -202,6 +202,7 @@ def contract(sources: dict[str, str]) -> dict:
             ),
             "app_session_cleanup_calls_repository_clear": _has(
                 android_app, r'suspend fun clearLocalData\(\)\s*\{\s*'
+                r'(?:(?://[^\n]*\n\s*)|(?:com\.pomp\.hskai\.feature\.moments\.MomentLedger\.clearSession\(\)\s*))*'
                 r'courseRepository\.clearCache\(\)',
             ),
             "sign_out_invokes_cache_cleanup": _has(

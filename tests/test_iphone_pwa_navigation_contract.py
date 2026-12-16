@@ -30,7 +30,9 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
         )[0]
         self.assertIn("(!INIT_DATA&&!PWA_COURSE_HOST)", refresh)
         self.assertIn("_fetchCourseMap(level", refresh)
-        self.assertIn("if(MAP===snapshot", refresh)
+        self.assertIn("if(PROGRESS_REFRESH_QUEUED||MAP!==snapshot)return false", refresh)
+        self.assertIn("PWA_COURSE_HOST", refresh)
+        self.assertIn('err.message==="pwa_actor_changed"?{_status:401}', refresh)
 
     def test_bfcache_checkout_restore_unblocks_navigation_and_access_refresh(self):
         handler = COURSE.split('window.addEventListener("pageshow",function(e){', 1)[1].split(
@@ -102,7 +104,11 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
         self.assertIn('if(!INIT_DATA&&!PWA_COURSE_HOST)return Promise.resolve(null)', COURSE)
         self.assertIn('_apiPost("/api/v3/preferences",body,opts)', COURSE)
         self.assertIn('MAP!==preferenceMap||PWA_COURSE_USER_ID!==preferenceOwner', COURSE)
-        self.assertIn('if(!saved||saved.ok!==true){dailyGoal=previous;', COURSE)
+        picker = COURSE.split("  pickGoal:function(v){", 1)[1].split("  /* Birinchi darsdan", 1)[0]
+        self.assertIn("Number(saved.profile.daily_goal_xp)!==v", picker)
+        self.assertNotIn("dailyGoal=v", picker)
+        self.assertIn("renderCourse();refreshCourseProgress(true)", picker)
+        self.assertNotIn("pwa-set-profile", COURSE)
 
     def test_slow_network_cannot_restore_an_older_hsk_level(self):
         logic = COURSE.split("function loadLevel(lv){", 1)[1].split(
@@ -160,17 +166,31 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
         self.assertIn('LD[locale].micDeny=copy["pronunciation.micDeny"]', COURSE)
         self.assertIn('if(PWA_COURSE_HOST)Object.keys(LD)', COURSE)
 
+    def test_dictionary_word_index_uses_one_cache_key(self):
+        import re
+        root = Path("app/static")
+        versions = []
+        for name in ("course-v3.html", "hsk-lugat.html", "course_v3_recognition.html",
+                     "course_v3_pronunciation.html"):
+            matches = re.findall(r"hsk-words\.js\?v=([a-zA-Z0-9._-]+)", (root / name).read_text())
+            self.assertTrue(matches, name)
+            versions.extend(matches)
+        self.assertEqual(len(set(versions)), 1)
+
     def test_browser_profile_reads_account_owned_stats_and_no_telegram_avatar(self):
         self.assertIn('"/api/miniapp/profile":"/api/v3/pwa/profile"', COURSE)
-        self.assertIn("function avatarImgHtml(tgId){return !PWA_COURSE_HOST&&tgId?", COURSE)
-        self.assertRegex(COURSE, r'function myAvatarImgHtml\(\)\{\s*if\(PWA_COURSE_HOST\)return "";')
+        self.assertNotIn("/api/v3/avatar/", COURSE)
+        self.assertNotIn("photo_url", COURSE)
+        self.assertNotIn("avatarEdit", COURSE)
+        self.assertNotIn("get_user_profile_photos", Path("app/main.py").read_text())
         # PWA profile header: own preset avatar editor, never the Telegram photo.
-        pwa_header = COURSE.split("+'<div class=\"phero\">'+(PWA_COURSE_HOST", 1)[1].split("\n      :'<div class=\"pav", 1)[0]
+        pwa_header = COURSE.split("function renderProfile(){", 1)[1].split("profile-hero-content", 1)[0]
         self.assertIn('onclick="App.pwaProfileEdit()"', pwa_header)
         self.assertNotIn("myAvatarImgHtml", pwa_header)
         self.assertIn('@router.post("/api/v3/pwa/profile")', AUTH)
         self.assertIn('async def pwa_profile(request: Request)', AUTH)
-        self.assertIn('get_profile_payload(actor)', AUTH)
+        self.assertIn('actor, include_accuracy=request.headers.get("X-HSK-Profile") != "compact"', AUTH)
+        self.assertIn('"X-HSK-Profile":"compact"', COURSE)
         self.assertIn('result["user"].pop("telegram_username", None)', AUTH)
 
     def test_telegram_avatar_edit_not_advertised_on_iphone(self):

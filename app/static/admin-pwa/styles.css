@@ -926,6 +926,7 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .smart-facts{margin:4px 0 18px}
 .smart-facts .stat-info-row{padding:10px 0;font-size:13px}
 .smart-results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#516372;margin:0 0 9px}
+.smart-situations-head{font-size:12px;font-weight:700;color:#516372;margin:0 0 9px}
 .smart-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:20px}
 .smart-results .mini-metric{padding:11px 12px;border-radius:11px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
 .smart-results .mini-metric .label{font-size:11px;line-height:1.35}

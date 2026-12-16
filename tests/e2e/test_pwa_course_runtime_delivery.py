@@ -28,6 +28,13 @@ def test_full_html_repeat_reuses_code_and_revalidates_course(language):
                 page.wait_for_function("window.MAP && MAP.authenticated === true", timeout=20000)
                 assert page.evaluate("LANG") == language
                 assert page.locator("#s-course .node[data-lesson-order]").count() > 0
+                page.wait_for_function("""() => {
+                    const styles = [...document.querySelectorAll('link[rel=stylesheet]')];
+                    const hints = [...document.querySelectorAll('link[rel=preload][as=style]')];
+                    return hints.length > 0 && hints.every(h => styles.some(s => s.href === h.href))
+                        && styles.some(s => s.href.includes('profile-carousel.css') && s.media === 'all')
+                        && styles.every(s => s.media !== 'print');
+                }""", timeout=10000)
                 reads = server.take_log()
                 assert any(row["path"] == "/iphone-pwa/course" and row["status"] == 200 for row in reads)
                 assert sum(row["path"] == RUNTIME + "?v" for row in reads) == (1 if index == 0 else 0)

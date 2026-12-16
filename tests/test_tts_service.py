@@ -165,6 +165,7 @@ class TTSServiceTests(unittest.IsolatedAsyncioTestCase):
             )
             self.assertEqual(files[0], files[1])
             gemini.assert_awaited_once()
+            self.assertEqual(len(tts._locks), 0)
 
     async def test_edge_403_opens_circuit_for_other_phrases(self):
         class Edge403(Exception):

@@ -82,6 +82,15 @@ class LaunchMarkContractTests(unittest.TestCase):
     def test_launch_mark_stays_unwired_and_existing_pro_panda_wiring_is_scoped(self):
         for name in ("course-v3.html", "course_v3_li_onboarding.html", "iphone-pwa-login.html"):
             text = (STATIC / name).read_text(encoding="utf-8")
+            if name == "course-v3.html":
+                # NXT-019: Telegram has no server injection, so the shared inline
+                # Pro sheet brings its panda itself, only when a limit opens it.
+                # Nothing else on the course page may load or mount the panda.
+                start = text.index("function loadTelegramInlinePro(){")
+                end = text.index("function openSubscriptionPage(", start)
+                loader, text = text[start:end], text[:start] + text[end:]
+                self.assertIn('href:"/assets/characters/hsk-pro-panda.css?v=', loader)
+                self.assertIn('window.HSKProPanda?null:add("script",{src:"/assets/characters/hsk-pro-panda.js?v=', loader)
             self.assertNotIn("hsk-launch-mark", text, name)
             self.assertNotIn("hsk-pro-panda", text, name)
         self.assertIn('id="hsk-launch-splash"', (STATIC / "course-v3.html").read_text(encoding="utf-8"))
@@ -89,21 +98,23 @@ class LaunchMarkContractTests(unittest.TestCase):
                    for p in ANDROID.rglob("*.kt")
                    if p.name not in {"HskLaunchMark.kt", "ProPanda.kt", "HskProGlint.kt"}}
         self.assertEqual([], [name for name, text in sources.items() if "HskLaunchMark(" in text])
-        # Already wired on main in PR #348. Preserve that approved consumer;
-        # reject an accidental rollout of this separate component elsewhere.
-        self.assertEqual(["feature/limit/SectionLimitOverlay.kt"],
-                         [name for name, text in sources.items() if "ProPanda(" in text])
+        self.assertEqual(
+            {"feature/limit/SectionLimitOverlay.kt", "feature/onboarding/LiTrialIntroduction.kt"},
+            {name for name, text in sources.items() if "ProPanda(" in text},
+        )
+        self.assertIn('HSKProPanda.mount(panda,{pose:pose,burst:pose==="celebrate"})', INLINE_PRO)
+
 
 
 class ProPandaContractTests(unittest.TestCase):
     def test_uses_the_canonical_inline_pro_panda_drawing(self):
-        def drawing(src: str, prefix: str) -> str:
-            start = src.index("var INK=")
-            body = src[start:src.index('return "<svg', start)]
-            body = re.sub(r"\s+", "", body).replace(prefix, "PD-").replace('hipCard"+pose+"', '"+uid+"')
-            # The reusable panda deliberately drops the offer-only gift pose list.
-            return re.sub(r'if\(.*?\)pose="pro";', "", body, count=1)
-        self.assertEqual(drawing(PANDA_JS, "hpp-"), drawing(INLINE_PRO, "hip-pd-"))
+        # ALR-28 (owner 2026-12-15): one Panda everywhere. Both Pro surfaces draw
+        # the canonical shared-pack Panda and keep no drawing of their own.
+        self.assertIn('global.HSKCharacters.pandaWardrobe("pro",pose):""', PANDA_JS)
+        self.assertIn('window.HSKCharacters.pandaWardrobe("offer",pose):""', INLINE_PRO)
+        for src in (PANDA_JS, INLINE_PRO):
+            self.assertNotIn("var INK=", src)
+            self.assertNotIn("<svg", src.split("function pandaSvg")[1][:400] if "function pandaSvg" in src else "")
 
     def test_poses_effects_and_reduced_motion(self):
         self.assertIn('var POSES=["pro","celebrate","read"]', PANDA_JS)
@@ -116,7 +127,14 @@ class ProPandaContractTests(unittest.TestCase):
         self.assertIn(".hpp-bounce{animation:hpp-bounce .8s ease-in-out 3}", PANDA_CSS)
 
     def test_android_reuses_the_course_panda(self):
-        self.assertIn("CoursePandaMascot(", PRO_PANDA_KT)
+        course = (ANDROID / "feature/course/PandaMascot.kt").read_text(encoding="utf-8")
+        scene = (ANDROID / "core/design/components/PandaScene.kt").read_text(encoding="utf-8")
+        lesson = (ANDROID / "feature/lesson/LessonBubble.kt").read_text(encoding="utf-8")
+        self.assertIn("PandaCompanion(", course)
+        self.assertIn("PandaCompanion(", PRO_PANDA_KT)
+        self.assertIn("PandaLessonStage(", scene)
+        self.assertIn("PandaLessonStage(", lesson)
+        self.assertIn("PandaScene.ProCelebration else PandaScene.Pro", PRO_PANDA_KT)
         self.assertIn("clearAndSetSemantics", PRO_PANDA_KT)
         self.assertIn("hskMotionOff(context)", PRO_PANDA_KT)
         self.assertRegex(PANDA_JS, r"i<8;")

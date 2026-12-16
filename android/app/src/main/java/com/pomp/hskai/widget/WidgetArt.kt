@@ -24,7 +24,9 @@ data class WidgetAsset(
 }
 
 /**
- * The 28 drawings, and the only place a state turns into one.
+ * The 28 looks, and the only place a state turns into one. ALR-28: every
+ * look is a pose of the one canonical Panda (`panda_pose_*`, generated from
+ * the web character pack) on its state's own scene, never another panda.
  *
  * Selection ([WidgetVisualResolver]), artwork (here) and layout
  * ([WidgetContent]) stay three separate concerns, so new art is a row in this
@@ -33,46 +35,46 @@ data class WidgetAsset(
 object WidgetArt {
     private val CATALOG: Map<WidgetVisualState, List<WidgetAsset>> = mapOf(
         WidgetVisualState.MORNING to listOf(
-            asset(WidgetVisualState.MORNING, 0, R.drawable.widget_panda_m01, R.string.widget_morning_01),
-            asset(WidgetVisualState.MORNING, 1, R.drawable.widget_panda_m02, R.string.widget_morning_02),
-            asset(WidgetVisualState.MORNING, 2, R.drawable.widget_panda_m03, R.string.widget_morning_03),
+            asset(WidgetVisualState.MORNING, 0, R.drawable.panda_pose_wave, R.string.widget_morning_01),
+            asset(WidgetVisualState.MORNING, 1, R.drawable.panda_pose_read, R.string.widget_morning_02),
+            asset(WidgetVisualState.MORNING, 2, R.drawable.panda_pose_write, R.string.widget_morning_03),
         ),
         WidgetVisualState.DAY to listOf(
-            asset(WidgetVisualState.DAY, 0, R.drawable.widget_panda_d01, R.string.widget_day_01),
-            asset(WidgetVisualState.DAY, 1, R.drawable.widget_panda_d02, R.string.widget_day_02),
-            asset(WidgetVisualState.DAY, 2, R.drawable.widget_panda_d03, R.string.widget_day_03),
+            asset(WidgetVisualState.DAY, 0, R.drawable.panda_pose_point, R.string.widget_day_01),
+            asset(WidgetVisualState.DAY, 1, R.drawable.panda_pose_write, R.string.widget_day_02),
+            asset(WidgetVisualState.DAY, 2, R.drawable.panda_pose_laugh, R.string.widget_day_03),
         ),
         WidgetVisualState.WAITING to listOf(
-            asset(WidgetVisualState.WAITING, 0, R.drawable.widget_panda_w01, R.string.widget_waiting_01),
-            asset(WidgetVisualState.WAITING, 1, R.drawable.widget_panda_w02, R.string.widget_waiting_02),
-            asset(WidgetVisualState.WAITING, 2, R.drawable.widget_panda_w03, R.string.widget_waiting_03),
-            asset(WidgetVisualState.WAITING, 3, R.drawable.widget_panda_w04, R.string.widget_waiting_04),
+            asset(WidgetVisualState.WAITING, 0, R.drawable.panda_pose_think, R.string.widget_waiting_01),
+            asset(WidgetVisualState.WAITING, 1, R.drawable.panda_pose_idle, R.string.widget_waiting_02),
+            asset(WidgetVisualState.WAITING, 2, R.drawable.panda_pose_read, R.string.widget_waiting_03),
+            asset(WidgetVisualState.WAITING, 3, R.drawable.panda_pose_surprise, R.string.widget_waiting_04),
         ),
         WidgetVisualState.EVENING to listOf(
-            asset(WidgetVisualState.EVENING, 0, R.drawable.widget_panda_e01, R.string.widget_evening_01),
-            asset(WidgetVisualState.EVENING, 1, R.drawable.widget_panda_e02, R.string.widget_evening_02),
-            asset(WidgetVisualState.EVENING, 2, R.drawable.widget_panda_e03, R.string.widget_evening_03),
-            asset(WidgetVisualState.EVENING, 3, R.drawable.widget_panda_e04, R.string.widget_evening_04),
+            asset(WidgetVisualState.EVENING, 0, R.drawable.panda_pose_hug, R.string.widget_evening_01),
+            asset(WidgetVisualState.EVENING, 1, R.drawable.panda_pose_think, R.string.widget_evening_02),
+            asset(WidgetVisualState.EVENING, 2, R.drawable.panda_pose_read, R.string.widget_evening_03),
+            asset(WidgetVisualState.EVENING, 3, R.drawable.panda_pose_wave, R.string.widget_evening_04),
         ),
         WidgetVisualState.LATE to listOf(
-            asset(WidgetVisualState.LATE, 0, R.drawable.widget_panda_l01, R.string.widget_late_01),
-            asset(WidgetVisualState.LATE, 1, R.drawable.widget_panda_l02, R.string.widget_late_02),
-            asset(WidgetVisualState.LATE, 2, R.drawable.widget_panda_l03, R.string.widget_late_03),
-            asset(WidgetVisualState.LATE, 3, R.drawable.widget_panda_l04, R.string.widget_late_04),
+            asset(WidgetVisualState.LATE, 0, R.drawable.panda_pose_surprise, R.string.widget_late_01),
+            asset(WidgetVisualState.LATE, 1, R.drawable.panda_pose_point, R.string.widget_late_02),
+            asset(WidgetVisualState.LATE, 2, R.drawable.panda_pose_think, R.string.widget_late_03),
+            asset(WidgetVisualState.LATE, 3, R.drawable.panda_pose_worried, R.string.widget_late_04),
         ),
         WidgetVisualState.CRITICAL to listOf(
-            asset(WidgetVisualState.CRITICAL, 0, R.drawable.widget_panda_c01, R.string.widget_critical_01),
-            asset(WidgetVisualState.CRITICAL, 1, R.drawable.widget_panda_c02, R.string.widget_critical_02),
-            asset(WidgetVisualState.CRITICAL, 2, R.drawable.widget_panda_c03, R.string.widget_critical_03),
-            asset(WidgetVisualState.CRITICAL, 3, R.drawable.widget_panda_c04, R.string.widget_critical_04),
-            asset(WidgetVisualState.CRITICAL, 4, R.drawable.widget_panda_c05, R.string.widget_critical_05),
+            asset(WidgetVisualState.CRITICAL, 0, R.drawable.panda_pose_worried, R.string.widget_critical_01),
+            asset(WidgetVisualState.CRITICAL, 1, R.drawable.panda_pose_surprise, R.string.widget_critical_02),
+            asset(WidgetVisualState.CRITICAL, 2, R.drawable.panda_pose_point, R.string.widget_critical_03),
+            asset(WidgetVisualState.CRITICAL, 3, R.drawable.panda_pose_think, R.string.widget_critical_04),
+            asset(WidgetVisualState.CRITICAL, 4, R.drawable.panda_pose_fist, R.string.widget_critical_05),
         ),
         WidgetVisualState.COMPLETED to listOf(
-            asset(WidgetVisualState.COMPLETED, 0, R.drawable.widget_panda_ok01, R.string.widget_completed_01),
-            asset(WidgetVisualState.COMPLETED, 1, R.drawable.widget_panda_ok02, R.string.widget_completed_02),
-            asset(WidgetVisualState.COMPLETED, 2, R.drawable.widget_panda_ok03, R.string.widget_completed_03),
-            asset(WidgetVisualState.COMPLETED, 3, R.drawable.widget_panda_ok04, R.string.widget_completed_04),
-            asset(WidgetVisualState.COMPLETED, 4, R.drawable.widget_panda_ok05, R.string.widget_completed_05),
+            asset(WidgetVisualState.COMPLETED, 0, R.drawable.panda_pose_complete, R.string.widget_completed_01),
+            asset(WidgetVisualState.COMPLETED, 1, R.drawable.panda_pose_trophy, R.string.widget_completed_02),
+            asset(WidgetVisualState.COMPLETED, 2, R.drawable.panda_pose_cheer, R.string.widget_completed_03),
+            asset(WidgetVisualState.COMPLETED, 3, R.drawable.panda_pose_fist, R.string.widget_completed_04),
+            asset(WidgetVisualState.COMPLETED, 4, R.drawable.panda_pose_gift, R.string.widget_completed_05),
         ),
     )
 
@@ -82,6 +84,54 @@ object WidgetArt {
         @DrawableRes image: Int,
         @StringRes text: Int,
     ) = WidgetAsset(state = state, variant = variant, image = image, text = text)
+
+    /**
+     * ALR-22: the order in which streak days unlock drawings. Variant 0 of
+     * every state is the base look and is always drawn; MORNING only dresses
+     * the access states, so none of its drawings is a reward. The length must
+     * be the server's `course_widget_looks.LOOKS_TOTAL` (19). Completed and
+     * day looks come first because those are the faces a learner sees on the
+     * day of the unlock and the morning after.
+     */
+    val UNLOCK_ORDER: List<Pair<WidgetVisualState, Int>> = listOf(
+        WidgetVisualState.COMPLETED to 1,
+        WidgetVisualState.DAY to 1,
+        WidgetVisualState.COMPLETED to 2,
+        WidgetVisualState.DAY to 2,
+        WidgetVisualState.COMPLETED to 3,
+        WidgetVisualState.WAITING to 1,
+        WidgetVisualState.COMPLETED to 4,
+        WidgetVisualState.WAITING to 2,
+        WidgetVisualState.EVENING to 1,
+        WidgetVisualState.WAITING to 3,
+        WidgetVisualState.EVENING to 2,
+        WidgetVisualState.LATE to 1,
+        WidgetVisualState.EVENING to 3,
+        WidgetVisualState.LATE to 2,
+        WidgetVisualState.CRITICAL to 1,
+        WidgetVisualState.LATE to 3,
+        WidgetVisualState.CRITICAL to 2,
+        WidgetVisualState.CRITICAL to 3,
+        WidgetVisualState.CRITICAL to 4,
+    )
+
+    /**
+     * The variants a render may pick for [state]. [unlocked] is the server's
+     * count; null (an older cache or server) keeps every drawing in play.
+     */
+    fun unlockedVariants(state: WidgetVisualState, unlocked: Int?): List<Int> {
+        if (unlocked == null) return (0 until state.variants).toList()
+        val earned = UNLOCK_ORDER.take(unlocked.coerceIn(0, UNLOCK_ORDER.size))
+            .filter { it.first == state }.map { it.second }
+        return (listOf(0) + earned).distinct().sorted()
+    }
+
+    /** The most recently unlocked look, or null before the first one. */
+    fun newestLook(unlocked: Int?): Pair<WidgetVisualState, Int>? =
+        unlocked?.takeIf { it > 0 }?.let { UNLOCK_ORDER.getOrNull(it.coerceAtMost(UNLOCK_ORDER.size) - 1) }
+
+    /** The unlockable looks in order, for the unlock screen's carousel. */
+    fun unlockLooks(): List<WidgetAsset> = UNLOCK_ORDER.map { (state, variant) -> variants(state)[variant] }
 
     /** Every drawing the widget owns. Nothing is drawn that is not in here. */
     fun catalog(): List<WidgetAsset> = CATALOG.values.flatten()
@@ -136,15 +186,15 @@ object WidgetArt {
         val personal = drawn.copy(text = copy)
         val special = visual.special ?: return personal
         // A milestone keeps the celebrating face and says what was reached.
-        // The four kinds with no producer never arrive here; they borrow the
-        // nearest family so adding one later is a row, not a redesign.
+        // ALR-22: the server reports the first streak day, a comeback after a
+        // long break and a lost streak; each keeps its day's drawing and says
+        // what happened. SEASONAL still has no producer.
         return when (special.kind) {
             WidgetSpecialKind.MILESTONE -> personal.copy(text = R.string.widget_duo_milestone)
-            WidgetSpecialKind.STREAK_BROKEN,
-            WidgetSpecialKind.COMEBACK,
-            WidgetSpecialKind.NEW_USER,
-            WidgetSpecialKind.SEASONAL,
-            -> personal
+            WidgetSpecialKind.NEW_USER -> personal.copy(text = R.string.widget_duo_new_user)
+            WidgetSpecialKind.COMEBACK -> personal.copy(text = R.string.widget_duo_comeback)
+            WidgetSpecialKind.STREAK_BROKEN -> personal.copy(text = R.string.widget_duo_streak_broken)
+            WidgetSpecialKind.SEASONAL -> personal
         }
     }
 

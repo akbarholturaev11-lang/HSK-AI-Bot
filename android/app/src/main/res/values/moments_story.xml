@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ALR-30 (owner 2026-12-15): the year in review and the month's recap as
+         story cards. [..] marks the highlighted figure; %1$s is the period. -->
+    <string name="moments_story_close">Yopish</string>
+    <string name="moments_story_intro_year">Yilingizni ko\'rib chiqamiz!</string>
+    <string name="moments_story_intro_month">Oyingizni ko\'rib chiqamiz!</string>
+    <string name="moments_story_period_year">Bu yil</string>
+    <string name="moments_story_period_month">%1$s</string>
+    <plurals name="moments_story_days">
+        <item quantity="one">%1$s [%2$s kun] o\'qidingiz.</item>
+        <item quantity="few">%1$s [%2$s kun] o\'qidingiz.</item>
+        <item quantity="many">%1$s [%2$s kun] o\'qidingiz.</item>
+        <item quantity="other">%1$s [%2$s kun] o\'qidingiz.</item>
+    </plurals>
+    <plurals name="moments_story_lessons">
+        <item quantity="one">%1$s [%2$s ta dars] o\'tdingiz.</item>
+        <item quantity="few">%1$s [%2$s ta dars] o\'tdingiz.</item>
+        <item quantity="many">%1$s [%2$s ta dars] o\'tdingiz.</item>
+        <item quantity="other">%1$s [%2$s ta dars] o\'tdingiz.</item>
+    </plurals>
+    <string name="moments_story_xp">%1$s [%2$s XP] to\'pladingiz.</string>
+    <plurals name="moments_story_words">
+        <item quantity="one">%1$s [%2$s ta yangi so\'z] o\'rgandingiz.</item>
+        <item quantity="few">%1$s [%2$s ta yangi so\'z] o\'rgandingiz.</item>
+        <item quantity="many">%1$s [%2$s ta yangi so\'z] o\'rgandingiz.</item>
+        <item quantity="other">%1$s [%2$s ta yangi so\'z] o\'rgandingiz.</item>
+    </plurals>
+    <plurals name="moments_story_streak">
+        <item quantity="one">Eng uzun seriya — [%1$s kun].</item>
+        <item quantity="few">Eng uzun seriya — [%1$s kun].</item>
+        <item quantity="many">Eng uzun seriya — [%1$s kun].</item>
+        <item quantity="other">Eng uzun seriya — [%1$s kun].</item>
+    </plurals>
+    <string name="moments_story_level">Hozir siz [%1$s] darajasidasiz.</string>
+    <string name="moments_story_persona_label">Bu yilgi unvoningiz</string>
+    <string name="moments_story_quip_days">Qadamma-qadam.</string>
+    <string name="moments_story_quip_lessons">Zo\'r natija!</string>
+    <string name="moments_story_quip_xp">Saxiy hosil!</string>
+    <string name="moments_story_quip_words">Lug\'atingiz o\'smoqda.</string>
+    <string name="moments_story_quip_streak">Keyingisi — undan ham uzun?</string>
+    <string name="moments_story_quip_level">Davom etamiz!</string>
+    <string name="moments_story_reveal">Moment keldi. Natijani ochamizmi?</string>
+    <string name="moments_story_summary_year">Yilingizni ulashing!</string>
+    <string name="moments_story_summary_month">Oyingizni ulashing!</string>
+    <!-- A share tile sits under its number, so the label carries no %d;
+         ImpliedQuantity is ignored for the three tile labels only. -->
+    <plurals name="moments_story_tile_days" tools:ignore="ImpliedQuantity">
+        <item quantity="one">kun</item>
+        <item quantity="few">kun</item>
+        <item quantity="many">kun</item>
+        <item quantity="other">kun</item>
+    </plurals>
+    <plurals name="moments_story_tile_lessons" tools:ignore="ImpliedQuantity">
+        <item quantity="one">dars</item>
+        <item quantity="few">dars</item>
+        <item quantity="many">dars</item>
+        <item quantity="other">dars</item>
+    </plurals>
+    <string name="moments_story_tile_xp">XP</string>
+    <plurals name="moments_story_tile_words" tools:ignore="ImpliedQuantity">
+        <item quantity="one">yangi so\'z</item>
+        <item quantity="few">yangi so\'z</item>
+        <item quantity="many">yangi so\'z</item>
+        <item quantity="other">yangi so\'z</item>
+    </plurals>
+    <plurals name="moments_story_share_days">
+        <item quantity="one">%1$s %2$s kun xitoy tilini o\'qidim!</item>
+        <item quantity="few">%1$s %2$s kun xitoy tilini o\'qidim!</item>
+        <item quantity="many">%1$s %2$s kun xitoy tilini o\'qidim!</item>
+        <item quantity="other">%1$s %2$s kun xitoy tilini o\'qidim!</item>
+    </plurals>
+    <plurals name="moments_story_share_lessons">
+        <item quantity="one">%1$s %2$s ta dars o\'tdim!</item>
+        <item quantity="few">%1$s %2$s ta dars o\'tdim!</item>
+        <item quantity="many">%1$s %2$s ta dars o\'tdim!</item>
+        <item quantity="other">%1$s %2$s ta dars o\'tdim!</item>
+    </plurals>
+    <string name="moments_story_share_xp">%1$s %2$s XP to\'pladim!</string>
+    <plurals name="moments_story_share_words">
+        <item quantity="one">%1$s %2$s ta xitoycha so\'z o\'rgandim!</item>
+        <item quantity="few">%1$s %2$s ta xitoycha so\'z o\'rgandim!</item>
+        <item quantity="many">%1$s %2$s ta xitoycha so\'z o\'rgandim!</item>
+        <item quantity="other">%1$s %2$s ta xitoycha so\'z o\'rgandim!</item>
+    </plurals>
+    <plurals name="moments_story_share_streak">
+        <item quantity="one">Eng uzun seriyam — %1$s kun!</item>
+        <item quantity="few">Eng uzun seriyam — %1$s kun!</item>
+        <item quantity="many">Eng uzun seriyam — %1$s kun!</item>
+        <item quantity="other">Eng uzun seriyam — %1$s kun!</item>
+    </plurals>
+    <string name="moments_story_share_level">Mening darajam — %1$s!</string>
+    <string name="moments_story_share_persona">Men — %1$s!</string>
+    <string name="moments_story_tag_year">%1$s-yil yakuni</string>
+    <string name="moments_story_tag_month">%1$s yakuni</string>
+    <string name="moments_story_brand">HSK AI — xitoy tili o\'z tilingizda</string>
+    <string name="moments_story_page">%1$d / %2$d</string>
+    <string-array name="moments_story_months">
+        <item>Yanvar</item><item>Fevral</item><item>Mart</item><item>Aprel</item><item>May</item><item>Iyun</item>
+        <item>Iyul</item><item>Avgust</item><item>Sentabr</item><item>Oktabr</item><item>Noyabr</item><item>Dekabr</item>
+    </string-array>
+    <string-array name="moments_story_months_in">
+        <item>Yanvarda</item><item>Fevralda</item><item>Martda</item><item>Aprelda</item><item>Mayda</item><item>Iyunda</item>
+        <item>Iyulda</item><item>Avgustda</item><item>Sentabrda</item><item>Oktabrda</item><item>Noyabrda</item><item>Dekabrda</item>
+    </string-array>
+    <string-array name="moments_story_months_tag">
+        <item>Yanvar</item><item>Fevral</item><item>Mart</item><item>Aprel</item><item>May</item><item>Iyun</item>
+        <item>Iyul</item><item>Avgust</item><item>Sentabr</item><item>Oktabr</item><item>Noyabr</item><item>Dekabr</item>
+    </string-array>
+</resources>

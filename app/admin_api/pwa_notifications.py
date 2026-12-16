@@ -25,7 +25,7 @@ from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from app.db.models.notification_template import NotificationTemplate
 from app.db.models.smart_reminder import SmartReminderRouting
-from app.db.models.smart_reminder_analysis import SmartReminderAnalysisMonthly
+from app.db.models.smart_reminder_analysis import SmartReminderAnalysisMonthly, SmartReminderAnalysisSituationMonthly
 from app.db.models.user import User
 from app.repositories.bot_setting_repo import BotSettingRepository
 from app.services.notification_template_service import (
@@ -136,6 +136,27 @@ async def _authenticate(db,cookie,settings_obj):
     return actor
 
 
+# ALR-12b: this month's anonymous facts by copy situation; delivered attempts
+# (Telegram/PWA provider acceptance, Android posted) beside study within 24 h.
+SITUATION_ORDER=('daily','streak','review','habit','slipping','comeback','long_break','none')
+DELIVERED_STAGES=('provider_accepted','client_posted_unverified')
+
+
+async def _situations(db,month):
+    table=SmartReminderAnalysisSituationMonthly
+    rows=(await db.execute(select(table.situation,table.stage,func.sum(table.fact_count))
+        .where(table.month==month).group_by(table.situation,table.stage))).all()
+    found={}
+    for situation,stage,count in rows:
+        item=found.setdefault(situation,{})
+        key='delivered' if stage in DELIVERED_STAGES else stage
+        item[key]=item.get(key,0)+int(count or 0)
+    return [{'situation':situation,'delivered':found[situation].get('delivered'),
+             'contact_study_24h':found[situation].get('contact_study_24h'),
+             'study_day_after_attempt':found[situation].get('study_day_after_attempt')}
+            for situation in SITUATION_ORDER if situation in found]
+
+
 async def read_notices(db,*,session_cookie,request,settings_obj,runtime=None):
     if not _enabled(settings_obj):raise CommandError('not_found',404)
     async with read_transaction(db):
@@ -160,7 +181,8 @@ async def read_notices(db,*,session_cookie,request,settings_obj,runtime=None):
                     'current_reviews':current_reviews,
                     'rollout':rollout,
                     'observation_enabled':getattr(settings_obj,'SMART_REMINDER_ANALYSIS_ENABLED',False) is True,
-                    'counts':{stage:counts.get(stage) for stage in stages}}
+                    'counts':{stage:counts.get(stage) for stage in stages},
+                    'situations':await _situations(db,month)}
         else:
             rows=(await db.execute(select(NotificationTemplate.key,NotificationTemplate.enabled)
                 .where(NotificationTemplate.key.in_(TEMPLATE_KEYS)).limit(len(TEMPLATE_KEYS)))).all()

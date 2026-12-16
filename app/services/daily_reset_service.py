@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from aiogram import Bot
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from app.db.models.user import User
 from app.bot.utils.i18n import t
@@ -17,12 +17,16 @@ class DailyResetService:
         self.session = session
 
     async def send_daily_reset_notifications(self, bot: Bot) -> int:
-        today = datetime.now(timezone.utc).date()
         now = datetime.now(timezone.utc)
+        today = now.date()
+        midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
         delivery = NotificationDeliveryService(self.session)
 
         result = await self.session.execute(
-            select(User).where(User.status == "trial")
+            select(User).where(
+                User.status == "trial",
+                or_(User.last_limit_reset_at.is_(None), User.last_limit_reset_at < midnight),
+            )
         )
         users = list(result.scalars().all())
 

@@ -10,6 +10,16 @@ Illustration supports Chinese-language learning, explains important states and e
 
 Keep the established **Panda (熊猫)** recognizable across PWA and Android, including its face, eyes, ears, proportions, silhouette, palette and approved expressions. Use the app's actual art/rendering code rather than a stock panda or an approximate generated substitute.
 
+#### One Panda everywhere: permanent owner rule (2026-12-15)
+
+The front-view Panda model from PR #434 is the **only** Panda in the product. Its model sheet and the reactions it must never show are in `design/panda/README.md`. Its renderers are web `HSKCharacters.pandaRig` / `pandaWardrobe` in `hsk-character-pack.js` and Android `PandaScene`.
+
+- **Every surface draws that model.** This covers the lesson, the course map, onboarding, Pro/Trial/checkout, emotional moments, the year/month recap, share images, the profile, notifications and the **home-screen widget**.
+- **Static images are exports of the model**, such as widget art (Glance cannot run the rig), share images and notification art. Never use a separately drawn, generated or photographed panda.
+- **New poses are added to the model**, never as a one-off drawing on a single screen. Accessories (scarf, book, pencil, Pro card) are role props, not new identities.
+- **On moment screens the Panda stands in the centre and moves into a pose of its own**, such as a jump, a trophy or a wave. Decorative hanzi emblems (毕 / 胜 / 二) are not used in place of the character.
+- A surface that still draws another panda is migration debt, not an accepted variant. The inventory and the order of migration are in `docs/learning-retention/ADAPTIVE_LEARNING_RETENTION_CONTEXT.md` (ALR-28).
+
 The current HSK AI character pack also includes **Dragon/Longlong (龙龙), Crane/Hehe (鹤鹤), Monkey/Wuwu (悟悟) and Rabbit/Yueyue (月月)**. These are different approved learning roles, not arbitrary alternate brand logos. See [HSK AI characters](../design-components/hsk-ai-characters.md) and verify current mobile usage before adding art to a screen.
 
 ### Meaning before decoration

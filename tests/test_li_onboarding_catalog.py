@@ -76,12 +76,13 @@ class LiOnboardingCanonicalCatalogTests(unittest.TestCase):
             self.assertEqual((Path(relative)).read_text(encoding="utf-8"), data)
 
     def test_android_art_is_exported_from_current_original_pwa_renderer(self):
+        # ALR-28: only the streak flame is a bundled export; the Panda is the
+        # one canonical model on Android (no exported Li panda images).
         manifest = json.loads(Path("android/tools/li_onboarding_art.json").read_text())
         source = Path(manifest["source"]).read_text()
-        panda = source[source.index("function panda(pose)"):source.index("/* Where the halo sits")]
         flame = source[source.index("function flame()"):source.index("function books()")]
-        self.assertEqual(hashlib.sha256((panda + flame).encode()).hexdigest(), manifest["renderer_sha256"])
-        self.assertEqual(len(manifest["images"]), 8)
+        self.assertEqual(hashlib.sha256(flame.encode()).hexdigest(), manifest["renderer_sha256"])
+        self.assertEqual(list(manifest["images"]), ["android/app/src/main/res/drawable-nodpi/li_streak_flame.png"])
         for path, digest in manifest["images"].items():
             data = Path(path).read_bytes()
             self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
