@@ -108,13 +108,13 @@ class LaunchMarkContractTests(unittest.TestCase):
 
 class ProPandaContractTests(unittest.TestCase):
     def test_uses_the_canonical_inline_pro_panda_drawing(self):
-        def drawing(src: str, prefix: str) -> str:
-            start = src.index("var INK=")
-            body = src[start:src.index('return "<svg', start)]
-            body = re.sub(r"\s+", "", body).replace(prefix, "PD-").replace('hipCard"+pose+"', '"+uid+"')
-            # The reusable panda deliberately drops the offer-only gift pose list.
-            return re.sub(r'if\(.*?\)pose="pro";', "", body, count=1)
-        self.assertEqual(drawing(PANDA_JS, "hpp-"), drawing(INLINE_PRO, "hip-pd-"))
+        # ALR-28 (owner 2026-12-15): one Panda everywhere. Both Pro surfaces draw
+        # the canonical shared-pack Panda and keep no drawing of their own.
+        self.assertIn('global.HSKCharacters.pandaWardrobe("pro",pose):""', PANDA_JS)
+        self.assertIn('window.HSKCharacters.pandaWardrobe("offer",pose):""', INLINE_PRO)
+        for src in (PANDA_JS, INLINE_PRO):
+            self.assertNotIn("var INK=", src)
+            self.assertNotIn("<svg", src.split("function pandaSvg")[1][:400] if "function pandaSvg" in src else "")
 
     def test_poses_effects_and_reduced_motion(self):
         self.assertIn('var POSES=["pro","celebrate","read"]', PANDA_JS)

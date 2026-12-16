@@ -930,10 +930,12 @@ private fun AssistantDragHandle() {
 private fun AssistantPanda(size: Dp) {
     val shape = if (size < 40.dp) CircleShape else RoundedCornerShape(20.dp)
     Image(
-        painter = painterResource(R.drawable.widget_panda_m03),
+        // ALR-28: the one canonical Panda, framed on the waist up like the old portrait.
+        painter = painterResource(R.drawable.panda_pose_wave),
         contentDescription = null,
-        modifier = Modifier.size(size).clip(shape),
+        modifier = Modifier.size(size).clip(shape).background(PompColors.GoldSoft),
         contentScale = ContentScale.Crop,
+        alignment = Alignment.TopCenter,
     )
 }
 

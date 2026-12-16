@@ -2,44 +2,58 @@ package com.pomp.hskai.widget
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Rect
-import android.graphics.RectF
+import androidx.annotation.DrawableRes
+import androidx.core.content.ContextCompat
 import androidx.compose.ui.graphics.Color
 import com.pomp.hskai.R
+import kotlin.math.roundToInt
 
-/** Original panda atlas; frame coordinates exclude neighboring decorative fragments. */
+/**
+ * ALR-28 (owner 2026-12-15): one Panda everywhere. The widget draws the
+ * canonical model's poses (`panda_pose_*`, generated from the web character
+ * pack by `scripts/sync_panda_pose_drawables.mjs`) rendered to bitmaps, as
+ * Glance cannot run the Compose rig. No separate sticker or 3D panda.
+ */
 internal object WidgetPandaArt {
-    private var sprites: List<Bitmap>? = null
-    private var portrait: Bitmap? = null
-    private var cachedReward: Pair<Int, Bitmap>? = null
-    private val frames = arrayOf(
-        intArrayOf(33,34,193,206),intArrayOf(241,36,394,206),intArrayOf(424,29,601,206),
-        intArrayOf(637,84,813,207),intArrayOf(839,32,1023,204),intArrayOf(1043,29,1224,205),
-        intArrayOf(20,247,200,414),intArrayOf(235,245,406,412),intArrayOf(433,237,607,414),
-        intArrayOf(645,240,808,417),intArrayOf(849,243,1020,415),intArrayOf(1061,239,1226,415),
-        intArrayOf(26,450,191,623),intArrayOf(223,447,413,623),intArrayOf(425,496,618,620),
-        intArrayOf(633,529,826,610),intArrayOf(851,449,1018,625),intArrayOf(1057,447,1222,622),
-        intArrayOf(14,660,209,826),intArrayOf(227,659,400,831),intArrayOf(422,652,621,832),
-        intArrayOf(625,689,810,833),intArrayOf(848,671,1015,827),intArrayOf(1040,673,1232,825),
-        intArrayOf(21,900,191,1019),intArrayOf(264,920,361,1021),intArrayOf(429,855,606,1030),
-        intArrayOf(645,862,803,1025),intArrayOf(844,861,1004,1026),intArrayOf(1048,866,1234,1020),
-        intArrayOf(24,1075,198,1233),intArrayOf(232,1066,398,1233),intArrayOf(434,1075,599,1233),
-        intArrayOf(646,1068,805,1237),intArrayOf(828,1071,1003,1235),intArrayOf(1046,1072,1230,1233),
+    private val cache = HashMap<Int, Bitmap>()
+
+    /**
+     * The canonical pose for each presentation index of [pose]. The indices
+     * keep their meaning (state, streak tier, return band); the Panda never
+     * cries or scolds (Panda Bible), so worry and urging use calm poses.
+     */
+    internal val POSE_ART = intArrayOf(
+        R.drawable.panda_pose_idle, R.drawable.panda_pose_read, R.drawable.panda_pose_point,
+        R.drawable.panda_pose_think, R.drawable.panda_pose_think, R.drawable.panda_pose_wave,
+        R.drawable.panda_pose_wave, R.drawable.panda_pose_laugh, R.drawable.panda_pose_surprise,
+        R.drawable.panda_pose_idle, R.drawable.panda_pose_surprise, R.drawable.panda_pose_think,
+        R.drawable.panda_pose_hug, R.drawable.panda_pose_think, R.drawable.panda_pose_idle,
+        R.drawable.panda_pose_read, R.drawable.panda_pose_worried, R.drawable.panda_pose_worried,
+        R.drawable.panda_pose_worried, R.drawable.panda_pose_worried, R.drawable.panda_pose_surprise,
+        R.drawable.panda_pose_worried, R.drawable.panda_pose_point, R.drawable.panda_pose_point,
+        R.drawable.panda_pose_think, R.drawable.panda_pose_idle, R.drawable.panda_pose_surprise,
+        R.drawable.panda_pose_worried, R.drawable.panda_pose_worried, R.drawable.panda_pose_cheer,
+        R.drawable.panda_pose_complete, R.drawable.panda_pose_laugh, R.drawable.panda_pose_fist,
+        R.drawable.panda_pose_cheer, R.drawable.panda_pose_gift, R.drawable.panda_pose_trophy,
     )
 
-    /** The previously approved full-body identity also appears in install help. */
+    /** One canonical pose drawn into a bitmap [width] pixels wide, cached. */
     @Synchronized
-    fun portrait(context: Context): Bitmap = portrait ?: run {
-        val sheet=BitmapFactory.decodeResource(context.resources,R.drawable.widget_panda_flat_sheet,
-            BitmapFactory.Options().apply { inScaled=false })
-        val sx=sheet.width/2089f;val sy=sheet.height/753f
-        val image=Bitmap.createBitmap(sheet,(21*sx).toInt(),(148*sy).toInt(),
-            (633*sx).toInt(),(512*sy).toInt())
-        sheet.recycle();portrait=image;image
+    fun render(context: Context, @DrawableRes art: Int, width: Int = 240): Bitmap {
+        val key = art * 31 + width
+        cache[key]?.let { return it }
+        val drawable = requireNotNull(ContextCompat.getDrawable(context, art)) { "Missing Panda pose $art" }
+        val height = (width * drawable.intrinsicHeight / drawable.intrinsicWidth.toFloat()).roundToInt()
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, width, height)
+        drawable.draw(Canvas(bitmap))
+        cache[key] = bitmap
+        return bitmap
     }
+
+    /** The install help's large Panda. */
+    fun portrait(context: Context): Bitmap = render(context, R.drawable.panda_pose_wave, 360)
 
     /** Pure presentation selection. No account policy, clock learning or sender. */
     fun pose(access: WidgetAccess, visual: WidgetVisual): Int {
@@ -88,43 +102,18 @@ internal object WidgetPandaArt {
         return WidgetArt.variants(visual.state)[visual.variant].image
     }
 
-    @Synchronized
-    fun bitmap(context: Context, access: WidgetAccess, visual: WidgetVisual): Bitmap {
-        rewardImage(access, visual)?.let { id ->
-            cachedReward?.takeIf { it.first == id }?.let { return it.second }
-            // 512px source -> 128px, smaller than one atlas bitmap in RemoteViews.
-            val reward = BitmapFactory.decodeResource(context.resources, id,
-                BitmapFactory.Options().apply { inScaled = false; inSampleSize = 4 })
-            if (reward != null) {
-                cachedReward = id to reward
-                return reward
-            }
-        }
-        val images = sprites ?: run {
-            val sheet = BitmapFactory.decodeResource(context.resources,R.drawable.widget_panda_duo_sheet,
-                BitmapFactory.Options().apply { inScaled=false })
-            val sx=sheet.width/1254f; val sy=sheet.height/1254f
-            val paint=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-            val result = frames.mapIndexed { index, frame ->
-                val source=Rect((frame[0]*sx).toInt(),(frame[1]*sy).toInt(),
-                    (frame[2]*sx).toInt(),(frame[3]*sy).toInt())
-                // Close-up heads fill the lower card like the reference.
-                // Full-body return poses and the tiny lonely pose keep scale.
-                val image=Bitmap.createBitmap(256,160,Bitmap.Config.ARGB_8888)
-                val rawWidth=frame[2]-frame[0];val rawHeight=frame[3]-frame[1]
-                val scale=when(index) {
-                    25 -> 1.12f
-                    in 24..28 -> minOf(1.45f,158f/rawHeight)
-                    else -> minOf(1.45f,246f/rawWidth)
-                }
-                val width=rawWidth*scale;val height=rawHeight*scale
-                val top=maxOf(0f,160-height)
-                Canvas(image).drawBitmap(sheet,source,RectF((256-width)/2,top,(256+width)/2,top+height),paint)
-                image
-            }
-            sheet.recycle(); sprites=result; result
-        }
-        return images[pose(access,visual)]
+    fun bitmap(context: Context, access: WidgetAccess, visual: WidgetVisual): Bitmap =
+        render(context, rewardImage(access, visual) ?: POSE_ART[pose(access, visual)])
+
+    /** The scene a look is unlocked on: its state's own widget background. */
+    fun background(state: WidgetVisualState): Int = when (state) {
+        WidgetVisualState.MORNING -> R.drawable.widget_bg_early
+        WidgetVisualState.DAY -> R.drawable.widget_bg_ready
+        WidgetVisualState.WAITING -> R.drawable.widget_bg_waiting
+        WidgetVisualState.EVENING -> R.drawable.widget_bg_evening
+        WidgetVisualState.LATE -> R.drawable.widget_bg_late
+        WidgetVisualState.CRITICAL -> R.drawable.widget_bg_critical
+        WidgetVisualState.COMPLETED -> R.drawable.widget_bg_complete
     }
 
     data class Palette(val background: Int,val counter: Color,val caption: Color,val outlined: Boolean,

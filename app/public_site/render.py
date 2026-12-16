@@ -334,7 +334,9 @@ def render_page(path, settings_obj, tags=None):
                      f'<article class="site-article">{sections}<div class="article-action">{download}</div><nav class="related-links">{related_html}</nav></article>')
     media_script = ""
     if body_kind == "subscription-page":
-        media_script = '<script src="/public-assets/pro-panda.js?v=1" defer></script>'
+        # ALR-28: the shared character pack first, so the Pro Panda is the canonical one.
+        media_script = ('<script src="/public-assets/character-pack.js?v=1" defer></script>'
+                        '<script src="/public-assets/pro-panda.js?v=2" defer></script>')
     if body_kind in ("home-page", "subscription-page"):
         media_script += '<script src="/public-assets/media.js?v=5" defer></script>'
     footer_html = design_footer(lang, tags, path)

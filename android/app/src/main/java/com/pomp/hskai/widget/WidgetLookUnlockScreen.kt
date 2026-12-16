@@ -94,9 +94,15 @@ internal fun WidgetLookUnlockScreen(
                 Spacer(Modifier.weight(1f))
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(196.dp).clip(RoundedCornerShape(36.dp))
-                        .background(PompColors.Gold.copy(alpha = 0.14f)),
+                    modifier = Modifier.size(196.dp).clip(RoundedCornerShape(36.dp)),
                 ) {
+                    // ALR-28: the look is the one Panda's pose on its state's own scene.
+                    Image(
+                        painter = painterResource(WidgetPandaArt.background(newest.state)),
+                        contentDescription = null,
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.matchParentSize(),
+                    )
                     Image(
                         painter = painterResource(newest.image),
                         contentDescription = stringResource(R.string.widget_look_open),
@@ -123,6 +129,7 @@ internal fun WidgetLookUnlockScreen(
                     itemsIndexed(catalog) { index, asset ->
                         LookTile(
                             image = asset.image,
+                            scene = WidgetPandaArt.background(asset.state),
                             open = index < unlocked,
                             newest = index == newestIndex,
                             modifier = Modifier.testTag("widget-look-$index"),
@@ -145,7 +152,7 @@ internal fun WidgetLookUnlockScreen(
 }
 
 @Composable
-private fun LookTile(image: Int, open: Boolean, newest: Boolean, modifier: Modifier = Modifier) {
+private fun LookTile(image: Int, scene: Int, open: Boolean, newest: Boolean, modifier: Modifier = Modifier) {
     val description = stringResource(if (open) R.string.widget_look_open else R.string.widget_look_locked)
     val shape = RoundedCornerShape(18.dp)
     Box(
@@ -155,6 +162,10 @@ private fun LookTile(image: Int, open: Boolean, newest: Boolean, modifier: Modif
             .then(if (newest) Modifier.border(BorderStroke(3.dp, PompColors.Gold), shape) else Modifier)
             .semantics { contentDescription = description },
     ) {
+        if (open) {
+            Image(painterResource(scene), contentDescription = null, contentScale = ContentScale.FillBounds,
+                modifier = Modifier.matchParentSize())
+        }
         Image(
             painter = painterResource(image),
             contentDescription = null,

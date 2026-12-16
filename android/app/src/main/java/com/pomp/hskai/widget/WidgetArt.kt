@@ -24,7 +24,9 @@ data class WidgetAsset(
 }
 
 /**
- * The 28 drawings, and the only place a state turns into one.
+ * The 28 looks, and the only place a state turns into one. ALR-28: every
+ * look is a pose of the one canonical Panda (`panda_pose_*`, generated from
+ * the web character pack) on its state's own scene, never another panda.
  *
  * Selection ([WidgetVisualResolver]), artwork (here) and layout
  * ([WidgetContent]) stay three separate concerns, so new art is a row in this
@@ -33,46 +35,46 @@ data class WidgetAsset(
 object WidgetArt {
     private val CATALOG: Map<WidgetVisualState, List<WidgetAsset>> = mapOf(
         WidgetVisualState.MORNING to listOf(
-            asset(WidgetVisualState.MORNING, 0, R.drawable.widget_panda_m01, R.string.widget_morning_01),
-            asset(WidgetVisualState.MORNING, 1, R.drawable.widget_panda_m02, R.string.widget_morning_02),
-            asset(WidgetVisualState.MORNING, 2, R.drawable.widget_panda_m03, R.string.widget_morning_03),
+            asset(WidgetVisualState.MORNING, 0, R.drawable.panda_pose_wave, R.string.widget_morning_01),
+            asset(WidgetVisualState.MORNING, 1, R.drawable.panda_pose_read, R.string.widget_morning_02),
+            asset(WidgetVisualState.MORNING, 2, R.drawable.panda_pose_write, R.string.widget_morning_03),
         ),
         WidgetVisualState.DAY to listOf(
-            asset(WidgetVisualState.DAY, 0, R.drawable.widget_panda_d01, R.string.widget_day_01),
-            asset(WidgetVisualState.DAY, 1, R.drawable.widget_panda_d02, R.string.widget_day_02),
-            asset(WidgetVisualState.DAY, 2, R.drawable.widget_panda_d03, R.string.widget_day_03),
+            asset(WidgetVisualState.DAY, 0, R.drawable.panda_pose_point, R.string.widget_day_01),
+            asset(WidgetVisualState.DAY, 1, R.drawable.panda_pose_write, R.string.widget_day_02),
+            asset(WidgetVisualState.DAY, 2, R.drawable.panda_pose_laugh, R.string.widget_day_03),
         ),
         WidgetVisualState.WAITING to listOf(
-            asset(WidgetVisualState.WAITING, 0, R.drawable.widget_panda_w01, R.string.widget_waiting_01),
-            asset(WidgetVisualState.WAITING, 1, R.drawable.widget_panda_w02, R.string.widget_waiting_02),
-            asset(WidgetVisualState.WAITING, 2, R.drawable.widget_panda_w03, R.string.widget_waiting_03),
-            asset(WidgetVisualState.WAITING, 3, R.drawable.widget_panda_w04, R.string.widget_waiting_04),
+            asset(WidgetVisualState.WAITING, 0, R.drawable.panda_pose_think, R.string.widget_waiting_01),
+            asset(WidgetVisualState.WAITING, 1, R.drawable.panda_pose_idle, R.string.widget_waiting_02),
+            asset(WidgetVisualState.WAITING, 2, R.drawable.panda_pose_read, R.string.widget_waiting_03),
+            asset(WidgetVisualState.WAITING, 3, R.drawable.panda_pose_surprise, R.string.widget_waiting_04),
         ),
         WidgetVisualState.EVENING to listOf(
-            asset(WidgetVisualState.EVENING, 0, R.drawable.widget_panda_e01, R.string.widget_evening_01),
-            asset(WidgetVisualState.EVENING, 1, R.drawable.widget_panda_e02, R.string.widget_evening_02),
-            asset(WidgetVisualState.EVENING, 2, R.drawable.widget_panda_e03, R.string.widget_evening_03),
-            asset(WidgetVisualState.EVENING, 3, R.drawable.widget_panda_e04, R.string.widget_evening_04),
+            asset(WidgetVisualState.EVENING, 0, R.drawable.panda_pose_hug, R.string.widget_evening_01),
+            asset(WidgetVisualState.EVENING, 1, R.drawable.panda_pose_think, R.string.widget_evening_02),
+            asset(WidgetVisualState.EVENING, 2, R.drawable.panda_pose_read, R.string.widget_evening_03),
+            asset(WidgetVisualState.EVENING, 3, R.drawable.panda_pose_wave, R.string.widget_evening_04),
         ),
         WidgetVisualState.LATE to listOf(
-            asset(WidgetVisualState.LATE, 0, R.drawable.widget_panda_l01, R.string.widget_late_01),
-            asset(WidgetVisualState.LATE, 1, R.drawable.widget_panda_l02, R.string.widget_late_02),
-            asset(WidgetVisualState.LATE, 2, R.drawable.widget_panda_l03, R.string.widget_late_03),
-            asset(WidgetVisualState.LATE, 3, R.drawable.widget_panda_l04, R.string.widget_late_04),
+            asset(WidgetVisualState.LATE, 0, R.drawable.panda_pose_surprise, R.string.widget_late_01),
+            asset(WidgetVisualState.LATE, 1, R.drawable.panda_pose_point, R.string.widget_late_02),
+            asset(WidgetVisualState.LATE, 2, R.drawable.panda_pose_think, R.string.widget_late_03),
+            asset(WidgetVisualState.LATE, 3, R.drawable.panda_pose_worried, R.string.widget_late_04),
         ),
         WidgetVisualState.CRITICAL to listOf(
-            asset(WidgetVisualState.CRITICAL, 0, R.drawable.widget_panda_c01, R.string.widget_critical_01),
-            asset(WidgetVisualState.CRITICAL, 1, R.drawable.widget_panda_c02, R.string.widget_critical_02),
-            asset(WidgetVisualState.CRITICAL, 2, R.drawable.widget_panda_c03, R.string.widget_critical_03),
-            asset(WidgetVisualState.CRITICAL, 3, R.drawable.widget_panda_c04, R.string.widget_critical_04),
-            asset(WidgetVisualState.CRITICAL, 4, R.drawable.widget_panda_c05, R.string.widget_critical_05),
+            asset(WidgetVisualState.CRITICAL, 0, R.drawable.panda_pose_worried, R.string.widget_critical_01),
+            asset(WidgetVisualState.CRITICAL, 1, R.drawable.panda_pose_surprise, R.string.widget_critical_02),
+            asset(WidgetVisualState.CRITICAL, 2, R.drawable.panda_pose_point, R.string.widget_critical_03),
+            asset(WidgetVisualState.CRITICAL, 3, R.drawable.panda_pose_think, R.string.widget_critical_04),
+            asset(WidgetVisualState.CRITICAL, 4, R.drawable.panda_pose_fist, R.string.widget_critical_05),
         ),
         WidgetVisualState.COMPLETED to listOf(
-            asset(WidgetVisualState.COMPLETED, 0, R.drawable.widget_panda_ok01, R.string.widget_completed_01),
-            asset(WidgetVisualState.COMPLETED, 1, R.drawable.widget_panda_ok02, R.string.widget_completed_02),
-            asset(WidgetVisualState.COMPLETED, 2, R.drawable.widget_panda_ok03, R.string.widget_completed_03),
-            asset(WidgetVisualState.COMPLETED, 3, R.drawable.widget_panda_ok04, R.string.widget_completed_04),
-            asset(WidgetVisualState.COMPLETED, 4, R.drawable.widget_panda_ok05, R.string.widget_completed_05),
+            asset(WidgetVisualState.COMPLETED, 0, R.drawable.panda_pose_complete, R.string.widget_completed_01),
+            asset(WidgetVisualState.COMPLETED, 1, R.drawable.panda_pose_trophy, R.string.widget_completed_02),
+            asset(WidgetVisualState.COMPLETED, 2, R.drawable.panda_pose_cheer, R.string.widget_completed_03),
+            asset(WidgetVisualState.COMPLETED, 3, R.drawable.panda_pose_fist, R.string.widget_completed_04),
+            asset(WidgetVisualState.COMPLETED, 4, R.drawable.panda_pose_gift, R.string.widget_completed_05),
         ),
     )
 

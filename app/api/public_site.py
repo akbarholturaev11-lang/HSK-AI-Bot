@@ -454,6 +454,8 @@ AI-текст 5/день, AI-фото 2/день, AI-голос 1 раз за в
     assets.update({
         "media.js": (STATIC / "public-site-media.js", "application/javascript"),
         "pro-panda.js": (STATIC / "assets/characters/hsk-pro-panda.js", "application/javascript"),
+        # ALR-28: the one canonical Panda; pro-panda.js draws nothing without it.
+        "character-pack.js": (STATIC / "assets/characters/hsk-character-pack.js", "application/javascript"),
     })
     for locale in ("ru", "uz", "tg"):
         for suffix in ("hero.mp4", "hero.webp", "path.webp", "lesson.webp", "ai.webp"):
