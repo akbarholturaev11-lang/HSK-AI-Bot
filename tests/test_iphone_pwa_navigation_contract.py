@@ -134,7 +134,9 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
 
     def test_pwa_does_not_render_hidden_profile_carousel_on_map_refresh(self):
         render = COURSE.split("function renderAll(){", 1)[1].split("navInit();", 1)[0]
-        self.assertIn('if(!PWA_COURSE_HOST||SCREEN==="profile")renderProfile()', render)
+        # NXT-019: both web hosts render Profile and Practice only when opened.
+        self.assertIn('if(SCREEN==="profile")renderProfile()', render)
+        self.assertNotIn("PWA_COURSE_HOST", render)
         # The Profile tab still owns and refreshes its complete UI on entry.
         show = COURSE.split('show:function(s,ratingSource){', 1)[1].split('openSheet:function', 1)[0]
         self.assertIn('if(s==="profile"){', show)
@@ -145,7 +147,8 @@ class IphonePwaNavigationContractTests(unittest.TestCase):
         open_course = COURSE.split('if(s==="course"){', 1)[1].split(
             'if(s==="course"&&previous!=="course")', 1
         )[0]
-        self.assertIn('if(PWA_COURSE_HOST&&typeof requestAnimationFrame==="function")', open_course)
+        self.assertIn('if(typeof requestAnimationFrame==="function")', open_course)
+        self.assertNotIn("PWA_COURSE_HOST", open_course)
         self.assertIn('if(SCREEN!=="course")return', open_course)
         self.assertIn('drawTrails();scrollToCurrentNode()', open_course)
 

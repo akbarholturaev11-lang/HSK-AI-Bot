@@ -29,11 +29,11 @@
 - [x] 6.6 Rating: a repeat open keeps the list and refreshes it in place; the same Top 5 heading. The empty state moved to 7.5.
 
 ## 7. Package 2: launch, settings and placement
-- [ ] 7.1 Settings as the same full screen with Study and Notifications sheets; Telegram rows keep the bot reminder transport.
-- [ ] 7.2 Telegram launch without the 2.9 s splash: the course skeleton swaps in place like the PWA.
-- [ ] 7.3 Course code cached apart from the HTML for Telegram too (`hsk-course-runtime.js`).
-- [ ] 7.4 PWA placement test through the PWA practice gate (reverse gap; the Mini App already has it).
-- [ ] 7.5 Launch, tab, Rating (with its empty state) and Dictionary/Phrases cover skeletons on both hosts: one CSS scope move from `hsk-pwa-browser` to `hsk-web` for the skeleton rules, the Telegram header geometry for the layer covers, and per-host geometry tests. Practice-hub skeletons stay with the PWA practice layers; Telegram opens the in-page practice modules.
+- [x] 7.1 Settings as the same full screen with Study and Notifications sheets; Telegram rows keep the bot reminder transport. Telegram: no iPhone push row and no PWA sign-out; its BackButton replaces the header Back; Back returns to the previous screen on both hosts (shared screen history).
+- [x] 7.2 Telegram launch without the 2.9 s splash: the course skeleton swaps in place like the PWA. Owner, 2026-12-16: the Golden Logo stays in Telegram but plays its 2,920 ms timeline in one second like Android (sound and haptics on the same beats), runs apart from the course code and never waits for the map; the shared course skeleton waits instead. The PWA keeps no logo.
+- [x] 7.3 Course code cached apart from the HTML for Telegram too (`hsk-course-runtime.js`): `/course-v3.html` is built by `pwa_auth.miniapp_course_response` with the same runtime tag, recovery screen and gated follow-up scripts, and none of the PWA-only changes.
+- [x] 7.4 PWA placement test through the PWA practice gate (reverse gap; the Mini App already has it): `/api/v3/pwa/practice/daily-gate` (verified actor + CSRF); the Test centre cover now draws the placement card too.
+- [x] 7.5 Launch, tab, Rating (with its empty state) and Dictionary/Phrases cover skeletons on both hosts: one CSS scope move from `hsk-pwa-browser` to `hsk-web` for the skeleton rules, the Telegram header geometry for the layer covers, and per-host geometry tests. Practice-hub skeletons stay with the PWA practice layers; Telegram opens the in-page practice modules. Done: one CSS scope move (`hsk-pwa-browser` to `hsk-web`), Practice/Profile render when opened and a tab tapped before the map keeps its shell on both hosts, the Telegram cover geometry measured from the Telegram children (no in-page Back), and per-host geometry tests (`test_pwa_course_launch_shell.py`, `test_pwa_layer_cover.py`). The Voice tab shell keeps its PWA look until package 4.
 
 ## 8. Package 3: limit windows and Pro (UI shared, provider transport stays per host)
 - [ ] 8.1 Every server-confirmed limit opens the Pro limit sheet directly on both hosts; the `ads.js` limit window retires; `paywall_seen` sources unchanged.

@@ -3279,8 +3279,12 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('"/api/v3/pwa/exams/start"', standalone)
         self.assertIn('"/api/v3/pwa/exams/complete"', standalone)
         self.assertIn('delete payload.initData;delete payload.user_id;delete payload.telegram_id;', standalone)
-        self.assertIn('if(PWA_TEST_HOST){showEmpty();return}', standalone)
-        self.assertIn('if(PWA_COURSE_HOST){showEmpty();return}', inline)
+        # NXT-019 7.4: the placement test is open on the PWA too, through the
+        # verified-actor free-attempt gate (never the Telegram initData route).
+        self.assertIn('"/api/v3/practice/daily-gate":"/api/v3/pwa/practice/daily-gate"', standalone)
+        self.assertIn('PWA_TEST_HOST?testPost("/api/v3/practice/daily-gate",{feature:feature,ref:ref})', standalone)
+        self.assertNotIn("pwa_placement_unavailable", standalone)
+        self.assertNotIn("pwa_placement_unavailable", inline)
 
     async def test_pwa_onboarding_uses_canonical_profile_service_and_real_actor(self):
         page_url = "/iphone-pwa/onboarding"

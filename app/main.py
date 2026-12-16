@@ -191,7 +191,7 @@ from app.services.notification_delivery_service import (
 )
 from app.services.desktop_analytics_service import DesktopAnalyticsService
 from app.services.desktop_auth_service import DesktopAuthService
-from app.api.pwa_auth import create_pwa_auth_router
+from app.api.pwa_auth import create_pwa_auth_router, miniapp_course_response
 from app.api.lava_checkout import attach_lava_block, create_lava_router
 from app.admin_api.pwa_lava import create_admin_pwa_lava_router
 from app.services.lava.events import LavaRuntime
@@ -2306,8 +2306,9 @@ def _apply_course_v3_progress_marks(data: dict, *, completed: int) -> None:
 
 @app.get("/course-v3.html")
 @app.get("/course-v3")
-async def course_v3_miniapp():
-    return miniapp_file_response("app/static/course-v3.html")
+async def course_v3_miniapp(request: Request):
+    # NXT-019 (package 2): the course code loads apart from the HTML, as on the PWA.
+    return miniapp_course_response(request, MINIAPP_HTML_HEADERS)
 
 
 @app.get("/voice-live.js")

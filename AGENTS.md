@@ -46,7 +46,8 @@ Admin PWA, public sayt va infratuzilma shu faol client'larni qo‘llab-quvvatlay
   reklama targeting, placement, ON/OFF va statistikasi; analytics/monitoring
   client attribution; checkout auth, provider return/receipt delivery;
   referral link/share/deep link; native SDK/Back/Close/Haptic, OS permission,
-  install/standalone va qurilma capability'lari. Bu alohida tizimlar emas:
+  install/standalone va qurilma capability'lari; Telegram ishga tushishdagi
+  1 soniyalik Oltin logo (PWA'da yo‘q, egasi 2026-12-16). Bu alohida tizimlar emas:
   umumiy policy, canonical account, entitlement, payment ledger, referral,
   lesson/progress, ad engine, dedupe/caps va Admin boshqaruvi saqlansin.
   Platforma farqi xavfsizlik, OS, store policy yoki egasi tasdiqlagan real

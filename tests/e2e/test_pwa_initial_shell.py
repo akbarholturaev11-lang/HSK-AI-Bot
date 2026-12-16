@@ -14,7 +14,7 @@ ORIGIN = "https://hsk.test"
 
 
 @pytest.mark.parametrize("pwa", [True, False])
-def test_single_shell_before_any_api_and_telegram_remains_unchanged(pwa):
+def test_single_shell_before_any_api_on_both_hosts(pwa):
     engine = os.environ.get("PWA_E2E_ENGINE", "chromium")
     with pw.sync_playwright() as playwright:
         browser = getattr(playwright, engine).launch()
@@ -31,39 +31,48 @@ def test_single_shell_before_any_api_and_telegram_remains_unchanged(pwa):
             page.route(target, lambda route: route.fulfill(
                 body=HTML, content_type="text/html; charset=utf-8",
             ))
+            if not pwa:
+                # A signed Mini App launch (the course map request stays held).
+                page.add_init_script(
+                    "window.Telegram={WebApp:{initData:'query_id=shell',initDataUnsafe:{},"
+                    "ready(){},expand(){},close(){},setHeaderColor(){},setBackgroundColor(){},"
+                    "HapticFeedback:{impactOccurred(){}},BackButton:{show(){},hide(){},onClick(){}}}};")
             page.goto(target, wait_until="domcontentloaded")
             assert page.locator(".hsk-pwa-boot-shell").count() == 0
-            assert page.locator("#s-course .pwa-initial-shell").count() == (1 if pwa else 0)
-            if pwa:
+            # NXT-019: both hosts paint the same shells; the Mini App plays its
+            # one-second launch logo over them (owner, 2026-12-16).
+            assert page.locator("#s-course .pwa-initial-shell").count() == 1
+            assert page.locator("#s-course > .loading").is_hidden()
+            assert page.locator("#s-course .pwa-initial-shell").is_visible()
+            assert page.locator("#hsk-launch-splash").is_visible() == (not pwa)
+            assert page.locator("#nav button").count() == 5
+            assert page.locator("#s-profile .pwa-initial-shell").count() == 1
+            assert page.locator("#s-rating .pwa-initial-shell").count() == 1
+            # Every existing primary PWA tab uses its own final-layout slots.
+            assert page.locator("#s-mashq .pwa-practice-row").count() == 6
+            assert page.locator("#s-mashq .mashq-group").count() == 2
+            assert page.locator("#s-voice .pwa-voice-shell .voicebox").count() == 1
+            assert page.locator("#s-profile .pwa-profile-shell .phero").count() == 1
+            # 2026-12-07: the promo slot sits under the hero, where a non-paid learner's carousel paints
+            # (owner: carousel first unless Pro); the accuracy rings are gone.
+            assert page.locator("#s-profile .pwa-profile-shell .phero + .pwa-profile-promo-slot").count() == 1
+            assert page.locator("#s-profile .pwa-profile-shell .pwa-profile-promo-slot").count() == 1
+            assert page.locator("#s-profile .pwa-profile-shell .accuracy-ring").count() == 0
+            assert page.locator("#s-rating .pwa-rating-shell .rating-podium-item").count() == 3
+            assert page.locator("#s-rating .pwa-rating-shell .rating-podium-meta").count() == 1
+            assert page.locator("#s-rating .pwa-rating-shell .rating-podium-queue").count() == 1
+            assert page.locator("#s-rating .pwa-rating-shell .pwa-rating-row").count() == 5
+            for tab in ("mashq", "voice", "rating", "profile"):
+                assert page.locator(f"#s-{tab} .pwa-initial-shell[aria-busy='true']").count() == 1
+            assert "Pro" not in page.locator("#s-course").inner_text()
+            # The course shell is the real screen's shape, not a logo card.
+            assert page.locator("#s-course .pwa-first-logo").count() == 0
+            assert page.locator("#s-course .pcs-chip").count() == 2
+            assert page.locator("#s-course .pcs-node").count() == 6
+            if not pwa:
+                # The logo never waits for the course map: the shell does.
+                page.locator("#hsk-launch-splash").wait_for(state="detached", timeout=2500)
                 assert page.locator("#s-course .pwa-initial-shell").is_visible()
-                assert page.locator("#hsk-launch-splash").is_hidden()
-                assert page.locator("#nav button").count() == 5
-                assert page.locator("#s-profile .pwa-initial-shell").count() == 1
-                assert page.locator("#s-rating .pwa-initial-shell").count() == 1
-                # Every existing primary PWA tab uses its own final-layout slots.
-                assert page.locator("#s-mashq .pwa-practice-row").count() == 6
-                assert page.locator("#s-mashq .mashq-group").count() == 2
-                assert page.locator("#s-voice .pwa-voice-shell .voicebox").count() == 1
-                assert page.locator("#s-profile .pwa-profile-shell .phero").count() == 1
-                # 2026-12-07: the promo slot sits under the hero, where a non-paid learner's carousel paints
-                # (owner: carousel first unless Pro); the accuracy rings are gone.
-                assert page.locator("#s-profile .pwa-profile-shell .phero + .pwa-profile-promo-slot").count() == 1
-                assert page.locator("#s-profile .pwa-profile-shell .pwa-profile-promo-slot").count() == 1
-                assert page.locator("#s-profile .pwa-profile-shell .accuracy-ring").count() == 0
-                assert page.locator("#s-rating .pwa-rating-shell .rating-podium-item").count() == 3
-                assert page.locator("#s-rating .pwa-rating-shell .rating-podium-meta").count() == 1
-                assert page.locator("#s-rating .pwa-rating-shell .rating-podium-queue").count() == 1
-                assert page.locator("#s-rating .pwa-rating-shell .pwa-rating-row").count() == 5
-                for tab in ("mashq", "voice", "rating", "profile"):
-                    assert page.locator(f"#s-{tab} .pwa-initial-shell[aria-busy='true']").count() == 1
-                assert "Pro" not in page.locator("#s-course").inner_text()
-                # The course shell is the real screen's shape, not a logo card.
-                assert page.locator("#s-course .pwa-first-logo").count() == 0
-                assert page.locator("#s-course .pcs-chip").count() == 2
-                assert page.locator("#s-course .pcs-node").count() == 6
-            else:
-                assert page.locator("#s-course .pwa-initial-shell").is_hidden()
-                assert page.locator("#hsk-launch-splash").is_visible()
         finally:
             browser.close()
 

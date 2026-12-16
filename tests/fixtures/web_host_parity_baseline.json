@@ -8,9 +8,9 @@
   ],
   "gate_counts": {
     "app/static/course-v3.html": {
-      "PWA_COURSE_HOST": 191,
+      "PWA_COURSE_HOST": 151,
       "/iphone-pwa": 46,
-      "hsk-pwa-browser": 157
+      "hsk-pwa-browser": 23
     },
     "app/static/course_v3_li_onboarding.html": {
       "/iphone-pwa": 1
@@ -97,7 +97,7 @@
       "/iphone-pwa": 1
     },
     "app/static/course_v3_data/iphone-pwa-glass.css": {
-      "hsk-pwa-browser": 79
+      "hsk-pwa-browser": 71
     },
     "app/static/course_v3_data/iphone-pwa-inline-pro.css": {
       "/iphone-pwa": 1
@@ -119,10 +119,12 @@
     "app/static/iphone-pwa-handoff.html": "Platform exception: Telegram to PWA sign-in handoff.",
     "app/static/iphone-pwa-handoff.js": "Platform exception: Telegram to PWA sign-in handoff.",
     "app/static/iphone-pwa-sw.js": "Platform exception: Home Screen service worker.",
-    "/course_v3_data/hsk-course-runtime.js": "GAP: course code cached apart from the HTML. NXT-019 package 2.",
     "/course_v3_data/iphone-pwa-inline-pro-bridge.js": "GAP: limit windows open the Pro sheet directly. NXT-019 package 3.",
     "/course_v3_data/li-onboarding-install.js": "Platform exception: Home Screen install guide.",
     "/course_v3_data/li-onboarding-install.css": "Platform exception: Home Screen install guide.",
     "/course_v3_data/hsk-li-onboarding-i18n.js": "Platform exception: Home Screen install guide copy."
+  },
+  "server_shared_assets": {
+    "/course_v3_data/hsk-course-runtime.js": "Shared (NXT-019 package 2): both hosts' course pages load the same content-addressed course code, built by app/api/pwa_auth.py (PWA: _pwa_inline_html; Telegram: miniapp_course_response, served by app/main.py)."
   }
 }

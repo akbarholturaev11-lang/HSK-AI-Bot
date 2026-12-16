@@ -386,9 +386,10 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         self.assertLess(html.index("hsk-course-i18n.js"),
                         html.index("function courseMessage("))
         self.assertIn("window.HSKAI_COURSE_I18N", html)
-        # Telegram settings, profile and the separate PWA settings list.
-        self.assertEqual(html.count('courseMessage("lang",t.lang)'), 3)
-        self.assertEqual(html.count('courseMessage("notif",t.notif)'), 1)
+        # Profile and the one Settings list both web hosts share (NXT-019).
+        self.assertEqual(html.count('courseMessage("lang",t.lang)'), 2)
+        # The Telegram-only reminder row moved into the shared Notifications sheet.
+        self.assertEqual(html.count('courseMessage("notif",t.notif)'), 0)
         self.assertEqual(html.count('esc(courseMessage("friends",t.friends))'), 1)
         self.assertEqual(html.count('esc(courseMessage("helpTitle",t.helpTitle))'), 1)
         self.assertIn('catalog&&catalog[LANG]&&Object.prototype.hasOwnProperty.call(catalog[LANG],key)?catalog[LANG][key]:fallback', html)
@@ -420,7 +421,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         "dict": 2,
         "dictSub": 1,
             "grammar": 3,
-        "help": 2,
+        "help": 1,  # NXT-019: one shared Settings list
         "helpBtn": 1,
         "helpNoContact": 1,
         "helpText": 1,

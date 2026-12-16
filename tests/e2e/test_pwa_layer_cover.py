@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from tests.e2e.test_pwa_installed_trial import browser  # noqa: F401  (fixture)
-from tests.e2e.test_pwa_learning_parity import STATIC
+from tests.e2e.test_pwa_learning_parity import ORIGIN, STATIC
 from tests.e2e.test_pwa_screen_alignment import ScreenPage
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -352,3 +352,137 @@ def test_notification_refresh_preserves_open_sheet_rows_and_focus(browser):
     assert abs(before["y"] - after["y"]) <= 2
     page.evaluate("App.closeSheet(); App.pwaNotifSheet(true)")
     assert not sheet.is_visible()
+
+
+# NXT-019 (package 2): the Telegram Mini App opens the same Dictionary and
+# Phrases layers under the same cover. Its children keep their Telegram SDK and
+# have no Back of their own (Telegram's BackButton), so the cover has no Back
+# and its header sits where the Telegram child's does. The child reveals on load.
+TG_LAYERS = {"dict": "/hsk-lugat.html", "phrases": "/hsk-gaplar.html"}
+TG_SDK_STUB = (
+    "window.Telegram={WebApp:{initData:'query_id=layer',initDataUnsafe:{user:{id:31}},platform:'ios',"
+    "version:'8.0',isVersionAtLeast(){return true},ready(){},expand(){},close(){},setHeaderColor(){},"
+    "setBackgroundColor(){},disableVerticalSwipes(){},enableVerticalSwipes(){},onEvent(){},offEvent(){},"
+    "HapticFeedback:{impactOccurred(){},notificationOccurred(){},selectionChanged(){}},"
+    "BackButton:{show(){},hide(){},onClick(){},offClick(){}}}};")
+TG_COVER_PARTS = {k: {name: sel for name, sel in parts.items() if name != "back"} for k, parts in COVER_PARTS.items()}
+TG_CHILD_PARTS = {k: {name: sel for name, sel in parts.items() if name != "back"} for k, parts in CHILD_PARTS.items()}
+
+
+class TelegramLayerPage(LayerPage):
+    def serve(self, route):
+        path = urlsplit(route.request.url).path
+        layer = next((key for key, url in TG_LAYERS.items() if url == path), None)
+        if path == "/course-v3.html":
+            route.fulfill(content_type="text/html; charset=utf-8", path=str(STATIC / "course-v3.html"))
+        elif path == SDK:
+            route.fulfill(content_type="application/javascript", body=TG_SDK_STUB)
+        elif path == "/api/v3/map":
+            route.fulfill(json=self.data)
+        elif path == "/api/v3/notify":
+            self.notify_posts = getattr(self, "notify_posts", []) + [route.request.post_data_json]
+            route.fulfill(json={"ok": True})
+        elif layer and self.mode.get(layer) == "hold":
+            self.held.append((layer, route))
+        elif path.endswith("/ready-phrases-v1.json") and self.hold_catalog:
+            self.catalog_held.append(route)
+        else:
+            super().serve(route)
+
+    def fulfill_layer(self, layer, route):
+        route.fulfill(content_type="text/html; charset=utf-8", path=str(STATIC / TG_LAYERS[layer].lstrip("/")))
+
+    def open(self, browser, width=390):
+        context = browser.new_context(viewport={"width": width, "height": 844}, is_mobile=True,
+                                      reduced_motion="reduce")
+        page = context.new_page()
+        page.set_default_timeout(15000)
+        page.route("**/*", self.serve)
+        page.goto(ORIGIN + "/course-v3.html?lang=" + self.lang + "&onboarded=1", wait_until="networkidle")
+        page.wait_for_function("window.MAP && Array.isArray(MAP.units) && MAP.units.length > 0")
+        page.locator("#hsk-launch-splash").wait_for(state="detached")
+        return page
+
+
+@pytest.mark.parametrize("layer", ["dict", "phrases"])
+@pytest.mark.parametrize("width", [320, 390, 430])
+def test_telegram_cover_is_the_telegram_child_first_viewport(browser, width, layer):
+    fixture = TelegramLayerPage()
+    fixture.mode[layer] = "hold"
+    fixture.hold_catalog = layer == "phrases"
+    page = open_layer(fixture, browser, width, layer)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.locator(f"{cover(layer)}.is-bars").wait_for()
+    title = UZ["dictionaryPage.title"] if layer == "dict" else UZ["readyPhrases"]
+    assert page.evaluate(VISIBLE_TEXT_JS, cover(layer)) == [title], "no loading text"
+    assert page.locator(f"{cover(layer)} .resource-cover-back").count() == 0, "Telegram's BackButton"
+    assert page.locator(f"{cover(layer)} .resource-cover-sr").text_content() == UZ["resourceFrame.loading"]
+    parent = page.evaluate(BOXES_JS, [cover(layer), TG_COVER_PARTS[layer]])
+    fixture.release()
+    wait_revealed(page, layer)
+    child_frame = page.frame(url=lambda url: TG_LAYERS[layer] in url)
+    child_frame.wait_for_selector("#list .row" if layer == "dict" else "#list .phrase-skeleton")
+    child = child_frame.evaluate(BOXES_JS, [None, TG_CHILD_PARTS[layer]])
+    assert_same_geometry(layer, parent, child)
+    for route in fixture.catalog_held:
+        route.fulfill(path=str(STATIC / "course_v3_data/ready-phrases-v1.json"),
+                      content_type="application/json")
+    assert not errors
+
+
+def test_telegram_child_that_never_loads_shows_the_error_and_retry_recovers(browser):
+    fixture = TelegramLayerPage()
+    fixture.mode["dict"] = "hold"
+    page = open_layer(fixture, browser, 390, "dict")
+    page.locator(f"{cover('dict')}.is-bars").wait_for()
+    page.wait_for_timeout(19000)
+    assert page.locator(f"{cover('dict')} .resource-cover-error").count() == 0, "not before 20 s"
+    error = page.locator(f"{cover('dict')} .resource-cover-error")
+    error.wait_for(timeout=3000)
+    retry = error.locator("[data-layer-retry='dict']")
+    assert retry.text_content() == UZ["courseLoadError.btn"]
+    held, fixture.held = fixture.held, []
+    fixture.mode.pop("dict")
+    retry.click()
+    wait_revealed(page, "dict")
+    page.frame_locator("#resource-dict iframe").locator("#list .row").first.wait_for()
+    for _, route in held:
+        route.abort()
+
+
+@pytest.mark.parametrize("width", [320, 390, 430])
+def test_telegram_settings_is_the_shared_screen_with_study_and_notification_sheets(browser, width):
+    """NXT-019 7.1: the same Settings screen and sheets; reminders stay on the bot."""
+    fixture = TelegramLayerPage(language="ru")
+    page = fixture.open(browser, width)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.locator('#nav [data-s="profile"]').click()
+    page.locator("#s-profile .profile-settings").click()
+    page.locator("#s-settings.on #hsk-pwa-settings-rows .srow").first.wait_for()
+    assert page.evaluate("SCREEN") == "settings"
+    assert page.locator("#nav").is_hidden()
+    assert page.locator("#sheet.on").count() == 0, "not the former bottom sheet"
+    rows = page.locator("#hsk-pwa-settings-rows")
+    assert rows.locator(".pwa-logout-row").count() == 0, "Telegram has no PWA sign-out"
+    assert page.locator(".pwa-settings-head .hsk-pwa-close").is_hidden(), "Telegram's BackButton"
+    rows.locator('[onclick="App.pwaStudySheet()"]').click()
+    page.locator("#sheet.on.pwa-settings-sheet .pwa-sheet-list .srow").first.wait_for()
+    assert page.locator("#sheet.on .pwa-sheet-list .srow").count() == 4
+    page.evaluate("App.closeSheet()")
+    rows.locator('[onclick="App.pwaNotifSheet()"]').click()
+    switches = page.locator("#sheet.on [data-settings-notifications] [role=switch]")
+    switches.first.wait_for()
+    # Study reminders and account notices; no iPhone push row in Telegram.
+    assert switches.count() == 2
+    reminder = switches.first
+    before = reminder.get_attribute("aria-checked")
+    reminder.click()
+    page.wait_for_function("document.querySelector('#sheet [data-settings-notifications] [role=switch]')"
+                           ".getAttribute('aria-checked') !== %r" % before)
+    assert fixture.notify_posts == [{"enabled": before != "true"}]
+    page.evaluate("App.closeSheet()")
+    page.evaluate("NavBack.goBack()")
+    assert page.evaluate("SCREEN") == "profile"
+    assert not errors

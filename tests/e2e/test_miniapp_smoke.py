@@ -404,13 +404,10 @@ def test_course_v3_opens_static_map_and_query_lesson_sheet(page):
 
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&lesson=1&onboarded=1"), wait_until="networkidle")
 
-    splash = page.locator("#hsk-launch-splash")
-    expect(splash).to_be_visible()
+    # NXT-019 (owner, 2026-12-16): the launch logo plays for one second and
+    # never waits for the course; the lesson sheet is already open under it.
+    page.locator("#hsk-launch-splash").wait_for(state="detached", timeout=2500)
     expect(page.locator("#sheet")).to_have_class(re.compile(r"\bon\b"))
-    assert page.evaluate(
-        """() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)
-            ?.closest("#hsk-launch-splash") !== null"""
-    )
     expect(page.locator("#s-course")).to_contain_text("HSK 1")
     expect(page.locator("#s-course")).to_contain_text("你好")
     expect(page.locator("#sheet")).to_contain_text("你 · 好 · 您")
@@ -4374,12 +4371,14 @@ def test_profile_settings_icon_and_paid_renewal_are_available_from_profile(page)
     expect(page.locator('#s-profile .row-card').filter(has_text="Sozlamalar")).to_have_count(0)
 
     settings.click()
-    expect(page.locator("#sheet")).to_have_class(re.compile(r"\bon\b"))
-    expect(page.locator("#sheet-body")).to_contain_text("Sozlamalar")
+    # NXT-019: the same full Settings screen as the PWA, not a bottom sheet.
+    expect(page.locator("#s-settings")).to_have_class(re.compile(r"\bon\b"))
+    expect(page.locator("#hsk-pwa-settings-title")).to_have_text("Sozlamalar")
+    expect(page.locator("#sheet")).not_to_have_class(re.compile(r"\bon\b"))
 
     page.evaluate(
         """() => {
-          App.closeSheet();
+          NavBack.goBack();
           MAP.user.plan = "pro";
           MAP.user.is_paid = true;
           MAP.user.access_ends_at = "2030-01-01T00:00:00Z";
@@ -5062,6 +5061,9 @@ def test_practice_tab_is_usable_during_unfinished_background_load(page):
     """A slow script or embedded resource may preload, but cannot gate Mashq."""
     mock_price_preview(page)
     mock_telegram_ready(page)
+    # NXT-019: like the PWA, a tab tapped before the course map shows its shell
+    # until the map arrives, so the map answers here.
+    mock_course_map(page)
     pending = []
     def hold_resource(route):
         pending.append(route)
@@ -5170,12 +5172,12 @@ def test_rating_pending_request_survives_render_all_without_duplicate_or_empty_r
     )
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
     page.locator('#nav button[data-s="rating"]').click()
-    expect(page.locator("#s-rating")).to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(1)  # NXT-019: the shared skeleton
     page.wait_for_function("() => typeof ratingMeta !== 'undefined' && ratingMeta.loading === true")
     assert len(pending) == 1
 
     page.evaluate("App.setLang('ru')")
-    expect(page.locator("#s-rating")).to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(1)  # NXT-019: the shared skeleton
     assert len(pending) == 1, "re-render must deduplicate a pending rating API call"
 
     json_response(pending.pop(), {
@@ -5208,7 +5210,7 @@ def test_rating_repeat_open_keeps_the_list_and_refreshes_in_place(page):
                 "leaderboard": [{"rank": 1, "name": name, "weekly_xp": 35, "xp": 60, "level": "hsk1", "me": True}]}
 
     page.locator('#nav button[data-s="rating"]').click()
-    expect(page.locator("#s-rating")).to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(1)  # NXT-019: the shared skeleton
     json_response(pending.pop(), board("First learner"))
     expect(page.locator("#s-rating")).to_contain_text("First learner")
 
@@ -5216,7 +5218,7 @@ def test_rating_repeat_open_keeps_the_list_and_refreshes_in_place(page):
     page.evaluate("ratingLoaded = false")  # what a finished lesson or refresh does
     page.locator('#nav button[data-s="rating"]').click()
     expect(page.locator("#s-rating")).to_contain_text("First learner")
-    expect(page.locator("#s-rating")).not_to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(0)
     page.wait_for_function("() => ratingPending === true")
     assert len(pending) == 1
     json_response(pending.pop(), board("Fresh learner"))
@@ -5234,12 +5236,12 @@ def test_friends_pending_request_keeps_its_own_loading_boundary(page):
     page.goto(app_url("/course-v3.html?lang=uz&level=hsk1&onboarded=1"), wait_until="networkidle")
     page.evaluate("App.show('rating','friends')")
     page.wait_for_function("() => typeof referralMeta !== 'undefined' && referralMeta.loading === true")
-    expect(page.locator("#s-rating")).to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(1)  # NXT-019: the shared skeleton
     assert len(pending) == 1
     page.evaluate("App.setLang('ru')")
-    expect(page.locator("#s-rating")).to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(1)  # NXT-019: the shared skeleton
     assert len(pending) == 1
     json_response(pending.pop(), {"ok": True, "joined_count": 0, "active_count": 0,
                                    "required": 2, "referrals": []})
     page.wait_for_function("() => typeof referralMeta !== 'undefined' && !referralMeta.loading")
-    expect(page.locator("#s-rating")).not_to_contain_text("…")
+    expect(page.locator("#s-rating [aria-busy='true']")).to_have_count(0)

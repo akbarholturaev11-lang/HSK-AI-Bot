@@ -48,12 +48,12 @@ The owner confirmed on 2026-12-15 that the Mini App keeps only its own analytics
 | Pull-to-refresh | Course | Course, Rating, Profile | 1 (6.3), done |
 | Icons | icon CDN | local subset | 1 (6.4), done |
 | Lesson entry panda | at once, at least 720 ms | after 300 ms, at least 300 ms | 1 (6.5), done |
-| Skeletons | launch splash and spinners | per-tab, Rating and layer skeletons | 2 (7.5) |
+| Skeletons | launch splash and spinners | per-tab, Rating and layer skeletons | 2 (7.5), done |
 | Rating repeat open, Top 5 | reloads; Top 5 from five learners | list kept, refreshed in place; Top 5 always | 1 (6.6), done |
-| Settings | one bottom sheet | full screen and sheets | 2 (7.1) |
-| Launch | splash for at least 2.9 s | skeleton swap, no splash | 2 (7.2) |
-| Course code cache | inside the HTML | `hsk-course-runtime.js` | 2 (7.3) |
-| Placement test | yes | hidden | 2 (7.4) |
+| Settings | one bottom sheet | full screen and sheets | 2 (7.1), done |
+| Launch | splash for at least 2.9 s | skeleton swap, no splash | 2 (7.2), done: Telegram logo 1 s over the skeleton (owner, 2026-12-16) |
+| Course code cache | inside the HTML | `hsk-course-runtime.js` | 2 (7.3), done |
+| Placement test | yes | hidden | 2 (7.4), done |
 | Limit window | `ads.js` limit window, then the Pro sheet | Pro limit sheet at once | 3 (8.1) |
 | Pro from Profile and paywall | `subscription.html` page | sheet, trial offer, checkout layer | 3 (8.2) |
 | Checkout price prefetch | no | after Profile settles | 3 (8.3) |

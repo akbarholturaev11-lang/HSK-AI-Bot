@@ -111,3 +111,80 @@ def test_stalled_runtime_releases_skeleton_to_retry_without_claiming_access():
         finally:
             release.set()
             browser.close()
+
+
+# NXT-019 (package 2): the Telegram Mini App page is built by the server the
+# same way (app/main.py -> pwa_auth.miniapp_course_response) and loads the same
+# runtime asset; a failed runtime shows the same localized error and retry.
+def telegram_runtime_fixture(language, fail_first=False):
+    from types import SimpleNamespace
+    from starlette.datastructures import QueryParams
+    from app.api import pwa_auth
+    from tests.e2e.test_pwa_layer_cover import TelegramLayerPage
+
+    page_body = pwa_auth.miniapp_course_response(
+        SimpleNamespace(headers={}, query_params=QueryParams("")),
+        {"Cache-Control": "no-cache, must-revalidate"}).body
+    _, script, version = pwa_auth._pwa_course_runtime()
+    assert pwa_auth._pwa_runtime_tag(version) in page_body
+
+    class TelegramRuntimePage(TelegramLayerPage):
+        def __init__(self):
+            super().__init__(language)
+            self.runtime_reads = []
+            self.fail = fail_first
+
+        def serve(self, route):
+            parts = urlsplit(route.request.url)
+            if parts.path == "/course-v3.html":
+                route.fulfill(content_type="text/html; charset=utf-8", body=page_body)
+            elif parts.path == RUNTIME:
+                self.runtime_reads.append(parts.query)
+                if self.fail:
+                    route.fulfill(status=503, body="", headers={"Cache-Control": "no-store"})
+                else:
+                    route.fulfill(content_type="application/javascript", body=script,
+                                  headers={"Cache-Control": "public, max-age=31536000, immutable"})
+            else:
+                super().serve(route)
+
+    return TelegramRuntimePage(), version
+
+
+@pytest.mark.parametrize("language", ["uz", "ru", "tj"])
+def test_telegram_course_boots_from_the_shared_runtime(language):
+    fixture, version = telegram_runtime_fixture(language)
+    with pw.sync_playwright() as playwright:
+        browser = getattr(playwright, os.environ.get("PWA_E2E_ENGINE", "chromium")).launch()
+        try:
+            page = fixture.open(browser, 390)
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            assert page.evaluate("LANG") == language
+            page.locator("#s-course .node[data-lesson-order]").first.wait_for()
+            assert fixture.runtime_reads == ["v=" + version]
+            assert page.evaluate("window.hskCourseRuntimeBroken") is False
+            assert errors == []
+        finally:
+            browser.close()
+
+
+def test_telegram_failed_runtime_has_the_localized_error_and_retry():
+    fixture, _ = telegram_runtime_fixture("uz", fail_first=True)
+    with pw.sync_playwright() as playwright:
+        browser = getattr(playwright, os.environ.get("PWA_E2E_ENGINE", "chromium")).launch()
+        try:
+            context = browser.new_context(viewport={"width": 320, "height": 844}, is_mobile=True,
+                                          reduced_motion="reduce")
+            page = context.new_page()
+            page.route("**/*", fixture.serve)
+            page.goto("http://hsk-ai.local/course-v3.html?lang=uz&onboarded=1", wait_until="commit")
+            retry = page.locator("#s-course .rt-invite button")
+            pw.expect(retry).to_have_text("Qayta urinish")
+            pw.expect(page.locator("#s-course [role=alert]")).to_contain_text("Kurs yuklanmadi")
+            fixture.fail = False
+            retry.click()
+            page.wait_for_function("window.MAP && Array.isArray(MAP.units) && MAP.units.length > 0", timeout=20000)
+            assert page.locator("#s-course .node[data-lesson-order]").count() > 0
+        finally:
+            browser.close()

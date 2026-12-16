@@ -86,7 +86,55 @@ class CourseRuntimeTests(unittest.IsolatedAsyncioTestCase):
     def test_changed_anchor_preserves_the_working_inline_fallback(self):
         original = Path(pwa_auth._PWA_COURSE_HTML).read_bytes()
         with patch.object(pwa_auth, "_PWA_RUNTIME_ANCHOR", b"missing-reviewed-anchor"):
+            # Earlier tests may have cached the runtime and page for the same source.
+            pwa_auth._PWA_RUNTIME_CACHE.clear()
+            pwa_auth._PWA_INLINE_CACHE.clear()
             page = pwa_auth._pwa_inline_html(request(), pwa_auth._PWA_COURSE_HTML, {})
         self.assertNotIn(b'hsk-course-runtime.js?v=', page.body)
         self.assertIn(b'var I18N=', page.body)
         self.assertEqual(Path(pwa_auth._PWA_COURSE_HTML).read_bytes(), original)
+
+
+class MiniAppCourseRuntimeTests(unittest.TestCase):
+    """NXT-019 (package 2): Telegram loads the same course code apart from its HTML."""
+
+    HEADERS = {"Cache-Control": "no-cache, must-revalidate"}
+
+    def tearDown(self):
+        pwa_auth._PWA_RUNTIME_CACHE.clear()
+        pwa_auth._MINIAPP_COURSE_CACHE.clear()
+
+    def test_telegram_page_loads_the_shared_runtime_and_keeps_its_own_markup(self):
+        path = Path(pwa_auth._PWA_COURSE_HTML)
+        original = path.read_bytes()
+        block, _, version = pwa_auth._pwa_course_runtime()
+        page = pwa_auth.miniapp_course_response(request(), self.HEADERS)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(pwa_auth._pwa_runtime_tag(version), page.body)
+        self.assertIn(pwa_auth._PWA_RUNTIME_RECOVERY, page.body)
+        self.assertNotIn(block, page.body)
+        # Telegram keeps its SDK and gets none of the PWA-only additions.
+        self.assertIn(pwa_auth._PWA_TELEGRAM_SDK_SCRIPT, page.body)
+        self.assertNotIn(b"data-hsk-install-launch", page.body)
+        self.assertNotIn(pwa_auth._PWA_PROGRESSIVE_SECTIONS_CSS, page.body)
+        strip = lambda body: re.sub(rb'<script\b[^>]*>.*?</script>', b'', body, flags=re.S)
+        self.assertEqual(strip(page.body), strip(original))
+        self.assertEqual(page.headers["cache-control"], "no-cache, must-revalidate")
+        self.assertLess(len(gzip.compress(page.body)), len(gzip.compress(original)) * .25)
+        again = pwa_auth.miniapp_course_response(
+            SimpleNamespace(headers={"if-none-match": page.headers["etag"]}, query_params=QueryParams("")),
+            self.HEADERS)
+        self.assertEqual(again.status_code, 304)
+        self.assertEqual(path.read_bytes(), original, "shared Mini App source is untouched")
+
+    def test_telegram_changed_anchor_serves_the_inline_page(self):
+        original = Path(pwa_auth._PWA_COURSE_HTML).read_bytes()
+        with patch.object(pwa_auth, "_PWA_RUNTIME_ANCHOR", b"missing-reviewed-anchor"):
+            pwa_auth._PWA_RUNTIME_CACHE.clear()
+            page = pwa_auth.miniapp_course_response(request(), self.HEADERS)
+        self.assertEqual(page.body, original)
+
+    def test_main_serves_the_course_through_the_shared_runtime(self):
+        main = Path("app/main.py").read_text(encoding="utf-8")
+        route = main.split('@app.get("/course-v3")', 1)[1].split("@app.get", 1)[0]
+        self.assertIn("miniapp_course_response(request, MINIAPP_HTML_HEADERS)", route)

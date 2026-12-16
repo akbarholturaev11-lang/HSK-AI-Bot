@@ -86,12 +86,23 @@ class WebHostParityGuard(unittest.TestCase):
     def test_server_injected_pwa_assets_are_shared_or_listed(self):
         """pwa_auth.py adds assets to the PWA response only; each must also be
         loaded by course-v3.html for Telegram, or be a recorded exception."""
-        listed = _baseline()["pwa_only_assets"]
+        baseline = _baseline()
+        listed, shared = baseline["pwa_only_assets"], baseline.get("server_shared_assets", {})
         server = (ROOT / "app" / "api" / "pwa_auth.py").read_text(encoding="utf-8")
         course = (STATIC / "course-v3.html").read_text(encoding="utf-8")
+        main = (ROOT / "app" / "main.py").read_text(encoding="utf-8")
+        telegram_route = main.split('@app.get("/course-v3")', 1)[1].split("@app.get", 1)[0]
+        telegram_builder = server.split("def miniapp_course_response(", 1)[1].split("\ndef ", 1)[0]
         for url in sorted(set(ASSET_URL.findall(server))):
             stem = url.rsplit(".", 1)[0]
             if stem in course or url in listed:
+                continue
+            if url in shared:
+                # Built into both hosts' course pages by the server: Telegram's
+                # route must keep using the shared builder.
+                self.assertTrue(shared[url].strip(), f"{url} needs a reason")
+                self.assertIn("miniapp_course_response(", telegram_route, url)
+                self.assertIn("_pwa_course_runtime()", telegram_builder, url)
                 continue
             self.fail(f"{url} is injected only into the PWA course; load it for Telegram too "
                       "or record a platform-exception reason in the baseline")
