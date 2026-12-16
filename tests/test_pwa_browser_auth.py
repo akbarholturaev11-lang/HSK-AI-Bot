@@ -647,7 +647,8 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual((await self.client.post(path, headers=invalid_headers, json={})).status_code, expected)
         with patch.object(CourseGamificationService, "_local_day", return_value=date(2026, 7, 1)):
             outside = await self.client.post(path, headers=headers, json={})
-        with patch.object(CourseGamificationService, "_local_day", return_value=date(2027, 1, 3)):
+        # ALR-30: the review window is 20 – 31 December (gone at 00:00 on 1 January).
+        with patch.object(CourseGamificationService, "_local_day", return_value=date(2026, 12, 28)):
             inside = await self.client.post(path, headers=headers, json={})
         self.assertEqual((outside.status_code, outside.json()), (200, {"ok": True, "review": None}))
         self.assertEqual(inside.status_code, 200, inside.text)
