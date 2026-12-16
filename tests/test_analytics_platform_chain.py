@@ -319,6 +319,45 @@ class CoursePlatformChainTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(telegram_view["metric_states"]["activation"]["state"], "unavailable")
         self.assertNotIn("handoff_activation", telegram_view["metrics"])
 
+    async def test_android_onboarding_and_lesson_open_reach_the_android_activation(self):
+        # The Android account onboards with the route's default variant and
+        # opens lesson 1; the route writes the start as `android_lesson_started`.
+        android = await self.android_headers()
+        finished = await self.client.post("/api/v3/android/course/onboarding", headers=android,
+                                          json={"level": "hsk1", "goal": "hsk_exam", "start_mode": "placement",
+                                                "language": "uz"})
+        self.assertEqual(finished.status_code, 200, finished.text)
+        self.assertTrue(finished.json().get("ok"), finished.text)
+        opened = await self.client.get("/api/v3/android/course/lesson/1", headers=android)
+        self.assertEqual(opened.status_code, 200, opened.text)
+        # A Telegram learner onboards and never starts: Telegram stays outside
+        # the Android cohort, and a caller `client` cannot move it there.
+        finished = await self.client.post("/api/miniapp/onboarding", headers=self.telegram_headers(), json={
+            "level": "hsk1", "goal": "hsk_exam", "daily_minutes": 10, "start_mode": "placement", "language": "uz",
+            "timezone_offset_minutes": 0, "activation_variant": "direct_start_v1", "client": "android"})
+        self.assertEqual(finished.status_code, 200, finished.text)
+        async with self.sessions() as db:
+            rows = (await db.execute(select(Event.event_name, Event.user_id, Event.payload_json).where(
+                Event.event_name.in_(("onboarding_completed", "android_lesson_started"))).order_by(Event.id))).all()
+        self.assertEqual([(name, uid, json.loads(payload).get("client"), json.loads(payload).get("activation_variant"))
+                          for name, uid, payload in rows],
+                         [("onboarding_completed", 3, "android", "direct_start_v1"),
+                          ("android_lesson_started", 3, "android", None),
+                          ("onboarding_completed", 1, "telegram", "direct_start_v1")])
+        await self.age_rows(1)
+
+        android_view, overall_view = await self.admin_read("android"), await self.admin_read("overall")
+        metrics = android_view["metrics"]
+        self.assertEqual(metrics["activation"], {"eligible": 1, "started": 1, "percent": 100.0})
+        self.assertEqual(metrics["direct_activation"], {"eligible": 1, "started": 1, "percent": 100.0})
+        self.assertIsNotNone(metrics["attributed_since"]["activation"])
+        for key in ("activation", "direct_activation"):
+            self.assertEqual(android_view["metric_states"][key], {"state": "available", "reason": None}, key)
+        # Overall counts the Android start beside the Telegram account's none.
+        self.assertEqual(overall_view["metrics"]["activation"], {"eligible": 2, "started": 1, "percent": 50.0})
+        self.assertEqual(overall_view["metrics"]["direct_activation"], {"eligible": 2, "started": 1, "percent": 50.0})
+        self.assertNotIn("handoff_activation", android_view["metrics"])
+
     async def age_rows(self, hours):
         async with self.sessions() as db:
             await db.execute(update(Event).values(created_at=Event.created_at - timedelta(hours=hours)))

@@ -318,7 +318,12 @@ class AnalyticsDefinitionTests(AnalyticsProjectionTests):
             first=await db.get(User,1);first.created_at=NOW-timedelta(days=2)
             second=await db.get(User,2);second.created_at=NOW-timedelta(days=1)
             admin=await db.get(User,101);admin.created_at=NOW-timedelta(days=100)
+            # Account 3 never opened the course map (an Android-only account),
+            # so it is outside the cohort.
+            db.add(User(id=3,telegram_id=3003,status='free',created_at=NOW-timedelta(days=2)))
+            await db.flush()
             db.add_all([Event(user_id=1,event_name='miniapp_opened',created_at=NOW-timedelta(days=1)),
+                Event(user_id=3,event_name='android_app_opened',created_at=NOW-timedelta(days=1)),
                 Event(user_id=2,event_name='miniapp_opened',created_at=NOW)])
             await db.commit()
             result=await retention(db,since=NOW-timedelta(days=7),now=NOW)
@@ -360,8 +365,9 @@ class AnalyticsDefinitionTests(AnalyticsProjectionTests):
             returned=await return_retention(db,since=since,now=NOW)
         self.assertEqual((returned['d1']['eligible'],returned['d1']['returned'],returned['d1']['percent']),(4,3,75))
         self.assertEqual((returned['d7']['eligible'],returned['d7']['percent']),(0,None))
-        # The legacy series still reads course-map opens only.
-        self.assertEqual((legacy['d1']['eligible'],legacy['d1']['returned']),(4,1))
+        # The legacy series still reads course-map opens only, among accounts
+        # that ever opened the course map (1 and 2); 101 and 3 never did.
+        self.assertEqual((legacy['d1']['eligible'],legacy['d1']['returned']),(2,1))
         self.assertEqual({k:v for k,v in returned['d1'].items() if k.startswith('cohort')},
                          {k:v for k,v in legacy['d1'].items() if k.startswith('cohort')})
 
@@ -391,6 +397,40 @@ class AnalyticsDefinitionTests(AnalyticsProjectionTests):
             await db.commit()
             returned=await return_retention(db,since=NOW-timedelta(days=7),now=NOW)
         self.assertEqual((returned['d1']['eligible'],returned['d1']['returned']),(4,2))
+
+    async def test_learning_counts_the_android_tutor_android_lesson_time_and_only_mini_app_sessions(self):
+        # Audit 2026-12-16 #6-#8, through the real SQL of the course section.
+        from app.admin_api.pwa_analytics_learning import learning_metrics
+        from app.db.models.ai_usage import AIUsageEvent
+        def row(name,at,user_id=1,source='course_v3',**fields):
+            return Event(user_id=user_id,event_name=name,source=source,created_at=at,payload_json='{}',**fields)
+        async with self.sessions() as db:
+            for user_id in (1,2):(await db.get(User,user_id)).created_at=NOW-timedelta(days=20)
+            db.add_all([
+                # #6: the Android tutor's answer is an AI use; its speech-to-text step is not another one.
+                AIUsageEvent(source='assistant_answer',model='fixture',created_at=NOW-timedelta(hours=2),user_id=2),
+                AIUsageEvent(source='assistant_stt',model='fixture',created_at=NOW-timedelta(hours=2),user_id=1),
+                # #7: an Android lesson is timed from its server start to its completion.
+                row('android_lesson_started',NOW-timedelta(hours=3),source='android_course',level='hsk1',lesson_order=4,
+                    dedupe_key='android-lesson-start:hsk1:4:day'),
+                row('lesson_completed',NOW-timedelta(hours=3)+timedelta(minutes=9),source='android_course',level='hsk1',
+                    lesson_order=4,session_id='android-completion-event-id'),
+                # #8: one Mini App session (its map open and a server completion in it) ...
+                row('miniapp_opened',NOW-timedelta(hours=5),session_id='map-sid'),
+                row('lesson_completed',NOW-timedelta(hours=5)+timedelta(minutes=6),session_id='map-sid',level='hsk1',lesson_order=9),
+                # ... and server-made ids that are not sessions.
+                row('v3_lesson_authorized_start',NOW-timedelta(hours=6),session_id='lesson-start',level='hsk1',lesson_order=9),
+                row('practice_daily_used',NOW-timedelta(hours=6),session_id='pronunciation'),
+                row('voice_started',NOW-timedelta(hours=7),source='course_voice',session_id='voice-1',dedupe_key='voice-1'),
+                row('voice_completed',NOW-timedelta(hours=7)+timedelta(minutes=3),source='course_voice',session_id='voice-1',
+                    dedupe_key='voice-1b'),
+            ])
+            await db.commit()
+            result=await learning_metrics(db,period='weekly',since=NOW-timedelta(days=7),now=NOW)
+        ai=next(feature for feature in result['features'] if feature['key']=='ai')
+        self.assertEqual(ai,{'key':'ai','paid':0,'free':1})
+        self.assertEqual((result['timed_lessons'],result['lesson_seconds']),(1,9*60))
+        self.assertEqual((result['sessions'],result['session_seconds']),(1,6*60))
 
     def test_return_evidence_is_server_written_only(self):
         from app.admin_api.pwa_analytics_learning import RETURN_LEARNING_EVENTS, RETURN_OPEN_EVENTS
@@ -461,6 +501,26 @@ class AnalyticsDefinitionTests(AnalyticsProjectionTests):
         self.assertEqual((lava_row['payments'],lava_row['usd']),(1,10.0))
         self.assertTrue(any(row['channel']=='manual' for row in m['channels']))
         self.assertEqual(m['lava'],{'active_subscriptions':1,'renewals':1,'cancelled':0,'refunded':1,'chargebacks':0})
+
+    async def test_lava_chargebacks_are_dated_by_their_opening_and_a_won_one_is_not_counted(self):
+        # Audit 2026-12-16 #13: revoked_at dates a chargeback; a won chargeback
+        # restored the payment (revoked_at cleared) and a later row update of an
+        # old chargeback does not move it into this window.
+        from app.admin_api.pwa_analytics_finance import lava_metrics
+        from app.db.models.lava import LavaInvoice
+        recent,old=NOW-timedelta(days=1),NOW-timedelta(days=40)
+        def invoice(letter,status,*,revoked_at,updated_at):
+            return LavaInvoice(contract_id=letter*36,kind='first',user_id=1,plan_type='1_month',currency='USD',
+                source='miniapp',status=status,revoked_at=revoked_at,created_at=old,updated_at=updated_at)
+        async with self.sessions() as db:
+            db.add_all([invoice('d','chargeback_open',revoked_at=recent,updated_at=recent),
+                invoice('e','chargeback_lost',revoked_at=recent,updated_at=recent),
+                invoice('f','chargeback_won',revoked_at=None,updated_at=recent),
+                invoice('g','chargeback_lost',revoked_at=old,updated_at=recent)])
+            await db.commit()
+            weekly=await lava_metrics(db,since=NOW-timedelta(days=7),now=NOW)
+            all_time=await lava_metrics(db,since=None,now=NOW)
+        self.assertEqual((weekly['chargebacks'],all_time['chargebacks']),(2,3))
 
     async def test_lazy_experiments_empty_and_mature_recovery_have_no_private_payload(self):
         from app.admin_api.pwa_analytics_experiments import experiment_metrics

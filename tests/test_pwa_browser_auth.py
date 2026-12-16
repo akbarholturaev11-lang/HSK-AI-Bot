@@ -3758,6 +3758,34 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             self.assertIs(submit.await_args.kwargs["bot"], self.receipt_bot)
             self.assertEqual(submit.await_args.kwargs["source"], "iphone_pwa")
             self.assertEqual(submitted.json()["payment_id"], 77)
+            # The payment funnel's receipt step, written as the Telegram route
+            # writes it, under the same attempt as the opening.
+            receipt = funnel.await_args.kwargs
+            self.assertEqual(receipt["event_name"], "payment_screenshot_submitted")
+            self.assertEqual((receipt["user_id"], receipt["payment_id"], receipt["source"]), (1, 77, "v3_paywall"))
+            self.assertEqual(receipt["payload"], {
+                "attempt_id": "sub-1000-abc", "plan_type": "1_month", "payment_method": "visa",
+                "mode": "subscription", "transport": "iphone_pwa",
+            })
+            # A receipt resent to an already pending payment is not a new step;
+            # an analytics failure never changes the payment response.
+            funnel.reset_mock()
+            submit.return_value = {"ok": True, "status": "pending", "payment_id": 77, "already_pending": True}
+            again = await self.client.post(
+                "/api/v3/pwa/subscription/submit", headers=headers,
+                json={**ctx, **order, "screenshot_data_url": "data:image/png;base64,aGVsbG8="},
+            )
+            self.assertEqual(again.status_code, 200, again.text)
+            funnel.assert_not_awaited()
+            funnel.side_effect = RuntimeError("analytics down")
+            submit.return_value = {"ok": True, "status": "pending", "payment_id": 78}
+            failed_analytics = await self.client.post(
+                "/api/v3/pwa/subscription/submit", headers=headers,
+                json={**ctx, **order, "screenshot_data_url": "data:image/png;base64,aGVsbG8="},
+            )
+            self.assertEqual(failed_analytics.status_code, 200, failed_analytics.text)
+            self.assertEqual(failed_analytics.json()["payment_id"], 78)
+            funnel.side_effect = None
             checked = await self.client.post(
                 "/api/v3/pwa/subscription/payment-status", headers=headers,
                 json={"payment_id": 77},

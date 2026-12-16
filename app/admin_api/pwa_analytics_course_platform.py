@@ -39,6 +39,9 @@ FEATURE_EVENTS = (
 COMPLETED = ('lesson_completed', 'book_lesson_completed')
 # A8: only the Android course route writes this source on a completion.
 ANDROID_COMPLETION_SOURCE = 'android_course'
+# Only the Android skip-test route writes this server-set source on its
+# test_completed; the row carries no client key, so the source attributes it.
+ANDROID_SKIP_TEST_SOURCE = 'android_course_skip_test'
 # R2: only the PWA handoff redeem route writes this name (server-built, not
 # client-writable). Activated: a PWA-tagged lesson start or completion within
 # 24 hours of the account's first handoff.
@@ -47,7 +50,8 @@ HANDOFF_STEPS = ('lesson_started', *COMPLETED)
 HANDOFF_WINDOW = timedelta(hours=24)
 # R4: D1/D7 return per platform, from each account's first verified use of it.
 ANDROID_OPENS = ('android_first_open', 'android_app_opened')
-RETURN_LEARNING = (*RETURN_LEARNING_EVENTS, ANDROID_LESSON_STARTED)
+# Overall D5 evidence already holds ANDROID_LESSON_STARTED: one list for both.
+RETURN_LEARNING = RETURN_LEARNING_EVENTS
 
 
 async def _handoff_activation(db, *, boundary, since, now):
@@ -84,19 +88,37 @@ async def _handoff_activation(db, *, boundary, since, now):
     return {'eligible': total, 'activated': done, 'percent': ratio(done, total)}
 
 
+async def _onboarding_activation(db, *, platform, since, now):
+    """(activation, direct_activation, anchor boundary, detail limited) for the
+    onboarding cohort tagged by this client's onboarding route. Onboarding is
+    deduplicated per profile, so an account onboarded on another client is not
+    in it, and only steps tagged for this client count."""
+    onboarded_since = await db.scalar(select(func.min(Event.created_at)).where(
+        Event.event_name == 'onboarding_completed', client_tag(platform), Event.created_at <= now))
+    rows = None if onboarded_since is None else await bounded_rows(db, activation_query(
+        client_tag(platform), Event.created_at >= onboarded_since, since=since, now=now), payload_index=3)
+    activation, direct = activation_values(rows, now=now)
+    return activation, direct, onboarded_since, onboarded_since is not None and rows is None
+
+
+async def _android_activation(db, *, since, now):
+    """The Android onboarding route tags its anchor `android`, and the start
+    is the server-only, android-tagged `android_lesson_started` (R1)."""
+    activation, direct, onboarded_since, limited = await _onboarding_activation(
+        db, platform='android', since=since, now=now)
+    since_by_key = {'activation': onboarded_since.isoformat()} if onboarded_since else {}
+    return {'activation': activation, 'direct_activation': direct}, since_by_key, limited
+
+
 async def _pwa_activation(db, *, boundary, since, now):
     """R2. The onboarding cohort is anchored on `onboarding_completed` tagged by
     the PWA onboarding route. Onboarding is deduplicated per profile, so an
     account onboarded on another client is not in it. Only PWA-tagged steps
     count. The handoff cohort starts at the PWA boundary, when PWA learning
     rows began to carry the tag."""
-    onboarded_since = await db.scalar(select(func.min(Event.created_at)).where(
-        Event.event_name == 'onboarding_completed', client_tag(PWA), Event.created_at <= now))
-    rows = None if onboarded_since is None else await bounded_rows(db, activation_query(
-        client_tag(PWA), Event.created_at >= onboarded_since, since=since, now=now), payload_index=3)
-    activation, direct = activation_values(rows, now=now)
+    activation, direct, onboarded_since, limited = await _onboarding_activation(
+        db, platform=PWA, since=since, now=now)
     handoff = None if boundary is None else await _handoff_activation(db, boundary=boundary, since=since, now=now)
-    limited = onboarded_since is not None and rows is None
     since_by_key = {key: at.isoformat() for key, at in
                     (('activation', onboarded_since), ('handoff_activation', boundary)) if at}
     return {'activation': activation, 'direct_activation': direct, 'handoff_activation': handoff,
@@ -219,6 +241,8 @@ async def course_platform_metrics(db, *, platform, since, now):
                     continue
                 names, conditions = (ANDROID_LESSON_STARTED,), [client_tag(platform), Event.created_at >= lessons_since]
                 attributed_since['features_lessons'] = lessons_since.isoformat()
+            if platform == 'android' and key == 'tests':
+                conditions = [or_(and_(*attributed), Event.source == ANDROID_SKIP_TEST_SOURCE)]
             values = (await db.execute(select(func.count(func.distinct(User.id)).filter(paid),
                 func.count(func.distinct(User.id)).filter(~paid)).select_from(Event).join(User, owner(Event))
                 .where(Event.event_name.in_(names), *conditions, *_window(Event.created_at, detail_since, now),
@@ -249,6 +273,10 @@ async def course_platform_metrics(db, *, platform, since, now):
         attributed_since.update(since_by_key)
         result['detail_limited'] = result['detail_limited'] or limited
     if platform == 'android':
+        values, since_by_key, limited = await _android_activation(db, since=detail_since, now=now)
+        result.update(values)
+        attributed_since.update(since_by_key)
+        result['detail_limited'] = limited
         completed = await _completed_lessons(db, Event.event_name.in_((*COMPLETED, 'android_lesson_completed')),
             Event.source == ANDROID_COMPLETION_SOURCE, since=since, now=now)
     else:

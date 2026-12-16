@@ -1208,12 +1208,14 @@
       "kind": "metric",
       "filters": [
         "overall",
-        "iphone_pwa"
+        "iphone_pwa",
+        "android"
       ],
       "platforms": {
         "android": {
-          "status": "not_instrumented",
-          "reason": "R2 tags Android onboarding rows (writer only). The activation step reads lesson_started, which Android does not write (R1 writes android_lesson_started), so there is no Android reader."
+          "status": "covered",
+          "reason": "Cohort anchored on onboarding_completed written by the Android onboarding route with client android; the start step is the server-only android_lesson_started (R1) with client android. Android has no section_completed writer, so the section step is not required for Android-onboarded accounts. Only android-tagged steps count, from attributed_since on; earlier rows Overall-only.",
+          "chain_test": "tests/test_analytics_platform_chain.py::CoursePlatformChainTests::test_android_onboarding_and_lesson_open_reach_the_android_activation"
         },
         "telegram": {
           "status": "not_instrumented",
@@ -1366,6 +1368,7 @@
       "kind": "metadata",
       "filters": [
         "overall",
+        "android",
         "telegram",
         "iphone_pwa"
       ]
@@ -1405,12 +1408,14 @@
       "kind": "metric",
       "filters": [
         "overall",
-        "iphone_pwa"
+        "iphone_pwa",
+        "android"
       ],
       "platforms": {
         "android": {
-          "status": "not_instrumented",
-          "reason": "R2 tags Android onboarding rows (writer only). The activation step reads lesson_started, which Android does not write (R1 writes android_lesson_started), so there is no Android reader."
+          "status": "covered",
+          "reason": "Cohort anchored on onboarding_completed with the onboarding activation_variant direct_start_v1 written by the Android onboarding route with client android; the start step is the server-only android_lesson_started (R1) with client android. Android has no section_completed writer, so the section step is not required for Android-onboarded accounts. Only android-tagged steps count, from attributed_since on; earlier rows Overall-only.",
+          "chain_test": "tests/test_analytics_platform_chain.py::CoursePlatformChainTests::test_android_onboarding_and_lesson_open_reach_the_android_activation"
         },
         "telegram": {
           "status": "not_instrumented",
@@ -1505,7 +1510,7 @@
       "platforms": {
         "android": {
           "status": "partial",
-          "reason": "A13-A15 and R1: tests, practice and mistakes by the route-set client android from attributed_since on; lessons from the server-only android_lesson_started from attributed_since.features_lessons on (R1, route-chain tested). AI and voice omitted (A16/A17). No route-to-Admin chain test yet (3.4 chained Course completions)."
+          "reason": "A13-A15 and R1: tests, practice and mistakes by the route-set client android from attributed_since on; tests also count the untagged skip-test completion by its server-set source android_course_skip_test (2026-12-16); lessons from the server-only android_lesson_started from attributed_since.features_lessons on (R1, route-chain tested). AI and voice omitted (A16/A17). No route-to-Admin chain test yet (3.4 chained Course completions)."
         },
         "telegram": {
           "status": "partial",
@@ -1567,7 +1572,7 @@
       "platforms": {
         "android": {
           "status": "not_instrumented",
-          "reason": "A7/A8: Android completion is recorded but lesson-start timing has no trusted writer."
+          "reason": "A7/A8: no Android-scoped timing reader. Since 2026-12-16 Overall pairs the server-only android_lesson_started (R1) with the next Android completion of the same lesson (the start has no session and each completion its own event id)."
         },
         "telegram": {
           "status": "not_instrumented",
@@ -1783,7 +1788,7 @@
       "platforms": {
         "android": {
           "status": "not_instrumented",
-          "reason": "The session grouping combines all CME session IDs and lacks complete Android session provenance."
+          "reason": "Since 2026-12-16 a session is a session id the Mini App sent (client telemetry or the course map open); server-made ids (lesson-start grant, practice keys, voice sessions, Android completion event ids) are not sessions. Android writes no Mini App session, so there is no Android reader."
         },
         "telegram": {
           "status": "not_instrumented",
@@ -1813,7 +1818,7 @@
       "platforms": {
         "android": {
           "status": "not_instrumented",
-          "reason": "A7/A8: Android completion is recorded but lesson-start timing has no trusted writer."
+          "reason": "A7/A8: no Android-scoped timing reader. Since 2026-12-16 Overall pairs the server-only android_lesson_started (R1) with the next Android completion of the same lesson (the start has no session and each completion its own event id)."
         },
         "telegram": {
           "status": "not_instrumented",
@@ -1924,7 +1929,7 @@
         },
         "iphone_pwa": {
           "status": "partial",
-          "reason": "F1: openings with the route-set transport iphone_pwa. F8 (PWA Pro inline) is a separate flow, task 4. No route-to-Admin chain test yet (3.4 chained Course completions)."
+          "reason": "F1: openings with the route-set transport iphone_pwa. F8 (PWA Pro inline) is a separate flow, task 4. No route-to-Admin chain test yet (3.4 chained Course completions). 2026-12-16: the PWA receipt route writes payment_screenshot_submitted (payment id, the opening's attempt_id, transport iphone_pwa) after the payment is stored, as the Telegram route does; earlier PWA receipts have no row, so the receipt and approval steps count only from then on."
         },
         "macos": {
           "status": "not_instrumented",
@@ -4010,7 +4015,7 @@
         },
         "iphone_pwa": {
           "status": "partial",
-          "reason": "Finance by payments.source iphone_pwa/pwa and Funnel by the route-set transport iphone_pwa are scoped (3.2); no route-to-Admin chain proof yet. Base openings use the checked writer: one retry only while that exact row is absent, so one failed opening write no longer turns the later stages into 409 (2026-11-16). Regional Lava requests accept only enabled currencies with verified live provider offer/period prices; source, ownership, invoice creation and successful checkout event timing are unchanged. tests/test_lava_checkout_api.py and tests/test_lava_payments.py cover disabled-currency rejection before provider IO and explicit/default invoice currency; end-to-end platform projection remains partial. 2026-11-28: bounded merchant-only catalog reads grant no access and write no checkout/revenue event; actual invoice start and webhook ledger retain account, source, attempt and deduplication authority. Catalog failure ends a local reservation without a provider POST; old invoice totals are not repriced."
+          "reason": "Finance by payments.source iphone_pwa/pwa and Funnel by the route-set transport iphone_pwa are scoped (3.2); no route-to-Admin chain proof yet. Base openings use the checked writer: one retry only while that exact row is absent, so one failed opening write no longer turns the later stages into 409 (2026-11-16). Regional Lava requests accept only enabled currencies with verified live provider offer/period prices; source, ownership, invoice creation and successful checkout event timing are unchanged. tests/test_lava_checkout_api.py and tests/test_lava_payments.py cover disabled-currency rejection before provider IO and explicit/default invoice currency; end-to-end platform projection remains partial. 2026-11-28: bounded merchant-only catalog reads grant no access and write no checkout/revenue event; actual invoice start and webhook ledger retain account, source, attempt and deduplication authority. Catalog failure ends a local reservation without a provider POST; old invoice totals are not repriced. 2026-12-16: the PWA receipt route (/api/v3/pwa/subscription/submit) writes conversion_funnel_events payment_screenshot_submitted after the manual payment is stored and only for a new pending payment (not already_pending), with the payment id, the opening's attempt_id and transport iphone_pwa, as the Telegram route does; it writes in its own session and never changes the payment response (tests/test_pwa_browser_auth.py). Earlier PWA receipts have no row, so the funnel's receipt and approval steps count from then on."
         },
         "macos": {
           "status": "partial",

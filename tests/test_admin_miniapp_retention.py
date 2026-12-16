@@ -262,3 +262,49 @@ def test_payment_funnel_keeps_users_monotonic_when_a_client_stage_event_is_missi
     funnel = _payment_attempt_funnel(rows)
 
     assert [step["users"] for step in funnel["steps"]] == [1, 1, 1, 1, 1]
+
+
+def test_lesson_time_pairs_an_android_completion_with_the_android_start():
+    # Readers fold Android rows onto one pairing key (lesson_session_column):
+    # the server start has no session and the completion's session is its own
+    # event id, so a session match can never pair them.
+    from app.services.admin_miniapp_service import ANDROID_LESSON_SESSION
+
+    started = datetime(2026, 7, 18, 8, tzinfo=timezone.utc)
+    rows = [
+        (1, "hsk1", None, 4, ANDROID_LESSON_SESSION, "android_lesson_started", started),
+        (1, "hsk1", 40, 4, ANDROID_LESSON_SESSION, "lesson_completed", started + timedelta(minutes=9)),
+        # Another lesson's Android start never pairs with this completion.
+        (2, "hsk1", None, 5, ANDROID_LESSON_SESSION, "android_lesson_started", started),
+        (2, "hsk1", 40, 4, ANDROID_LESSON_SESSION, "lesson_completed", started + timedelta(minutes=9)),
+    ]
+
+    assert _lesson_attempt_durations(rows) == [9 * 60]
+
+
+def test_sessions_are_only_the_ids_the_mini_app_sent():
+    from app.services.admin_miniapp_service import _client_session_rows
+
+    started = datetime(2026, 7, 18, 8, tzinfo=timezone.utc)
+    rows = [
+        # The course map open (its sid) and a server completion of the same session.
+        (1, "map-sid", "miniapp_opened", started),
+        (1, "map-sid", "lesson_completed", started + timedelta(minutes=6)),
+        # Server-made ids: the lesson-start grant, a practice feature key, a
+        # voice session and an Android completion's own event id.
+        (1, "lesson-start", "v3_lesson_authorized_start", started),
+        (1, "pronunciation", "practice_daily_used", started + timedelta(minutes=1)),
+        (1, "voice-1", "voice_started", started + timedelta(minutes=2)),
+        (1, "voice-1", "voice_completed", started + timedelta(minutes=4)),
+        (2, "event-id-1", "lesson_completed", started),
+        # A client telemetry event anchors its own session.
+        (2, "client-sid", "section_started", started),
+        (2, "client-sid", "section_completed", started + timedelta(minutes=2)),
+    ]
+
+    kept = _client_session_rows(rows)
+    sessions, durations = _miniapp_session_durations(kept)
+
+    assert {(account, session) for account, session, _at in kept} == {(1, "map-sid"), (2, "client-sid")}
+    assert sessions == 2
+    assert sorted(durations) == [2 * 60, 6 * 60]
