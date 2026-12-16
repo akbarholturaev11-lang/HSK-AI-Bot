@@ -217,6 +217,7 @@ def test_checkpoint_ignition_keeps_the_existing_next_step(page):
     expect(page.locator("#lu-cta")).to_have_text("Ertagacha!", timeout=7000)
     page.locator("#lu-cta").click()
     expect(page.locator("#levelup")).not_to_have_class(re.compile(r"\bon\b"))
-    expect(page.locator(".caa-ov.limit")).to_have_class(re.compile(r"\bon\b"))
+    # NXT-019 (package 3): the shared inline Pro sheet is the access boundary.
+    expect(page.locator("#hsk-inline-pro")).to_be_visible()
     assert [c["moment"]["action"] for c in calls] == ["shown", "close"]
     assert len(completed) == 1

@@ -3668,7 +3668,7 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('_apiPost("/api/voice-practice/session/start"', html)
         self.assertIn('courseVoiceMessage(fd).then(jr)', html)
         self.assertIn('_apiPost("/api/voice-practice/session/end"', html)
-        self.assertIn('if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo)', html)
+        self.assertIn('if(openLimitPro("v3_voice_limit",', html)
 
     async def test_pwa_checkout_reuses_original_receipts_and_account_ownership(self):
         url = "/iphone-pwa/checkout"
@@ -4010,7 +4010,9 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn(expression, course)
         self.assertNotIn('hidden=PWA_COURSE_HOST', course)
         self.assertNotIn('if(window.CourseAds&&CourseAds.showLimitPromo){', course)
-        self.assertGreaterEqual(course.count('if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){'), 5)
+        # NXT-019 (package 3): five practice limits open the shared inline Pro sheet.
+        self.assertEqual(course.count('CourseAds.showLimitPromo'), 0)
+        self.assertGreaterEqual(course.count('if(openLimitPro("v3_'), 5)
         self.assertIn('App.openPwaCheckout(query);return}', course)
         self.assertIn('frame.src="/iphone-pwa/checkout?"+query.toString()', course)
 

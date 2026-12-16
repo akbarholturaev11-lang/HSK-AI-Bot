@@ -2759,8 +2759,8 @@ function checkoutSourceContext(source){
   if(s.indexOf("menu")>=0||s.indexOf("command")>=0||s==="/subscription")return"menu_subscription";
   return s.replace(/^v3_/,"")||"paywall";
 }
-/* NXT-019: limit sources that open the shared inline Pro sheet on Telegram. */
-var TG_INLINE_PRO_SOURCES={v3_locked_lesson:1,v3_pronunciation_limit:1,v3_recognition_limit:1,v3_memorize_limit:1,
+/* NXT-019: server-confirmed limit sources open the shared inline Pro sheet on both web hosts. */
+var LIMIT_PRO_SOURCES={v3_locked_lesson:1,v3_pronunciation_limit:1,v3_recognition_limit:1,v3_memorize_limit:1,
   v3_test_limit:1,v3_mistake_review:1,v3_voice_limit:1,v3_qa_limit:1};
 var TG_INLINE_PRO_LOAD=null;
 function loadTelegramInlinePro(){
@@ -2783,6 +2783,31 @@ function loadTelegramInlinePro(){
     return window.HSKPwaInlinePro;
   }).catch(function(e){TG_INLINE_PRO_LOAD=null;throw e});
   return TG_INLINE_PRO_LOAD;
+}
+/* NXT-019 (package 3): a server-confirmed limit opens the same inline Pro sheet
+   on both web hosts; the Mini App's former ads.js limit window is retired.
+   Leaving without paying runs onLeave (a practice module closes, as on the
+   PWA). Telegram loads the sheet on that tap; its manual receipt checkout and
+   a failed load keep the subscription page. False only when no sheet can open,
+   so the caller keeps its own screen. */
+var LIMIT_PRO_LOADING=false;
+function openLimitPro(source,onLeave){
+  function options(){
+    return {source:source,lang:LANG,
+      onClose:onLeave?function(result){if(!(result&&result.paid))try{onLeave()}catch(e){}}:undefined,
+      onManual:PWA_COURSE_HOST?undefined:function(){openSubscriptionPage(source)}};
+  }
+  if($("#paywall").classList.contains("on"))$("#paywall").classList.remove("on");
+  if($("#sheet").classList.contains("on"))App.closeSheet();
+  if(window.HSKPwaInlinePro)return !!HSKPwaInlinePro.open(options());
+  if(PWA_COURSE_HOST)return false;
+  if(LIMIT_PRO_LOADING)return true;
+  LIMIT_PRO_LOADING=true;
+  loadTelegramInlinePro().then(function(pro){
+    LIMIT_PRO_LOADING=false;
+    if(!pro.open(options()))openSubscriptionPage(source);
+  },function(){LIMIT_PRO_LOADING=false;openSubscriptionPage(source)});
+  return true;
 }
 function openSubscriptionPage(source){
   CHECKOUT_NAVIGATING=true;
@@ -3150,15 +3175,12 @@ var App={
     flushPendingCenterAd();
   },
   openPaywall:function(ctx){
-    if(!PWA_COURSE_HOST&&isLimitPaywallContext(ctx)&&window.CourseAds&&CourseAds.showLimitPromo){
-      var isPron=ctx==="pronLimit",feature=isPron?"pronunciation":"lesson";
-      var source=isPron?"v3_pronunciation_limit":"v3_locked_lesson";
+    if(isLimitPaywallContext(ctx)){
+      var source=ctx==="pronLimit"?"v3_pronunciation_limit":"v3_locked_lesson";
       PAY_SOURCE=source;
+      /* Telegram keeps its paywall_seen; the PWA records its own sheet events. */
       trackCourseEvent("paywall_seen",{source:source,dedupe_key:lessonEventKey("paywall_seen",source,Date.now())});
-      if($("#sheet").classList.contains("on"))App.closeSheet();
-      CourseAds.config({lang:LANG,initData:INIT_DATA,feature:feature,level:(MAP&&MAP.level)||"hsk1"});
-      CourseAds.showLimitPromo({feature:feature,reason:payWhyText(ctx),onSubscribe:function(){App.goPay(source)}});
-      return;
+      if(openLimitPro(source))return;
     }
     if(!TRIAL_LOADED&&INIT_DATA){trialFetchStatus().then(function(){App.openPaywall(ctx)});return}
     if(salesValueTreatment()&&salesValueCourseContext(ctx)&&!salesValueContentValid(SALES_VALUE_STATE.outcome,SALES_VALUE_STATE.nextOutcome)&&!SALES_VALUE_PRIME_DONE){
@@ -3190,22 +3212,13 @@ var App={
   startTrial:function(source){return trialStart(source||"profile")},
   goPay:function(src){
     if(CHECKOUT_NAVIGATING)return;
-    CHECKOUT_NAVIGATING=true;
     var source=src||PAY_SOURCE||"v3_paywall";
+    if(LIMIT_PRO_SOURCES[source]&&openLimitPro(source))return;
+    CHECKOUT_NAVIGATING=true;
     SALES_PAYWALL_ACTIVE=false;SALES_PAYWALL_IMPRESSION="";
     if(PWA_COURSE_HOST){var query=courseCheckoutReturnParams();query.set("lang",LANG);query.set("source",source);query.set("mode","subscription");App.openPwaCheckout(query);return}
     var clickId=["checkout",COURSE_SESSION_ID,Date.now(),Math.random().toString(36).slice(2,8)].join(":");
     trackCheckoutOpenedForRedirect(source,clickId);
-    /* NXT-019: a server-confirmed limit opens the same inline Pro sheet as the
-       PWA, loaded only on that tap. Any failure keeps the subscription page. */
-    if(TG_INLINE_PRO_SOURCES[source]){
-      loadTelegramInlinePro().then(function(pro){
-        CHECKOUT_NAVIGATING=false;
-        if($("#paywall").classList.contains("on"))$("#paywall").classList.remove("on");
-        if(!pro.open({source:source,lang:LANG,onManual:function(){openSubscriptionPage(source)}}))openSubscriptionPage(source);
-      },function(){CHECKOUT_NAVIGATING=false;openSubscriptionPage(source)});
-      return;
-    }
     openSubscriptionPage(source);
   },
   requestExitFlow:function(){
@@ -9431,9 +9444,7 @@ var RECOG=(function(){
   function close(){closeSection();App.show("mashq")}
 
   function showLimit(adAvailable){
-    if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){
-      CourseAds.showLimitPromo({trialEligible:trialEligibilityValue(),reason:SECTION_LIMIT_TEXT||"",onSubscribe:premium,onTrial:function(){trialStart("paywall_practice")},onBack:close});return;
-    }
+    if(openLimitPro("v3_recognition_limit",close))return;
     var t=L();
     el("rc-body").innerHTML='<div class="rc-done"><div class="rc-st" style="background:var(--gold)"><i class="ti ti-lock"></i></div><h3>'+esc(t.limitTitle)+'</h3><p>'+esc(SECTION_LIMIT_TEXT||t.limitSub)+'</p>'
       +'<button class="rc-prem" onclick="RECOG.premium()">'+esc(t.premiumBtn)+'</button>'
@@ -9599,9 +9610,7 @@ var PRON=(function(){
   function close(){releaseMic();closeSection();App.show("mashq")}
 
   function showLimit(adAvailable){
-    if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){
-      CourseAds.showLimitPromo({trialEligible:trialEligibilityValue(),reason:SECTION_LIMIT_TEXT||"",onSubscribe:premium,onTrial:function(){trialStart("paywall_practice")},onBack:close});return;
-    }
+    if(openLimitPro("v3_pronunciation_limit",close))return;
     var t=L(),d=el("pr-done");if(!d)return;
     d.innerHTML='<div class="pr-st" style="background:var(--gold)"><i class="ti ti-lock"></i></div><h3>'+esc(t.limitTitle)+'</h3><p>'+esc(SECTION_LIMIT_TEXT||t.limitSub)+'</p>'
       +'<button class="pr-prem" onclick="PRON.premium()">'+esc(t.premiumBtn)+'</button>'
@@ -9946,10 +9955,8 @@ var MIST=(function(){
 
   function showLimit(adAvailable){
     var t=L();
-    if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){
-      CourseAds.showLimitPromo({trialEligible:trialEligibilityValue(),reason:SECTION_LIMIT_TEXT||t.limitWhy,onSubscribe:premium,onTrial:function(){trialStart("paywall_pronunciation")},onBack:function(){}});return;
-    }
-    // PWA and Telegram both retain the original Pro CTA with server-owned checkout.
+    if(openLimitPro("v3_mistake_review",function(){if(window.MIST&&MIST.close)MIST.close()}))return;
+    // Only when no sheet can open: the original Pro CTA with server-owned checkout.
     el("mk-lim-text").textContent=SECTION_LIMIT_TEXT||t.limitText;
     el("mk-limit").hidden=false;
   }
@@ -10068,9 +10075,7 @@ var TEST=(function(){
   }
   function showLimit(adAvailable){
     var t=L();
-    if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){
-      CourseAds.showLimitPromo({trialEligible:trialEligibilityValue(),reason:SECTION_LIMIT_TEXT||"",onSubscribe:premium,onTrial:function(){trialStart("paywall_test")},onBack:showHub});return;
-    }
+    if(openLimitPro("v3_test_limit",showHub))return;
     el("tc-hub").style.display="none";el("tc-placement").classList.remove("on");el("tc-exam").classList.remove("on");
     var e=el("tc-empty");
     e.innerHTML='<div class="ic"><i class="ti ti-lock"></i></div><h3>'+esc(t.limTitle)+'</h3><p>'+esc(SECTION_LIMIT_TEXT||t.limSub)+'</p>'
@@ -10762,11 +10767,7 @@ function toggleDialog(){
   $("dtoggleic").className=on?"ti ti-chevron-up":"ti ti-messages";
 }
 function showPaywall(){
-  if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){
-    CourseAds.config({lang:LANG,initData:INIT_DATA,feature:"voice",level:(MAP&&MAP.level)||"hsk1"});
-    CourseAds.showLimitPromo({feature:"voice",reason:L.limitWhy||"",onSubscribe:function(){App.goPay("v3_voice_limit")},onBack:function(){$("paywall").classList.remove("on")}});
-    return;
-  }
+  if(openLimitPro("v3_voice_limit",function(){if(window.VOICE&&VOICE.endCall)VOICE.endCall()}))return;
   $("pwchar").innerHTML=chr("happy",persona);
   $("pwh").textContent=L.limitTitle;$("pwp").textContent=L.limitSub;
   if(L.limitWhy){$("pwwhyt").textContent=L.limitWhy;$("pwwhy").hidden=false}else{$("pwwhy").hidden=true}

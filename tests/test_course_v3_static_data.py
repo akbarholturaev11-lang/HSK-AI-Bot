@@ -733,9 +733,12 @@ class CourseV3StaticMapTests(unittest.TestCase):
         self.assertNotIn("function lessonAdWhyText(l)", html)
         self.assertNotIn("function startLessonAdGate(", html)
         self.assertNotIn("v3_lesson_ad_offer", html)
-        # Current limit sheets show the server-owned reason and checkout CTA;
-        # trial remains an onboarding/profile action.
-        self.assertIn("CourseAds.showLimitPromo({feature:feature,reason:payWhyText(ctx)", html)
+        # NXT-019 (package 3): every course limit opens the shared inline Pro
+        # sheet on both hosts; the course no longer calls the ads.js window.
+        # Trial remains an onboarding/profile action.
+        self.assertNotIn("CourseAds.showLimitPromo(", html)
+        self.assertIn("function openLimitPro(source,onLeave){", html)
+        self.assertIn("if(openLimitPro(source))return;", html)
         self.assertIn("var cb=opts.onSubscribe||CFG.onSubscribe", limit_body)
         self.assertNotIn("trialStart(", limit_body)
         self.assertNotIn("opts.onTrial", limit_body)

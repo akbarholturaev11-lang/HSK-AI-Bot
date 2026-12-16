@@ -256,62 +256,21 @@
         originalGoPay.call(app,source);return true;
       }
     };
-    var legacy = app.openPaywall;
-    app.openPaywall = function (ctx) {
-      var limit = ctx === "lockedLesson" || ctx === "pronLimit" ||
-        !!(ctx && typeof ctx === "object" && ctx.lesson);
-      if (limit && inline) {
-        var source = ctx === "pronLimit" ? "v3_pronunciation_limit" : "v3_locked_lesson";
-        try { if (window.SCREEN && document.querySelector("#sheet.on")) app.closeSheet(); } catch (_) {}
-        // Preserve server-owned limit source, rather than a synthetic profile purchase.
-        if (offer(source)) return;
-      }
-      return legacy.apply(this, arguments);
-    };
-    // Internal practice modules use App.goPay directly; intercept only
-    // server-confirmed limit sources, never profile/onboarding purchases.
+    // NXT-019 (package 3): course limits open the inline Pro sheet in the
+    // shared course code (openLimitPro) on both hosts; nothing to intercept here.
+    // Purchases (never server-confirmed limits, which the shared course code
+    // sends to the inline Pro sheet) first offer an unused trial.
     var originalGoPay = app.goPay;
     if (typeof originalGoPay === "function") {
       app.goPay = function(src) {
-        var limitSources = {
-          v3_recognition_limit:1,v3_memorize_limit:1,v3_pronunciation_limit:1,
-          v3_mistake_review:1,v3_test_limit:1,v3_voice_limit:1,
-          v3_locked_lesson:1,v3_qa_limit:1
-        };
-        if (limitSources[src] && offer(src)) return;
+        var limits = window.LIMIT_PRO_SOURCES || {};
+        if (limits[src || window.PAY_SOURCE]) return originalGoPay.apply(this, arguments);
         var self=this,args=arguments;
         if(window.MAP&&window.PWA_COURSE_USER_ID)
           return beforePurchase(src||window.PAY_SOURCE,function(){originalGoPay.apply(self,args)});
         return originalGoPay.apply(this,arguments);
       };
     }
-    // Older course module limits are rendered by private showLimit()
-    // closures instead of App.openPaywall. Detect only the explicit legacy
-    // lock CTA and replace it before paint; avoid overlaying two paywalls.
-    var observerTarget=document.getElementById("secov")||document.body;
-    var legacyObserver=new MutationObserver(function(){
-      var shown=document.getElementById("hsk-inline-pro");
-      if (shown&&!shown.hidden)return;
-      var source=null;
-      if(document.querySelector("#rc-body .rc-done .rc-prem"))source="v3_recognition_limit";
-      else if(document.querySelector("#pr-done.on .pr-prem"))source="v3_pronunciation_limit";
-      else if(document.querySelector("#mk-limit:not([hidden])"))source="v3_mistake_review";
-      else if(document.querySelector('#tc-empty.on button[onclick*="TEST.premium"]'))source="v3_test_limit";
-      else if(document.querySelector("#paywall.on #pwb"))source="v3_voice_limit";
-      if (!source) return;
-      try {
-        if(source==="v3_recognition_limit"){
-          var node=document.querySelector("#rc-body .rc-done");
-          if(node)node.remove();
-        }
-        if(source==="v3_pronunciation_limit")document.getElementById("pr-done")?.classList.remove("on");
-        if(source==="v3_mistake_review")document.getElementById("mk-limit").hidden=true;
-        if(source==="v3_test_limit")document.getElementById("tc-empty")?.classList.remove("on");
-        if(source==="v3_voice_limit")document.getElementById("paywall")?.classList.remove("on");
-      }catch(_){}
-      offer(source,true);
-    });
-    legacyObserver.observe(observerTarget,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden"]});
     return;
   }
 

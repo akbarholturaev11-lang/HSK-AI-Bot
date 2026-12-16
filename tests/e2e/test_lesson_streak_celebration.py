@@ -82,9 +82,10 @@ def test_fresh_streak_appears_after_the_result_then_continues(page, checkpoint, 
     expect(page.locator('#levelup')).not_to_have_class(re.compile(r'\bon\b'))
     if checkpoint:
         # This free-user map protects part 4. The celebration must retain
-        # the existing next-lesson access boundary.
-        expect(page.locator('.caa-ov.limit')).to_have_class(re.compile(r'\bon\b'))
-        expect(page.locator('.caa-ov.limit')).to_contain_text("darslaring tugadi")
+        # the existing next-lesson access boundary: the shared inline Pro
+        # sheet (NXT-019 package 3), not the former ads.js limit window.
+        expect(page.locator('#hsk-inline-pro')).to_be_visible()
+        expect(page.locator('.caa-ov.limit')).to_have_count(0)
     else:
         expect(page.locator('#s-course')).to_be_visible()
     assert len(completed) == 1

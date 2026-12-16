@@ -1501,13 +1501,15 @@ def test_course_v3_checkpoint_exit_ticket_mastery_and_paywall_boundary(page):
     assert page.evaluate("exitTicketMastered()") is True
 
     # The result stays first. The existing map marks part 4 as protected, so
-    # the explicit CTA routes through the shared course limit-promo surface.
+    # the explicit CTA opens the shared inline Pro sheet (NXT-019 package 3).
     page.evaluate("window._pendingLessonEndAd = 0")
     page.locator("#lu-cta").click()
-    limit_promo = page.locator(".caa-ov.limit")
-    expect(limit_promo).to_have_class(re.compile(r"\bon\b"))
-    expect(limit_promo).to_contain_text("Bugungi bepul darslaring tugadi")
-    page.locator(".caa-ls-close").click()
+    limit_sheet = page.locator("#hsk-inline-pro")
+    expect(limit_sheet).to_be_visible()
+    expect(limit_sheet).to_contain_text("Limit tugadi")
+    expect(page.locator(".caa-ov.limit")).to_have_count(0)
+    limit_sheet.locator(".hip-close").click()
+    expect(limit_sheet).to_be_hidden()
 
     # The client sequence map advances part 4 as current; the separate signed
     # start decision can mark it protected when the free allowance is denied.
@@ -1522,9 +1524,8 @@ def test_course_v3_checkpoint_exit_ticket_mastery_and_paywall_boundary(page):
           openLessonSheet(3);
         }"""
     )
-    expect(page.locator(".caa-ov.limit")).to_have_class(re.compile(r"\bon\b"))
-    expect(page.locator(".caa-ov.limit")).to_contain_text("Bugungi bepul darslaring tugadi")
-    expect(page.locator(".caa-ls-pay")).to_contain_text("HSK AI Pro")
+    expect(page.locator("#hsk-inline-pro")).to_be_visible()
+    expect(page.locator("#hsk-inline-pro")).to_contain_text("Limit tugadi")
 
 
 def test_course_v3_sales_bridge_preserves_server_denied_next_lesson(page):
@@ -1614,13 +1615,13 @@ def test_course_v3_sales_bridge_preserves_server_denied_next_lesson(page):
     # The existing backend strips preview_half and denies the next part
     # after the free allowance. A marketing bridge must not grant access.
     bridge.locator(".sales-secondary").click()
-    paywall = page.locator(".caa-ov.limit")
-    expect(paywall).to_have_class(re.compile(r"\bon\b"))
-    expect(paywall).to_contain_text("Bugungi bepul darslaring tugadi")
-    expect(paywall.locator(".caa-ls-pay")).to_contain_text("HSK AI Pro")
+    # NXT-019 (package 3): the denied next part opens the shared inline Pro sheet.
+    paywall = page.locator("#hsk-inline-pro")
+    expect(paywall).to_be_visible()
+    expect(paywall).to_contain_text("Limit tugadi")
     expect(page.locator("#flow")).not_to_have_class(re.compile(r"\bon\b"))
     assert not any(entry.get("lesson_id") == 4 for entry in lesson_starts)
-    page.locator(".caa-ls-close").click()
+    paywall.locator(".hip-close").click()
     page.wait_for_timeout(100)
 
     sales_events = [event for event in events if event["event"].startswith("sales_")]
@@ -1695,7 +1696,7 @@ def test_course_v3_sales_treatment_primary_opens_outcome_checkout(page):
 
 
 @pytest.mark.parametrize("language", ["uz", "ru", "tj"])
-def test_paywall_replaces_the_lesson_sheet_and_checkout_remains_clickable(page, language):
+def test_limit_replaces_the_lesson_sheet_and_checkout_remains_reachable(page, language):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.route("**/api/**", lambda route: json_response(route, {"ok": True}))
@@ -1703,26 +1704,16 @@ def test_paywall_replaces_the_lesson_sheet_and_checkout_remains_clickable(page, 
     mock_telegram_ready(page)
     mock_learning_audio(page)
     mock_course_map(page, language=language)
+    # NXT-019 (package 3): a limit opens the shared inline Pro sheet (covered
+    # below). If that sheet cannot load, checkout stays reachable through the
+    # subscription page, which is what this test checks.
+    page.route("**/course_v3_data/iphone-pwa-inline-pro.js*", lambda route: route.abort())
     page.goto(app_url(f"/course-v3.html?lang={language}&level=hsk1&lesson=1&onboarded=1"), wait_until="networkidle")
     sheet = page.locator("#sheet")
-    paywall = page.locator(".caa-ov")
     expect(sheet).to_have_class(re.compile(r"\bon\b"))
     page.evaluate("App.openPaywall({lessonIdx:0,lesson:allLessons()[0]})")
-    expect(paywall).to_have_class(re.compile(r"\bon\b"))
     expect(sheet).not_to_have_class(re.compile(r"\bon\b"))
-    expect(paywall).to_have_attribute("aria-modal", "true")
-    expect(paywall.locator(".caa-ls-pay")).to_be_focused()
-    paywall.locator(".caa-ls-close").click()
-    expect(paywall).not_to_have_class(re.compile(r"\bon\b"))
-    assert page.evaluate("document.getElementById('s-course').inert") is False
-    page.locator('#s-course .node[data-lesson-order="1"]').click()
-    expect(sheet).to_have_class(re.compile(r"\bon\b"))
-    page.evaluate("App.openPaywall({lessonIdx:0,lesson:allLessons()[0]})")
-    # NXT-019: v3_locked_lesson opens the shared inline Pro sheet on Telegram
-    # (covered below). If that sheet cannot load, checkout stays reachable
-    # through the subscription page, which is what this test checks.
-    page.route("**/course_v3_data/iphone-pwa-inline-pro.js*", lambda route: route.abort())
-    paywall.locator(".caa-ls-pay").click()
+    expect(page.locator(".caa-ov.limit")).to_have_count(0)
     expect(page).to_have_url(re.compile(r"/subscription\.html\?.*source=v3_locked_lesson"))
     assert parse_qs(urlparse(page.url).query)["lang"] == [language]
     assert not errors
@@ -1745,14 +1736,12 @@ def test_telegram_locked_lesson_checkout_opens_the_shared_inline_pro_sheet(page,
     mock_learning_audio(page)
     mock_course_map(page, language=language)
     page.goto(app_url(f"/course-v3.html?lang={language}&level=hsk1&lesson=1&onboarded=1"), wait_until="networkidle")
-    paywall = page.locator(".caa-ov")
+    # NXT-019 (package 3): the limit opens the sheet at once, like the PWA.
     page.evaluate("App.openPaywall({lessonIdx:0,lesson:allLessons()[0]})")
-    expect(paywall).to_have_class(re.compile(r"\bon\b"))
-    paywall.locator(".caa-ls-pay").click()
 
     sheet = page.locator("#hsk-inline-pro")
     expect(sheet).to_be_visible()
-    expect(paywall).not_to_have_class(re.compile(r"\bon\b"))
+    expect(page.locator(".caa-ov.limit")).to_have_count(0)
     assert re.search(r"/course-v3\.html\?", page.url)
     for _ in range(50):
         if opened:

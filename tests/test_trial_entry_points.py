@@ -57,7 +57,9 @@ class TrialEntryPointTests(unittest.TestCase):
         # Trial is still available in onboarding/profile, never on a limit sheet.
         self.assertIn("isLimitPaywallContext(ctx)", COURSE)
         self.assertIn("!isLimitPaywallContext(ctx)&&trialEligible()", COURSE)
-        self.assertIn('trialStart("paywall_practice")', COURSE)
+        # NXT-019 (package 3): limits open the shared inline Pro sheet only.
+        self.assertNotIn('trialStart("paywall_practice")', COURSE)
+        self.assertIn('if(openLimitPro("v3_recognition_limit",close))return;', COURSE)
         sheet = ADS.split("function showLimitPromo(opts){", 1)[1].split(
             "/* ============================================================", 1
         )[0]

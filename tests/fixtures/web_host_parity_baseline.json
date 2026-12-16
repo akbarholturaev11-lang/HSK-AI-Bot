@@ -8,7 +8,7 @@
   ],
   "gate_counts": {
     "app/static/course-v3.html": {
-      "PWA_COURSE_HOST": 151,
+      "PWA_COURSE_HOST": 147,
       "/iphone-pwa": 46,
       "hsk-pwa-browser": 23
     },
