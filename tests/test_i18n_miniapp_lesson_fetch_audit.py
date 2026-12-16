@@ -30,7 +30,7 @@ class MiniAppLessonFetchIntentTests(unittest.TestCase):
         # Re-anchored 2026-12-15 after merging #434 with emotional-moments prep.
         self.assertEqual(
             [row["line"] for row in report["calls"]],
-            [2893, 4002, 5194],
+            [2893, 4002, 5198],
         )
         self.assertIn('fetch("/api/v3/lesson/sales-preview"', self.source)
         self.assertIn('fetch("/api/v3/lesson/foundation"', self.source)
