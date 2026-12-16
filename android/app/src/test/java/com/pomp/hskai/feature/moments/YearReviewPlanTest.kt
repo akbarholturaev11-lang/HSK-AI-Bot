@@ -26,7 +26,7 @@ import org.junit.Test
 import retrofit2.Response
 
 /**
- * ALR-19 on Android: the same story cards as `yearCards` in
+ * ALR-19/30 on Android: the same story cards as `storyCards` in
  * `app/static/course_v3_data/course-moments.js`, from the server's own numbers.
  */
 class YearReviewPlanTest {
@@ -66,8 +66,9 @@ class YearReviewPlanTest {
 
     @Test
     fun aZeroIsNeverShownAndNothingIsMadeUp() {
-        val cards = YearReviewPlan.cards(review(lessons = 0, words = 0, longest = 0, level = " ", persona = "wizard"))
-        assertEquals(listOf("intro", "days", "xp", "reveal", "share"), cards.map { it.card.wire })
+        val cards = YearReviewPlan.cards(review(lessons = 0, words = 0, longest = 1, level = " ", persona = "wizard"))
+        // ALR-30: a one-day streak is no card, and the reveal comes only before a persona.
+        assertEquals(listOf("intro", "days", "xp", "share"), cards.map { it.card.wire })
         assertEquals(listOf(YearCard.DAYS, YearCard.XP), YearReviewPlan.tiles(review(lessons = 0, words = 0, longest = 0)).map { it.card })
     }
 

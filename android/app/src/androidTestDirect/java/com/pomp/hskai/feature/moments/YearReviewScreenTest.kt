@@ -5,7 +5,10 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.pomp.hskai.core.design.PompHskAiTheme
 import com.pomp.hskai.data.api.CourseMomentDto
@@ -18,7 +21,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** ALR-19 on Android: the year in review story, in the default (Uzbek) copy. */
+/**
+ * ALR-19/30 on Android: the year in review and the month's recap as story
+ * cards changed by a swipe up (no Next button), in the default (Uzbek) copy.
+ */
 @RunWith(AndroidJUnit4::class)
 class YearReviewScreenTest {
 
@@ -57,28 +63,49 @@ class YearReviewScreenTest {
 
     private fun tap(text: String) = compose.onAllNodes(hasText(text, substring = true)).onFirst().performClick()
 
+    private fun swipe() = compose.onNodeWithTag("year-review").performTouchInput { swipeUp() }
+
     @Test
     fun theStoryWalksThroughTheServersNumbersOnce() {
         show()
-        waitForText("2026-yil natijalaringizni")
-        waitForText("1 / 6")
-        tap("Boshladik")
-        waitForText("Bu yil 3 kun o'qidingiz.")
-        tap("Davom etish")
-        waitForText("60 XP to'pladingiz.")
-        tap("Davom etish")
-        waitForText("Hozir siz HSK 1 darajasidasiz.")
-        tap("Davom etish")
-        waitForText("Moment keldi")
+        waitForText("Yilingizni ko'rib chiqamiz!")
+        waitForText("2026")
+        // No Next button: the cards change by a swipe.
         assertTrue(compose.onAllNodes(hasText("Davom etish")).fetchSemanticsNodes().isEmpty())
-        tap("Moment keldi")
-        waitForText("Natijalaringizni ulashing")
-        waitForText("6 / 6")
-        tap("Davom etish")
+        swipe()
+        waitForText("Bu yil 3 kun o'qidingiz.")
+        waitForText("2 / 5")
+        swipe()
+        waitForText("Bu yil 60 XP to'pladingiz.")
+        swipe()
+        waitForText("Hozir siz HSK 1 darajasidasiz.")
+        swipe()
+        waitForText("Yilingizni ulashing!")
+        waitForText("5 / 5")
+        swipe()
         compose.waitUntil(timeoutMillis = 4_000) { done == 1 }
 
         assertEquals(listOf("shown" to "intro", "done" to "share"), synchronized(reports) { reports.toList() })
         assertTrue("year:2026" in MomentLedger.keys())
+    }
+
+    @Test
+    fun theMonthsRecapNamesTheMonth() {
+        val month = CourseMomentDto(
+            kind = "recap", key = "month:2026-11", period = "month", start = "2026-11-01", end = "2026-11-25",
+            days = 5, lessons = 3, xp = 210, words = 12, longestStreak = 4,
+        )
+        compose.setContent {
+            PompHskAiTheme {
+                RecapScreen(moment = month, report = { action, card -> synchronized(reports) { reports += action to card } },
+                    onDone = { done += 1 })
+            }
+        }
+        waitForText("Noyabr")
+        waitForText("Oyingizni ko'rib chiqamiz!")
+        compose.onNodeWithTag("recap").performTouchInput { swipeUp() }
+        waitForText("Noyabrda 5 kun o'qidingiz.")
+        waitForText("2 / 7")
     }
 
     @Test
@@ -97,7 +124,7 @@ class YearReviewScreenTest {
                 }
             }
         }
-        waitForText("2026-yil natijalaringizni")
+        waitForText("Yilingizni ko'rib chiqamiz!")
         compose.runOnIdle {
             assertTrue(review.key in MomentLedger.keys())
             step.value = 1
@@ -117,7 +144,7 @@ class YearReviewScreenTest {
     @Test
     fun closingReportsTheCardItWasClosedOn() {
         show()
-        waitForText("2026-yil natijalaringizni")
+        waitForText("Yilingizni ko'rib chiqamiz!")
         compose.onAllNodes(hasContentDescription("Yopish")).onFirst().performClick()
         compose.waitUntil(timeoutMillis = 4_000) { done == 1 }
         assertEquals(listOf("shown" to "intro", "close" to "intro"), synchronized(reports) { reports.toList() })
