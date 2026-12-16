@@ -120,7 +120,7 @@ result.absent=vm.runInNewContext('(window.HSKAILocaleMap||function(_,fallback){r
         # 2026-12-16: ALR-30 course map recap badge and its header offset (4 non-locale lines).
         # 2026-12-17: merged with NXT-019 package 1 (shared web parity edits).
         # 2026-12-17: NXT-019 package 2 (shared launch, settings and covers).
-        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 11334)
+        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 11335)
 
     def test_graded_placement_blocks_remain_byte_identical(self):
         proof = json.loads((ROOT / "localization/review/miniapp_inline_map_migration.json").read_text())
