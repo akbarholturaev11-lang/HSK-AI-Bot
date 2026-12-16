@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ALR-30 (owner 2026-12-15): the year in review and the month's recap as
+         story cards. [..] marks the highlighted figure; %1$s is the period. -->
+    <string name="moments_story_close">Закрыть</string>
+    <string name="moments_story_intro_year">Посмотрим ваш год!</string>
+    <string name="moments_story_intro_month">Посмотрим ваш месяц!</string>
+    <string name="moments_story_period_year">В этом году</string>
+    <string name="moments_story_period_month">В %1$s</string>
+    <plurals name="moments_story_days">
+        <item quantity="one">%1$s вы занимались [%2$s день].</item>
+        <item quantity="few">%1$s вы занимались [%2$s дня].</item>
+        <item quantity="many">%1$s вы занимались [%2$s дней].</item>
+        <item quantity="other">%1$s вы занимались [%2$s дня].</item>
+    </plurals>
+    <plurals name="moments_story_lessons">
+        <item quantity="one">%1$s вы прошли [%2$s урок].</item>
+        <item quantity="few">%1$s вы прошли [%2$s урока].</item>
+        <item quantity="many">%1$s вы прошли [%2$s уроков].</item>
+        <item quantity="other">%1$s вы прошли [%2$s урока].</item>
+    </plurals>
+    <string name="moments_story_xp">%1$s вы набрали [%2$s XP].</string>
+    <plurals name="moments_story_words">
+        <item quantity="one">%1$s вы выучили [%2$s новое слово].</item>
+        <item quantity="few">%1$s вы выучили [%2$s новых слова].</item>
+        <item quantity="many">%1$s вы выучили [%2$s новых слов].</item>
+        <item quantity="other">%1$s вы выучили [%2$s новых слова].</item>
+    </plurals>
+    <plurals name="moments_story_streak">
+        <item quantity="one">Самая длинная серия — [%1$s день].</item>
+        <item quantity="few">Самая длинная серия — [%1$s дня].</item>
+        <item quantity="many">Самая длинная серия — [%1$s дней].</item>
+        <item quantity="other">Самая длинная серия — [%1$s дня].</item>
+    </plurals>
+    <string name="moments_story_level">Сейчас ваш уровень — [%1$s].</string>
+    <string name="moments_story_persona_label">Ваше звание года</string>
+    <string name="moments_story_quip_days">Шаг за шагом.</string>
+    <string name="moments_story_quip_lessons">Отличный результат!</string>
+    <string name="moments_story_quip_xp">Щедрый урожай!</string>
+    <string name="moments_story_quip_words">Словарь растёт.</string>
+    <string name="moments_story_quip_streak">Следующая — ещё длиннее?</string>
+    <string name="moments_story_quip_level">Продолжаем!</string>
+    <string name="moments_story_reveal">Момент настал. Откроем итог?</string>
+    <string name="moments_story_summary_year">Поделитесь итогами года!</string>
+    <string name="moments_story_summary_month">Поделитесь итогами месяца!</string>
+    <!-- A share tile sits under its number, so the label carries no %d;
+         ImpliedQuantity is ignored for the three tile labels only. -->
+    <plurals name="moments_story_tile_days" tools:ignore="ImpliedQuantity">
+        <item quantity="one">день</item>
+        <item quantity="few">дня</item>
+        <item quantity="many">дней</item>
+        <item quantity="other">дня</item>
+    </plurals>
+    <plurals name="moments_story_tile_lessons" tools:ignore="ImpliedQuantity">
+        <item quantity="one">урок</item>
+        <item quantity="few">урока</item>
+        <item quantity="many">уроков</item>
+        <item quantity="other">урока</item>
+    </plurals>
+    <string name="moments_story_tile_xp">XP</string>
+    <plurals name="moments_story_tile_words" tools:ignore="ImpliedQuantity">
+        <item quantity="one">новое слово</item>
+        <item quantity="few">новых слова</item>
+        <item quantity="many">новых слов</item>
+        <item quantity="other">новых слова</item>
+    </plurals>
+    <plurals name="moments_story_share_days">
+        <item quantity="one">%1$s: %2$s день китайского!</item>
+        <item quantity="few">%1$s: %2$s дня китайского!</item>
+        <item quantity="many">%1$s: %2$s дней китайского!</item>
+        <item quantity="other">%1$s: %2$s дня китайского!</item>
+    </plurals>
+    <plurals name="moments_story_share_lessons">
+        <item quantity="one">%1$s: %2$s урок китайского!</item>
+        <item quantity="few">%1$s: %2$s урока китайского!</item>
+        <item quantity="many">%1$s: %2$s уроков китайского!</item>
+        <item quantity="other">%1$s: %2$s урока китайского!</item>
+    </plurals>
+    <string name="moments_story_share_xp">%1$s: %2$s XP в китайском!</string>
+    <plurals name="moments_story_share_words">
+        <item quantity="one">%1$s: %2$s новое слово на китайском!</item>
+        <item quantity="few">%1$s: %2$s новых слова на китайском!</item>
+        <item quantity="many">%1$s: %2$s новых слов на китайском!</item>
+        <item quantity="other">%1$s: %2$s новых слова на китайском!</item>
+    </plurals>
+    <plurals name="moments_story_share_streak">
+        <item quantity="one">Моя самая длинная серия — %1$s день!</item>
+        <item quantity="few">Моя самая длинная серия — %1$s дня!</item>
+        <item quantity="many">Моя самая длинная серия — %1$s дней!</item>
+        <item quantity="other">Моя самая длинная серия — %1$s дня!</item>
+    </plurals>
+    <string name="moments_story_share_level">Мой уровень — %1$s!</string>
+    <string name="moments_story_share_persona">Я — %1$s!</string>
+    <string name="moments_story_tag_year">Итоги %1$s года</string>
+    <string name="moments_story_tag_month">Итоги %1$s</string>
+    <string name="moments_story_brand">HSK AI — китайский на вашем языке</string>
+    <string name="moments_story_page">%1$d / %2$d</string>
+    <string-array name="moments_story_months">
+        <item>Январь</item><item>Февраль</item><item>Март</item><item>Апрель</item><item>Май</item><item>Июнь</item>
+        <item>Июль</item><item>Август</item><item>Сентябрь</item><item>Октябрь</item><item>Ноябрь</item><item>Декабрь</item>
+    </string-array>
+    <string-array name="moments_story_months_in">
+        <item>январе</item><item>феврале</item><item>марте</item><item>апреле</item><item>мае</item><item>июне</item>
+        <item>июле</item><item>августе</item><item>сентябре</item><item>октябре</item><item>ноябре</item><item>декабре</item>
+    </string-array>
+    <string-array name="moments_story_months_tag">
+        <item>января</item><item>февраля</item><item>марта</item><item>апреля</item><item>мая</item><item>июня</item>
+        <item>июля</item><item>августа</item><item>сентября</item><item>октября</item><item>ноября</item><item>декабря</item>
+    </string-array>
+</resources>

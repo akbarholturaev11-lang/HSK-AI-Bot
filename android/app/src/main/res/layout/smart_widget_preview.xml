@@ -9,7 +9,7 @@
         android:layout_height="match_parent"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
-        android:src="@drawable/widget_panda_d01" />
+        android:src="@drawable/panda_pose_point" />
 
     <TextView
         android:layout_width="match_parent"

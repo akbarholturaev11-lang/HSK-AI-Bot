@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="/assets/characters/hsk-character-motion.css?v=20260921c">
 <link rel="stylesheet" href="/assets/characters/hsk-lesson-presentation.css?v=20261123-c588ca1cdad7">
 <link rel="stylesheet" href="/course_v3_data/design-tokens.css?v=20261015-card-surface-1">
-<script src="/assets/characters/hsk-character-pack.js?v=20260921c"></script>
-<script src="/assets/characters/hsk-character-motion.js?v=20260921c"></script>
+<script src="/assets/characters/hsk-character-pack.js?v=20261215-ba08df08344a"></script>
+<script src="/assets/characters/hsk-character-motion.js?v=20261215-ee0d3d0a12b1"></script>
 <script src="/assets/characters/hsk-study-preparing.js?v=20261009-compact-1"></script>
 <script src="/assets/characters/hsk-lesson-presentation.js?v=20261123-9154d4b85204"></script>
 <style>
@@ -1842,7 +1842,7 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 </script>
 <!-- Reklama moduli: dars yakuni bloki uchun (mashq bo'limlari ham shu moduldan foydalanadi) -->
 <script src="/voice-live.js?v=20261114-43a09dcc7b1d"></script>
-<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
+<script defer src="/course_v3_data/ads.js?v=20261021-5288c4e06b0c"></script><script src="/course_v3_data/hsk-common-i18n.js?v=20261019-02cb74b435c7"></script><script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script><script src="/course_v3_data/p3-grammar-reservation.js?v=20261019-p3-2"></script><script src="/course_v3_data/learning-loop-receipt-lease.js?v=20261206-dcb707d1c10d"></script>
 <script>
 /* ---------- i18n (default RU) ---------- */
 var I18N={
@@ -2521,7 +2521,7 @@ var PWA_COURSE_POST_PATHS={
   "/api/v3/learning-loop/receipts/observe":"/api/v3/pwa/learning-loop/receipts/observe",
   "/api/v3/learning-loop/collection":"/api/v3/pwa/learning-loop/collection",
   "/api/v3/language":"/api/v3/pwa/language",
-  "/api/v3/preferences":"/api/v3/pwa/preferences",
+  "/api/v3/preferences":"/api/v3/pwa/preferences","/api/v3/year-review":"/api/v3/pwa/year-review",
   "/api/v3/hints/dismiss":"/api/v3/pwa/hints/dismiss",
   "/api/v3/notify":"/api/v3/pwa/notify",
   "/api/v3/pwa/profile":"/api/v3/pwa/profile",
@@ -2737,10 +2737,10 @@ function loadTelegramInlinePro(){
     });
   }
   TG_INLINE_PRO_LOAD=Promise.all([
-    add("link",{rel:"stylesheet",href:"/course_v3_data/iphone-pwa-inline-pro.css?v=20261214-8ad90624efcf"}),add("link",{rel:"stylesheet",href:"/assets/characters/hsk-pro-panda.css?v=20261214-b48b02e34932"}),window.HSKProPanda?null:add("script",{src:"/assets/characters/hsk-pro-panda.js?v=20261214-4395f420130b"}),
+    add("link",{rel:"stylesheet",href:"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4"}),add("link",{rel:"stylesheet",href:"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880"}),window.HSKProPanda?null:add("script",{src:"/assets/characters/hsk-pro-panda.js?v=20261216-c8afc02e52de"}),
     /* split URL: the PWA server injects this script only when its literal URL is absent */window.HSKSubscriptionPresentation?null:add("script",{src:"/course_v3_data/hsk-subscription-presentation"+".js?v=20261128-fb4f323eb5f7"})
   ]).then(function(){
-    return add("script",{src:"/course_v3_data/iphone-pwa-inline-pro.js?v=20261214-f5ae125b582c"});
+    return add("script",{src:"/course_v3_data/iphone-pwa-inline-pro.js?v=20261216-8fbb0bfe2e97"});
   }).then(function(){
     if(!window.HSKPwaInlinePro)throw Error("inline_pro_unavailable");
     return window.HSKPwaInlinePro;
@@ -2844,7 +2844,10 @@ function speak(t){
     if(tok!==window._ttsTok)return;
     try{
       var a=new Audio(src);_ttsAudio=a;
-      a.onplaying=function(){if(tok!==window._ttsTok||st===2){try{a.pause()}catch(e){}return}st=1;try{window.HSKOfflineAudio&&window.HSKOfflineAudio.rememberPlayed(t,src)}catch(e){}};
+      a.onplaying=function(){if(tok!==window._ttsTok||st===2){try{a.pause()}catch(e){}return}st=1;try{window.HSKOfflineAudio&&window.HSKOfflineAudio.rememberPlayed(t,src)}catch(e){}
+        var coach=document.querySelector("#flow.on #f-coach-dock.on #f-coach[data-panda-scene]");
+        if(coach)pandaPresentation(coach,{kind:"listen"});
+      };
       a.onerror=function(){if(st===0)failedSource(src,a)};
       var p=a.play();if(p&&p.catch)p.catch(function(){if(st===0)failedSource(src,a)});
     }catch(e){failedSource(src,_ttsAudio)}
@@ -3251,8 +3254,12 @@ var App={
     var finishChar=(t0==="checkpoint"||t0==="level")?"dragon":"panda";
     /* Normal darsda Panda asosiy maskot bo'lib qoladi; checkpoint/level
        marra ekranida energiyali Xitoy ajdari chiqadi. Server flow o'zgarmaydi. */
-    cineLessonCharacter("land",finishChar,"celebrate",function(){
-      $("#lu-panda").innerHTML=lessonCharacterHtml(finishChar,"celebrate");
+    var resultPanda=$("#lu-panda");
+    var confirmed=t0==="lesson"&&data&&data.ok===true&&!data.duplicate&&!g.duplicate;
+    var presented=finishChar==="panda"&&pandaPresentation(resultPanda,confirmed?
+      {kind:"complete",confirmed:true,resultId:data}:{kind:"idle",still:true,reset:true});
+    function renderResult(){
+      if(!presented)resultPanda.innerHTML=lessonCharacterHtml(finishChar,"celebrate");
       var streak=window._pendingStreak;
       var showStreak=!!(streak&&streak.extended&&Number(streak.now)>0);
       var heading=learningLesson?esc(lu.lessonH):V.h;
@@ -3274,7 +3281,10 @@ var App={
       $("#levelup").classList.add("on");
       setTimeout(function(){var e=document.querySelector("#lu-stage .lu-emb");if(e)e.classList.add("in")},60);
       if(!fxOff())luRain();beep([523,659,784,1046]);haptic("ok");
-    });
+    }
+    // Render the real next action immediately. The Panda never waits for a timer.
+    if(presented)renderResult();
+    else cineLessonCharacter("land",finishChar,"celebrate",renderResult);
   },
   /* Natijaning 2-qadami: o'rganilgan narsa. Tugma o'sha yerda asl yo'lini (streak, keyingi qism, yopish) oladi. */
   luDetail:function(){
@@ -3286,7 +3296,7 @@ var App={
   /* Duolingo uslubidagi alanga ekrani — dars tugagach */
   showStreakScreen:function(next){
     var ps=window._pendingStreak;window._pendingStreak=null;
-    if(ps&&window.HSKMoments&&HSKMoments.takeOver(next,ps))return; /* ALR-16: day 1 of a streak */
+    if(ps&&window.HSKMoments&&(HSKMoments.takeOver(next,ps)||HSKMoments.daily(next,ps)))return; /* ALR-16/16b: every streak day in the moments layout; the code below is the fallback */
     var n=ps?ps.now:0;
     var toNext=next==="checkpoint"||next==="next";
     if(!ps||!n||!ps.extended){if(toNext)App.openCheckpointNext();else App.closeLevelUp();return}
@@ -3451,7 +3461,7 @@ var App={
     var ct=chestT();var rc=(MAP&&MAP.progress&&MAP.progress.reward_chest)||null;
     if(!INIT_DATA&&!PWA_COURSE_HOST){App.renderChestOverlay(15);return}
     if(!rc||!rc.ready){
-      var prog=rc?Math.min(100,Math.round((rc.progress||0)/80*100)):0,leftXp=rc?(rc.next_xp||0):0;
+      var prog=rc?Math.max(0,Math.min(100,Math.round((typeof rc.next_xp==="number"?80-rc.next_xp:(rc.progress||0))/80*100))):0,leftXp=rc?(rc.next_xp||0):0; /* ALR-10: one chest per hundred XP */
       App.openSheet('<div class="shead"><div class="chest-fig" style="margin:0 auto 6px">'+chestSvg()+'</div>'
         +'<div class="tr" style="font-size:16px;color:var(--ink)">'+esc(ct.soon)+'</div><div class="tr">'+esc(ct.note)+'</div></div>'
         +'<div class="chestbar"><i style="width:'+prog+'%"></i></div>'
@@ -3468,26 +3478,34 @@ var App={
           if(typeof d.daily_xp!=="undefined")MAP.progress.daily_xp=d.daily_xp;
           if(d.reward_chest)MAP.progress.reward_chest=d.reward_chest;
         }
-        App.renderChestOverlay(Number(d.reward_value||0));
+        if(MAP&&MAP.progress&&d.streak_freezes)MAP.progress.streak_freezes=d.streak_freezes;
+        App.renderChestOverlay(Number(d.reward_value||0),d);
       })
       .catch(function(){toast(serverSaveErrorText(),2200)});
   },
-  renderChestOverlay:function(val){
+  renderChestOverlay:function(val,receipt){
     var ct=chestT();
-    /* Yaqin kadr: panda dumalab kirib keladi — sandiq keyin ko'rinadi */
-    cinePanda("roll","roll",function(){
-      $("#lu-panda").innerHTML=pandaChar("celebrate");
+    var type=receipt&&receipt.reward_type;
+    var confirmed=receipt&&receipt.ok===true&&!receipt.duplicate&&receipt.reward_type==="xp"
+      &&val>0&&Number(receipt.awarded_xp)>0;
+    var presented=pandaPresentation($("#lu-panda"),confirmed?
+      {kind:"gift",confirmed:true,resultId:receipt}:{kind:"idle",still:true,reset:true});
+    function revealChest(){
+      if(!presented)$("#lu-panda").innerHTML=pandaChar("celebrate");
       $("#lu-stage").innerHTML='<div class="chest-fig shake" id="chestfig"><div class="chest-burst"></div>'+chestSvg()+'</div>'
-        +'<div class="chest-xp" id="chestxp">+'+val+' XP</div><h2>'+esc(ct.got)+'</h2>';
+        +'<div class="chest-xp" id="chestxp">'+esc(type==="freeze"?ct.freeze:'+'+val+' XP')+'</div><h2>'+esc(ct.got)+'</h2>';
       $("#lu-cta").setAttribute("onclick","App.closeChest()");
       $("#lu-cta").innerHTML='<i class="ti ti-arrow-right"></i> '+ct.cont;
       $("#levelup").classList.add("on");
       setTimeout(function(){
+        if(!$("#levelup").classList.contains("on")||!$("#chestfig"))return;
         var f=$("#chestfig");if(f){f.classList.remove("shake");f.classList.add("open")}
         var x=$("#chestxp");if(x)x.classList.add("in");
-        luRain();beep([659,784,1046,1318]);haptic("heavy");
+        if(!fxOff())luRain();beep([659,784,1046,1318]);haptic("heavy");
       },900);
-    });
+    }
+    if(presented)revealChest();
+    else cinePanda("roll","roll",revealChest);
   },
   closeChest:function(){var ov=$("#levelup");ov.classList.remove("on");ov.classList.remove("cine");var c=$("#lu-cine");if(c)c.innerHTML="";renderAll()},
   runTour:function(){markTourSeen();var t=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.t.copy1",{
@@ -4424,7 +4442,9 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
     +(foundationMustComeFirst()?"":todayPlanHtml())
     +'</div><div class="cmain">'
     /* Tanishtiruv endi #hint-float da suzadi (renderFloatHint). */
-    +foundationEntryHtml();
+    +foundationEntryHtml()
+    /* ALR-30: the year in review or the month's recap stays here as a badge for its whole window. */
+    +(window.HSKMoments&&HSKMoments.badgeHtml?HSKMoments.badgeHtml():"");
   var mascP=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.mascP.copy1",{ru:["Продолжаем!","Так держать!","Ещё урок!","У тебя получится!"],
     uz:["Davom etamiz!","Zo'r ketyapsan!","Yana bir dars!","Sen uddalaysan!"],
     tj:["Идома медиҳем!","Офарин!","Боз як дарс!","Ту метавонӣ!"]})[LANG]||["Davom etamiz!"];
@@ -4474,6 +4494,8 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
   });
   h+='<div style="height:14px"></div></div></div>'+courseRailHtml();
   /* PWA launch: the skeleton gives way in place. The path is drawn and the current lesson is scrolled into view before the first paint, so nothing jumps; the swap fades in 200 ms (none with reduced motion). */  var courseRoot=$("#s-course"),settling=PWA_COURSE_HOST&&!!courseRoot.querySelector(":scope>.pwa-initial-shell");courseRoot.innerHTML=h;
+  /* ALR-30: the recap badge floats at the left under the sticky course header, like a side tile. */
+  var recapDock=courseRoot.querySelector(".rcb-dock"),courseTop=courseRoot.querySelector(".ctop");if(recapDock&&courseTop)courseRoot.style.setProperty("--rcb-top",(courseTop.offsetHeight+8)+"px");
   if(settling&&SCREEN==="course"&&courseRoot.classList.contains("on")){drawTrails();scrollToCurrentNode();var settled=Array.prototype.slice.call(courseRoot.children);settled.forEach(function(n){n.classList.add("pwa-course-settle")});setTimeout(function(){settled.forEach(function(n){n.classList.remove("pwa-course-settle")})},220)}else if(SCREEN==="course")requestAnimationFrame(drawTrails);
   countVerifiedChips();
 }
@@ -5361,9 +5383,13 @@ function feedbackMoodFromReaction(reaction){
   if(reaction==="loader")return"loading";
   return"correct";
 }
-function renderFeedbackCharacter(host,id,reaction){
+function pandaPresentation(host,event){
+  return !!(window.HSKCharacterMotion&&HSKCharacterMotion.pandaScene&&HSKCharacterMotion.pandaScene(host,event));
+}
+function renderFeedbackCharacter(host,id,reaction,coachOwnsMotion){
   if(!host)return;
   host.className="fpanda hsk-character-stage";
+  if(coachOwnsMotion&&pandaPresentation(host,{kind:reaction==="wrong"?"wrong":"correct",still:true}))return;
   if(window.HSKCharacters&&HSKCharacters.mount)HSKCharacters.mount(host,id,feedbackMoodFromReaction(reaction));
   if(window.HSKCharacterMotion&&HSKCharacterMotion.play)HSKCharacterMotion.play(host,reaction);
 }
@@ -5410,10 +5436,12 @@ function syncLessonCoachLine(){
 function renderLessonCoach(card,mood){
   var dock=$("#f-coach-dock"),host=$("#f-coach");
   if(!dock||!host)return;
+  if(window.HSKCharacterMotion&&HSKCharacterMotion.pandaStop)HSKCharacterMotion.pandaStop(host);
   if(lessonCardHasEmbeddedCoach(card)){dock.classList.remove("on");host.innerHTML="";return}
   var id=feedbackCharacterId(card,true);
   dock.classList.add("on");
-  host.innerHTML=lessonCharacterHtml(id,mood||"idle");
+  if(id!=="panda"||mood!=="idle"||!pandaPresentation(host,{kind:Flow.i===0?"wave":"idle",reset:true}))
+    host.innerHTML=lessonCharacterHtml(id,mood||"idle");
   host.setAttribute("data-character",id);
   Promise.resolve().then(syncLessonCoachLine);
 }
@@ -5422,9 +5450,14 @@ function reactLessonCoach(card,ok,reaction){
   if(!dock||!host||lessonCardHasEmbeddedCoach(card))return;
   var id=feedbackCharacterId(card,ok);
   dock.classList.add("on");
+  host.setAttribute("data-character",id);
+  if(id==="panda"&&reaction!=="proud"&&pandaPresentation(host,{
+    kind:!ok?"wrong":reaction==="celebrate"&&Flow.streak===4?"streak":"correct",
+    still:ok&&Flow.streak>=5&&Flow.streak%5===0 // comboPop owns these milestones
+  }))return true;
+  if(window.HSKCharacterMotion&&HSKCharacterMotion.pandaStop)HSKCharacterMotion.pandaStop(host);
   if(window.HSKCharacters&&HSKCharacters.mount)HSKCharacters.mount(host,id,feedbackMoodFromReaction(reaction));
   else host.innerHTML=lessonCharacterHtml(id,feedbackMoodFromReaction(reaction));
-  host.setAttribute("data-character",id);
   if(window.HSKCharacterMotion&&HSKCharacterMotion.play)HSKCharacterMotion.play(host,reaction);
 }
 function flashLessonReaction(id,reaction){
@@ -5497,8 +5530,8 @@ function showBar(ok,msg,sub){
   trackInteraction(ok);
   if(ok&&Flow.streak>=5&&Flow.streak%5===0)comboPop(Flow.streak);
   var reaction=feedbackReaction(card,ok);
-  renderFeedbackCharacter($("#fbar-char"),feedbackCharacterId(card,ok),reaction);
-  reactLessonCoach(card,ok,reaction);
+  var coachOwnsMotion=reactLessonCoach(card,ok,reaction);
+  renderFeedbackCharacter($("#fbar-char"),feedbackCharacterId(card,ok),reaction,coachOwnsMotion);
 }
 /* Ketma-ket to'g'ri javoblarda ekran cheti porlashi (dofamin) */
 function edgeGlow(n){var e=$("#edgeglow");if(!e)return;e.className=n>=10?"g3":n>=5?"g2":n>=3?"g1":""}
@@ -5553,25 +5586,25 @@ function streakCopy(n,reset){
     uz:{reset:"Muhimi — qaytding. Bugundan yangi hisob boshlandi.",
       d1:"Birinchi uchqun sizniki. Ertaga yana kelsangiz — alanga o'chmaydi.",
       d2:"Ikki kun. Endi bu tasodif emas — bu odat boshlanishi.",
-      d3:"Uch kun ketma-ket. Ko'pchilik shu yerda to'xtaydi, siz esa yo'q.",
+      d3:"Uch kun ketma-ket!",
       d7:"Bir hafta to'liq. Xitoy tili endi kunlik hayotingizning bir qismi.",
-      d14:"Ikki hafta. Bu darajaga har o'ninchi o'quvchi yetadi.",
+      d14:"Ikki hafta ketma-ket!",
       d30:"Bir oy uzluksiz. Siz o'zingizga so'zingizni bajarib chiqdingiz.",
       d100:"Yuz kun. Bu shunchaki seriya emas — bu xarakter."},
     ru:{reset:"Главное — вы вернулись. С сегодняшнего дня счёт начат заново.",
       d1:"Первая искра ваша. Придёте завтра — пламя не погаснет.",
       d2:"Два дня. Это уже не случайность — это начало привычки.",
-      d3:"Три дня подряд. Большинство сходит с дистанции здесь, а вы — нет.",
+      d3:"Три дня подряд!",
       d7:"Целая неделя. Китайский стал частью вашего дня.",
-      d14:"Две недели. До этой отметки доходит один из десяти.",
+      d14:"Две недели подряд!",
       d30:"Месяц без пропусков. Вы сдержали слово, данное самому себе.",
       d100:"Сто дней. Это уже не серия — это характер."},
     tj:{reset:"Муҳим он аст, ки баргаштед. Аз имрӯз ҳисоб аз нав оғоз шуд.",
       d1:"Аввалин шарора аз они шумост. Фардо биёед — аланга хомӯш намешавад.",
       d2:"Ду рӯз. Ин дигар тасодуф нест — ин оғози одат аст.",
-      d3:"Се рӯзи пайдарпай. Аксарият дар ҳамин ҷо бозмеистанд, шумо не.",
+      d3:"Се рӯз пайдарпай!",
       d7:"Як ҳафтаи пурра. Забони чинӣ қисми рӯзи шумо шуд.",
-      d14:"Ду ҳафта. Ба ин нишона аз даҳ нафар яке мерасад.",
+      d14:"Ду ҳафта пайдарпай!",
       d30:"Як моҳ бе танаффус. Ба худатон додаи ваъдаро иҷро кардед.",
       d100:"Сад рӯз. Ин дигар силсила нест — ин хислат аст."}
   })[LANG]||{};
@@ -5698,9 +5731,9 @@ function skWeekGoalHtml(source){
   return '<div class="sk-weekgoal'+(count===7?" done":"")+'"><div class="sk-weekhead"><b>'+W.title+'</b><span>'+count+' / 7</span></div><div class="sk-weekbar"><i style="width:'+Math.round(count/7*100)+'%"></i></div><div style="font-size:11px;color:rgba(255,255,255,.58);margin-top:7px">'+(count===7?W.done:W.left.replace("{n}",left))+'</div></div>';
 }
 function chestT(){return (window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.chestT.copy1",{
-  ru:{soon:"Сундук ещё закрыт",left:"Осталось {n} XP",got:"Награда из сундука!",cont:"Продолжить",note:"Зарабатывай XP на уроках — и сундук откроется!"},
-  uz:{soon:"Sandiq hali yopiq",left:"Yana {n} XP kerak",got:"Sandiqdan sovg'a!",cont:"Davom etish",note:"Darslarda XP yig'ing — sandiq ochiladi!"},
-  tj:{soon:"Сандуқ ҳоло пӯшида аст",left:"Боз {n} XP лозим",got:"Тӯҳфа аз сандуқ!",cont:"Идома",note:"Дар дарсҳо XP ҷамъ кунед — сандуқ кушода мешавад!"}})[LANG]}
+  ru:{freeze:"+1 заморозка",soon:"Сундук ещё закрыт",left:"Осталось {n} XP",got:"Награда из сундука!",cont:"Продолжить",note:"Зарабатывай XP на уроках — и сундук откроется!"},
+  uz:{freeze:"+1 muzlatish",soon:"Sandiq hali yopiq",left:"Yana {n} XP kerak",got:"Sandiqdan sovg'a!",cont:"Davom etish",note:"Darslarda XP yig'ing — sandiq ochiladi!"},
+  tj:{freeze:"+1 яхкунӣ",soon:"Сандуқ ҳоло пӯшида аст",left:"Боз {n} XP лозим",got:"Тӯҳфа аз сандуқ!",cont:"Идома",note:"Дар дарсҳо XP ҷамъ кунед — сандуқ кушода мешавад!"}})[LANG]}
 function chestSvg(){
   return '<svg viewBox="0 0 120 100"><g>'
     +'<rect x="14" y="44" width="92" height="46" rx="8" fill="#8A5A2B" stroke="#5C3A18" stroke-width="3"/>'
@@ -7498,11 +7531,11 @@ function applyLessonDone(cur,d,showLearningResult,loopResult){
     var duplicate=!!(d.duplicate||g.duplicate);
     var extended=typeof g.streak_updated!=="undefined"?(!!g.streak_updated&&!duplicate):(newStreak>prevStreak&&!duplicate);
     if(newStreak>0)window._pendingStreak={prev:prevStreak,now:newStreak,extended:extended,reset:!!g.streak_reset,
-      local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates};
+      local_date:g.local_date,week_start:g.week_start,week_activity_dates:g.week_activity_dates,streak_freezes:g.streak_freezes};
     window._pendingXpFly=Number(g.awarded_xp||0);
     if(typeof g.xp!=="undefined")MAP.progress.xp=g.xp;
     if(typeof g.streak!=="undefined")MAP.progress.streak=g.streak;
-    ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates"].forEach(function(k){
+    ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){
       if(typeof g[k]!=="undefined")MAP.progress[k]=g[k];
     });
     if(typeof g.daily_xp!=="undefined")MAP.progress.daily_xp=g.daily_xp;
@@ -7535,7 +7568,7 @@ function applyLessonDone(cur,d,showLearningResult,loopResult){
     var hasReleaseFields=!!(d&&("next_level" in d||"next_level_pending" in d));
     var nxt=hasReleaseFields?(d.next_level||""):_NEXT_LEVEL[MAP.level||"hsk1"];
     var pending=hasReleaseFields?(d.next_level_pending||""):"";
-    if(nxt){App.showLevelUp("level",d);setTimeout(function(){loadLevel(nxt)},2200);return;}
+    if(nxt){if(!(window.HSKMoments&&HSKMoments.levelUp(courseLevelLabel(nxt))))App.showLevelUp("level",d);setTimeout(function(){loadLevel(nxt)},2200);return;}
     if(pending){App.showLevelUp("level",d);return;}
   }
   /* Checkpoint (HSK darsining yakuniy qismi) — kattaroq bayram varianti. */
@@ -7864,107 +7897,12 @@ function cineLessonCharacter(effect,id,reaction,build){
   tm=setTimeout(reveal,dur+260);
 }
 function pandaChar(mood,opts){
-  /* Do'mboq, ifodali panda (Duolingo maskot uslubi). API o'zgarmagan:
-     mood = "happy" | "celebrate" | "talk" | "fly" | "land" | "roll";
-     opts.anim=false — animatsiyasiz. Effekt pozalari:
-     fly  — supermen: qo'llar tepaga cho'zilgan, plash hilpiraydi, oyoq cho'zilgan;
-     land — qo'nish: tizza bukilgan, qo'llar muvozanat uchun yon tomonda;
-     roll — dumalash: qo'llar qorinni quchoqlagan, oyoqlar yig'ilgan. */
+  /* ALR-28 (owner 2026-12-15): one Panda everywhere. Every mood draws the
+     canonical model from the shared character pack; the legacy cape, landing
+     and rolling drawings are gone. No pack, no other panda: nothing is drawn. */
   opts=opts||{};var anim=opts.anim!==false;
-  var INK="#2B2620",MOUTH="#8E3A31",TONGUE="#E07B72",BLUSH="#F5B8C0",GOLD="#E8B84B",CAPE="#D9433C",CAPE2="#B4342E",FACE="#FFFDF7",CREAM="#FFF4DE",DEEP="#D4B27C";
-  var eyes,mouth,armL,armR,decor="",bodyCls,back="",front="",box="0 0 100 106";
-  var moodCls=String(mood||"happy").replace(/[^a-z0-9_-]/gi,"");
-  var feet='<ellipse cx="38" cy="97" rx="9.5" ry="6.5" fill="'+INK+'"/><ellipse cx="62" cy="97" rx="9.5" ry="6.5" fill="'+INK+'"/>';
-  var eyesOpen='<circle cx="38" cy="34" r="4.8" fill="#fff"/><circle cx="62" cy="34" r="4.8" fill="#fff"/>'
-    +'<circle cx="38.6" cy="34.8" r="2.7" fill="'+INK+'"/><circle cx="61.4" cy="34.8" r="2.7" fill="'+INK+'"/>'
-    +'<circle cx="39.8" cy="33.2" r="1.1" fill="#fff"/><circle cx="62.6" cy="33.2" r="1.1" fill="#fff"/>'
-    +'<rect class="pd-blink" x="32" y="28" width="12" height="12" rx="5" fill="'+INK+'"/><rect class="pd-blink" x="56" y="28" width="12" height="12" rx="5" fill="'+INK+'"/>';
-  if(mood==="celebrate"){
-    eyes='<path d="M32 35 q6 -7 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
-      +'<path d="M56 35 q6 -7 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
-    mouth='<path d="M41 52 q9 11 18 0 q-9 5 -18 0 z" fill="'+MOUTH+'"/><path d="M45.5 56.5 q4.5 3.5 9 0 q-4.5 3 -9 0 z" fill="'+TONGUE+'"/>';
-    armL='<path d="M30 62 q-15 -7 -17 -23 q6 -6 12 -2 q3 11 11 18 z" fill="'+INK+'"/>';
-    armR='<path d="M70 62 q15 -7 17 -23 q-6 -6 -12 -2 q-3 11 -11 18 z" fill="'+INK+'"/>';
-    bodyCls="pd-bounce";
-    decor='<path class="pd-twinkle" style="animation-delay:0s" transform="translate(12,18)" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z" fill="'+GOLD+'"/>'
-      +'<path class="pd-twinkle" style="animation-delay:.3s" transform="translate(88,12)" d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1 Z" fill="'+GOLD+'"/>'
-      +'<path class="pd-twinkle" style="animation-delay:.6s" transform="translate(52,4)" d="M0 -3.4 L.9 -.9 L3.4 0 L.9 .9 L0 3.4 L-.9 .9 L-3.4 0 L-.9 -.9 Z" fill="'+GOLD+'"/>';
-  }else if(mood==="fly"){
-    /* Supermen: ikkala qo'l tepaga cho'zilgan (mushtlar boshdan yuqorida),
-       orqada hilpiragan plash, oyoqlar birlashib orqaga cho'zilgan. */
-    eyes=eyesOpen;
-    mouth='<path d="M42 52 q8 9 16 0 q-8 4 -16 0 z" fill="'+MOUTH+'"/><path d="M46 55.5 q4 3 8 0 q-4 2.5 -8 0 z" fill="'+TONGUE+'"/>';
-    armL="";armR="";
-    /* Kadr kengaytiriladi — ko'tarilgan qo'llar boshdan tashqarida joy oladi */
-    box="-22 -16 144 138";
-    back='<g class="pd-cape"><path d="M35 58 q-19 24 -13 46 q13 -11 28 -8 q15 -3 28 8 q6 -22 -13 -46 z" fill="'+CAPE+'"/>'
-      +'<path d="M42 60 q-13 20 -9 38 q10 -8 17 -7 q7 -1 17 7 q4 -18 -9 -38 z" fill="'+CAPE2+'" opacity=".55"/></g>';
-    /* Ikkala qo'l tepaga cho'zilgan, mushtlar bosh sathidan yuqorida */
-    front='<g class="pd-arms"><path d="M26 76 L-6 8 q6 -7 14 -4 L36 70 z" fill="'+INK+'"/>'
-      +'<circle cx="1" cy="4" r="8" fill="'+INK+'"/><circle cx="-1.6" cy="1.6" r="2.6" fill="#4A443C"/>'
-      +'<path d="M74 76 L106 8 q-6 -7 -14 -4 L64 70 z" fill="'+INK+'"/>'
-      +'<circle cx="99" cy="4" r="8" fill="'+INK+'"/><circle cx="101.6" cy="1.6" r="2.6" fill="#4A443C"/></g>';
-    feet='<ellipse cx="42" cy="100" rx="8" ry="6" fill="'+INK+'" transform="rotate(-16 42 100)"/>'
-      +'<ellipse cx="58" cy="100" rx="8" ry="6" fill="'+INK+'" transform="rotate(16 58 100)"/>';
-    bodyCls="pd-fly";
-  }else if(mood==="land"){
-    /* Qo'nish: ko'zlar chirt yumilgan, qo'llar muvozanat uchun yon tomonda */
-    eyes='<path d="M31 36 q6 6 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
-      +'<path d="M57 36 q6 6 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
-    mouth='<path d="M42 53 q8 8 16 0 q-8 4 -16 0 z" fill="'+MOUTH+'"/>';
-    armL='<path d="M29 63 q-19 3 -24 12 q4 8 11 6 q6 -8 15 -10 z" fill="'+INK+'"/>';
-    armR='<path d="M71 63 q19 3 24 12 q-4 8 -11 6 q-6 -8 -15 -10 z" fill="'+INK+'"/>';
-    feet='<ellipse cx="34" cy="99" rx="11" ry="6" fill="'+INK+'"/><ellipse cx="66" cy="99" rx="11" ry="6" fill="'+INK+'"/>';
-    bodyCls="pd-bounce";
-  }else if(mood==="roll"){
-    /* Dumalash: qo'llar qorinni quchoqlaydi, oyoqlar yig'ilgan */
-    eyes='<path d="M32 35 q6 -7 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
-      +'<path d="M56 35 q6 -7 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
-    mouth='<path d="M43 53 q7 6 14 0" stroke="'+INK+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-    armL='<path d="M31 66 q-6 14 6 19 q10 3 13 -6 q-11 -3 -19 -13 z" fill="'+INK+'"/>';
-    armR='<path d="M69 66 q6 14 -6 19 q-10 3 -13 -6 q11 -3 19 -13 z" fill="'+INK+'"/>';
-    feet='<ellipse cx="41" cy="95" rx="9" ry="7" fill="'+INK+'"/><ellipse cx="59" cy="95" rx="9" ry="7" fill="'+INK+'"/>';
-    bodyCls="";
-  }else if(mood==="talk"){
-    eyes=eyesOpen;
-    mouth='<g class="pd-mouth pd-talk"><ellipse cx="50" cy="54" rx="6" ry="5.5" fill="'+MOUTH+'"/><ellipse cx="50" cy="56.5" rx="3.4" ry="2.4" fill="'+TONGUE+'"/></g>';
-    armL='<path d="M30 64 q-12 4 -13 18 q7 5 13 1 q1 -10 4 -15 z" fill="'+INK+'"/>';
-    armR='<path d="M70 62 q15 -7 17 -23 q-6 -6 -12 -2 q-3 11 -11 18 z" fill="'+INK+'"/>';
-    bodyCls="pd-breathe";
-  }else{
-    eyes=eyesOpen;
-    mouth='<path d="M43 53 q7 5 14 0" stroke="'+INK+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-    armL='<path d="M30 64 q-12 4 -13 18 q7 5 13 1 q1 -10 4 -15 z" fill="'+INK+'"/>';
-    armR='<path d="M70 64 q12 4 13 18 q-7 5 -13 1 q-1 -10 -4 -15 z" fill="'+INK+'"/>';
-    bodyCls="pd-breathe";
-  }
-  if(!anim)bodyCls="";
-  return '<svg class="pd-char pd-mood-'+moodCls+'" viewBox="'+box+'" width="100%" height="100%" aria-hidden="true">'
-    +'<ellipse class="pd-ground" cx="50" cy="102" rx="30" ry="6" fill="#211D17" opacity=".22"/>'
-    +'<g class="pd-core '+bodyCls+'">'
-    +back
-    +'<g class="pd-limbs">'+feet+armL+armR+'</g>'
-    +'<path class="pd-body-depth" d="M31 96 q-7 -29 9 -40 h23 q17 10 10 40 q-20 10 -42 0 z" fill="'+DEEP+'"/>'
-    +'<path class="pd-shell" d="M28 94 q-5 -28 9 -36 h26 q14 8 9 36 q-22 7 -44 0 z" fill="'+FACE+'" stroke="'+INK+'" stroke-width="3"/>'
-    +'<path class="pd-body-depth" d="M61 61 q13 10 9 31 q-8 4 -18 5 q10 -13 9 -36 z" fill="#B98442"/>'
-    +'<ellipse cx="50" cy="80" rx="14" ry="10.5" fill="'+CREAM+'"/>'
-    +'<ellipse class="pd-face-shine" cx="44" cy="73" rx="9" ry="5" fill="#fff"/>'
-    +'<circle cx="27" cy="15" r="12" fill="'+INK+'"/><circle cx="73" cy="15" r="12" fill="'+INK+'"/>'
-    +'<circle cx="27" cy="15" r="5" fill="#4A443C"/><circle cx="73" cy="15" r="5" fill="#4A443C"/>'
-    +'<circle class="pd-face3d" cx="50" cy="38" r="30" fill="'+FACE+'" stroke="'+INK+'" stroke-width="3"/>'
-    +'<path class="pd-face-depth" d="M61 12 q18 12 17 28 q-1 19 -20 27 q13 -17 3 -55 z" fill="'+DEEP+'"/>'
-    +'<ellipse class="pd-face-shine" cx="40" cy="24" rx="13" ry="8" fill="#fff"/>'
-    +'<ellipse cx="38" cy="35" rx="9" ry="12" fill="'+INK+'" transform="rotate(-12 38 35)"/>'
-    +'<ellipse cx="62" cy="35" rx="9" ry="12" fill="'+INK+'" transform="rotate(12 62 35)"/>'
-    +eyes
-    +'<ellipse cx="50" cy="51" rx="11" ry="8" fill="'+CREAM+'" opacity=".94"/>'
-    +'<path d="M46 46.5 q4 -3 8 0 q-2 4 -4 4 q-2 0 -4 -4 z" fill="'+INK+'"/>'
-    +'<path d="M50 50 v2.6" stroke="'+INK+'" stroke-width="2" stroke-linecap="round"/>'
-    +mouth
-    +'<ellipse cx="29" cy="46" rx="4.8" ry="3.2" fill="'+BLUSH+'" opacity=".85"/><ellipse cx="71" cy="46" rx="4.8" ry="3.2" fill="'+BLUSH+'" opacity=".85"/>'
-    +front
-    +decor
-    +'</g></svg>';
+  var pose={celebrate:"celebrate",fly:"celebrate",land:"celebrate",talk:"talk"}[String(mood||"happy")]||"happy";
+  return window.HSKCharacters&&HSKCharacters.pandaWardrobe?HSKCharacters.pandaWardrobe("course",pose,anim):"";
 }
 
 /* ---------- Rating (league + challenge) ---------- */
@@ -8040,7 +7978,7 @@ function applyRatingPayload(d){
       if(typeof d.xp!=="undefined")MAP.progress.xp=d.xp;
       MAP.progress.weekly_xp=Number(d.weekly_xp||0);
       if(typeof d.streak!=="undefined")MAP.progress.streak=d.streak;
-      ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates"].forEach(function(k){if(typeof d[k]!=="undefined")MAP.progress[k]=d[k]});
+      ["longest_streak","last_activity_date","local_date","week_start","week_activity_dates","streak_freezes","streak_repair"].forEach(function(k){if(typeof d[k]!=="undefined")MAP.progress[k]=d[k]});
     }
 	}
 	function invitePayloadUrl(){return "/api/v3/invite?lang="+LANG+"&tz="+encodeURIComponent(-new Date().getTimezoneOffset())}
@@ -11330,7 +11268,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261215-ae2a453a8d2d"></script>
+<script src="/course_v3_data/course-moments.js?v=20261216-66942af009ee"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261214-5ac9ea7a3ffe"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>

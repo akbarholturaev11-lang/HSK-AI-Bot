@@ -26,20 +26,16 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.pomp.hskai.core.design.ProColors
 import com.pomp.hskai.core.design.components.hskMotionOff
-import com.pomp.hskai.feature.course.CoursePandaMascot
-import com.pomp.hskai.feature.course.PandaMood
+import com.pomp.hskai.core.design.components.PandaCompanion
+import com.pomp.hskai.core.design.components.PandaScene
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * The course panda (阿宝, [CoursePandaMascot]) dressed for Pro and Trial
- * screens: a soft gold halo behind it and, once, a gold spark burst.
- *
- * No new character: the drawing, moods and idle motion are the existing
- * panda's. Decorative only (no semantics, no text, no access logic). With the
- * system "remove animations" switch the halo is static and no burst plays.
- * Not wired anywhere yet: see docs/design/LAUNCH_MARK_AND_PRO_PANDA.md.
+ * The shared Panda dressed for Pro and Trial, with the established gold
+ * halo and one-time spark burst. Decoration only; the caller owns the
+ * verified activation state. Android's reduced motion keeps a static pose.
  */
 @Composable
 fun ProPanda(
@@ -76,9 +72,9 @@ fun ProPanda(
                 radius = r,
             )
         }
-        CoursePandaMascot(
+        PandaCompanion(
+            scene = if (celebrate) PandaScene.ProCelebration else PandaScene.Pro,
             modifier = Modifier.fillMaxSize().padding(8.dp),
-            mood = if (celebrate) PandaMood.Celebrate else PandaMood.Happy,
         )
         val p = sparks.value
         if (p > 0f && p < 1f) {

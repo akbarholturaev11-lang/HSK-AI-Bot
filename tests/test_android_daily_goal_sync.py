@@ -112,3 +112,37 @@ class EndpointTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StreakMomentRequestTests(unittest.TestCase):
+    """ALR-16/17 Android parity: the goal and the moment report ride on this call."""
+
+    def test_the_goal_and_the_report_are_each_a_change_on_their_own(self):
+        goal = AndroidStudyPreferencesRequest(streak_target_days=14)
+        self.assertEqual(goal.streak_target_days, 14)
+        report = AndroidStudyPreferencesRequest(moment={"key": "ignite:2026-12-15", "action": "shown"})
+        self.assertEqual((report.moment.key, report.moment.action), ("ignite:2026-12-15", "shown"))
+        # ALR-19: the year in review reports through the same call, naming its card.
+        year = AndroidStudyPreferencesRequest(moment={"key": "year:2026", "action": "share", "card": "xp"})
+        self.assertEqual((year.moment.key, year.moment.action, year.moment.card), ("year:2026", "share", "xp"))
+
+    def test_only_the_four_goals_and_known_reports_are_accepted(self):
+        for body in ({"streak_target_days": 21}, {"moment": {"key": "year:26", "action": "shown"}},
+                     {"moment": {"key": "ignite:2026-12-15", "action": "dismiss"}},
+                     {"moment": {"key": "ignite:2026-12-15", "action": "shown", "extra": 1}}):
+            with self.subTest(body=body), self.assertRaises(ValidationError):
+                AndroidStudyPreferencesRequest.model_validate(body)
+
+
+class StreakMomentEndpointTests(EndpointTests):
+    async def test_the_goal_and_report_reach_the_service(self):
+        response = await self.client.post(
+            "/api/v3/android/preferences/study",
+            json={"streak_target_days": 50, "moment": {"key": "ignite:2026-12-15", "action": "goal"}},
+            headers={"Authorization": "Bearer t", "Content-Type": "application/json"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        kwargs = self.service.set_study_preferences.await_args.kwargs
+        self.assertEqual(kwargs["streak_target_days"], 50)
+        self.assertEqual((kwargs["moment"].key, kwargs["moment"].action), ("ignite:2026-12-15", "goal"))

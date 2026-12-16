@@ -46,6 +46,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -57,6 +61,8 @@ import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.data.api.LearningLoopGoal
 import com.pomp.hskai.data.api.LearningLoopMission
+import com.pomp.hskai.feature.moments.StreakMomentScreen
+import com.pomp.hskai.feature.moments.StreakMoments
 import com.pomp.hskai.feature.rating.ratingLevelLabel
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
@@ -114,6 +120,11 @@ internal fun LessonCompletionCelebration(
             null
         }
     }
+    // ALR-16/16b: the streak scene is drawn as a full-screen moment — the
+    // ignition the server decided, or the same layout on every later day.
+    val streakMoment = remember(outcome) {
+        StreakMoments.afterCompletion(gamification, duplicate = outcome.duplicate)
+    }
     // The result comes first; show the streak scene only when the server
     // confirms this completion extended today's run.
     val scenes = remember(outcome, verifiedRankUp) {
@@ -126,7 +137,8 @@ internal fun LessonCompletionCelebration(
                 !outcome.duplicate &&
                 !gamification.duplicate &&
                 gamification.streakUpdated &&
-                gamification.streak > 0
+                gamification.streak > 0 ||
+                streakMoment != null
             ) {
                 add(CelebrationScene.STREAK)
             }
@@ -167,6 +179,24 @@ internal fun LessonCompletionCelebration(
         }
     }
 
+    val advance: () -> Unit = {
+        if (sceneIndex < scenes.lastIndex) {
+            sceneIndex++
+            // The detail step has no entrance of its own: it
+            // simply replaces the result on the same stage.
+            if (scenes[sceneIndex] == CelebrationScene.DETAIL) revealedIndex = sceneIndex
+        } else {
+            onExit()
+        }
+    }
+
+    // On the streak's day the moment replaces the flame screen rather than
+    // following it (one moment at a time, ALR-15 rule 3).
+    if (scene == CelebrationScene.STREAK && streakMoment != null) {
+        StreakMomentScreen(moment = streakMoment, onDone = advance)
+        return
+    }
+
     HskCelebrationStage(
         raysVisible = revealed,
         rainKey = rain.takeIf { it > 0 },
@@ -198,16 +228,7 @@ internal fun LessonCompletionCelebration(
                     rankBoard = rankBoard,
                     showTodayPlanHint = showTodayPlanHint,
                     isLast = index >= scenes.lastIndex,
-                    onNext = {
-                        if (sceneIndex < scenes.lastIndex) {
-                            sceneIndex++
-                            // The detail step has no entrance of its own: it
-                            // simply replaces the result on the same stage.
-                            if (scenes[sceneIndex] == CelebrationScene.DETAIL) revealedIndex = sceneIndex
-                        } else {
-                            onExit()
-                        }
-                    },
+                    onNext = advance,
                 )
             }
         }
@@ -411,6 +432,34 @@ private fun CompletionScene(
                     metrics.forEach { (label, value, accent) ->
                         StatTile(label, value, accent, Modifier.weight(1f))
                     }
+                }
+            }
+        }
+        // ALR-21: today's goal reached by this lesson (the Mini App's goal beat).
+        DailyGoalBeat.figures(gamification, outcome.duplicate)?.let { figures ->
+            HskReveal(delayMillis = 300) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .padding(top = 12.dp)
+                        .background(PompColors.Gold.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+                        .testTag("daily-goal-beat"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.moments_goal_beat),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = HskStageInkOn,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = figures,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PompColors.Gold,
+                        fontWeight = FontWeight.Bold,
+                    )
                 }
             }
         }

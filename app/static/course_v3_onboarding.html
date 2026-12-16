@@ -121,7 +121,7 @@ button:disabled{cursor:default}
 @keyframes stageEnter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .pd-writing-arm{transform-origin:70px 70px;animation:pdWave 1.2s .2s ease-in-out both}
 @keyframes pdWave{0%,100%{transform:rotate(0)}22%,62%{transform:rotate(-13deg)}42%,82%{transform:rotate(7deg)}}
-.panda.is-pleased .pd-core{animation:pdNod .55s ease-in-out}
+.hp-guide .pd-breathe{animation-iteration-count:1}.panda.is-pleased .pd-core{animation:pdNod .55s ease-in-out}
 .panda.is-pleased .pd-writing-arm{animation:pdWave .75s ease-in-out}
 .pd-smile{display:none}.panda.is-pleased .pd-open-eyes{display:none}.panda.is-pleased .pd-smile{display:block}
 @keyframes pdNod{0%,100%{transform:translateY(0)}35%{transform:translateY(-3px) rotate(-2deg)}65%{transform:translateY(1px) rotate(1deg)}}
@@ -145,7 +145,8 @@ button:disabled{cursor:default}
     <button class="cta" id="cta" type="button" onclick="nextBtn()">Boshlash</button>
   </footer>
 </div>
-<script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-8f3016b41db1"></script>
+<script src="/assets/characters/hsk-character-pack.js?v=20261215-ba08df08344a"></script>
+<script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script><script src="/course_v3_data/hsk-miniapp-i18n.js?v=20261021-44dff5044785"></script>
 <script>
 var params=new URLSearchParams(location.search||"");
 var LANG=(params.get("lang")||"ru");if(["uz","ru","tj"].indexOf(LANG)<0)LANG="ru";
@@ -189,38 +190,9 @@ function icon(name){
   };
   return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.check)+'</svg>';
 }
-/* Reuse the course's Li panda proportions and colours for a consistent guide. */
+/* ALR-28 (owner 2026-12-15): one Panda everywhere; the canonical guide only. */
 function panda(m){
-  var happy=m==="cheer",INK="#2B2620",FACE="#FFFDF7",CREAM="#FFF4DE",DEEP="#D4B27C";
-  var eyes=happy?'<path d="M32 35q6-7 12 0M56 35q6-7 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':
-    '<circle cx="38" cy="34" r="4.8" fill="#fff"/><circle cx="62" cy="34" r="4.8" fill="#fff"/><circle cx="38.6" cy="34.8" r="2.7" fill="'+INK+'"/><circle cx="61.4" cy="34.8" r="2.7" fill="'+INK+'"/><circle cx="39.8" cy="33.2" r="1.1" fill="#fff"/><circle cx="62.6" cy="33.2" r="1.1" fill="#fff"/><rect class="pd-blink" x="32" y="28" width="12" height="12" rx="5" fill="'+INK+'"/><rect class="pd-blink" x="56" y="28" width="12" height="12" rx="5" fill="'+INK+'"/>';
-  var left=happy?'M30 62q-15-7-17-23q6-6 12-2q3 11 11 18Z':'M30 64q-12 4-13 18q7 5 13 1q1-10 4-15Z';
-  return '<svg viewBox="0 -4 100 114" width="100%" height="100%" aria-hidden="true">'
-    +'<ellipse cx="50" cy="103" rx="29" ry="5" fill="'+INK+'" opacity=".1"/>'
-    +'<g class="pd-core pd-breathe"><ellipse cx="38" cy="97" rx="9.5" ry="6.5" fill="'+INK+'"/><ellipse cx="62" cy="97" rx="9.5" ry="6.5" fill="'+INK+'"/>'
-    +'<path d="'+left+'" fill="'+INK+'"/>'
-    +'<path d="M31 96q-7-29 9-40h23q17 10 10 40q-20 10-42 0Z" fill="'+DEEP+'"/>'
-    +'<path d="M28 94q-5-28 9-36h26q14 8 9 36q-22 7-44 0Z" fill="'+FACE+'" stroke="'+INK+'" stroke-width="3"/>'
-    +'<ellipse cx="50" cy="80" rx="14" ry="10.5" fill="'+CREAM+'"/>'
-    +'<circle cx="27" cy="15" r="12" fill="'+INK+'"/><circle cx="73" cy="15" r="12" fill="'+INK+'"/><circle cx="27" cy="15" r="5" fill="#4A443C"/><circle cx="73" cy="15" r="5" fill="#4A443C"/>'
-    +'<circle cx="50" cy="38" r="30" fill="'+FACE+'" stroke="'+INK+'" stroke-width="3"/>'
-    +'<path d="M61 12q18 12 17 28q-1 19-20 27q13-17 3-55Z" fill="'+DEEP+'"/><ellipse cx="40" cy="24" rx="13" ry="8" fill="#fff"/>'
-    +'<ellipse cx="38" cy="35" rx="9" ry="12" fill="'+INK+'" transform="rotate(-12 38 35)"/><ellipse cx="62" cy="35" rx="9" ry="12" fill="'+INK+'" transform="rotate(12 62 35)"/>'
-    +'<g class="pd-open-eyes">'+eyes+'</g><path class="pd-smile" d="M32 35q6-7 12 0M56 35q6-7 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
-    +'<ellipse cx="50" cy="51" rx="11" ry="8" fill="'+CREAM+'"/><path d="M46 46.5q4-3 8 0q-2 4-4 4q-2 0-4-4Z" fill="'+INK+'"/>'
-    +'<path d="M43 53q7 8 14 0" fill="none" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round"/>'
-    +'<ellipse cx="29" cy="46" rx="4.8" ry="3.2" fill="#F5B8C0" opacity=".85"/><ellipse cx="71" cy="46" rx="4.8" ry="3.2" fill="#F5B8C0" opacity=".85"/>'
-    +'<path d="M35 65q15 5 30 0l-2 7q-13 4-26 0Z" fill="#E04A40"/><path d="m57 71 7 1-3 12-7-3Z" fill="#B23530"/>'
-    +'<g class="pd-notebook"><path d="M14 65q14-4 32 3v31q-17-6-32-3Z" fill="#B23530"/>'
-    +'<path d="m43 68 4-1v29l-4 1Z" fill="#FFF4DE"/><path d="M18 65v28" stroke="#E04A40" stroke-width="2"/>'
-    +'<path d="m25 72 12 2m-12 5 9 2" stroke="#F5C5B1" stroke-width="2" stroke-linecap="round"/>'
-    +'<path d="M16 76q10-2 12 5q0 7-10 5l-5-4Z" fill="'+INK+'"/></g>'
-    +'<g class="pd-writing-arm"><path d="M69 73q17 3 22-10l-10-6q-4 9-14 3Z" fill="'+INK+'"/>'
-    +'<g class="pd-pencil" transform="rotate(10 85 50)"><path d="m81 32 4-12 4 12Z" fill="#D4B27C"/><path d="m83 25 2-5 2 5Z" fill="'+INK+'"/>'
-    +'<rect x="81" y="32" width="8" height="33" rx="1" fill="#E9A916"/><path d="M84 35v24" stroke="#FFE28F" stroke-width="2" stroke-linecap="round"/>'
-    +'<rect x="81" y="63" width="8" height="8" rx="2" fill="#E791A6"/><path d="M81 64h8" stroke="#FFF4DE" stroke-width="3"/></g>'
-    +'<ellipse cx="84" cy="59" rx="7" ry="5.5" fill="'+INK+'" transform="rotate(-18 84 59)"/></g>'
-    +'</g></svg>';
+  return window.HSKCharacters&&HSKCharacters.pandaWardrobe?HSKCharacters.pandaWardrobe("guide",m==="cheer"?"cheer":"write"):"";
 }
 var LV20=[{k:"beginner",g:"零",hd:{ru:"Я совсем с нуля",uz:"Xitoy tilini umuman bilmayman",tj:"Забони чиниро тамоман намедонам"},s:{ru:"Сначала разберём ханцзы, пиньинь и тоны",uz:"Avval hanzi, pinyin va tonlarni tushunamiz",tj:"Аввал ханзӣ, пинйин ва оҳангҳоро мефаҳмем"},rec:1},
   {k:"hsk1",g:"你好",hd:"HSK 1",s:{ru:"Уже немного знаю китайский",uz:"Biroz xitoycha bilaman",tj:"Каме забони чинӣ медонам"}},
