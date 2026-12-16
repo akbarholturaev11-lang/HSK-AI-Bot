@@ -1,7 +1,6 @@
 package com.pomp.hskai.widget
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -36,12 +35,11 @@ class WidgetLookUnlockScreenTest {
             }
             val visual = WidgetVisual(asset.state, asset.variant, personalPhase = phase,
                 streakTier = 2, streakSecured = phase == "completed", looksUnlocked = index + 1)
-            val expected = requireNotNull(BitmapFactory.decodeResource(context.resources, asset.image,
-                BitmapFactory.Options().apply { inScaled = false; inSampleSize = 4 }))
+            // ALR-28: the earned look is the canonical Panda pose the carousel shows.
+            val expected = WidgetPandaArt.render(context, asset.image, WidgetPandaArt.WIDGET_WIDTH)
             val rendered = WidgetPandaArt.bitmap(context, WidgetAccess.ACTIVE, visual)
             check(rendered.sameAs(expected)) { "Wrong launcher bitmap for reward ${index + 1}" }
             check(rendered.byteCount <= 256 * 160 * 4)
-            expected.recycle()
             val before = visual.copy(looksUnlocked = index)
             check(WidgetPandaArt.rewardImage(WidgetAccess.ACTIVE, before) == null)
         }

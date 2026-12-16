@@ -295,7 +295,7 @@
     ".mo-st-ped{position:absolute;left:50%;bottom:4%;width:216px;height:52px;margin-left:-108px;border-radius:50%;background:var(--st-deep);animation:stPed .5s cubic-bezier(.2,1.2,.4,1) .1s both}",
     ".mo-st-ped::after{content:'';position:absolute;left:0;right:0;top:-6px;height:50px;border-radius:50%;background:var(--st-ped);box-shadow:inset 18px 6px 0 -8px rgba(255,255,255,.28)}",
     ".mo-st-pd{position:absolute;left:50%;bottom:calc(4% + 24px);width:min(232px,56vw);margin-left:calc(min(232px,56vw) / -2);aspect-ratio:100/110;transform-origin:50% 100%;animation:stPanda 1.14s cubic-bezier(.3,.7,.3,1) .12s both}",
-    ".mo-st-pd svg{width:100%;height:100%;display:block;overflow:visible}",
+    ".mo-st-pd svg{width:100%;height:100%;display:block;overflow:visible}.mo-st .pd-smile,.rcb .pd-smile{display:none}",
     ".mo-st-x{position:absolute;left:14px;top:calc(10px + var(--safe-t,0px));width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.16);color:#fff;font-size:26px;line-height:40px;padding:0;font-family:inherit;z-index:3}",
     ".mo-st-body{position:absolute;left:0;right:0;top:62%;padding:0 26px;text-align:center}",
     ".mo-st-big{font-size:clamp(44px,15vw,66px);line-height:1.04;font-weight:900;color:var(--st-ink);letter-spacing:-.01em;animation:stPop .55s cubic-bezier(.2,1.5,.4,1) .3s both}",
@@ -1242,6 +1242,8 @@
       var svg = String(markup || "");
       if (!svg) { reject(new Error("no svg")); return; }
       if (svg.indexOf("xmlns=") < 0) svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+      /* The guide's smile eyes are a hidden state (pages switch them with CSS). */
+      svg = svg.replace(/<g class="pd-smile">[\s\S]*?<\/g>/g, "");
       /* WebKit (iPhone PWA) gives an SVG image with a percentage or missing size
          no intrinsic size, so it cannot be drawn: pin pixels from the viewBox. */
       svg = svg.replace(/<svg\b[^>]*>/, function (tag) {

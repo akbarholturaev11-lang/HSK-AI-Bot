@@ -263,7 +263,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8010,
+      "line": 7914,
       "anchor": "LANG===\"ru\"",
       "category": "error_recovery_copy",
       "reason": "Rating retry-loading CTA Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -271,7 +271,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8015,
+      "line": 7919,
       "anchor": "LANG===\"ru\"",
       "category": "time_formatting_copy",
       "reason": "Countdown abbreviations require locale-aware formatter",
@@ -279,7 +279,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8016,
+      "line": 7920,
       "anchor": "LANG===\"ru\"",
       "category": "time_formatting_copy",
       "reason": "Hours/minutes countdown format keeps its locale-specific hour abbreviation",
@@ -287,7 +287,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8193,
+      "line": 8097,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Rating page heading if friends tab not selected",
@@ -295,7 +295,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8212,
+      "line": 8116,
       "anchor": "LANG===\"ru\"",
       "category": "referral_copy",
       "reason": "Joined and active user counts; preserve referral count calculation",
@@ -303,7 +303,7 @@
       "predicate_occurrences": 4
     },
     {
-      "line": 8234,
+      "line": 8138,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Weekly podium Top-5 heading preserves the exact canonical UZ/RU/TJ catalog/fallbacks; authenticated PWA now retains the heading for 0-4 users including a genuine neutral empty region (no fabricated users) with matching initial slot heights, while Telegram Mini App retains its old empty/short-list behavior.",
@@ -311,7 +311,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8249,
+      "line": 8153,
       "anchor": "LANG===\"ru\"",
       "category": "feedback_copy",
       "reason": "Copy-success toast Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -319,7 +319,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8271,
+      "line": 8175,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Telegram username missing warning Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -327,7 +327,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8283,
+      "line": 8187,
       "anchor": "LANG===\"ru\"",
       "category": "cooldown_copy",
       "reason": "Challenge-rate-limit message uses minutes variable",
@@ -335,7 +335,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8284,
+      "line": 8188,
       "anchor": "LANG===\"tj\"",
       "category": "cooldown_copy",
       "reason": "Tajik branch of duel cooldown with interpolated minutes",
@@ -343,7 +343,7 @@
       "predicate_occurrences": 1
     },
     {
-      "line": 8291,
+      "line": 8195,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel recipient not eligible warning Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -351,7 +351,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8302,
+      "line": 8206,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel invitation submission failure Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -359,7 +359,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8303,
+      "line": 8207,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel request network failure fallback Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -367,7 +367,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8351,
+      "line": 8255,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Duel rejection state label Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -375,7 +375,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8457,
+      "line": 8361,
       "anchor": "LANG===\"ru\"",
       "category": "navigation_copy",
       "reason": "Copy preset invitation text action",
@@ -383,7 +383,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8459,
+      "line": 8363,
       "anchor": "LANG===\"ru\"",
       "category": "navigation_copy",
       "reason": "Write a message action",
@@ -391,7 +391,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8469,
+      "line": 8373,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Send invitation message action",
@@ -399,7 +399,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8470,
+      "line": 8374,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Invite friend modal title",
@@ -407,7 +407,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8471,
+      "line": 8375,
       "anchor": "LANG===\"ru\"",
       "category": "social_copy",
       "reason": "Share via Telegram instruction body",
@@ -415,7 +415,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8472,
+      "line": 8376,
       "anchor": "LANG===\"ru\"",
       "category": "referral_copy",
       "reason": "Active/joined invite counters; preserve numeric business rules",
@@ -423,7 +423,7 @@
       "predicate_occurrences": 4
     },
     {
-      "line": 8479,
+      "line": 8383,
       "anchor": "LANG===\"ru\"",
       "category": "loading_copy",
       "reason": "Referral URL loading state",
@@ -431,7 +431,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8485,
+      "line": 8389,
       "anchor": "LANG===\"ru\"",
       "category": "error_recovery_copy",
       "reason": "Failed invite-link retrieval fallback",
@@ -439,7 +439,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8500,
+      "line": 8404,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Learner level label on friend profile",
@@ -447,7 +447,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8514,
+      "line": 8418,
       "anchor": "LANG===\"ru\"",
       "category": "rating_copy",
       "reason": "Weekly leaderboard rival comparison heading Local-first rating/social overlay now checks centralized course catalog with exact old UZ/RU/TJ inline fallback; condition counts and side effects unchanged.",
@@ -455,7 +455,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 8983,
+      "line": 8887,
       "anchor": "profile-title",
       "category": "profile_copy",
       "reason": "Profile heading",
@@ -463,7 +463,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 9255,
+      "line": 9159,
       "anchor": "LANG===\"ru\"",
       "category": "loading_copy",
       "reason": "Resource iframe loading placeholder Local catalog lookup with the exact RU/TJ/UZ inline fallback; existing runtime branch, completion, formatting and physical source line preserved.",
@@ -471,7 +471,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 9382,
+      "line": 9286,
       "anchor": "courseLoadError.title",
       "category": "error_recovery_copy",
       "reason": "PWA-only blocked unported practice route displays the existing canonical course loading error, preserving exact UZ/RU/TJ fallback. Does not open an unsigned Telegram page; source classification only, not runtime QA.",
@@ -479,7 +479,7 @@
       "predicate_occurrences": 2
     },
     {
-      "line": 10097,
+      "line": 10001,
       "anchor": "LANG===\"ru\"",
       "category": "access_copy",
       "reason": "Test entitlement/limit progress label",
