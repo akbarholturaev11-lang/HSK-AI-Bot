@@ -2736,10 +2736,10 @@ function loadTelegramInlinePro(){
     });
   }
   TG_INLINE_PRO_LOAD=Promise.all([
-    add("link",{rel:"stylesheet",href:"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4"}),add("link",{rel:"stylesheet",href:"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880"}),window.HSKProPanda?null:add("script",{src:"/assets/characters/hsk-pro-panda.js?v=20261215-cc5a39a30518"}),
+    add("link",{rel:"stylesheet",href:"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4"}),add("link",{rel:"stylesheet",href:"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880"}),window.HSKProPanda?null:add("script",{src:"/assets/characters/hsk-pro-panda.js?v=20261216-c8afc02e52de"}),
     /* split URL: the PWA server injects this script only when its literal URL is absent */window.HSKSubscriptionPresentation?null:add("script",{src:"/course_v3_data/hsk-subscription-presentation"+".js?v=20261128-fb4f323eb5f7"})
   ]).then(function(){
-    return add("script",{src:"/course_v3_data/iphone-pwa-inline-pro.js?v=20261215-3bc551a0f23f"});
+    return add("script",{src:"/course_v3_data/iphone-pwa-inline-pro.js?v=20261216-8fbb0bfe2e97"});
   }).then(function(){
     if(!window.HSKPwaInlinePro)throw Error("inline_pro_unavailable");
     return window.HSKPwaInlinePro;
@@ -7896,108 +7896,12 @@ function cineLessonCharacter(effect,id,reaction,build){
   tm=setTimeout(reveal,dur+260);
 }
 function pandaChar(mood,opts){
-  /* Do'mboq, ifodali panda (Duolingo maskot uslubi). API o'zgarmagan:
-     mood = "happy" | "celebrate" | "talk" | "fly" | "land" | "roll";
-     opts.anim=false — animatsiyasiz. Effekt pozalari:
-     fly  — supermen: qo'llar tepaga cho'zilgan, plash hilpiraydi, oyoq cho'zilgan;
-     land — qo'nish: tizza bukilgan, qo'llar muvozanat uchun yon tomonda;
-     roll — dumalash: qo'llar qorinni quchoqlagan, oyoqlar yig'ilgan. */
+  /* ALR-28 (owner 2026-12-15): one Panda everywhere. Every mood draws the
+     canonical model from the shared character pack; the legacy cape, landing
+     and rolling drawings are gone. No pack, no other panda: nothing is drawn. */
   opts=opts||{};var anim=opts.anim!==false;
-  if((mood==="happy"||mood==="celebrate"||mood==="talk")&&window.HSKCharacters&&HSKCharacters.pandaWardrobe)return HSKCharacters.pandaWardrobe("course",mood,anim);
-  var INK="#2B2620",MOUTH="#8E3A31",TONGUE="#E07B72",BLUSH="#F5B8C0",GOLD="#E8B84B",CAPE="#D9433C",CAPE2="#B4342E",FACE="#FFFDF7",CREAM="#FFF4DE",DEEP="#D4B27C";
-  var eyes,mouth,armL,armR,decor="",bodyCls,back="",front="",box="0 0 100 106";
-  var moodCls=String(mood||"happy").replace(/[^a-z0-9_-]/gi,"");
-  var feet='<ellipse cx="38" cy="97" rx="9.5" ry="6.5" fill="'+INK+'"/><ellipse cx="62" cy="97" rx="9.5" ry="6.5" fill="'+INK+'"/>';
-  var eyesOpen='<circle cx="38" cy="34" r="4.8" fill="#fff"/><circle cx="62" cy="34" r="4.8" fill="#fff"/>'
-    +'<circle cx="38.6" cy="34.8" r="2.7" fill="'+INK+'"/><circle cx="61.4" cy="34.8" r="2.7" fill="'+INK+'"/>'
-    +'<circle cx="39.8" cy="33.2" r="1.1" fill="#fff"/><circle cx="62.6" cy="33.2" r="1.1" fill="#fff"/>'
-    +'<rect class="pd-blink" x="32" y="28" width="12" height="12" rx="5" fill="'+INK+'"/><rect class="pd-blink" x="56" y="28" width="12" height="12" rx="5" fill="'+INK+'"/>';
-  if(mood==="celebrate"){
-    eyes='<path d="M32 35 q6 -7 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
-      +'<path d="M56 35 q6 -7 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
-    mouth='<path d="M41 52 q9 11 18 0 q-9 5 -18 0 z" fill="'+MOUTH+'"/><path d="M45.5 56.5 q4.5 3.5 9 0 q-4.5 3 -9 0 z" fill="'+TONGUE+'"/>';
-    armL='<path d="M30 62 q-15 -7 -17 -23 q6 -6 12 -2 q3 11 11 18 z" fill="'+INK+'"/>';
-    armR='<path d="M70 62 q15 -7 17 -23 q-6 -6 -12 -2 q-3 11 -11 18 z" fill="'+INK+'"/>';
-    bodyCls="pd-bounce";
-    decor='<path class="pd-twinkle" style="animation-delay:0s" transform="translate(12,18)" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2 Z" fill="'+GOLD+'"/>'
-      +'<path class="pd-twinkle" style="animation-delay:.3s" transform="translate(88,12)" d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1 Z" fill="'+GOLD+'"/>'
-      +'<path class="pd-twinkle" style="animation-delay:.6s" transform="translate(52,4)" d="M0 -3.4 L.9 -.9 L3.4 0 L.9 .9 L0 3.4 L-.9 .9 L-3.4 0 L-.9 -.9 Z" fill="'+GOLD+'"/>';
-  }else if(mood==="fly"){
-    /* Supermen: ikkala qo'l tepaga cho'zilgan (mushtlar boshdan yuqorida),
-       orqada hilpiragan plash, oyoqlar birlashib orqaga cho'zilgan. */
-    eyes=eyesOpen;
-    mouth='<path d="M42 52 q8 9 16 0 q-8 4 -16 0 z" fill="'+MOUTH+'"/><path d="M46 55.5 q4 3 8 0 q-4 2.5 -8 0 z" fill="'+TONGUE+'"/>';
-    armL="";armR="";
-    /* Kadr kengaytiriladi — ko'tarilgan qo'llar boshdan tashqarida joy oladi */
-    box="-22 -16 144 138";
-    back='<g class="pd-cape"><path d="M35 58 q-19 24 -13 46 q13 -11 28 -8 q15 -3 28 8 q6 -22 -13 -46 z" fill="'+CAPE+'"/>'
-      +'<path d="M42 60 q-13 20 -9 38 q10 -8 17 -7 q7 -1 17 7 q4 -18 -9 -38 z" fill="'+CAPE2+'" opacity=".55"/></g>';
-    /* Ikkala qo'l tepaga cho'zilgan, mushtlar bosh sathidan yuqorida */
-    front='<g class="pd-arms"><path d="M26 76 L-6 8 q6 -7 14 -4 L36 70 z" fill="'+INK+'"/>'
-      +'<circle cx="1" cy="4" r="8" fill="'+INK+'"/><circle cx="-1.6" cy="1.6" r="2.6" fill="#4A443C"/>'
-      +'<path d="M74 76 L106 8 q-6 -7 -14 -4 L64 70 z" fill="'+INK+'"/>'
-      +'<circle cx="99" cy="4" r="8" fill="'+INK+'"/><circle cx="101.6" cy="1.6" r="2.6" fill="#4A443C"/></g>';
-    feet='<ellipse cx="42" cy="100" rx="8" ry="6" fill="'+INK+'" transform="rotate(-16 42 100)"/>'
-      +'<ellipse cx="58" cy="100" rx="8" ry="6" fill="'+INK+'" transform="rotate(16 58 100)"/>';
-    bodyCls="pd-fly";
-  }else if(mood==="land"){
-    /* Qo'nish: ko'zlar chirt yumilgan, qo'llar muvozanat uchun yon tomonda */
-    eyes='<path d="M31 36 q6 6 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
-      +'<path d="M57 36 q6 6 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
-    mouth='<path d="M42 53 q8 8 16 0 q-8 4 -16 0 z" fill="'+MOUTH+'"/>';
-    armL='<path d="M29 63 q-19 3 -24 12 q4 8 11 6 q6 -8 15 -10 z" fill="'+INK+'"/>';
-    armR='<path d="M71 63 q19 3 24 12 q-4 8 -11 6 q-6 -8 -15 -10 z" fill="'+INK+'"/>';
-    feet='<ellipse cx="34" cy="99" rx="11" ry="6" fill="'+INK+'"/><ellipse cx="66" cy="99" rx="11" ry="6" fill="'+INK+'"/>';
-    bodyCls="pd-bounce";
-  }else if(mood==="roll"){
-    /* Dumalash: qo'llar qorinni quchoqlaydi, oyoqlar yig'ilgan */
-    eyes='<path d="M32 35 q6 -7 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
-      +'<path d="M56 35 q6 -7 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
-    mouth='<path d="M43 53 q7 6 14 0" stroke="'+INK+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-    armL='<path d="M31 66 q-6 14 6 19 q10 3 13 -6 q-11 -3 -19 -13 z" fill="'+INK+'"/>';
-    armR='<path d="M69 66 q6 14 -6 19 q-10 3 -13 -6 q11 -3 19 -13 z" fill="'+INK+'"/>';
-    feet='<ellipse cx="41" cy="95" rx="9" ry="7" fill="'+INK+'"/><ellipse cx="59" cy="95" rx="9" ry="7" fill="'+INK+'"/>';
-    bodyCls="";
-  }else if(mood==="talk"){
-    eyes=eyesOpen;
-    mouth='<g class="pd-mouth pd-talk"><ellipse cx="50" cy="54" rx="6" ry="5.5" fill="'+MOUTH+'"/><ellipse cx="50" cy="56.5" rx="3.4" ry="2.4" fill="'+TONGUE+'"/></g>';
-    armL='<path d="M30 64 q-12 4 -13 18 q7 5 13 1 q1 -10 4 -15 z" fill="'+INK+'"/>';
-    armR='<path d="M70 62 q15 -7 17 -23 q-6 -6 -12 -2 q-3 11 -11 18 z" fill="'+INK+'"/>';
-    bodyCls="pd-breathe";
-  }else{
-    eyes=eyesOpen;
-    mouth='<path d="M43 53 q7 5 14 0" stroke="'+INK+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-    armL='<path d="M30 64 q-12 4 -13 18 q7 5 13 1 q1 -10 4 -15 z" fill="'+INK+'"/>';
-    armR='<path d="M70 64 q12 4 13 18 q-7 5 -13 1 q-1 -10 -4 -15 z" fill="'+INK+'"/>';
-    bodyCls="pd-breathe";
-  }
-  if(!anim)bodyCls="";
-  return '<svg class="pd-char pd-mood-'+moodCls+'" viewBox="'+box+'" width="100%" height="100%" aria-hidden="true">'
-    +'<ellipse class="pd-ground" cx="50" cy="102" rx="30" ry="6" fill="#211D17" opacity=".22"/>'
-    +'<g class="pd-core '+bodyCls+'">'
-    +back
-    +'<g class="pd-limbs">'+feet+armL+armR+'</g>'
-    +'<path class="pd-body-depth" d="M31 96 q-7 -29 9 -40 h23 q17 10 10 40 q-20 10 -42 0 z" fill="'+DEEP+'"/>'
-    +'<path class="pd-shell" d="M28 94 q-5 -28 9 -36 h26 q14 8 9 36 q-22 7 -44 0 z" fill="'+FACE+'" stroke="'+INK+'" stroke-width="3"/>'
-    +'<path class="pd-body-depth" d="M61 61 q13 10 9 31 q-8 4 -18 5 q10 -13 9 -36 z" fill="#B98442"/>'
-    +'<ellipse cx="50" cy="80" rx="14" ry="10.5" fill="'+CREAM+'"/>'
-    +'<ellipse class="pd-face-shine" cx="44" cy="73" rx="9" ry="5" fill="#fff"/>'
-    +'<circle cx="27" cy="15" r="12" fill="'+INK+'"/><circle cx="73" cy="15" r="12" fill="'+INK+'"/>'
-    +'<circle cx="27" cy="15" r="5" fill="#4A443C"/><circle cx="73" cy="15" r="5" fill="#4A443C"/>'
-    +'<circle class="pd-face3d" cx="50" cy="38" r="30" fill="'+FACE+'" stroke="'+INK+'" stroke-width="3"/>'
-    +'<path class="pd-face-depth" d="M61 12 q18 12 17 28 q-1 19 -20 27 q13 -17 3 -55 z" fill="'+DEEP+'"/>'
-    +'<ellipse class="pd-face-shine" cx="40" cy="24" rx="13" ry="8" fill="#fff"/>'
-    +'<ellipse cx="38" cy="35" rx="9" ry="12" fill="'+INK+'" transform="rotate(-12 38 35)"/>'
-    +'<ellipse cx="62" cy="35" rx="9" ry="12" fill="'+INK+'" transform="rotate(12 62 35)"/>'
-    +eyes
-    +'<ellipse cx="50" cy="51" rx="11" ry="8" fill="'+CREAM+'" opacity=".94"/>'
-    +'<path d="M46 46.5 q4 -3 8 0 q-2 4 -4 4 q-2 0 -4 -4 z" fill="'+INK+'"/>'
-    +'<path d="M50 50 v2.6" stroke="'+INK+'" stroke-width="2" stroke-linecap="round"/>'
-    +mouth
-    +'<ellipse cx="29" cy="46" rx="4.8" ry="3.2" fill="'+BLUSH+'" opacity=".85"/><ellipse cx="71" cy="46" rx="4.8" ry="3.2" fill="'+BLUSH+'" opacity=".85"/>'
-    +front
-    +decor
-    +'</g></svg>';
+  var pose={celebrate:"celebrate",fly:"celebrate",land:"celebrate",talk:"talk"}[String(mood||"happy")]||"happy";
+  return window.HSKCharacters&&HSKCharacters.pandaWardrobe?HSKCharacters.pandaWardrobe("course",pose,anim):"";
 }
 
 /* ---------- Rating (league + challenge) ---------- */
@@ -11362,7 +11266,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261216-2c4623c0dfd4"></script>
+<script src="/course_v3_data/course-moments.js?v=20261216-66942af009ee"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261216-f2c3b9f849e3"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>

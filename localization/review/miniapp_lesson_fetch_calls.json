@@ -48,7 +48,7 @@
       "intent": "track_switch_background"
     },
     {
-      "line": 11022,
+      "line": 10926,
       "name": "prefetchNearbyLessons",
       "intent": "initial_course_boot_background"
     }
