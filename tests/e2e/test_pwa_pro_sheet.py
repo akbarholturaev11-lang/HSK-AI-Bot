@@ -270,5 +270,7 @@ def test_course_prefetches_only_at_a_preview_lesson_start_and_on_profile():
             'HSKPwaInlinePro.prefetch({source:"profile_subscription",maxAge:120000})},800);') in source
     # The half opens the sheet with the same source.
     assert 'App.exitFlow();App.openPaywall("lockedLesson")' in source
-    bridge = (Path(__file__).resolve().parents[2] / "app/static/course_v3_data/iphone-pwa-inline-pro-bridge.js").read_text(encoding="utf-8")
-    assert 'var source = ctx === "pronLimit" ? "v3_pronunciation_limit" : "v3_locked_lesson";' in bridge
+    # NXT-019 (package 3): the shared course code sends that limit to the same
+    # sheet with the same source on both hosts (no longer the PWA bridge).
+    assert 'var source=ctx==="pronLimit"?"v3_pronunciation_limit":"v3_locked_lesson";' in source
+    assert "if(openLimitPro(source))return;" in source

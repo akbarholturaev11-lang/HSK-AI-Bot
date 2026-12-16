@@ -661,3 +661,22 @@ def test_pwa_placement_used_attempt_shows_the_limit_not_an_empty_state(browser):
     assert frame.locator("#empty.on").count() == 0, "a used attempt is a limit, not a failure"
     assert frame.locator("#placement.on").count() == 0
     assert errors == []
+
+
+# NXT-019 (package 3): the real course sends its own limits to the inline Pro
+# sheet from the shared course code (openLimitPro), never to a second paywall.
+@pytest.mark.parametrize("invoke", ["App.openPaywall('lockedLesson')", "App.goPay('v3_recognition_limit')"])
+def test_real_course_limits_open_the_inline_pro_sheet(browser, invoke):
+    fixture = PracticePage("ru")
+    page = fixture.open(browser, 390)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.evaluate(invoke)
+    sheet = page.locator("#hsk-inline-pro")
+    sheet.wait_for(state="visible")
+    assert page.locator(".caa-ov.limit.on").count() == 0
+    assert page.locator("#paywall.on").count() == 0
+    assert page.locator("#pwa-checkout-layer").count() == 0, "a limit is not a checkout navigation"
+    sheet.locator(".hip-close").click()
+    sheet.wait_for(state="hidden")
+    assert errors == []
