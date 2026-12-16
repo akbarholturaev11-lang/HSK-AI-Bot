@@ -30,6 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -66,6 +69,7 @@ internal fun WidgetLookUnlockScreen(
     report: (action: String) -> Unit,
     onDone: () -> Unit,
 ) {
+    val context = LocalContext.current
     val catalog = WidgetArt.unlockLooks()
     val unlocked = looks.unlocked.coerceIn(0, catalog.size)
     val newestIndex = (unlocked - 1).coerceAtLeast(0)
@@ -98,7 +102,7 @@ internal fun WidgetLookUnlockScreen(
                 ) {
                     // ALR-28: the look is the one Panda's pose on its state's own scene.
                     Image(
-                        painter = painterResource(WidgetPandaArt.background(newest.state)),
+                        bitmap = WidgetPandaArt.scene(context, newest.state).asImageBitmap(),
                         contentDescription = null,
                         contentScale = ContentScale.FillBounds,
                         modifier = Modifier.matchParentSize(),
@@ -129,7 +133,7 @@ internal fun WidgetLookUnlockScreen(
                     itemsIndexed(catalog) { index, asset ->
                         LookTile(
                             image = asset.image,
-                            scene = WidgetPandaArt.background(asset.state),
+                            scene = WidgetPandaArt.scene(context, asset.state, 120, 120).asImageBitmap(),
                             open = index < unlocked,
                             newest = index == newestIndex,
                             modifier = Modifier.testTag("widget-look-$index"),
@@ -152,7 +156,7 @@ internal fun WidgetLookUnlockScreen(
 }
 
 @Composable
-private fun LookTile(image: Int, scene: Int, open: Boolean, newest: Boolean, modifier: Modifier = Modifier) {
+private fun LookTile(image: Int, scene: ImageBitmap, open: Boolean, newest: Boolean, modifier: Modifier = Modifier) {
     val description = stringResource(if (open) R.string.widget_look_open else R.string.widget_look_locked)
     val shape = RoundedCornerShape(18.dp)
     Box(
@@ -163,7 +167,7 @@ private fun LookTile(image: Int, scene: Int, open: Boolean, newest: Boolean, mod
             .semantics { contentDescription = description },
     ) {
         if (open) {
-            Image(painterResource(scene), contentDescription = null, contentScale = ContentScale.FillBounds,
+            Image(bitmap = scene, contentDescription = null, contentScale = ContentScale.FillBounds,
                 modifier = Modifier.matchParentSize())
         }
         Image(

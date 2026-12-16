@@ -52,6 +52,22 @@ internal object WidgetPandaArt {
         return bitmap
     }
 
+    /**
+     * A state's scene (its widget background, an XML shape) as a bitmap, for
+     * Compose screens: `painterResource` cannot load shape drawables.
+     */
+    @Synchronized
+    fun scene(context: Context, state: WidgetVisualState, width: Int = 240, height: Int = 240): Bitmap {
+        val key = -(background(state) * 31 + width * 7 + height)
+        cache[key]?.let { return it }
+        val drawable = requireNotNull(ContextCompat.getDrawable(context, background(state))) { "Missing scene $state" }
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, width, height)
+        drawable.draw(Canvas(bitmap))
+        cache[key] = bitmap
+        return bitmap
+    }
+
     /** The install help's large Panda. */
     fun portrait(context: Context): Bitmap = render(context, R.drawable.panda_pose_wave, 360)
 
@@ -102,8 +118,11 @@ internal object WidgetPandaArt {
         return WidgetArt.variants(visual.state)[visual.variant].image
     }
 
+    /** The widget's Panda: 176 px wide keeps one bitmap under RemoteViews' 256 x 160 budget. */
     fun bitmap(context: Context, access: WidgetAccess, visual: WidgetVisual): Bitmap =
-        render(context, rewardImage(access, visual) ?: POSE_ART[pose(access, visual)])
+        render(context, rewardImage(access, visual) ?: POSE_ART[pose(access, visual)], WIDGET_WIDTH)
+
+    const val WIDGET_WIDTH = 176
 
     /** The scene a look is unlocked on: its state's own widget background. */
     fun background(state: WidgetVisualState): Int = when (state) {
