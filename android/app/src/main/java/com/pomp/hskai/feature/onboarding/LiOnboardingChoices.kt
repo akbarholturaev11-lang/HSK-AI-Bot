@@ -3,8 +3,6 @@ package com.pomp.hskai.feature.onboarding
 import android.animation.ValueAnimator
 import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,7 +21,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -39,6 +36,8 @@ import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
 import com.pomp.hskai.core.design.components.HskSceneSurface
+import com.pomp.hskai.core.design.components.PandaCompanion
+import com.pomp.hskai.core.design.components.PandaScene
 import com.pomp.hskai.feature.profile.ProfileUiState
 
 /** Native presentation of the live PWA Li journey; no demo lesson or local grants. */
@@ -193,25 +192,21 @@ internal fun liLayout(width: Int, height: Int): OnboardingLayoutSpec = Onboardin
     footerTopPadding = 16, footerBottomPadding = 16,
 )
 
-internal enum class LiPandaPose(val resource: Int) {
-    Think(R.drawable.li_panda_think), Wave(R.drawable.li_panda_wave), Point(R.drawable.li_panda_point),
-    Read(R.drawable.li_panda_read), Write(R.drawable.li_panda_write), Cheer(R.drawable.li_panda_cheer), Hug(R.drawable.li_panda_hug),
+internal enum class LiPandaPose { Think, Wave, Point, Read, Write, Cheer, Hug }
+
+internal fun liPandaScene(pose: LiPandaPose): PandaScene = when (pose) {
+    LiPandaPose.Think -> PandaScene.Thinking
+    LiPandaPose.Wave -> PandaScene.Wave
+    LiPandaPose.Point -> PandaScene.Point
+    LiPandaPose.Read -> PandaScene.Read
+    LiPandaPose.Write -> PandaScene.Write
+    LiPandaPose.Cheer -> PandaScene.Cheer
+    LiPandaPose.Hug -> PandaScene.Hug
 }
 
 @Composable
 internal fun LiPanda(pose: LiPandaPose, modifier: Modifier = Modifier, reactionKey: String? = null) {
-    val motion = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
-    val nod = remember { Animatable(0f) }
-    var previous by remember { mutableStateOf(reactionKey) }
-    LaunchedEffect(reactionKey) {
-        val changed = previous != reactionKey
-        previous = reactionKey
-        if (changed && motion && !reactionKey.isNullOrBlank()) nod.animateTo(0f, keyframes {
-            durationMillis = 550; 0f at 0; -3f at 193; 1f at 358; 0f at 550
-        })
-    }
-    Image(painterResource(pose.resource), null, contentScale = ContentScale.Fit,
-        modifier = modifier.graphicsLayer { translationY = nod.value.dp.toPx() })
+    PandaCompanion(scene = liPandaScene(pose), modifier = modifier, cue = reactionKey)
 }
 
 @Composable

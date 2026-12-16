@@ -17,4 +17,7 @@
     <string name="widget_duo_streak_safe">Серия сохранена!</string>
     <string name="widget_duo_see_tomorrow">До завтра!</string>
     <string name="widget_duo_milestone">Прекрасная серия!</string>
+    <string name="widget_duo_new_user">Первый день! Жду вас завтра.</string>
+    <string name="widget_duo_comeback">Здорово, что вы вернулись!</string>
+    <string name="widget_duo_streak_broken">Серия прервалась. Начнём новую?</string>
 </resources>

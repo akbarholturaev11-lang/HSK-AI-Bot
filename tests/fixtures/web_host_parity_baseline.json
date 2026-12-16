@@ -107,9 +107,6 @@
     },
     "app/static/course_v3_data/profile-carousel.css": {
       "hsk-pwa-browser": 29
-    },
-    "app/static/assets/characters/hsk-pro-panda.js": {
-      "/iphone-pwa": 1
     }
   },
   "pwa_only_assets": {

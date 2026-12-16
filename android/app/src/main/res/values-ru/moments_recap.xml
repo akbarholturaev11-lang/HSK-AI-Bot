@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ALR-20 the week's and the month's recap (feature/moments/Recap*.kt). The
+    same copy as app/static/course_v3_data/course-moments.js (COPY.*.recap),
+    so the Telegram Mini App, the iPhone PWA and Android say the same words.
+    Lessons, XP, words and the tiles reuse the year in review's strings.
+-->
+<resources>
+    <string name="moments_recap_week_intro">Посмотрим на вашу прошлую неделю!</string>
+    <string name="moments_recap_month_intro">Посмотрим на ваш прошлый месяц!</string>
+    <string name="moments_recap_week_closing">Продолжаем и на новой неделе!</string>
+    <string name="moments_recap_month_closing">Продолжаем и в новом месяце!</string>
+    <string name="moments_recap_week_share_text">Китайский, прошлая неделя: %1$s</string>
+    <string name="moments_recap_month_share_text">Китайский, прошлый месяц: %1$s</string>
+    <plurals name="moments_recap_week_days">
+        <item quantity="one">На прошлой неделе вы занимались %1$d день.</item>
+        <item quantity="few">На прошлой неделе вы занимались %1$d дня.</item>
+        <item quantity="many">На прошлой неделе вы занимались %1$d дней.</item>
+        <item quantity="other">На прошлой неделе вы занимались %1$d дня.</item>
+    </plurals>
+    <plurals name="moments_recap_month_days">
+        <item quantity="one">В прошлом месяце вы занимались %1$d день.</item>
+        <item quantity="few">В прошлом месяце вы занимались %1$d дня.</item>
+        <item quantity="many">В прошлом месяце вы занимались %1$d дней.</item>
+        <item quantity="other">В прошлом месяце вы занимались %1$d дня.</item>
+    </plurals>
+    <plurals name="moments_recap_streak">
+        <item quantity="one">%1$d день подряд без пропусков.</item>
+        <item quantity="few">%1$d дня подряд без пропусков.</item>
+        <item quantity="many">%1$d дней подряд без пропусков.</item>
+        <item quantity="other">%1$d дня подряд без пропусков.</item>
+    </plurals>
+</resources>
