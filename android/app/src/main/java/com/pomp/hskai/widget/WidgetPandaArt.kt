@@ -58,9 +58,9 @@ internal object WidgetPandaArt {
      */
     @Synchronized
     fun scene(context: Context, state: WidgetVisualState, width: Int = 240, height: Int = 240): Bitmap {
-        val key = -(background(state) * 31 + width * 7 + height)
+        val key = -(sceneRes(state) * 31 + width * 7 + height)
         cache[key]?.let { return it }
-        val drawable = requireNotNull(ContextCompat.getDrawable(context, background(state))) { "Missing scene $state" }
+        val drawable = requireNotNull(ContextCompat.getDrawable(context, sceneRes(state))) { "Missing scene $state" }
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         drawable.setBounds(0, 0, width, height)
         drawable.draw(Canvas(bitmap))
@@ -125,7 +125,7 @@ internal object WidgetPandaArt {
     const val WIDGET_WIDTH = 176
 
     /** The scene a look is unlocked on: its state's own widget background. */
-    fun background(state: WidgetVisualState): Int = when (state) {
+    fun sceneRes(state: WidgetVisualState): Int = when (state) {
         WidgetVisualState.MORNING -> R.drawable.widget_bg_early
         WidgetVisualState.DAY -> R.drawable.widget_bg_ready
         WidgetVisualState.WAITING -> R.drawable.widget_bg_waiting
