@@ -15,8 +15,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.HeadsetMic
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +29,8 @@ import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.ProColors
+import com.pomp.hskai.core.design.components.PandaCompanion
+import com.pomp.hskai.core.design.components.PandaScene
 
 /** PWA checkout toolbar, with native 48dp hit targets and one navigation action. */
 @Composable
@@ -135,28 +135,23 @@ internal fun LimitOfferHero(source: String) {
     }
 }
 
-/** Exact local export of the PWA pandaSvg poses (see tools/export_checkout_panda.py).
- * The raster keeps canonical face/paws/PRO-card geometry; native breathing
- * obeys Android's remove-animations setting without a WebView/network request. */
+/** The provider screen alone chooses the art pose from its existing server-backed status. */
 @Composable
 internal fun CheckoutPanda(modifier: Modifier = Modifier, pose: String = "pro") {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val motionOff = androidx.compose.runtime.remember { com.pomp.hskai.core.design.components.hskMotionOff(context) }
-    val scale = if (motionOff) 1f else androidx.compose.animation.core.rememberInfiniteTransition(label = "checkout-panda")
-        .animateFloat(1f, 1.02f, androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(1300), androidx.compose.animation.core.RepeatMode.Reverse), label = "breathing").value
     Box(modifier, contentAlignment = Alignment.Center) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(
                 listOf(ProColors.Halo, androidx.compose.ui.graphics.Color.Transparent), radius = size.minDimension * .48f))
         }
-        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(when (pose) {
-            "read" -> R.drawable.checkout_panda_read
-            "celebrate" -> R.drawable.checkout_panda_celebrate
-            "gift" -> R.drawable.checkout_panda_gift
-            else -> R.drawable.checkout_panda_pro
-        }), contentDescription = null, modifier = Modifier.size(118.dp, 122.dp)
-            .graphicsLayer { scaleY = scale })
+        PandaCompanion(
+            scene = when (pose) {
+                "read" -> PandaScene.ProRead
+                "celebrate" -> PandaScene.ProCelebration
+                "gift" -> PandaScene.Gift
+                else -> PandaScene.Pro
+            },
+            modifier = Modifier.size(118.dp, 122.dp),
+        )
     }
 }
 

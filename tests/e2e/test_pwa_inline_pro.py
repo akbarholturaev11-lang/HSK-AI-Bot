@@ -121,6 +121,9 @@ def test_limit_keeps_other_terms_and_real_exit_discount():
                 <!DOCTYPE html><html lang="ru"><head>
                 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
                 <link rel="stylesheet" href="/course_v3_data/iphone-pwa-inline-pro.css?v=qa">
+                <link rel="stylesheet" href="/assets/characters/hsk-pro-panda.css?v=qa">
+                <script src="/assets/characters/hsk-character-pack.js?v=qa"></script>
+                <script src="/assets/characters/hsk-pro-panda.js?v=qa"></script>
                 </head><body><button id="starter">open</button>
                 <script src="/course_v3_data/hsk-miniapp-i18n.js?v=qa"></script>
                 <script src="/course_v3_data/hsk-course-i18n.js?v=qa"></script>
@@ -171,8 +174,11 @@ def test_limit_keeps_other_terms_and_real_exit_discount():
         assert page.get_by_role("heading", name="Лимит исчерпан").is_visible()
         assert page.locator("#hsk-inline-pro .hip-panda svg").is_visible()
         assert page.locator("#hsk-inline-pro .hip-benefit").count() == 3
-        # The course mascot (pandaChar geometry) in the Pro-card pose.
-        assert page.locator("#hsk-inline-pro .hip-panda svg.hip-pd-char").get_attribute("viewBox") == "-6 -8 112 116"
+        # Ordinary Pro uses the same canonical head with a gold card, never a red ticket.
+        panda = page.locator("#hsk-inline-pro .hip-panda")
+        assert panda.locator("svg.hpp-char.hp-pro").get_attribute("viewBox") == "-6 -8 112 116"
+        assert panda.locator(".hp-head circle[cx='50'][cy='40'][r='29']").count() == 1
+        assert panda.locator("svg text").text_content() == "PRO"
         assert page.locator("#hsk-inline-pro .hip-panda").get_attribute("data-pose") == "pro"
         # Opening focuses the dialog itself, never a button with a focus ring.
         assert page.evaluate("document.activeElement.classList.contains('hip-sheet')")
@@ -219,7 +225,10 @@ def test_limit_keeps_other_terms_and_real_exit_discount():
         page.locator("#hsk-inline-pro .hip-back").click()
         page.locator("#hsk-inline-pro .hip-close").click()
         page.get_by_role("button", name="Забрать скидку").wait_for()
-        assert page.locator("#hsk-inline-pro .hip-panda").get_attribute("data-pose") == "gift"
+        assert panda.get_attribute("data-pose") == "gift"
+        assert panda.locator("svg.hip-pd-char.hp-pro text").text_content() == "−20%"
+        assert panda.locator(".hp-head circle[cx='50'][cy='40'][r='29']").count() == 1
+        assert panda.locator(".hp-scarf").count() == 0
         page.get_by_role("button", name="Забрать скидку").click()
         page.locator("#hsk-inline-pro button.hip-plan").first.wait_for()
         assert page.locator("#hsk-inline-pro button.hip-plan").count() == 2

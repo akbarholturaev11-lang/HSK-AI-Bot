@@ -251,6 +251,7 @@
 
 /* Course mascot motion (same rhythm as course-v3 pandaChar). */
 #hsk-inline-pro .hip-pd-core{transform-box:fill-box;transform-origin:50% 96%}
+#hsk-inline-pro .hp-pro .hip-pd-breathe{animation-iteration-count:1}
 #hsk-inline-pro .hip-pd-breathe{animation:hip-pd-breathe 2.6s ease-in-out infinite}
 #hsk-inline-pro .hip-pd-bounce{animation:hip-pd-bounce .8s ease-in-out infinite}
 #hsk-inline-pro .hip-pd-blink{animation:hip-pd-blink 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}

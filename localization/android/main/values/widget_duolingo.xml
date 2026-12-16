@@ -17,4 +17,7 @@
     <string name="widget_duo_streak_safe">Seriya saqlandi!</string>
     <string name="widget_duo_see_tomorrow">Ertaga ko‘rishamiz!</string>
     <string name="widget_duo_milestone">Zo‘r davom etyapsiz!</string>
+    <string name="widget_duo_new_user">Birinchi kun! Ertaga ham kutaman.</string>
+    <string name="widget_duo_comeback">Qaytganingiz zo‘r!</string>
+    <string name="widget_duo_streak_broken">Seriya uzildi. Yangisini boshlaymizmi?</string>
 </resources>

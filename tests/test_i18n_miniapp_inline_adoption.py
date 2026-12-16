@@ -116,7 +116,10 @@ result.absent=vm.runInNewContext('(window.HSKAILocaleMap||function(_,fallback){r
         # Shared parity and #424 resource settings re-anchor identical checked predicates.
         # 2026-12-14: the NXT-001 resource follow-up removes the Telegram photo helpers (no locale branch added).
         # 2026-12-15: ALR-15/16 once-only moment hooks and the course-moments.js tag (4 non-locale lines).
-        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 11343)
+        # 2026-12-15: #434 + emotional-moments conflict resolution adds 2 non-locale chest-state lines.
+        # 2026-12-16: ALR-30 course map recap badge and its header offset (4 non-locale lines).
+        # 2026-12-17: merged with NXT-019 package 1 (shared web parity edits).
+        self.assertEqual(len((ROOT / "app/static/course-v3.html").read_text().splitlines()), 11377)
 
     def test_graded_placement_blocks_remain_byte_identical(self):
         proof = json.loads((ROOT / "localization/review/miniapp_inline_map_migration.json").read_text())

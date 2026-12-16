@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_name">HSK AI — Панда</string>
-    <string name="widget_description">Дарс, XP ва силсила — дар экрани асосӣ</string>
+    <string name="widget_description">Пандае, ки бо рӯзи шумо иваз мешавад, ва силсилаи шумо</string>
     <string name="widget_unlinked">Ҳисобро пайваст кунед</string>
     <string name="widget_stale">Пешрафтро нав кунем?</string>
     <string name="widget_foundation">Аз асосҳо оғоз мекунем</string>
@@ -10,11 +10,11 @@
     <string name="widget_lesson">%1$s · Дарси %2$d</string>
     <string name="widget_open">Кушодани барнома</string>
         <string name="widget_prompt_title">Виҷетро насб кунед</string>
-    <string name="widget_prompt_body">Дарс, силсила ва ҳолати рӯзро аз экрани асосӣ бинед.</string>
+    <string name="widget_prompt_body">Панда бо рӯзи шумо иваз мешавад ва силсилаи шуморо нишон медиҳад. Ҳар рӯзи силсила пандаи нав мекушояд.</string>
     <string name="widget_prompt_install">Насб кардан</string>
     <string name="widget_prompt_not_now">Ҳоло не</string>
     <string name="widget_prompt_installed_title">Виҷет насб шуд</string>
-    <string name="widget_prompt_installed_body">HSK AI акнун дар экрани асосӣ аст. Дарс ва силсиларо бо як нигоҳ мебинед.</string>
+    <string name="widget_prompt_installed_body">HSK AI акнун дар экрани асосӣ аст. Панда бо рӯзи шумо иваз мешавад.</string>
     <string name="widget_prompt_manual_hint">Агар равзанаи система кушода нашавад: экрани асосиро нигоҳ доред → Виҷетҳо → HSK AI.</string>
     <string name="widget_prompt_placed">Виҷет ба экран насб шуд</string>
     <string name="widget_prompt_blocked_hint">Телефон гузоштани виҷетро манъ кард. Дар танзимот иҷозати «Нишонаҳо дар мизи корӣ»-ро фаъол кунед.</string>
@@ -65,4 +65,8 @@
     <string name="widget_completed_04">Дам гиред, тавонистед</string>
     <string name="widget_completed_05">Рӯз баста шуд!</string>
     <string name="widget_milestone">%1$d рӯз пайдарпай!</string>
+    <string name="widget_look_unlocked">Барои виҷет пандаи нав кушодед! Фардо ҳам баргардед.</string>
+    <string name="widget_look_continue">Идома</string>
+    <string name="widget_look_open">Пандаи кушода</string>
+    <string name="widget_look_locked">Пандаи пӯшида</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ALR-21 the daily goal beat on the lesson result
+    (feature/lesson/DailyGoalBeat.kt). The same copy as
+    app/static/course_v3_data/course-moments.js (COPY.*.goalBeat).
+-->
+<resources>
+    <string name="moments_goal_beat">Мақсади имрӯза иҷро шуд!</string>
+</resources>

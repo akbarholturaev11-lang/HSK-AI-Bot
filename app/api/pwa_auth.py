@@ -98,7 +98,7 @@ def _pwa_html(request: Request, path: str, headers: dict[str, str]) -> Response:
 # The reviewed shared HTML bytes MUST remain unchanged for source/translation
 # audit anchors. Inject PWA-only assets only after an authenticated route check.
 # The injected HTML is separately ETagged by its FULL bytes, not by file SHA.
-_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/assets/characters/hsk-pro-panda.css?v=20261214-b48b02e34932\">\n<script defer src=\"/assets/characters/hsk-pro-panda.js?v=20261214-4395f420130b\"></script>\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261214-8ad90624efcf\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261214-f5ae125b582c\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261129-82520244a222\"></script>\n".encode("utf-8")
+_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880\">\n<script defer src=\"/assets/characters/hsk-pro-panda.js?v=20261215-cc5a39a30518\"></script>\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261215-3bc551a0f23f\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261129-82520244a222\"></script>\n".encode("utf-8")
 
 # Scope only to the verified browser PWA. The native first-paint skeleton
 # stays in course-v3.html; these are ONLY independent secondary section states.
@@ -2375,7 +2375,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     request.cookies.get(PWA_SESSION_COOKIE),
                     request.headers.get("X-HSK-PWA-CSRF"),
                 )
-                profile = await apply_course_preferences(CourseMiniAppProfileService(db), actor.id, payload)
+                profile = await apply_course_preferences(
+                    CourseMiniAppProfileService(db), actor.id, payload, user=actor)
                 await db.commit()
                 return JSONResponse(
                     {"ok": True, "profile": course_preferences_payload(profile)}, headers=_NO_STORE,
@@ -2391,6 +2392,28 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
             # progress screen must receive a failure, never a saved response.
             logging.getLogger(__name__).exception("PWA preferences update failed")
             return _error(PwaAuthError("preferences_unavailable", status_code=503))
+
+    @router.post("/api/v3/pwa/year-review")
+    async def pwa_year_review(request: Request):
+        """ALR-19: the verified browser owner's year in review (read-only)."""
+        from app.services import course_year_review
+
+        try:
+            require_same_origin(request, settings_obj)
+            if request.headers.get("X-Telegram-Init-Data"):
+                raise PwaAuthError("pwa_request_invalid", status_code=422)
+            async with session_factory() as db:
+                actor, _ = await PwaAuthService(db, settings_obj).mutation_actor(
+                    request.cookies.get(PWA_SESSION_COOKIE),
+                    request.headers.get("X-HSK-PWA-CSRF"),
+                )
+                review = await course_year_review.review_for(db, actor.id)
+            return JSONResponse({"ok": True, "review": review}, headers=_NO_STORE)
+        except PwaAuthError as exc:
+            return _error(exc)
+        except Exception:
+            logging.getLogger(__name__).exception("PWA year review failed")
+            return _error(PwaAuthError("year_review_unavailable", status_code=503))
 
     @router.post("/api/v3/pwa/language")
     async def pwa_set_language(request: Request):
