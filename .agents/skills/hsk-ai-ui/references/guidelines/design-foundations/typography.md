@@ -101,6 +101,28 @@ Upper-right corner: **⌃**
 
 **No visible text label** accompanies either icon. The localized control name exists only in accessibility semantics. This is a documentation example, not an already deployed HSK AI UI change.
 
+## Short UI Copy — permanent product rule
+
+**Owner rule (2026-12-15), for every HSK AI surface, design and future screen:** maximum meaning, minimum text. A learner must understand every visible line at a glance. This rule works together with the No Redundant UI Copy rule below: that rule removes repeated meaning, this one keeps what remains short.
+
+| Element | Rule |
+| --- | --- |
+| Headline | Short and strong; one line at 320 CSS px wherever the language allows. |
+| Supporting text | At most one short sentence, only when it adds a fact, a reason or the next step. |
+| Button | 1–3 words, naming the action (`Davom etish`, `Продолжить`, `Идома`). |
+| Moment / praise | A few words, said like a person would say them: «Супер!», «Идеально!», «Без ошибок!». A longer line is typed out while the character speaks ([emotional moments](../../../../../../docs/learning-retention/ADAPTIVE_LEARNING_RETENTION_CONTEXT.md)). |
+
+- **Natural, human language.** No AI-style filler: no generic hype, no "Let's…" openers, no explaining what the learner just did, no stacked exclamations or emoji. Each of UZ, RU and TJ is written as a native speaker would say it, not translated word for word; check the longest language (usually RU or TJ) at 320 CSS px.
+- **Never cut what must stay whole.** Learning explanations (grammar, the correction after a wrong answer), price, renewal, limits, Trial and payment terms, permissions, errors and recovery steps keep their full meaning. When they are long, put the detail behind the approved disclosure (below) or on a second step instead of shortening it into something vague or untrue.
+- **Review every string** you add or touch: Can it be read at a glance? Does the screen already say it? Is there a shorter word with the same meaning? Is the button an action of at most three words?
+
+| Avoid | Prefer |
+| --- | --- |
+| «Ajoyib! Keyingi bosqich kutyapti.» under a «Davom etish» button | «Ajoyib!» — the button already leads to the next step |
+| «Siz bugun ajoyib natija ko'rsatdingiz va maqsadingiz sari yana bir qadam qo'ydingiz!» | «Bugungi maqsad bajarildi!» |
+| A button «Начать обучение прямо сейчас» | «Начать» |
+| Shortening «7 kun bepul, keyin pul yechilmaydi» to «Bepul!» | Keep the term; move any longer condition behind the disclosure |
+
 ## No Redundant UI Copy — mandatory cross-screen rule
 
 **Purpose:** prohibit AI-generated or manually authored explanatory text that merely narrates information the same screen has already clearly communicated. Apply this to learner iPhone PWA and Android screens, including headings, helper copy, status messages, cards, progress indicators, buttons, onboarding, Profile, XP/Streak, lessons, and checkout. The goal is **higher information value and clearer next actions**, not fewer words at any cost.
