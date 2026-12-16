@@ -245,6 +245,39 @@ class AndroidChecks:
         self.assertNotIn('<b>', message['title'] + message['body'])
         self.assertNotIn('{', message['title'] + message['body'])
 
+    async def seed_due_words(self):
+        from datetime import datetime, timezone
+        from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+        from app.db.models.course_word_mastery import CourseWordMastery
+        async with self.sessions.begin() as s:
+            job = (await self.rows(JOB))[0]
+            day = job['local_day']
+            await s.execute(update(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id==1).values(
+                current_streak=0,last_activity_date=day-timedelta(days=1)))
+            if await s.scalar(select(CourseMiniAppProfile.user_id).where(CourseMiniAppProfile.user_id==1)) is None:
+                s.add(CourseMiniAppProfile(user_id=1,current_streak=0,timezone_offset_minutes=0,
+                                           last_activity_date=day-timedelta(days=1)))
+            s.add_all([CourseWordMastery(user_id=1,skill='recognition',zh=zh,box=1,due_on=day,correct_count=1,
+                       wrong_count=0,last_result_at=datetime.now(timezone.utc)) for zh in ('你','好','我')])
+
+    async def test_review_copy_only_for_a_build_that_opens_practice(self):
+        await self.seed_due_words()
+        grant = await self.claim(self.body(practice_target=True))
+        self.assertTrue(grant['dispatch_allowed'], grant)
+        self.assertEqual(grant['message']['situation'], 'review')
+        self.assertTrue(grant['message']['content_key'].startswith('review.'))
+        self.assertIn('3', grant['message']['title'] + grant['message']['body'])
+
+    async def test_an_old_build_never_receives_review_copy(self):
+        await self.seed_due_words()
+        grant = await self.claim()
+        self.assertTrue(grant['dispatch_allowed'], grant)
+        self.assertNotEqual(grant['message']['situation'], 'review')
+        self.assertFalse((await self.rows(JOB))[0]['content_key'].startswith('review.'))
+
+    async def test_claim_rejects_a_non_boolean_practice_target(self):
+        await self.claim(self.body(practice_target='yes'), status=422)
+
     async def test_admin_custom_text_reaches_android_as_the_rendered_message(self):
         async with self.sessions.begin() as s:
             await NotificationTemplateService(s).update_text(KEY_SMART_STUDY, enabled=True,

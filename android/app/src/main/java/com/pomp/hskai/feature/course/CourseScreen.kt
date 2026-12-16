@@ -1,8 +1,10 @@
 package com.pomp.hskai.feature.course
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -67,6 +69,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -160,6 +163,8 @@ fun CourseScreen(
     hsk30PromoAllowed: Boolean = true,
     expiryNoticeVisible: Boolean = false,
     onUnlockHsk30: () -> Unit = {},
+    /** ALR-30: the recap badge was tapped; the host reopens the year in review or the month's recap. */
+    onOpenRecap: (String) -> Unit = {},
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -247,9 +252,10 @@ fun CourseScreen(
                             }
                             if (state.isStale) StaleBanner()
 
+                            Box(Modifier.fillMaxWidth().weight(1f)) {
                             LazyColumn(
                                 state = listState,
-                                modifier = Modifier.fillMaxWidth().weight(1f),
+                                modifier = Modifier.fillMaxSize(),
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
                                     top = 8.dp,
                                     // The tab bar floats over the list now, so the
@@ -289,6 +295,16 @@ fun CourseScreen(
                                 }
                                 item { Spacer(Modifier.height(14.dp)) }
                             }
+                            // ALR-30: the year in review or the month's recap, as a side tile
+                            // under the header for its whole window (as on the web).
+                            com.pomp.hskai.feature.moments.RecapPlan.badge(map.progress.recapBadge)?.let { badge ->
+                                com.pomp.hskai.feature.moments.RecapBadge(
+                                    badge = badge,
+                                    onOpen = { onOpenRecap(badge.key) },
+                                    modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 54.dp),
+                                )
+                            }
+                            }
                         }
                     }
                 }
@@ -312,6 +328,7 @@ fun CourseScreen(
         state.chestRewardXp?.let { reward ->
             RewardChestOverlay(
                 rewardXp = reward,
+                isFreeze = state.chestRewardIsFreeze,
                 onContinue = onChestRewardConsumed,
             )
         }
@@ -962,28 +979,65 @@ private fun CourseHeader(
         StatChip(
             Icons.Filled.LocalFireDepartment,
             PompColors.CinnabarInk,
-            map.progress.streak.toString(),
+            map.progress.streak,
             stringResource(R.string.today_streak),
+            key = "streak",
         )
         Spacer(Modifier.width(8.dp))
         StatChip(
             Icons.Filled.Diamond,
             PompColors.GoldInk,
-            map.progress.xp.toString(),
+            map.progress.xp,
             stringResource(R.string.hsk_course_xp),
+            key = "xp",
         )
         Spacer(Modifier.width(8.dp))
         GoalRing(map.progress.dailyXp, dailyGoal, onOpenGoal)
     }
 }
 
+/** NXT-022: counter timing, the same curve length as the web chips (240 ms + 8 ms a step, 700 ms at most). */
+private const val COUNTER_BASE_MS = 240f
+private const val COUNTER_PER_STEP_MS = 8f
+private const val COUNTER_MAX_MS = 700
+
+/**
+ * How long the verified counter counts from [from] to [to], or null when it
+ * must not count: the first value, an unchanged value and a drop are shown
+ * at once, because only a server-confirmed rise earns motion (NXT-022).
+ */
+internal fun statCounterMillis(from: Float, to: Int): Int? =
+    if (to > from) {
+        (COUNTER_BASE_MS + (to - from) * COUNTER_PER_STEP_MS).toInt().coerceAtMost(COUNTER_MAX_MS)
+    } else {
+        null
+    }
+
 @Composable
 private fun StatChip(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     tint: Color,
-    value: String,
+    value: Int,
     label: String,
+    key: String,
 ) {
+    // NXT-022 verified counter, like `countVerifiedChips` on the web: when the
+    // server-reported total grows (back from a lesson, say), the figure counts
+    // up from the last one this chip showed. The first value and any drop are
+    // shown at once. Only the drawn number moves; TalkBack reads the final
+    // value, and Compose runs the tween instantly at animator scale 0.
+    var lastShown by rememberSaveable(key) { mutableStateOf(value) }
+    val shown = remember(key) { Animatable(lastShown.toFloat()) }
+    LaunchedEffect(key, value) {
+        val from = shown.value
+        lastShown = value
+        val ms = statCounterMillis(from, value)
+        if (ms != null) {
+            shown.animateTo(value.toFloat(), tween(ms, easing = FastOutSlowInEasing))
+        } else {
+            shown.snapTo(value.toFloat())
+        }
+    }
     Row(
         modifier = Modifier
             .padding(horizontal = 4.dp, vertical = 4.dp)
@@ -993,7 +1047,7 @@ private fun StatChip(
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(5.dp))
         Text(
-            value,
+            Math.round(shown.value).toString(),
             style = MaterialTheme.typography.labelLarge.copy(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
@@ -1738,7 +1792,7 @@ private fun PathPanda(
 }
 
 @Composable
-private fun RewardChestOverlay(rewardXp: Int, onContinue: () -> Unit) {
+private fun RewardChestOverlay(rewardXp: Int, isFreeze: Boolean, onContinue: () -> Unit) {
     Surface(
         color = PompColors.Overlay.copy(alpha = 0.56f),
         modifier = Modifier.fillMaxSize(),
@@ -1758,7 +1812,12 @@ private fun RewardChestOverlay(rewardXp: Int, onContinue: () -> Unit) {
                     ChestGlyph(Modifier.size(58.dp))
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = stringResource(R.string.course_chest_reward, rewardXp),
+                        text = if (isFreeze) {
+                            // ALR-10: the path chest's freeze, while the reserve has room.
+                            stringResource(R.string.moments_freeze_earned)
+                        } else {
+                            stringResource(R.string.course_chest_reward, rewardXp)
+                        },
                         style = MaterialTheme.typography.headlineSmall,
                         color = PompColors.Gold,
                         fontWeight = FontWeight.Bold,

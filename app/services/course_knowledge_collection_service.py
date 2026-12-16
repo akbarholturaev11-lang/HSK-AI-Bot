@@ -116,7 +116,7 @@ async def schedule_assessment(session, user, target, *, mode, correct, unaided):
                 .where(CourseMiniAppProfile.user_id == user.id))
             written = await CourseWordMasteryService(session).apply_results(user,
                 skill="recognition", results=[{"hanzi": target["word"], "correct": correct}],
-                timezone_offset_minutes=offset or 0, level=target["level"])
+                timezone_offset_minutes=offset or 0, level=target["level"], source="learning_loop")
             if written != 1:
                 raise RuntimeError("word_schedule_unavailable")
     except Exception:

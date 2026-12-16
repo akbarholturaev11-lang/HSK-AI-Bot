@@ -1,9 +1,10 @@
-/* Browser-PWA XP/Streak destination (selectively recovered from Professional45). */
-/* Full-screen, server-backed XP/Streak destinations for the real learner PWA.
+/* Shared web XP/Streak destination (selectively recovered from Professional45). */
+/* Full-screen, server-backed XP/Streak destinations for the learner PWA and,
+   since NXT-019, the Telegram Mini App course (same map, same preferences API).
    UIUX-002: no fake XP history or inferred month-wide activity. */
 (function () {
   "use strict";
-  if(location.pathname!=="/iphone-pwa/course")return;
+  if(!/^\/(?:iphone-pwa\/course|course-v3(?:\.html)?)$/.test(location.pathname))return;
   var root = null, origin = null, originScreen = "course", active = null, saving = false, viewId = 0, wrapWasInert = false;
   /* Copy is read from the canonical course catalog (localization/ui/<lang>/course.json,
      pwaProgress keys); no inline translation dictionary. */

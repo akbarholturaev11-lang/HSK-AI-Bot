@@ -231,6 +231,12 @@ class CoursePlatformScopeTests(unittest.IsolatedAsyncioTestCase):
                                                         "client": "telegram"}),
                     event("foundation_completed", 2, 8, {"foundation_version": "v9"}),
                     event("foundation_started", 1, 60, {"foundation_version": "v9", "client": "iphone_pwa"}),
+                    # The Android skip-test route's completion: no client key,
+                    # attributed by its server-set source (audit 2026-12-16 #14).
+                    CourseMiniAppEvent(event_name="test_completed", user_id=2, source="android_course_skip_test",
+                                       level="hsk1", lesson_order=3, created_at=ago(hours=3),
+                                       payload_json=json.dumps({"score": 80, "unlock_completed_lessons_count": 2},
+                                                               separators=(",", ":"))),
                 ])
                 await db.commit()
             self.projections = await capture(sessions)
@@ -249,8 +255,9 @@ class CoursePlatformScopeTests(unittest.IsolatedAsyncioTestCase):
         # Neither the pre-boundary lesson start nor the nested key counts as PWA.
         self.assertEqual(self.features("iphone_pwa"),
                          {"lessons": (0, 0), "tests": (1, 0), "practice": (0, 0), "mistakes": (1, 0)})
-        # R1: no Android lesson start stored yet, so no lessons entry.
-        self.assertEqual(self.features("android"), {"tests": (0, 0), "practice": (0, 1), "mistakes": (0, 0)})
+        # R1: no Android lesson start stored yet, so no lessons entry. The
+        # untagged skip-test completion counts for Android by its source only.
+        self.assertEqual(self.features("android"), {"tests": (0, 1), "practice": (0, 1), "mistakes": (0, 0)})
 
     def test_attributed_since_is_the_first_server_built_tagged_row(self):
         for platform, hours in (("telegram", 10), ("iphone_pwa", 8)):
@@ -290,16 +297,20 @@ class CoursePlatformScopeTests(unittest.IsolatedAsyncioTestCase):
         for platform in PLATFORMS:
             response = self.projections["course", platform, "all_time"]
             keys = {"features", "completed_user_lessons", "attributed_since", "detail_since", "return_retention"}
+            keys |= {"detail_limited"}
             if platform != "android":
-                keys |= {"foundation", "detail_limited"}
+                keys |= {"foundation"}
+            if platform in ("iphone_pwa", "android"):
+                # R2: PWA and Android activation cohorts (pinned in PwaActivationScopeTests
+                # and the Android chain test); the handoff cohort is PWA-only.
+                keys |= {"activation", "direct_activation"}
             if platform == "iphone_pwa":
-                # R2: PWA activation cohorts (pinned in PwaActivationScopeTests).
-                keys |= {"activation", "direct_activation", "handoff_activation"}
+                keys |= {"handoff_activation"}
             self.assertEqual(set(response["metrics"]), keys)
             states = response["metric_states"]
             self.assertEqual(states["features"], {"state": "available", "reason": None})
             for key in ("voice_minutes", "chat", "ai_usage", "sessions",
-                        *(("activation",) if platform != "iphone_pwa" else ())):
+                        *(("activation",) if platform not in ("iphone_pwa", "android") else ())):
                 self.assertEqual(states[key], {"state": "unavailable", "reason": "not_instrumented"})
             self.assertNotIn(PRIVATE, json.dumps(response))
 
@@ -413,11 +424,18 @@ class PwaActivationScopeTests(unittest.IsolatedAsyncioTestCase):
     def test_other_views_do_not_gain_the_pwa_cohorts(self):
         for platform in ("telegram", "android"):
             view = self.view(platform)
-            self.assertNotIn("activation", view["metrics"])
-            self.assertEqual(view["metric_states"]["activation"],
-                             {"state": "unavailable", "reason": "not_instrumented"})
             self.assertEqual(view["metric_states"]["handoff_activation"],
                              {"state": "not_applicable", "reason": "not_applicable"})
+        telegram = self.view("telegram")
+        self.assertNotIn("activation", telegram["metrics"])
+        self.assertEqual(telegram["metric_states"]["activation"],
+                         {"state": "unavailable", "reason": "not_instrumented"})
+        # Android has its own cohort, anchored on Android onboarding only: the
+        # PWA-onboarded accounts here never reach it.
+        android = self.view("android")
+        self.assertIsNone(android["metrics"]["activation"])
+        self.assertNotIn("handoff_activation", android["metrics"])
+        self.assertNotEqual(android["metric_states"]["activation"]["state"], "available")
         overall = self.view("overall")
         self.assertNotIn("handoff_activation", overall["metrics"])
         self.assertNotEqual(overall["metric_states"]["handoff_activation"]["state"], "available")
@@ -779,8 +797,9 @@ class ReturnQueriesPlanTests(unittest.IsolatedAsyncioTestCase):
                     sa_event.remove(engine, "before_cursor_execute", record)
                 scoped = [(sql, params) for sql, params in captured
                           if "platform_first_use" in sql or "pwa_handoff_anchor" in sql]
-                # Two Overall series x D1/D7; three platform return series and the handoff.
-                self.assertEqual(len(overall), 4)
+                # Course open x D1/D7 and cross-app return x D1/D7/D14/D30 (ALR-02);
+                # three platform return series and the handoff.
+                self.assertEqual(len(overall), 6)
                 self.assertEqual(len(scoped), 4)
                 connection = await db.connection()
                 for sql, params in overall + scoped:

@@ -32,6 +32,12 @@ class HabitCalibration:
     stable_learning_days: int = 5
     recent_calendar_days: int = 30
     extended_calendar_days: int = 90
+    # D38: vote with only the latest N study days (inside the loaded history)
+    # so a changed routine wins quickly; None keeps the D17 calendar windows.
+    recent_study_days: int | None = None
+    # D38: equally strong clusters resolve to the one with the newest day
+    # instead of falling back to the saved/default time.
+    prefer_recent: bool = False
 
     def __post_init__(self):
         if not self.version or type(self.minimum_learning_days) is not int or self.minimum_learning_days < 2:
@@ -42,15 +48,34 @@ class HabitCalibration:
                 type(self.recent_calendar_days) is not int or self.recent_calendar_days < self.stable_learning_days or
                 type(self.extended_calendar_days) is not int or self.extended_calendar_days < self.recent_calendar_days):
             raise ValueError("Explicit coherent interval, confidence and calendar windows required")
+        if self.recent_study_days is not None and (
+                type(self.recent_study_days) is not int or self.recent_study_days < self.minimum_learning_days):
+            raise ValueError("Recent study-day votes must cover the minimum learning days")
+        if type(self.prefer_recent) is not bool:
+            raise ValueError("Explicit recency preference required")
 
 
-# D16–D18 owner-approved. Only consumers explicitly passing this preset adapt;
-# it grants no consent, cadence, notification or provider authority.
-APPROVED_HABIT_CALIBRATION = HabitCalibration("smart-habit-interval-v1", 3)
+# D16 interval; D38 (owner, 2026-12-14) replaces D17/D18 thresholds: a habit
+# from two study days in one 60-minute window, voted by the latest seven study
+# days (half of them), newest cluster on a tie. Only consumers explicitly
+# passing this preset adapt; it grants no consent, cadence or provider authority.
+APPROVED_HABIT_CALIBRATION = HabitCalibration(
+    "smart-habit-adaptive-v2", 2, minimum_cluster_share=Fraction(1, 2),
+    recent_study_days=7, prefer_recent=True)
 
 # D35 owner-approved: the local study time used while no manual time, learned
 # habit or saved legacy reminder time is known. The habit replaces it once found.
 DEFAULT_STUDY_TIME = time(21, 0)
+
+# D38: these limits only say that some history rows are not corroborated
+# lesson/practice completions (voice, mistake review, challenges, lessons of
+# another level). The habit is voted from the corroborated days alone, so they
+# do not stop adaptation. Truncated or unknown windows still do.
+PARTIAL_EVIDENCE_LIMITS = frozenset({"uncorroborated_study", "unsupported_study_type"})
+
+
+def _history_blocked(limits) -> bool:
+    return bool(set(limits) - PARTIAL_EVIDENCE_LIMITS)
 
 
 
@@ -183,7 +208,7 @@ def _study_day_votes(context, studies, zone, calibration):
 
 
 def habit_history_needs_extension(context, calibration):
-    if context.time_mode != "auto" or context.coverage_limits or not context.timezone_name:
+    if context.time_mode != "auto" or _history_blocked(context.coverage_limits) or not context.timezone_name:
         return False
     try:
         recent, _ = _study_day_votes(context, context.studies, ZoneInfo(context.timezone_name), calibration)
@@ -201,10 +226,13 @@ def _personal_time(context, studies, zone, calibration):
                 (context.default_time, "default") if context.default_time else (None, "unknown"))
     if calibration is None:
         return *fallback, "habit_threshold_unconfigured"
-    if context.coverage_limits:
+    if _history_blocked(context.coverage_limits):
         return *fallback, "history_coverage_limited"
     recent, extended = _study_day_votes(context, studies, zone, calibration)
-    days = recent if len(recent) >= calibration.minimum_learning_days else extended
+    if calibration.recent_study_days is not None:
+        days = dict(sorted(extended.items())[-calibration.recent_study_days:])
+    else:
+        days = recent if len(recent) >= calibration.minimum_learning_days else extended
     if len(days) < calibration.minimum_learning_days:
         return *fallback, "sparse_learning_days"
     minutes = list(days.values())
@@ -219,9 +247,11 @@ def _personal_time(context, studies, zone, calibration):
         return *fallback, "sparse_matching_days"
     if Fraction(support, len(minutes)) < calibration.minimum_cluster_share:
         return *fallback, "habit_low_concentration"
-    if len(best) != 1:
+    if len(best) != 1 and not calibration.prefer_recent:
         return *fallback, "habit_ambiguous"
-    cluster = [minutes[i] for i in sorted(best[0])]
+    # Votes are in day order, so the highest index is the newest study day.
+    chosen = max(best, key=max)
+    cluster = [minutes[i] for i in sorted(chosen)]
     def distance(a, b):
         return min((a-b) % 1440, (b-a) % 1440)
     # An observed circular medoid, never a linear midnight average. In a real

@@ -1197,8 +1197,8 @@ class AndroidAdaptiveDrillTests(unittest.IsolatedAsyncioTestCase):
                     "words": [{"zh": "好", "kind": "review", "box": 2}],
                 }
 
-            async def record_drill(self, user, *, skill, results):
-                outer.calls.append(("schedule", skill, results))
+            async def record_drill(self, user, *, skill, results, source=None):
+                outer.calls.append(("schedule", skill, results, source))
                 return len(results)
 
         class FakeDrillSignalService:
@@ -1535,6 +1535,8 @@ class AndroidAdaptiveDrillTests(unittest.IsolatedAsyncioTestCase):
             self.calls[0],
         )
         self.assertEqual("schedule", self.calls[1][0])
+        # ALR-01: Android practice answers are graded on the device.
+        self.assertEqual("practice", self.calls[1][3])
 
     async def test_an_unknown_skill_is_refused(self):
         response = await self.client.post(

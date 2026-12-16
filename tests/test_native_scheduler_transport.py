@@ -43,18 +43,37 @@ class NativeSchedulerTransportTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await self.engine.dispose()
 
-    async def test_native_users_do_not_abort_due_telegram_lesson_reminders(self):
+    async def test_weekly_reports_skip_impossible_minutes_before_sql(self):
+        session = AsyncMock()
+        with patch("app.services.course_reminder_service.datetime", wraps=datetime) as clock:
+            for minute in (3, 35, 59):
+                clock.now.return_value = self.now.replace(minute=minute)
+                await CourseReminderService(session).send_weekly_progress_reports(AsyncMock())
+        session.execute.assert_not_awaited()
+
+    async def test_daily_reset_only_reads_due_trials(self):
+        from app.services.daily_reset_service import DailyResetService
+        from sqlalchemy import event
+
         async with self.sessions() as session:
-            bot = AsyncMock()
-            with patch("app.services.course_reminder_service.datetime", wraps=datetime) as clock:
+            midnight = self.now.replace(hour=0)
+            for uid, stamp in enumerate((None, midnight - timedelta(seconds=1), midnight), 1):
+                user = await session.get(User, uid)
+                user.status = "trial"
+                user.last_limit_reset_at = stamp
+            await session.commit()
+        async with self.sessions() as session:
+            loaded = []
+            event.listen(session.sync_session, "loaded_as_persistent",
+                         lambda _, row: loaded.append(row.id) if isinstance(row, User) else None)
+            with patch("app.services.daily_reset_service.datetime", wraps=datetime) as clock:
                 clock.now.return_value = self.now
-                with patch.object(CourseReminderService, "_build_reminder_text", new=AsyncMock(
-                        return_value=("Continue lesson", {"vocab": 2, "dialogues": 1}))):
-                    await CourseReminderService(session).send_due_reminders(bot)
-            self.assertEqual([call.kwargs["chat_id"] for call in bot.send_message.await_args_list], [3003])
-            rows = list((await session.scalars(select(CourseProgress).order_by(CourseProgress.user_id))).all())
-            self.assertTrue(all(row.last_reminder_sent_at is None for row in rows[:2]))
-            self.assertIsNotNone(rows[2].last_reminder_sent_at)
+                service = DailyResetService(session)
+                self.assertEqual(await service.send_daily_reset_notifications(AsyncMock()), 0)
+                self.assertEqual(sorted(loaded), [1, 2])
+                loaded.clear()
+                await service.send_daily_reset_notifications(AsyncMock())
+                self.assertEqual(loaded, [])
 
     async def test_weekly_reports_never_send_to_missing_telegram_transport(self):
         async with self.sessions() as session:
@@ -72,14 +91,13 @@ class NativeSchedulerTransportTests(unittest.IsolatedAsyncioTestCase):
     async def test_motivation_loop_only_resolves_real_telegram_cohort(self):
         async with self.sessions() as session:
             service = MotivationReminderService(session)
-            service._load_d1_recovery_states = AsyncMock(return_value={})
-            service._handle_d1_recovery = AsyncMock(return_value="d1_control_holdout")
+            service._maybe_overtaken = AsyncMock(return_value=False)
             with patch("app.services.motivation_reminder_service.datetime", wraps=datetime) as clock:
                 clock.now.return_value = self.now
                 await service.send_due_reminders(AsyncMock())
-            self.assertEqual(service._load_d1_recovery_states.await_args.args[0], [3003])
-            self.assertEqual(service._handle_d1_recovery.await_count, 1)
-            self.assertEqual(service._handle_d1_recovery.await_args.kwargs["user"].id, 3)
+            # Only the Telegram-linked learner can get the (rating-only) bot message.
+            self.assertEqual(service._maybe_overtaken.await_count, 1)
+            self.assertEqual(service._maybe_overtaken.await_args.args[2].id, 3)
 
     async def test_no_identity_never_queries_all_null_telegram_users_for_unblock_or_failure(self):
         async with self.sessions() as session:
@@ -95,8 +113,6 @@ class NativeSchedulerTransportTests(unittest.IsolatedAsyncioTestCase):
             profile = await session.scalar(select(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id == 1))
             profile.xp_total = 100
             service = MotivationReminderService(session)
-            service._load_d1_recovery_states = AsyncMock(return_value={})
-            service._handle_d1_recovery = AsyncMock(return_value=None)
             service._maybe_overtaken = AsyncMock(return_value=True)
             with patch("app.services.motivation_reminder_service.datetime", wraps=datetime) as clock:
                 clock.now.return_value = self.now

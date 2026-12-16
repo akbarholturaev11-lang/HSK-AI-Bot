@@ -265,3 +265,70 @@ def test_first_pwa_course_map_recovers_transient_failure_but_never_retries_auth(
             {"name": "pwa_course_map_failed", "kind": "network", "attempt": 2},
         ]
         browser.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "webkit"])
+@pytest.mark.parametrize("pwa", [True, False])
+def test_learner_profile_order_and_shared_editor(engine, pwa):
+    with pw.sync_playwright() as playwright:
+        browser = getattr(playwright, engine).launch()
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        target = ORIGIN + ("/iphone-pwa/course" if pwa else "/course-v3.html")
+        page.route("**/*", lambda route: route.fulfill(body="", content_type="text/plain"))
+        page.route(target, lambda route: route.fulfill(body=HTML, content_type="text/html; charset=utf-8"))
+        page.route("**/hsk-character-pack.js?*", lambda route: route.fulfill(
+            path=str(Path("app/static/assets/characters/hsk-character-pack.js")), content_type="application/javascript"))
+        page.goto(target, wait_until="domcontentloaded")
+        page.wait_for_function("typeof renderProfile === 'function'")
+        result = page.evaluate("""({pwa}) => {
+          PWA_COURSE_HOST=pwa; INIT_DATA=pwa?"":"signed-fixture";
+          SCREEN="course";  // The render is real; no Learning Loop API is needed here.
+          LOOP_CAPABLE=true;
+          MAP={user:{state:"TRIAL_ACTIVE"},progress:{}};
+          PROF={display_name:"Test Learner",avatar_key:"panda_streak"};
+          renderProfile();
+          const order=(selectors)=>selectors
+              .map(s=>document.querySelector(s))
+              .every((el,i,nodes)=>el && (!i || (nodes[i-1].compareDocumentPosition(el)&4)));
+          const streak="#s-profile .p45-profile-streak-heading, #s-profile .card2";
+          const promo="#hsk-profile-promo-root", words="#loop-words-root", friends=".profile-friends-link";
+          const hero=".profile-display-name";
+          const matrix={};
+          for (const state of ["TRIAL_ACTIVE","FREE","PRO_ACTIVE"]) {
+            MAP.user.state=state;
+            // Trial course access is not paid billing status.
+            MAP.user.is_paid=state!=="FREE";
+            renderProfile();
+            matrix[state]=order(state==="PRO_ACTIVE"
+              ?[hero,words,streak,friends,promo]:[hero,promo,words,streak,friends])
+              && document.querySelectorAll(promo).length===1;
+          }
+          LOOP_CAPABLE=false;
+          renderProfile();
+          const withoutLoop=!document.querySelector(words)&&order([hero,streak,friends,promo]);
+          document.querySelector("#s-profile button.pav").click();
+          const initial=document.querySelector('.pwa-avatar-pick [aria-checked="true"]').dataset.avatar;
+          // Compare real mascot markup with the other preset and confirm a preview is not a save.
+          const preview=document.querySelector("#pwa-avatar-preview");
+          const before=preview.innerHTML;
+          const selected=document.querySelector('.pwa-avatar-pick [aria-checked="true"]');
+          selected.focus();
+          selected.dispatchEvent(new KeyboardEvent("keydown",{key:"Home",bubbles:true,cancelable:true}));
+          const arrowFocus=document.activeElement.dataset.avatar==="panda_cheer";
+          const oneTabStop=document.querySelectorAll('.pwa-avatar-pick button[tabindex="0"]').length===1;
+          return {matrix,withoutLoop,name:document.querySelector(".profile-display-name").textContent,
+            preset:initial,previewUpdates:preview.innerHTML!==before,
+            savedPreset:PROF.avatar_key,arrowFocus,oneTabStop};
+        }""", {"pwa": pwa})
+        assert result == {"matrix": {"TRIAL_ACTIVE": True, "FREE": True, "PRO_ACTIVE": True},
+                          "withoutLoop": True, "name": "Test Learner", "preset": "panda_streak",
+                          "previewUpdates": True, "savedPreset": "panda_streak", "arrowFocus": True, "oneTabStop": True}
+        page.evaluate("""() => { _apiPost = () => new Promise(resolve => { window.finishProfileSave=resolve; });
+            App.pwaSaveProfile(); }""")
+        assert page.locator("#pwa-profile-name").is_disabled()
+        assert page.locator(".pwa-avatar-pick [aria-checked=true]").is_disabled()
+        page.evaluate("finishProfileSave({ok:false,json:()=>Promise.resolve({ok:false})})")
+        page.wait_for_function("!document.getElementById('pwa-profile-name').disabled")
+        assert page.locator(".pwa-avatar-pick [aria-checked=true]").get_attribute("data-avatar") == "panda_cheer"
+        assert page.evaluate("PROF.avatar_key") == "panda_streak"
+        browser.close()

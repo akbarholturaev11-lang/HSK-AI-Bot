@@ -131,7 +131,9 @@ class SmartReminderPlanner:
             if refused := await self._reviewed(session,actor): return PlanningResult(refused,row['id'])
             selector = SmartReminderDestinationService(session,clock=self.clock,
                 telegram_ready=self.telegram._gate() is None)
-            choice = await selector.select(actor,job_id=row['id'],history_since=history_since)
+            native = await session.scalar(select(SmartReminderRouting.state).where(
+                SmartReminderRouting.user_id==actor.user_id))=='held'
+            choice = await selector.select(actor,job_id=row['id'],history_since=history_since,native_owner=native)
             if choice.channel is None: return PlanningResult(choice.reason,row['id'])
             if choice.channel!='pwa' and await session.scalar(select(SmartReminderRouting.state).where(
                     SmartReminderRouting.user_id==actor.user_id))=='pwa':
@@ -165,7 +167,7 @@ class SmartReminderPlanner:
                     return PlanningResult('pwa_study_unavailable',row['id'])
                 selected = actor
             # Privileged readers may take time. Never bind stale destination/review facts.
-            fresh = await selector.select(actor,job_id=row['id'],history_since=history_since)
+            fresh = await selector.select(actor,job_id=row['id'],history_since=history_since,native_owner=native)
             context, refused = await self.queue._fresh(session,selected,row,self._now(),history_since)
             if refused: return PlanningResult(refused.reason,row['id'])
             if (fresh.channel,fresh.device_id,fresh.preference_revision,fresh.grant_epoch)!=(

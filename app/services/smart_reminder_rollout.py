@@ -4,8 +4,10 @@ Accounts are split into four stable cohorts by canonical account ID. Each stage
 opens one more cohort after 48 observed healthy hours. Inside an open cohort the
 admission step moves an account from the legacy study senders to Smart:
 
-1. hold: the sticky routing row vetoes every server legacy study sender;
-2. drain: wait 24 hours so already started legacy work cannot double today;
+1. hold: the sticky routing row vetoes any remaining legacy study sender;
+2. drain: none since D38 (2026-12-14) — the server legacy study senders are
+   removed, so nothing started earlier can double today; review follows on the
+   next admission pass, so a new learner is covered from the first day;
 3. review: an evidence-bound automatic review enables the existing Smart path.
 
 Admission writes no consent. Smart is ON by default (D34): it admits accounts
@@ -51,7 +53,7 @@ logger = logging.getLogger(__name__)
 
 COHORT_COUNT = 4
 STAGE_DURATION = timedelta(hours=48)
-LEGACY_DRAIN = timedelta(hours=24)
+LEGACY_DRAIN = timedelta(0)  # D38: no server legacy study sender is left to drain.
 REVIEW_TTL = timedelta(days=7)
 RENEW_BEFORE = timedelta(days=2)
 MIN_REVIEW_WINDOW = timedelta(minutes=2)
@@ -516,12 +518,18 @@ class SmartReminderAdmissionService:
             (not locked or pref["preferred_channel"] == "android"))
         path, fence_until, derived = None, None, None
         if open_ and pref["timezone_name"]:
-            if (android is not None and self.android_ready and native_until is not None and
-                    native_until > window and pref["channels"]["android"]["this_device_consent"] == "on" and
-                    (not locked or pref["preferred_channel"] == "android")):
-                path, fence_until = "android", native_until
-            elif telegram_ok:
+            native = (android is not None and self.android_ready and native_until is not None and
+                native_until > window and pref["channels"]["android"]["this_device_consent"] == "on" and
+                (not locked or pref["preferred_channel"] == "android"))
+            # ALR-14 (b): a working Telegram path keeps its proven delivery; the
+            # native path serves Android-only accounts (and an explicit Android
+            # lock, which already makes telegram_ok false). With 15-minute phone
+            # reports the native path was in practice never available, so this
+            # keeps today's owner for every Telegram account.
+            if telegram_ok:
                 path = "telegram"
+            elif native:
+                path, fence_until = "android", native_until
             elif pwa_ok:
                 path = "pwa"
             elif prehold_ok:

@@ -54,6 +54,15 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
             "android/app/src/main/res/values/strings.xml",
             "android/app/src/main/res/values-ru/strings.xml",
             "android/app/src/main/res/values-tg/strings.xml",
+            # 2026-12-13 (NXT-019): per-platform ad switches and view table;
+            # moved from the verified-main manifest because the two may not overlap.
+            "app/static/admin.html",
+            "app/static/character-lab.html",  # Local Panda comparison controls.
+            # 2026-12-15 (ALR-22): the widget panda unlock copy; reviewed
+            # per locale so the home-screen widget stays UZ/RU/TJ.
+            "android/app/src/main/res/values/widget_strings.xml",
+            "android/app/src/main/res/values-ru/widget_strings.xml",
+            "android/app/src/main/res/values-tg/widget_strings.xml",
         })
         self.assertEqual(approved["baseline_main_commit"],
                          baseline["baseline_main_commit"])
@@ -378,7 +387,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
 
         html = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
         self.assertEqual(html.count(
-            '<script src="/course_v3_data/hsk-course-i18n.js?v=20261125-7f5961469fe1"></script>'
+            '<script src="/course_v3_data/hsk-course-i18n.js?v=20261125-a77f6ff0a3c0"></script>'
         ), 1)
         self.assertLess(html.index("hsk-course-i18n.js"),
                         html.index("function courseMessage("))
@@ -520,8 +529,10 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
                 self.assertEqual(source.count(
                     'courseMessage("' + key + '",T().' + key + ')'
                 ), count)
-        # "you": profile header, rating row and the PWA settings identity row.
-        for key, count in {"you": 3, "league": 1, "xp": 1}.items():
+        # "you": the profile header and rating row; Settings no longer repeats the profile.
+        settings = source.split("function pwaSettingsRowsHtml(){", 1)[1].split("function pwaSheetHead(", 1)[0]
+        self.assertNotIn("pwaProfileEdit", settings)
+        for key, count in {"you": 2, "league": 1, "xp": 1}.items():
             with self.subTest(ui_key=key, expression="t"):
                 self.assertEqual(source.count(
                     'courseMessage("' + key + '",t.' + key + ')'
@@ -750,7 +761,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         self.assertIn('function openSupportLink(url){', html)
         self.assertIn('+(supportUrl?', html)
         self.assertIn('courseMessage("nav."+st.s,T().nav[st.s])', html)
-        self.assertIn('hsk-course-i18n.js?v=20261125-7f5961469fe1', html)
+        self.assertIn('hsk-course-i18n.js?v=20261125-a77f6ff0a3c0', html)
 
 
     def test_miniapp_notifications_and_pinyin_settings_use_local_static_text(self):
@@ -759,7 +770,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
 
         html = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
         groups = (
-            ("confirmNotifOff:function(){", "\n  avatarEdit:function()",
+            ("confirmNotifOff:function(){", "\n  /* Duolingo",
              "notificationsOff", ("title", "body", "keep", "off"), "w"),
             ("pinyinSheet:function(){", "\n  setPinyin:function(",
              "pinyinSettings", ("h", "all", "nw", "off"), "t"),
@@ -791,7 +802,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         self.assertIn('_apiPost("/api/v3/notify",{enabled:on})', html)
         self.assertIn('localStorage.setItem("hsk_v3_pinyin",v)', html)
         self.assertIn("applyPinyinMode()", html)
-        self.assertIn("hsk-course-i18n.js?v=20261125-7f5961469fe1", html)
+        self.assertIn("hsk-course-i18n.js?v=20261125-a77f6ff0a3c0", html)
         self.assertNotIn("fetch('/api/i18n/", html)
 
 
@@ -808,9 +819,6 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
             original = "legacy.head" if index is None else "legacy.items[" + str(index) + "]"
             self.assertEqual(schedule.count(
                 'courseMessage("notifTimes.' + key + '",' + original + ')'), 1)
-        avatar = html.split("avatarEdit:function(){", 1)[1].split(
-            "\n  /* Duolingo", 1)[0]
-        self.assertEqual(avatar.count('courseMessage("avatarEdit.note",'), 1)
         for locale in ("uz", "ru", "tj"):
             catalog = json.loads(
                 (ROOT / f"localization/ui/{locale}/course.json").read_text(
@@ -823,16 +831,11 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
             for key, old in zip(("head", "item0", "item1", "item2"), match.groups()):
                 with self.subTest(locale=locale, key=key):
                     self.assertEqual(catalog["notifTimes." + key], old)
-            note = re.search(
-                r'var note=courseMessage\("avatarEdit.note",LANG==="ru"\?"([^"]+)":LANG==="tj"\?"([^"]+)":"([^"]+)"\)',
-                avatar)
-            self.assertIsNotNone(note)
-            self.assertEqual(catalog["avatarEdit.note"],
-                             note.group({"ru": 1, "tj": 2, "uz": 3}[locale]))
+            self.assertNotIn("avatarEdit.note", catalog)
         self.assertIn("App.applyNotif(false)", html)
         self.assertIn('_apiPost("/api/v3/notify",{enabled:on})', html)
-        self.assertIn("myAvatarImgHtml()", html)
-        self.assertIn("hsk-course-i18n.js?v=20261125-7f5961469fe1", html)
+        self.assertNotIn("myAvatarImgHtml()", html)
+        self.assertIn("hsk-course-i18n.js?v=20261125-a77f6ff0a3c0", html)
 
 
     def test_miniapp_course_and_practice_error_copy_local_assets(self):
@@ -877,7 +880,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         self.assertIn('if(o.status===403&&o.j&&o.j.error==="free_feature_limit_reached")', html)
         self.assertIn('if(o.status<200||o.status>=300||!o.j||o.j.ok!==true||o.j.allowed!==true)', html)
         self.assertIn('location.reload()', html)
-        self.assertIn('hsk-course-i18n.js?v=20261125-7f5961469fe1', html)
+        self.assertIn('hsk-course-i18n.js?v=20261125-a77f6ff0a3c0', html)
 
 
     def test_miniapp_level_picker_copy_uses_reviewed_local_catalogs(self):
@@ -914,7 +917,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         self.assertIn('var cur=normalizeLevel(MAP&&MAP.level||getSelectedLevel())', view)
         self.assertIn("onclick=\"App.pickLevel(", view)
         self.assertIn("pickLevel:function(lv){App.closeSheet();loadLevel(lv)}", html)
-        self.assertIn('hsk-course-i18n.js?v=20261125-7f5961469fe1', html)
+        self.assertIn('hsk-course-i18n.js?v=20261125-a77f6ff0a3c0', html)
         self.assertNotIn('fetch("/api/i18n/', html)
 
 
@@ -958,7 +961,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
                           "if(bi===steps.length-1",
                           "function parseRule(t){"):
             self.assertIn(invariant, html)
-        self.assertIn('hsk-course-i18n.js?v=20261125-7f5961469fe1', html)
+        self.assertIn('hsk-course-i18n.js?v=20261125-a77f6ff0a3c0', html)
 
 
     def test_finish_ui_batch_31_reviewed_keys(self):
@@ -975,7 +978,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         for locale in ("uz", "ru", "tj"):
             msgs = json.loads((ROOT / f"localization/ui/{locale}/course.json")
                               .read_text(encoding="utf-8"))["messages"]
-            self.assertEqual(len(msgs), 1182)
+            self.assertEqual(len(msgs), 1181)
             for prefix, fields, var, scope, start, end in groups:
                 region = html.split(scope, 1)[1].split(start, 1)[1].split(end, 1)[0]
                 original = next((line for line in region.splitlines()
@@ -1004,7 +1007,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
                           "if(!ps||!n||!ps.extended)", "if(!fxOff())luRain();",
                           "function partSecs(l){", "if(isPremiumLocked(l))"):
             self.assertIn(invariant, html)
-        self.assertIn("hsk-course-i18n.js?v=20261125-7f5961469fe1", html)
+        self.assertIn("hsk-course-i18n.js?v=20261125-a77f6ff0a3c0", html)
 
 
 if __name__ == "__main__":

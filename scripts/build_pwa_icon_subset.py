@@ -65,6 +65,11 @@ CONTENT_ONLY = {
     "hsk-words.js", "course_v3_data/hsk30-words.js", "course_v3_data/memo.js",
     # Scene places draw their own inline SVG icons; "cup", "tree"... are its keys, not Tabler names.
     "assets/characters/hsk-scene-settings.js",
+    # Mascot SVG attributes and pose IDs ("transform", "point") are not dynamic icon names.
+    "assets/characters/hsk-character-motion.js",
+    "assets/characters/hsk-character-pack.js",
+    # Moments draw inline SVG only; "point" is a Panda pose, "wheel" a DOM event, "salt" a storage key.
+    "course_v3_data/course-moments.js",
 }
 SCRIPT_REF = re.compile(r"""["'(=](/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.js)""")
 ICON_CLASS = re.compile(r"\bti-([a-z0-9]+(?:-[a-z0-9]+)*)")

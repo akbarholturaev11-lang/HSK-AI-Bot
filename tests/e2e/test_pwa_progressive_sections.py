@@ -175,8 +175,8 @@ def pwa_document():
     return moved.replace(cdn, icons)
 
 
-def test_course_goal_ring_navigates_and_renders_profile_once():
-    """The XP ring must not remount the Profile immediately after App.show."""
+def test_course_goal_ring_opens_xp_sheet_without_remounting_profile():
+    """The XP ring opens a local sheet and Back keeps the learner on Course."""
     data = json.loads((STATIC / "course_v3_data/hsk1.json").read_text(encoding="utf-8"))
     data["authenticated"] = True
     data["level"] = "hsk1"
@@ -223,14 +223,20 @@ def test_course_goal_ring_navigates_and_renders_profile_once():
                 };
                 try {
                     document.getElementById("goalring").click();
-                    if (window.SCREEN !== "profile") throw new Error("Goal ring did not navigate");
+                    if (window.SCREEN !== "course") throw new Error("Goal ring changed the active tab");
                     return count;
                 } finally {
                     window.renderProfile = previous;
                 }
             }""")
-            assert renders == 1
-            assert page.locator("#s-profile").get_attribute("class").split().count("on") == 1
+            assert renders == 0
+            page.locator("#sheet.on .daily-xp-options").wait_for()
+            assert page.locator("#sheet.on .daily-xp-options button").count() >= 5
+            assert page.locator("#s-course.on").count() == 1
+            assert page.locator("#s-profile.on").count() == 0
+            page.keyboard.press("Escape")
+            page.locator("#sheet.on").wait_for(state="hidden")
+            assert page.locator("#s-course.on").count() == 1
         finally:
             browser.close()
 
@@ -1138,8 +1144,8 @@ def test_voice_shell_matches_panda_quota_and_call_layout(width, motion, animatio
 
 @pytest.mark.parametrize("width", [320, 390, 430])
 @pytest.mark.parametrize("motion", ["reduce", "no-preference"])
-def test_profile_first_paint_shell_matches_identity_accuracy_and_calendar(width, motion):
-    """Compare the initial unverified shell with verified Profile DOM anchors."""
+def test_profile_first_paint_shell_matches_identity_carousel_and_calendar(width, motion):
+    """Compare the neutral (unknown tier) first paint with the verified Trial layout."""
     from tests.pwa_layout_geometry import assert_reserved_layout, capture_geometry
 
     payload = json.loads((STATIC / "course_v3_data/hsk1.json").read_text(encoding="utf-8"))

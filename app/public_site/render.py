@@ -334,7 +334,9 @@ def render_page(path, settings_obj, tags=None):
                      f'<article class="site-article">{sections}<div class="article-action">{download}</div><nav class="related-links">{related_html}</nav></article>')
     media_script = ""
     if body_kind == "subscription-page":
-        media_script = '<script src="/public-assets/pro-panda.js?v=1" defer></script>'
+        # ALR-28: the shared character pack first, so the Pro Panda is the canonical one.
+        media_script = ('<script src="/public-assets/character-pack.js?v=1" defer></script>'
+                        '<script src="/public-assets/pro-panda.js?v=2" defer></script>')
     if body_kind in ("home-page", "subscription-page"):
         media_script += '<script src="/public-assets/media.js?v=5" defer></script>'
     footer_html = design_footer(lang, tags, path)
@@ -354,7 +356,7 @@ def render_page(path, settings_obj, tags=None):
 <meta name="twitter:image" content="{esc(origin)}/public-assets/social-cover.webp?v=2">
 <link rel="alternate" type="text/plain" title="HSK AI AI information" href="/llms.txt"><link rel="icon" href="/public-assets/logo.png" type="image/png">
 <link rel="stylesheet" href="/public-assets/site.css?v=12">
-<link rel="stylesheet" href="/public-assets/navigation.css?v=2">
+<link rel="stylesheet" href="/public-assets/navigation.css?v=3">
 <script src="/public-assets/language.js?v=5" defer></script>
 {media_script}
 <script type="application/ld+json">{schema}</script></head>
@@ -424,7 +426,7 @@ def render_reference_page(path, settings_obj, tags=None):
     source_heading = "Official sources and further reading" if path == "/knowledge/" else labels[6]
     header_html = design_header(path, lang, tags or {}) if localized else '<header class="site-header"><a class="brand" href="/"><img src="/public-assets/logo.png" width="42" height="42" alt="">HSK AI</a></header>'
     footer_html = design_footer(lang, tags or {}, path) if localized else '<footer class="site-footer"><a class="footer-brand" href="/">HSK AI</a><a href="/ru/">Русский</a><a href="/uz/">O‘zbekcha</a><a href="/tj/">Тоҷикӣ</a><a href="/knowledge/">Knowledge base (English)</a><a href="/release-notes/">Release notes (English)</a><a href="/terms">Terms of Use</a><a href="/privacy">Privacy Policy</a><a href="mailto:hskaiapp@gmail.com">Support</a></footer>'
-    navigation_assets = ('<link rel="stylesheet" href="/public-assets/navigation.css?v=2">'
+    navigation_assets = ('<link rel="stylesheet" href="/public-assets/navigation.css?v=3">'
                          '<script src="/public-assets/language.js?v=5" defer></script>') if localized else ""
     body_kind = "guide-page" if localized else "legal-page"
     article_class = ' class="site-article"' if localized else ""

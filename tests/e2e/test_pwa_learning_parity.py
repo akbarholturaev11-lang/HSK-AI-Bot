@@ -412,7 +412,11 @@ def test_completed_part_continues_to_one_line_next_part_sheet(lang, chip):
             page.wait_for_function('''document.querySelector("#levelup.on") &&
                 document.querySelector("#lu-cta").getAttribute("onclick").endsWith("App.showStreakScreen('next')")''')
             page.locator('#lu-cta').click()
-            page.wait_for_function('document.querySelector("#lu-cta").getAttribute("onclick") === "App.openCheckpointNext()"')
+            # ALR-16b: the streak day is the moments layout; its button keeps the
+            # next step (the next part's sheet) once the panda's line is typed.
+            page.wait_for_function('''document.querySelector("#lu-stage .mo.lit") &&
+                !document.querySelector("#levelup").classList.contains("mo-nocta") &&
+                !document.querySelector("#lu-cta").disabled''')
             page.locator('#lu-cta').click()
             head = page.locator('#sheet.on .shead')
             head.wait_for()
@@ -600,5 +604,67 @@ def test_learning_result_falls_back_without_current_confirmed_review(variant):
                 assert result.locator('.lu-learning-topic, .lu-result-note').count() == 0
                 assert page.evaluate('window._luDetail') is None
             assert errors == []
+        finally:
+            browser.close()
+
+
+@pytest.mark.parametrize('surface', ['pwa', 'telegram'])
+def test_lesson_matched_pairs_count_once(surface):
+    lesson = json.loads((STATIC / 'course_v3_data/nhsk2/lesson_01.json').read_text())
+    card = next(c for s in lesson['sections'] for c in s['cards'] if c['type'] == 'match_pairs')
+    with sync_playwright() as pw:
+        browser = getattr(pw, os.getenv('PWA_E2E_ENGINE', 'chromium')).launch()
+        try:
+            if surface == 'pwa':
+                page = LearningPage(lang='ru').open(browser)
+            else:
+                from tests.e2e.test_miniapp_smoke import (
+                    app_url, mock_course_map, mock_learning_audio, mock_price_preview,
+                    mock_telegram_ready, route_static_files,
+                )
+                page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True)
+                route_static_files(page)
+                mock_telegram_ready(page)
+                mock_course_map(page, language='ru')
+                mock_price_preview(page)
+                mock_learning_audio(page)
+                page.add_init_script("localStorage.setItem('hsk_v3_onb','1');localStorage.setItem('hsk_v3_tour','1')")
+                page.goto(app_url('/course-v3.html?lang=ru&level=hsk1&onboarded=1'), wait_until='networkidle')
+            page.evaluate("""card => {
+                App.closeSheet();
+                document.querySelector('#flow').classList.add('on');
+                Object.assign(Flow, {queue:[card], i:0, answered:false, challenge:null, test:null, graded:0, correct:0});
+                cardMatch(card);
+            }""", card)
+            def pick(side, index):
+                page.locator(f'#m{side} button[data-i="{index}"]').click(timeout=3000)
+
+            def grade():
+                return page.evaluate('[Flow.answered, Flow.graded, Flow.correct]')
+
+            pick('L', 0)
+            pick('R', 1)  # A miss still allows a subsequent match.
+            assert page.locator('#mL .ok').count() == 0
+            assert grade() == [False, 0, 0]
+            pick('L', 0)
+            pick('R', 0)
+            # Even queued/synthetic click events cannot increment the same pair twice.
+            for _ in range(3):
+                page.locator('#mL button[data-i="0"]').dispatch_event('click')
+                page.locator('#mR button[data-i="0"]').dispatch_event('click')
+            assert page.locator('#mL .ok').count() == 1
+            assert grade() == [False, 0, 0]
+            assert page.locator('#mL button[data-i="0"]').is_disabled()
+            assert page.locator('#mR button[data-i="0"]').is_disabled()
+
+            pick('L', 1)
+            page.locator('#mR button[data-i="0"]').dispatch_event('click')
+            pick('R', 1)
+            assert page.locator('#mL .ok').count() == 2
+            for i in range(2, len(card['pairs'])):
+                pick('L', i)
+                pick('R', i)
+            assert page.locator('#mL .ok').count() == len(card['pairs'])
+            assert grade() == [True, 1, 1]
         finally:
             browser.close()

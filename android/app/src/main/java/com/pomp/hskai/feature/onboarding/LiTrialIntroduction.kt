@@ -15,7 +15,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -38,6 +37,7 @@ import com.pomp.hskai.core.design.components.HskCharacterMood
 import com.pomp.hskai.core.design.components.HskCharacterStage
 import com.pomp.hskai.core.design.components.HskContentSkeleton
 import com.pomp.hskai.core.design.components.HskSceneSurface
+import com.pomp.hskai.feature.limit.ProPanda
 import com.pomp.hskai.feature.profile.ProfileUiState
 
 /** PWA trialIntro → 1/2/3 → verified trialDone → end. Pages never grant access. */
@@ -93,17 +93,14 @@ internal fun LiTrialIntroduction(
                             }
                             page == 0 -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(PompSpacing.XLarge),
                                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                Box(Modifier.sizeIn(maxWidth = 300.dp, maxHeight = 328.dp).aspectRatio(150f / 164f)
-                                    .background(Brush.radialGradient(listOf(ProColors.Halo, Color.Transparent)))) {
-                                    HskCharacterStage(HskCharacter.Panda, HskCharacterMood.Celebrate, modifier = Modifier.fillMaxSize())
-                                }
+                                ProPanda(Modifier.size(if (short) 176.dp else 224.dp))
                             }
                             page == 4 -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(PompSpacing.XLarge),
                                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 Text(stringResource(R.string.li_trialoffer_activated), style = MaterialTheme.typography.headlineSmall,
                                     color = ProColors.Ink, textAlign = TextAlign.Center)
                                 Spacer(Modifier.height(PompSpacing.XLarge))
-                                HskCharacterStage(HskCharacter.Panda, HskCharacterMood.Proud, modifier = Modifier.size(200.dp, 220.dp))
+                                ProPanda(Modifier.size(200.dp), celebrate = requested && confirmed)
                             }
                             else -> LiTrialSlide(page, state)
                         }

@@ -19,6 +19,31 @@ class CourseGamificationServiceTests(unittest.TestCase):
         self.assertEqual(CourseGamificationService.next_streak(date(2026, 6, 22), 4, day), (5, True))
         self.assertEqual(CourseGamificationService.next_streak(date(2026, 6, 20), 4, day), (1, True))
 
+    def test_visible_streak_is_the_learner_rule_for_every_view(self):
+        # ALR-06: the learner snapshot and the admin views share this rule.
+        day = date(2026, 6, 25)
+        profile = SimpleNamespace(current_streak=6, last_activity_date=None, timezone_offset_minutes=0)
+        for last_activity, expected in ((day, 6), (date(2026, 6, 24), 6),
+                                        (date(2026, 6, 23), 0), (date(2026, 6, 26), 0), (None, 0)):
+            with self.subTest(last_activity=last_activity):
+                profile.last_activity_date = last_activity
+                self.assertEqual(CourseGamificationService.visible_streak(profile, day), expected)
+        self.assertEqual(CourseGamificationService.visible_streak(None, day), 0)
+
+    def test_visible_streak_now_uses_the_learner_local_day(self):
+        # 20:30 UTC on June 24 is already June 25 for a learner at UTC+5 (Tashkent).
+        now = datetime(2026, 6, 24, 20, 30, tzinfo=timezone.utc)
+        tashkent = SimpleNamespace(current_streak=3, last_activity_date=date(2026, 6, 24),
+                                   timezone_offset_minutes=300)
+        stale = SimpleNamespace(current_streak=3, last_activity_date=date(2026, 6, 23),
+                                timezone_offset_minutes=300)
+        same_utc_day = SimpleNamespace(current_streak=3, last_activity_date=date(2026, 6, 23),
+                                       timezone_offset_minutes=0)
+        self.assertEqual(CourseGamificationService.visible_streak_now(tashkent, now), 3)
+        self.assertEqual(CourseGamificationService.visible_streak_now(stale, now), 0)
+        self.assertEqual(CourseGamificationService.visible_streak_now(same_utc_day, now), 3)
+        self.assertEqual(CourseGamificationService.visible_streak_now(None, now), 0)
+
     def test_week_starts_on_monday(self):
         self.assertEqual(CourseGamificationService._week_start(date(2026, 6, 25)), date(2026, 6, 22))
 

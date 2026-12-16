@@ -158,8 +158,19 @@ class Settings(BaseSettings):
     SMART_REMINDER_ENABLED: bool = False
     # Separate Telegram send boundary; shared runtime/review still required.
     SMART_REMINDER_TELEGRAM_ENABLED: bool = False
+    # ALR-14 (b) kill switch: a data-only FCM hint wakes the selected phone when
+    # its Android Smart job is due. The hint grants nothing; the claim decides.
+    SMART_REMINDER_ANDROID_WAKE_ENABLED: bool = True
     # Post-response/commit analysis and independent analysis-only retention.
     SMART_REMINDER_ANALYSIS_ENABLED: bool = False
+    # D39 shadow (ALR-12 phase 2): record when the approved second same-day
+    # contact for slipping learners would be due. Sends nothing.
+    SMART_REMINDER_FOLLOWUP_SHADOW_ENABLED: bool = True
+    # NXT-017 kill switch: log event-loop stalls (code locations only).
+    EVENT_LOOP_WATCHDOG_ENABLED: bool = True
+    # NXT-017 kill switch: load the Gemini SDK in a worker thread at startup so
+    # the first voice request does not import it on the event loop.
+    PROVIDER_SDK_PRELOAD_ENABLED: bool = True
     # Owner test accounts (comma-separated canonical user IDs) that join the
     # first rollout stage early; every consent/fence/drain guard still applies.
     SMART_REMINDER_EARLY_USER_IDS: str = ""
@@ -215,7 +226,6 @@ class Settings(BaseSettings):
     # Realtime Android push is introduced behind independent kill switches.
     # Payment decision push is unchanged and does not depend on these flags.
     ANDROID_PUSH_UPDATES_ENABLED: bool = False
-    ANDROID_PUSH_STUDY_ENABLED: bool = False
     # Subscription/limit notices go to the Android app first and fall back to
     # Telegram when the phone does not confirm showing them.
     ANDROID_PUSH_NOTICES_ENABLED: bool = False

@@ -91,4 +91,4 @@ def test_cross_platform_contract_and_status_cta():
     assert "startOnPro = !paidPro" in android
     assert "showProCrown" not in android
     assert 'SerialName("answer_accuracy")' in dto
-    assert '"answer_accuracy": accuracy' in service
+    assert 'accuracy["answer_accuracy"] = await CourseAnswerAccuracyService' in service

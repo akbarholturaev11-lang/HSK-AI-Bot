@@ -38,10 +38,12 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BASE: ${{ github.event.before }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
           BASE="${PR_BASE:-${PUSH_BASE:-}}"
           if [[ "$BASE" =~ ^0+$ ]]; then BASE=""; fi
-          if [[ -z "$BASE" && "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]] ||
+             [[ "$GITHUB_EVENT_NAME" == "push" && "$REF_NAME" != "$DEFAULT_BRANCH" ]]; then
             BASE="$(git merge-base "refs/remotes/origin/$DEFAULT_BRANCH" HEAD)"
           fi
           echo "sha=$BASE" >> "$GITHUB_OUTPUT"
@@ -98,12 +100,39 @@ jobs:
     # Playwright 1.56 does not provide browser binaries for ubuntu-26.04.
     runs-on: ubuntu-24.04
     # The WebKit install alone has taken 10 min (main, 2026-11-23, timed out
-    # at 18); the 2.4, 2.8 and 2.12 cover tests add about 5 min of real 20 s waits.
+    # at 18). Split the unchanged module list so browser installation and
+    # deliberate slow-response checks fit independently inside the budget.
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
+        suite: [shell, learning]
+        include:
+          - suite: shell
+            files: >-
+              tests/e2e/test_pwa_initial_shell.py
+              tests/e2e/test_pwa_progressive_sections.py
+              tests/e2e/test_pwa_diagnostics.py
+              tests/e2e/test_pwa_screen_alignment.py
+              tests/e2e/test_pwa_swipe_back.py
+              tests/e2e/test_pwa_launch_timing.py
+              tests/e2e/test_pwa_navigation_preload.py
+              tests/e2e/test_pwa_inbox_states.py
+              tests/e2e/test_pwa_layer_cover.py
+              tests/e2e/test_learner_flat_utility_icons.py
+          - suite: learning
+            files: >-
+              tests/e2e/test_pwa_learning_parity.py
+              tests/e2e/test_ready_phrases.py
+              tests/e2e/test_pwa_progress_destinations.py
+              tests/e2e/test_pwa_installed_trial.py
+              tests/e2e/test_pwa_practice_entry.py
+              tests/e2e/test_pwa_pro_sheet.py
+              tests/e2e/test_pwa_checkout_cover.py
+              tests/e2e/test_pwa_pull_refresh.py
+              tests/e2e/test_pwa_session_back.py
+              tests/e2e/test_learning_loop_renderers.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -116,27 +145,8 @@ jobs:
       - name: Verify shell first and independently loaded sections
         env:
           PWA_E2E_ENGINE: ${{ matrix.engine }}
-        run: >-
-          python -m pytest -q
-          tests/e2e/test_pwa_initial_shell.py
-          tests/e2e/test_pwa_progressive_sections.py
-          tests/e2e/test_pwa_learning_parity.py
-          tests/e2e/test_pwa_diagnostics.py
-          tests/e2e/test_ready_phrases.py
-          tests/e2e/test_pwa_progress_destinations.py
-          tests/e2e/test_pwa_installed_trial.py
-          tests/e2e/test_pwa_screen_alignment.py
-          tests/e2e/test_pwa_swipe_back.py
-          tests/e2e/test_pwa_launch_timing.py
-          tests/e2e/test_pwa_navigation_preload.py
-          tests/e2e/test_pwa_inbox_states.py
-          tests/e2e/test_pwa_layer_cover.py
-          tests/e2e/test_pwa_practice_entry.py
-          tests/e2e/test_pwa_pro_sheet.py
-          tests/e2e/test_pwa_checkout_cover.py
-          tests/e2e/test_pwa_pull_refresh.py
-          tests/e2e/test_pwa_session_back.py
-          tests/e2e/test_learning_loop_renderers.py
+          TEST_FILES: ${{ matrix.files }}
+        run: python -m pytest -q $TEST_FILES
 
   backend-course-cache-regression:
     needs: policy-and-tests

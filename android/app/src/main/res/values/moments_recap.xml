@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ALR-20 the week's and the month's recap (feature/moments/Recap*.kt). The
+    same copy as app/static/course_v3_data/course-moments.js (COPY.*.recap),
+    so the Telegram Mini App, the iPhone PWA and Android say the same words.
+    Lessons, XP, words and the tiles reuse the year in review's strings.
+-->
+<resources>
+    <string name="moments_recap_week_intro">O\'tgan haftangizga nazar tashlaymiz!</string>
+    <string name="moments_recap_month_intro">O\'tgan oyingizga nazar tashlaymiz!</string>
+    <string name="moments_recap_week_closing">Yangi haftada ham davom etamiz!</string>
+    <string name="moments_recap_month_closing">Yangi oyda ham davom etamiz!</string>
+    <string name="moments_recap_week_share_text">Xitoy tili, o\'tgan hafta: %1$s</string>
+    <string name="moments_recap_month_share_text">Xitoy tili, o\'tgan oy: %1$s</string>
+    <plurals name="moments_recap_week_days">
+        <item quantity="one">O\'tgan hafta %1$d kun o\'qidingiz.</item>
+        <item quantity="few">O\'tgan hafta %1$d kun o\'qidingiz.</item>
+        <item quantity="many">O\'tgan hafta %1$d kun o\'qidingiz.</item>
+        <item quantity="other">O\'tgan hafta %1$d kun o\'qidingiz.</item>
+    </plurals>
+    <plurals name="moments_recap_month_days">
+        <item quantity="one">O\'tgan oy %1$d kun o\'qidingiz.</item>
+        <item quantity="few">O\'tgan oy %1$d kun o\'qidingiz.</item>
+        <item quantity="many">O\'tgan oy %1$d kun o\'qidingiz.</item>
+        <item quantity="other">O\'tgan oy %1$d kun o\'qidingiz.</item>
+    </plurals>
+    <plurals name="moments_recap_streak">
+        <item quantity="one">%1$d kun ketma-ket o\'qidingiz.</item>
+        <item quantity="few">%1$d kun ketma-ket o\'qidingiz.</item>
+        <item quantity="many">%1$d kun ketma-ket o\'qidingiz.</item>
+        <item quantity="other">%1$d kun ketma-ket o\'qidingiz.</item>
+    </plurals>
+</resources>

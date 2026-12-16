@@ -4,6 +4,7 @@ import com.pomp.hskai.core.network.ApiError
 import com.pomp.hskai.core.network.ApiResult
 import com.pomp.hskai.core.network.apiCall
 import com.pomp.hskai.data.api.AndroidStudyPreferencesApi
+import com.pomp.hskai.data.api.MomentAckDto
 import com.pomp.hskai.data.api.StudyPreferencesRequestDto
 import com.pomp.hskai.domain.model.CourseStudySetup
 
@@ -24,6 +25,62 @@ class StudyPreferencesRepository(
 
     suspend fun setDailyGoalXp(value: Int): ApiResult<CourseStudySetup> =
         update(dailyGoalXp = value)
+
+    /**
+     * Reports a moment (ALR-15) and, on its goal screen, saves the streak goal
+     * in the same call, exactly as the Mini App's preferences call does. The
+     * result is the streak goal the server now holds, so the goal screen can
+     * tell a saved choice from a refused one.
+     */
+    suspend fun reportMoment(
+        key: String,
+        action: String,
+        streakTargetDays: Int? = null,
+        card: String? = null,
+    ): ApiResult<Int?> {
+        val token = when (val result = accessToken()) {
+            is ApiResult.Failure -> return result
+            is ApiResult.Success -> result.value
+        }
+        val result = apiCall {
+            api.setStudyPreferences(
+                authorization = "Bearer $token",
+                body = StudyPreferencesRequestDto(
+                    streakTargetDays = streakTargetDays,
+                    moment = MomentAckDto(key = key, action = action, card = card),
+                ),
+            )
+        }
+        if (result is ApiResult.Failure) {
+            if (result.error is ApiError.SessionExpired) onSessionExpired()
+            return result
+        }
+        val payload = (result as ApiResult.Success).value
+        if (!payload.ok) return ApiResult.Failure(ApiError.Unknown)
+        return ApiResult.Success(payload.streakTargetDays)
+    }
+
+    /**
+     * ALR-05: the Pro learner's monthly repair. True only when the server
+     * restored the streak; a refusal (409) or a failed call leaves it broken.
+     */
+    suspend fun repairStreak(): Boolean {
+        val token = when (val result = accessToken()) {
+            is ApiResult.Failure -> return false
+            is ApiResult.Success -> result.value
+        }
+        val result = apiCall {
+            api.setStudyPreferences(
+                authorization = "Bearer $token",
+                body = StudyPreferencesRequestDto(streakRepair = true),
+            )
+        }
+        if (result is ApiResult.Failure) {
+            if (result.error is ApiError.SessionExpired) onSessionExpired()
+            return false
+        }
+        return (result as ApiResult.Success).value.ok
+    }
 
     suspend fun lastSetupPromptAskedAtMillis(): Long? = try {
         readLastSetupPromptAskedAtMillis()

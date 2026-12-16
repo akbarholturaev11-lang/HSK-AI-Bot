@@ -72,7 +72,9 @@ class MiniAppRequestLoadTests(unittest.TestCase):
         # Only actual checkout navigation suppresses the exit ping.
         self.assertIn('openDict:function(){RESOURCE.open("dict")}', COURSE)
         self.assertIn(
-            "beginInternalNavigation();\n    setTimeout(function(){location.href=url},40)",
+            # NXT-019: the redirect now lives in openSubscriptionPage(), shared by the
+            # paywall and the inline Pro sheet fallback.
+            "beginInternalNavigation();\n  setTimeout(function(){location.href=url},40)",
             COURSE,
         )
 

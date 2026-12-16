@@ -871,6 +871,7 @@ def create_android_features_router(
                     watched_seconds=payload.watched_seconds,
                     level=level,
                     lesson_order=payload.lesson_order,
+                    client="android",
                 )
                 # `record_view` withholds "ok" for two different reasons: the
                 # ad is missing (an error) or it was not watched long enough
@@ -1042,7 +1043,7 @@ def create_android_features_router(
             async with session_factory() as session:
                 actor = await _actor(session, request)
                 result = await StudyMiniAppService(session).get_profile_payload(
-                    actor
+                    actor, include_accuracy=request.headers.get("X-HSK-Profile") != "compact",
                 )
                 await session.commit()
             return _service_response(result)
@@ -1074,7 +1075,7 @@ def create_android_features_router(
                 profile.avatar_key = avatar_key
                 await session.flush()
                 result = await StudyMiniAppService(session).get_profile_payload(
-                    user
+                    user, include_accuracy=request.headers.get("X-HSK-Profile") != "compact",
                 )
                 await session.commit()
             return _service_response(result)
@@ -2179,6 +2180,8 @@ def create_android_features_router(
                             {"hanzi": entry.hanzi, "correct": entry.correct}
                             for entry in payload.results
                         ],
+                        # Bu mashqlarni klient baholaydi.
+                        source="practice",
                     )
                 await session.commit()
             return JSONResponse(

@@ -238,29 +238,16 @@ class LifecycleChecks:
         self.assertFalse((await self._rows(PREF))[0]['master_enabled'])
         self.assertEqual(await self._rows(CAP),[])
 
-    async def test_telegram_sender_honors_fresh_smart_off_even_if_legacy_flag_is_stale_on(self):
-        await self._progress(enabled=True,selected=time(14),offset=0)
-        await self.send(self.body(master_enabled=False),tg=True)
-        async with self.sessions.begin() as s:
-            await s.execute(update(User).where(User.id==1).values(status='active'))
-            await s.execute(update(CourseProgress).where(CourseProgress.user_id==1).values(reminder_enabled=True))
-        now=datetime(2026,10,28,14,0,tzinfo=timezone.utc)
-        async with self.sessions() as s:
-            bot=AsyncMock()
-            with patch('app.services.course_reminder_service.datetime',wraps=datetime) as clock:
-                clock.now.return_value=now
-                await CourseReminderService(s).send_due_reminders(bot)
-            bot.send_message.assert_not_awaited()
+    def test_the_legacy_study_senders_are_gone(self):
+        # D38: Smart is the only study reminder; no server legacy sender is left
+        # that could need the sticky veto.
+        self.assertFalse(hasattr(CourseReminderService, "send_due_reminders"))
+        self.assertFalse(hasattr(AndroidRealtimePushService, "send_due_study"))
 
-    async def test_android_sender_vetoes_off_without_enrolling_other_owner(self):
+    async def test_android_off_is_a_veto_without_enrolling_other_owner(self):
         await self.seed();await self.send(self.body(master_enabled=False))
-        async with self.sessions.begin() as s:
-            await s.execute(update(AndroidPushToken).values(study_reminders_enabled=True))
-        settings=SimpleNamespace(ANDROID_PUSH_STUDY_ENABLED=True,ANDROID_FCM_PROJECT_ID='qa-only')
         async with self.sessions() as s:
-            service=AndroidRealtimePushService(s,settings);service.push.send_batch=AsyncMock(return_value=[])
-            self.assertEqual(await service.send_due_study(datetime(2026,10,28,20,59,tzinfo=timezone.utc)),0)
-            service.push.send_batch.assert_not_awaited()
+            self.assertTrue(await SmartReminderLifecycleService(s).legacy_veto(2,'android',device_id='device-2'))
         # No Smart state is created for a non-Smart account lifecycle event.
         async with self.sessions.begin() as s:
             await SmartReminderLifecycleService(s).invalidate(3,reason='session_logout',device_id='device-3')
@@ -268,12 +255,8 @@ class LifecycleChecks:
 
     async def test_legacy_os_study_denial_veto_is_independent_of_account_notices(self):
         await self.seed(study_allowed=False)
-        settings=SimpleNamespace(ANDROID_PUSH_STUDY_ENABLED=True,ANDROID_FCM_PROJECT_ID='qa-only')
         async with self.sessions() as session:
-            service=AndroidRealtimePushService(session,settings)
-            service.push.send_batch=AsyncMock(return_value=[])
-            self.assertEqual(await service.send_due_study(datetime(2026,10,28,20,59,tzinfo=timezone.utc)),0)
-            service.push.send_batch.assert_not_awaited()
+            self.assertTrue(await SmartReminderLifecycleService(session).legacy_veto(2,'android',device_id='device-2'))
             self.assertTrue((await session.get(AndroidPushToken,'device-2')).notifications_allowed)
         self.assertEqual(await self._rows(PREF),[])
 

@@ -73,7 +73,8 @@ EXPECTED_GENERATED_CALLS = {
     "hsk_course_dictionary_fast_writer_previous": 1,
     "hsk_course_pronunciation_skip": 2,  # + UIUX-008 picture deck Skip
     "hsk_common_action_exit": 1,
-    "hsk_course_streak_display_many": 1,
+    # ALR-16 parity: the streak moment week row reuses the generated day label.
+    "hsk_course_streak_display_many": 2,
     "hsk_course_subscription_page_payment_approved_title": 2,  # Notification and native Inbox.
     "hsk_course_mistakes_page_sources_recognition": 2,
     "hsk_course_android_profile_avatar_edit_note": 1,

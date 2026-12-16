@@ -53,6 +53,8 @@ import com.pomp.hskai.core.design.components.HskFadeIn
 import com.pomp.hskai.core.design.components.HskPrimaryButton
 import com.pomp.hskai.core.design.components.HskStreakCelebration
 import com.pomp.hskai.core.design.components.hskPlayCue
+import com.pomp.hskai.feature.moments.StreakMomentScreen
+import com.pomp.hskai.feature.moments.StreakMoments
 import kotlinx.coroutines.delay
 
 /**
@@ -68,6 +70,15 @@ internal fun PracticeStreakStep(
     outcome: PracticeCompletionOutcome,
     onDone: () -> Unit,
 ) {
+    // ALR-16/16b: the same full-screen moment a lesson draws, in place of
+    // the flame screen: the server's ignition, or the daily layout.
+    val moment = remember(outcome) {
+        StreakMoments.afterCompletion(outcome.gamification, duplicate = outcome.isDuplicate)
+    }
+    if (moment != null) {
+        StreakMomentScreen(moment = moment, onDone = onDone)
+        return
+    }
     // The same close-up a lesson's streak opens with: the caped panda flies
     // up through the sky and lands, then the flame screen comes in.
     var revealed by remember(outcome) { mutableStateOf(false) }

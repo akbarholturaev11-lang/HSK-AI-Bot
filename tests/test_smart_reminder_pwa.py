@@ -116,6 +116,32 @@ class SmartReminderPwaDeliveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([notice.source for notice in notices], ["smart_pwa"])
         self.assertEqual(outbox, [])
 
+    async def test_review_reminder_push_opens_practice_and_the_inbox_keeps_the_count(self):
+        from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+        from app.db.models.course_word_mastery import CourseWordMastery
+        async with self.case.sessions.begin() as session:
+            job = await session.get(SmartReminderJob, self.job_id)
+            await session.execute(update(CourseMiniAppProfile).where(CourseMiniAppProfile.user_id == 1).values(
+                current_streak=0, last_activity_date=job.local_day - timedelta(days=1)))
+            if await session.scalar(select(CourseMiniAppProfile.user_id).where(CourseMiniAppProfile.user_id == 1)) is None:
+                session.add(CourseMiniAppProfile(user_id=1, current_streak=0, timezone_offset_minutes=0,
+                                                 last_activity_date=job.local_day - timedelta(days=1)))
+            session.add_all([CourseWordMastery(user_id=1, skill="recognition", zh=zh, box=1, due_on=job.local_day,
+                                               correct_count=1, wrong_count=0, last_result_at=self.tick)
+                             for zh in ("你", "好", "我", "们", "他")])
+        sender = AsyncMock(return_value=201)
+        result = await self._dispatch(sender)
+        self.assertEqual(result.reason, "pwa_provider_accepted")
+        payload = json.loads(sender.await_args.args[1])
+        self.assertEqual(payload["url"], "/iphone-pwa/course?tab=mashq")
+        async with self.case.sessions() as session:
+            job = await session.get(SmartReminderJob, self.job_id)
+            notice = (await session.scalars(select(CourseUserNotification).where(
+                CourseUserNotification.dedupe_key == "job:" + self.job_id))).one()
+        self.assertTrue(job.content_key.startswith("review."))
+        self.assertEqual(notice.params["words"], 5)
+        self.assertIn("5", payload["body"] + payload["title"])
+
     async def test_job_is_not_sent_before_its_scheduled_time(self):
         # Regression: a future job must never dispatch early. A reminder
         # cannot be scheduled *outside* its UTC/local-day window. The former

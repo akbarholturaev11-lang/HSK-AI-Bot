@@ -177,8 +177,9 @@ observation timestamps, expiry, cohort generation or posting authority.
 GET creates nothing. Missing state is generation/protocol `0`, unknown nullable
 flags, no timestamps and `fresh=false`. The response always includes
 `observation_only=true` and `dispatch_allowed=false`. `fresh` means the
-observation is within its auth-bounded interval, not that a device is eligible
-for new study delivery. No device IDs or credentials are returned.
+observation is less than 20 hours old and not expired (the phone reports
+again when it is false), not that a device is eligible for new study delivery.
+No device IDs or credentials are returned.
 
 PATCH requires all four fields:
 
@@ -190,8 +191,10 @@ PATCH requires all four fields:
 | `study_notifications_allowed` | JSON boolean or null reporting study-channel capability separately from account notices and study consent. |
 
 The server increments observation generation and sets `observed_at` and
-`expires_at`; expiry is the earlier of the verified access-bearer deadline and
-current native-session deadline. No arbitrary product TTL is introduced.
+`expires_at`. A write needs a valid access bearer; expiry is the earlier of
+`observed_at` + 36 hours and the current native-session deadline (2026-12-14,
+ALR-14 b: bound to the 15-minute bearer, no Android review, plan and claim
+could ever overlap; see `openspec/changes/smart-reminder-android-delivery`).
 Stale/saturated generation returns `409 smart_capability_generation_conflict`.
 An unknown permission cannot replace a known denial (`409
 smart_capability_denial_unresolved`); a fresh explicit boolean observation is

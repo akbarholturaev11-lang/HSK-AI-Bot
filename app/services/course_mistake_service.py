@@ -1602,6 +1602,7 @@ class CourseMistakeService:
                             user,
                             skill=skill,
                             results=[{"hanzi": row.zh, "correct": True} for row in group],
+                            source="mistake_review",
                         )
         except Exception:  # noqa: BLE001
             logger.exception("Word mastery hand-off failed for user %s", getattr(user, "id", None))

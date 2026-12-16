@@ -14,6 +14,7 @@ from app.db.models.subscription_entry_event import SubscriptionEntryEvent as Ent
 from app.db.models.user import User
 from app.services.admin_miniapp_service import _payment_user_join
 from app.services.hsk30_unlock_service import HSK30_UNLOCK_PLAN_TYPE
+from app.services.lava.ledger import GRANTED_STATUSES
 from app.services.subscription_currency_service import DEFAULT_USD_CNY_RATE, DEFAULT_VISA_LOCAL_RATES
 from app.services.subscription_entry_analytics_service import SubscriptionEntryAnalyticsService as Sources
 
@@ -74,22 +75,29 @@ def approved_history(now):
             Payment.payment_status=='approved',Payment.plan_type!=HSK30_UNLOCK_PLAN_TYPE,at<=now).subquery()
 
 
+# Open and lost chargebacks keep the revocation; a won one restores the days,
+# approves the payment again and clears revoked_at (lava ledger.close_chargeback).
+LAVA_CHARGEBACKS = ('chargeback_open', 'chargeback_lost')
+
+
 async def lava_metrics(db, *, since, now, platform="overall"):
     """lava.top lifecycle counts. Refunded/chargeback payments are already
     excluded from approved revenue because their status is not approved."""
     scope = [] if platform == "overall" else [LavaInvoice.source == LAVA_PLATFORM_SOURCES[platform]]
     active=int(await db.scalar(select(func.count(LavaInvoice.id)).where(
-        LavaInvoice.kind.in_(('first','external')),LavaInvoice.status=='paid',
+        LavaInvoice.kind.in_(('first','external')),LavaInvoice.status.in_(GRANTED_STATUSES),
         or_(LavaInvoice.subscription_status.is_(None),LavaInvoice.subscription_status=='active'),
         *scope)) or 0)
     row=(await db.execute(select(
-        func.count().filter(and_(LavaInvoice.kind=='renewal',LavaInvoice.status=='paid',
+        func.count().filter(and_(LavaInvoice.kind=='renewal',LavaInvoice.status.in_(GRANTED_STATUSES),
                                  *_window(LavaInvoice.paid_at,since,now))),
         func.count().filter(and_(LavaInvoice.kind!='renewal',LavaInvoice.subscription_status=='cancelled',
                                  *_window(LavaInvoice.cancelled_at,since,now))),
         func.count().filter(and_(LavaInvoice.status=='refunded',*_window(LavaInvoice.revoked_at,since,now))),
-        func.count().filter(and_(LavaInvoice.status.like('chargeback%'),
-                                 *_window(LavaInvoice.updated_at,since,now)))).select_from(LavaInvoice).where(*scope))).one()
+        # A chargeback is dated by its opening (revoked_at), not by the row's
+        # last update; a won chargeback restored the payment and is not one.
+        func.count().filter(and_(LavaInvoice.status.in_(LAVA_CHARGEBACKS),
+                                 *_window(LavaInvoice.revoked_at,since,now)))).select_from(LavaInvoice).where(*scope))).one()
     return {'active_subscriptions':active,'renewals':int(row[0] or 0),'cancelled':int(row[1] or 0),
             'refunded':int(row[2] or 0),'chargebacks':int(row[3] or 0)}
 

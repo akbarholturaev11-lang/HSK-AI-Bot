@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import date
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
 
 from sqlalchemy import select
 
@@ -14,6 +14,7 @@ from app.db.models.user import User
 from app.services.account_identity import owner_clause
 from app.repositories.course_lesson_repo import CourseLessonRepository
 from app.repositories.course_progress_repo import CourseProgressRepository
+from app.services import course_year_review
 from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_levels import (
     content_level,
@@ -185,16 +186,6 @@ class DesktopCourseService:
             "".join(part[:1].upper() for part in display_name.split()[:2]) or "阿"
         )[:2]
 
-    def _avatar_url(self, user) -> str:
-        telegram_id = int(getattr(user, "telegram_id", 0) or 0)
-        if telegram_id <= 0:
-            return ""
-        raw_base = str(getattr(self.settings, "MINI_APP_BASE_URL", "") or "").strip()
-        parsed = urlsplit(raw_base)
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            return ""
-        return f"{parsed.scheme}://{parsed.netloc}/api/v3/avatar/{telegram_id}"
-
     @staticmethod
     def _read_json(path: Path, *, error_code: str) -> dict[str, Any]:
         try:
@@ -323,11 +314,24 @@ class DesktopCourseService:
             "week_start": gamification.get("week_start"),
             "week_activity_dates": gamification.get("week_activity_dates", []),
             "reward_chest": gamification.get("reward_chest"),
+            # ALR-05: the freeze reserve, covered days this week and the Pro repair.
+            "streak_freezes": gamification.get("streak_freezes"),
+            "streak_repair": gamification.get("streak_repair"),
+            # ALR-22: the Android widget's panda looks and special state.
+            "widget_looks": gamification.get("widget_looks"),
+            "widget_special": gamification.get("widget_special"),
+            # ALR-15/16: the same pending once-only moment as the Mini App map,
+            # so the Android course home can show a streak started elsewhere.
+            # ALR-30: and the same recap badge for the course map.
+            **(await course_year_review.home_state(
+                self.session, user.id, profile, date.fromisoformat(gamification["local_date"]),
+                gamification.get("moment"),
+            )),
         }
         data["user"] = {
             "name": display_name,
             "avatar": self._initials(display_name),
-            "avatar_url": self._avatar_url(user),
+            "avatar_url": "",
             "language": language,
             "is_paid": is_paid,
             "access_state": access_state,

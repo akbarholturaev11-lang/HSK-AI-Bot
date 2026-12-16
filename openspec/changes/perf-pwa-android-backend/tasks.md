@@ -1143,7 +1143,7 @@ Keep a change only if outcomes are preserved. Revert the affected package if
 delivery, access, account isolation, progress or billing changes. No production
 configuration, paid service or schema change is implied by this audit.
 
-- [ ] 4.7 Remove avoidable scheduler reads first.
+- [x] 4.7 Remove avoidable scheduler reads first.
   `app/main.py:540` runs the scheduler after each 60 s sleep. In an isolated
   PostgreSQL 15 fixture at Thursday 12:35 UTC, 1,000 active learners with
   progress returned 1,000 joined rows for a Monday-only report. Another
@@ -1161,7 +1161,7 @@ configuration, paid service or schema change is implied by this audit.
     restart and repeated ticks. Keep Smart routing, holdouts and ranking.
     Reuse NXT-017 pool evidence without assuming these reads caused a timeout.
 
-- [ ] 4.8 Avoid computing profile history when its result is unused.
+- [x] 4.8 Avoid computing profile history when its result is unused.
   During 2026-12-08 through 12 UTC, Railway recorded 500 successful profile
   GETs (428 Android, 40 PWA, 32 Telegram). Each calls
   `study_miniapp_service.py:141`. Two ordered reads in
@@ -1175,7 +1175,7 @@ configuration, paid service or schema change is implied by this audit.
   Verify unchanged visible profile and access, no history reads on the light
   path, and legacy accuracy parity on empty, mixed and large histories.
 
-- [ ] 4.9 Remove duplicate dictionary bytes and measure optional assets.
+- [x] 4.9 Remove duplicate dictionary bytes and measure optional assets.
   WebKit warmed the same `/hsk-words.js` twice, 50,509 bytes each, with
   version keys 20260720 and 20260905. Align the public asset version in
   Dictionary, Recognition and Pronunciation. Test one fetch per version,
@@ -1186,7 +1186,7 @@ configuration, paid service or schema change is implied by this audit.
   examples and offline availability. Keep useful downloads. Assess smaller
   promo images separately against actual displays and conversions.
 
-- [ ] 4.10 Bound wasted speech work across client and server.
+- [x] 4.10 Bound wasted speech work across client and server.
   On 2026-12-12 UTC the three pronunciation endpoints returned 44 HTTP 499
   and 24 HTTP 504 among 129 requests. Android read timeout is 30 s and
   `voice_practice_service.py:1535` allows 35 s for transcription.
@@ -1199,8 +1199,61 @@ configuration, paid service or schema change is implied by this audit.
   Compare successful verdicts and attempts per verdict across all three
   clients. Keep audio, transcripts and personal identifiers out of metrics.
 
-Analytics Impact: planning only. No event or funnel changes.
-Monitoring Impact: aggregate observations only. No new logging or collection.
+Implementation evidence (2026-12-14, local acceptance):
+- 4.7: equal PostgreSQL fixtures at an ineligible minute return zero of 1,000
+  trial/lesson-reminder rows and issue zero weekly selects. UTC -5/0/+5/+12,
+  Monday/year rollover, null/old/current/future reset dates and repeat ticks
+  preserve recipients and writes.
+- 4.8: 5,000 history rows become 5,016 returned rows / 24.15 ms before and
+  16 rows / 5.63 ms after (local median). Compact responses skip two SELECTs.
+  Other data/subscription remain equal; legacy callers retain full accuracy.
+- 4.9: all word consumers share a version, saving a duplicate 50,509-byte
+  compressed read. On-demand extra data delayed detail from 2.97 to 6.89 s
+  without speeding the list, so retain background loading. An open word now
+  refreshes when late examples arrive. Unmeasured promo media remain.
+- 4.10: stalled primary/working synthetic backup previously failed at 35.04 s,
+  now returns a verdict at 14.63 s. Both stalled stop at 24.01 instead of
+  35.03 s. No DB transaction during inference. Success has one usage row,
+  timeout none. 500 phrases / four concurrent requests each leave zero
+  locks instead of 500 while preserving 500 syntheses.
+- The Telegram-photo endpoint, lookup, disk cache and permanent per-ID locks
+  are removed. Legacy Desktop keeps an empty avatar_url. Local initials and
+  presets remain. No stored production files or DB data were deleted.
+- Local Python startup RSS is 243 to 230 MiB. SDKs loaded during actual use
+  can reduce this difference; do not forecast bill savings from startup RSS.
+
+Checkboxes record implemented, locally tested changes. Actual deployed
+cost/latency, real-provider disconnect billing and physical-device evidence
+remain open under 5.1.
+
+Analytics Impact: no event/funnel writer changes.
+Monitoring Impact: provider/outcome/elapsed-only pronunciation timing logs.
+Exact changed-source reviews live in the analytics coverage registry.
+
+### 2026-12-14 regression reconciliation and remaining acceptance
+
+Old smoke tests expected the removed full-height profile card/desktop chips
+and former public-download API. Current tests use the profile carousel,
+test_miniapp_app_routing.py and test_desktop_download_page.py. Obsolete tests
+were removed, not counted as passing. The replacement map and preserved
+transport/ownership expectations are in knowledge/bugs/learner-resource-cost.md.
+A real deep-link defect was repaired: async profile replacement lost focus.
+Restore it only when the previous card was detached, the profile is open and
+the body has unclaimed focus.
+
+iOS 26.4 iPhone 17 simulator WKWebView, 402 px, 150 ms / 1.6 Mbps, three
+cold runs each against 23ded9554: median FCP 1681 to 800 ms, course ready
+3770 to 3552 ms, 63 lesson nodes and zero JS errors in all six runs.
+One new FCP is 1717 ms. Icons regress 3163 to 4117 ms. Prioritizing icons
+regressed course readiness, so reject that experiment.
+A separate 390 px lab has WebKit 1647.5 to 716 ms FCP, but Chromium readiness
+4027.5 to 4197 ms and warm 999.5 to 1108 ms. Do not claim every device meets
+1500 ms or every metric improved.
+
+Keep NXT-001 at VERIFY for physical Home Screen/Android QA, live lesson-start
+p95, comparable deployed RAM/cost and real-provider disconnect outcomes.
+Local report/raw data live under output/performance-audit-20261213/.
+
 
 ## 5. Owner acceptance
 

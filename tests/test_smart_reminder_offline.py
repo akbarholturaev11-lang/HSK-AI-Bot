@@ -19,7 +19,7 @@ from pydantic import ValidationError
 from app.services.smart_reminder_offline import (
     CircularNeighbors, Dataset, OfflineError, Snapshot, VERSION, _sample, clock_error, evaluate_dataset,
 )
-from app.services.smart_reminder_policy import PolicyContext, VerifiedStudy
+from app.services.smart_reminder_policy import APPROVED_HABIT_CALIBRATION, PolicyContext, VerifiedStudy
 from scripts import smart_reminder_offline_eval as cli
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,7 +66,7 @@ class OfflineModelTests(unittest.TestCase):
         self.assertEqual(report['overall']['rules_mae_minutes'],60)
         self.assertEqual(report['overall']['model_mae_minutes'],0)
         self.assertEqual(report['overall']['model_minus_rules_minutes'],-60)
-        self.assertEqual(report['habit_version'],'smart-habit-interval-v1')
+        self.assertEqual(report['habit_version'],APPROVED_HABIT_CALIBRATION.version)
         self.assertEqual(report['cohorts']['learner_history']['unseen']['accounts'],2)
         self.assertFalse(report['ml_ready']);self.assertFalse(report['dispatch_allowed'])
         self.assertIn('unavailable',report['learning_benefit'])

@@ -24,13 +24,14 @@ QA_ENVIRONMENT = "qa"
 QA_HOST = "postgres.railway.internal"
 QA_DATABASE = "railway"
 EXPECTED_BASELINE = "0102_payment_review_preview"
-EXPECTED_HEAD = "0165_feedback_submitted_platform"
+EXPECTED_HEAD = "0171_course_streak_freeze"
 # These reviewed migrations create tables unconditionally. Defer their DDL
 # until after the empty ORM baseline is stamped; never precreate and then skip
 # their migrations. This list is reviewed alongside EXPECTED_HEAD.
 MIGRATION_CREATED_TABLES = frozenset({
     "smart_reminder_baseline_members", "smart_reminder_baseline_totals",
     "smart_reminder_analysis_events", "smart_reminder_analysis_monthly",
+    "smart_reminder_analysis_situation_monthly",
     "smart_reminder_analysis_checkpoints",
     "smart_reminder_reservation_observations",
     "smart_reminder_android_grants",
@@ -54,7 +55,7 @@ MIGRATION_CREATED_TABLES = frozenset({
     "learner_pwa_push_subscriptions", "learner_pwa_push_outbox",
     "admin_pwa_mcp_audit", "admin_pwa_mcp_quotas",
     "diagnostic_incidents", "diagnostic_receipts",
-    "course_adaptive_plans", "course_exercise_receipts",
+    "course_adaptive_plans", "course_exercise_receipts", "course_word_review_daily",
 })
 
 

@@ -78,6 +78,16 @@ spec_baseline_recheck = importlib.util.spec_from_file_location("analysis_0163", 
     "alembic/versions/0163_smart_baseline_recheck.py")
 baseline_recheck_migration = importlib.util.module_from_spec(spec_baseline_recheck)
 spec_baseline_recheck.loader.exec_module(baseline_recheck_migration)
+spec_situation = importlib.util.spec_from_file_location("analysis_0168", Path(__file__).resolve().parents[1] /
+    "alembic/versions/0168_smart_analysis_situation.py")
+situation_migration = importlib.util.module_from_spec(spec_situation)
+spec_situation.loader.exec_module(situation_migration)
+spec_followup = importlib.util.spec_from_file_location("analysis_0169", Path(__file__).resolve().parents[1] /
+    "alembic/versions/0169_smart_followup_shadow.py")
+followup_migration = importlib.util.module_from_spec(spec_followup)
+spec_followup.loader.exec_module(followup_migration)
+from app.db.models.smart_reminder_analysis import SmartReminderAnalysisSituationMonthly
+SITUATION = SmartReminderAnalysisSituationMonthly.__table__
 from app.db.models.smart_reminder_analysis import SmartReminderBaselineMember, SmartReminderBaselineTotal
 BASELINE_MEMBER, BASELINE_TOTAL = SmartReminderBaselineMember.__table__, SmartReminderBaselineTotal.__table__
 from app.db.models.smart_reminder_analysis import SmartReminderAnalysisCheckpoint
@@ -101,6 +111,7 @@ class AnalysisChecks:
         async with self.sessions.begin() as session:
             await session.execute(update(JOB).values(created_at=self.moment, updated_at=self.moment))
         async with self.engine.begin() as c:
+            await c.run_sync(SITUATION.drop)
             await c.run_sync(CHECKPOINT.drop)
             await c.run_sync(BASELINE_MEMBER.drop)
             await c.run_sync(BASELINE_TOTAL.drop)
@@ -129,7 +140,11 @@ class AnalysisChecks:
                 pwa_analysis_migration.upgrade()
                 checkpoint_migration.upgrade()
                 baseline_recheck_migration.upgrade()
+                situation_migration.upgrade()
+                followup_migration.upgrade()
             else:
+                followup_migration.downgrade()
+                situation_migration.downgrade()
                 baseline_recheck_migration.downgrade()
                 checkpoint_migration.downgrade()
                 pwa_analysis_migration.downgrade()
@@ -370,6 +385,133 @@ class AnalysisChecks:
     def _run_migration(connection, action):
         with Operations.context(MigrationContext.configure(connection)):
             action()
+
+    async def pwa_accepted(self, content_key):
+        device_id, attempt_id = "pwa-situation-device", str(uuid4())
+        async with self.sessions.begin() as session:
+            session.add(android.DesktopDevice(id=device_id, user_id=1, platform="pwa",
+                installation_key_hash="s" * 64, app_version="synthetic"))
+            await session.flush()
+            await session.execute(update(JOB).where(JOB.c.id == self.case.job_id).values(
+                state="provider_accepted", policy_version="smart-pwa-v1", content_key=content_key,
+                selected_channel="pwa", selected_device_id=device_id, updated_at=self.moment))
+            await session.execute(insert(ATTEMPT).values(
+                id=attempt_id, job_id=self.case.job_id, attempt_key="s" * 64,
+                channel="pwa", device_id=device_id, grant_epoch=1,
+                state="provider_accepted", prepared_at=self.moment-timedelta(seconds=2),
+                started_at=self.moment-timedelta(seconds=1), resolved_at=self.moment,
+                expires_at=self.moment+timedelta(minutes=5), reason_code="pwa_provider_accepted"))
+
+    async def test_alr12b_delivered_attempts_are_split_by_copy_situation_only(self):
+        await self.pwa_accepted("slipping.v2")
+        self.assertEqual(await self.capture(), 3)
+        self.assertEqual(await self.capture(), 0)  # A replay adds nothing anywhere.
+        split = [(r["situation"], r["stage"], r["channel"], r["fact_count"]) for r in await self.rows(SITUATION)]
+        self.assertEqual(split, [("slipping", "provider_accepted", "pwa", 1)])  # Not reserved/in_flight.
+        self.assertEqual(sum(r["fact_count"] for r in await self.rows(MONTHLY)), 3)  # Totals unchanged.
+
+    async def test_alr12b_custom_or_unknown_copy_is_counted_as_none(self):
+        for key in (None, "unknown.v1", "slipping.v99"):
+            with self.subTest(key=key):
+                async with self.sessions.begin() as session:
+                    for table in (SITUATION, MONTHLY, EVENT, CHECKPOINT, ATTEMPT):
+                        await session.execute(delete(table))
+                    await session.execute(delete(android.DesktopDevice.__table__).where(
+                        android.DesktopDevice.id == "pwa-situation-device"))
+                await self.pwa_accepted(key)
+                await self.capture()
+                self.assertEqual([r["situation"] for r in await self.rows(SITUATION)], ["none"])
+
+    async def test_alr12b_backfill_rebuilds_the_writer_buckets_and_populated_downgrade_refuses(self):
+        await self.pwa_accepted("habit.v3")
+        await self.capture()
+        written = [dict(r) for r in await self.rows(SITUATION)]
+        with self.assertRaisesRegex(RuntimeError, "Refusing populated Smart situation"):
+            async with self.engine.begin() as connection:
+                def down(sync_connection):
+                    with Operations.context(MigrationContext.configure(sync_connection)):
+                        situation_migration.downgrade()
+                await connection.run_sync(down)
+        async with self.sessions.begin() as session:
+            await session.execute(delete(SITUATION))
+        def roundtrip(sync_connection):
+            with Operations.context(MigrationContext.configure(sync_connection)):
+                situation_migration.downgrade()
+                situation_migration.upgrade()  # Backfill from the retained raw facts.
+            return compare_metadata(MigrationContext.configure(sync_connection), Base.metadata)
+        async with self.engine.begin() as connection:
+            self.assertEqual(await connection.run_sync(roundtrip), [])
+        self.assertEqual([dict(r) for r in await self.rows(SITUATION)], written)
+
+    async def test_alr12b_situation_buckets_expire_with_the_monthly_totals(self):
+        await self.pwa_accepted("daily.v1")
+        await self.capture()
+        self.moment = self.moment.replace(year=self.moment.year + 1)
+        dry = await self.analysis.retention()
+        self.assertEqual((dry["expired_situation_monthly"], dry["removed_situation_monthly"]), (1, 0))
+        result = await self.analysis.retention(execute=True)
+        self.assertEqual(result["removed_situation_monthly"], 1)
+        self.assertEqual(await self.rows(SITUATION), [])
+
+    async def followup_job(self, *, hours_ago, key="slipping.v1"):
+        """A delivered PWA contact `hours_ago`, in a zone where it is about noon then."""
+        from zoneinfo import ZoneInfo
+        from app.services.smart_reminder_policy import day_window
+        contact = self.moment - timedelta(hours=hours_ago)
+        shift = 12 - contact.hour
+        zone = "Etc/UTC" if shift == 0 else f"Etc/GMT{'-' if shift > 0 else '+'}{abs(shift)}"
+        local_day = contact.astimezone(ZoneInfo(zone)).date()
+        start, end = day_window(zone, local_day.isoformat())
+        await self.pwa_accepted(key)
+        async with self.sessions.begin() as session:
+            await session.execute(update(JOB).where(JOB.c.id == self.case.job_id).values(
+                timezone_name=zone, local_day=local_day, day_start_utc=start, day_end_utc=end))
+            await session.execute(update(ATTEMPT).where(ATTEMPT.c.job_id == self.case.job_id).values(
+                prepared_at=contact - timedelta(seconds=1), started_at=contact, resolved_at=contact))
+        return contact
+
+    def followup(self):
+        from types import SimpleNamespace
+        from app.services.smart_reminder_followup import SmartReminderFollowupShadow
+        settings = SimpleNamespace(SMART_REMINDER_ANALYSIS_ENABLED=True, SMART_REMINDER_FOLLOWUP_SHADOW_ENABLED=True)
+        return SmartReminderFollowupShadow(settings, self.sessions, clock=lambda: self.moment)
+
+    async def test_d39_followup_shadow_records_one_decision_and_sends_nothing(self):
+        contact = await self.followup_job(hours_ago=3.5)
+        before = [await self.rows(t) for t in (JOB, ATTEMPT)]
+        self.assertEqual(await self.followup().tick(), ("followup_shadow_candidate",))
+        self.assertEqual(await self.followup().tick(), ())  # One decision per job.
+        self.assertEqual([await self.rows(t) for t in (JOB, ATTEMPT)], before)  # Nothing sent.
+        fact, = [r for r in await self.rows(EVENT) if r["stage"].startswith("followup_")]
+        self.assertEqual((fact["reason_code"], fact["channel"]), ("followup_candidate", "pwa"))
+        self.assertEqual(fact["occurred_at"].replace(tzinfo=None), (contact + timedelta(hours=3)).replace(tzinfo=None))
+        self.assertIn("followup_shadow_candidate", {r["stage"] for r in await self.rows(MONTHLY)})
+        with self.assertRaisesRegex(RuntimeError, "Refusing populated follow-up shadow downgrade"):
+            async with self.engine.begin() as connection:
+                def down(sync_connection):
+                    with Operations.context(MigrationContext.configure(sync_connection)):
+                        followup_migration.downgrade()
+                await connection.run_sync(down)
+
+    async def test_d39_followup_waits_three_hours_and_only_for_slipping_copy(self):
+        await self.followup_job(hours_ago=2.5)
+        self.assertEqual(await self.followup().tick(), ())
+        async with self.sessions.begin() as session:
+            await session.execute(update(JOB).values(content_key="comeback.v1"))
+        self.moment += timedelta(hours=1)
+        self.assertEqual(await self.followup().tick(), ())
+        self.assertFalse([r for r in await self.rows(EVENT) if r["stage"].startswith("followup_")])
+
+    async def test_d39_study_after_the_first_contact_suppresses_the_followup(self):
+        from app.db.models.course_xp_event import CourseXpEvent
+        contact = await self.followup_job(hours_ago=3.5)
+        at = contact + timedelta(minutes=40)
+        async with self.sessions.begin() as session:
+            session.add(CourseXpEvent(user_id=1, activity_type="lesson", activity_ref="followup-study", xp=10,
+                created_at=at, activity_date=at.date(), week_start=at.date() - timedelta(days=at.weekday())))
+        self.assertEqual(await self.followup().tick(), ("followup_shadow_suppressed",))
+        fact, = [r for r in await self.rows(EVENT) if r["stage"].startswith("followup_")]
+        self.assertEqual(fact["reason_code"], "followup_studied_since_contact")
 
     async def test_pwa_provider_acceptance_is_analyzed_once_and_blocks_evidence_downgrade(self):
         device_id, attempt_id = "pwa-analysis-device", str(uuid4())

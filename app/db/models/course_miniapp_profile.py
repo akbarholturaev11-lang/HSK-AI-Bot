@@ -25,6 +25,8 @@ class CourseMiniAppProfile(Base):
         ),
         CheckConstraint("daily_minutes IN (5, 10, 15, 20, 30)", name="daily_minutes"),
         CheckConstraint("streak_target_days IS NULL OR streak_target_days IN (7, 14, 30, 50)", name="streak_target_days"),
+        # ALR-05: the reserve of streak freezes.
+        CheckConstraint("streak_freezes >= 0 AND streak_freezes <= 2", name="streak_freezes"),
         CheckConstraint(
             "start_mode IN ('lesson_1', 'continue', 'placement')",
             name="start_mode",
@@ -49,6 +51,14 @@ class CourseMiniAppProfile(Base):
     goals_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     # An aspiration only: never a substitute for verified current_streak.
     streak_target_days: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    # ALR-15/16/17: tiny JSON with the pending once-only moment and the key
+    # last reported shown (`app/services/course_moments.py`).
+    moment_state: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    # ALR-05 + ALR-10: the freeze reserve (0..2) and a tiny JSON with the days
+    # a freeze or repair covered, the last repair month, the last broken
+    # streak and the last path chest opened (`app/services/course_streak_freeze.py`).
+    streak_freezes: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    streak_freeze_state: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     daily_minutes: Mapped[int] = mapped_column(Integer, default=10, nullable=False)
     start_mode: Mapped[str] = mapped_column(String(24), default="continue", nullable=False)
     # Onboardingdagi "nimaga urg'u beraylik" javobi. Kuzatilgan zaiflikning
