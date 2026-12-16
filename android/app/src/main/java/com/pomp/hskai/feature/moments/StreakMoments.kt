@@ -32,7 +32,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -245,17 +248,30 @@ internal fun StreakMomentScreen(
         environment?.fire(key, "shown")
     }
 
+    // ALR-29: a lit moment (every later day, a freeze, a goal, a record) is
+    // hybrid on white; the ignition and the goal step keep the dark layout.
+    val hybrid = !moment.isIgnite && !goalStep
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MomentBg),
+            .background(if (hybrid) Color.White else MomentBg),
     ) {
-        Box(
+        if (!hybrid) Box(
             modifier = Modifier
                 .fillMaxSize()
                 .alpha(heatShown)
                 .background(Brush.verticalGradient(0f to MomentHeat, 0.46f to MomentHeat.copy(alpha = 0f))),
         )
+        val finishLit = {
+            when {
+                moment.key == null -> onDone()
+                moment.askGoal -> goalStep = true
+                else -> {
+                    environment?.fire(moment.key, "close")
+                    onDone()
+                }
+            }
+        }
         if (goalStep && moment.key != null) {
             GoalScene(
                 moment = moment,
@@ -263,20 +279,10 @@ internal fun StreakMomentScreen(
                 onHeat = { heat = it },
                 onDone = onDone,
             )
+        } else if (hybrid) {
+            HybridLitScene(moment = moment, onFinish = finishLit)
         } else {
-            IgniteScene(
-                moment = moment,
-                onFinish = {
-                    when {
-                        moment.key == null -> onDone()
-                        moment.askGoal -> goalStep = true
-                        else -> {
-                            environment?.fire(moment.key, "close")
-                            onDone()
-                        }
-                    }
-                },
-            )
+            IgniteScene(moment = moment, onFinish = finishLit)
         }
     }
 }
@@ -527,6 +533,190 @@ private fun IgniteScene(moment: StreakMoment, onFinish: () -> Unit) {
     }
 }
 
+/**
+ * ALR-29: a lit streak moment in the hybrid layout, the same sequence as the
+ * web's `playLit`: the count rolls, the label, the Panda's short line, the
+ * week and today's dot, then share and the button. Reduced motion shows it
+ * at once. The canonical Panda jumps onto its pedestal with the rays.
+ */
+@Composable
+private fun HybridLitScene(moment: StreakMoment, onFinish: () -> Unit) {
+    val environment = LocalStreakMoments.current
+    val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    val motion = remember { motionEnabled() }
+    val look = HybridLooks.streak(moment.kind)
+
+    val momentLine = StreakMoments.line(moment)
+    val line = if (momentLine == MomentLine.RECORD) {
+        stringResource(R.string.moments_line_record, moment.to)
+    } else {
+        stringResource(lineRes(momentLine))
+    }
+    val label = stringResource(dayLabelRes(moment.to))
+    val ctaText = stringResource(
+        when {
+            moment.kind == StreakMoment.Kind.GOAL_REACHED && moment.askGoal -> R.string.moments_next_goal
+            StreakMoments.saysTomorrow(moment) -> R.string.moments_tomorrow
+            else -> R.string.moments_back
+        },
+    )
+    val shareText = stringResource(R.string.moments_share_day, moment.to, label)
+    val weekLabels = stringArrayResource(R.array.profile_week_days)
+
+    var rolled by remember(moment) { mutableStateOf(false) }
+    var labelIn by remember(moment) { mutableStateOf(false) }
+    var lineIn by remember(moment) { mutableStateOf(false) }
+    var weekIn by remember(moment) { mutableStateOf(false) }
+    var todayOn by remember(moment) { mutableStateOf(false) }
+    var ready by remember(moment) { mutableStateOf(false) }
+
+    BackHandler {
+        // Like any reward, the moment is left only through its own button.
+        if (ready) onFinish()
+    }
+
+    LaunchedEffect(moment) {
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        launch { hskPlayCue(context, HskCue.STREAK) }
+        if (!motion) {
+            rolled = true; labelIn = true; lineIn = true; weekIn = true; todayOn = true; ready = true
+            return@LaunchedEffect
+        }
+        delay(450); rolled = true
+        delay(200); labelIn = true
+        delay(170); lineIn = true
+        delay(180); weekIn = true
+        delay(300); todayOn = true
+        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        delay(350); ready = true
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        StoryHero(
+            pal = look.pal,
+            scene = look.scene,
+            cue = moment.key ?: "streak-${moment.to}",
+            motionOff = !motion,
+            toWhite = true,
+            pandaBottom = 28.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.44f),
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            RollingCount(
+                from = moment.from,
+                to = moment.to,
+                rolled = rolled,
+                color = look.pal.ink,
+                muted = HybridLooks.Faded,
+                rowHeight = 74,
+            )
+            Text(
+                text = label,
+                color = HybridLooks.Ink,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier
+                    .alpha(if (labelIn) 1f else 0f)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            if (moment.xp > 0) {
+                // ALR-18: the goal XP the server credited today.
+                Text(
+                    text = "+${moment.xp} XP",
+                    color = look.pal.ink,
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Black,
+                    modifier = Modifier
+                        .alpha(if (labelIn) 1f else 0f)
+                        .testTag("moment-goal-xp"),
+                )
+            }
+            if (moment.freezeEarned) {
+                // ALR-05: the freeze this completion earned (a 7-day run).
+                Text(
+                    text = stringResource(R.string.moments_freeze_earned),
+                    color = StoryLook.ICE.ink,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Black,
+                    modifier = Modifier
+                        .alpha(if (labelIn) 1f else 0f)
+                        .testTag("moment-freeze-earned"),
+                )
+            }
+            Text(
+                text = line,
+                color = HybridLooks.InkSoft,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .alpha(if (lineIn) 1f else 0f)
+                    .testTag("moment-line"),
+            )
+            MomentWeek(
+                moment = moment,
+                labels = weekLabels.toList(),
+                visible = weekIn,
+                todayOn = todayOn,
+                modifier = Modifier.padding(top = 18.dp),
+                labelColor = HybridLooks.Muted,
+                todayColor = look.pal.ink,
+                emptyColor = HybridLooks.Empty,
+            )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
+                .alpha(if (ready) 1f else 0f),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val shareUrl = StreakMoments.shareUrl(environment?.botUsername)
+            Box(
+                modifier = Modifier
+                    .size(width = 56.dp, height = 52.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White)
+                    .border(2.dp, HybridLooks.Stroke, RoundedCornerShape(16.dp))
+                    .clickable(enabled = ready, role = Role.Button) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        shareMoment(context, shareText, shareUrl)
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Share,
+                    contentDescription = stringResource(R.string.moments_share),
+                    tint = HybridLooks.ShareInk,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            HskPrimaryButton(
+                text = ctaText.uppercase(),
+                onClick = { if (ready) onFinish() },
+                enabled = ready,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
 /** The dark flame that waits for the swipe, then the lit one popping in. */
 @Composable
 private fun HeroFlame(lit: Boolean, motion: Boolean) {
@@ -737,26 +927,36 @@ private fun Chevron(motion: Boolean) {
 
 /** `.mo-count`: the old count rolls up and the new one takes its place. */
 @Composable
-private fun RollingCount(from: Int, to: Int, rolled: Boolean) {
+private fun RollingCount(
+    from: Int,
+    to: Int,
+    rolled: Boolean,
+    color: Color = MomentOrange,
+    muted: Color = MomentMuted,
+    rowHeight: Int = 84,
+) {
     val shift by animateDpAsState(
-        targetValue = if (rolled) (-84).dp else 0.dp,
+        targetValue = if (rolled) (-rowHeight).dp else 0.dp,
         animationSpec = spring(dampingRatio = 0.55f, stiffness = 300f),
         label = "moment-count",
     )
     Box(
         modifier = Modifier
             .padding(top = 6.dp)
-            .height(84.dp)
+            .height(rowHeight.dp)
             .clipToBounds(),
     ) {
-        Column(modifier = Modifier.offset(y = shift)) {
-            listOf(from to MomentMuted, to to MomentOrange).forEach { (value, color) ->
-                Box(modifier = Modifier.height(84.dp), contentAlignment = Alignment.Center) {
+        // Both rows keep their full height inside the clipped box: bounded to
+        // the box, the second row (today's count) measured to zero height and
+        // the roll showed nothing.
+        Column(modifier = Modifier.wrapContentHeight(Alignment.Top, unbounded = true).offset(y = shift)) {
+            listOf(from to muted, to to color).forEach { (value, tint) ->
+                Box(modifier = Modifier.height(rowHeight.dp), contentAlignment = Alignment.Center) {
                     Text(
                         text = "$value",
-                        color = color,
-                        fontSize = 80.sp,
-                        lineHeight = 84.sp,
+                        color = tint,
+                        fontSize = (rowHeight - 4).sp,
+                        lineHeight = rowHeight.sp,
                         fontWeight = FontWeight.Black,
                     )
                 }
@@ -773,6 +973,9 @@ private fun MomentWeek(
     visible: Boolean,
     todayOn: Boolean,
     modifier: Modifier = Modifier,
+    labelColor: Color = MomentMuted,
+    todayColor: Color = MomentOrange,
+    emptyColor: Color = MomentStroke,
 ) {
     val week = moment.week
     Row(
@@ -797,7 +1000,7 @@ private fun MomentWeek(
             ) {
                 Text(
                     text = labels.getOrNull(index).orEmpty(),
-                    color = if (today) MomentOrange else MomentMuted,
+                    color = if (today) todayColor else labelColor,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -813,7 +1016,7 @@ private fun MomentWeek(
                             when {
                                 on -> MomentOrange
                                 frozen -> MomentIce
-                                else -> MomentStroke
+                                else -> emptyColor
                             },
                             CircleShape,
                         )

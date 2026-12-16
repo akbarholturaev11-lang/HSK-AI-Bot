@@ -66,7 +66,7 @@ def walk_moment(page, fixture, kind, lang, tmp_path):
         overlay.locator(".mo-st-x").click()
         assert fixture.year_requests == 1
     elif kind == "goal_reached":
-        expect(overlay.locator(".mo-bubble")).to_have_text(COPY[lang][0])
+        expect(overlay.locator(".mo-line")).to_have_text(COPY[lang][0])
         expect(overlay.locator(".mo-xp")).to_have_text("+35 XP")
         page.screenshot(path=str(tmp_path / f"{kind}_{lang}.png"))
         button.click()
@@ -76,7 +76,7 @@ def walk_moment(page, fixture, kind, lang, tmp_path):
         expect(button).to_be_enabled()
         button.click()
     else:
-        expect(overlay.locator(".mo-bubble")).to_have_text(COPY[lang][1])
+        expect(overlay.locator(".mo-line")).to_have_text(COPY[lang][1])
         expect(overlay.locator(".mo-dot.ice")).to_have_count(1)
         page.screenshot(path=str(tmp_path / f"{kind}_{lang}.png"))
         button.click()

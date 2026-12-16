@@ -9,16 +9,20 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import android.animation.ValueAnimator
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -61,12 +65,15 @@ import androidx.compose.ui.unit.sp
 import com.pomp.hskai.R
 import com.pomp.hskai.data.api.LearningLoopGoal
 import com.pomp.hskai.data.api.LearningLoopMission
+import com.pomp.hskai.feature.moments.HybridLooks
+import com.pomp.hskai.feature.moments.StoryHero
+import com.pomp.hskai.feature.moments.StoryLook
+import com.pomp.hskai.feature.moments.StoryPal
 import com.pomp.hskai.feature.moments.StreakMomentScreen
 import com.pomp.hskai.feature.moments.StreakMoments
 import com.pomp.hskai.feature.rating.ratingLevelLabel
 import com.pomp.hskai.core.design.PompColors
 import com.pomp.hskai.core.design.PompSpacing
-import com.pomp.hskai.core.design.components.HskCelebrationEmblem
 import com.pomp.hskai.core.design.components.HskCelebrationStage
 import com.pomp.hskai.core.design.components.HskCinematicEntrance
 import com.pomp.hskai.core.design.components.HskCue
@@ -197,6 +204,20 @@ internal fun LessonCompletionCelebration(
         return
     }
 
+    // ALR-29 (owner 2026-12-15): the result is hybrid, with no hanzi emblem,
+    // no dragon and no cinematic entrance. The canonical Panda jumps onto its
+    // pedestal under the rays, in the result's own colour and pose.
+    if (scene == CelebrationScene.COMPLETE) {
+        LaunchedEffect(sceneIndex) { revealedIndex = sceneIndex }
+        HybridResult(
+            outcome = outcome,
+            isCheckpoint = isCheckpoint,
+            isLast = sceneIndex >= scenes.lastIndex,
+            onNext = advance,
+        )
+        return
+    }
+
     HskCelebrationStage(
         raysVisible = revealed,
         rainKey = rain.takeIf { it > 0 },
@@ -211,11 +232,7 @@ internal fun LessonCompletionCelebration(
             if (!shown) {
                 HskCinematicEntrance(
                     entrance = active.entrance,
-                    character = if (active == CelebrationScene.COMPLETE && isCheckpoint) {
-                        LessonCharacter.Dragon
-                    } else {
-                        LessonCharacter.Panda
-                    },
+                    character = LessonCharacter.Panda,
                     cape = active == CelebrationScene.STREAK,
                     onReveal = { if (sceneIndex == index) revealedIndex = index },
                 )
@@ -262,9 +279,7 @@ private fun RevealedScene(
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         val corner = when (scene) {
-            CelebrationScene.COMPLETE, CelebrationScene.DETAIL ->
-                if (isCheckpoint) LessonCharacter.Dragon else LessonCharacter.Panda
-            CelebrationScene.RANK_UP -> LessonCharacter.Panda
+            CelebrationScene.COMPLETE, CelebrationScene.DETAIL, CelebrationScene.RANK_UP -> LessonCharacter.Panda
             CelebrationScene.STREAK -> null
         }
         val inlineCharacter = LocalDensity.current.fontScale >= 1.5f
@@ -328,8 +343,7 @@ private fun RevealedScene(
                             )
                         }
                         when (scene) {
-                            CelebrationScene.COMPLETE ->
-                                CompletionScene(outcome, isCheckpoint)
+                            CelebrationScene.COMPLETE -> Unit // drawn by HybridResult
                             CelebrationScene.DETAIL -> LearningDetailScene(outcome, showTodayPlanHint)
                             CelebrationScene.STREAK -> HskStreakCelebration(outcome.gamification)
                             CelebrationScene.RANK_UP -> rankUp?.let { RankUpScene(it, rankBoard) }
@@ -369,10 +383,70 @@ private fun RevealedScene(
 private val LessonOutcome.Completed.hasLearningDetail: Boolean
     get() = learningResult != null || learningLoop?.mission != null
 
+/**
+ * ALR-29: the result on white under the hybrid hero. The title, the
+ * motivation line, the tiles in the result's own soft colour, today's goal
+ * beat and the league line; the button stays at the bottom.
+ */
+@Composable
+private fun HybridResult(
+    outcome: LessonOutcome.Completed,
+    isCheckpoint: Boolean,
+    isLast: Boolean,
+    onNext: () -> Unit,
+) {
+    val graded = outcome.graded
+    val accuracy = if (graded > 0) outcome.correct * 100 / graded else -1
+    val look = HybridLooks.lesson(accuracy, isCheckpoint)
+    val motionOff = remember { Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled() }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+            .navigationBarsPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        StoryHero(
+            pal = look.pal,
+            scene = look.scene,
+            cue = "lesson-${outcome.seed()}",
+            motionOff = motionOff,
+            toWhite = true,
+            pandaBottom = 28.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.44f),
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            CompletionScene(outcome, look.pal)
+        }
+        Box(Modifier.padding(horizontal = 24.dp)) {
+            PrimaryAction(
+                text = stringResource(
+                    when {
+                        !isLast -> R.string.hsk_common_action_continue
+                        outcome.learningResult != null -> R.string.hsk_course_learning_result_continue
+                        else -> R.string.lesson_back_to_course
+                    }
+                ),
+                onClick = onNext,
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+    }
+}
+
 @Composable
 private fun CompletionScene(
     outcome: LessonOutcome.Completed,
-    isCheckpoint: Boolean,
+    pal: StoryPal,
 ) {
     val gamification = outcome.gamification
     val graded = outcome.graded
@@ -380,17 +454,12 @@ private fun CompletionScene(
     val learningResult = outcome.learningResult
     val newWords = outcome.learningLoop?.newWords
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        // `.lu-emb`: 毕 "done" for a lesson, 胜 "won" for a checkpoint. The
-        // glyph is the Mini App's own and reads the same in every language.
-        HskReveal(delayMillis = 0) {
-            HskCelebrationEmblem(glyph = if (isCheckpoint) "胜" else "毕")
-        }
         HskReveal(delayMillis = 90) {
             Text(
                 text = if (learningResult != null) stringResource(R.string.lesson_done_title)
                     else completionTitle(accuracy, outcome.seed()),
                 style = MaterialTheme.typography.headlineMedium,
-                color = HskStageInkOn,
+                color = HybridLooks.Ink,
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = PompSpacing.Large),
@@ -402,7 +471,7 @@ private fun CompletionScene(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = HskStageInkMuted,
+                    color = HybridLooks.InkSoft,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 8.dp),
                 )
@@ -424,13 +493,13 @@ private fun CompletionScene(
             if (LocalDensity.current.fontScale >= 1.5f) {
                 Column(metricsModifier, verticalArrangement = Arrangement.spacedBy(PompSpacing.Small)) {
                     metrics.forEach { (label, value, accent) ->
-                        StatTile(label, value, accent, Modifier.fillMaxWidth())
+                        HybridTile(label, value, pal, Modifier.fillMaxWidth())
                     }
                 }
             } else {
                 Row(metricsModifier, horizontalArrangement = Arrangement.spacedBy(PompSpacing.Small)) {
                     metrics.forEach { (label, value, accent) ->
-                        StatTile(label, value, accent, Modifier.weight(1f))
+                        HybridTile(label, value, pal, Modifier.weight(1f))
                     }
                 }
             }
@@ -443,7 +512,7 @@ private fun CompletionScene(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier
                         .padding(top = 12.dp)
-                        .background(PompColors.Gold.copy(alpha = 0.16f), RoundedCornerShape(16.dp))
+                        .background(StoryLook.GOLD.soft, RoundedCornerShape(16.dp))
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                         .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
                         .testTag("daily-goal-beat"),
@@ -451,13 +520,13 @@ private fun CompletionScene(
                     Text(
                         text = stringResource(R.string.moments_goal_beat),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = HskStageInkOn,
+                        color = HybridLooks.Ink,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = figures,
                         style = MaterialTheme.typography.bodySmall,
-                        color = PompColors.Gold,
+                        color = StoryLook.GOLD.ink,
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -468,7 +537,7 @@ private fun CompletionScene(
                 Text(
                     text = "${gamification.league} · ${gamification.weeklyXp} XP",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = HskStageInkMuted,
+                    color = HybridLooks.InkSoft,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 12.dp),
                 )
@@ -614,34 +683,28 @@ private fun formatElapsed(seconds: Int): String {
     return "${safe / 60}:${(safe % 60).toString().padStart(2, '0')}"
 }
 
+/** One result tile in the hybrid layout: the result's soft colour, its ink, no border. */
 @Composable
-private fun StatTile(label: String, value: String, accent: Color, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(PompSpacing.Medium),
-        color = HskStageTile,
-        border = BorderStroke(2.dp, accent),
-        modifier = modifier,
+private fun HybridTile(label: String, value: String, pal: StoryPal, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .background(pal.soft, RoundedCornerShape(14.dp))
+            .padding(horizontal = PompSpacing.Small, vertical = 11.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = HskStageInkOn,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(accent.copy(alpha = 0.16f))
-                    .padding(horizontal = PompSpacing.XSmall, vertical = PompSpacing.Small),
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium,
-                color = HskStageInkOn,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(PompSpacing.Medium),
-            )
-        }
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            color = pal.ink,
+            fontWeight = FontWeight.ExtraBold,
+        )
+        Text(
+            text = label.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = pal.ink.copy(alpha = 0.72f),
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

@@ -827,9 +827,6 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .lu-stage.rev>*:nth-child(4){animation-delay:.25s}
 .lu-stage.rev>*:nth-child(5){animation-delay:.32s}
 @keyframes luReveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.lu-emb{width:138px;height:138px;border-radius:34px;background:var(--cin);border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:6px;transform:scale(0);transition:transform .5s cubic-bezier(.2,1.5,.4,1)}
-.lu-emb.in{transform:scale(1)}
-.lu-emb small{font-size:13px;color:rgba(255,255,255,.8)}.lu-emb b{font-size:50px;font-weight:600;line-height:1}.lu-emb .h2{font-size:58px}
 .levelup h2{font-size:26px;font-weight:500;margin:14px 0 6px;color:#fff}
 .levelup p{font-size:15px;color:rgba(255,255,255,.78);margin:0 0 18px;max-width:280px}
 .lu-rewards{display:flex;gap:10px}
@@ -3240,34 +3237,36 @@ var App={
     var lessonRows=[[String(awardedXp),statLbl.xp]];
     if(Flow&&Flow.graded)lessonRows.push([acc+"%",statLbl.acc,"a-jade"]);
     if(loopTile)lessonRows.push(loopTile);else if(Flow&&Flow.startedAt)lessonRows.push([spentTxt,statLbl.time,"a-blue"]);
-    var V={lesson:{emb:'<span class="h2 han">毕</span>',h:lessonHeadline(acc,(Flow&&Flow.correct||0)*31+(Flow&&Flow.graded||0)*7+awardedXp)||courseMessage("lessonDone",lu.lessonH),p:lessonMotivation(acc,doneCount)||lu.lessonP,rw:lessonRows},
+    var V={lesson:{h:lessonHeadline(acc,(Flow&&Flow.correct||0)*31+(Flow&&Flow.graded||0)*7+awardedXp)||courseMessage("lessonDone",lu.lessonH),p:lessonMotivation(acc,doneCount)||lu.lessonP,rw:lessonRows},
       /* checkpoint: HSK darsining yakuniy mustahkamlash qismi tugadi — kattaroq bayram */
-      checkpoint:{emb:'<span class="h2 han">胜</span>',h:lu.cpH.replace("{n}",cpSrc),p:lu.cpP,rw:loopTile?xpRows.concat([loopTile]):xpRows},
-      level:{emb:'<span class="h2 han">二</span>',h:levelCopy.h||lu.levelH,p:levelCopy.p||lu.levelP,rw:levelRows},
-      xp:{emb:'<small>'+lu.lvl+'</small><b>5</b>',h:lu.xpH,p:lu.xpP,rw:xpRows}}[type||"lesson"];
+      checkpoint:{h:lu.cpH.replace("{n}",cpSrc),p:lu.cpP,rw:loopTile?xpRows.concat([loopTile]):xpRows},
+      level:{h:levelCopy.h||lu.levelH,p:levelCopy.p||lu.levelP,rw:levelRows},
+      xp:{h:lu.xpH,p:lu.xpP,rw:xpRows}}[type||"lesson"];
     var rewards=V.rw&&V.rw.length?'<div class="lu-rewards">'+V.rw.map(function(x){return '<div class="lu-rw '+(x[2]||"")+'"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div>'}).join("")+'</div>':"";
     var t0=type||"lesson";
     var learningLesson=t0==="lesson"&&extra&&extra.learningLesson;
     var topic=learningLesson?learningResultTopicHtml(learningLesson):"";
     var loopMission=loopFrame?loopMissionHtml(loopFrame):"";if(loopMission)topic=loopMission;
     var review=learningLesson?learningResultReviewHtml(data.learning_result.review):"";
-    var finishChar=(t0==="checkpoint"||t0==="level")?"dragon":"panda";
-    /* Normal darsda Panda asosiy maskot bo'lib qoladi; checkpoint/level
-       marra ekranida energiyali Xitoy ajdari chiqadi. Server flow o'zgarmaydi. */
+    /* ALR-29 (owner 2026-12-15): no hanzi emblem and no dragon. The canonical
+       Panda stands in the centre of a hybrid screen (colour and shine on top,
+       white below) in this result's own pose; a flawless lesson is gold. */
+    var hy=window.HSKMoments&&HSKMoments.hero?HSKMoments.hero(t0==="checkpoint"||t0==="level"||t0==="xp"?t0:(Flow&&Flow.graded&&acc===100?"perfect":"lesson")):null;
     var resultPanda=$("#lu-panda");
     var confirmed=t0==="lesson"&&data&&data.ok===true&&!data.duplicate&&!g.duplicate;
-    var presented=finishChar==="panda"&&pandaPresentation(resultPanda,confirmed?
+    var presented=!hy&&pandaPresentation(resultPanda,confirmed?
       {kind:"complete",confirmed:true,resultId:data}:{kind:"idle",still:true,reset:true});
     function renderResult(){
-      if(!presented)resultPanda.innerHTML=lessonCharacterHtml(finishChar,"celebrate");
+      if(!hy&&!presented)resultPanda.innerHTML=lessonCharacterHtml("panda","celebrate");
       var streak=window._pendingStreak;
       var showStreak=!!(streak&&streak.extended&&Number(streak.now)>0);
       var heading=learningLesson?esc(lu.lessonH):V.h;
       /* Bir ekranda bitta fikr (egasi, 2026-12-07): 1-qadam — bayram va natija plitkalari;
          o'rganilgan narsa (vazifa yoki mavzu va xato tahlili) bo'lsa, u alohida 2-qadamda. */
       var detail=learningLesson||loopMission?topic+review:"";
-      $("#lu-stage").innerHTML='<div class="lu-emb">'+V.emb+'</div><h2>'+heading+'</h2>'
-        +(detail?'':'<p>'+V.p+'</p>')+rewards;
+      var body='<h2>'+heading+'</h2>'+(detail?'':'<p>'+V.p+'</p>')+rewards;
+      $("#lu-stage").innerHTML=hy?'<div class="mo-hy lu-hy'+(hy.calm?' calm':'')+'" style="'+hy.vars+'">'+hy.html+body+'</div>':body;
+      if(hy)HSKMoments.hybrid(true);
       /* A completed part whose next part is ready ends on that part's sheet. */
       var toNextPart=!firstCp&&t0!=="level"&&typeof window._pendingCheckpointNextIdx==="number";
       var finalClick=(showStreak?"event.stopPropagation();":"")+(firstCp?(showStreak?"App.showStreakScreen('checkpoint')":"App.openCheckpointNext()"):toNextPart?(showStreak?"App.showStreakScreen('next')":"App.openCheckpointNext()"):(showStreak?"App.showStreakScreen()":"App.closeLevelUp()"));
@@ -3279,17 +3278,17 @@ var App={
       $("#lu-cta").setAttribute("onclick",detail?"event.stopPropagation();App.luDetail()":finalClick);
       $("#lu-cta").innerHTML=detail?'<i class="ti ti-arrow-right"></i> '+continueLabel:finalCta;
       $("#levelup").classList.add("on");
-      setTimeout(function(){var e=document.querySelector("#lu-stage .lu-emb");if(e)e.classList.add("in")},60);
       if(!fxOff())luRain();beep([523,659,784,1046]);haptic("ok");
     }
     // Render the real next action immediately. The Panda never waits for a timer.
-    if(presented)renderResult();
-    else cineLessonCharacter("land",finishChar,"celebrate",renderResult);
+    if(hy||presented)renderResult();
+    else cineLessonCharacter("land","panda","celebrate",renderResult);
   },
   /* Natijaning 2-qadami: o'rganilgan narsa. Tugma o'sha yerda asl yo'lini (streak, keyingi qism, yopish) oladi. */
   luDetail:function(){
     var d=window._luDetail,stage=$("#lu-stage"),cta=$("#lu-cta");window._luDetail=null;
     if(!d||!stage||!cta||!$("#levelup").classList.contains("on"))return;
+    $("#levelup").classList.remove("mo-hy-on"); /* ALR-29: the hybrid look is the result's; this step stays on the stage, as on Android */
     stage.innerHTML='<div class="lu-detail">'+d.html+'</div>';stage.scrollTop=0;
     cta.setAttribute("onclick",d.click);cta.innerHTML=d.cta;haptic("light");
   },
@@ -3410,6 +3409,7 @@ var App={
   },
   closeLevelUp:function(dest){
     window._luDetail=null;
+    $("#levelup").classList.remove("mo-hy-on");
     if(!dest&&pendingRankUp){App.showRankUp();return}
     var ov=$("#levelup");ov.classList.remove("on");ov.classList.remove("cine");ov.classList.remove("sales-bridge");
     var cine=$("#lu-cine");if(cine)cine.innerHTML="";
@@ -3488,9 +3488,20 @@ var App={
     var type=receipt&&receipt.reward_type;
     var confirmed=receipt&&receipt.ok===true&&!receipt.duplicate&&receipt.reward_type==="xp"
       &&val>0&&Number(receipt.awarded_xp)>0;
-    var presented=pandaPresentation($("#lu-panda"),confirmed?
+    var hy=window.HSKMoments&&HSKMoments.hero?HSKMoments.hero(type==="freeze"?"chestFreeze":"chest"):null;
+    var presented=!hy&&pandaPresentation($("#lu-panda"),confirmed?
       {kind:"gift",confirmed:true,resultId:receipt}:{kind:"idle",still:true,reset:true});
     function revealChest(){
+      if(hy){ /* ALR-29: the hybrid layout, the Panda holding the chest's gift */
+        HSKMoments.hybrid(true);
+        $("#lu-stage").innerHTML='<div class="mo-hy lu-hy'+(hy.calm?' calm':'')+'" style="'+hy.vars+'">'+hy.html
+          +'<div class="chest-xp in" id="chestxp">'+esc(type==="freeze"?ct.freeze:'+'+val+' XP')+'</div><h2>'+esc(ct.got)+'</h2></div>';
+        $("#lu-cta").setAttribute("onclick","App.closeChest()");
+        $("#lu-cta").innerHTML='<i class="ti ti-arrow-right"></i> '+ct.cont;
+        $("#levelup").classList.add("on");
+        if(!fxOff())luRain();beep([659,784,1046,1318]);haptic("heavy");
+        return;
+      }
       if(!presented)$("#lu-panda").innerHTML=pandaChar("celebrate");
       $("#lu-stage").innerHTML='<div class="chest-fig shake" id="chestfig"><div class="chest-burst"></div>'+chestSvg()+'</div>'
         +'<div class="chest-xp" id="chestxp">'+esc(type==="freeze"?ct.freeze:'+'+val+' XP')+'</div><h2>'+esc(ct.got)+'</h2>';
@@ -3504,10 +3515,10 @@ var App={
         if(!fxOff())luRain();beep([659,784,1046,1318]);haptic("heavy");
       },900);
     }
-    if(presented)revealChest();
+    if(hy||presented)revealChest();
     else cinePanda("roll","roll",revealChest);
   },
-  closeChest:function(){var ov=$("#levelup");ov.classList.remove("on");ov.classList.remove("cine");var c=$("#lu-cine");if(c)c.innerHTML="";renderAll()},
+  closeChest:function(){var ov=$("#levelup");ov.classList.remove("on");ov.classList.remove("cine");ov.classList.remove("mo-hy-on");var c=$("#lu-cine");if(c)c.innerHTML="";renderAll()},
   runTour:function(){markTourSeen();var t=(window.HSKAILocaleMap||function(_,fallback){return fallback})("ui.course_v3.t.copy1",{
     ru:{
       c:"Вот ваш курс! Каждый кружок — это урок. Нажми на узел и начни учиться.",
@@ -11268,7 +11279,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/desktop-download.js?v=20261021-7c7c08f4f975"></script>
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
-<script src="/course_v3_data/course-moments.js?v=20261216-66942af009ee"></script>
+<script src="/course_v3_data/course-moments.js?v=20261217-8bbf37c965fd"></script>
 <script src="/course_v3_data/iphone-pwa-refresh.js?v=20261214-5ac9ea7a3ffe"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>
