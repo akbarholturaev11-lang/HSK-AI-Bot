@@ -1613,6 +1613,18 @@ current authorization, verified WebAuthn or the existing browser proof,
 and neither issues a login session. No new table, provider or endpoints.
 No real Bot messages, owner recovery, iPhone enrollment or release occurred.
 
+**Local §3.1.5 last-owner guard:** return 409 if a removal would leave no
+active canonical owner or no active stored passkey on an active owner.
+Blocked accounts, ungranted/revoked authority and revoked keys do not count.
+The shared PostgreSQL lock serializes suspected overlapping removals in
+the same transaction as the future signed command. The guard has no route,
+does not mutate records and grants nobody access. SQLite tested denials and
+legitimate alternatives; disposable PostgreSQL proved simultaneous removals
+cannot exhaust both roles or both credentials. The signed writer, UI and
+actual second-device verification still belong to §§3.2–3.4 and the
+separate release gates. A stored credential is not evidence that the
+backup iPhone is enrolled or physically independent.
+
 #### B. Scoped destination claims (C07/C09/C14/C20/C22, §5.3)
 
 **Why a child, not another queue.** `admin_pwa_outbound.py:8–47` (model)
