@@ -317,6 +317,39 @@
     ".mo-st-sheet{position:absolute;inset:0;z-index:5;background:rgba(23,19,16,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}",
     ".mo-st-sheet img{max-height:72vh;max-width:86vw;border-radius:18px}.mo-st .mo-st-sheet p{margin:0;max-width:none;color:#fff;font-size:15px;font-weight:600;text-align:center}",
     ".mo-st.calm,.mo-st.calm *{animation:none!important}",
+    /* ALR-29 (owner 2026-12-15): every congratulation screen is hybrid, colour
+       and shine on top, white below, the canonical Panda centred on a pedestal. */
+    "#levelup.mo-hy-on{background:#fff;color:#211D17;padding-top:0}#levelup.mo-hy-on::before{display:none}",
+    "#levelup.mo-hy-on .lu-rays,#levelup.mo-hy-on .lu-sky,#levelup.mo-hy-on .lu-cine,#levelup.mo-hy-on .lu-panda{display:none}",
+    "#levelup.mo-hy-on #lu-stage{justify-content:flex-start;padding:0 0 10px;width:100%;overflow-x:hidden;overflow-y:auto;text-align:center}",
+    "#levelup.mo-hy-on .lu-cta{font-weight:800;border-radius:16px;background:#E04A40;color:#fff;box-shadow:0 4px 0 #B23530}",
+    "#levelup.mo-hy-on .lu-cta:active{transform:translateY(2px);box-shadow:0 2px 0 #B23530}",
+    "#levelup.mo-hy-on .lu-cta:disabled{background:#EDE6DA;color:#B5AB9B;box-shadow:none;opacity:1}",
+    "#levelup.mo-hy-on #mo-share{border-color:#E2DACB;color:#2E86C1;background:#fff}",
+    ".mo-hy{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#211D17}",
+    ".mo.mo-hy{flex:none;padding:0 0 8px;touch-action:pan-y;overflow:visible}",
+    ".mo-hy-top{position:relative;align-self:stretch;height:min(46vh,370px);flex-shrink:0;margin-bottom:6px}",
+    ".mo-hy-top .mo-st-hero{height:100%}.mo-hy-top .mo-st-glow{top:58%}.mo-hy-top .mo-st-rays{top:58%}",
+    ".mo-hy-top .mo-st-pd{width:min(200px,50vw);margin-left:calc(min(200px,50vw) / -2)}",
+    ".mo-hy .pd-smile{display:none}",
+    ".mo-hy .mo-count{margin-top:0;height:74px;line-height:74px;font-size:70px;color:var(--st-ink)}",
+    ".mo-hy .mo-count i:first-child{color:#D9D1C3}.mo-hy .mo-count.roll i{transform:translateY(-74px)}",
+    ".mo-hy .mo-label{font-size:22px;color:#211D17}",
+    ".mo-hy .mo-line{margin:6px 24px 0;max-width:330px;font-size:16px;line-height:1.4;font-weight:500;color:#665D50;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}",
+    ".mo-hy .mo-line.in{opacity:1;transform:none}",
+    ".mo-hy .mo-xp{font-size:30px;color:var(--st-ink)}.mo-hy .mo-xp.mo-ice{font-size:22px;color:#1D5F8C}",
+    ".mo-hy .mo-week{margin-top:18px}.mo-hy .mo-wd{color:#A89E8E}.mo-hy .mo-wd.tod{color:var(--st-ink)}",
+    ".mo-hy .mo-dot{background:#EDE6DA}.mo-hy .mo-dot.on{background:#FF9600}.mo-hy .mo-dot.ice{background:#1CB0F6}",
+    ".mo-hy .mo-err{color:#C0392B}.mo-hy .mo-later{color:#8A8070}",
+    ".mo-hy .mo-yr-big.word{margin-top:4px;font-size:clamp(30px,9vw,40px);line-height:1.12;color:var(--st-ink)}",
+    "#levelup.mo-hy-on h2{margin:2px 24px 4px;font-size:26px;line-height:1.2;font-weight:800;color:#211D17}",
+    "#levelup.mo-hy-on p{margin:0 auto 16px;padding:0 24px;max-width:330px;font-size:16px;line-height:1.4;color:#665D50}",
+    "#levelup.mo-hy-on .lu-rewards{justify-content:center;flex-wrap:wrap;padding:0 16px}",
+    "#levelup.mo-hy-on .lu-rw,#levelup.mo-hy-on .lu-rw.a-jade,#levelup.mo-hy-on .lu-rw.a-blue{background:var(--st-soft);border:0;border-radius:14px;min-width:84px;padding:11px 12px}",
+    "#levelup.mo-hy-on .lu-rw b,#levelup.mo-hy-on .lu-rw.a-jade b,#levelup.mo-hy-on .lu-rw.a-blue b{font-size:20px;font-weight:800;color:var(--st-ink)}",
+    "#levelup.mo-hy-on .lu-rw small{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--st-ink);opacity:.72}",
+    "#levelup.mo-hy-on .chest-xp{font-size:42px;font-weight:900;color:var(--st-ink);opacity:1;transform:none;animation:stPop .55s cubic-bezier(.2,1.5,.4,1) .35s both}",
+    ".mo-hy.calm *,.mo-hy.calm{animation:none!important;transition:none!important}",
     "@keyframes stIn{0%{opacity:0;transform:translateY(56px)}100%{opacity:1;transform:none}}",
     "@keyframes stBack{0%{opacity:0;transform:translateY(-56px)}100%{opacity:1;transform:none}}",
     "@keyframes stRays{0%{opacity:0;transform:scale(.45) rotate(-14deg)}45%{opacity:1;transform:scale(1.08) rotate(0)}100%{opacity:1;transform:scale(1) rotate(6deg)}}",
@@ -570,6 +603,7 @@
     var c = copy();
     ov.classList.remove("cine", "flying", "sales-bridge");
     ov.classList.add("mo-mode", "mo-nocta");
+    hybridOn(false); /* the ignition keeps the dark Duolingo layout */
     stage.innerHTML = igniteHtml(c, 0, 1, c.day, false);
     stage.scrollTop = 0;
     setCta(c.tomorrow, function () {}, true);
@@ -684,6 +718,7 @@
       ? GOALS.filter(function (n) { return moment.goal.choices.indexOf(n) >= 0; }) : GOALS;
     var current = moment.goal && offered.indexOf(moment.goal.current) >= 0 ? moment.goal.current : 0;
     showShare(false);
+    hybridOn(false); /* the goal step keeps the dark Duolingo layout */
     var embers = [[38, "#FF9600", 0], [70, "#FF4B4B", 0.8], [226, "#FFC800", 1.4], [252, "#FF4B4B", 0.4]].map(function (e) {
       return '<i class="mo-ember-fall" style="left:' + e[0] + "px;background:" + e[1] + ";animation-delay:" + e[2] + 's"></i>';
     }).join("");
@@ -760,7 +795,7 @@
     var ov = el("levelup"), cta = el("lu-cta");
     showShare(false);
     if (ov) {
-      ov.classList.remove("mo-mode", "mo-nocta", "mo-yr-on");
+      ov.classList.remove("mo-mode", "mo-nocta", "mo-yr-on", "mo-hy-on");
       ov.style.removeProperty("--mo-heat");
       ov.style.removeProperty("--mo-yr-bg");
     }
@@ -784,6 +819,81 @@
   }
 
   /* ALR-16b: the streak label in the course's own plural forms. */
+  /* ALR-29 (owner 2026-12-15): the congratulation screens' hybrid hero.
+     Colour by meaning (the story palette): growth jade, reward gold,
+     checkpoint blue, energy flame, steadiness ice, knowledge violet, mastery
+     indigo. The canonical #434 Panda stands on the pedestal in a pose of its
+     own, jumps in once with the rays and settles (about 1.1 s). */
+  var HY = {
+    lesson: ["jade", "rig", "complete"], perfect: ["gold", "rig", "trophy"], checkpoint: ["blue", "guide", "cheer"],
+    level: ["violet", "rig", "fist"], xp: ["gold", "rig", "trophy"], daily: ["flame", "rig", "streak"],
+    freeze: ["ice", "rig", "surprise"], reached: ["gold", "rig", "trophy"], record: ["violet", "rig", "fist"],
+    repair: ["flame", "guide", "think"], repaired: ["flame", "rig", "streak"], chest: ["gold", "rig", "gift"],
+    chestFreeze: ["ice", "rig", "gift"], levelUp: ["indigo", "guide", "cheer"]
+  };
+  var HY_RIG = { streak: ["correct", "streak"], gift: ["correct", "gift"] };
+  function hyPanda(spec) {
+    var H = root.HSKCharacters;
+    try {
+      if (H && spec[1] === "guide" && typeof H.pandaWardrobe === "function") return H.pandaWardrobe("guide", spec[2], false) || panda("happy");
+      if (H && typeof H.pandaRig === "function") {
+        var rig = HY_RIG[spec[2]] || ST_RIG[spec[2]] || ["idle", "idle"];
+        return H.pandaRig(rig[0], rig[1]);
+      }
+    } catch (e) {}
+    return panda("happy");
+  }
+  function hero(name) {
+    ensureStyle();
+    var spec = HY[name] || HY.lesson, P = ST_PAL[spec[0]];
+    return {
+      vars: "--st-top:" + P.top + ";--st-mid:" + P.mid + ";--st-deep:" + P.deep + ";--st-ped:" + P.ped + ";--st-ink:" + P.ink + ";--st-soft:" + P.soft,
+      calm: calm(),
+      html: '<div class="mo-hy-top" aria-hidden="true"><div class="mo-st-hero"><div class="mo-st-rays"></div><div class="mo-st-glow"></div>'
+        + '<i class="mo-st-sp s1"></i><i class="mo-st-sp s2"></i><i class="mo-st-sp s3"></i><i class="mo-st-sp s4"></i>'
+        + '<div class="mo-st-ped"></div><div class="mo-st-pd">' + hyPanda(spec) + "</div></div></div>"
+    };
+  }
+  function hybridOn(on) {
+    var ov = el("levelup");
+    if (!ov) return;
+    if (on) ov.classList.add("mo-hy-on");
+    else ov.classList.remove("mo-hy-on");
+  }
+  /* A lit streak screen: count, label, the Panda's short line and the week. */
+  function litHtml(name, from, to, label, line) {
+    var h = hero(name);
+    return '<div class="mo mo-hy lit' + (h.calm ? " calm" : "") + '" data-hy="' + esc(name) + '" style="' + h.vars + '">' + h.html
+      + '<div class="mo-count"><i>' + esc(from) + "</i><i>" + esc(to) + "</i></div>"
+      + '<div class="mo-label">' + esc(label) + "</div>"
+      + '<p class="mo-line" aria-live="polite">' + esc(line) + "</p>"
+      + '<div class="mo-week">' + weekHtml(active.source) + "</div></div>";
+  }
+  /* The lit sequence of the hybrid layout: count roll, label, line, week,
+     today's dot, then share and the button. Reduced motion shows it at once. */
+  function playLit(box, ctaLabel, onCta) {
+    haptic("heavy");
+    beep([392, 523, 659, 784]);
+    function show(sel) { var n = box.querySelector(sel); if (n) n.classList.add(sel === ".mo-count" ? "roll" : "in"); }
+    function today() {
+      var dot = box.querySelector(".mo-dot.today");
+      if (dot) { dot.classList.add("on", "pop"); haptic("light"); beep([784, 1046]); }
+    }
+    function ready() {
+      el("levelup").classList.remove("mo-nocta");
+      showShare(true);
+      setCta(ctaLabel, onCta);
+      try { el("lu-cta").focus({ preventScroll: true }); } catch (e) {}
+    }
+    if (calm()) { [".mo-count", ".mo-label", ".mo-line", ".mo-week"].forEach(show); today(); ready(); return; }
+    later(function () { show(".mo-count"); }, 450);
+    later(function () { show(".mo-label"); }, 650);
+    later(function () { show(".mo-line"); }, 820);
+    later(function () { show(".mo-week"); }, 1000);
+    later(today, 1300);
+    later(ready, 1650);
+  }
+
   function dayLabel(n) {
     var c = copy(), msg = typeof root.courseMessage === "function" ? root.courseMessage : function (_, f) { return f; };
     var one = msg("streakDisplay.one", c.day), few = msg("streakDisplay.few", c.day), many = msg("streakDisplay.many", c.day);
@@ -812,17 +922,14 @@
     };
     ov.classList.remove("cine", "flying", "sales-bridge");
     ov.classList.add("mo-mode", "mo-nocta");
-    stage.innerHTML = igniteHtml(c, Math.max(0, n - 1), n, label, true);
+    hybridOn(true);
+    stage.innerHTML = litHtml("daily", Math.max(0, n - 1), n, label, dailyLine(n));
     showEarned(stage);
     stage.scrollTop = 0;
-    var hero = stage.querySelector(".mo-hero");
-    hero.removeAttribute("role");
-    hero.removeAttribute("tabindex");
-    hero.removeAttribute("aria-label");
     setCta(n > 1 ? c.back : c.tomorrow, function () {}, true);
     ov.classList.add("on");
     if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
-    play(stage.querySelector(".mo"), dailyLine(n), n > 1 ? c.back : c.tomorrow, function () { finish(null); });
+    playLit(stage.querySelector(".mo"), n > 1 ? c.back : c.tomorrow, function () { finish(null); });
     return true;
   }
 
@@ -849,17 +956,14 @@
     report(moment.key, "shown");
     ov.classList.remove("cine", "flying", "sales-bridge");
     ov.classList.add("mo-mode", "mo-nocta");
-    stage.innerHTML = igniteHtml(c, Math.max(0, n - 1), n, label, true);
+    hybridOn(true);
+    stage.innerHTML = litHtml("freeze", Math.max(0, n - 1), n, label, c.freezeUsed);
     showEarned(stage);
     stage.scrollTop = 0;
-    var hero = stage.querySelector(".mo-hero");
-    hero.removeAttribute("role");
-    hero.removeAttribute("tabindex");
-    hero.removeAttribute("aria-label");
     setCta(c.back, function () {}, true);
     ov.classList.add("on");
     if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
-    play(stage.querySelector(".mo"), c.freezeUsed, c.back, function () { finish("close"); });
+    playLit(stage.querySelector(".mo"), c.back, function () { finish("close"); });
     return true;
   }
   function freezeMoment() {
@@ -884,18 +988,14 @@
     var mine = active;
     ov.classList.remove("cine", "flying", "sales-bridge", "mo-nocta");
     ov.classList.add("mo-mode");
-    stage.innerHTML = igniteHtml(c, n, n, label, false).replace('<div class="mo">', '<div class="mo mo-repair">');
-    var box = stage.querySelector(".mo"), hero = stage.querySelector(".mo-hero");
-    hero.removeAttribute("role");
-    hero.removeAttribute("tabindex");
-    hero.removeAttribute("aria-label");
-    box.querySelector(".mo-hint").textContent = "";
+    hybridOn(true);
+    stage.innerHTML = litHtml("repair", n, n, label, fill(c.repairLine, { n: n })).replace('class="mo mo-hy lit', 'class="mo mo-hy mo-repair');
+    var box = stage.querySelector(".mo");
     box.querySelector(".mo-count").classList.add("roll");
     box.querySelector(".mo-label").classList.add("in");
+    box.querySelector(".mo-line").classList.add("in");
     box.insertAdjacentHTML("beforeend", '<div class="mo-err" role="status"></div>'
       + '<button type="button" class="mo-later">' + esc(c.later) + "</button>");
-    box.querySelector(".mo-say").classList.add("in");
-    typeLine(box.querySelector(".mo-bubble"), fill(c.repairLine, { n: n }));
     box.querySelector(".mo-later").addEventListener("click", function () { if (active === mine && !mine.saving) finish(null); });
     setCta(c.repair, function () {
       if (active !== mine || mine.saving) return;
@@ -911,9 +1011,11 @@
         mine.lit = true;
         box.classList.add("lit");
         box.querySelector(".mo-later").remove();
+        var pd = box.querySelector(".mo-st-pd");
+        if (pd) pd.innerHTML = hyPanda(HY.repaired);
         haptic("heavy");
         beep([392, 523, 659, 784]);
-        typeLine(box.querySelector(".mo-bubble"), c.repaired);
+        box.querySelector(".mo-line").textContent = c.repaired;
         setCta(c.back, function () { finish(null); });
       }).catch(function () {
         if (active !== mine) return;
@@ -950,23 +1052,20 @@
     report(moment.key, "shown");
     ov.classList.remove("cine", "flying", "sales-bridge");
     ov.classList.add("mo-mode", "mo-nocta");
-    stage.innerHTML = igniteHtml(c, Math.max(0, n - 1), n, label, true);
+    hybridOn(true);
+    stage.innerHTML = litHtml(reached ? "reached" : "record", Math.max(0, n - 1), n, label,
+      reached ? c.reached : fill(c.record, { n: n }));
     if (xp) {
       stage.querySelector(".mo-label").insertAdjacentHTML("afterend", '<div class="mo-xp">+' + xp + " XP</div>");
       later(function () { var b = stage.querySelector(".mo-xp"); if (b) b.classList.add("in"); }, 800);
     }
     showEarned(stage);
     stage.scrollTop = 0;
-    var hero = stage.querySelector(".mo-hero");
-    hero.removeAttribute("role");
-    hero.removeAttribute("tabindex");
-    hero.removeAttribute("aria-label");
     var ctaLabel = more ? c.nextGoal : c.back;
     setCta(ctaLabel, function () {}, true);
     ov.classList.add("on");
     if (root.NavBack && root.NavBack.sync) root.NavBack.sync();
-    play(stage.querySelector(".mo"), reached ? c.reached : fill(c.record, { n: n }), ctaLabel,
-      more ? renderGoal : function () { finish("close"); });
+    playLit(stage.querySelector(".mo"), ctaLabel, more ? renderGoal : function () { finish("close"); });
     return true;
   }
   function milestone() {
@@ -1228,6 +1327,7 @@
       story: { kind: kind, key: data.key, data: data, cards: cards, index: 0, dir: 1 } };
     report(data.key, "shown", null, "intro");
     ov.classList.remove("cine", "flying", "sales-bridge", "mo-yr-on");
+    hybridOn(false);
     ov.classList.add("mo-mode", "mo-nocta", "mo-st-on");
     bindStoryGestures(stage);
     storyShow(1);
@@ -1409,11 +1509,11 @@
     ensureStyle();
     active = { moment: { kind: "level_up", key: "" }, done: function () {}, lit: true, goal: 0, saving: false };
     ov.classList.remove("cine", "flying", "sales-bridge");
-    ov.classList.add("mo-mode", "mo-yr-on", "mo-nocta");
-    ov.style.setProperty("--mo-yr-bg", "#1D4ED8");
-    stage.innerHTML = '<div class="mo mo-yr mo-lv lit" data-card="level-up">'
-      + '<div class="mo-yr-big word" role="heading" aria-level="2">' + esc(fill(c.levelUp, { level: label })) + "</div>"
-      + '<div class="mo-yr-pd" aria-hidden="true">' + panda("celebrate") + "</div></div>";
+    ov.classList.add("mo-mode", "mo-nocta");
+    hybridOn(true);
+    var h = hero("levelUp");
+    stage.innerHTML = '<div class="mo mo-hy mo-lv lit' + (h.calm ? " calm" : "") + '" data-card="level-up" style="' + h.vars + '">' + h.html
+      + '<div class="mo-yr-big word" role="heading" aria-level="2">' + esc(fill(c.levelUp, { level: label })) + "</div></div>";
     stage.scrollTop = 0;
     ov.classList.remove("mo-nocta");
     setCta(c.levelCta, function () {
@@ -1566,6 +1666,9 @@
     },
     /* ALR-10: the path chest's freeze reward, in the learner's language. */
     freezeEarned: function () { return copy().freezeEarned; },
+    /* ALR-29: the hybrid hero for the lesson end and the chest (course-v3.html). */
+    hero: function (name) { return hero(name); },
+    hybrid: function (on) { hybridOn(on); },
     _copy: COPY,
     /* Read-only, for tests: which server moments count as goal reached / record. */
     _milestone: { valid: validMilestone },
