@@ -27,7 +27,7 @@ from app.admin_api.pwa_outbound import _hash
 from app.admin_api.pwa_partners import _authenticate
 from app.admin_api.pwa_payment_review import StrictModel
 from app.admin_api.pwa_read import read_transaction
-from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_admin
+from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_pwa_owner
 from app.admin_api.pwa_step_up import _enabled, _locked_session
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_campaign_asset import AdminPwaCampaignAsset as Asset
@@ -67,9 +67,10 @@ async def _waits(db):
         await db.execute(text("SET LOCAL statement_timeout = '8000'"))
 
 
-def _authority(user, session, settings_obj):
-    if (not _enabled(settings_obj) or not _authorized_admin(user, settings_obj)
-            or session.revoked_at is not None or _utc(session.expires_at) <= datetime.now(timezone.utc)):
+async def _authority(db, user, session, settings_obj):
+    now = datetime.now(timezone.utc)
+    if (not _enabled(settings_obj) or session.revoked_at is not None or _utc(session.expires_at) <= now
+            or not await _authorized_pwa_owner(db, user, settings_obj, now=now, lock=True)):
         raise CommandError('admin_pwa_unauthorized', 401)
 
 
@@ -96,7 +97,7 @@ async def reserve_campaign_upload(db, *, cookie, media_type, content_hash, byte_
             raise CommandError('admin_pwa_unauthorized', 401)
         session, user = pair
         await BotSettingRepository(db).lock_key('pwa_campaign_upload:' + str(user.id))
-        _authority(user, session, settings_obj)
+        await _authority(db, user, session, settings_obj)
         now = datetime.now(timezone.utc)
         recent = (await db.scalars(select(Asset.id).where(Asset.actor_user_id == user.id,
             Asset.created_at > now - timedelta(hours=1)).limit(20))).all()
@@ -119,7 +120,7 @@ async def finish_campaign_upload(db, *, cookie, asset_id, file_id, settings_obj)
         session, user = pair
         row = await db.scalar(select(Asset).where(Asset.id == asset_id, Asset.actor_user_id == user.id,
             Asset.session_id == session.id).with_for_update())
-        _authority(user, session, settings_obj)
+        await _authority(db, user, session, settings_obj)
         if row is None or row.status != 'uploading' or _utc(row.expires_at) <= datetime.now(timezone.utc):
             raise CommandError('admin_pwa_campaign_asset_unavailable', 409)
         if (not isinstance(file_id, str) or not 1 <= len(file_id) <= 512 or not file_id.isascii()
