@@ -33,6 +33,7 @@ from app.services.admin_miniapp_service import (
     HOT_LEAD_STATUSES, _payment_user_join, admin_miniapp_today_start,
 )
 from app.services.android_analytics_service import AndroidAnalyticsService
+from app.services.course_gamification_service import CourseGamificationService
 from app.services.course_levels import level_spec
 from app.services.desktop_analytics_service import DesktopAnalyticsService
 from app.services.entitlements import resolve_state
@@ -314,11 +315,18 @@ async def user_payments(db, request: UserPaymentsRequest):
 
 
 async def user_detail(db, request: UserDetailRequest):
+    # The analytics module also uses this module's directory-segment clause.
+    from app.admin_api.pwa_analytics_learning import learner_lifecycle_for
+
     user = await db.get(User, request.user_id)
     if user is None:
         return None
     now = datetime.now(timezone.utc)
     access = resolve_state(user, now=now)
+    lifecycle = await learner_lifecycle_for(db, user.id, now)
+    course_streak = (await CourseGamificationService.visible_streaks_for_users(
+        db, [user.id], now=now,
+    )).get(user.id, 0)
     progress = await db.scalar(select(CourseProgress).where(CourseProgress.user_id == user.id))
     tracks = (await db.scalars(select(CourseTrackState).where(
         CourseTrackState.user_id == user.id, CourseTrackState.track.in_(("hsk20", "hsk30")),
@@ -369,6 +377,14 @@ async def user_detail(db, request: UserDetailRequest):
     ).where(UserClientPresence.user_id == user.id, UserClientPresence.surface == "telegram_miniapp",
             UserClientPresence.platform.in_(("android", "ios", "macos", "windows", "web", "unknown")))
        .group_by(UserClientPresence.platform).order_by(UserClientPresence.platform))).all()
+    # Existing authenticated device registry / recorded Telegram surface only.
+    # The Mini App's host OS is not evidence of a linked native app or iPhone PWA.
+    # None of these labels claim the acquisition/entry platform.
+    known_platforms = [row.platform for row in devices]
+    if user.created_at and any(
+        row.last_open and _utc(user.created_at) <= _utc(row.last_open) <= now for row in presence
+    ):
+        known_platforms.append("telegram_miniapp")
     counts = {
         "bot": int(await db.scalar(select(func.count()).select_from(BotFeedback)
                    .where(BotFeedback.user_id == user.id)) or 0),
@@ -388,6 +404,7 @@ async def user_detail(db, request: UserDetailRequest):
         "created_at": _iso(user.created_at), "last_active_at": _iso(user.last_active_at),
         "selected_payment_method": user.payment_method or (last_pro.payment_method if last_pro else None),
         "access_state": access, "access_expires_at": _iso(access_expires_at(user, access, now=now)),
+        "lifecycle_state": lifecycle, "course_streak": course_streak, "known_platforms": known_platforms,
         "selected_plan_type": user.selected_plan_type or (last_pro.plan_type if last_pro else None),
     }, "course": {"progress": {"level": progress.level,
         "completed_lessons": progress.completed_lessons_count,
