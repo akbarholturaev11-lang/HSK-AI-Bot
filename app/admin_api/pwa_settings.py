@@ -30,6 +30,10 @@ from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from app.db.models.bot_setting import BotSetting
 from app.db.models.user import User
 from app.repositories.bot_setting_repo import BotSettingRepository
+from app.services.ad_placement_service import (
+    AD_CLIENTS, AD_PLACEMENTS, AD_PLACEMENTS_KEY, CLIENT_DESKTOP, MAX_DAILY_CAP, MAX_SKIP_SECONDS,
+    AdPlacementService, settings_from_payload,
+)
 from app.services.ai_provider import (
     ACTIVE_GEMINI_MODEL_KEY, GEMINI_MODEL_OPTIONS, _default_gemini_model,
     set_active_gemini_model_cache,
@@ -50,8 +54,9 @@ _ALL_KEYS = tuple(sorted((*_PAYMENT_KEYS.values(), ACTIVE_GEMINI_MODEL_KEY,
     *(field.setting_key(lang) for field in HELP_VIDEO_FIELDS for lang in HELP_LANGS))))
 
 
-class EmptySettingsRequest(StrictModel):
-    pass
+class ReadSettings(StrictModel):
+    # Keep the ordinary Settings read on its single fixed-key projection.
+    kind: Literal["ad_placements"] | None = None
 
 
 class PaymentDetailsSetting(StrictModel):
@@ -137,8 +142,39 @@ class LearningLoopSetting(StrictModel):
     veto: Annotated[bool, Field(strict=True)]
 
 
+class AdPlacementRuleChange(StrictModel):
+    enabled: bool
+    audience: Literal["free_only", "everyone"]
+    daily_cap: Annotated[int, Field(ge=0, le=MAX_DAILY_CAP)]
+    skip_after_seconds: Annotated[int, Field(ge=0, le=MAX_SKIP_SECONDS)]
+    clients: Annotated[list[Literal["miniapp", "pwa", "android", "desktop"]],
+                       Field(min_length=1, max_length=len(AD_CLIENTS))]
+
+    @field_validator("clients")
+    @classmethod
+    def unique_clients(cls, value):
+        if len(set(value)) != len(value):
+            raise ValueError("Duplicate ad placement client")
+        return value
+
+
+class AdPlacementRulesChange(StrictModel):
+    lesson_end: AdPlacementRuleChange
+    screen_center: AdPlacementRuleChange
+
+
+class AdPlacementsSetting(StrictModel):
+    kind: Literal["ad_placements"]
+    version: Literal[2]
+    placements: AdPlacementRulesChange
+
+    def placement_payload(self):
+        return self.model_dump(exclude={"kind"})
+
+
 SettingChange = Annotated[PaymentDetailsSetting | AiModelSetting |
-                          HelpContactSetting | HelpVideoSetting | AndroidUpdateSetting | LearningLoopSetting,
+                          HelpContactSetting | HelpVideoSetting | AndroidUpdateSetting |
+                          LearningLoopSetting | AdPlacementsSetting,
                           Field(discriminator="kind")]
 
 
@@ -174,6 +210,8 @@ def _keys(change):
         return (ANDROID_UPDATE_ALLOWED_VERSIONS_KEY,)
     if isinstance(change, LearningLoopSetting):
         return (LEARNING_LOOP_KEY,)
+    if isinstance(change, AdPlacementsSetting):
+        return (AD_PLACEMENTS_KEY,)
     return (HELP_VIDEO_FIELD_BY_KEY[change.key].setting_key(change.lang),)
 
 
@@ -228,7 +266,38 @@ def _public_settings(rows, settings_obj):
     }
 
 
+def _placement_state(rows):
+    raw = _get(rows, AD_PLACEMENTS_KEY)
+    try:
+        payload = json.loads(raw) if raw else None
+    except (TypeError, ValueError):
+        payload = None
+    return settings_from_payload(payload).public_payload()
+
+
+def _validate_placement_change(change, current):
+    # The editor signs both rules, but only one placement may actually change.
+    # Desktop is historical/read-only here; don't drop its existing membership.
+    proposed = change.placement_payload()["placements"]
+    current_rules = current["placements"]
+    changing = []
+    for placement in AD_PLACEMENTS:
+        previous, candidate = current_rules[placement], proposed[placement]
+        if (CLIENT_DESKTOP in previous["clients"]) != (CLIENT_DESKTOP in candidate["clients"]):
+            raise CommandError("admin_pwa_invalid_payload", 400)
+        if candidate != previous:
+            changing.append(placement)
+    if len(changing) != 1:
+        raise CommandError("admin_pwa_invalid_payload", 400)
+    placement = changing[0]
+    previous, candidate = current_rules[placement], proposed[placement]
+    if {**previous, "clients": set(previous["clients"])} == {**candidate, "clients": set(candidate["clients"])}:
+        raise CommandError("admin_pwa_invalid_payload", 400)
+
+
 def _current(rows, change, settings_obj):
+    if isinstance(change, AdPlacementsSetting):
+        return {"kind": change.kind, **_placement_state(rows)}
     public = _public_settings(rows, settings_obj)
     if isinstance(change, PaymentDetailsSetting):
         value = {"bank": change.bank, "value": public["payment_details"][change.bank]}
@@ -246,11 +315,16 @@ async def _authenticate(db, cookie, settings_obj):
     return actor
 
 
-async def read_settings(db, *, session_cookie, settings_obj):
+async def read_settings(db, *, session_cookie, settings_obj, request=None):
     if not _enabled(settings_obj):
         raise CommandError("not_found", 404)
     async with read_transaction(db):
         await _authenticate(db, session_cookie, settings_obj)
+        if request is not None and request.kind == "ad_placements":
+            service = AdPlacementService(db)
+            settings = await service.get_settings()
+            return {"settings": {"ad_placements": settings.public_payload()},
+                    "stats": await service.view_stats(days=7)}
         settings = _public_settings(await _rows(db, _ALL_KEYS), settings_obj)
     return {"settings": settings, "options": {
         "payment_banks": list(_PAYMENT_KEYS), "ai_models": list(GEMINI_MODEL_OPTIONS),
@@ -268,12 +342,14 @@ async def prepare_settings(db, *, session_cookie, request, settings_obj):
         rows = await _rows(db, keys)
         command = SettingsCommand(change=request.change, expected_hash=_revision(rows, keys))
         current = _current(rows, request.change, settings_obj)
+        if isinstance(request.change, AdPlacementsSetting):
+            _validate_placement_change(request.change, current)
         if operation_digest(**command.operation()) is None:
             raise CommandError("admin_pwa_invalid_payload", 400)
     return {"operation": command.operation(), "current": current}
 
 
-async def _write(db, change):
+async def _write(db, change, *, actor_telegram_id=None):
     repo = BotSettingRepository(db)
     if isinstance(change, PaymentDetailsSetting):
         await repo.set(_PAYMENT_KEYS[change.bank], change.value)
@@ -288,6 +364,10 @@ async def _write(db, change):
             await CourseLearningLoopService(db).save_settings(mode=change.mode, veto=change.veto)
         except ValueError as exc:
             raise CommandError("confirmation_changed", 409) from exc
+    elif isinstance(change, AdPlacementsSetting):
+        await AdPlacementService(db).save_settings(
+            change.placement_payload(), updated_by_telegram_id=actor_telegram_id,
+        )
     else:
         await repo.set(HELP_VIDEO_FIELD_BY_KEY[change.key].setting_key(change.lang), change.value)
 
@@ -316,7 +396,9 @@ async def execute_settings(db, *, session_cookie, request, settings_obj):
             raise CommandError("admin_pwa_step_up_denied", 403)
         if _revision(rows, keys) != command.expected_hash:
             raise CommandError("confirmation_changed", 409)
-        await _write(db, command.change)
+        if isinstance(command.change, AdPlacementsSetting):
+            _validate_placement_change(command.change, _placement_state(rows))
+        await _write(db, command.change, actor_telegram_id=actor.telegram_id)
         after_rows = await _rows(db, keys)
         revision = _revision(after_rows, keys)
         setting = _current(after_rows, command.change, settings_obj)
@@ -350,8 +432,7 @@ def create_admin_pwa_settings_router(*, settings_obj, session_factory):
             return _reply(400, "admin_pwa_invalid_payload")
         try:
             async with session_factory() as db:
-                result = await task(db, session_cookie=cookie, settings_obj=settings_obj,
-                    **({} if schema is EmptySettingsRequest else {"request": parsed}))
+                result = await task(db, session_cookie=cookie, settings_obj=settings_obj, request=parsed)
         except CommandError as exc:
             return _reply(exc.status, str(exc))
         except Exception:
@@ -362,7 +443,7 @@ def create_admin_pwa_settings_router(*, settings_obj, session_factory):
 
     @router.post("/api/admin/v1/settings/read")
     async def read(request: Request):
-        return await handle(request, read_settings, EmptySettingsRequest)
+        return await handle(request, read_settings, ReadSettings)
 
     @router.post("/api/admin/v1/settings/prepare")
     async def prepare(request: Request):
