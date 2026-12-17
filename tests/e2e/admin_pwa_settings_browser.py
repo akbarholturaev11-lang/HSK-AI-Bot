@@ -347,15 +347,10 @@ async def browser_checks(output, *, media_only=False):
                 assert configuration_reads() == initial
                 for width in (1440, 390):
                     await page.set_viewport_size({"width": width, "height": 1000 if width == 1440 else 844})
-                    for index, language in enumerate(("uz", "ru", "tj")):
-                        if width == 390:
-                            await page.locator('[data-action="more"]').click()
-                            await page.locator("#drawerLocale").select_option(language)
-                        else:
-                            await page.locator("#locale").select_option(language)
+                    for index in range(3):
                         await navigate("payments", width)
                         await page.locator('[data-finance-tab="prices"]').click()
-                        await page.screenshot(path=str(output / f"finance-prices-{language}-{width}.png"))
+                        await page.screenshot(path=str(output / f"finance-prices-case-{index}-{width}.png"))
                         await expect(page.locator('[data-price-target]')).to_have_count(9)
                         await expect(page.locator('[data-action="priceSettings"]')).to_have_count(0)
                         await page.locator('[data-price-target="visa-10_days"]').click()
@@ -379,11 +374,10 @@ async def browser_checks(output, *, media_only=False):
                         await page.locator('[data-price-target="visa-10_days"]').click()
                         await page.locator("#pricePlan").select_option("1_month")
                         await page.locator("#priceAmount").fill(str(300 + index + (10 if width == 390 else 0)))
-                        await prepare_and_save(language, f"price-confirm-{language}-{width}.png")
+                        await prepare_and_save("uz", f"price-confirm-case-{index}-{width}.png")
                         assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
                 await page.set_viewport_size({"width": 1440, "height": 1000})
-                await page.locator("#locale").select_option("uz")
                 # Start the next logical scenario outside the fixed ten-proof
                 # window. Rate limits have their own regression suite; all
                 # browser signatures above still used the real server quota.
@@ -543,12 +537,7 @@ async def browser_checks(output, *, media_only=False):
                     await db.commit()
                 for width in (1440, 390):
                     await page.set_viewport_size({'width':width, 'height':1000 if width==1440 else 844})
-                    for language in ('uz','ru','tj'):
-                        if width == 390:
-                            await page.locator('[data-action="more"]').click()
-                            await page.locator('#drawerLocale').select_option(language)
-                        else:
-                            await page.locator('#locale').select_option(language)
+                    for language in ('uz',):
                         await navigate('marketing', width)
                         for kind in ('desktop_promo','course_ad'):
                             await page.locator(f'[data-marketing-kind="{kind}"]').click()
@@ -564,7 +553,6 @@ async def browser_checks(output, *, media_only=False):
                         await page.screenshot(path=str(output / f'campaign-create-{language}-{width}.png'))
                         await close_or_wait()
                 await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option('uz')
                 await page.locator('[data-campaign-list="ad"]').click()
                 await page.locator('[data-marketing-kind="campaign_draft"]').click()
                 await page.locator('#campaignTitle').fill('QA campaign')
@@ -601,9 +589,7 @@ async def browser_checks(output, *, media_only=False):
                 await prepare_and_save('uz','sales-experiment-confirm.png')
                 await navigate('marketing', 1440)
                 await page.set_viewport_size({'width':390,'height':844})
-                for language in ('ru','tj'):
-                    await page.locator('[data-action="more"]').click()
-                    await page.locator('#drawerLocale').select_option(language)
+                for language in ('uz',):
                     await page.locator('[data-marketing-kind="desktop_promo"]').click()
                     await page.locator('#promoMediaFile').set_input_files({
                         'name':'qa-promo.png','mimeType':'image/png','buffer':promo_image})
@@ -611,8 +597,6 @@ async def browser_checks(output, *, media_only=False):
                     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                     await page.screenshot(path=str(output/f'desktop-promo-image-{language}-390.png'))
                     await close_or_wait()
-                await page.locator('[data-action="more"]').click()
-                await page.locator('#drawerLocale').select_option('uz')
                 await page.locator('[data-marketing-kind="desktop_promo"]').click()
                 await page.locator('#promoEnabled').select_option('true')
                 await page.locator('#promoLimit').fill('2')
@@ -735,9 +719,10 @@ async def browser_checks(output, *, media_only=False):
                         await db.commit()
                     for language in ('uz','ru','tj'):
                         await page.set_viewport_size({'width':1440,'height':1000})
-                        await page.locator('#locale').select_option(language)
                         await page.locator('[data-marketing-kind="course_ad"]').click()
                         await page.locator('[data-marketing-kind="course_ad_create"]').click()
+                        await expect(page.locator('#newAdLanguage')).to_have_value('uz')
+                        await page.locator('#newAdLanguage').select_option(language)
                         await expect(page.locator('#newAdLanguage')).to_have_value(language)
                         await page.locator('#newAdTitle-'+language).fill('QA 中文 '+language)
                         await page.locator('#courseAdMediaFile').set_input_files({
@@ -751,7 +736,6 @@ async def browser_checks(output, *, media_only=False):
                         await expect(page.locator('#newAdTitle-'+language)).to_have_value('QA 中文 '+language)
                         await close_or_wait()
                     await page.set_viewport_size({'width':1440,'height':1000})
-                    await page.locator('#locale').select_option('uz')
                     await page.locator('[data-marketing-kind="course_ad"]').click()
                     await page.locator('[data-marketing-kind="course_ad_create"]').click()
                     await page.locator('#newAdLanguage').select_option('all')
@@ -857,8 +841,7 @@ async def browser_checks(output, *, media_only=False):
                     assert self_ad is None
                 # Account actions now live inside the profile: block is visible,
                 # deletion stays in the expandable additional-actions group.
-                for language in ('uz','ru','tj'):
-                    await page.locator('#locale').select_option(language)
+                for language in ('uz',):
                     await page.set_viewport_size({'width':390,'height':844})
                     await page.locator('.mobile-tabs [data-route="users"]').click()
                     await page.locator('[data-user-detail="2"]:visible').click()
@@ -868,7 +851,6 @@ async def browser_checks(output, *, media_only=False):
                     await page.screenshot(path=str(output/f'account-block-confirm-{language}-390.png'))
                     await close_or_wait()
                     await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option('uz')
                 for operation,user_id in (('block',2),('unblock',2),('delete',1)):
                     await page.locator('[data-user-detail="'+str(user_id)+'"]:visible').click()
                     if operation == 'delete':
@@ -888,8 +870,7 @@ async def browser_checks(output, *, media_only=False):
                     await db.execute(update(AdminPwaStepUp).values(
                         created_at=datetime.now(timezone.utc)-timedelta(minutes=11)))
                     await db.commit()
-                for language in ('uz','ru','tj'):
-                    await page.locator('#locale').select_option(language)
+                for language in ('uz',):
                     await page.locator('[data-channels-kind="mode"]').click()
                     await expect(page.locator('#channelEnabled')).to_be_visible()
                     await page.set_viewport_size({'width':390,'height':844})
@@ -897,7 +878,6 @@ async def browser_checks(output, *, media_only=False):
                     await page.screenshot(path=str(output/f'channel-mode-{language}-390.png'))
                     await close_or_wait()
                     await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option('uz')
                 await page.locator('[data-channels-kind="list"]').click()
                 await page.locator('[data-channels-kind="add"]').click()
                 await page.locator('#channelChat').fill('@qa_channel')
@@ -916,8 +896,7 @@ async def browser_checks(output, *, media_only=False):
                 await page.locator('[data-finance-tab="portfolio"]').click()
                 await expect(page.locator('.finance-portfolio-inline')).to_be_visible()
                 await expect(page.locator('[data-action="portfolioHistory"]')).to_have_count(0)
-                for language in ('uz','ru','tj'):
-                    await page.locator('#locale').select_option(language)
+                for language in ('uz',):
                     await expect(page.locator('.finance-portfolio-inline')).to_be_visible()
                     await page.locator('[data-action="portfolioEditor"]').click()
                     await page.locator('#portfolioCurrency').select_option('TJS')
@@ -929,7 +908,6 @@ async def browser_checks(output, *, media_only=False):
                     await page.screenshot(path=str(output/f'ledger-confirm-{language}-390.png'))
                     await close_or_wait()
                     await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option('uz')
                 await page.locator('[data-action="portfolioEditor"]').click()
                 await page.locator('#portfolioType').select_option('expense')
                 await page.locator('#portfolioCurrency').select_option('TJS')
@@ -943,8 +921,7 @@ async def browser_checks(output, *, media_only=False):
                     await db.execute(update(AdminPwaStepUp).values(
                         created_at=datetime.now(timezone.utc)-timedelta(minutes=11)))
                     await db.commit()
-                for language in ('uz','ru','tj'):
-                    await page.locator('#locale').select_option(language)
+                for language in ('uz',):
                     await page.locator('[data-action="noticeList"]').click()
                     await expect(page.locator('[data-notice-key]')).to_have_count(2)  # D38: the rating template and Smart only
                     await page.locator('[data-notice-key="rating_overtaken"]').click()
@@ -970,7 +947,6 @@ async def browser_checks(output, *, media_only=False):
                     await page.screenshot(path=str(output/f'notice-confirm-{language}-390.png'))
                     await close_or_wait()
                     await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option('uz')
                 await page.locator('[data-action="noticeList"]').click()
                 await page.locator('[data-notice-key="rating_overtaken"]').click()
                 await page.locator('#noticeEnabled').select_option('false')
@@ -986,8 +962,7 @@ async def browser_checks(output, *, media_only=False):
                     await db.execute(update(AdminPwaStepUp).values(
                         created_at=datetime.now(timezone.utc)-timedelta(minutes=11)))
                     await db.commit()
-                for language in ('uz','ru','tj'):
-                    await page.locator('#locale').select_option(language)
+                for language in ('uz',):
                     await page.locator('[data-action="partnerList"]').click()
                     await page.locator('[data-partner-id="1"]').click()
                     await page.set_viewport_size({'width':390,'height':844})
@@ -999,7 +974,6 @@ async def browser_checks(output, *, media_only=False):
                     await page.screenshot(path=str(output/f'partner-confirm-{language}-390.png'))
                     await close_or_wait()
                     await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option('uz')
                 for partner_id,operation in ((1,'approve'),(1,'block'),(1,'unblock'),(2,'reject')):
                     await page.locator('[data-action="partnerList"]').click()
                     await page.locator(f'[data-partner-id="{partner_id}"]').click()
@@ -1015,8 +989,7 @@ async def browser_checks(output, *, media_only=False):
                     await db.execute(update(AdminPwaStepUp).values(
                         created_at=datetime.now(timezone.utc)-timedelta(minutes=11)))
                     await db.commit()
-                for language in ('uz','ru','tj'):
-                    await page.locator('#locale').select_option(language)
+                for language in ('uz',):
                     await page.locator('[data-action="payoutList"]').click()
                     await page.locator('[data-payout-id="1"]').click()
                     await page.locator('#payoutDays').select_option('3')
@@ -1028,15 +1001,13 @@ async def browser_checks(output, *, media_only=False):
                     await page.screenshot(path=str(output/f'payout-confirm-{language}-390.png'))
                     await close_or_wait()
                     await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option('uz')
                 for payout_id,operation in ((1,'deadline'),(1,'claim'),(1,'release'),(2,'reject')):
                     await page.locator('[data-action="payoutList"]').click()
                     await page.locator(f'[data-payout-id="{payout_id}"]').click()
                     await page.locator('#payoutOperation').select_option(operation)
                     await prepare_and_save('uz')
                 await navigate('payments',1440)
-                for language in ('uz','ru','tj'):
-                    await page.locator('#locale').select_option(language)
+                for language in ('uz',):
                     await page.locator('[data-action="deliveryList"]').click()
                     await page.locator('[data-delivery-id]').click()
                     await page.locator('#deliveryResolution').select_option('no_retry')
@@ -1048,7 +1019,6 @@ async def browser_checks(output, *, media_only=False):
                     await page.screenshot(path=str(output/f'reconciliation-confirm-{language}-390.png'))
                     await close_or_wait()
                     await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option('uz')
                 await page.locator('[data-action="deliveryList"]').click()
                 await page.locator('[data-delivery-id]').click()
                 await page.locator('#deliveryResolution').select_option('no_retry')
@@ -1080,7 +1050,7 @@ async def browser_checks(output, *, media_only=False):
         await fixture.engine.dispose()
         course_service_media_root_patch.stop();course_media_root_patch.stop()
         media_path_patch.stop();media_root_patch.stop();course_media_directory.cleanup();media_directory.cleanup()
-    print("Management: real SQL + WebAuthn; UZ/RU/TJ 390/1440; settings/prices/marketing/course-ad state+delete/account state+delete; cancel/CAS/lost-response/revoke passed")
+    print("Management: real SQL + WebAuthn; Uzbek Cyrillic 390/1440; settings/prices/marketing/course-ad state+delete/account state+delete; cancel/CAS/lost-response/revoke passed")
 
 
 if __name__ == "__main__":

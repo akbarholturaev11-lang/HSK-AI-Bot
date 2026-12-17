@@ -3011,7 +3011,7 @@ function inboxPlatform(row){
   if(row.source==='bot'||row.source==='release'){
     if(row.platform==='android')return 'Android';
     if(row.platform==='iphone_pwa')return t('analyticsIphonePwa');
-    return 'Telegram Bot';
+    return 'Telegram бот';
   }
   return null;
 }

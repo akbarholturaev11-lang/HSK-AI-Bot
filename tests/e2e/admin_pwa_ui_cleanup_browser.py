@@ -213,15 +213,10 @@ async def browser_checks(output, *, lava_only=False):
             await page.add_init_script("window.cspFailures=[];document.addEventListener('securitypolicyviolation',e=>window.cspFailures.push(e.violatedDirective));")
             for width in (390, 1440):
                 await page.set_viewport_size({"width": width, "height": 844 if width == 390 else 1000})
-                for language in ("uz", "ru", "tj"):
+                for language in ("uz",):
                     await page.goto(ORIGIN + "/admin/")
                     await page.wait_for_load_state("networkidle")
-                    if width == 390:
-                        await page.locator('[data-action="more"]').click()
-                        await page.locator("#drawerLocale").select_option(language)
-                    else:
-                        await page.locator("#locale").select_option(language)
-                    if lava_only or (width == 1440 and language == "ru"):
+                    if lava_only or width == 1440:
                         if not await page.locator('[data-route="payments"]:visible').count():
                             await page.locator('[data-action="more"]').click()
                         await page.locator('[data-route="payments"]:visible').first.click()
@@ -271,7 +266,7 @@ async def browser_checks(output, *, lava_only=False):
                     await expect(bot).to_have_count(1)
                     assert await bot.evaluate("e=>e.getBoundingClientRect().height>=44")
                     await expect(bot.locator(".inbox-row-preview")).to_contain_text("Synthetic bot message")
-                    await expect(bot.locator(".inbox-row-meta")).to_contain_text("Telegram Bot")
+                    await expect(bot.locator(".inbox-row-meta")).to_contain_text("Telegram бот")
                     assert not await page.locator("[data-feedback-next]").count()
                     await page.screenshot(path=str(output / f"inbox-minimal-{language}-{width}.png"))
                     await bot.click()
@@ -284,7 +279,7 @@ async def browser_checks(output, *, lava_only=False):
                     await expect(page.locator(".inbox-feedback-answer").first).to_contain_text("Synthetic bot message")
                     await expect(page.locator(".inbox-feedback-answer").last).to_contain_text("Synthetic issue")
                     assert "👎" not in await page.locator(".inbox-feedback-answers").inner_text()
-                    await expect(page.locator(".inbox-detail-meta")).to_contain_text("Telegram Bot")
+                    await expect(page.locator(".inbox-detail-meta")).to_contain_text("Telegram бот")
                     await expect(page.locator('[data-message-user="7"]')).to_have_count(1)
                     await expect(page.locator('[data-user-detail="7"]')).to_have_count(1)
                     assert any(path.endswith("/inbox/feedback-detail") and payload["source"] == "bot"
@@ -336,7 +331,7 @@ async def browser_checks(output, *, lava_only=False):
             if lava_only:
                 assert not errors,errors
                 assert not await page.evaluate('window.cspFailures'),await page.evaluate('window.cspFailures')
-                print('Lava currency selector: UZ/RU/TJ mobile/desktop, three choices, exact revert and no price-only Save passed')
+                print('Lava currency selector: Uzbek Cyrillic mobile/desktop, three choices, exact revert and no price-only Save passed')
                 return
             # The simplified UI has no manual triage, menus or importance flags.
             await page.set_viewport_size({"width": 390, "height": 844})
@@ -390,12 +385,9 @@ async def browser_checks(output, *, lava_only=False):
                 await expect(page.locator('[data-action="hsk30Settings"]')).to_have_count(2)
                 await page.locator('[data-course-tab="access"]').click()
                 await expect(page.locator('[data-course-window]')).to_have_count(3)
+                await expect(page.locator("html")).to_have_attribute("lang","uz-Cyrl")
                 for field in await page.locator('[data-course-window]').all():
-                    assert await field.locator("option").all_text_contents() == [
-                        "Кунлик" if await page.evaluate("document.documentElement.lang")=="uz" else
-                        "В день" if await page.evaluate("document.documentElement.lang")=="ru" else "Ҳар рӯз",
-                        "Бир умр" if await page.evaluate("document.documentElement.lang")=="uz" else
-                        "За всё время" if await page.evaluate("document.documentElement.lang")=="ru" else "Барои тамоми умр"]
+                    assert await field.locator("option").all_text_contents() == ["Кунлик","Бир умр"]
                 await page.locator('[data-course-tab="tracks"]').click()
                 geometry = await page.evaluate("""() => {
                     const sidebar = document.querySelector('.sidebar').getBoundingClientRect();
@@ -521,7 +513,7 @@ async def browser_checks(output, *, lava_only=False):
             assert not await page.evaluate("window.cspFailures"), await page.evaluate("window.cspFailures")
         finally:
             await browser.close()
-    print("Minimal Inbox: mobile/desktop UZ/RU/TJ, automatic urgency, read-on-open, private images, foreground refresh and settings passed")
+    print("Minimal Inbox: mobile/desktop Uzbek Cyrillic, automatic urgency, read-on-open, private images, foreground refresh and settings passed")
 
 
 if __name__ == "__main__":

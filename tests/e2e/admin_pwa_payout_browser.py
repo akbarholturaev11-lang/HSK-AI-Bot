@@ -79,9 +79,9 @@ async def browser_checks(output):
                     await page.locator('#payoutProofFile').set_input_files({'name':'proof.png','mimeType':'image/png','buffer':image_bytes()})
                     await expect(page.locator('#payoutProofPreview img')).to_be_visible()
                     await expect(page.locator('[data-action=managementPrepare]')).to_be_enabled()
-                for lang in ('uz','ru','tj'):
+                for lang in ('uz',):
                     await page.set_viewport_size({'width':1440,'height':1000})
-                    await page.locator('#locale').select_option(lang);await editor()
+                    await editor()
                     before=calls.count('/api/admin/v1/auth/step-up/options')
                     await page.set_viewport_size({'width':390,'height':844})
                     await expect(page.locator('#managementForm')).to_be_visible()
@@ -94,7 +94,7 @@ async def browser_checks(output):
                     await page.screenshot(path=str(output/f'payout-proof-single-window-{lang}-390.png'))
                     await page.locator('[data-action=close]').last.click()
                 await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option('uz');await editor()
+                await editor()
                 # The single-click path must not silently sign a target that
                 # changed after the first window was shown.
                 before=calls.count('/api/admin/v1/auth/step-up/options')
@@ -136,11 +136,11 @@ async def browser_checks(output):
                 await expect(page.locator('#payoutProofFile')).to_have_count(0)
                 assert calls.count('/api/admin/v1/partner-payouts/complete')==1
                 assert calls.count('/api/admin/v1/auth/step-up/verify')==1
-                assert len(uploaded)==6
+                assert len(uploaded)==4  # Preview, stale data, cancel, and final save.
                 assert not errors,errors
                 assert not await page.evaluate('cspFailures')
             finally:await browser.close()
-        print('Payout completion: real upload/preview/WebAuthn, UZ/RU/TJ 390, cancel, one durable notice, lost-response no-retry passed')
+        print('Payout completion: real upload/preview/WebAuthn, Uzbek Cyrillic 390, cancel, one durable notice, lost-response no-retry passed')
     finally:await fixture.asyncTearDown()
 
 

@@ -102,8 +102,7 @@ async def browser_checks(output):
                     await wait_step_up(page)
                     return await finish_and_open_exact_job('messages/control' if control else 'messages/save')
                 await page.goto(ORIGIN+'/admin/');await page.wait_for_load_state('networkidle');await login()
-                for language in ('uz','ru','tj'):
-                    await page.locator('#locale').select_option(language)
+                for language in ('uz',):
                     await page.locator('.nav [data-route=users]').click()
                     await page.locator('[data-user-detail="2"]:visible').click()
                     await page.locator('.profile-more-actions summary').click()
@@ -119,7 +118,7 @@ async def browser_checks(output):
                     await page.screenshot(path=str(output/f'direct-message-confirm-{language}-390.png'))
                     await page.locator('.drawer-close').click()
                     await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option('uz');await marketing()
+                await marketing()
                 await page.locator('[data-action=messageEditor]').click()
                 await page.locator('#messageKind').select_option('test');await fill_three();await confirm()
                 assert len(sent)==1 and sent[0][0]==101
@@ -157,7 +156,7 @@ async def browser_checks(output):
                 assert not await page.evaluate('cspFailures')
             finally:await browser.close()
     finally:await fixture.engine.dispose()
-    print('Outbound: real ASGI + fresh WebAuthn; UZ/RU/TJ mobile review, self-test, bounded broadcast and signed cross-session resume passed')
+    print('Outbound: real ASGI + fresh WebAuthn; Uzbek Cyrillic mobile review, self-test, bounded broadcast and signed cross-session resume passed')
 
 
 if __name__=='__main__':
