@@ -709,6 +709,32 @@ def _checkout_attempt(value: str | None) -> str | None:
     return None
 
 
+async def _record_pwa_receipt_submitted(data, result: dict, user_id: int, telegram_id: int | None) -> None:
+    """The payment funnel's receipt step for a PWA manual payment, as the
+    Telegram route writes it. Analytics only: it runs after the payment is
+    stored, writes in its own session and never changes the response."""
+    from app.services.conversion_funnel_service import ConversionFunnelService
+
+    try:
+        payment_id = int(result.get("payment_id") or 0)
+        await ConversionFunnelService().record(
+            event_name="payment_screenshot_submitted",
+            user_id=user_id,
+            telegram_id=telegram_id,
+            source=(data.source or "iphone_pwa")[:80],
+            payment_id=payment_id if payment_id > 0 else None,
+            payload={
+                "attempt_id": _checkout_attempt(data.attempt_id) or "",
+                "plan_type": data.plan_type[:32],
+                "payment_method": data.payment_method[:32],
+                "mode": (data.mode or "")[:32],
+                "transport": "iphone_pwa",
+            },
+        )
+    except Exception:
+        logging.getLogger(__name__).exception("PWA receipt funnel analytics failed")
+
+
 def _error(exc: PwaAuthError) -> JSONResponse:
     return JSONResponse(
         {"ok": False, "error": exc.code},
@@ -2252,6 +2278,9 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                     or not data.screenshot_data_url.startswith("data:image/")
                     or len(data.screenshot_data_url) > 11_500_000):
                     raise PwaAuthError("pwa_request_invalid", status_code=422)
+                # Read before submit commits: the receipt analytics below must
+                # not reload the account after the payment transaction.
+                actor_id, actor_telegram_id = actor.id, actor.telegram_id
                 try:
                     result = await SubscriptionMiniAppService(db).submit(
                         telegram_id=actor,
@@ -2268,6 +2297,8 @@ def create_pwa_auth_router(*, session_factory, settings_obj, bot=None, lava_runt
                 except Exception:
                     await db.rollback()
                     raise PwaAuthError("payment_submit_failed", status_code=503)
+            if result.get("ok") and result.get("payment_id") and not result.get("already_pending"):
+                await _record_pwa_receipt_submitted(data, result, actor_id, actor_telegram_id)
             return JSONResponse(
                 result, status_code=200 if result.get("ok") else 400,
                 headers=_NO_STORE,
