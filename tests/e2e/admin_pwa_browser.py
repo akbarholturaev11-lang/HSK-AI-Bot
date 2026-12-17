@@ -619,7 +619,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await page.locator('#searchForm button[type=submit]').click()
         await expect(page.locator('.data-table tbody tr')).to_have_count(1)
         await page.locator('.user-table [data-user-detail="1"]').click()
-        await expect(page.locator('#drawerTitle')).to_have_text('Foydalanuvchi profili')
+        await expect(page.locator('#drawerTitle')).to_have_text('Фойдаланувчи профили')
         await expect(page.locator('#drawerContent')).to_contain_text('<img src=x onerror=alert(1)> QA account')
         await expect(page.locator('#drawerContent img')).to_have_count(0)
         await expect(page.locator('#profilePayments article')).to_have_count(10)
@@ -1107,7 +1107,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await page.locator('[data-mcp-revoke]').click()
         await expect(page.locator('[data-action=mcpRevokeConfirm]')).to_have_count(0)
         await expect(page.locator('[data-mcp-revoke]')).to_have_count(0)
-        await expect(page.locator('.mcp-history')).to_contain_text('Ruxsat bekor qilingan')
+        await expect(page.locator('.mcp-history')).to_contain_text('Рухсат бекор қилинган')
         async with fixture.sessions() as db:
             assert await verify_readonly_mcp_bearer(db,authorization='Bearer '+token.token,settings_obj=settings) is None
         await page.keyboard.press('Escape')
@@ -1946,7 +1946,7 @@ async def diagnostic_precision_chain(output, sessions):
         place = f'app/static/course_v3_data/li-onboarding-install.js:{failing_line}:{event["location"]["column"]}'
         copy = {
             'uz': ('Охирги юборилган намуна', 'Хато номи', 'Тур хатоси',
-                   'null ёки undefined қийматнинг хоссасига мурожаат', 'Код манзили', 'Қайд этилмаган', 'Ҳавола хатоси'),
+                   'Бўш ёки аниқланмаган қийматнинг хоссасига мурожаат', 'Код манзили', 'Қайд этилмаган', 'Ҳавола хатоси'),
             'ru': ('Последний присланный образец', 'Имя исключения', 'Ошибка типа',
                    'Обращение к свойству null или undefined', 'Место в коде', 'Не зафиксировано', 'Ошибка ссылки'),
             'tj': ('Намунаи охирини фиристода', 'Номи истисно', 'Хатои навъ',
