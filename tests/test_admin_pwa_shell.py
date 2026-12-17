@@ -255,6 +255,8 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_worker_scope_version_and_public_cache_allowlist(self):
         manifest=(await self.get('/admin/manifest.webmanifest')).json()
+        self.assertEqual(manifest['name'],'HSK AI · Бошқарув')
+        self.assertEqual(manifest['lang'],'uz-Cyrl')
         self.assertEqual(manifest['scope'],'/admin/')
         self.assertEqual(manifest['start_url'],'/admin/')
         worker=await self.get('/admin/sw.js')
