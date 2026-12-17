@@ -51,23 +51,16 @@ html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-famil
 html.hsk-pwa-browser:has(#pwa-practice-layer:not([hidden])){overflow:hidden}
 #hsk-launch-splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:var(--safe-t) 16px var(--safe-b);background:var(--paper);opacity:1;visibility:visible;transition:opacity .24s ease,visibility .24s ease}
 #hsk-launch-splash.is-done{opacity:0;visibility:hidden;pointer-events:none}
-html.hsk-pwa-browser #hsk-launch-splash .hsk-launch-knot{animation-duration:140ms;animation-delay:300ms}
-html.hsk-pwa-browser #hsk-launch-splash .hsk-launch-spin{animation-duration:420ms;animation-delay:380ms}
-html.hsk-pwa-browser #hsk-launch-splash.is-playing .hsk-launch-flat{animation-duration:260ms}
-html.hsk-pwa-browser #hsk-launch-splash.is-playing .hsk-launch-diagonal{animation-duration:270ms;animation-delay:40ms}
-html.hsk-pwa-browser #hsk-launch-splash.is-playing .hsk-launch-crossings{animation-duration:120ms;animation-delay:280ms}
-html.hsk-pwa-browser #hsk-launch-splash.is-playing .hsk-launch-brandline,
-html.hsk-pwa-browser #hsk-launch-splash.is-playing .hsk-launch-book{animation-duration:300ms;animation-delay:390ms}
-html.hsk-pwa-browser #hsk-launch-splash.is-playing .hsk-launch-title{animation-duration:360ms;animation-delay:520ms}
-#pwa-checkout-layer{position:fixed;inset:0;z-index:9700;background:var(--paper);padding:var(--safe-t) 0 var(--safe-b);display:flex;flex-direction:column;overscroll-behavior:contain}
-html.hsk-pwa-browser #pwa-checkout-layer{padding-bottom:0}#pwa-checkout-layer.pwa-checkout-trial,html.hsk-pwa-browser:has(.pwa-checkout-trial),html.hsk-pwa-browser:has(.pwa-checkout-trial) body{background:var(--paper)}#pwa-checkout-layer iframe{flex:1;min-height:0;width:100%;border:0}
-html.hsk-pwa-browser:has(#pwa-checkout-layer){overflow:hidden} /* NXT-001 2.12: the checkout/trial cover is the child's first viewport (positions: tests/e2e/test_pwa_checkout_cover.py; the checkout header is the child's PWA grid: close, centred title, help, in a 48px row; the bars are its plans screen, the first one after its prices answer). */#pwa-checkout-layer .pco-cover{top:var(--safe-t);bottom:var(--safe-b);font-family:var(--hsk-font-ui);-webkit-font-smoothing:antialiased;--pco-x:max(15px,calc(50% - 245px));--pco-y:16px}html.hsk-pwa-browser #pwa-checkout-layer .pco-cover{bottom:0}.pco-title{position:absolute;left:calc(var(--pco-x) + 52px);right:calc(var(--pco-x) + 52px);top:calc(var(--pco-y) + 10px);font-size:24px;line-height:28px;font-weight:900;letter-spacing:-.01em;text-align:center;white-space:nowrap}#pwa-checkout-layer .pco-back,#pwa-checkout-layer .pco-x{position:absolute;width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:transparent}#pwa-checkout-layer .pco-back{top:calc(var(--pco-y) + 2px);left:var(--pco-x);border-radius:999px;color:var(--hsk-ink-secondary)}#pwa-checkout-layer .pco-x{top:0;right:0;border-radius:12px;color:var(--hsk-ink-secondary)}.pco-x svg{width:24px;height:24px}.pco-cover .resource-cover-bars .pco-step{left:var(--pco-x);right:var(--pco-x);top:calc(var(--pco-y) + 62px);height:5px;border-radius:999px}.pco-cover .resource-cover-bars .pco-label{left:var(--pco-x);top:calc(var(--pco-y) + 83px);width:51px;height:18px;border-radius:7px}.pco-cover .resource-cover-bars .pco-plan,.pco-cover .resource-cover-bars .pco-select{left:var(--pco-x);right:var(--pco-x);top:calc(var(--pco-y) + 110px);height:130px;border:1px solid var(--line);border-radius:var(--hsk-radius-large);background:var(--hsk-paper)}.pco-cover .resource-cover-bars .pco-plan.is-b,.pco-cover .resource-cover-bars .pco-plan.is-c{top:calc(var(--pco-y) + 249px);width:calc((100% - 2 * var(--pco-x) - 9px) / 2)}.pco-cover .resource-cover-bars .pco-plan.is-b{right:auto}.pco-cover .resource-cover-bars .pco-plan.is-c{left:auto}.pco-cover .resource-cover-bars .pco-select{top:calc(var(--pco-y) + 389px);height:44px;border-radius:var(--hsk-radius-medium)}.pco-cover .resource-cover-bars .pco-foot{left:0;right:0;bottom:0;height:calc(66px + max(30px,var(--safe-b)));border-top:1px solid var(--line);background:rgba(255,255,255,.96)}.pco-cover .resource-cover-bars .pco-pay{left:max(15px,calc(50% - 244px));right:max(15px,calc(50% - 244px));bottom:max(30px,var(--safe-b));height:54px;border-radius:var(--hsk-radius-large)}.pco-cover .resource-cover-bars .pco-help{top:calc(var(--pco-y) + 2px);right:var(--pco-x);width:44px;height:44px;border:0;border-radius:999px;background:transparent}.pco-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;min-height:56px;padding:14px 20px 4px}.pco-brand{flex:0 0 auto;width:100%;padding:4px 28px;text-align:center;font-size:clamp(24px,7vw,32px);line-height:1.2;font-weight:850;white-space:nowrap}.pco-brand strong{color:var(--hsk-gold-ink)}.pco-cover .resource-cover-bars .pco-panda{left:50%;top:calc((max(56px,clamp(24px,7vw,32px) * 1.2 + 26px) + 100% - 87px) / 2 + 3px);width:calc(min(62vw,240px) * .76);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}.pco-cover .resource-cover-bars .pco-cta{left:24px;right:24px;bottom:18px;height:54px;border-radius:13px}@media(max-width:374px){#pwa-checkout-layer .pco-cover{--pco-x:11px}.pco-cover .resource-cover-bars .pco-plan.is-b,.pco-cover .resource-cover-bars .pco-plan.is-c{left:var(--pco-x);right:var(--pco-x);width:auto}.pco-cover .resource-cover-bars .pco-plan.is-c{top:calc(var(--pco-y) + 388px)}.pco-cover .resource-cover-bars .pco-select{top:calc(var(--pco-y) + 528px)}}@media(min-width:431px){.pco-cover .resource-cover-bars .pco-plan.is-a,.pco-cover .resource-cover-bars .pco-plan.is-b{top:calc(var(--pco-y) + 110px);width:calc((100% - 2 * var(--pco-x) - 9px) / 2)}.pco-cover .resource-cover-bars .pco-plan.is-a{right:auto}.pco-cover .resource-cover-bars .pco-plan.is-b{left:auto;right:var(--pco-x)}.pco-cover .resource-cover-bars .pco-plan.is-c{left:var(--pco-x);width:auto}}@media(max-width:360px){.pco-top{padding-left:12px;padding-right:12px}.pco-cover .resource-cover-bars .pco-cta{left:16px;right:16px}}@media(min-width:620px){#pwa-checkout-layer .pco-cover{--pco-y:26px}.pco-cover .resource-cover-bars .pco-foot{left:calc(50% - 260px);right:calc(50% - 260px);border:1px solid var(--line);border-bottom:0;border-radius:var(--hsk-radius-large) var(--hsk-radius-large) 0 0}}
+#pwa-checkout-layer{position:fixed;inset:0;z-index:9700;background:var(--paper);padding:var(--safe-t) 0 0;display:flex;flex-direction:column;overscroll-behavior:contain}
+/* NXT-019 8.2: the in-page Pro layer on both web hosts; its page keeps the home-indicator clearance. */#pwa-checkout-layer.pwa-checkout-trial,html.hsk-web:has(.pwa-checkout-trial),html.hsk-web:has(.pwa-checkout-trial) body{background:var(--paper)}#pwa-checkout-layer iframe{flex:1;min-height:0;width:100%;border:0}
+html.hsk-web:has(#pwa-checkout-layer){overflow:hidden} /* NXT-001 2.12: the checkout/trial cover is the child's first viewport (positions: tests/e2e/test_pwa_checkout_cover.py; the checkout header is the child's PWA grid: close, centred title, help, in a 48px row; the bars are its plans screen, the first one after its prices answer). */#pwa-checkout-layer .pco-cover{top:var(--safe-t);bottom:0;font-family:var(--hsk-font-ui);-webkit-font-smoothing:antialiased;--pco-x:max(15px,calc(50% - 245px));--pco-y:16px}.pco-title{position:absolute;left:calc(var(--pco-x) + 52px);right:calc(var(--pco-x) + 52px);top:calc(var(--pco-y) + 10px);font-size:24px;line-height:28px;font-weight:900;letter-spacing:-.01em;text-align:center;white-space:nowrap}#pwa-checkout-layer .pco-back,#pwa-checkout-layer .pco-x{position:absolute;width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:transparent}#pwa-checkout-layer .pco-back{top:calc(var(--pco-y) + 2px);left:var(--pco-x);border-radius:999px;color:var(--hsk-ink-secondary)}#pwa-checkout-layer .pco-x{top:0;right:0;border-radius:12px;color:var(--hsk-ink-secondary)}.pco-x svg{width:24px;height:24px}.pco-cover .resource-cover-bars .pco-step{left:var(--pco-x);right:var(--pco-x);top:calc(var(--pco-y) + 62px);height:5px;border-radius:999px}.pco-cover .resource-cover-bars .pco-label{left:var(--pco-x);top:calc(var(--pco-y) + 83px);width:51px;height:18px;border-radius:7px}.pco-cover .resource-cover-bars .pco-plan,.pco-cover .resource-cover-bars .pco-select{left:var(--pco-x);right:var(--pco-x);top:calc(var(--pco-y) + 110px);height:130px;border:1px solid var(--line);border-radius:var(--hsk-radius-large);background:var(--hsk-paper)}.pco-cover .resource-cover-bars .pco-plan.is-b,.pco-cover .resource-cover-bars .pco-plan.is-c{top:calc(var(--pco-y) + 249px);width:calc((100% - 2 * var(--pco-x) - 9px) / 2)}.pco-cover .resource-cover-bars .pco-plan.is-b{right:auto}.pco-cover .resource-cover-bars .pco-plan.is-c{left:auto}.pco-cover .resource-cover-bars .pco-select{top:calc(var(--pco-y) + 389px);height:44px;border-radius:var(--hsk-radius-medium)}.pco-cover .resource-cover-bars .pco-foot{left:0;right:0;bottom:0;height:calc(66px + max(30px,var(--safe-b)));border-top:1px solid var(--line);background:rgba(255,255,255,.96)}.pco-cover .resource-cover-bars .pco-pay{left:max(15px,calc(50% - 244px));right:max(15px,calc(50% - 244px));bottom:max(30px,var(--safe-b));height:54px;border-radius:var(--hsk-radius-large)}.pco-cover .resource-cover-bars .pco-help{top:calc(var(--pco-y) + 2px);right:var(--pco-x);width:44px;height:44px;border:0;border-radius:999px;background:transparent}.pco-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;min-height:56px;padding:14px 20px 4px}.pco-brand{flex:0 0 auto;width:100%;padding:4px 28px;text-align:center;font-size:clamp(24px,7vw,32px);line-height:1.2;font-weight:850;white-space:nowrap}.pco-brand strong{color:var(--hsk-gold-ink)}.pco-cover .resource-cover-bars .pco-panda{left:50%;top:calc((max(56px,clamp(24px,7vw,32px) * 1.2 + 26px) + 100% - 87px) / 2 + 3px);width:calc(min(62vw,240px) * .76);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}.pco-cover .resource-cover-bars .pco-cta{left:24px;right:24px;bottom:18px;height:54px;border-radius:13px}@media(max-width:374px){#pwa-checkout-layer .pco-cover{--pco-x:11px}.pco-cover .resource-cover-bars .pco-plan.is-b,.pco-cover .resource-cover-bars .pco-plan.is-c{left:var(--pco-x);right:var(--pco-x);width:auto}.pco-cover .resource-cover-bars .pco-plan.is-c{top:calc(var(--pco-y) + 388px)}.pco-cover .resource-cover-bars .pco-select{top:calc(var(--pco-y) + 528px)}}@media(min-width:431px){.pco-cover .resource-cover-bars .pco-plan.is-a,.pco-cover .resource-cover-bars .pco-plan.is-b{top:calc(var(--pco-y) + 110px);width:calc((100% - 2 * var(--pco-x) - 9px) / 2)}.pco-cover .resource-cover-bars .pco-plan.is-a{right:auto}.pco-cover .resource-cover-bars .pco-plan.is-b{left:auto;right:var(--pco-x)}.pco-cover .resource-cover-bars .pco-plan.is-c{left:var(--pco-x);width:auto}}@media(max-width:360px){.pco-top{padding-left:12px;padding-right:12px}.pco-cover .resource-cover-bars .pco-cta{left:16px;right:16px}}@media(min-width:620px){#pwa-checkout-layer .pco-cover{--pco-y:26px}.pco-cover .resource-cover-bars .pco-foot{left:calc(50% - 260px);right:calc(50% - 260px);border:1px solid var(--line);border-bottom:0;border-radius:var(--hsk-radius-large) var(--hsk-radius-large) 0 0}}
 .hsk-launch-stage{position:relative;display:flex;flex-direction:column;align-items:center}
 .hsk-launch-halo{position:absolute;top:48px;left:50%;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,rgba(224,74,64,.24),rgba(224,74,64,0));opacity:.1;transform:translate(-50%,-50%) scale(.84);animation:hsk-launch-halo-breathe 1.45s ease-in-out infinite alternate}
 .hsk-launch-seal{position:relative;display:grid;place-items:center;width:96px;height:96px;overflow:hidden;border-radius:18px;background:linear-gradient(135deg,#F0614C,#C02F32);box-shadow:0 10px 26px rgba(158,48,39,.25);animation:hsk-launch-seal-breathe 1.1s ease-in-out infinite alternate}
 .hsk-launch-knot,.hsk-launch-spin{position:absolute;inset:0;transform-origin:50% 50%}
-.hsk-launch-knot{animation:hsk-launch-settle 280ms ease-out 890ms both}
-.hsk-launch-spin{animation:hsk-launch-turn 900ms cubic-bezier(.24,.82,.32,1) 1170ms forwards}
+/* NXT-019 (owner, 2026-12-16): the Golden Logo plays its 2,920 ms timeline in one second, every beat in place, like Android (timeline ms x 1000/2920). */
+.hsk-launch-knot{animation:hsk-launch-settle 96ms ease-out 305ms both}
+.hsk-launch-spin{animation:hsk-launch-turn 308ms cubic-bezier(.24,.82,.32,1) 401ms forwards}
 .hsk-launch-logo{display:block;width:100%;height:100%;overflow:visible}
 .hsk-launch-piece{transform-box:fill-box;transform-origin:50% 50%}
 .hsk-launch-flat{opacity:.76;transform:translate(-7px,0) rotate(-7deg) scale(.86)}
@@ -76,12 +69,12 @@ html.hsk-pwa-browser:has(#pwa-checkout-layer){overflow:hidden} /* NXT-001 2.12: 
 .hsk-launch-brandline{display:flex;align-items:center;gap:12px;min-height:36px;margin-top:22px;opacity:0;transform:translateY(18px)}
 .hsk-launch-title{margin:0;background:linear-gradient(105deg,#D99A16 0%,#D99A16 39%,#FFF7C8 48%,#F7C948 52%,#D9920F 62%,#D99A16 100%);background-position:100% 0;background-size:240% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#D99A16;font-size:25px;font-weight:800;letter-spacing:.11em;line-height:1;text-shadow:0 0 14px rgba(247,201,72,.2)}
 .hsk-launch-book{width:24px;height:24px;color:#E2A51D;opacity:0}
-#hsk-launch-splash.is-playing .hsk-launch-flat{animation:hsk-launch-flat-weave 520ms cubic-bezier(.18,.82,.28,1.16) both}
-#hsk-launch-splash.is-playing .hsk-launch-diagonal{animation:hsk-launch-diagonal-weave 530ms cubic-bezier(.18,.82,.28,1.16) 80ms both}
-#hsk-launch-splash.is-playing .hsk-launch-crossings{animation:hsk-launch-crossing-reveal 240ms ease-out 570ms both}
-#hsk-launch-splash.is-playing .hsk-launch-brandline{animation:hsk-launch-brand-rise 620ms cubic-bezier(.16,1,.3,1) 1330ms both}
-#hsk-launch-splash.is-playing .hsk-launch-title{animation:hsk-launch-gold-wave 900ms ease-in-out 1910ms 1 both}
-#hsk-launch-splash.is-playing .hsk-launch-book{animation:hsk-launch-book-rise 560ms cubic-bezier(.16,1,.3,1) 1410ms both}
+#hsk-launch-splash.is-playing .hsk-launch-flat{animation:hsk-launch-flat-weave 178ms cubic-bezier(.18,.82,.28,1.16) both}
+#hsk-launch-splash.is-playing .hsk-launch-diagonal{animation:hsk-launch-diagonal-weave 182ms cubic-bezier(.18,.82,.28,1.16) 27ms both}
+#hsk-launch-splash.is-playing .hsk-launch-crossings{animation:hsk-launch-crossing-reveal 82ms ease-out 195ms both}
+#hsk-launch-splash.is-playing .hsk-launch-brandline{animation:hsk-launch-brand-rise 212ms cubic-bezier(.16,1,.3,1) 455ms both}
+#hsk-launch-splash.is-playing .hsk-launch-title{animation:hsk-launch-gold-wave 308ms ease-in-out 654ms 1 both}
+#hsk-launch-splash.is-playing .hsk-launch-book{animation:hsk-launch-book-rise 192ms cubic-bezier(.16,1,.3,1) 483ms both}
 @keyframes hsk-launch-seal-breathe{to{transform:scale(1.04)}}
 @keyframes hsk-launch-halo-breathe{to{opacity:.24;transform:translate(-50%,-50%) scale(1.16)}}
 @keyframes hsk-launch-flat-weave{to{opacity:1;transform:translate(0) rotate(0) scale(1)}}
@@ -120,7 +113,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 /* Compact secondary tab headers; keep the native safe area in .wrap. */
 .scr:not(#s-course)>.htop{padding-top:6px}
 .section-title,.profile-title{margin:0;color:var(--ink);font-size:var(--hsk-section-title-size,20px);line-height:var(--hsk-section-title-line-height,1.2);font-weight:700;letter-spacing:-.01em}
-.section-title{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* Comparable PWA root headers share a reserved row, including first paint.Minimum height only: long localized titles may grow with their content. */html.hsk-pwa-browser #s-course .ctop>.htop,html.hsk-pwa-browser :is(#s-mashq,#s-profile,#s-voice)>.htop,html.hsk-pwa-browser :is(#s-mashq,#s-profile,#s-voice)>.pwa-initial-shell>.htop{min-height:calc(var(--hsk-space-12) + var(--hsk-space-4));padding:var(--hsk-space-2) var(--hsk-space-4);gap:var(--hsk-space-2);}html.hsk-pwa-browser :is(#s-course,#s-mashq,#s-profile,#s-voice) .htop>h1{font-size:var(--hsk-section-title-size);line-height:var(--hsk-section-title-line-height);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}html.hsk-pwa-browser #s-profile .profile-head-actions{gap:var(--hsk-space-2)}html.hsk-pwa-browser #s-profile .profile-head-actions :is(.profile-settings,.profile-pro-cta,.pwa-profile-action){width:44px;height:44px;flex:0 0 44px;}/* Known Practice copy wraps with the ready row typography, not font-specific pixel presets. */html.hsk-pwa-browser[lang] #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(n)>.pwa-practice-row:nth-child(n){min-height:68px}html.hsk-pwa-browser #s-mashq .pwa-practice-row .rt b{display:block;font-size:15px;font-weight:500}html.hsk-pwa-browser #s-mashq .pwa-practice-row .rt small{font-size:13px;line-height:1.35;color:var(--ink2)}html.hsk-pwa-browser #s-mashq .pwa-practice-row .ar{width:auto;height:auto;flex-shrink:1;font-size:20px;color:var(--ink3)}
+.section-title{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* Comparable web root headers share a reserved row, including first paint.Minimum height only: long localized titles may grow with their content. */html.hsk-web #s-course .ctop>.htop,html.hsk-web :is(#s-mashq,#s-profile,#s-voice)>.htop,html.hsk-web :is(#s-mashq,#s-profile,#s-voice)>.pwa-initial-shell>.htop{min-height:calc(var(--hsk-space-12) + var(--hsk-space-4));padding:var(--hsk-space-2) var(--hsk-space-4);gap:var(--hsk-space-2);}html.hsk-web :is(#s-course,#s-mashq,#s-profile,#s-voice) .htop>h1{font-size:var(--hsk-section-title-size);line-height:var(--hsk-section-title-line-height);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}html.hsk-web #s-profile .profile-head-actions{gap:var(--hsk-space-2)}html.hsk-web #s-profile .profile-head-actions :is(.profile-settings,.profile-pro-cta,.pwa-profile-action){width:44px;height:44px;flex:0 0 44px;}/* Known Practice copy wraps with the ready row typography, not font-specific pixel presets. */html.hsk-web[lang] #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(n)>.pwa-practice-row:nth-child(n){min-height:68px}html.hsk-web #s-mashq .pwa-practice-row .rt b{display:block;font-size:15px;font-weight:500}html.hsk-web #s-mashq .pwa-practice-row .rt small{font-size:13px;line-height:1.35;color:var(--ink2)}html.hsk-web #s-mashq .pwa-practice-row .ar{width:auto;height:auto;flex-shrink:1;font-size:20px;color:var(--ink3)}
 .profile-settings{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink2);box-shadow:0 2px 8px rgba(33,29,23,.08);cursor:pointer}
 .profile-settings i{font-size:21px}
 .profile-settings:focus-visible{outline:2px solid var(--cin);outline-offset:2px}
@@ -591,7 +584,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .profile-compact-ach .at .ah small{font-size:11px}
 .profile-compact-ach .abar{margin-top:7px;height:5px}
 @media(max-width:340px){.profile-compact-ach .arow{padding:8px;gap:6px}.profile-compact-ach .aic{width:26px;height:26px;flex-basis:26px}}
-.rating-title{margin:5px 16px 10px;font-size:var(--hsk-section-title-size,20px)}/* PWA reports share root chrome; headings grow naturally with localized text. */html.hsk-pwa-browser #s-rating :is(.rating-title,.rating-friends-heading){display:flex;align-items:center;min-height:calc(var(--hsk-space-12) + var(--hsk-space-4));margin:0;padding:var(--hsk-space-2) var(--hsk-space-4);font-size:var(--hsk-section-title-size);line-height:var(--hsk-section-title-line-height);font-weight:700;letter-spacing:-.01em;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;position:sticky;top:var(--safe-t);z-index:4;background:var(--paper)}
+.rating-title{margin:5px 16px 10px;font-size:var(--hsk-section-title-size,20px)}/* Web reports share root chrome; headings grow naturally with localized text. */html.hsk-web #s-rating :is(.rating-title,.rating-friends-heading){display:flex;align-items:center;min-height:calc(var(--hsk-space-12) + var(--hsk-space-4));margin:0;padding:var(--hsk-space-2) var(--hsk-space-4);font-size:var(--hsk-section-title-size);line-height:var(--hsk-section-title-line-height);font-weight:700;letter-spacing:-.01em;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;position:sticky;top:var(--safe-t);z-index:4;background:var(--paper)}
 /* Profile panels use the same warm paper surface and divider as subscription checkout.
    Keep semantic status, progress and Pro promotion colors unchanged. */
 #s-profile .profile-friends-link,#s-profile .profile-compact-ach .arow,#s-profile .ach .arow,#s-profile .card2,#s-profile .profile-quick-links,#s-profile .profile-stats .stat,#s-profile .set,#s-profile .pgoal,#s-profile .social-btn{background:var(--hsk-card-surface,var(--paper));border-color:var(--line);box-shadow:none}
@@ -948,7 +941,7 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible{outline:2px s
 .goalring:focus-visible,.settings-section .srow:focus-visible,.daily-xp-options .opt-row:focus-visible{outline:2px solid var(--cin2);outline-offset:-2px}
 html .settings-section .srow{min-height:48px;white-space:normal;text-align:start}
 html #hsk-pwa-settings-rows .settings-section .srow>i.ti:first-child,html #sheet .settings-section .srow>i.ti:first-child,html #sheet.pwa-settings-sheet .pwa-sheet-row>i.ti{background:transparent}
-html.hsk-pwa-browser #sheet.pwa-settings-sheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}
+html.hsk-web #sheet.pwa-settings-sheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}
 [data-settings-course-row]:empty{display:none}
 .daily-xp-options .opt-row{min-height:48px}
 #sheet.pwa-settings-sheet .settings-section{margin:0 0 12px}
@@ -994,7 +987,7 @@ html.hsk-pwa-browser #sheet.pwa-settings-sheet.on{backdrop-filter:none;-webkit-b
 .resource-pane[hidden],.resource-status[hidden]{display:none!important}
 .resource-frame{width:100%;height:100%;border:0;display:block;background:var(--paper)}
 .resource-status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:var(--paper);color:var(--ink2);font-size:14px;padding:22px;text-align:center}
-.resource-status button{min-height:44px;padding:10px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:var(--ink)} /* Task 2.4: PWA Dictionary/Phrases cover, the child's first viewport (no loading text). */ .resource-cover{display:block;padding:0;text-align:left;z-index:1;color:var(--ink)}.resource-cover-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.resource-cover .resource-cover-back{position:absolute;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--ink);font-size:18px;line-height:1}.resource-cover-title{position:absolute;font-size:20px;font-weight:800;line-height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.resource-cover-bars{opacity:0}.resource-cover.is-bars .resource-cover-bars{opacity:1}.resource-cover.is-error .resource-cover-bars{display:none}.resource-cover-bars i{position:absolute;display:block;box-sizing:border-box}.resource-cover-field{border:1px solid var(--line);border-radius:14px;background:var(--card)}.resource-cover-chip{border:1px solid var(--line);border-radius:999px}.resource-cover-row.is-word{border-bottom:1px solid var(--line)}.resource-cover-row.is-phrase{border:1px solid var(--line);border-radius:12px;background:var(--hsk-card-surface,var(--card))}.resource-cover-row>i{background:var(--line);border-radius:8px}.is-word>.rc-a{left:4px;top:29px;width:44px;height:30px}.is-word>.rc-b{left:76px;top:27px;width:26%;height:12px;border-radius:6px}.is-word>.rc-c{left:76px;top:48px;width:44%;height:10px;border-radius:6px}.is-word>.rc-d{right:4px;top:31.5px;width:60px;height:25px;border-radius:999px}.is-word>i{opacity:.7}.is-phrase>.rc-a{left:14px;top:24px;width:calc((100% - 28px) * .55);height:28px}.is-phrase:nth-child(even)>.rc-a{width:calc((100% - 28px) * .42)}.is-phrase>.rc-b,.is-phrase>.rc-c{display:none}.is-phrase>.rc-d{right:14px;top:24px;width:94px;height:28px;border-radius:10px;background:linear-gradient(90deg,var(--line) 0 43%,transparent 43% 54%,var(--line) 54% 100%);opacity:.8}.resource-cover-error{position:absolute;left:24px;right:24px;top:38%;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--ink2);font-size:14px;text-align:center}.resource-cover-error p{margin:0}@media(prefers-reduced-motion:no-preference){.resource-cover-row.is-word>i,.resource-cover .pwa-layout-ink{animation:hsk-pwa-layout-pulse 1.5s ease-in-out infinite alternate}} /* Test and Mistakes centre entry (PWA, decision 9): no panda; the hub's own first viewport. It is laid out with the hub page's own rules (font, header, text margins), so the real or placeholder content lands in the same place; the sub-line and section title are their real strings, transparent, under a bar per line. */.pc-hub .pc-wrap{position:absolute;inset:0 0 auto;max-width:480px;margin:0 auto;padding:0 16px;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--ink)}.pc-hub .pc-top{display:flex;align-items:center}.pc-hub .pc-title{min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pwa-practice-entry .pc-hub .pwa-practice-back{position:static;flex:0 0 44px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink2);font-size:18px;display:flex;align-items:center;justify-content:center}.pc-test .pc-top{gap:8px;min-height:56px;margin-bottom:6px}.pc-test .pc-title{font-size:22px;line-height:1.25}.pc-mistakes .pc-top{gap:8px;min-height:64px;padding:8px 0}.pc-mistakes .pc-title{font-size:20px;line-height:1.2}.pwa-practice-entry .pc-mistakes .pwa-practice-back{flex-basis:44px;width:44px;height:44px}.pc-hub .pc-text{display:block;font-size:13px;margin:2px 0 14px}.pc-hub .pc-text.is-head{font-weight:500;margin:8px 2px 9px}.pc-mistakes .pc-text{white-space:nowrap;overflow:hidden}.pc-hub .pc-text span{color:transparent;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 9px no-repeat;opacity:.7;-webkit-box-decoration-break:clone;box-decoration-break:clone}.pc-hub .pc-ink{display:block;background:var(--line);border-radius:9px;opacity:.7}.pc-test .pc-card{display:flex;align-items:center;gap:13px;height:115px;padding:14px;margin-bottom:11px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.pc-test .pc-card>.pc-ink:first-child{flex:0 0 52px;height:52px;border-radius:14px}.pc-test .pc-lines{flex:1;min-width:0}.pc-test .pc-lines .pc-ink{height:12px;width:34%}.pc-test .pc-lines .pc-ink+.pc-ink{width:62%;margin-top:9px}.pc-test .pc-card>.pc-ink:last-child{flex:0 0 72px;height:33px;border-radius:11px}@media(max-width:359px){.pc-test .pc-card{height:140px}}.pc-mistakes .pc-cta{padding:17px;border-radius:18px;margin-bottom:14px}.pc-mistakes .pc-cta>*{visibility:hidden}.pc-mistakes .pc-cta b{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px}.pc-mistakes .pc-cta .pc-p{display:block;margin:5px 0 13px;font-size:13px}.pc-mistakes .pc-cta .pc-btn{display:inline-flex;align-items:center;gap:7px;padding:12px 18px;font-size:14px;font-weight:500}.pc-mistakes .pc-chips{display:flex;gap:7px;margin-bottom:14px}.pc-mistakes .pc-chips .pc-ink{width:96px;height:30px;border-radius:18px}.pc-mistakes .pc-chips .pc-ink+.pc-ink{width:88px}.pc-mistakes .pc-row{display:flex;align-items:center;gap:12px;height:117px;padding:13px;margin-bottom:10px;border:1px solid var(--line);border-radius:15px;background:var(--card)}.pc-mistakes .pc-row>.pc-ink:first-child{flex:0 0 44px;height:44px;border-radius:12px}.pc-mistakes .pc-mid{flex:1;min-width:0}.pc-mistakes .pc-mid .pc-ink{height:12px;width:38%}.pc-mistakes .pc-mid .pc-ink+.pc-ink{height:20px;width:56%;margin-top:9px}.pc-mistakes .pc-mid .pc-ink+.pc-ink+.pc-ink{height:12px;width:72%}.pc-mistakes .pc-row>.pc-ink:last-child{flex:0 0 42px;height:21px}@media(prefers-reduced-motion:no-preference){.pc-hub .pc-ink{animation:hsk-pwa-layout-pulse 1.5s ease-in-out infinite alternate}}
+.resource-status button{min-height:44px;padding:10px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:var(--ink)} /* Task 2.4: PWA Dictionary/Phrases cover, the child's first viewport (no loading text). */ .resource-cover{display:block;padding:0;text-align:left;z-index:1;color:var(--ink)}.resource-cover-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.resource-cover .resource-cover-back{position:absolute;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--ink);font-size:18px;line-height:1}.resource-cover-title{position:absolute;font-size:20px;font-weight:800;line-height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.resource-cover-bars{opacity:0}.resource-cover.is-bars .resource-cover-bars{opacity:1}.resource-cover.is-error .resource-cover-bars{display:none}.resource-cover-bars i{position:absolute;display:block;box-sizing:border-box}.resource-cover-field{border:1px solid var(--line);border-radius:14px;background:var(--card)}.resource-cover-chip{border:1px solid var(--line);border-radius:999px}.resource-cover-row.is-word{border-bottom:1px solid var(--line)}.resource-cover-row.is-phrase{border:1px solid var(--line);border-radius:12px;background:var(--hsk-card-surface,var(--card))}.resource-cover-row>i{background:var(--line);border-radius:8px}.is-word>.rc-a{left:4px;top:29px;width:44px;height:30px}.is-word>.rc-b{left:76px;top:27px;width:26%;height:12px;border-radius:6px}.is-word>.rc-c{left:76px;top:48px;width:44%;height:10px;border-radius:6px}.is-word>.rc-d{right:4px;top:31.5px;width:60px;height:25px;border-radius:999px}.is-word>i{opacity:.7}.is-phrase>.rc-a{left:14px;top:24px;width:calc((100% - 28px) * .55);height:28px}.is-phrase:nth-child(even)>.rc-a{width:calc((100% - 28px) * .42)}.is-phrase>.rc-b,.is-phrase>.rc-c{display:none}.is-phrase>.rc-d{right:14px;top:24px;width:94px;height:28px;border-radius:10px;background:linear-gradient(90deg,var(--line) 0 43%,transparent 43% 54%,var(--line) 54% 100%);opacity:.8}.resource-cover-error{position:absolute;left:24px;right:24px;top:38%;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--ink2);font-size:14px;text-align:center}.resource-cover-error p{margin:0}@media(prefers-reduced-motion:no-preference){.resource-cover-row.is-word>i,.resource-cover .pwa-layout-ink{animation:hsk-pwa-layout-pulse 1.5s ease-in-out infinite alternate}} /* Test and Mistakes centre entry (PWA, decision 9): no panda; the hub's own first viewport. It is laid out with the hub page's own rules (font, header, text margins), so the real or placeholder content lands in the same place; the sub-line and section title are their real strings, transparent, under a bar per line. */.pc-hub .pc-wrap{position:absolute;inset:0 0 auto;max-width:480px;margin:0 auto;padding:0 16px;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--ink)}.pc-hub .pc-top{display:flex;align-items:center}.pc-hub .pc-title{min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pwa-practice-entry .pc-hub .pwa-practice-back{position:static;flex:0 0 44px;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink2);font-size:18px;display:flex;align-items:center;justify-content:center}.pc-test .pc-top{gap:8px;min-height:56px;margin-bottom:6px}.pc-test .pc-title{font-size:22px;line-height:1.25}.pc-mistakes .pc-top{gap:8px;min-height:64px;padding:8px 0}.pc-mistakes .pc-title{font-size:20px;line-height:1.2}.pwa-practice-entry .pc-mistakes .pwa-practice-back{flex-basis:44px;width:44px;height:44px}.pc-hub .pc-text{display:block;font-size:13px;margin:2px 0 14px}.pc-hub .pc-text.is-head{font-weight:500;margin:8px 2px 9px}.pc-mistakes .pc-text{white-space:nowrap;overflow:hidden}.pc-hub .pc-text span{color:transparent;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 9px no-repeat;opacity:.7;-webkit-box-decoration-break:clone;box-decoration-break:clone}.pc-hub .pc-ink{display:block;background:var(--line);border-radius:9px;opacity:.7}.pc-test .pc-place{display:block;border-radius:18px;padding:17px;margin-bottom:16px;background:var(--line);opacity:.7}.pc-test .pc-place>*{visibility:hidden}.pc-test .pc-place i{position:static}.pc-test .pc-place b{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px}.pc-test .pc-place .pc-p{display:block;margin:6px 0 13px;font-size:13px;line-height:1.45}.pc-test .pc-place .pc-btn{display:inline-flex;align-items:center;gap:7px;padding:12px 18px;font-size:14px;font-weight:500}.pc-test .pc-card{display:flex;align-items:center;gap:13px;height:115px;padding:14px;margin-bottom:11px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.pc-test .pc-card>.pc-ink:first-child{flex:0 0 52px;height:52px;border-radius:14px}.pc-test .pc-lines{flex:1;min-width:0}.pc-test .pc-lines .pc-ink{height:12px;width:34%}.pc-test .pc-lines .pc-ink+.pc-ink{width:62%;margin-top:9px}.pc-test .pc-card>.pc-ink:last-child{flex:0 0 72px;height:33px;border-radius:11px}@media(max-width:359px){.pc-test .pc-card{height:140px}}.pc-mistakes .pc-cta{padding:17px;border-radius:18px;margin-bottom:14px}.pc-mistakes .pc-cta>*{visibility:hidden}.pc-mistakes .pc-cta b{font-size:16px;font-weight:500;display:flex;align-items:center;gap:8px}.pc-mistakes .pc-cta .pc-p{display:block;margin:5px 0 13px;font-size:13px}.pc-mistakes .pc-cta .pc-btn{display:inline-flex;align-items:center;gap:7px;padding:12px 18px;font-size:14px;font-weight:500}.pc-mistakes .pc-chips{display:flex;gap:7px;margin-bottom:14px}.pc-mistakes .pc-chips .pc-ink{width:96px;height:30px;border-radius:18px}.pc-mistakes .pc-chips .pc-ink+.pc-ink{width:88px}.pc-mistakes .pc-row{display:flex;align-items:center;gap:12px;height:117px;padding:13px;margin-bottom:10px;border:1px solid var(--line);border-radius:15px;background:var(--card)}.pc-mistakes .pc-row>.pc-ink:first-child{flex:0 0 44px;height:44px;border-radius:12px}.pc-mistakes .pc-mid{flex:1;min-width:0}.pc-mistakes .pc-mid .pc-ink{height:12px;width:38%}.pc-mistakes .pc-mid .pc-ink+.pc-ink{height:20px;width:56%;margin-top:9px}.pc-mistakes .pc-mid .pc-ink+.pc-ink+.pc-ink{height:12px;width:72%}.pc-mistakes .pc-row>.pc-ink:last-child{flex:0 0 42px;height:21px}@media(prefers-reduced-motion:no-preference){.pc-hub .pc-ink{animation:hsk-pwa-layout-pulse 1.5s ease-in-out infinite alternate}}
 .rc-top{display:flex;align-items:center;gap:11px;padding:calc(14px + var(--safe-t)) 16px 8px}
 .rc-ix{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:18px;display:flex;align-items:center;justify-content:center}
 .rc-pbar{flex:1;height:9px;background:var(--line);border-radius:6px;overflow:hidden}
@@ -1722,13 +1715,13 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 @media (prefers-reduced-transparency: reduce) {
   .nav::before,.nav::after { display:none; }
 }
-/* PWA only: paint a stable shell before the authenticated course-map API.The Telegram Mini App keeps its existing cinematic launch and layout. */html.hsk-pwa-browser #hsk-launch-splash{display:none!important}.pwa-initial-shell{display:none}html.hsk-pwa-browser .pwa-initial-shell{display:block;max-width:var(--read);margin:0 auto;padding:15px 18px 32px}html.hsk-pwa-browser .pwa-initial-shell[aria-busy="true"]{min-height:540px}html.hsk-pwa-browser #s-course>.loading{display:none}/* Course launch skeleton (owner, 2026-11-30): the real course screen's shape, part for part (header, plan card, foundation card, lesson bar, path); no text or learner data. Pull-to-refresh reuses its parts. */html.hsk-pwa-browser #s-course>.pwa-initial-shell,html.hsk-pwa-browser #s-course .pwa-ptr-skel{max-width:none;margin:0;padding:0 0 32px}html.hsk-pwa-browser #s-course .pcs-top{position:sticky;top:var(--safe-t);z-index:5;background:var(--paper);box-shadow:0 8px 10px -10px rgba(33,29,23,.16)}html.hsk-pwa-browser #s-course .pcs-head{display:flex;align-items:center;gap:var(--hsk-space-2);min-height:calc(var(--hsk-space-12) + var(--hsk-space-4));padding:var(--hsk-space-2) var(--hsk-space-4);box-sizing:border-box}html.hsk-pwa-browser #s-course .pcs-level{width:55px;height:24px;border-radius:8px}html.hsk-pwa-browser #s-course .pcs-chip{display:flex;align-items:center;justify-content:center;flex:0 0 52px;width:52px;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:20px;background:var(--card)}html.hsk-pwa-browser #s-course .pcs-chip:first-of-type{margin-left:auto}html.hsk-pwa-browser #s-course .pcs-chip .pwa-layout-ink{width:24px;height:11px;border-radius:6px}html.hsk-pwa-browser #s-course .pcs-ring{display:block;flex:0 0 40px;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--paper),inset 0 0 0 6.5px var(--line);opacity:.7}html.hsk-pwa-browser #s-course .pcs-plan{padding:0 16px 10px}html.hsk-pwa-browser #s-course .pcs-plan-c{display:block;background:var(--ink);border-radius:18px;padding:12px 14px 14px}html.hsk-pwa-browser #s-course .pcs-plan-h{display:block;width:104px;height:13px;border-radius:7px}html.hsk-pwa-browser #s-course .pcs-tpath{display:flex;align-items:flex-start;margin-top:6px;padding:9px 0}html.hsk-pwa-browser #s-course .pcs-tstep{flex:1 1 0;min-width:56px;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateY(-9px)}html.hsk-pwa-browser #s-course .pcs-tstep.dn{transform:translateY(9px)}html.hsk-pwa-browser #s-course .pcs-tnode{display:block;width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.2)}html.hsk-pwa-browser #s-course .pcs-tlbl{display:block;width:40px;height:13px;border-radius:6px}html.hsk-pwa-browser #s-course .pcs-plan-h,html.hsk-pwa-browser #s-course .pcs-tlbl{background:rgba(255,255,255,.16)}html.hsk-pwa-browser #s-course .pcs-tgo{display:block;height:38px;margin-top:10px;border-radius:12px;background:var(--gold);opacity:.45}@media(min-width:900px){html.hsk-pwa-browser #s-course .pcs-plan{display:none}}html.hsk-pwa-browser #s-course .pcs-found{display:flex;align-items:center;gap:13px;margin:8px 16px 18px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}html.hsk-pwa-browser #s-course .pcs-fi{flex:0 0 50px;width:50px;height:50px;border-radius:15px}html.hsk-pwa-browser #s-course .pcs-ft{flex:1;min-width:0;display:flex;flex-direction:column}html.hsk-pwa-browser #s-course .pcs-fh{width:62%;height:15px;margin:2px 0 4px}html.hsk-pwa-browser #s-course .pcs-fs{width:94%;height:11px;margin:3px 0 2.8px}html.hsk-pwa-browser #s-course .pcs-fs+.pcs-fs{width:70%}html.hsk-pwa-browser #s-course .pcs-f3{display:none}@media(max-width:359px){html.hsk-pwa-browser #s-course .pcs-f3{display:block;width:40%}}html.hsk-pwa-browser #s-course .pcs-fb{flex:0 0 76px;width:76px;height:35px;border-radius:12px}html.hsk-pwa-browser #s-course .pcs-uban{height:43px;margin:8px 16px 0;border-radius:14px}html.hsk-pwa-browser #s-course .pcs-path{position:relative;padding:8px 0 2px}/* The path line is the real screen's own (drawTrails), at the same node centres; being a picture sized by its attributes, it also lets WebKit paint the first frame before the scripts arrive (a CSS-sized SVG does not count there). */html.hsk-pwa-browser #s-course .pcs-trail{position:absolute;left:50%;top:0;margin-left:-100px;overflow:visible;pointer-events:none}html.hsk-pwa-browser #s-course .pcs-trail path{fill:none;stroke:#ebe2cc;stroke-width:34;stroke-linecap:round}html.hsk-pwa-browser #s-course .pcs-trail .dot{stroke:rgba(255,255,255,.8);stroke-width:4;stroke-dasharray:.5 16}html.hsk-pwa-browser #s-course .pcs-prow{position:relative;height:84px;display:flex;justify-content:center}html.hsk-pwa-browser #s-course .pcs-nw{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px}html.hsk-pwa-browser #s-course .pcs-node{width:64px;height:64px;border-radius:50%;background:var(--line);box-shadow:0 4px 0 #d8d2c4;opacity:1;animation:none} /* opaque like a locked lesson, so the path line stays behind it */html.hsk-pwa-browser #s-course .pcs-nl{width:56px;height:11px;border-radius:6px;margin-top:2px}html.hsk-pwa-browser #s-course .pcs-nn{width:34px;height:9px;border-radius:5px;margin-top:-2px}html.hsk-pwa-browser #s-mashq>.pwa-initial-shell,html.hsk-pwa-browser #s-voice>.pwa-initial-shell,html.hsk-pwa-browser #s-rating>.pwa-initial-shell,html.hsk-pwa-browser #s-profile>.pwa-initial-shell{padding:0 0 32px;max-width:var(--read)}html.hsk-pwa-browser .pwa-layout-ink{display:block;background:var(--line);border-radius:9px;opacity:.7}html.hsk-pwa-browser .pwa-practice-sub{width:74%;height:14px}html.hsk-pwa-browser .pwa-practice-group-title{width:45%;height:13px}html.hsk-pwa-browser .pwa-practice-row .ti2{width:40px;height:40px;flex-shrink:0}html.hsk-pwa-browser .pwa-practice-row .ar{width:14px;height:14px;flex-shrink:0}html.hsk-pwa-browser .pwa-practice-row .pwa-row-title{width:67%;height:15px;margin-bottom:7px}html.hsk-pwa-browser .pwa-practice-row .pwa-row-sub{width:91%;height:12px}html.hsk-pwa-browser .pwa-voice-shell .voicebox .pwa-layout-ink{background:rgba(255,255,255,.24)}html.hsk-pwa-browser .pwa-voice-panda{width:100%;height:100%;border-radius:50%}html.hsk-pwa-browser .pwa-voice-title{width:60%;height:22px;margin:0 auto 4px}html.hsk-pwa-browser .pwa-voice-description{width:87%;height:13px;margin:0 auto 8px}html.hsk-pwa-browser .pwa-voice-description.short{width:64%}html.hsk-pwa-browser .pwa-voice-quota{height:13px;width:55%;margin:0 auto}html.hsk-pwa-browser .pwa-voice-call{width:100%;max-width:300px;height:48px;margin:0 auto;border-radius:24px;background:#E04A40!important;opacity:.55}html.hsk-pwa-browser .pwa-profile-action{width:42px;height:42px;border-radius:50%}html.hsk-pwa-browser .pwa-profile-shell .pav{border:0}html.hsk-pwa-browser .pwa-profile-name{width:42%;height:18px}html.hsk-pwa-browser .pwa-profile-badge{width:42%;height:20px;border-radius:999px}html.hsk-pwa-browser .pwa-profile-friends{width:56%;height:16px}html.hsk-pwa-browser .pwa-profile-section{width:40%;height:13px}html.hsk-pwa-browser .pwa-profile-calendar{height:74px;margin:0 16px;border-radius:16px}html.hsk-pwa-browser .pwa-profile-calendar-content{width:85%;height:40px;margin:16px auto}html.hsk-pwa-browser .pwa-profile-ach-icon{width:30px;height:30px;flex:0 0 30px}html.hsk-pwa-browser .pwa-profile-ach-text{width:70%;height:42px}@media(max-width:340px){html.hsk-pwa-browser .pwa-profile-ach-text{height:49px}}html.hsk-pwa-browser #s-rating .pwa-rating-body.hsk-pwa-section-loading{padding:0;min-height:0}html.hsk-pwa-browser #s-rating .pwa-rating-trophy{width:100%;aspect-ratio:150/160;border-radius:18px 18px 8px 8px;clip-path:polygon(17% 0,83% 0,75% 66%,63% 80%,63% 86%,78% 88%,81% 100%,19% 100%,22% 88%,37% 86%,37% 80%,25% 66%);background:var(--line)}html.hsk-pwa-browser #s-rating .pwa-rating-tier{width:72%;height:14px;max-width:72%}html.hsk-pwa-browser #s-rating .pwa-rating-member{width:68%;height:14px}html.hsk-pwa-browser #s-rating .pwa-rating-topfive{width:54%;height:13px}html.hsk-pwa-browser #s-rating .pwa-rating-row{min-height:61px;cursor:default;pointer-events:none}html.hsk-pwa-browser #s-rating .pwa-rating-rank{width:24px;height:24px;flex:0 0 24px}html.hsk-pwa-browser #s-rating .pwa-rating-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:11px}html.hsk-pwa-browser #s-rating .pwa-rating-name{height:15px;flex:1;min-width:0;max-width:55%}html.hsk-pwa-browser #s-rating .pwa-rating-score{height:14px;width:34px;flex:0 0 34px;margin-left:auto}html.hsk-pwa-browser #s-rating .pwa-rating-body{position:relative}html.hsk-pwa-browser #s-rating .pwa-rating-error{position:absolute;top:30px;left:16px;right:16px;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.1)}html.hsk-pwa-browser #s-rating .pwa-friends-body{min-height:300px}html.hsk-pwa-browser #s-rating .pwa-friends-body .pwa-friends-invite{height:100px;margin:0 16px 10px;border-radius:16px;background:var(--line)}html.hsk-pwa-browser #s-rating .pwa-friends-body .pwa-friends-summary{height:76px;margin:0 16px 10px;border-radius:16px;background:var(--line)}@keyframes hsk-pwa-layout-pulse{from{opacity:.55}to{opacity:.86}}@keyframes hsk-pwa-rating-settle{from{opacity:.82}to{opacity:1}}@media(prefers-reduced-motion:no-preference){html.hsk-pwa-browser .pwa-initial-shell .pwa-layout-ink,html.hsk-pwa-browser .hsk-pwa-section-loading .pwa-layout-ink,html.hsk-pwa-browser #s-course .pwa-initial-shell :is(.pcs-ring,.pcs-plan-h,.pcs-tnode,.pcs-tlbl,.pcs-tgo){animation:hsk-pwa-layout-pulse 1.5s ease-in-out infinite alternate}html.hsk-pwa-browser #s-course>.pwa-course-settle{animation:hsk-pwa-rating-settle 200ms ease-out both}html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium,html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium-queue,html.hsk-pwa-browser #s-rating.pwa-rating-settle .lr{animation:hsk-pwa-rating-settle 200ms ease-out both}}@media(prefers-reduced-motion:reduce){html.hsk-pwa-browser .pwa-initial-shell .pwa-layout-ink,html.hsk-pwa-browser .hsk-pwa-section-loading .pwa-layout-ink,html.hsk-pwa-browser #s-course .pwa-initial-shell :is(.pcs-ring,.pcs-plan-h,.pcs-tnode,.pcs-tlbl,.pcs-tgo),html.hsk-pwa-browser #s-course>.pwa-course-settle{animation:none!important}html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium,html.hsk-pwa-browser #s-rating.pwa-rating-settle .rating-podium-queue,html.hsk-pwa-browser #s-rating.pwa-rating-settle .lr{animation:none!important}}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell .mashq-group .pwa-practice-row{display:flex;align-items:center;gap:12px;min-height:68px;margin:0;padding:12px;width:100%;border:0;border-top:1px solid var(--line);background:transparent}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell .mashq-group .pwa-practice-row:first-child{border-top:0}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell .pwa-practice-row .rt{flex:1;min-width:0}/* Measured Practice text-wrap reserves; keep same actual card heights at 320/390/430px. */@media(max-width:400px){html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(2){min-height:80px}}@media(max-width:340px){html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(1),html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(2),html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(4){min-height:78px}html.hsk-pwa-browser #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(6)>.pwa-practice-row:nth-child(1){min-height:80px}}html.hsk-pwa-browser #s-voice>.pwa-voice-shell>.htop{padding-top:6px}html.hsk-pwa-browser #s-rating .pwa-rating-empty{box-sizing:border-box;min-height:305px;margin:0 16px;padding:36px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;color:var(--ink2)}html.hsk-pwa-browser #s-rating .pwa-rating-empty p{margin:0;max-width:280px}html.hsk-pwa-browser .pwa-profile-shell .p45-profile-streak-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}/* Pull-to-refresh (task 2.10): the refreshed regions wait behind their own skeleton. */html.hsk-pwa-browser [data-pwa-ptr-hold]{display:none!important}/* learner practice hubs share one restrained utility header */
+/* Both web hosts paint a stable shell before the authenticated course-map API (NXT-019: the Telegram Mini App shows it under its one-second launch logo; the PWA has no logo). */html.hsk-pwa-browser #hsk-launch-splash{display:none!important}.pwa-initial-shell{display:none}html.hsk-web .pwa-initial-shell{display:block;max-width:var(--read);margin:0 auto;padding:15px 18px 32px}html.hsk-web .pwa-initial-shell[aria-busy="true"]{min-height:540px}html.hsk-web #s-course>.loading{display:none}/* Course launch skeleton (owner, 2026-11-30): the real course screen's shape, part for part (header, plan card, foundation card, lesson bar, path); no text or learner data. Pull-to-refresh reuses its parts. */html.hsk-web #s-course>.pwa-initial-shell,html.hsk-web #s-course .pwa-ptr-skel{max-width:none;margin:0;padding:0 0 32px}html.hsk-web #s-course .pcs-top{position:sticky;top:var(--safe-t);z-index:5;background:var(--paper);box-shadow:0 8px 10px -10px rgba(33,29,23,.16)}html.hsk-web #s-course .pcs-head{display:flex;align-items:center;gap:var(--hsk-space-2);min-height:calc(var(--hsk-space-12) + var(--hsk-space-4));padding:var(--hsk-space-2) var(--hsk-space-4);box-sizing:border-box}html.hsk-web #s-course .pcs-level{width:55px;height:24px;border-radius:8px}html.hsk-web #s-course .pcs-chip{display:flex;align-items:center;justify-content:center;flex:0 0 52px;width:52px;height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:20px;background:var(--card)}html.hsk-web #s-course .pcs-chip:first-of-type{margin-left:auto}html.hsk-web #s-course .pcs-chip .pwa-layout-ink{width:24px;height:11px;border-radius:6px}html.hsk-web #s-course .pcs-ring{display:block;flex:0 0 40px;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--paper),inset 0 0 0 6.5px var(--line);opacity:.7}html.hsk-web #s-course .pcs-plan{padding:0 16px 10px}html.hsk-web #s-course .pcs-plan-c{display:block;background:var(--ink);border-radius:18px;padding:12px 14px 14px}html.hsk-web #s-course .pcs-plan-h{display:block;width:104px;height:13px;border-radius:7px}html.hsk-web #s-course .pcs-tpath{display:flex;align-items:flex-start;margin-top:6px;padding:9px 0}html.hsk-web #s-course .pcs-tstep{flex:1 1 0;min-width:56px;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateY(-9px)}html.hsk-web #s-course .pcs-tstep.dn{transform:translateY(9px)}html.hsk-web #s-course .pcs-tnode{display:block;width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.2)}html.hsk-web #s-course .pcs-tlbl{display:block;width:40px;height:13px;border-radius:6px}html.hsk-web #s-course .pcs-plan-h,html.hsk-web #s-course .pcs-tlbl{background:rgba(255,255,255,.16)}html.hsk-web #s-course .pcs-tgo{display:block;height:38px;margin-top:10px;border-radius:12px;background:var(--gold);opacity:.45}@media(min-width:900px){html.hsk-web #s-course .pcs-plan{display:none}}html.hsk-web #s-course .pcs-found{display:flex;align-items:center;gap:13px;margin:8px 16px 18px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}html.hsk-web #s-course .pcs-fi{flex:0 0 50px;width:50px;height:50px;border-radius:15px}html.hsk-web #s-course .pcs-ft{flex:1;min-width:0;display:flex;flex-direction:column}html.hsk-web #s-course .pcs-fh{width:62%;height:15px;margin:2px 0 4px}html.hsk-web #s-course .pcs-fs{width:94%;height:11px;margin:3px 0 2.8px}html.hsk-web #s-course .pcs-fs+.pcs-fs{width:70%}html.hsk-web #s-course .pcs-f3{display:none}@media(max-width:359px){html.hsk-web #s-course .pcs-f3{display:block;width:40%}}html.hsk-web #s-course .pcs-fb{flex:0 0 76px;width:76px;height:35px;border-radius:12px}html.hsk-web #s-course .pcs-uban{height:43px;margin:8px 16px 0;border-radius:14px}html.hsk-web #s-course .pcs-path{position:relative;padding:8px 0 2px}/* The path line is the real screen's own (drawTrails), at the same node centres; being a picture sized by its attributes, it also lets WebKit paint the first frame before the scripts arrive (a CSS-sized SVG does not count there). */html.hsk-web #s-course .pcs-trail{position:absolute;left:50%;top:0;margin-left:-100px;overflow:visible;pointer-events:none}html.hsk-web #s-course .pcs-trail path{fill:none;stroke:#ebe2cc;stroke-width:34;stroke-linecap:round}html.hsk-web #s-course .pcs-trail .dot{stroke:rgba(255,255,255,.8);stroke-width:4;stroke-dasharray:.5 16}html.hsk-web #s-course .pcs-prow{position:relative;height:84px;display:flex;justify-content:center}html.hsk-web #s-course .pcs-nw{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px}html.hsk-web #s-course .pcs-node{width:64px;height:64px;border-radius:50%;background:var(--line);box-shadow:0 4px 0 #d8d2c4;opacity:1;animation:none} /* opaque like a locked lesson, so the path line stays behind it */html.hsk-web #s-course .pcs-nl{width:56px;height:11px;border-radius:6px;margin-top:2px}html.hsk-web #s-course .pcs-nn{width:34px;height:9px;border-radius:5px;margin-top:-2px}html.hsk-web #s-mashq>.pwa-initial-shell,html.hsk-web #s-voice>.pwa-initial-shell,html.hsk-web #s-rating>.pwa-initial-shell,html.hsk-web #s-profile>.pwa-initial-shell{padding:0 0 32px;max-width:var(--read)}html.hsk-web .pwa-layout-ink{display:block;background:var(--line);border-radius:9px;opacity:.7}html.hsk-web .pwa-practice-sub{width:74%;height:14px}html.hsk-web .pwa-practice-group-title{width:45%;height:13px}html.hsk-web .pwa-practice-row .ti2{width:40px;height:40px;flex-shrink:0}html.hsk-web .pwa-practice-row .ar{width:14px;height:14px;flex-shrink:0}html.hsk-web .pwa-practice-row .pwa-row-title{width:67%;height:15px;margin-bottom:7px}html.hsk-web .pwa-practice-row .pwa-row-sub{width:91%;height:12px}html.hsk-web .pwa-voice-shell .voicebox .pwa-layout-ink{background:rgba(255,255,255,.24)}html.hsk-web .pwa-voice-panda{width:100%;height:100%;border-radius:50%}html.hsk-web .pwa-voice-title{width:60%;height:22px;margin:0 auto 4px}html.hsk-web .pwa-voice-description{width:87%;height:13px;margin:0 auto 8px}html.hsk-web .pwa-voice-description.short{width:64%}html.hsk-web .pwa-voice-quota{height:13px;width:55%;margin:0 auto}html.hsk-web .pwa-voice-call{width:100%;max-width:300px;height:48px;margin:0 auto;border-radius:24px;background:#E04A40!important;opacity:.55}html.hsk-web .pwa-profile-action{width:42px;height:42px;border-radius:50%}html.hsk-web .pwa-profile-shell .pav{border:0}html.hsk-web .pwa-profile-name{width:42%;height:18px}html.hsk-web .pwa-profile-badge{width:42%;height:20px;border-radius:999px}html.hsk-web .pwa-profile-friends{width:56%;height:16px}html.hsk-web .pwa-profile-section{width:40%;height:13px}html.hsk-web .pwa-profile-calendar{height:74px;margin:0 16px;border-radius:16px}html.hsk-web .pwa-profile-calendar-content{width:85%;height:40px;margin:16px auto}html.hsk-web .pwa-profile-ach-icon{width:30px;height:30px;flex:0 0 30px}html.hsk-web .pwa-profile-ach-text{width:70%;height:42px}@media(max-width:340px){html.hsk-web .pwa-profile-ach-text{height:49px}}html.hsk-web #s-rating .pwa-rating-body.hsk-pwa-section-loading{padding:0;min-height:0}html.hsk-web #s-rating .pwa-rating-trophy{width:100%;aspect-ratio:150/160;border-radius:18px 18px 8px 8px;clip-path:polygon(17% 0,83% 0,75% 66%,63% 80%,63% 86%,78% 88%,81% 100%,19% 100%,22% 88%,37% 86%,37% 80%,25% 66%);background:var(--line)}html.hsk-web #s-rating .pwa-rating-tier{width:72%;height:14px;max-width:72%}html.hsk-web #s-rating .pwa-rating-member{width:68%;height:14px}html.hsk-web #s-rating .pwa-rating-topfive{width:54%;height:13px}html.hsk-web #s-rating .pwa-rating-row{min-height:61px;cursor:default;pointer-events:none}html.hsk-web #s-rating .pwa-rating-rank{width:24px;height:24px;flex:0 0 24px}html.hsk-web #s-rating .pwa-rating-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:11px}html.hsk-web #s-rating .pwa-rating-name{height:15px;flex:1;min-width:0;max-width:55%}html.hsk-web #s-rating .pwa-rating-score{height:14px;width:34px;flex:0 0 34px;margin-left:auto}html.hsk-web #s-rating .pwa-rating-body{position:relative}html.hsk-web #s-rating .pwa-rating-error{position:absolute;top:30px;left:16px;right:16px;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.1)}html.hsk-web #s-rating .pwa-friends-body{min-height:300px}html.hsk-web #s-rating .pwa-friends-body .pwa-friends-invite{height:100px;margin:0 16px 10px;border-radius:16px;background:var(--line)}html.hsk-web #s-rating .pwa-friends-body .pwa-friends-summary{height:76px;margin:0 16px 10px;border-radius:16px;background:var(--line)}@keyframes hsk-pwa-layout-pulse{from{opacity:.55}to{opacity:.86}}@keyframes hsk-pwa-rating-settle{from{opacity:.82}to{opacity:1}}@media(prefers-reduced-motion:no-preference){html.hsk-web .pwa-initial-shell .pwa-layout-ink,html.hsk-web .hsk-pwa-section-loading .pwa-layout-ink,html.hsk-web #s-course .pwa-initial-shell :is(.pcs-ring,.pcs-plan-h,.pcs-tnode,.pcs-tlbl,.pcs-tgo){animation:hsk-pwa-layout-pulse 1.5s ease-in-out infinite alternate}html.hsk-web #s-course>.pwa-course-settle{animation:hsk-pwa-rating-settle 200ms ease-out both}html.hsk-web #s-rating.pwa-rating-settle .rating-podium,html.hsk-web #s-rating.pwa-rating-settle .rating-podium-queue,html.hsk-web #s-rating.pwa-rating-settle .lr{animation:hsk-pwa-rating-settle 200ms ease-out both}}@media(prefers-reduced-motion:reduce){html.hsk-web .pwa-initial-shell .pwa-layout-ink,html.hsk-web .hsk-pwa-section-loading .pwa-layout-ink,html.hsk-web #s-course .pwa-initial-shell :is(.pcs-ring,.pcs-plan-h,.pcs-tnode,.pcs-tlbl,.pcs-tgo),html.hsk-web #s-course>.pwa-course-settle{animation:none!important}html.hsk-web #s-rating.pwa-rating-settle .rating-podium,html.hsk-web #s-rating.pwa-rating-settle .rating-podium-queue,html.hsk-web #s-rating.pwa-rating-settle .lr{animation:none!important}}html.hsk-web #s-mashq .pwa-mashq-shell .mashq-group .pwa-practice-row{display:flex;align-items:center;gap:12px;min-height:68px;margin:0;padding:12px;width:100%;border:0;border-top:1px solid var(--line);background:transparent}html.hsk-web #s-mashq .pwa-mashq-shell .mashq-group .pwa-practice-row:first-child{border-top:0}html.hsk-web #s-mashq .pwa-mashq-shell .pwa-practice-row .rt{flex:1;min-width:0}/* Measured Practice text-wrap reserves; keep same actual card heights at 320/390/430px. */@media(max-width:400px){html.hsk-web #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(2){min-height:80px}}@media(max-width:340px){html.hsk-web #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(1),html.hsk-web #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(2),html.hsk-web #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(4)>.pwa-practice-row:nth-child(4){min-height:78px}html.hsk-web #s-mashq .pwa-mashq-shell>.mashq-group:nth-child(6)>.pwa-practice-row:nth-child(1){min-height:80px}}html.hsk-web #s-voice>.pwa-voice-shell>.htop{padding-top:6px}html.hsk-web #s-rating .pwa-rating-empty{box-sizing:border-box;min-height:305px;margin:0 16px;padding:36px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;color:var(--ink2)}html.hsk-web #s-rating .pwa-rating-empty p{margin:0;max-width:280px}html.hsk-web .pwa-profile-shell .p45-profile-streak-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}/* Pull-to-refresh (task 2.10): the refreshed regions wait behind their own skeleton. */html.hsk-web [data-pwa-ptr-hold]{display:none!important}/* learner practice hubs share one restrained utility header */
 #mk-root .top,#tc-root .top{min-height:56px;gap:8px;margin-bottom:6px}
 #mk-root .top h1,#tc-root .top h1{margin:0;font-size:22px;line-height:1.25;font-weight:700}
 #mk-root .top .ix,#tc-root .top .ix{width:44px;height:44px;flex:0 0 44px;border-color:transparent;background:transparent;box-shadow:none}
 #mk-root .top .ix:focus-visible,#tc-root .top .ix:focus-visible{outline:2px solid var(--cin2);outline-offset:-2px}
 </style>
-<link rel="stylesheet" href="/course_v3_data/iphone-pwa-glass.css?v=20261213-928438bf2eeb">
+<link rel="stylesheet" href="/course_v3_data/iphone-pwa-glass.css?v=20261216-b5552596645c">
 <link rel="stylesheet" href="/course_v3_data/iphone-pwa-shake-report.css?v=20261105-c97d140b3930">
 <link href="/course_v3_data/desktop-download.css?v=20261110-d3164c95f1bd" rel="stylesheet">
 <link href="/course_v3_data/profile-carousel.css?v=20261121-ae83ad0561d3" rel="stylesheet">
@@ -1790,7 +1783,52 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
     <button class="center" data-s="voice"><span class="fab"><i class="ti ti-microphone"></i></span><span class="lbl" data-i="voice">AI Voice</span></button>
     <button data-s="rating"><i class="ti ti-trophy"></i><span data-i="rating">Рейтинг</span></button>
     <button data-s="profile"><i class="ti ti-user"></i><span data-i="profile">Профиль</span></button>
-  </nav><script>(function(){if(!document.documentElement.classList.contains("hsk-pwa-browser"))return;var d={ru:{course:"Курс",mashq:"Практика",voice:"AI Voice",rating:"Рейтинг",profile:"Профиль"},uz:{course:"Kurs",mashq:"Mashq",voice:"AI Voice",rating:"Reyting",profile:"Profil"},tj:{course:"Курс",mashq:"Машқ",voice:"AI Voice",rating:"Рейтинг",profile:"Профил"}};var lang="ru";try{lang=new URLSearchParams(location.search).get("lang")||"ru"}catch(e){}var w=d[lang]||d.ru;document.documentElement.lang=d[lang]?lang:"ru";var busy={ru:"Загрузка",uz:"Yuklanmoqda",tj:"Бор шуда истодааст"}[lang]||"Загрузка";document.querySelectorAll(".pwa-initial-shell").forEach(function(n){n.setAttribute("aria-label",busy)});document.querySelectorAll("#nav [data-i]").forEach(function(n){if(w[n.dataset.i])n.textContent=w[n.dataset.i]});document.querySelectorAll("[data-pwa-shell-label]").forEach(function(n){if(w[n.dataset.pwaShellLabel])n.textContent=w[n.dataset.pwaShellLabel]})})();</script>
+  </nav><script>(function(){/* NXT-019: both web hosts localize the first-paint shells. */var d={ru:{course:"Курс",mashq:"Практика",voice:"AI Voice",rating:"Рейтинг",profile:"Профиль"},uz:{course:"Kurs",mashq:"Mashq",voice:"AI Voice",rating:"Reyting",profile:"Profil"},tj:{course:"Курс",mashq:"Машқ",voice:"AI Voice",rating:"Рейтинг",profile:"Профил"}};var lang="ru";try{lang=new URLSearchParams(location.search).get("lang")||"ru"}catch(e){}var w=d[lang]||d.ru;document.documentElement.lang=d[lang]?lang:"ru";var busy={ru:"Загрузка",uz:"Yuklanmoqda",tj:"Бор шуда истодааст"}[lang]||"Загрузка";document.querySelectorAll(".pwa-initial-shell").forEach(function(n){n.setAttribute("aria-label",busy)});document.querySelectorAll("#nav [data-i]").forEach(function(n){if(w[n.dataset.i])n.textContent=w[n.dataset.i]});document.querySelectorAll("[data-pwa-shell-label]").forEach(function(n){if(w[n.dataset.pwaShellLabel])n.textContent=w[n.dataset.pwaShellLabel]})})();</script>
+<script>
+var finishHskLaunchSplash=(function(){
+  /* NXT-019: this runs after the first-paint shells and before, and apart
+     from, the course code, so the logo closes on time even while that code is
+     still loading or has failed. */
+  var root=document.getElementById("hsk-launch-splash");if(!root)return function(){};if(document.documentElement.classList.contains("hsk-pwa-browser")){root.remove();return function(){}}
+  var tg=window.Telegram&&window.Telegram.WebApp,INIT_DATA=tg&&tg.initData||"";
+  /* Returning from the dictionary/phrasebook is not a fresh app launch. */
+  var returning=false;
+  try{returning=sessionStorage.getItem("hsk_v3_resource_return")==="1";if(returning)sessionStorage.removeItem("hsk_v3_resource_return")}catch(e){}
+  if(returning){root.classList.add("is-done");root.remove();return function(){}}
+  /* NXT-019 (owner, 2026-12-16): the Golden Logo plays its timeline in one
+     second, like Android, and never waits for the course: the course
+     skeleton under it does, as on the PWA. */
+  var closed=false;
+  var motionReduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var launchAudio=null,feedbackTimers=[];
+  function launchPulse(style){
+    try{if(tg&&tg.HapticFeedback&&typeof tg.HapticFeedback.impactOccurred==="function")tg.HapticFeedback.impactOccurred(style)}catch(e){}
+  }
+  /* The launch MP3 is local, never synthesized. Autoplay is best-effort:
+     iOS Telegram may block it until a user gesture. Do not replay late. */
+  if(!motionReduced&&document.visibilityState!=="hidden"){
+    /* Do not request audio from offline/static previews that aren't inside Telegram. */
+    if(INIT_DATA&&tg&&tg.platform)try{
+      launchAudio=new Audio("/assets/hsk-launch-gold.mp3?v=20261013");
+      launchAudio.preload="auto";launchAudio.volume=0.4;
+      var playRequest=launchAudio.play();
+      if(playRequest&&typeof playRequest.catch==="function")playRequest.catch(function(){});
+    }catch(e){}
+    /* The 570 and 1910 ms timeline beats of the one-second launch. */
+    feedbackTimers.push(setTimeout(function(){launchPulse("light")},195));
+    feedbackTimers.push(setTimeout(function(){launchPulse("medium")},654));
+  }
+  function stopLaunchEffects(){
+    feedbackTimers.forEach(clearTimeout);feedbackTimers=[];
+    try{if(launchAudio){launchAudio.pause();launchAudio=null}}catch(e){}
+  }
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")stopLaunchEffects()},{once:true});
+  /* The 2.75 s chime outlasts the launch: like Android it ends on its own instead of being cut. */
+  function close(){if(closed)return;closed=true;root.classList.add("is-done");setTimeout(function(){if(root.parentNode)root.parentNode.removeChild(root)},260)}
+  setTimeout(close,motionReduced?250:1000);
+  return function(){};
+})();
+</script>
 
   <div class="sheet" id="sheet"><div class="si" onclick="event.stopPropagation()"><button class="sx" onclick="App.closeSheet()"><i class="ti ti-x"></i></button><div class="grip"></div><div id="sheet-body"></div></div></div>
 
@@ -1829,11 +1867,10 @@ html.hsk-telegram-back-active .hsk-native-back-duplicate{display:none!important}
 <script>
 (function(){
   var icons=document.createElement("link");icons.rel="stylesheet";
-  icons.href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/tabler-icons.min.css";
-  if(location.pathname==="/iphone-pwa/course"){
-    // Icons can finish after the course shell. A slow CDN must not block boot JS.
-    icons.media="print";icons.onload=function(){icons.media="all"};
-  }
+  icons.href="/course_v3_data/hsk-pwa-icons.css?v=20261130-0e4d3802a396";
+  // NXT-019: both web hosts draw the app's icon subset (NXT-001 2.14); icons can
+  // finish after the course shell and never block boot JS.
+  icons.media="print";icons.onload=function(){icons.media="all"};
   document.head.appendChild(icons);
 })();
 </script>
@@ -1986,8 +2023,7 @@ function openHsk30UnlockCheckout(){
   var q=new URLSearchParams();
   q.set("mode","hsk30_unlock");q.set("plan","hsk30_unlock");q.set("source","hsk30_unlock");q.set("lang",LANG);
   courseCheckoutReturnParams().forEach(function(value,key){q.set(key,value)});
-  if(PWA_COURSE_HOST){App.openPwaCheckout(q);return}
-  location.href="/subscription.html?"+q.toString();
+  App.openPwaCheckout(q); /* NXT-019 8.2: the in-page checkout layer on both web hosts. */
 }
 function renderHsk30AccessGate(status){
   var t=trackUi(),access=status&&status.tracks&&status.tracks.hsk30&&status.tracks.hsk30.access;
@@ -2719,8 +2755,8 @@ function checkoutSourceContext(source){
   if(s.indexOf("menu")>=0||s.indexOf("command")>=0||s==="/subscription")return"menu_subscription";
   return s.replace(/^v3_/,"")||"paywall";
 }
-/* NXT-019: limit sources that open the shared inline Pro sheet on Telegram. */
-var TG_INLINE_PRO_SOURCES={v3_locked_lesson:1,v3_pronunciation_limit:1,v3_recognition_limit:1,v3_memorize_limit:1,
+/* NXT-019: server-confirmed limit sources open the shared inline Pro sheet on both web hosts. */
+var LIMIT_PRO_SOURCES={v3_locked_lesson:1,v3_pronunciation_limit:1,v3_recognition_limit:1,v3_memorize_limit:1,
   v3_test_limit:1,v3_mistake_review:1,v3_voice_limit:1,v3_qa_limit:1};
 var TG_INLINE_PRO_LOAD=null;
 function loadTelegramInlinePro(){
@@ -2743,6 +2779,31 @@ function loadTelegramInlinePro(){
     return window.HSKPwaInlinePro;
   }).catch(function(e){TG_INLINE_PRO_LOAD=null;throw e});
   return TG_INLINE_PRO_LOAD;
+}
+/* NXT-019 (package 3): a server-confirmed limit opens the same inline Pro sheet
+   on both web hosts; the Mini App's former ads.js limit window is retired.
+   Leaving without paying runs onLeave (a practice module closes, as on the
+   PWA). Telegram loads the sheet on that tap; its manual receipt checkout and
+   a failed load keep the subscription page. False only when no sheet can open,
+   so the caller keeps its own screen. */
+var LIMIT_PRO_LOADING=false;
+function openLimitPro(source,onLeave){
+  function options(){
+    return {source:source,lang:LANG,
+      onClose:onLeave?function(result){if(!(result&&result.paid))try{onLeave()}catch(e){}}:undefined,
+      onManual:PWA_COURSE_HOST?undefined:function(){openSubscriptionPage(source)}};
+  }
+  if($("#paywall").classList.contains("on"))$("#paywall").classList.remove("on");
+  if($("#sheet").classList.contains("on"))App.closeSheet();
+  if(window.HSKPwaInlinePro)return !!HSKPwaInlinePro.open(options());
+  if(PWA_COURSE_HOST)return false;
+  if(LIMIT_PRO_LOADING)return true;
+  LIMIT_PRO_LOADING=true;
+  loadTelegramInlinePro().then(function(pro){
+    LIMIT_PRO_LOADING=false;
+    if(!pro.open(options()))openSubscriptionPage(source);
+  },function(){LIMIT_PRO_LOADING=false;openSubscriptionPage(source)});
+  return true;
 }
 function openSubscriptionPage(source){
   CHECKOUT_NAVIGATING=true;
@@ -2963,7 +3024,7 @@ function refreshCourseProgress(afterWrite){
     if(d.foundation){var foundationChanged=foundationIsComplete()!==d.foundation.completed;MAP.foundation=d.foundation;if(foundationChanged)MAP.units=d.units;}
     if(d.study_setup)adoptStudySetup(d);
     ratingLoaded=false;
-    renderCourse();if(!PWA_COURSE_HOST||SCREEN==="profile")renderProfile();maybeShowProExpiryNotice();
+    renderCourse();if(SCREEN==="profile")renderProfile();maybeShowProExpiryNotice();
     return !MAP.todayRefreshFailed;
   }
   PROGRESS_REFRESH=readMap().then(function(data){return accept(data,true)})
@@ -2973,7 +3034,7 @@ function refreshCourseProgress(afterWrite){
       return updated;
     });
   return PROGRESS_REFRESH;
-}/* Pull-to-refresh (task 2.10, design decision 14; iphone-pwa-refresh.js). The tab's regions re-request their data in place behind their existing skeletons; the header, bell, settings and nav stay real. Success renders the new content; a failure puts the previous content back with one toast. Returns null when the page cannot refresh in place (the caller reloads). */function pwaPtrHold(region,parent,hide,skeleton,cls,align){  if(!skeleton||!hide.length)return null;var y=align&&align.getClientRects().length?align.getBoundingClientRect().top:null;  var s=document.createElement("div");s.className="pwa-initial-shell pwa-ptr-skel"+(cls?" "+cls:"");s.setAttribute("role","status");s.setAttribute("aria-busy","true");  s.setAttribute("aria-label",commonMessage("state.loading",({ru:"Загрузка…",tj:"Боргирӣ…",uz:"Yuklanmoqda…"}[LANG]||"Загрузка…")));s.innerHTML=skeleton;  hide.forEach(function(n){n.setAttribute("data-pwa-ptr-hold","")});parent.appendChild(s);var first=s.firstElementChild;if(y!==null&&first){var d=y-first.getBoundingClientRect().top;if(Math.abs(d)>=1)first.style.marginTop=parseFloat(getComputedStyle(first).marginTop)+d+"px"}  return function(){if(!s.isConnected)return false;s.remove();region.querySelectorAll("[data-pwa-ptr-hold]").forEach(function(n){n.removeAttribute("data-pwa-ptr-hold")});return true};}function pwaPtrHoldCourse(){  var region=$("#s-course"),left=region.querySelector(":scope>.cleft"),top=left&&left.querySelector(":scope>.ctop"),hide=[];if(!top)return null;  Array.prototype.forEach.call(region.children,function(n){if(n!==left)hide.push(n)});  Array.prototype.forEach.call(left.children,function(n){if(n!==top)hide.push(n)});  Array.prototype.forEach.call(top.children,function(n){if(!n.classList.contains("htop"))hide.push(n)});  var sk=PWA_PTR_COURSE_SKELETON,plan=top.querySelector(":scope>.tplan"),main=left.querySelector(":scope>.cmain>*");if(!sk)return null;plan=plan&&plan.getClientRects().length?plan:null;  /* the copy starts with the block the screen starts with: the plan card when it shows, then the foundation card when it is there, then lessons */  var html=(plan?sk.plan:"")+(left.querySelector(":scope>.cmain>.foundation-entry")?sk.found:"")+sk.path;return pwaPtrHold(region,left,hide,html,"",plan||main);}function pwaPtrHoldProfile(){  var region=$("#s-profile"),hide=[];if(!region.querySelector(":scope>.phero"))return null;  Array.prototype.forEach.call(region.children,function(n){if(!n.matches(".htop,.phero"))hide.push(n)});  return pwaPtrHold(region,region,hide,PWA_PTR_PROFILE_SKELETON,"pwa-profile-shell");}function pwaPtrRating(){  if(ratingTabCur==="friends"){    if(!referralMeta.loaded||referralMeta.loading)return Promise.resolve(true);    var ref=referralMeta;referralMeta=Object.assign({},ref,{loading:true});_renderRatingContent();    return loadReferrals().then(function(){_renderRatingContent();return true},function(){referralMeta=ref;_renderRatingContent();return false});  }  if(!ratingMeta.loaded||ratingMeta.loading||ratingPending)return Promise.resolve(true);  var meta=ratingMeta;ratingMeta=Object.assign({},meta,{loading:true});ratingPending=true;_renderRatingContent();  return loadLatestRating().then(function(){ratingPending=false;_renderRatingContent();return true},function(){ratingPending=false;ratingMeta=meta;_renderRatingContent();return false});}function pwaPullRefresh(tab){  if((!PWA_COURSE_HOST&&!INIT_DATA)||!MAP||!Array.isArray(MAP.units)||PWA_COURSE_LOAD_FAILED||MAP.course_access_locked||SCREEN!==tab)return null;  var jobs=[];  if(tab==="rating")jobs.push(pwaPtrRating());  else if(tab==="course"||tab==="profile"){    var release=PWA_COURSE_HOST?(tab==="profile"?pwaPtrHoldProfile():pwaPtrHoldCourse()):null;    jobs.push(refreshCourseProgress().then(function(ok){var held=release?release():true;return !!ok||!!release&&!held}));    if(tab==="profile"){jobs.push(loadProfileDetail(true));if(LOOP_WORDS.state==="ready")jobs.push(loopWordsLoad())};  }else return null;  return Promise.all(jobs).then(function(results){var ok=results.indexOf(false)<0;if(!ok)toast(courseMessage("courseLoadError.body",""),2600);return ok});}
+}/* Pull-to-refresh (task 2.10, design decision 14; iphone-pwa-refresh.js). The tab's regions re-request their data in place behind their existing skeletons; the header, bell, settings and nav stay real. Success renders the new content; a failure puts the previous content back with one toast. Returns null when the page cannot refresh in place (the caller reloads). */function pwaPtrHold(region,parent,hide,skeleton,cls,align){  if(!skeleton||!hide.length)return null;var y=align&&align.getClientRects().length?align.getBoundingClientRect().top:null;  var s=document.createElement("div");s.className="pwa-initial-shell pwa-ptr-skel"+(cls?" "+cls:"");s.setAttribute("role","status");s.setAttribute("aria-busy","true");  s.setAttribute("aria-label",commonMessage("state.loading",({ru:"Загрузка…",tj:"Боргирӣ…",uz:"Yuklanmoqda…"}[LANG]||"Загрузка…")));s.innerHTML=skeleton;  hide.forEach(function(n){n.setAttribute("data-pwa-ptr-hold","")});parent.appendChild(s);var first=s.firstElementChild;if(y!==null&&first){var d=y-first.getBoundingClientRect().top;if(Math.abs(d)>=1)first.style.marginTop=parseFloat(getComputedStyle(first).marginTop)+d+"px"}  return function(){if(!s.isConnected)return false;s.remove();region.querySelectorAll("[data-pwa-ptr-hold]").forEach(function(n){n.removeAttribute("data-pwa-ptr-hold")});return true};}function pwaPtrHoldCourse(){  var region=$("#s-course"),left=region.querySelector(":scope>.cleft"),top=left&&left.querySelector(":scope>.ctop"),hide=[];if(!top)return null;  Array.prototype.forEach.call(region.children,function(n){if(n!==left)hide.push(n)});  Array.prototype.forEach.call(left.children,function(n){if(n!==top)hide.push(n)});  Array.prototype.forEach.call(top.children,function(n){if(!n.classList.contains("htop"))hide.push(n)});  var sk=PWA_PTR_COURSE_SKELETON,plan=top.querySelector(":scope>.tplan"),main=left.querySelector(":scope>.cmain>*");if(!sk)return null;plan=plan&&plan.getClientRects().length?plan:null;  /* the copy starts with the block the screen starts with: the plan card when it shows, then the foundation card when it is there, then lessons */  var html=(plan?sk.plan:"")+(left.querySelector(":scope>.cmain>.foundation-entry")?sk.found:"")+sk.path;return pwaPtrHold(region,left,hide,html,"",plan||main);}function pwaPtrHoldProfile(){  var region=$("#s-profile"),hide=[];if(!region.querySelector(":scope>.phero"))return null;  Array.prototype.forEach.call(region.children,function(n){if(!n.matches(".htop,.phero"))hide.push(n)});  return pwaPtrHold(region,region,hide,PWA_PTR_PROFILE_SKELETON,"pwa-profile-shell");}function pwaPtrRating(){  if(ratingTabCur==="friends"){    if(!referralMeta.loaded||referralMeta.loading)return Promise.resolve(true);    var ref=referralMeta;referralMeta=Object.assign({},ref,{loading:true});_renderRatingContent();    return loadReferrals().then(function(){_renderRatingContent();return true},function(){referralMeta=ref;_renderRatingContent();return false});  }  if(!ratingMeta.loaded||ratingMeta.loading||ratingPending)return Promise.resolve(true);  var meta=ratingMeta;ratingMeta=Object.assign({},meta,{loading:true});ratingPending=true;_renderRatingContent();  return loadLatestRating().then(function(){ratingPending=false;_renderRatingContent();return true},function(){ratingPending=false;ratingMeta=meta;_renderRatingContent();return false});}function pwaPullRefresh(tab){  if((!PWA_COURSE_HOST&&!INIT_DATA)||!MAP||!Array.isArray(MAP.units)||PWA_COURSE_LOAD_FAILED||MAP.course_access_locked||SCREEN!==tab)return null;  var jobs=[];  if(tab==="rating")jobs.push(pwaPtrRating());  else if(tab==="course"||tab==="profile"){    var release=tab==="profile"?pwaPtrHoldProfile():pwaPtrHoldCourse();    jobs.push(refreshCourseProgress().then(function(ok){var held=release?release():true;return !!ok||!!release&&!held}));    if(tab==="profile"){jobs.push(loadProfileDetail(true));if(LOOP_WORDS.state==="ready")jobs.push(loopWordsLoad())};  }else return null;  return Promise.all(jobs).then(function(results){var ok=results.indexOf(false)<0;if(!ok)toast(courseMessage("courseLoadError.body",""),2600);return ok});}
 function notifTimesHtml(){var legacy={uz:{head:"Bot quyidagi holatlarda xabar yuboradi:",items:["Reytingda kimdir sizdan o'zib ketsa","Kun tugayotganda darsni hali bajarmagan bo'lsangiz","Ketma-ket kunlar seriyangiz uzilish xavfida bo'lsa"]},ru:{head:"Бот пришлёт уведомление, когда:",items:["кто-то обгоняет вас в рейтинге","день заканчивается, а урок ещё не пройден","ваша серия дней под угрозой"]},tj:{head:"Бот вақте огоҳӣ мефиристад, ки:",items:["касе дар рейтинг аз шумо пеш меравад","рӯз ба охир мерасаду дарс иҷро нашудааст","силсилаи рӯзҳои пайдарпайи шумо дар хатар аст"]}}[LANG]||{head:"",items:[]};var c={head:courseMessage("notifTimes.head",legacy.head),items:[courseMessage("notifTimes.item0",legacy.items[0]),courseMessage("notifTimes.item1",legacy.items[1]),courseMessage("notifTimes.item2",legacy.items[2])]};return '<b style="color:var(--ink);font-weight:500">'+esc(c.head)+'</b>'+c.items.map(function(x){return '<div style="margin-top:3px">• '+esc(x)+'</div>'}).join("");}
 var SHEET_RETURN_FOCUS=null;
 function setSheetBackgroundInert(value){
@@ -3006,7 +3067,7 @@ document.addEventListener("keydown",function(event){
   }
 });
 var MASHQ_ACCESS_PENDING=null;
-var PWA_CHECKOUT_FRAME=null,PWA_CHECKOUT_RETURN_FOCUS=null,PWA_CHECKOUT_THEME=null,PWA_CHECKOUT_COVER=null; /* NXT-001 2.12 (PWA, decision 16): until the checkout or trial page paints, the layer shows that page's header (title, a working close at the child's place) and, after 150 ms, bars shaped like its first screen; no loading text. Checkout reveals at its first paint (RESOURCE.layerPainted), trial when its page drops li-trial-pending; `load` is the fallback. After 20 s: the existing error with Retry. */ function pwaCheckoutCoverOpen(layer,frame,trial){var c=document.createElement("div"),b=document.createElement("button");c.className="resource-status resource-cover pco-cover "+(trial?"is-trial":"is-checkout");c.setAttribute("role","status");c.setAttribute("aria-busy","true");c.innerHTML='<span class="resource-cover-sr"></span><div class="resource-cover-bars" aria-hidden="true">'+(trial?'<i class="pwa-layout-ink pco-panda"></i><i class="pwa-layout-ink pco-cta"></i>':'<i class="pwa-layout-ink pco-step"></i><i class="pwa-layout-ink pco-label"></i><i class="pco-plan is-a"></i><i class="pco-plan is-b"></i><i class="pco-plan is-c"></i><i class="pco-select"></i><i class="pco-foot"></i><i class="pwa-layout-ink pco-pay"></i><i class="pco-help"></i>')+'</div>'+(trial?'<div class="pco-top"><div class="pco-brand">HSK AI <strong>PRO</strong></div></div>':'<div class="pco-title">HSK AI PRO</div>');c.firstChild.textContent=courseMessage("resourceFrame.loading","");b.type="button";b.className=trial?"pco-x":"pco-back";b.setAttribute("aria-label",commonMessage("action.close",""));b.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+'M6 6l12 12M18 6 6 18'+'"/></svg>';b.onclick=function(){pwaCheckoutBack()};c.appendChild(b);pwaCheckoutCoverDrop();PWA_CHECKOUT_COVER=c;c._bars=setTimeout(function(){c.classList.add("is-bars")},150);pwaCheckoutTimer(c,frame);frame.addEventListener("load",function(){pwaCheckoutLoaded(frame)});layer.appendChild(c)} function pwaCheckoutTimer(c,frame){clearTimeout(c._timer);c._timer=setTimeout(function(){if(PWA_CHECKOUT_COVER===c&&PWA_CHECKOUT_FRAME===frame)pwaCheckoutError()},20000)} function pwaCheckoutCoverDrop(){var c=PWA_CHECKOUT_COVER;if(!c)return null;PWA_CHECKOUT_COVER=null;clearTimeout(c._bars);clearTimeout(c._timer);if(c._watch)c._watch.disconnect();return c} function pwaCheckoutReveal(){var c=pwaCheckoutCoverDrop();if(!c)return;var focused=c.contains(document.activeElement);c.remove();if(focused&&PWA_CHECKOUT_FRAME)try{PWA_CHECKOUT_FRAME.focus({preventScroll:true})}catch(e){}} function pwaCheckoutLoaded(frame){var c=PWA_CHECKOUT_COVER,d=null,w=frame.contentWindow;if(!c||PWA_CHECKOUT_FRAME!==frame)return;try{d=frame.contentDocument}catch(e){}if(d&&d.URL==="about:blank")return;if(!d||!d.documentElement||d.URL.indexOf(location.origin+"/iphone-pwa/")!==0){pwaCheckoutError();return}var html=d.documentElement;function painted(){w.requestAnimationFrame(function(){w.requestAnimationFrame(function(){if(PWA_CHECKOUT_COVER===c)pwaCheckoutReveal()})})}function held(){return html.classList.contains("li-trial-pending")||html.classList.contains("hsk-checkout-pending")} /* checkout: until its first prices answer (owner, 2026-11-30) */ if(!held()){painted();return}if(c._watch)c._watch.disconnect();c._watch=new MutationObserver(function(){if(held())return;c._watch.disconnect();painted()});c._watch.observe(html,{attributes:true,attributeFilter:["class"]})} function pwaCheckoutError(){var c=PWA_CHECKOUT_COVER;if(!c||c.classList.contains("is-error"))return;clearTimeout(c._bars);clearTimeout(c._timer);c.classList.add("is-error");c.removeAttribute("aria-busy");c.firstChild.textContent="";var e=document.createElement("div"),p=document.createElement("p"),r=document.createElement("button");e.className="resource-cover-error";p.textContent=courseMessage("courseLoadError.body","");r.type="button";r.textContent=courseMessage("courseLoadError.btn","");r.setAttribute("data-checkout-retry","");r.onclick=pwaCheckoutRetry;e.append(p,r);c.appendChild(e)} function pwaCheckoutRetry(){var c=PWA_CHECKOUT_COVER,f=PWA_CHECKOUT_FRAME,e;if(!c||!f)return;e=c.querySelector(".resource-cover-error");if(e)e.remove();c.classList.remove("is-error");c.setAttribute("aria-busy","true");c.firstChild.textContent=courseMessage("resourceFrame.loading","");if(c._watch){c._watch.disconnect();c._watch=null}pwaCheckoutTimer(c,f);f.src=f.getAttribute("src");var b=c.querySelector(".pco-back,.pco-x");if(b)b.focus({preventScroll:true})}
+var PWA_CHECKOUT_FRAME=null,PWA_CHECKOUT_RETURN_FOCUS=null,PWA_CHECKOUT_THEME=null,PWA_CHECKOUT_COVER=null; /* NXT-001 2.12 (PWA, decision 16): until the checkout or trial page paints, the layer shows that page's header (title, a working close at the child's place) and, after 150 ms, bars shaped like its first screen; no loading text. Checkout reveals at its first paint (RESOURCE.layerPainted), trial when its page drops li-trial-pending; `load` is the fallback. After 20 s: the existing error with Retry. */ function pwaCheckoutCoverOpen(layer,frame,trial){var c=document.createElement("div"),b=document.createElement("button");c.className="resource-status resource-cover pco-cover "+(trial?"is-trial":"is-checkout");c.setAttribute("role","status");c.setAttribute("aria-busy","true");c.innerHTML='<span class="resource-cover-sr"></span><div class="resource-cover-bars" aria-hidden="true">'+(trial?'<i class="pwa-layout-ink pco-panda"></i><i class="pwa-layout-ink pco-cta"></i>':'<i class="pwa-layout-ink pco-step"></i><i class="pwa-layout-ink pco-label"></i><i class="pco-plan is-a"></i><i class="pco-plan is-b"></i><i class="pco-plan is-c"></i><i class="pco-select"></i><i class="pco-foot"></i><i class="pwa-layout-ink pco-pay"></i><i class="pco-help"></i>')+'</div>'+(trial?'<div class="pco-top"><div class="pco-brand">HSK AI <strong>PRO</strong></div></div>':'<div class="pco-title">HSK AI PRO</div>');c.firstChild.textContent=courseMessage("resourceFrame.loading","");b.type="button";b.className=trial?"pco-x":"pco-back";b.setAttribute("aria-label",commonMessage("action.close",""));b.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+'M6 6l12 12M18 6 6 18'+'"/></svg>';b.onclick=function(){pwaCheckoutBack()};c.appendChild(b);pwaCheckoutCoverDrop();PWA_CHECKOUT_COVER=c;c._bars=setTimeout(function(){c.classList.add("is-bars")},150);pwaCheckoutTimer(c,frame);frame.addEventListener("load",function(){pwaCheckoutLoaded(frame)});layer.appendChild(c)} function pwaCheckoutTimer(c,frame){clearTimeout(c._timer);c._timer=setTimeout(function(){if(PWA_CHECKOUT_COVER===c&&PWA_CHECKOUT_FRAME===frame)pwaCheckoutError()},20000)} function pwaCheckoutCoverDrop(){var c=PWA_CHECKOUT_COVER;if(!c)return null;PWA_CHECKOUT_COVER=null;clearTimeout(c._bars);clearTimeout(c._timer);if(c._watch)c._watch.disconnect();return c} function pwaCheckoutReveal(){var c=pwaCheckoutCoverDrop();if(!c)return;var focused=c.contains(document.activeElement);c.remove();if(focused&&PWA_CHECKOUT_FRAME)try{PWA_CHECKOUT_FRAME.focus({preventScroll:true})}catch(e){}} function pwaCheckoutLoaded(frame){var c=PWA_CHECKOUT_COVER,d=null,w=frame.contentWindow;if(!c||PWA_CHECKOUT_FRAME!==frame)return;try{d=frame.contentDocument}catch(e){}if(d&&d.URL==="about:blank")return;if(!d||!d.documentElement||!checkoutLayerOwnUrl(d.URL)){pwaCheckoutError();return}var html=d.documentElement;function painted(){w.requestAnimationFrame(function(){w.requestAnimationFrame(function(){if(PWA_CHECKOUT_COVER===c)pwaCheckoutReveal()})})}function held(){return html.classList.contains("li-trial-pending")||html.classList.contains("hsk-checkout-pending")} /* checkout: until its first prices answer (owner, 2026-11-30) */ if(!held()){painted();return}if(c._watch)c._watch.disconnect();c._watch=new MutationObserver(function(){if(held())return;c._watch.disconnect();painted()});c._watch.observe(html,{attributes:true,attributeFilter:["class"]})} function pwaCheckoutError(){var c=PWA_CHECKOUT_COVER;if(!c||c.classList.contains("is-error"))return;clearTimeout(c._bars);clearTimeout(c._timer);c.classList.add("is-error");c.removeAttribute("aria-busy");c.firstChild.textContent="";var e=document.createElement("div"),p=document.createElement("p"),r=document.createElement("button");e.className="resource-cover-error";p.textContent=courseMessage("courseLoadError.body","");r.type="button";r.textContent=courseMessage("courseLoadError.btn","");r.setAttribute("data-checkout-retry","");r.onclick=pwaCheckoutRetry;e.append(p,r);c.appendChild(e)} function pwaCheckoutRetry(){var c=PWA_CHECKOUT_COVER,f=PWA_CHECKOUT_FRAME,e;if(!c||!f)return;e=c.querySelector(".resource-cover-error");if(e)e.remove();c.classList.remove("is-error");c.setAttribute("aria-busy","true");c.firstChild.textContent=courseMessage("resourceFrame.loading","");if(c._watch){c._watch.disconnect();c._watch=null}pwaCheckoutTimer(c,f);f.src=f.getAttribute("src");var b=c.querySelector(".pco-back,.pco-x");if(b)b.focus({preventScroll:true})}
 function pwaCheckoutBack(){
   if(!PWA_CHECKOUT_FRAME)return false;
   try{
@@ -3015,35 +3076,77 @@ function pwaCheckoutBack(){
   }catch(e){}
   return App.closePwaCheckout(PWA_CHECKOUT_FRAME.contentWindow);
 }
+/* NXT-019 (package 3, 8.2): the in-page Pro layer and the trial offer on both
+   web hosts. Their transport is the platform exception, declared once here:
+   each host frames its own canonical pages and reads with its own auth (PWA
+   cookie/CSRF; Telegram's signed initData, subscription page and Li scenes). */
+var CHECKOUT_LAYER_HOST=PWA_COURSE_HOST?{
+  trial:"/iphone-pwa/onboarding/li",pay:"/iphone-pwa/checkout",own:["/iphone-pwa/"],
+  owner:function(){return PWA_COURSE_USER_ID||null},
+  verify:function(){return pwaCourseActor()},
+  trialStatus:function(signal){return _apiGet("/api/v3/trial/status",{signal:signal})},
+  // The server injects the Pro sheet with the course; the trial offer is part of it.
+  sheet:function(){return window.HSKPwaInlinePro?Promise.resolve(window.HSKPwaInlinePro):Promise.reject(Error("inline_pro_unavailable"))},
+  offersTrial:function(){return !!window.HSKPwaInlinePro},
+  // An unreadable trial status is read again on the next Profile visit.
+  unreadTrialLoaded:false,
+  actorChanged:function(){location.replace("/iphone-pwa")}
+}:{
+  trial:"/course_v3_li_onboarding.html",pay:"/subscription.html",own:["/course_v3_li_onboarding.html","/subscription.html"],
+  owner:function(){var id=0;try{id=Number(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)}catch(e){}return INIT_DATA&&Number.isSafeInteger(id)&&id>0?id:null},
+  verify:function(){return Promise.resolve()},
+  trialStatus:function(signal){return fetch("/api/v3/trial/status",{method:"POST",signal:signal,
+    headers:{"Content-Type":"application/json","X-Telegram-Init-Data":INIT_DATA},body:"{}"})},
+  // Telegram loads the shared Pro sheet when it is first needed.
+  sheet:function(){return loadTelegramInlinePro()},
+  offersTrial:function(){return true},
+  // An unreadable status counts as loaded (no trial button): the paywall never waits on it twice.
+  unreadTrialLoaded:true,
+  actorChanged:function(){}
+};
+function checkoutOwner(){return CHECKOUT_LAYER_HOST.owner()}
+function checkoutLayerOwnUrl(url){return CHECKOUT_LAYER_HOST.own.some(function(path){return url.indexOf(location.origin+path)===0})}
+function closeCheckoutLayer(child,afterRefresh){
+  if(!PWA_CHECKOUT_FRAME||PWA_CHECKOUT_FRAME.contentWindow!==child)return false;
+  var focus=PWA_CHECKOUT_RETURN_FOCUS;
+  pwaCheckoutCoverDrop();PWA_CHECKOUT_FRAME=null;PWA_CHECKOUT_RETURN_FOCUS=null;CHECKOUT_NAVIGATING=false;INTERNAL_NAVIGATING_UNTIL=0;
+  $("#pwa-checkout-layer").remove();$(".wrap").inert=false; if(PWA_CHECKOUT_THEME!==null){var theme=document.querySelector('meta[name="theme-color"]');if(theme)theme.setAttribute("content",PWA_CHECKOUT_THEME);PWA_CHECKOUT_THEME=null;}
+  if(focus&&focus.isConnected)focus.focus({preventScroll:true});
+  NavBack.sync();
+  // The current screen is interactive immediately. Refresh server-owned
+  // access/plan after closing, never while a lesson/checkout is drawing.
+  CHECKOUT_LAYER_HOST.verify().then(function(){return refreshPwaCheckoutMap()}).catch(function(){}).then(function(updated){if(typeof afterRefresh==="function")afterRefresh(updated===true)});
+  return true;
+}
 var App={
   openPwaCheckout:function(query){
-    if(!PWA_COURSE_HOST||PWA_CHECKOUT_FRAME)return;
+    if(PWA_CHECKOUT_FRAME)return;
     if($("#paywall").classList.contains("on"))App.closePaywall();
     if($("#sheet").classList.contains("on"))App.closeSheet();
-    var layer=document.createElement("section"),frame=document.createElement("iframe");
+    var layer=document.createElement("section"),frame=document.createElement("iframe"),trial=query.get("offer")==="trial";
     layer.id="pwa-checkout-layer";layer.setAttribute("role","dialog");layer.setAttribute("aria-modal","true");
     layer.setAttribute("aria-label","HSK AI Pro");
-    if(query.get("offer")==="trial"){layer.classList.add("pwa-checkout-trial");var theme=document.querySelector('meta[name="theme-color"]');if(theme){PWA_CHECKOUT_THEME=theme.getAttribute("content");theme.setAttribute("content","#FDF9F0")} }frame.title="HSK AI Pro";query.set("embedded","1");if(query.get("offer")==="trial")frame.src="/iphone-pwa/onboarding/li?"+query.toString();else frame.src="/iphone-pwa/checkout?"+query.toString();
+    if(trial){layer.classList.add("pwa-checkout-trial");var theme=document.querySelector('meta[name="theme-color"]');if(theme){PWA_CHECKOUT_THEME=theme.getAttribute("content");theme.setAttribute("content","#FDF9F0")} }frame.title="HSK AI Pro";query.set("embedded","1");frame.src=CHECKOUT_LAYER_HOST[trial?"trial":"pay"]+"?"+query.toString();
     PWA_CHECKOUT_FRAME=frame;PWA_CHECKOUT_RETURN_FOCUS=document.activeElement;
-    layer.append(frame);pwaCheckoutCoverOpen(layer,frame,query.get("offer")==="trial");document.body.appendChild(layer);$(".wrap").inert=true;
+    layer.append(frame);pwaCheckoutCoverOpen(layer,frame,trial);document.body.appendChild(layer);$(".wrap").inert=true;
     try{frame.focus({preventScroll:true})}catch(e){}
     NavBack.sync();
   },
   closePwaCheckout:function(child,afterRefresh){
-    if(!PWA_CHECKOUT_FRAME||PWA_CHECKOUT_FRAME.contentWindow!==child)return false;
-    var focus=PWA_CHECKOUT_RETURN_FOCUS;
-    pwaCheckoutCoverDrop();PWA_CHECKOUT_FRAME=null;PWA_CHECKOUT_RETURN_FOCUS=null;CHECKOUT_NAVIGATING=false;INTERNAL_NAVIGATING_UNTIL=0;
-    $("#pwa-checkout-layer").remove();$(".wrap").inert=false; if(PWA_CHECKOUT_THEME!==null){var theme=document.querySelector('meta[name="theme-color"]');if(theme)theme.setAttribute("content",PWA_CHECKOUT_THEME);PWA_CHECKOUT_THEME=null;}
-    if(focus&&focus.isConnected)focus.focus({preventScroll:true});
-    NavBack.sync();
-    // The current screen is interactive immediately. Refresh server-owned
-    // access/plan after closing, never while a lesson/checkout is drawing.
-    pwaCourseActor().then(function(){return refreshPwaCheckoutMap()}).catch(function(){}).then(function(updated){if(typeof afterRefresh==="function")afterRefresh(updated===true)});
-    return true;
+    /* A trial offer closes through its own cleanup, also when Back dismisses
+       the layer before Li's child runtime has loaded and registered its Back. */
+    if(trialOffer&&PWA_CHECKOUT_FRAME&&PWA_CHECKOUT_FRAME.contentWindow===child){
+      if(trialOfferChild(child))return closeTrialOffer(child,false);
+      // Map/actor changed while the child was loading: close without
+      // resuming the old actor's lesson intent.
+      var closed=closeCheckoutLayer(child,afterRefresh);
+      if(closed){trialOffer=null;trialStatusBar(false)}
+      return closed;
+    }
+    return closeCheckoutLayer(child,afterRefresh);
   },
   setLang:function(l){if(!I18N[l])return;LANG=l;syncDocumentLanguage();renderAll()},
-  show:function(s,ratingSource){if(PWA_COURSE_HOST&&(!MAP||PWA_COURSE_LOAD_FAILED)){if(PWA_COURSE_LOAD_FAILED)s="course";var allow=["course","mashq","voice","rating","profile"];if(allow.indexOf(s)<0)s="course";if(!PWA_COURSE_LOAD_FAILED)PWA_PREBOOT_TAB=s;SCREEN=s;document.querySelectorAll(".scr").forEach(function(el){el.classList.toggle("on",el.id==="s-"+s)});document.querySelectorAll("#nav button").forEach(function(btn){var yes=btn.dataset.s===s;btn.classList.toggle("on",yes);if(yes)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});return;}
-    if(s==="settings"&&!PWA_COURSE_HOST)s="profile";
+  show:function(s,ratingSource){if(!MAP||PWA_COURSE_LOAD_FAILED){if(PWA_COURSE_LOAD_FAILED)s="course";var allow=["course","mashq","voice","rating","profile"];if(allow.indexOf(s)<0)s="course";if(!PWA_COURSE_LOAD_FAILED)PWA_PREBOOT_TAB=s;SCREEN=s;document.querySelectorAll(".scr").forEach(function(el){el.classList.toggle("on",el.id==="s-"+s)});document.querySelectorAll("#nav button").forEach(function(btn){var yes=btn.dataset.s===s;btn.classList.toggle("on",yes);if(yes)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});return;}
     if(s==="rating")ratingTabCur=ratingSource==="friends"?"friends":"league";
     syncCourseTelegramChrome();
     if(s==="mashq"&&isHsk30Level((MAP&&MAP.level)||getSelectedLevel())){
@@ -3064,19 +3167,18 @@ var App={
       }
     }
     var previous=SCREEN;
-    if(PWA_COURSE_HOST&&previous!==s&&!NAVBACK_SCREEN_CHANGE){
+    if(previous!==s&&!NAVBACK_SCREEN_CHANGE){
       SCREEN_HISTORY.push(previous);
       if(SCREEN_HISTORY.length>12)SCREEN_HISTORY.shift();
     }
     SCREEN=s;document.querySelectorAll(".scr").forEach(function(e){e.classList.toggle("on",e.id==="s-"+s)});
-    if(PWA_COURSE_HOST){
-      SETTINGS_SHEET=s==="settings";
-      if(SETTINGS_SHEET)renderPwaSettings();
-    }
+    /* NXT-019: Settings is the same full screen on both web hosts. */
+    SETTINGS_SHEET=s==="settings";
+    if(SETTINGS_SHEET)renderPwaSettings();
     document.querySelectorAll("#nav button").forEach(function(b){var selected=b.dataset.s===s;b.classList.toggle("on",selected);if(selected)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
     renderFloatHint(s);
     /* kurs ekrani: yo'lakcha boshidan emas, user turgan darsdan ochiladi */
-    if(s==="course"){       if(PWA_COURSE_HOST&&typeof requestAnimationFrame==="function"){         requestAnimationFrame(function(){requestAnimationFrame(function(){           if(SCREEN!=="course")return;           drawTrails();scrollToCurrentNode();         })});       }else{drawTrails();scrollToCurrentNode()}     }else{window.scrollTo(0,0)}
+    if(s==="course"){       /* Both web hosts paint the course tab before its trails. */if(typeof requestAnimationFrame==="function"){         requestAnimationFrame(function(){requestAnimationFrame(function(){           if(SCREEN!=="course")return;           drawTrails();scrollToCurrentNode();         })});       }else{drawTrails();scrollToCurrentNode()}     }else{window.scrollTo(0,0)}
     if(s==="course"&&previous!=="course"){refreshCourseProgress();queueHsk30PromoCheck()}
     if(s==="mashq"){
       /* The bundled Practice cards do not depend on local preloads finishing.
@@ -3090,8 +3192,8 @@ var App={
     if(s==="profile"){
       renderProfile();
       if(previous==="settings")$("#s-profile .profile-settings").focus({preventScroll:true});
-      loadProfileDetail();/* PWA: the checkout's prices, fetched quietly (no analytics) once Profile settles, so its Pro button opens on them (owner, 2026-11-30) */if(PWA_COURSE_HOST&&MAP&&MAP.user&&["FREE","EXPIRED","TRIAL_ACTIVE","TEMP_ACCESS"].indexOf(MAP.user.state)>=0&&window.HSKPwaInlinePro&&HSKPwaInlinePro.prefetch)setTimeout(function(){if(SCREEN==="profile")HSKPwaInlinePro.prefetch({source:"profile_subscription",maxAge:120000})},800);
-      if(!TRIAL_LOADED)trialFetchStatus().then(function(){if(SCREEN==="profile")renderProfile()});
+      loadProfileDetail();/* Both web hosts (NXT-019 8.3): the checkout's prices, fetched quietly (no analytics) once Profile settles, so its Pro button opens on them (owner, 2026-11-30); Telegram loads the shared sheet first. */if(checkoutOwner()&&MAP&&MAP.user&&["FREE","EXPIRED","TRIAL_ACTIVE","TEMP_ACCESS"].indexOf(MAP.user.state)>=0)setTimeout(function(){if(SCREEN!=="profile")return;CHECKOUT_LAYER_HOST.sheet().then(function(pro){if(SCREEN==="profile"&&pro&&pro.prefetch)pro.prefetch({source:"profile_subscription",maxAge:120000})}).catch(function(){})},800);
+      if(!TRIAL_LOADED)trialFetchStatus().then(function(state){if(state&&SCREEN==="profile")renderProfile()}); /* an unread status changes nothing on Profile */
     }
     /* Kirish usullari faqat profil ochilganda va bir marta so'raladi.
        Sozlanmagan deployda ro'yxat bo'sh qaytadi va bo'lim chizilmaydi. */
@@ -3103,7 +3205,7 @@ var App={
     if(s==="course"&&window._pendingXpFly){var fx=window._pendingXpFly;window._pendingXpFly=0;setTimeout(function(){flyXp(fx)},350)}},
   openSheet:function(html){var sheet=$("#sheet");if(!sheet.classList.contains("on"))SHEET_RETURN_FOCUS=document.activeElement;sheet.classList.remove("hsk30-promo-center","hsk30-book-card","course-choice-sheet","profile-apps-choice","lesson-exit-confirm","pwa-settings-sheet","pro-expiry-sheet");sheet.removeAttribute("aria-label");sheet.removeAttribute("aria-labelledby");$("#sheet-body").innerHTML=html;var title=sheet.querySelector("#sheet-body h1,#sheet-body h2,#sheet-body h3,#sheet-body [role='heading'],#sheet-body .shead .tr");if(title){if(!title.id)title.id="hsk-sheet-title";sheet.setAttribute("aria-labelledby",title.id)}else{sheet.setAttribute("aria-label",courseMessage("sheet.dialogLabel",LANG==="ru"?"Диалог HSK AI":LANG==="tj"?"Муколамаи HSK AI":"HSK AI oynasi"))}var close=sheet.querySelector(".sx");if(close)close.setAttribute("aria-label",courseMessage("sheet.closeLabel",LANG==="ru"?"Закрыть":LANG==="tj"?"Пӯшидан":"Yopish"));sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");sheet.classList.add("on");setSheetBackgroundInert(true);focusSheetStart(sheet);startSheetPromo("#sheet")},
   closeSheet:function(){
-    SETTINGS_SHEET=PWA_COURSE_HOST&&SCREEN==="settings";
+    SETTINGS_SHEET=SCREEN==="settings";
     var sheet=$("#sheet");sheet.classList.remove("on","hsk30-promo-center","hsk30-book-card","course-choice-sheet","profile-apps-choice","lesson-exit-confirm","pro-expiry-sheet");sheet.removeAttribute("role");sheet.removeAttribute("aria-modal");sheet.removeAttribute("aria-label");sheet.removeAttribute("aria-labelledby");sheet.removeAttribute("tabindex");stopSheetPromo();setSheetBackgroundInert(false);var returnFocus=SHEET_RETURN_FOCUS;SHEET_RETURN_FOCUS=null;if(returnFocus&&returnFocus.isConnected&&typeof returnFocus.focus==="function")returnFocus.focus({preventScroll:true});
     var revealUnlock=!!window._pendingUnlockAfterSheet;window._pendingUnlockAfterSheet=false;
     var afterLessonSheet=window._afterLessonSheetClose;window._afterLessonSheetClose=null;
@@ -3115,15 +3217,12 @@ var App={
     flushPendingCenterAd();
   },
   openPaywall:function(ctx){
-    if(!PWA_COURSE_HOST&&isLimitPaywallContext(ctx)&&window.CourseAds&&CourseAds.showLimitPromo){
-      var isPron=ctx==="pronLimit",feature=isPron?"pronunciation":"lesson";
-      var source=isPron?"v3_pronunciation_limit":"v3_locked_lesson";
+    if(isLimitPaywallContext(ctx)){
+      var source=ctx==="pronLimit"?"v3_pronunciation_limit":"v3_locked_lesson";
       PAY_SOURCE=source;
+      /* Telegram keeps its paywall_seen; the PWA records its own sheet events. */
       trackCourseEvent("paywall_seen",{source:source,dedupe_key:lessonEventKey("paywall_seen",source,Date.now())});
-      if($("#sheet").classList.contains("on"))App.closeSheet();
-      CourseAds.config({lang:LANG,initData:INIT_DATA,feature:feature,level:(MAP&&MAP.level)||"hsk1"});
-      CourseAds.showLimitPromo({feature:feature,reason:payWhyText(ctx),onSubscribe:function(){App.goPay(source)}});
-      return;
+      if(openLimitPro(source))return;
     }
     if(!TRIAL_LOADED&&INIT_DATA){trialFetchStatus().then(function(){App.openPaywall(ctx)});return}
     if(salesValueTreatment()&&salesValueCourseContext(ctx)&&!salesValueContentValid(SALES_VALUE_STATE.outcome,SALES_VALUE_STATE.nextOutcome)&&!SALES_VALUE_PRIME_DONE){
@@ -3155,23 +3254,11 @@ var App={
   startTrial:function(source){return trialStart(source||"profile")},
   goPay:function(src){
     if(CHECKOUT_NAVIGATING)return;
-    CHECKOUT_NAVIGATING=true;
     var source=src||PAY_SOURCE||"v3_paywall";
-    SALES_PAYWALL_ACTIVE=false;SALES_PAYWALL_IMPRESSION="";
-    if(PWA_COURSE_HOST){var query=courseCheckoutReturnParams();query.set("lang",LANG);query.set("source",source);query.set("mode","subscription");App.openPwaCheckout(query);return}
-    var clickId=["checkout",COURSE_SESSION_ID,Date.now(),Math.random().toString(36).slice(2,8)].join(":");
-    trackCheckoutOpenedForRedirect(source,clickId);
-    /* NXT-019: a server-confirmed limit opens the same inline Pro sheet as the
-       PWA, loaded only on that tap. Any failure keeps the subscription page. */
-    if(TG_INLINE_PRO_SOURCES[source]){
-      loadTelegramInlinePro().then(function(pro){
-        CHECKOUT_NAVIGATING=false;
-        if($("#paywall").classList.contains("on"))$("#paywall").classList.remove("on");
-        if(!pro.open({source:source,lang:LANG,onManual:function(){openSubscriptionPage(source)}}))openSubscriptionPage(source);
-      },function(){CHECKOUT_NAVIGATING=false;openSubscriptionPage(source)});
-      return;
-    }
-    openSubscriptionPage(source);
+    if(LIMIT_PRO_SOURCES[source]&&openLimitPro(source))return;
+    /* NXT-019 8.2: a purchase (never a server-confirmed limit) first offers an unused trial. */
+    if(!LIMIT_PRO_SOURCES[source]&&MAP&&checkoutOwner()&&CHECKOUT_LAYER_HOST.offersTrial()){beforePurchase(src||PAY_SOURCE,function(){openProCheckout(source)});return}
+    openProCheckout(source);
   },
   requestExitFlow:function(){
     if(!$("#flow").classList.contains("on"))return;
@@ -3600,23 +3687,17 @@ var App={
   /* HSK AI rasmiy sahifasini tashqarida ochadi. URL ro'yxatdan olinadi —
      klient hech qachon ixtiyoriy manzil ochmaydi. */
   openSettings:function(){
-    if(PWA_COURSE_HOST){
-      if(PWA_XP_FROM_SHEET&&SCREEN==="settings"){PWA_XP_FROM_SHEET=false;renderPwaSettings();App.pwaStudySheet();return}
-      if($("#sheet").classList.contains("on"))App.closeSheet();
-      if(SCREEN==="settings"){renderPwaSettings();return}
-      PWA_XP_FROM_SHEET=false;
-      App.show("settings");
-      $("#hsk-pwa-settings-title").focus({preventScroll:true});
-      // Push status is loaded by Notifications, not by the Settings menu.
-      if(!COURSE_TRACK_STATE)courseTrackStatus(false).then(function(){
-        if(SCREEN==="settings")refreshSettingsCourseRow($("#s-settings"));
-      }).catch(function(){});
-      return;
-    }
-    SETTINGS_SHEET=true;pwaOpenSettingsSheet(settingsSheetHtml());
-    if(!COURSE_TRACK_STATE){
-      courseTrackStatus(false).then(function(){if(SETTINGS_SHEET)refreshSettingsCourseRow($("#sheet.on"));}).catch(function(){});
-    }
+    /* NXT-019: one full Settings screen on both web hosts. */
+    if(PWA_XP_FROM_SHEET&&SCREEN==="settings"){PWA_XP_FROM_SHEET=false;renderPwaSettings();App.pwaStudySheet();return}
+    if($("#sheet").classList.contains("on"))App.closeSheet();
+    if(SCREEN==="settings"){renderPwaSettings();return}
+    PWA_XP_FROM_SHEET=false;
+    App.show("settings");
+    $("#hsk-pwa-settings-title").focus({preventScroll:true});
+    // Push status is loaded by Notifications, not by the Settings menu.
+    if(!COURSE_TRACK_STATE)courseTrackStatus(false).then(function(){
+      if(SCREEN==="settings")refreshSettingsCourseRow($("#s-settings"));
+    }).catch(function(){});
   },
   logoutPwa:function(){
     if(!PWA_COURSE_HOST||PWA_LOGOUT_PENDING)return;
@@ -3802,9 +3883,10 @@ var App={
   pwaNotifSheet:function(noRefresh){
     var info=window.HskPwaInbox&&HskPwaInbox.pushInfo?HskPwaInbox.pushInfo():{supported:false};
     var pushHint=!info.supported?courseMessage("pwaPush.installRequired",""):info.denied&&!info.subscribed?courseMessage("pwaPush.blocked",""):"";
+    /* NXT-019: Telegram reminders keep the bot transport; iPhone push exists only with the PWA push module. */
     var rows='<div class="pwa-sheet-list" data-settings-notifications>'
-      +pwaSwitchRow("device-mobile",courseMessage("pwaPush.title",""),!!info.subscribed,"App.pwaTogglePush()",
-        {disabled:!info.supported||!info.enabled||info.busy||(info.denied&&!info.subscribed),hint:pushHint})
+      +(window.HskPwaInbox?pwaSwitchRow("device-mobile",courseMessage("pwaPush.title",""),!!info.subscribed,"App.pwaTogglePush()",
+        {disabled:!info.supported||!info.enabled||info.busy||(info.denied&&!info.subscribed),hint:pushHint}):"")
       +pwaSwitchRow("alarm",courseMessage("pwaSettings.studyReminders",""),notifOn,"App.pwaToggleReminders()")
       +pwaSwitchRow("receipt",courseMessage("pwaSettings.accountNotices",""),true,"",{disabled:true,hint:courseMessage("pwaSettings.alwaysOn","")})
       +'</div>';
@@ -3875,9 +3957,9 @@ var App={
   pickLang:function(l){if(!I18N[l])return;var back=SETTINGS_SHEET,oldLang=LANG;App.closeSheet();App.setLang(l);
     if(back)App.openSettings();
     /* Keep optimistic local UI, but save through a serialized queue to prevent out-of-order language writes. */
-    if(!INIT_DATA&&!PWA_COURSE_HOST)return;if(!App._languagePendingCount)App._languageServerLang=oldLang;App._languagePendingCount=(App._languagePendingCount||0)+1;var tail=App._languageSaveTail||Promise.resolve();App._languageSaveTail=tail.catch(function(){}).then(function(){return _apiPost("/api/v3/language",{language:l}).then(function(r){if(!r.ok)throw Error("language_save_http");return r.json()}).then(function(d){if(!d||d.ok!==true||d.language!==l)throw Error("language_save_rejected");App._languageServerLang=l}).catch(function(){if(LANG===l){App.setLang(App._languageServerLang||oldLang);if(back){if(!PWA_COURSE_HOST)App.openSettings();else if(SCREEN==="settings")renderPwaSettings()}}toast(courseMessage("onboarding.saveError",serverSaveErrorText()),2200)}).then(function(){App._languagePendingCount--})});return App._languageSaveTail}
+    if(!INIT_DATA&&!PWA_COURSE_HOST)return;if(!App._languagePendingCount)App._languageServerLang=oldLang;App._languagePendingCount=(App._languagePendingCount||0)+1;var tail=App._languageSaveTail||Promise.resolve();App._languageSaveTail=tail.catch(function(){}).then(function(){return _apiPost("/api/v3/language",{language:l}).then(function(r){if(!r.ok)throw Error("language_save_http");return r.json()}).then(function(d){if(!d||d.ok!==true||d.language!==l)throw Error("language_save_rejected");App._languageServerLang=l}).catch(function(){if(LANG===l){App.setLang(App._languageServerLang||oldLang);if(back&&SCREEN==="settings")renderPwaSettings()}toast(courseMessage("onboarding.saveError",serverSaveErrorText()),2200)}).then(function(){App._languagePendingCount--})});return App._languageSaveTail}
 };
-function hydratePwaPracticeShell(){if(!PWA_COURSE_HOST)return;var shell=document.querySelector("#s-mashq>.pwa-mashq-shell");if(!shell)return;var t=T(),message=function(key){return courseMessage(key,t[key])},testTitle=message("testCenter"),sections=shell.querySelectorAll(".sech"),entries=[["dict","dictSub"],["readyPhrases","readyPhrasesSub"],["recog","recogSub"],["pron","pronSub"],["testCenter","testSub"],["mistakes","mistakesSub"]];shell.querySelector("h1").textContent=courseMessage("nav.mashq",t.nav.mashq);shell.querySelector(".sub").textContent=message("mashqSub");sections[0].textContent=message("grammar")+" · "+message("pron");sections[1].textContent=testTitle.split(" ")[0];shell.querySelectorAll(".pwa-practice-row").forEach(function(row,index){var entry=entries[index],subtitle=index===4&&isHsk30Level((MAP&&MAP.level)||getSelectedLevel())?trackUi().testSoon:message(entry[1]);row.removeAttribute("aria-hidden");row.querySelector(".ti2").setAttribute("aria-hidden","true");row.querySelector(".rt").innerHTML="<b>"+esc(message(entry[0]))+"</b><small>"+esc(subtitle)+"</small>";var arrow=row.querySelector(".ar");arrow.className="ar";arrow.setAttribute("aria-hidden","true");arrow.innerHTML='<i class="ti ti-chevron-right"></i>'})}function navInit(){document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){App.show(b.dataset.s)}});hydratePwaPracticeShell()
+function hydratePwaPracticeShell(){var shell=document.querySelector("#s-mashq>.pwa-mashq-shell");if(!shell)return;var t=T(),message=function(key){return courseMessage(key,t[key])},testTitle=message("testCenter"),sections=shell.querySelectorAll(".sech"),entries=[["dict","dictSub"],["readyPhrases","readyPhrasesSub"],["recog","recogSub"],["pron","pronSub"],["testCenter","testSub"],["mistakes","mistakesSub"]];shell.querySelector("h1").textContent=courseMessage("nav.mashq",t.nav.mashq);shell.querySelector(".sub").textContent=message("mashqSub");sections[0].textContent=message("grammar")+" · "+message("pron");sections[1].textContent=testTitle.split(" ")[0];shell.querySelectorAll(".pwa-practice-row").forEach(function(row,index){var entry=entries[index],subtitle=index===4&&isHsk30Level((MAP&&MAP.level)||getSelectedLevel())?trackUi().testSoon:message(entry[1]);row.removeAttribute("aria-hidden");row.querySelector(".ti2").setAttribute("aria-hidden","true");row.querySelector(".rt").innerHTML="<b>"+esc(message(entry[0]))+"</b><small>"+esc(subtitle)+"</small>";var arrow=row.querySelector(".ar");arrow.className="ar";arrow.setAttribute("aria-hidden","true");arrow.innerHTML='<i class="ti ti-chevron-right"></i>'})}function navInit(){document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){App.show(b.dataset.s)}});hydratePwaPracticeShell()
   var nav=document.getElementById("nav");
   if(nav)nav.addEventListener("pointerdown",function(e){
     var rect=nav.getBoundingClientRect();
@@ -4037,41 +4119,188 @@ function openLockedLessonSheet(idx){
    ola oladimi" degan qarorni O'ZI qabul qilmaydi. Sabab oddiy: bir Telegram
    akkaunt bir marta trial olishi kerak, va buni faqat server biladi. */
 var TRIAL_STATE=null,TRIAL_PROMISE=null,TRIAL_LOADED=false;
-function trialFetchStatus(force){if(PWA_COURSE_HOST)return window.HskPwaTrialOffer?HskPwaTrialOffer.get(force):Promise.resolve(null);
-  if(TRIAL_LOADED)return Promise.resolve(TRIAL_STATE);
-  if(TRIAL_PROMISE)return TRIAL_PROMISE;
-  if(!INIT_DATA){TRIAL_LOADED=true;return Promise.resolve(null)}
-  TRIAL_PROMISE=fetch("/api/v3/trial/status",{method:"POST",
-    headers:{"Content-Type":"application/json","X-Telegram-Init-Data":INIT_DATA},body:"{}"})
-    .then(function(r){return r.json()}).then(function(d){
-      TRIAL_STATE=(d&&d.ok&&d.trial)?d.trial:null;TRIAL_LOADED=true;return TRIAL_STATE;
-    }).catch(function(){TRIAL_STATE=null;TRIAL_LOADED=true;return null})
-    .then(function(v){TRIAL_PROMISE=null;return v});
-  return TRIAL_PROMISE;
+/* NXT-019 (package 3, 8.2): one trial offer and Pro checkout on both web hosts
+   (formerly the PWA bridge). A purchase, never a server-confirmed limit, first
+   offers an unused trial: Li's trial scenes in the in-page checkout layer;
+   otherwise the checkout layer opens. Only the transport differs: PWA
+   cookie/CSRF routes, Telegram's signed initData. */
+var trialReadOwner=null,trialReadAt=0,trialEpoch=0,trialIntentPending=false;
+var trialOffer=null,trialInstalledShown={},trialStatusEdge=null;
+function trialSameOwner(owner,map){return checkoutOwner()===owner&&MAP===map}
+function trialFetchStatus(force){
+  var owner=checkoutOwner(),map=MAP;
+  if(!owner||!map||!CHECKOUT_LAYER_HOST.offersTrial()){if(CHECKOUT_LAYER_HOST.unreadTrialLoaded)TRIAL_LOADED=true;return Promise.resolve(null)}
+  if(TRIAL_PROMISE&&trialReadOwner===owner)return TRIAL_PROMISE;
+  if(!force&&TRIAL_LOADED&&trialReadOwner===owner&&Date.now()-trialReadAt<30000)return Promise.resolve(TRIAL_STATE);
+  var epoch=++trialEpoch,controller=new AbortController();
+  trialReadOwner=owner;
+  var request=boundedSectionRequest(CHECKOUT_LAYER_HOST.trialStatus(controller.signal).then(function(response){
+    if(!response.ok)throw Error("trial_status_http");return response.json();
+  }),controller).then(function(result){
+    if(epoch!==trialEpoch||!trialSameOwner(owner,map))return null;
+    if(!result||result.ok!==true||!result.trial||typeof result.trial.eligible!=="boolean")throw Error("trial_status_invalid");
+    TRIAL_STATE=result.trial;TRIAL_LOADED=true;trialReadAt=Date.now();return TRIAL_STATE;
+  }).catch(function(){
+    if(epoch===trialEpoch&&trialSameOwner(owner,map)){TRIAL_STATE=null;TRIAL_LOADED=CHECKOUT_LAYER_HOST.unreadTrialLoaded;trialReadAt=Date.now();}
+    return null;
+  }).finally(function(){if(TRIAL_PROMISE===request)TRIAL_PROMISE=null});
+  TRIAL_PROMISE=request;return request;
 }
 function trialEligible(){return !!(TRIAL_STATE&&TRIAL_STATE.eligible)}
 function trialEligibilityValue(){return TRIAL_LOADED?trialEligible():undefined}
 window.HskTrialState={get:trialFetchStatus,eligibility:trialEligibilityValue};
-/* Trialni boshlaydi. Server rad etsa sababni ko'rsatamiz — jimgina
-   "hech narsa bo'lmadi" holati eng yomon variant. */
-function trialStart(source){if(PWA_COURSE_HOST)return window.HskPwaTrialOffer?HskPwaTrialOffer.open(source):Promise.resolve(false);
-  if(!INIT_DATA)return Promise.resolve(false);
-  return fetch("/api/v3/trial/start",{method:"POST",
-    headers:{"Content-Type":"application/json","X-Telegram-Init-Data":INIT_DATA},
-    body:JSON.stringify({source:source||"miniapp"})})
-    .then(function(r){return r.json().then(function(d){return{status:r.status,d:d||{}}})})
-    .then(function(res){
-      if(res.status===200&&res.d.ok){
-        TRIAL_STATE=null;TRIAL_PROMISE=null;TRIAL_LOADED=false;
-        trackCourseEvent("trial_started",{source:source||"miniapp"});
-        toast(courseMessage("trialOn",T().trialOn)||"Pro 7 kunga ochildi");
-        setTimeout(function(){location.reload()},900);
-        return true;
-      }
-      toast(courseMessage("trialFail",T().trialFail)||"Hozir ochib bo'lmadi");
-      return false;
-    }).catch(function(){toast(courseMessage("trialFail",T().trialFail)||"Hozir ochib bo'lmadi");return false});
+/* Installed iPhone PWA only: a fixed paper strip paints the status-bar inset
+   under the trial layer. Never mutate apple-mobile-web-app-status-bar-style:
+   installed iOS can freeze it at launch, and switching translucent modes can
+   change viewport geometry. The strip takes no layout space and no touches. */
+function trialStatusBar(active){
+  if(!PWA_COURSE_HOST)return;
+  if(active){
+    var layer=document.getElementById("pwa-checkout-layer");
+    if(!layer||!layer.classList.contains("pwa-checkout-trial")||trialStatusEdge)return;
+    var edge=document.createElement("div");
+    edge.className="pwa-trial-status-edge";
+    edge.setAttribute("aria-hidden","true");
+    edge.style.cssText="position:fixed;top:0;left:0;right:0;height:max(16px,var(--safe-t,0px));background:var(--paper,#FDF9F0);pointer-events:none;z-index:1";
+    layer.appendChild(edge);trialStatusEdge=edge;
+  }else if(trialStatusEdge){
+    trialStatusEdge.remove();trialStatusEdge=null;
+  }
 }
+function trialStandalone(){return !!(navigator.standalone===true||window.matchMedia&&matchMedia("(display-mode: standalone)").matches)}
+function trialInstalledKey(owner){return "hskai.pwa.trial.presented.v1:"+owner}
+function trialWasPresented(owner){try{return trialInstalledShown[owner]||localStorage.getItem(trialInstalledKey(owner))==="1"}catch(e){return !!trialInstalledShown[owner]}}
+function trialOfferChild(child){
+  return trialOffer&&trialSameOwner(trialOffer.owner,trialOffer.map)&&
+    PWA_CHECKOUT_FRAME&&PWA_CHECKOUT_FRAME.contentWindow===child;
+}
+function showTrialOffer(source,entry,done){
+  if(trialOffer||PWA_CHECKOUT_FRAME)return false;
+  var query=courseCheckoutReturnParams();
+  query.set("offer","trial");query.set("lang",LANG);
+  trialOffer={source:source||"profile_subscription",entry:entry||"profile",owner:checkoutOwner(),map:MAP,done:done};
+  /* Li borrows the shared sheet's canonical Pro panda (Telegram loads the sheet here); it keeps its own if not ready. */
+  CHECKOUT_LAYER_HOST.sheet().catch(function(){});
+  App.openPwaCheckout(query);
+  // WebKit pointer activation need not focus its button. Restore the
+  // existing Profile Pro control rather than the document body on exit.
+  if(SCREEN==="profile"&&PWA_CHECKOUT_RETURN_FOCUS===document.body){
+    var trigger=document.querySelector('.hp-promo-slide[data-promo-kind="pro"] .hp-promo-action');
+    if(trigger)PWA_CHECKOUT_RETURN_FOCUS=trigger;
+  }
+  if(!PWA_CHECKOUT_FRAME){trialOffer=null;return false;}
+  trialStatusBar(true);
+  return true;
+}
+function closeTrialOffer(child,activated){
+  if(!trialOfferChild(child))return false;
+  var current=trialOffer;trialOffer=null;
+  function resume(updated){
+    if(activated===true&&updated!==true)return;
+    if(checkoutOwner()===current.owner&&MAP&&MAP.level===current.map.level&&
+       SCREEN==="course"&&!NavBack.top()&&!NavBack.blocked()&&typeof current.done==="function")current.done();
+  }
+  if(activated===true){
+    TRIAL_STATE=null;TRIAL_LOADED=false;trialReadAt=0;
+    /* Telegram's own trial_started course event; the PWA's analytics skip it. */
+    trackCourseEvent("trial_started",{source:current.source});
+  }
+  // Use the layer's existing access refresh; a second progress read can
+  // race its map replacement and lose the deferred foundation intent.
+  if(!closeCheckoutLayer(child,function(updated){
+    if(activated===true)resume(updated);
+    // Refresh can remount Profile after its original trigger was focused.
+    if(updated&&checkoutOwner()===current.owner&&SCREEN==="profile"&&
+       !PWA_CHECKOUT_FRAME&&!NavBack.top()&&!NavBack.blocked()&&document.activeElement===document.body){
+      var trigger=document.querySelector('.hp-promo-slide[data-promo-kind="pro"] .hp-promo-action');
+      if(trigger)trigger.focus({preventScroll:true});
+    }
+  }))return false;
+  trialStatusBar(false);
+  if(activated!==true)resume();
+  return true;
+}
+function trialOfferError(){toast(courseMessage("trialFail",T().trialFail),2200)}
+function trialViewIntent(){return {screen:SCREEN,layer:NavBack.top(),blocked:NavBack.blocked()}}
+function trialSameIntent(intent){return SCREEN===intent.screen&&NavBack.top()===intent.layer&&NavBack.blocked()===intent.blocked}
+function beforePurchase(source,fallback){
+  if(trialIntentPending||CHECKOUT_NAVIGATING||trialOffer)return Promise.resolve(false);
+  var owner=checkoutOwner(),map=MAP,control=document.activeElement,intent=trialViewIntent();
+  if(["PRO_ACTIVE","TRIAL_ACTIVE","TEMP_ACCESS","BLOCKED"].indexOf(map.user&&map.user.state)>=0){fallback();return Promise.resolve(true);}
+  trialIntentPending=true;
+  if(control&&control.tagName==="BUTTON")control.setAttribute("aria-busy","true");
+  return trialFetchStatus(true).then(function(state){
+    if(!trialSameOwner(owner,map)||!trialSameIntent(intent))return false;
+    if(!state){trialOfferError();return false;}
+    if(state.eligible)return showTrialOffer(source,"purchase");
+    fallback();return true;
+  }).finally(function(){trialIntentPending=false;if(control&&control.isConnected)control.removeAttribute("aria-busy")});
+}
+/* The installed iPhone PWA offers an unused trial once after boot. */
+function trialAfterBoot(next){
+  var owner=checkoutOwner(),map=MAP,q=new URLSearchParams(location.search);
+  if(!trialStandalone()||!owner||!map||trialWasPresented(owner)||document.hidden||
+     ["PRO_ACTIVE","TRIAL_ACTIVE","TEMP_ACCESS","BLOCKED"].indexOf(map.user&&map.user.state)>=0||
+     q.has("pro_checkout")||q.has("pro_return")||q.has("lesson")||q.has("resume")||q.has("autostart")||q.has("challenge_id")||q.has("tour")||
+     (q.get("tab")&&q.get("tab")!=="course")||SCREEN!=="course"||NavBack.top()||NavBack.blocked()){
+    next();return;
+  }
+  trialFetchStatus(true).then(function(state){
+    if(!trialSameOwner(owner,map))return;
+    // A new learner interaction takes over from startup. In particular,
+    // never launch the deferred foundation beneath a newly opened section.
+    // Lesson entry retains its existing required-foundation gate.
+    if(trialIntentPending||SCREEN!=="course"||NavBack.top()||NavBack.blocked()||document.hidden)return;
+    if(!state||!state.eligible||!showTrialOffer("installed_pwa","installed",next))next();
+  });
+}
+function openProCheckout(source){
+  if(CHECKOUT_NAVIGATING)return;
+  CHECKOUT_NAVIGATING=true;
+  SALES_PAYWALL_ACTIVE=false;SALES_PAYWALL_IMPRESSION="";
+  /* Telegram's checkout_opened click event (it records nothing without initData, as on the PWA). */
+  trackCheckoutOpenedForRedirect(source,["checkout",COURSE_SESSION_ID,Date.now(),Math.random().toString(36).slice(2,8)].join(":"));
+  var query=courseCheckoutReturnParams();query.set("lang",LANG);query.set("source",source);query.set("mode","subscription");App.openPwaCheckout(query);
+}
+/* Li's trial scenes (the child page) report through this parent API. */
+window.HskPwaTrialOffer={
+  get:trialFetchStatus,afterBoot:trialAfterBoot,
+  acceptActor:function(child,owner){
+    if(!trialOfferChild(child))return false;
+    if(Number(owner)!==trialOffer.owner){CHECKOUT_LAYER_HOST.actorChanged();return false;}
+    return true;
+  },
+  open:function(source){
+    if(trialIntentPending||trialOffer)return Promise.resolve(false);
+    var owner=checkoutOwner(),map=MAP,intent=trialViewIntent();trialIntentPending=true;
+    return trialFetchStatus(false).then(function(state){
+      if(!trialSameOwner(owner,map)||!trialSameIntent(intent))return false;
+      if(!state){trialOfferError();return false;}
+      if(!state.eligible){if(SCREEN==="profile")renderProfile();return false;}
+      return showTrialOffer(source,"profile");
+    }).finally(function(){trialIntentPending=false});
+  },
+  presented:function(child,owner){
+    if(!this.acceptActor(child,owner))return false;
+    if(trialStandalone()){
+      trialInstalledShown[trialOffer.owner]=true;
+      try{localStorage.setItem(trialInstalledKey(trialOffer.owner),"1")}catch(e){}
+    }
+    return true;
+  },
+  close:closeTrialOffer,
+  purchase:function(child){
+    if(!trialOfferChild(child))return false;
+    var source=trialOffer.source;
+    // An explicit paid choice continues the existing checkout, without a
+    // second trial prompt. X/Back simply returns to the prior screen.
+    trialOffer.done=null;
+    if(!closeTrialOffer(child,false))return false;
+    openProCheckout(source);return true;
+  }
+};
+/* Trialni boshlaydi: ikkala xostda Li trial sahnalari (server tasdiqlaydi). */
+function trialStart(source){return CHECKOUT_LAYER_HOST.offersTrial()?window.HskPwaTrialOffer.open(source):Promise.resolve(false)}
 /* ---------- Dars yakuni reklamasi ----------
    Bepul foydalanuvchi darsni tugatib, bayram/streak/reyting ekranlarini yopgach
    BITTA reklama bloki ko'rsatiladi; oxirida obuna knopkasi (botdagi obuna yo'li)
@@ -4504,7 +4733,7 @@ function renderCourse(){if(window.HskPwaProgress)HskPwaProgress.refresh();
     h+='</div>';
   });
   h+='<div style="height:14px"></div></div></div>'+courseRailHtml();
-  /* PWA launch: the skeleton gives way in place. The path is drawn and the current lesson is scrolled into view before the first paint, so nothing jumps; the swap fades in 200 ms (none with reduced motion). */  var courseRoot=$("#s-course"),settling=PWA_COURSE_HOST&&!!courseRoot.querySelector(":scope>.pwa-initial-shell");courseRoot.innerHTML=h;
+  /* Launch (both web hosts): the skeleton gives way in place. The path is drawn and the current lesson is scrolled into view before the first paint, so nothing jumps; the swap fades in 200 ms (none with reduced motion). */  var courseRoot=$("#s-course"),settling=!!courseRoot.querySelector(":scope>.pwa-initial-shell");courseRoot.innerHTML=h;
   /* ALR-30: the recap badge floats at the left under the sticky course header, like a side tile. */
   var recapDock=courseRoot.querySelector(".rcb-dock"),courseTop=courseRoot.querySelector(".ctop");if(recapDock&&courseTop)courseRoot.style.setProperty("--rcb-top",(courseTop.offsetHeight+8)+"px");
   if(settling&&SCREEN==="course"&&courseRoot.classList.contains("on")){drawTrails();scrollToCurrentNode();var settled=Array.prototype.slice.call(courseRoot.children);settled.forEach(function(n){n.classList.add("pwa-course-settle")});setTimeout(function(){settled.forEach(function(n){n.classList.remove("pwa-course-settle")})},220)}else if(SCREEN==="course")requestAnimationFrame(drawTrails);
@@ -4578,7 +4807,7 @@ function showAuthGate(){
   App.show("course");
 }
 function hideAuthGate(){}
-function showCourseLoadError(){if(PWA_COURSE_HOST)PWA_COURSE_LOAD_FAILED=true;
+function showCourseLoadError(){PWA_COURSE_LOAD_FAILED=true;
   var legacy={
     ru:{title:"Курс не загрузился",body:"Проверьте подключение и попробуйте ещё раз.",btn:"Попробовать снова"},
     uz:{title:"Kurs yuklanmadi",body:"Ulanishni tekshirib, qayta urinib ko'ring.",btn:"Qayta urinish"},
@@ -5201,10 +5430,10 @@ function startLesson(idx,opts){
   if(isPremiumLocked(l)){openLockedLessonSheet(idx);return}
   if(l.status==="locked")return;
   clearDeferredCourseUnlock();
-  /* Presentation only: the centered HSK AI mascot covers the reserve/data requests (PWA: only after 300 ms,
-     then at least 300 ms; Telegram: at once, at least 720 ms). Business logic remains unchanged. */
+  /* Presentation only: the centered HSK AI mascot covers the reserve/data requests only after 300 ms,
+     then for at least 300 ms, on both web hosts (NXT-001 2.8, NXT-019). Business logic remains unchanged. */
   var lessonEntry=(window.HSKLessonPresentation&&HSKLessonPresentation.beginLessonEntry)
-    ?HSKLessonPresentation.beginLessonEntry(PWA_COURSE_HOST?{lang:LANG,character:"panda",showAfterMs:300,minVisibleMs:300}:{lang:LANG,character:"panda"}):null;
+    ?HSKLessonPresentation.beginLessonEntry({lang:LANG,character:"panda",showAfterMs:300,minVisibleMs:300}):null;
   var lv=MAP.level||"hsk1";
   reserveLessonStart(l).then(function(){return loadLessonData(lv,l.n)}).then(function(d){d=applyReservedP3Grammar(d,lv,l.n);
     Flow.queue=buildQueue(d,{previewHalf:!!l.preview_half});Flow.exitRequired=((d.exit_ticket&&d.exit_ticket.required_objectives)||[]).slice();Flow.queue=restoreLessonMastery(lv,l.n,Flow.queue);
@@ -7984,7 +8213,7 @@ function applyRatingPayload(d){
     resetAtMs:Number(d.weekly_reset_seconds||0)>0?Date.now()+Number(d.weekly_reset_seconds||0)*1000:null
   };
 	  ratingUsers=(d.leaderboard||[]).map(normalizeSocialUser);
-	  ratingLoaded=true;RATING_OWNER=PWA_COURSE_HOST?PWA_COURSE_USER_ID:null;
+	  ratingLoaded=true;RATING_OWNER=localUserScope();
 	  if(MAP&&MAP.progress){
       if(typeof d.xp!=="undefined")MAP.progress.xp=d.xp;
       MAP.progress.weekly_xp=Number(d.weekly_xp||0);
@@ -8034,7 +8263,6 @@ function boundedSectionRequest(promise,controller){
       });
 	}
 function ratingLoadingHtml(errorHtml){
-  if(!PWA_COURSE_HOST)return '<div style="padding:60px 0;text-align:center;color:var(--ink3)">…</div>';
   var busy=!errorHtml,body=ratingTabCur==="friends"?PWA_FRIENDS_SKELETON_BODY:PWA_RATING_SKELETON_BODY;
   var label=esc(commonMessage("state.loading",({ru:"Загрузка…",tj:"Боргирӣ…",uz:"Yuklanmoqda…"}[LANG]||"Загрузка…")));
   return '<div class="hsk-pwa-section-loading pwa-rating-body'+(ratingTabCur==="friends"?' pwa-friends-body':'')+'" role="status" aria-busy="'+String(busy)+'" aria-label="'+label+'">'
@@ -8044,11 +8272,11 @@ function ratingLoadingHtml(errorHtml){
 function renderRating(){
   // Friends and leaderboard use independent requests and loading boundaries.
   if(ratingTabCur==="friends"){_renderRatingContent();return}
-  if(PWA_COURSE_HOST&&ratingPending){if(!$("#s-rating").querySelector(".pwa-initial-shell"))_renderRatingContent();return}
-  if(ratingMeta.loading){_renderRatingContent();return}if(PWA_COURSE_HOST&&!ratingLoaded&&ratingMeta.loaded&&!ratingMeta.error&&RATING_OWNER&&RATING_OWNER===PWA_COURSE_USER_ID){ratingLoaded=true;ratingPending=true;_renderRatingContent();loadLatestRating().then(function(){ratingPending=false;_renderRatingContent()}).catch(function(){ratingPending=false;ratingLoaded=false;_renderRatingContent()});return}
+  if(ratingPending){if(!$("#s-rating").querySelector(".pwa-initial-shell"))_renderRatingContent();return}
+  if(ratingMeta.loading){_renderRatingContent();return}/* NXT-001 2.16, NXT-019: a repeat open keeps the owner's list and refreshes it in place on both hosts. */if(!ratingLoaded&&ratingMeta.loaded&&!ratingMeta.error&&RATING_OWNER&&RATING_OWNER===localUserScope()){ratingLoaded=true;ratingPending=true;_renderRatingContent();loadLatestRating().then(function(){ratingPending=false;_renderRatingContent()}).catch(function(){ratingPending=false;ratingLoaded=false;_renderRatingContent()});return}
   if(!ratingLoaded&&(INIT_DATA||PWA_COURSE_HOST)){
     ratingLoaded=true;ratingMeta.loading=true;ratingPending=true;
-    if(!PWA_COURSE_HOST||!$("#s-rating").querySelector(".pwa-initial-shell"))_renderRatingContent();
+    if(!$("#s-rating").querySelector(".pwa-initial-shell"))_renderRatingContent();
     loadLatestRating().then(function(){
       ratingPending=false;
       _renderRatingContent();
@@ -8122,7 +8350,7 @@ function _renderRatingContent(){
 	    h+='<div class="rt-invite" style="padding:20px 22px 18px"><span class="han">友</span><p>'+esc(r.refSub||r.inviteSub)+'</p><button onclick="openInviteSheet()"><i class="ti ti-user-plus"></i> '+esc(r.invite)+'</button></div>';
 	    if(referralMeta.error){
 	      var errorCard='<div class="rt-invite"><span class="han">友</span><p>'+esc(r.refLoadErr)+'</p><button type="button" class="scta" onclick="retryReferrals()">'+esc(ratingRetryText())+'</button></div>';
-	      $("#s-rating").innerHTML=PWA_COURSE_HOST?'<h1 class="rating-friends-heading">'+esc(r.friends)+'</h1>'+ratingLoadingHtml(errorCard):h+errorCard;return;
+	      $("#s-rating").innerHTML='<h1 class="rating-friends-heading">'+esc(r.friends)+'</h1>'+ratingLoadingHtml(errorCard);return;
 	    }
 	    h+='<div class="ref-stat"><div><b>'+Number(referralMeta.joined||0)+'</b><small>'+courseMessage("rating.referralJoined",LANG==="ru"?"перешли":LANG==="tj"?"даромаданд":"kirgan")+'</small></div><div><b>'+Number(referralMeta.active||0)+' / '+Number(referralMeta.required||0)+'</b><small>'+courseMessage("rating.referralActive",LANG==="ru"?"актив":LANG==="tj"?"фаъол":"faol")+'</small></div></div>';
 	    if(!referralUsers.length){
@@ -8138,15 +8366,11 @@ function _renderRatingContent(){
 	    $("#s-rating").innerHTML=h;return;
 	  }
 	  if(ratingMeta.error){
-	    var card='<div class="rt-invite"><span class="han">榜</span><p>'+esc(r.loadErr)+'</p><button type="button" class="scta" onclick="retryRating()">'+esc(ratingRetryText())+'</button></div>';h+=PWA_COURSE_HOST?ratingLoadingHtml(card):card;
+	    var card='<div class="rt-invite"><span class="han">榜</span><p>'+esc(r.loadErr)+'</p><button type="button" class="scta" onclick="retryRating()">'+esc(ratingRetryText())+'</button></div>';h+=ratingLoadingHtml(card);
 	    $("#s-rating").innerHTML=h;return;
 	  }
   h+=ratingPodiumHtml(memberCount);
-  if(!ratingUsers.length&&!PWA_COURSE_HOST){
-    h+='<div class="rt-invite"><span class="han">榜</span><p>'+esc(r.empty)+'</p></div>';
-    $("#s-rating").innerHTML=h;return;
-  }
-  if(PWA_COURSE_HOST||ratingUsers.length>=5)h+='<div class="rating-podium-queue"><i class="ti ti-chart-no-axes-column-increasing"></i> '+esc(courseMessage("rating.weeklyTopFive",LANG==="ru"?"Недельный рейтинг · Топ 5":LANG==="tj"?"Рейтинги ҳафта · Топ 5":"Haftalik reyting · Top 5"))+'</div>';if(PWA_COURSE_HOST&&!ratingUsers.length){h+='<div class="pwa-rating-empty" role="status"><span class="han">榜</span><p>'+esc(r.empty)+'</p></div>';$("#s-rating").innerHTML=h;return;}
+  /* NXT-019: the same weekly Top 5 heading and empty state on both hosts. */h+='<div class="rating-podium-queue"><i class="ti ti-chart-no-axes-column-increasing"></i> '+esc(courseMessage("rating.weeklyTopFive",LANG==="ru"?"Недельный рейтинг · Топ 5":LANG==="tj"?"Рейтинги ҳафта · Топ 5":"Haftalik reyting · Top 5"))+'</div>';if(!ratingUsers.length){h+='<div class="pwa-rating-empty" role="status"><span class="han">榜</span><p>'+esc(r.empty)+'</p></div>';$("#s-rating").innerHTML=h;return;}
   var med=["g","s","b"];
   ratingUsers.forEach(function(u,i){
 
@@ -8154,7 +8378,7 @@ function _renderRatingContent(){
     var pm=u.p?'<span class="pm"><i class="ti ti-crown"></i></span>':'';
 	    h+='<button type="button" class="lr'+(u.me?' me':'')+'" onclick="openRatingUser('+i+',\'rating\')">'+rk+'<span class="av'+(u.me?' han':'')+'">'+esc(u.a)+'</span><span class="nm">'+esc(u.n)+pm+'</span><span class="xp">'+ratingScore(u).toLocaleString("ru")+'</span></button>';
 	  });
-  var ratingRoot=$("#s-rating"),settling=PWA_COURSE_HOST&&!!ratingRoot.querySelector("[aria-busy=true]");ratingRoot.innerHTML=h;if(settling){ratingRoot.classList.add("pwa-rating-settle");setTimeout(function(){ratingRoot.classList.remove("pwa-rating-settle")},220)}
+  var ratingRoot=$("#s-rating"),settling=!!ratingRoot.querySelector("[aria-busy=true]");ratingRoot.innerHTML=h;if(settling){ratingRoot.classList.add("pwa-rating-settle");setTimeout(function(){ratingRoot.classList.remove("pwa-rating-settle")},220)}
 }
 
 
@@ -8440,7 +8664,7 @@ function openInviteSheet(){
 	    +'<button class="b-tg" aria-label="'+esc(r.msg)+'" title="'+esc(r.msg)+'" onclick="openUserChat('+i+',\''+src+'\')"><i class="ti ti-message-circle"></i></button>'
 	    +'</div>';
 
-  var leagueGlyph=PWA_COURSE_HOST?RATING_GLYPHS[RATING_LEAGUES.indexOf(u.league)]:"朱雀";
+  /* NXT-019: the learner's own league glyph on both hosts. */var leagueGlyph=RATING_GLYPHS[RATING_LEAGUES.indexOf(u.league)];
   $("#upov").innerHTML=
     '<div class="uptop"><button class="upx hsk-native-back-duplicate" onclick="closeUserProfile()"><i class="ti ti-arrow-left"></i></button>'
     +'<span style="font-size:14px;font-weight:500">'+esc(u.n)+'</span><div style="width:34px"></div></div>'
@@ -8466,7 +8690,7 @@ function pl(){return (window.HSKAILocaleMap||function(_,fallback){return fallbac
    Nomlar `studySetupT().goals` da — onboarding bilan AYNI manba, shunda
    profildagi maqsad tanlov ekranidagidek yoziladi. */
 function goalLabel(){
-  var setup=(MAP&&MAP.study_setup)||{},code=String(setup.goal||"");if(PWA_COURSE_HOST&&setup.goal_chosen!==true)return "";
+  var setup=(MAP&&MAP.study_setup)||{},code=String(setup.goal||"");if(setup.goal_chosen!==true)return "";
   if(!code)return "";
   var goals=(studySetupT&&studySetupT().goals)||{};
   return goals[code]||"";
@@ -8666,12 +8890,6 @@ function pwaLogoutSettingsRowHtml(){
   return '<button class="srow pwa-logout-row" type="button" onclick="App.logoutPwa()"><i class="ti ti-logout"></i> '
     +esc(commonMessage("action.logout",""))+'</button>';
 }
-function pwaPushSettingsRowHtml(){
-  if(!PWA_COURSE_HOST)return "";
-  return '<button class="srow pwa-push-settings-row" type="button" onclick="window.HskPwaInbox&&window.HskPwaInbox.openPushSettings()">'
-    +'<i class="ti ti-bell-ringing"></i> '+esc(courseMessage("pwaPush.title","iPhone push notifications"))
-    +'<span class="sv"><span id="pwa-push-settings-status"></span><i class="ti ti-chevron-right"></i></span></button>';
-}
 function settingsSheetHtml(){
   return '<div class="shead"><div class="tr" style="font-size:16px;color:var(--ink)">'+esc(pl().settings)+'</div></div>'
     +settingsRowsHtml();
@@ -8698,7 +8916,7 @@ function pwaSettingsRowsHtml(){
     +(window.HskPwaShake ? window.HskPwaShake.settingsRowHtml() : "")
     +'<button class="srow" onclick="App.openHelp()"><i class="ti ti-help-circle"></i> '+courseMessage("help",t.help)+'<span class="sv"><i class="ti ti-chevron-right"></i></span></button>'
     +'</div>'
-    +'<div class="set settings-section">'+pwaLogoutSettingsRowHtml()+'</div>'
+    +(PWA_COURSE_HOST?'<div class="set settings-section">'+pwaLogoutSettingsRowHtml()+'</div>':'')
     +socialLinksHtml();
 }
 function pwaSheetHead(title){
@@ -8734,26 +8952,12 @@ function pwaAvatarArt(key){
   return window.HSKCharacters&&typeof window.HSKCharacters.render==="function"
     ?'<span class="pwa-avatar-art" aria-hidden="true">'+window.HSKCharacters.render("panda",mood)+'</span>':"🐼";
 }
-function settingsRowsHtml(){
-  if(PWA_COURSE_HOST)return pwaSettingsRowsHtml();
-  var t=T(),setup=STUDY_SETUP||(MAP&&MAP.study_setup)||{};
-  return '<div class="set settings-section">'
-    +'<button class="srow" onclick="App.langPicker()"><i class="ti ti-language"></i> '+courseMessage("lang",t.lang)+'<span class="sv">'+LANG.toUpperCase()+' <i class="ti ti-chevron-right"></i></span></button>'
-    +settingsCourseRowSlot()
-    +(!PWA_COURSE_HOST?'<button class="srow" onclick="App.notifToggle()"><i class="ti ti-bell"></i> '+courseMessage("notif",t.notif)+'<span class="toggle '+(notifOn?"on":"")+'"></span></button>'
-      +(notifOn?'<div class="srow-note">'+notifTimesHtml()+'</div>':''):"")
-    +pwaPushSettingsRowHtml()
-    +pwaSettingsRow("school",courseMessage("pwaSettings.sectionStudy",""),(studySetupT().goals||{})[setup.goal]||"","App.pwaStudySheet()")
-    +'<div data-settings-signin>'+signInMethodsRowsHtml()+'</div>'
-    +(window.HskPwaShake ? window.HskPwaShake.settingsRowHtml() : "")
-    +'<button class="srow" onclick="App.openHelp()"><i class="ti ti-help-circle"></i> '+courseMessage("help",t.help)+'<span class="sv"><i class="ti ti-chevron-right"></i></span></button>'
-    +pwaLogoutSettingsRowHtml()
-    +'</div>'+socialLinksHtml();
-}
+/* NXT-019: the same Settings list on both web hosts. */
+function settingsRowsHtml(){return pwaSettingsRowsHtml()}
 function renderPwaSettings(){
   var page=$("#s-settings");
   if(!page.firstElementChild){
-    page.innerHTML='<header class="pwa-settings-head"><button type="button" class="hsk-pwa-close" onclick="NavBack.goBack()"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>'
+    page.innerHTML='<header class="pwa-settings-head"><button type="button" class="hsk-pwa-close hsk-native-back-duplicate" onclick="NavBack.goBack()"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>'
       +'<h1 id="hsk-pwa-settings-title" tabindex="-1"></h1></header><div id="hsk-pwa-settings-rows"></div>';
   }
   $("#hsk-pwa-settings-title").textContent=pl().settings;
@@ -8890,7 +9094,6 @@ function renderProfile(){
   var streak=Number(MAP&&MAP.progress&&MAP.progress.streak||0);
   var completedLessons=Number(MAP&&MAP.progress&&MAP.progress.completed||0);
   var lessonAchPct=Math.min(100,Math.round(completedLessons/100*100));
-  var streakAchPct=Math.min(100,Math.round(streak/30*100));
   var access=profileAccess(),paid=access.paid,trialActive=access.trialActive,temporaryActive=access.temporaryActive;PROFILE_RENDERED_PAID=paid;
   /* Karusel: Pro bo'lmaganga ism ostida birinchi (Pro kartasidan), Pro obunachiga pastda (egasi, 2026-12-07). */
   var promoFirst=!paid,promo='<div id="hsk-profile-promo-root">'+(PWA_COURSE_HOST?'<button type="button" class="profile-pro-link" onclick="App.goPay(\'profile_subscription\')"><i class="ti ti-crown" aria-hidden="true"></i><span>'+esc(paid?p.renew:c.pro)+'</span><i class="ti ti-chevron-right" aria-hidden="true"></i></button>':'')+'</div>';
@@ -8905,13 +9108,13 @@ function renderProfile(){
     +(goalLabel()?'<div class="profile-goal-row"><span class="lvb goal"><i class="ti ti-target"></i> '+esc(goalLabel())+'</span></div>':'')+'</div></div>'
     +(promoFirst?promo:"")
     +loopWordsHtml()
-    +(PWA_COURSE_HOST?'<div class="sech p45-profile-streak-heading"><span>'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'</span><button type="button" class="p45-profile-streak-link" data-progress="streak" onclick="window.HskPwaProgress&&HskPwaProgress.open(\'streak\')" aria-label="'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'"><i class="ti ti-flame" aria-hidden="true"></i> '+streak+' <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="card2"><div class="cal">'+streakCalHtml()+'</div></div>':'<div class="sech" style="display:flex;justify-content:space-between"><span>'+p.calTitle+'</span><span style="color:var(--cin)"><i class="ti ti-flame" style="font-size:12px"></i> '+streak+' '+courseMessage("streak",t.streak)+'</span></div><div class="card2"><div class="cal">'+streakCalHtml()+'</div></div>')
+    +'<div class="sech p45-profile-streak-heading"><span>'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'</span><button type="button" class="p45-profile-streak-link" data-progress="streak" onclick="window.HskPwaProgress&&HskPwaProgress.open(\'streak\')" aria-label="'+esc(courseMessage("pwaProgress.streak",p.calTitle))+'"><i class="ti ti-flame" aria-hidden="true"></i> '+streak+' <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="card2"><div class="cal">'+streakCalHtml()+'</div></div>'
     +friendsLink
     +(promoFirst?"":promo)
     +'<div id="pomp-desktop-profile-root"></div>'
     +'<div class="sech">'+p.ach+'</div><div class="profile-compact-ach">'
     +'<div class="arow"><div class="aic c1"><i class="ti ti-book"></i></div><div class="at"><div class="ah"><span>'+p.a2+'</span><small>'+completedLessons+' / 100</small></div><div class="abar"><i style="width:'+lessonAchPct+'%"></i></div></div></div>'
-    +(PWA_COURSE_HOST?"":'<div class="arow"><div class="aic c2"><i class="ti ti-flame"></i></div><div class="at"><div class="ah"><span>'+p.a3+'</span><small>'+streak+' / 30</small></div><div class="abar"><i style="width:'+streakAchPct+'%"></i></div></div></div>')+'</div>'
+    +'</div>'
 
     +(SIGNIN_STATE.note?'<p class="hp-promo-note" role="status">'+esc(SIGNIN_STATE.note)+'</p>':"")
     +'<div style="height:14px"></div>';
@@ -9150,7 +9353,7 @@ var RESOURCE=(function(){
         list.classList.toggle("hidden",!show);
     }catch(e){}
   }
-  /* Task 2.4 (PWA only): until the child paints, the cover is its first viewport, drawn from the child's measured layout [left|right, top, size]; tests/e2e/test_pwa_layer_cover.py keeps the two in step. Telegram keeps its status text. */ var LAYER_COVER={dict:{back:[16,16],title:[72,28.5],field:[16,72,16,46],count:[16,32,24,12],chips:[],rows:[136,88,0,10],row:"word"},phrases:{back:[16,8],title:[70,18.5],field:[16,58,16,49],chips:[[17,127,78],[102,127,104]],rows:[208.4,78,9,9],row:"phrase"}}; function ensure(k){
+  /* Task 2.4, NXT-019 (both web hosts): until the child paints, the cover is its first viewport, drawn from the child's measured layout [left|right, top, size]; tests/e2e/test_pwa_layer_cover.py keeps the two in step. In Telegram the child has no Back of its own (Telegram's BackButton), so its header sits higher. */ var LAYER_COVER={dict:{back:[16,16],title:[72,28.5],field:[16,72,16,46],count:[16,32,24,12],chips:[],rows:[136,88,0,10],row:"word"},phrases:{back:[16,8],title:[70,18.5],field:[16,58,16,49],chips:[[17,127,78],[102,127,104]],rows:[208.4,78,9,9],row:"phrase"}},LAYER_COVER_TG={dict:{back:null,title:[16,20],field:[16,55,16,46],count:[16,23.5,24,12],chips:[],rows:[119,88,0,10],row:"word"},phrases:{back:null,title:[16,18.5],field:[16,58,16,49],chips:[[17,127,78],[102,127,104]],rows:[208.4,78,9,9],row:"phrase"}}; function ensure(k){
     var state=STATE[k],target=pane(k),next=url(k);
     if(!target)return;
     if(state.frame&&state.url===next)return state;
@@ -9162,16 +9365,15 @@ var RESOURCE=(function(){
     frame.addEventListener("load",function(){
       if(state.frame!==frame)return;
       state.loaded=true;
-      wireSwipe(frame);if(PWA_COURSE_HOST&&!state.painted){if(layerDocument(frame))revealLayer(k);else layerError(k);return}
+      wireSwipe(frame);if(!state.painted){if(layerDocument(frame))revealLayer(k);else layerError(k);return}
       var status=target.querySelector(".resource-status");
       if(status)status.hidden=true;
     });
-    var status=PWA_COURSE_HOST?layerCover(k):document.createElement("div");if(!PWA_COURSE_HOST){status.className="resource-status";
-    status.textContent=courseMessage("resourceFrame.loading",LANG==="ru"?"Загрузка…":LANG==="tj"?"Боргирӣ…":"Yuklanmoqda…")}
+    var status=layerCover(k);
     target.appendChild(frame);target.appendChild(status);state.frame=frame;
-    frame.src=next;if(PWA_COURSE_HOST)state.timer=setTimeout(function(){if(state.frame===frame&&!state.painted)layerError(k)},20000);
+    frame.src=next;state.timer=setTimeout(function(){if(state.frame===frame&&!state.painted)layerError(k)},20000);
     return state;
-  } function coverStyle(l,t,r,w,h){return (l!=null?"left:"+l+"px;":"")+(r!=null?"right:"+r+"px;":"")+"top:"+t+"px;"+(w!=null?"width:"+w+"px;":"")+"height:"+h+"px"} function layerCover(k){var g=LAYER_COVER[k],c=document.createElement("div"),h="",rows="",i,b,t; h+='<i class="resource-cover-field" style="'+coverStyle(g.field[0],g.field[1],g.field[2],null,g.field[3])+'"></i>'; if(g.count)h+='<i class="pwa-layout-ink" style="'+coverStyle(null,g.count[1],g.count[0],g.count[2],g.count[3])+'"></i>'; g.chips.forEach(function(p){h+='<i class="resource-cover-chip" style="'+coverStyle(p[0],p[1],null,p[2],44)+'"></i>'}); for(i=0;i<g.rows[3];i++)rows+='<i class="resource-cover-row is-'+g.row+'" style="'+coverStyle(16,g.rows[0]+i*(g.rows[1]+g.rows[2]),16,null,g.rows[1])+'"><i class="rc-a"></i><i class="rc-b"></i><i class="rc-c"></i><i class="rc-d"></i></i>'; c.className="resource-status resource-cover";c.setAttribute("role","status");c.setAttribute("aria-busy","true"); c.innerHTML='<span class="resource-cover-sr"></span><div class="resource-cover-bars" aria-hidden="true">'+h+'<div class="resource-cover-list">'+rows+'</div></div>'; c.firstChild.textContent=courseMessage("resourceFrame.loading",""); b=document.createElement("button");b.type="button";b.className="resource-cover-back";b.style.cssText=coverStyle(g.back[0],g.back[1],null,44,44);b.textContent="←";b.setAttribute("aria-label",commonMessage("action.back",""));b.onclick=function(){back()};c.appendChild(b); if(g.title){t=document.createElement("div");t.className="resource-cover-title";t.style.cssText=coverStyle(g.title[0],g.title[1],56,null,23);t.textContent=k==="dict"?courseMessage("dictionaryPage.title",resourceLabel(k)):resourceLabel(k);c.appendChild(t)} c._bars=setTimeout(function(){c.classList.add("is-bars")},150);return c} function layerDocument(frame){try{var d=frame.contentDocument;return !!(d&&d.getElementById("list"))}catch(e){return false}} function revealLayer(k){var s=STATE[k],c=pane(k)&&pane(k).querySelector(".resource-cover");s.painted=true;clearTimeout(s.timer);if(!c||c.hidden)return;clearTimeout(c._bars);var focused=c.contains(document.activeElement);c.hidden=true;if(focused&&s.frame)s.frame.focus({preventScroll:true})} function layerError(k){var c=pane(k)&&pane(k).querySelector(".resource-cover");if(!c||c.hidden||c.classList.contains("is-error"))return;clearTimeout(c._bars);c.classList.add("is-error");c.removeAttribute("aria-busy");c.firstChild.textContent=""; var e=document.createElement("div"),p=document.createElement("p"),r=document.createElement("button");e.className="resource-cover-error";p.textContent=courseMessage("courseLoadError.body","");r.type="button";r.textContent=courseMessage("courseLoadError.btn","");r.setAttribute("data-layer-retry",k);r.onclick=function(){retryLayer(k)};e.append(p,r);c.appendChild(e)} function retryLayer(k){var s=STATE[k];if(s.frame){s.frame.remove();s.frame=null}ensure(k);var b=pane(k)&&pane(k).querySelector(".resource-cover-back");if(b&&ACTIVE===k)b.focus({preventScroll:true})} function layerPainted(child){if(!PWA_COURSE_HOST)return;if(PWA_CHECKOUT_FRAME&&PWA_CHECKOUT_FRAME.contentWindow===child){pwaCheckoutLoaded(PWA_CHECKOUT_FRAME);return}TYPES.forEach(function(k){var s=STATE[k];if(s.frame&&!s.painted&&s.frame.contentWindow===child){wireSwipe(s.frame);revealLayer(k)}})}
+  } function coverStyle(l,t,r,w,h){return (l!=null?"left:"+l+"px;":"")+(r!=null?"right:"+r+"px;":"")+"top:"+t+"px;"+(w!=null?"width:"+w+"px;":"")+"height:"+h+"px"} function layerCover(k){var g=(PWA_COURSE_HOST?LAYER_COVER:LAYER_COVER_TG)[k],c=document.createElement("div"),h="",rows="",i,b,t; h+='<i class="resource-cover-field" style="'+coverStyle(g.field[0],g.field[1],g.field[2],null,g.field[3])+'"></i>'; if(g.count)h+='<i class="pwa-layout-ink" style="'+coverStyle(null,g.count[1],g.count[0],g.count[2],g.count[3])+'"></i>'; g.chips.forEach(function(p){h+='<i class="resource-cover-chip" style="'+coverStyle(p[0],p[1],null,p[2],44)+'"></i>'}); for(i=0;i<g.rows[3];i++)rows+='<i class="resource-cover-row is-'+g.row+'" style="'+coverStyle(16,g.rows[0]+i*(g.rows[1]+g.rows[2]),16,null,g.rows[1])+'"><i class="rc-a"></i><i class="rc-b"></i><i class="rc-c"></i><i class="rc-d"></i></i>'; c.className="resource-status resource-cover";c.setAttribute("role","status");c.setAttribute("aria-busy","true"); c.innerHTML='<span class="resource-cover-sr"></span><div class="resource-cover-bars" aria-hidden="true">'+h+'<div class="resource-cover-list">'+rows+'</div></div>'; c.firstChild.textContent=courseMessage("resourceFrame.loading",LANG==="ru"?"Загрузка…":LANG==="tj"?"Боргирӣ…":"Yuklanmoqda…"); if(g.back){b=document.createElement("button");b.type="button";b.className="resource-cover-back";b.style.cssText=coverStyle(g.back[0],g.back[1],null,44,44);b.textContent="←";b.setAttribute("aria-label",commonMessage("action.back",""));b.onclick=function(){back()};c.appendChild(b)} if(g.title){t=document.createElement("div");t.className="resource-cover-title";t.style.cssText=coverStyle(g.title[0],g.title[1],56,null,23);t.textContent=k==="dict"?courseMessage("dictionaryPage.title",resourceLabel(k)):resourceLabel(k);c.appendChild(t)} c._bars=setTimeout(function(){c.classList.add("is-bars")},150);return c} function layerDocument(frame){try{var d=frame.contentDocument;return !!(d&&d.getElementById("list"))}catch(e){return false}} function revealLayer(k){var s=STATE[k],c=pane(k)&&pane(k).querySelector(".resource-cover");s.painted=true;clearTimeout(s.timer);if(!c||c.hidden)return;clearTimeout(c._bars);var focused=c.contains(document.activeElement);c.hidden=true;if(focused&&s.frame)s.frame.focus({preventScroll:true})} function layerError(k){var c=pane(k)&&pane(k).querySelector(".resource-cover");if(!c||c.hidden||c.classList.contains("is-error"))return;clearTimeout(c._bars);c.classList.add("is-error");c.removeAttribute("aria-busy");c.firstChild.textContent=""; var e=document.createElement("div"),p=document.createElement("p"),r=document.createElement("button");e.className="resource-cover-error";p.textContent=courseMessage("courseLoadError.body","");r.type="button";r.textContent=courseMessage("courseLoadError.btn","");r.setAttribute("data-layer-retry",k);r.onclick=function(){retryLayer(k)};e.append(p,r);c.appendChild(e)} function retryLayer(k){var s=STATE[k];if(s.frame){s.frame.remove();s.frame=null}ensure(k);var b=pane(k)&&pane(k).querySelector(".resource-cover-back");if(b&&ACTIVE===k)b.focus({preventScroll:true})} function layerPainted(child){if(!PWA_COURSE_HOST)return;if(PWA_CHECKOUT_FRAME&&PWA_CHECKOUT_FRAME.contentWindow===child){pwaCheckoutLoaded(PWA_CHECKOUT_FRAME);return}TYPES.forEach(function(k){var s=STATE[k];if(s.frame&&!s.painted&&s.frame.contentWindow===child){wireSwipe(s.frame);revealLayer(k)}})}
   function open(k){
     if(TYPES.indexOf(k)<0)return;
     ACTIVE=k;
@@ -9205,7 +9407,7 @@ var RESOURCE=(function(){
     }
     close();return true;
   } /* The black voice layer owns the whole screen: the status bar and the area behind the keyboard take its colour, then the course colour comes back. */ var PRACTICE_THEME=null; function syncPracticeChrome(){ var dark=!!(PRACTICE&&!PRACTICE.layer.hidden&&PRACTICE.layer.classList.contains("pwa-practice-dark")); document.documentElement.classList.toggle("pwa-practice-voice",dark); var meta=document.querySelector('meta[name="theme-color"]');if(!meta)return; if(dark){if(PRACTICE_THEME===null)PRACTICE_THEME=meta.getAttribute("content")||"";meta.setAttribute("content","#000000")} else if(PRACTICE_THEME!==null){meta.setAttribute("content",PRACTICE_THEME);PRACTICE_THEME=null} }
-  function practiceBackTarget(){return PRACTICE&&PRACTICE.layer} function practiceBackStays(){try{var b=PRACTICE.frame.contentWindow.HskPwaPracticeBoot;return typeof b.backCloses!=="function"||!b.backCloses()}catch(e){return true}} /* The page says when its Back leaves; any other step (a question to confirm, a panel) stays in place. */ /* PWA practice entry (decision 9). Recognition, Pronunciation and Memorize: Back only for the first 300 ms, then the panda, which then stays at least 300 ms. Test and Mistakes centres: no panda; the hub's first viewport (decision 5): Back and the title at once, bars after 150 ms; after 20 s, or a page that is not the hub, the error with Retry. Voice keeps its panda. */ var PRACTICE_COVER={test:{title:"testHub.title",text:["testHub.sub","testHub.exHead"]},mistakes:{title:"mistakesPage.title",text:["mistakesPage.sub"]}}; function practiceCover(kind,backButton){var g=PRACTICE_COVER[kind],c=document.createElement("div"),w=document.createElement("div"),top=document.createElement("div"),t=document.createElement("div"),bars=document.createElement("div"),h="",i;c.className="resource-status resource-cover pc-hub pc-"+kind;c.setAttribute("role","status");c.setAttribute("aria-busy","true");c.innerHTML='<span class="resource-cover-sr"></span>';c.firstChild.textContent=courseMessage("resourceFrame.loading","");w.className="pc-wrap";top.className="pc-top";t.className="pc-title";t.textContent=courseMessage(g.title,"");top.append(backButton,t);bars.className="resource-cover-bars";bars.setAttribute("aria-hidden","true");g.text.forEach(function(key,n){var line=document.createElement("span"),text=document.createElement("span");line.className="pc-text"+(n?" is-head":"");text.textContent=courseMessage(key,"");line.appendChild(text);bars.appendChild(line)});if(kind==="test")for(i=0;i<3;i++)h+='<span class="pc-card"><span class="pc-ink"></span><span class="pc-lines"><span class="pc-ink"></span><span class="pc-ink"></span></span><span class="pc-ink"></span></span>';else{h='<span class="pc-ink pc-cta"><b><i class="ti ti-refresh"></i><span></span></b><span class="pc-p"></span><span class="pc-btn"><i class="ti ti-player-play"></i><span></span></span></span><span class="pc-chips"><span class="pc-ink"></span><span class="pc-ink"></span></span>';for(i=0;i<3;i++)h+='<span class="pc-row"><span class="pc-ink"></span><span class="pc-mid"><span class="pc-ink"></span><span class="pc-ink"></span><span class="pc-ink"></span></span><span class="pc-ink"></span></span>'}bars.insertAdjacentHTML("beforeend",h);if(kind==="mistakes"){i=bars.querySelectorAll(".pc-cta span:not([class])");i[0].textContent=courseMessage("mistakesPage.review","");bars.querySelector(".pc-p").textContent=courseMessage("mistakesPage.reviewCount","").replace("{n}","00");i[1].textContent=courseMessage("mistakesPage.start","")}w.append(top,bars);c.appendChild(w);c._bars=setTimeout(function(){c.classList.add("is-bars")},150);return c} function practiceCoverError(current){var c=current&&current.cover;if(PRACTICE!==current||!c||current.entry.hidden||c.classList.contains("is-error"))return;clearTimeout(c._bars);clearTimeout(current.coverTimer);c.classList.add("is-error");c.removeAttribute("aria-busy");c.firstChild.textContent="";var e=document.createElement("div"),p=document.createElement("p"),r=document.createElement("button");e.className="resource-cover-error";p.textContent=courseMessage("courseLoadError.body","");r.type="button";r.textContent=courseMessage("courseLoadError.btn","");r.setAttribute("data-practice-retry",current.feature);r.onclick=function(){retryPracticeCover(current)};e.append(p,r);c.appendChild(e)} function retryPracticeCover(current){var c=current.cover,e=c.querySelector(".resource-cover-error");if(PRACTICE!==current)return;if(e)e.remove();c.classList.remove("is-error","is-bars");c.setAttribute("aria-busy","true");c.firstChild.textContent=courseMessage("resourceFrame.loading","");c._bars=setTimeout(function(){c.classList.add("is-bars")},150);current.coverTimer=setTimeout(function(){practiceCoverError(current)},20000);current.frame.src=current.frame.src;var back=c.querySelector(".pwa-practice-back");if(back)back.focus({preventScroll:true})}
+  function practiceBackTarget(){return PRACTICE&&PRACTICE.layer} function practiceBackStays(){try{var b=PRACTICE.frame.contentWindow.HskPwaPracticeBoot;return typeof b.backCloses!=="function"||!b.backCloses()}catch(e){return true}} /* The page says when its Back leaves; any other step (a question to confirm, a panel) stays in place. */ /* PWA practice entry (decision 9). Recognition, Pronunciation and Memorize: Back only for the first 300 ms, then the panda, which then stays at least 300 ms. Test and Mistakes centres: no panda; the hub's first viewport (decision 5): Back and the title at once, bars after 150 ms; after 20 s, or a page that is not the hub, the error with Retry. Voice keeps its panda. */ var PRACTICE_COVER={test:{title:"testHub.title",text:["testHub.sub","testHub.exHead"]},mistakes:{title:"mistakesPage.title",text:["mistakesPage.sub"]}}; function practiceCover(kind,backButton){var g=PRACTICE_COVER[kind],c=document.createElement("div"),w=document.createElement("div"),top=document.createElement("div"),t=document.createElement("div"),bars=document.createElement("div"),h="",i;c.className="resource-status resource-cover pc-hub pc-"+kind;c.setAttribute("role","status");c.setAttribute("aria-busy","true");c.innerHTML='<span class="resource-cover-sr"></span>';c.firstChild.textContent=courseMessage("resourceFrame.loading","");w.className="pc-wrap";top.className="pc-top";t.className="pc-title";t.textContent=courseMessage(g.title,"");top.append(backButton,t);bars.className="resource-cover-bars";bars.setAttribute("aria-hidden","true");g.text.forEach(function(key,n){var line=document.createElement("span"),text=document.createElement("span");line.className="pc-text"+(n?" is-head":"");text.textContent=courseMessage(key,"");line.appendChild(text);bars.appendChild(line)});if(kind==="test"){/* NXT-019 7.4: the placement card, now on both hosts, in its own place under the sub-line (real strings, hidden, so the wrap is the card's own). */var place=document.createElement("span");place.className="pc-place";place.innerHTML='<b><i class="ti ti-target"></i> <span></span></b><span class="pc-p"></span><span class="pc-btn"><i class="ti ti-player-play"></i> <span></span></span>';i=place.querySelectorAll("span:not([class])");i[0].textContent=courseMessage("testHub.pTitle","");i[1].textContent=courseMessage("testHub.pBtn","");place.querySelector(".pc-p").textContent=courseMessage("testHub.pSub","");bars.insertBefore(place,bars.children[1])}if(kind==="test")for(i=0;i<3;i++)h+='<span class="pc-card"><span class="pc-ink"></span><span class="pc-lines"><span class="pc-ink"></span><span class="pc-ink"></span></span><span class="pc-ink"></span></span>';else{h='<span class="pc-ink pc-cta"><b><i class="ti ti-refresh"></i><span></span></b><span class="pc-p"></span><span class="pc-btn"><i class="ti ti-player-play"></i><span></span></span></span><span class="pc-chips"><span class="pc-ink"></span><span class="pc-ink"></span></span>';for(i=0;i<3;i++)h+='<span class="pc-row"><span class="pc-ink"></span><span class="pc-mid"><span class="pc-ink"></span><span class="pc-ink"></span><span class="pc-ink"></span></span><span class="pc-ink"></span></span>'}bars.insertAdjacentHTML("beforeend",h);if(kind==="mistakes"){i=bars.querySelectorAll(".pc-cta span:not([class])");i[0].textContent=courseMessage("mistakesPage.review","");bars.querySelector(".pc-p").textContent=courseMessage("mistakesPage.reviewCount","").replace("{n}","00");i[1].textContent=courseMessage("mistakesPage.start","")}w.append(top,bars);c.appendChild(w);c._bars=setTimeout(function(){c.classList.add("is-bars")},150);return c} function practiceCoverError(current){var c=current&&current.cover;if(PRACTICE!==current||!c||current.entry.hidden||c.classList.contains("is-error"))return;clearTimeout(c._bars);clearTimeout(current.coverTimer);c.classList.add("is-error");c.removeAttribute("aria-busy");c.firstChild.textContent="";var e=document.createElement("div"),p=document.createElement("p"),r=document.createElement("button");e.className="resource-cover-error";p.textContent=courseMessage("courseLoadError.body","");r.type="button";r.textContent=courseMessage("courseLoadError.btn","");r.setAttribute("data-practice-retry",current.feature);r.onclick=function(){retryPracticeCover(current)};e.append(p,r);c.appendChild(e)} function retryPracticeCover(current){var c=current.cover,e=c.querySelector(".resource-cover-error");if(PRACTICE!==current)return;if(e)e.remove();c.classList.remove("is-error","is-bars");c.setAttribute("aria-busy","true");c.firstChild.textContent=courseMessage("resourceFrame.loading","");c._bars=setTimeout(function(){c.classList.add("is-bars")},150);current.coverTimer=setTimeout(function(){practiceCoverError(current)},20000);current.frame.src=current.frame.src;var back=c.querySelector(".pwa-practice-back");if(back)back.focus({preventScroll:true})}
   function isPracticeFrame(child){return !!(PRACTICE&&PRACTICE.frame.contentWindow===child)}
   function closePracticeFrame(child,next){
     if(!isPracticeFrame(child))return false;
@@ -9377,9 +9579,7 @@ var RECOG=(function(){
   function close(){closeSection();App.show("mashq")}
 
   function showLimit(adAvailable){
-    if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){
-      CourseAds.showLimitPromo({trialEligible:trialEligibilityValue(),reason:SECTION_LIMIT_TEXT||"",onSubscribe:premium,onTrial:function(){trialStart("paywall_practice")},onBack:close});return;
-    }
+    if(openLimitPro("v3_recognition_limit",close))return;
     var t=L();
     el("rc-body").innerHTML='<div class="rc-done"><div class="rc-st" style="background:var(--gold)"><i class="ti ti-lock"></i></div><h3>'+esc(t.limitTitle)+'</h3><p>'+esc(SECTION_LIMIT_TEXT||t.limitSub)+'</p>'
       +'<button class="rc-prem" onclick="RECOG.premium()">'+esc(t.premiumBtn)+'</button>'
@@ -9545,9 +9745,7 @@ var PRON=(function(){
   function close(){releaseMic();closeSection();App.show("mashq")}
 
   function showLimit(adAvailable){
-    if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){
-      CourseAds.showLimitPromo({trialEligible:trialEligibilityValue(),reason:SECTION_LIMIT_TEXT||"",onSubscribe:premium,onTrial:function(){trialStart("paywall_practice")},onBack:close});return;
-    }
+    if(openLimitPro("v3_pronunciation_limit",close))return;
     var t=L(),d=el("pr-done");if(!d)return;
     d.innerHTML='<div class="pr-st" style="background:var(--gold)"><i class="ti ti-lock"></i></div><h3>'+esc(t.limitTitle)+'</h3><p>'+esc(SECTION_LIMIT_TEXT||t.limitSub)+'</p>'
       +'<button class="pr-prem" onclick="PRON.premium()">'+esc(t.premiumBtn)+'</button>'
@@ -9892,10 +10090,8 @@ var MIST=(function(){
 
   function showLimit(adAvailable){
     var t=L();
-    if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){
-      CourseAds.showLimitPromo({trialEligible:trialEligibilityValue(),reason:SECTION_LIMIT_TEXT||t.limitWhy,onSubscribe:premium,onTrial:function(){trialStart("paywall_pronunciation")},onBack:function(){}});return;
-    }
-    // PWA and Telegram both retain the original Pro CTA with server-owned checkout.
+    if(openLimitPro("v3_mistake_review",function(){if(window.MIST&&MIST.close)MIST.close()}))return;
+    // Only when no sheet can open: the original Pro CTA with server-owned checkout.
     el("mk-lim-text").textContent=SECTION_LIMIT_TEXT||t.limitText;
     el("mk-limit").hidden=false;
   }
@@ -9977,7 +10173,6 @@ var TEST=(function(){
   function clearGateRef(key){var k=(PWA_COURSE_HOST?"hsk_gate_pwa:"+String(PWA_COURSE_USER_ID||"unbound")+":":"hsk_gate_")+key;delete GATE_REFS[k];try{sessionStorage.removeItem(k)}catch(e){}}
   function runGate(feature,ref){
     if(window.CourseLimitStatus)CourseLimitStatus.invalidate(feature);
-    if(PWA_COURSE_HOST)return Promise.reject(new Error("pwa_placement_unavailable"));
     return fetch("/api/v3/practice/daily-gate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:INIT_DATA,feature:feature,ref:ref})})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j}}).catch(function(){return {ok:r.ok,status:r.status,j:{}}})}).then(validatePracticeGate);
   }
@@ -9989,7 +10184,6 @@ var TEST=(function(){
     el("tc-title").textContent=t.title;el("tc-sub").textContent=t.sub;
     el("tc-ptitle").textContent=t.pTitle;el("tc-psub").textContent=t.pSub;el("tc-pbtn").textContent=t.pBtn;
     el("tc-exhead").textContent=t.exHead;
-    if(PWA_COURSE_HOST){var placement=el("tc-hub").querySelector(".place");if(placement)placement.hidden=true}
     var myN=lvNum(),mine_t=courseMessage("testHub.mineLevel",MINE_T[LANG]||MINE_T.uz);
     var list=EXAMS.slice().sort(function(a,b){return (Number(b.lvl)===myN)-(Number(a.lvl)===myN)});
     el("tc-exlist").innerHTML=list.map(function(e){
@@ -10016,9 +10210,7 @@ var TEST=(function(){
   }
   function showLimit(adAvailable){
     var t=L();
-    if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){
-      CourseAds.showLimitPromo({trialEligible:trialEligibilityValue(),reason:SECTION_LIMIT_TEXT||"",onSubscribe:premium,onTrial:function(){trialStart("paywall_test")},onBack:showHub});return;
-    }
+    if(openLimitPro("v3_test_limit",showHub))return;
     el("tc-hub").style.display="none";el("tc-placement").classList.remove("on");el("tc-exam").classList.remove("on");
     var e=el("tc-empty");
     e.innerHTML='<div class="ic"><i class="ti ti-lock"></i></div><h3>'+esc(t.limTitle)+'</h3><p>'+esc(SECTION_LIMIT_TEXT||t.limSub)+'</p>'
@@ -10033,7 +10225,6 @@ var TEST=(function(){
     PENDING={which:which,feature:feature,accessRef:ref};
     showGateLoading();
     if(which!=="placement"){openExam2(which,false);return}
-    if(PWA_COURSE_HOST){showEmpty();return}
     runGate(feature,ref).then(function(o){
       if(!live())return;
       if(o.status===403){rememberSectionLimit(o.j);showLimit(o.j&&o.j.ad&&o.j.ad.available);return}
@@ -10711,11 +10902,7 @@ function toggleDialog(){
   $("dtoggleic").className=on?"ti ti-chevron-up":"ti ti-messages";
 }
 function showPaywall(){
-  if(!PWA_COURSE_HOST&&window.CourseAds&&CourseAds.showLimitPromo){
-    CourseAds.config({lang:LANG,initData:INIT_DATA,feature:"voice",level:(MAP&&MAP.level)||"hsk1"});
-    CourseAds.showLimitPromo({feature:"voice",reason:L.limitWhy||"",onSubscribe:function(){App.goPay("v3_voice_limit")},onBack:function(){$("paywall").classList.remove("on")}});
-    return;
-  }
+  if(openLimitPro("v3_voice_limit",function(){if(window.VOICE&&VOICE.endCall)VOICE.endCall()}))return;
   $("pwchar").innerHTML=chr("happy",persona);
   $("pwh").textContent=L.limitTitle;$("pwp").textContent=L.limitSub;
   if(L.limitWhy){$("pwwhyt").textContent=L.limitWhy;$("pwwhy").hidden=false}else{$("pwwhy").hidden=true}
@@ -10848,58 +11035,13 @@ window.VOICE=VOICE;
 function renderAll(){
   if(window.HSKMoments)HSKMoments.home(); /* ALR-15: checks idle course home itself */
   document.querySelectorAll("#nav [data-i]").forEach(function(s){s.textContent=courseMessage("nav."+s.dataset.i,T().nav[s.dataset.i])});hydratePwaPracticeShell();
-  if(MAP){scheduleShortAccessRefresh(MAP.user);renderCourse();if(!PWA_COURSE_HOST||SCREEN==="mashq"||($("#s-mashq").firstElementChild&&!$("#s-mashq").querySelector(".pwa-initial-shell")))renderMashq();if(SCREEN==="rating")renderRating();if(!PWA_COURSE_HOST||SCREEN==="profile")renderProfile();if(SCREEN==="voice")renderVoice();maybeShowProExpiryNotice()}
+  if(MAP){scheduleShortAccessRefresh(MAP.user);renderCourse();if(SCREEN==="mashq"||($("#s-mashq").firstElementChild&&!$("#s-mashq").querySelector(".pwa-initial-shell")))renderMashq();if(SCREEN==="rating")renderRating();if(SCREEN==="profile")renderProfile();if(SCREEN==="voice")renderVoice();maybeShowProExpiryNotice()}
 }
 navInit();
 $("#sheet").onclick=function(){App.closeSheet()};
 $("#paywall").onclick=function(){App.closePaywall()};
 window.openLessonSheet=openLessonSheet;window.startLesson=startLesson;window.App=App;window.Flow=Flow;window.speak=speak;
-var finishHskLaunchSplash=(function(){
-  var root=document.getElementById("hsk-launch-splash");if(!root)return function(){};if(PWA_COURSE_HOST){root.remove();return function(){}}
-  /* Returning from the dictionary/phrasebook is not a fresh app launch. */
-  var returning=false;
-  try{returning=sessionStorage.getItem("hsk_v3_resource_return")==="1";if(returning)sessionStorage.removeItem("hsk_v3_resource_return")}catch(e){}
-  if(PWA_COURSE_HOST){
-    var internalReturn=false;
-    try{
-      var key="hskai.pwa.course.launch.seen";
-      var q=new URLSearchParams(location.search);
-      internalReturn=sessionStorage.getItem(key)==="1" ||
-        q.has("tab") || q.has("return_to") || q.has("return_tab");
-      sessionStorage.setItem(key,"1");
-    }catch(_){internalReturn=new URLSearchParams(location.search).has("tab")}
-    if(internalReturn){root.classList.add("is-done");root.remove();return function(){}}
-  }
-  if(returning){root.classList.add("is-done");root.remove();return function(){}}
-  var bootReady=false,animationReady=false,closed=false;
-  var motionReduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var launchAudio=null,feedbackTimers=[];
-  function launchPulse(style){
-    try{if(tg&&tg.HapticFeedback&&typeof tg.HapticFeedback.impactOccurred==="function")tg.HapticFeedback.impactOccurred(style)}catch(e){}
-  }
-  /* The launch MP3 is local, never synthesized. Autoplay is best-effort:
-     iOS Telegram may block it until a user gesture. Do not replay late. */
-  if(!motionReduced&&document.visibilityState!=="hidden"){
-    /* Do not request audio from offline/static previews that aren't inside Telegram. */
-    if(INIT_DATA&&tg&&tg.platform)try{
-      launchAudio=new Audio("/assets/hsk-launch-gold.mp3?v=20261013");
-      launchAudio.preload="auto";launchAudio.volume=0.4;
-      var playRequest=launchAudio.play();
-      if(playRequest&&typeof playRequest.catch==="function")playRequest.catch(function(){});
-    }catch(e){}
-    feedbackTimers.push(setTimeout(function(){launchPulse("light")},570));
-    feedbackTimers.push(setTimeout(function(){launchPulse("medium")},1910));
-  }
-  function stopLaunchEffects(){
-    feedbackTimers.forEach(clearTimeout);feedbackTimers=[];
-    try{if(launchAudio){launchAudio.pause();launchAudio=null}}catch(e){}
-  }
-  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")stopLaunchEffects()},{once:true});
-  function closeIfReady(){if(!bootReady||!animationReady||closed)return;closed=true;clearTimeout(safetyTimer);stopLaunchEffects();root.classList.add("is-done");setTimeout(function(){if(root.parentNode)root.parentNode.removeChild(root)},260)}
-  var safetyTimer=setTimeout(function(){bootReady=true;animationReady=true;closeIfReady()},PWA_COURSE_HOST?3000:7000);
-  setTimeout(function(){animationReady=true;closeIfReady()},motionReduced?250:(PWA_COURSE_HOST?900:2920));
-  return function(){bootReady=true;closeIfReady()};
-})();
+/* finishHskLaunchSplash: the launch logo runs on its own, right after its markup. */
 (function(){
   var bootLevel=getSelectedLevel();
   if(!INIT_DATA&&!PWA_COURSE_HOST){showAuthGate();finishHskLaunchSplash();return;}
@@ -10932,16 +11074,16 @@ var finishHskLaunchSplash=(function(){
       /* Onboardingdan keyin Pro/trial taklifi chiqmaydi. Limit birinchi marta
          haqiqatan tugagach mavjud limit oqimi taklifni ko'rsatadi. Bu yerda
          trial holati faqat profil kartasini to'g'ri chizish uchun olinadi. */
-      trialFetchStatus().then(function(){if(!PWA_COURSE_HOST||SCREEN==="profile")try{renderProfile()}catch(e){}});
+      trialFetchStatus().then(function(state){if(state&&SCREEN==="profile")try{renderProfile()}catch(e){}});
     }
     /* Avvalgi kunlarda dars qilgan, lekin savolga hali javob bermagan
        o'quvchi (masalan boshqa qurilmada tugatgan) — xarita chizilgach
        so'raymiz. Yopib yuborsa 24 soat qayta so'ralmaydi. */
     if(STUDY_SETUP&&STUDY_SETUP.pending&&studySetupPending())
       setTimeout(askPendingStudySetup,1200);
-    if(PWA_COURSE_HOST&&typeof requestAnimationFrame==="function"){requestAnimationFrame(function(){setTimeout(function(){if(document.visibilityState!=="hidden"&&MAP)prefetchNearbyLessons()},0)})}else prefetchNearbyLessons();
+    if(typeof requestAnimationFrame==="function"){requestAnimationFrame(function(){setTimeout(function(){if(document.visibilityState!=="hidden"&&MAP)prefetchNearbyLessons()},0)})}else prefetchNearbyLessons();
     var sp=bootParams;
-    var tab=PWA_COURSE_HOST&&PWA_PREBOOT_TAB||sp.get("tab")||"course";PWA_PREBOOT_TAB=null;App.show(tab);
+    var tab=PWA_PREBOOT_TAB||sp.get("tab")||"course";PWA_PREBOOT_TAB=null;App.show(tab);
     finishHskLaunchSplash();
     if(pwaLaunchTiming)pwaLaunchTiming.ready();if(pwaWarmAfterLaunch)pwaWarmAfterLaunch();
     var initialLesson=Number(sp.get("lesson")||0);
@@ -11078,7 +11220,7 @@ var NavBack={
     var l=NavBack.top();
     if(l){try{l.close()}catch(e){}return true}
     if(SCREEN!=="course"){
-      var destination=PWA_COURSE_HOST?(SCREEN_HISTORY.pop()||"course"):"course";
+      var destination=SCREEN_HISTORY.pop()||"course";
       if(destination===SCREEN)destination="course";
       NAVBACK_SCREEN_CHANGE=true;
       try{App.show(destination)}catch(e){NAVBACK_SCREEN_CHANGE=false;return false}
@@ -11280,7 +11422,7 @@ window.addEventListener("pageshow",function(ev){
 <script src="/course_v3_data/profile-carousel.js?v=20261121-85dc6737bb77"></script>
 <script src="/course_v3_data/iphone-pwa-fx.js?v=20261105-3f4db4191370"></script>
 <script src="/course_v3_data/course-moments.js?v=20261217-8bbf37c965fd"></script>
-<script src="/course_v3_data/iphone-pwa-refresh.js?v=20261214-5ac9ea7a3ffe"></script>
+<script src="/course_v3_data/iphone-pwa-refresh.js?v=20261216-f2c3b9f849e3"></script>
 <script src="/course_v3_data/iphone-pwa-notices.js?v=20261204-827353702a26"></script>
 <script src="/course_v3_data/iphone-pwa-feedback.js?v=20261204-c0a86a96d07e"></script>
 <script>if(location.pathname==="/iphone-pwa/course")window.addEventListener("load",function(){setTimeout(function(){

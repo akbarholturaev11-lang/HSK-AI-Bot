@@ -403,6 +403,9 @@ def telegram_course_page(browser, swipes_can_be_disabled):
     supported = "true" if swipes_can_be_disabled else "false"
     doc = """<div id="s-course" class="scr on"><div class="tplan"><div class="tplan-c">
       <button id="step">Plan</button></div></div></div>
+      <div id="s-rating" class="scr"><button id="rating-row">Rating</button></div>
+      <div id="s-profile" class="scr"><button id="profile-row">Profile</button></div>
+      <div id="s-mashq" class="scr"><button id="mashq-row">Practice</button></div>
       <script>window.INIT_DATA='test'; window.__ptr={}; window.__ptrTarget='#step'; window.calls=[];
       window.pwaPullRefresh = tab => { calls.push(tab); return Promise.resolve(true); };
       window.Telegram={WebApp:{isVerticalSwipesEnabled:true,
@@ -427,6 +430,26 @@ def test_telegram_course_swipe_refreshes_in_place_and_only_owns_course_gesture(b
     page.wait_for_function("calls.length === 3")
     assert page.evaluate("calls") == ["disable", "course", "enable"]
     assert page.url.endswith("/course-v3.html")
+
+
+def test_telegram_rating_and_profile_refresh_like_the_pwa_and_other_tabs_keep_the_native_swipe(browser):
+    # NXT-019: Rating and Profile refresh on Telegram too. The native swipe to
+    # minimize stays off across the refreshable tabs and returns elsewhere.
+    page = telegram_course_page(browser, swipes_can_be_disabled=True)
+    show = "(id) => document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id))"
+    for tab in ("rating", "profile"):
+        page.evaluate(show, "s-" + tab)
+        page.evaluate("(sel) => { window.__ptrTarget = sel; }", "#" + tab + "-row")
+        assert page.evaluate(PULL_JS, [[60, 100, 150], True])["state"] == "armed"
+        wait_idle(page)
+    assert page.evaluate("calls") == ["disable", "rating", "profile"]
+    page.evaluate(show, "s-mashq")
+    page.wait_for_function("calls.length === 4")
+    assert page.evaluate("calls")[-1] == "enable"
+    page.evaluate("(sel) => { window.__ptrTarget = sel; }", "#mashq-row")
+    assert page.evaluate(PULL_JS, [[60, 100, 150], True])["state"] != "armed"
+    page.wait_for_timeout(700)
+    assert page.evaluate("calls") == ["disable", "rating", "profile", "enable"]
 
 
 def test_telegram_before_bot_api_7_7_keeps_its_own_pull_and_never_refreshes(browser):

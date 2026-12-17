@@ -392,9 +392,10 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         self.assertLess(html.index("hsk-course-i18n.js"),
                         html.index("function courseMessage("))
         self.assertIn("window.HSKAI_COURSE_I18N", html)
-        # Telegram settings, profile and the separate PWA settings list.
-        self.assertEqual(html.count('courseMessage("lang",t.lang)'), 3)
-        self.assertEqual(html.count('courseMessage("notif",t.notif)'), 1)
+        # Profile and the one Settings list both web hosts share (NXT-019).
+        self.assertEqual(html.count('courseMessage("lang",t.lang)'), 2)
+        # The Telegram-only reminder row moved into the shared Notifications sheet.
+        self.assertEqual(html.count('courseMessage("notif",t.notif)'), 0)
         self.assertEqual(html.count('esc(courseMessage("friends",t.friends))'), 1)
         self.assertEqual(html.count('esc(courseMessage("helpTitle",t.helpTitle))'), 1)
         self.assertIn('catalog&&catalog[LANG]&&Object.prototype.hasOwnProperty.call(catalog[LANG],key)?catalog[LANG][key]:fallback', html)
@@ -426,7 +427,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         "dict": 2,
         "dictSub": 1,
             "grammar": 3,
-        "help": 2,
+        "help": 1,  # NXT-019: one shared Settings list
         "helpBtn": 1,
         "helpNoContact": 1,
         "helpText": 1,
@@ -441,7 +442,7 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         "readyPhrasesSub": 1,
         "recog": 1,
         "recogSub": 1,
-        "streak": 1,
+        "streak": 0,  # NXT-019: Profile uses the shared pwaProgress.streak heading on both hosts
         "testCenter": 3,
         "testSub": 1,
         "voiceStart": 1,
@@ -567,7 +568,9 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         html = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
         expected = {
             "planTitle": 1, "planBody": 1, "planPay": 1, "planFree": 1,
-            "trialOn": 1, "trialFail": 2, "trialCta": 2,
+            # NXT-019 8.2: Li's trial scenes confirm the trial on both hosts (no course
+            # toast); one shared failure toast when the unused-trial check cannot be read.
+            "trialOn": 0, "trialFail": 1, "trialCta": 2,
             "paySub": 1, "subscribe": 1,
         }
         for key, count in expected.items():

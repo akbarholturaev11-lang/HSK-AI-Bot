@@ -13,6 +13,14 @@ MINI = (STATIC / "course-v3.html").read_text(encoding="utf-8")
 BRAND = (ANDROID / "src/main/java/com/pomp/hskai/core/design/components/HskBrandLoader.kt").read_text(encoding="utf-8")
 FEEDBACK = (ANDROID / "src/main/java/com/pomp/hskai/core/design/components/HskLaunchFeedback.kt").read_text(encoding="utf-8")
 EXPECTED_AUDIO_HASH = "293d88755db6c5ae78cb2f10bf22b25eeb603e5995a9a6252439a414fab4edd8"
+# Owner, 2026-12-16 (NXT-019): the Mini App plays the 2,920 ms timeline in one
+# second like Android, so its stylesheet and haptics hold timeline ms x 1000/2920.
+TIMELINE_MS = 2920
+PLAY_MS = 1000
+
+
+def real_ms(timeline_ms):
+    return round(timeline_ms * PLAY_MS / TIMELINE_MS)
 
 
 class LaunchFeedbackContractTests(unittest.TestCase):
@@ -31,8 +39,13 @@ class LaunchFeedbackContractTests(unittest.TestCase):
         self.assertIn("if(INIT_DATA&&tg&&tg.platform)try{", MINI)
         self.assertIn('function stopLaunchEffects()', MINI)
         self.assertIn('launchAudio.pause()', MINI)
-        self.assertRegex(MINI, r'launchPulse\("light"\)\},570\)')
-        self.assertRegex(MINI, r'launchPulse\("medium"\)\},1910\)')
+        self.assertIn(f'launchPulse("light")}},{real_ms(570)})', MINI)
+        self.assertIn(f'launchPulse("medium")}},{real_ms(1910)})', MINI)
+        # The launch never waits for the course (its skeleton does) and the
+        # chime is not cut when the one-second launch closes.
+        self.assertIn("setTimeout(close,motionReduced?250:1000);", MINI)
+        self.assertNotIn("safetyTimer", MINI)
+        self.assertNotIn("stopLaunchEffects();root.classList.add", MINI)
 
     def test_android_startup_only_and_respects_device_controls(self):
         activity = (ANDROID / "src/main/java/com/pomp/hskai/MainActivity.kt").read_text(encoding="utf-8")
@@ -76,13 +89,21 @@ class LaunchFeedbackContractTests(unittest.TestCase):
         self.assertIn("Brush.radialGradient(", BRAND)
         self.assertIn("fontSize = 25.sp", BRAND)
         self.assertIn("letterSpacing = 2.7.sp", BRAND)
-        # These values must stay aligned with the Mini App stylesheet.
-        self.assertIn("hsk-launch-flat-weave 520ms", MINI)
-        self.assertIn("hsk-launch-diagonal-weave 530ms", MINI)
-        self.assertIn("hsk-launch-crossing-reveal 240ms", MINI)
-        self.assertIn("hsk-launch-turn 900ms", MINI)
-        self.assertIn("hsk-launch-brand-rise 620ms", MINI)
-        self.assertIn("hsk-launch-gold-wave 900ms", MINI)
+        # These values must stay aligned with the Mini App stylesheet, which
+        # plays the same timeline in one second: every beat keeps its place.
+        self.assertIn("internal const val LAUNCH_PLAY_MS = 1000", BRAND)
+        for name, duration, delay in (
+            ("hsk-launch-flat-weave", 520, None),
+            ("hsk-launch-diagonal-weave", 530, 80),
+            ("hsk-launch-crossing-reveal", 240, 570),
+            ("hsk-launch-settle", 280, 890),
+            ("hsk-launch-turn", 900, 1170),
+            ("hsk-launch-brand-rise", 620, 1330),
+            ("hsk-launch-book-rise", 560, 1410),
+            ("hsk-launch-gold-wave", 900, 1910),
+        ):
+            self.assertRegex(MINI, rf"{name} {real_ms(duration)}ms [^;}}]*"
+                             + (rf"{real_ms(delay)}ms" if delay is not None else ""), name)
 
     def test_one_golden_logo_is_held_until_loading_finishes_without_replay(self):
         activity = (ANDROID / "src/main/java/com/pomp/hskai/MainActivity.kt").read_text(encoding="utf-8")

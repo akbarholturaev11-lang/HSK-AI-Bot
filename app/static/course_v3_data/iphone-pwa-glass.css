@@ -228,12 +228,13 @@ html.hsk-pwa-browser:has(#hsk-pwa-notice-root:not([hidden])){overflow:hidden}
   border:0;border-radius:0;background:transparent;text-align:start;
 }
 .is-page .hsk-pwa-push-view p{max-width:none}
-html.hsk-pwa-browser #s-settings{
+/* NXT-019: the Settings screen and its sheets on both web hosts. */
+html.hsk-web #s-settings{
   position:fixed;inset:0;z-index:12;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
   background:var(--hsk-paper);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
     env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
 }
-html.hsk-pwa-browser #s-settings.on ~ #nav{display:none}
+html.hsk-web #s-settings.on ~ #nav{display:none}
 .pwa-settings-head{position:sticky;top:0;z-index:1;background:var(--hsk-paper)}
 #hsk-pwa-settings-rows{max-width:var(--read,480px);margin:auto;padding:14px 16px 24px}
 #hsk-pwa-settings-rows .srow{text-align:start;min-height:52px}
@@ -423,7 +424,7 @@ html.hsk-pwa-browser .renewal-actions button {
 }
 
 /* Back controls are bare icons: no white card or ring behind the arrow. */
-html.hsk-pwa-browser .hsk-pwa-close,
+html.hsk-web .hsk-pwa-close,
 html.hsk-pwa-browser .pwa-practice-back,
 html.hsk-pwa-browser .rc-ix.hsk-native-back-duplicate,
 html.hsk-pwa-browser .pr-ix.hsk-native-back-duplicate,
@@ -528,8 +529,8 @@ html.hsk-pwa-browser #hsk-shake-actions .hsk-shake-secondary{
 .pwa-set-profile-text small{font-size:14px;color:var(--hsk-ink-secondary)}
 .pwa-set-profile > .ti{color:var(--hsk-ink-disabled);font-size:18px}
 /* Bottom sheets opened from Settings. */
-html.hsk-pwa-browser #sheet.pwa-settings-sheet{background:rgba(20,17,13,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-html.hsk-pwa-browser #sheet.pwa-settings-sheet .si{border-radius:28px 28px 0 0;padding:8px 20px calc(26px + env(safe-area-inset-bottom,0px));
+html.hsk-web #sheet.pwa-settings-sheet{background:rgba(20,17,13,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html.hsk-web #sheet.pwa-settings-sheet .si{border-radius:28px 28px 0 0;padding:8px 20px calc(26px + env(safe-area-inset-bottom,0px));
   background:var(--hsk-paper);box-shadow:0 -12px 40px rgba(20,17,13,.14)}
 .pwa-sheet-head h2{margin:10px 2px 6px;font-size:22px;font-weight:750;letter-spacing:-.015em;color:var(--hsk-ink)}
 .pwa-sheet-list{display:flex;flex-direction:column}
@@ -546,15 +547,15 @@ html.hsk-pwa-browser #sheet.pwa-settings-sheet .si{border-radius:28px 28px 0 0;p
 /* Calm entrance motion for sheets and centered dialogs. */
 @keyframes hsk-pwa-sheet-in{from{transform:translateY(28px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes hsk-pwa-pop-in{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}
-html.hsk-pwa-browser #sheet.on.pwa-settings-sheet .si{animation:hsk-pwa-sheet-in .26s cubic-bezier(.2,.8,.2,1)}
+html.hsk-web #sheet.on.pwa-settings-sheet .si{animation:hsk-pwa-sheet-in .26s cubic-bezier(.2,.8,.2,1)}
 html.hsk-pwa-browser .hsk-pwa-feedback-card,
 html.hsk-pwa-browser .hsk-pwa-confirm-card,
 html.hsk-pwa-browser #hsk-pwa-notice-root:not(.is-page) .hsk-pwa-notice-card,html.hsk-pwa-browser .hsk-shake-dialog{
   animation:hsk-pwa-pop-in .22s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){
-  html.hsk-pwa-browser #sheet.on.pwa-settings-sheet .si,html.hsk-pwa-browser .hsk-pwa-feedback-card,
+  html.hsk-web #sheet.on.pwa-settings-sheet .si,html.hsk-pwa-browser .hsk-pwa-feedback-card,
   html.hsk-pwa-browser .hsk-pwa-confirm-card,html.hsk-pwa-browser .hsk-shake-dialog,
   html.hsk-pwa-browser #hsk-pwa-notice-root .hsk-pwa-notice-card{animation:none}
 }
 /* Settings sheets: the title gets programmatic focus for VoiceOver; no ring on touch. */
-html.hsk-pwa-browser #sheet.pwa-settings-sheet [tabindex="-1"]:focus{outline:none}
+html.hsk-web #sheet.pwa-settings-sheet [tabindex="-1"]:focus{outline:none}

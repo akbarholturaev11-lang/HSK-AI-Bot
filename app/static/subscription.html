@@ -202,16 +202,17 @@ body.hsk-scene-page::before{content:none!important}
 .done-return.secondary{background:var(--bg);color:var(--text);border:1px solid var(--line);margin-top:0}
 .done-mark svg{width:42px;height:42px}
 .bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:11px 15px calc(11px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
-/* Embedded iPhone checkout fills the parent's safe-area bottom once.
-   Keep 30px minimum home-indicator clearance in this footer; Telegram is unchanged. */
-html.hsk-pwa-browser .bottom{padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
-html.hsk-pwa-browser .app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
-html.hsk-pwa-browser .top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;min-height:48px}
-html.hsk-pwa-browser .brand{grid-column:2;grid-row:1;align-items:center;min-width:0;text-align:center}
-html.hsk-pwa-browser .brand h1{font-size:24px;line-height:28px}
-html.hsk-pwa-browser .top-actions{grid-column:3;grid-row:1}
-html.hsk-pwa-browser #pwaCheckoutBackBtn{grid-column:1;grid-row:1}
-html.hsk-pwa-browser .top .help-btn{border:0;background:transparent;color:var(--muted)}
+/* Embedded checkout (iPhone PWA, and the Telegram course's Pro layer,
+   NXT-019 8.2) fills the parent's safe-area bottom once. Keep 30px minimum
+   home-indicator clearance in this footer; the bot's own Telegram page is unchanged. */
+html.hsk-pwa-browser .bottom,html.hsk-checkout-embedded .bottom{padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
+html.hsk-pwa-browser .app,html.hsk-checkout-embedded .app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+html.hsk-pwa-browser .top,html.hsk-checkout-embedded .top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;min-height:48px}
+html.hsk-pwa-browser .brand,html.hsk-checkout-embedded .brand{grid-column:2;grid-row:1;align-items:center;min-width:0;text-align:center}
+html.hsk-pwa-browser .brand h1,html.hsk-checkout-embedded .brand h1{font-size:24px;line-height:28px}
+html.hsk-pwa-browser .top-actions,html.hsk-checkout-embedded .top-actions{grid-column:3;grid-row:1}
+html.hsk-pwa-browser #pwaCheckoutBackBtn,html.hsk-checkout-embedded #pwaCheckoutBackBtn{grid-column:1;grid-row:1}
+html.hsk-pwa-browser .top .help-btn,html.hsk-checkout-embedded .top .help-btn{border:0;background:transparent;color:var(--muted)}
 html.hsk-pwa-browser .qr-preview>.top{flex:0 0 auto;width:100%;max-width:520px;margin:0 auto 14px}
 html.hsk-pwa-browser body.pwa-qr-preview .qr-preview{padding-bottom:max(16px,var(--hip-embed-b,env(safe-area-inset-bottom,0px)))}
 html.hsk-pwa-browser body.pwa-qr-preview .qr-preview-bottom{display:none}
@@ -483,9 +484,24 @@ html.hsk-pwa-browser body.pwa-qr-preview #supportSheet{z-index:32}
 
 <script>
 const PWA_CHECKOUT_HOST=location.pathname==="/iphone-pwa/checkout";
-const tg=PWA_CHECKOUT_HOST?null:window.Telegram?.WebApp;
-try{tg?.ready?.();tg?.expand?.();}catch(e){}
-try{tg?.setHeaderColor?.("#ffffff");tg?.setBackgroundColor?.("#ffffff");}catch(e){}
+/* NXT-019 8.2: the Telegram course opens this page in its in-page Pro layer.
+   The parent's Telegram WebApp keeps the signed initData and the Telegram
+   calls (payment links, receipts, confirmations); the course owns BackButton
+   and the header colours. The bot's direct page is unchanged. */
+const TG_CHECKOUT_PARENT=(function(){
+  try{
+    const query=new URLSearchParams(location.search),parent=window.parent;
+    if(query.get("embedded")!=="1"||parent===window||parent.location.origin!==location.origin)return null;
+    if(!/^\/course-v3(?:\.html)?$/.test(parent.location.pathname)||typeof parent.App?.closePwaCheckout!=="function")return null;
+    return parent;
+  }catch(e){return null}
+})();
+const TG_CHECKOUT_EMBEDDED=Boolean(TG_CHECKOUT_PARENT);
+const tg=PWA_CHECKOUT_HOST?null:(TG_CHECKOUT_EMBEDDED?TG_CHECKOUT_PARENT.Telegram?.WebApp:window.Telegram?.WebApp);
+if(!TG_CHECKOUT_EMBEDDED){
+  try{tg?.ready?.();tg?.expand?.();}catch(e){}
+  try{tg?.setHeaderColor?.("#ffffff");tg?.setBackgroundColor?.("#ffffff");}catch(e){}
+}
 
 if(PWA_CHECKOUT_HOST){
   document.documentElement.classList.add("hsk-pwa-browser");
@@ -500,8 +516,14 @@ if(PWA_CHECKOUT_HOST){
     meta=document.createElement("meta");meta.name="apple-mobile-web-app-status-bar-style";meta.content="default";document.head.appendChild(meta);
     var touch=document.createElement("link");touch.rel="apple-touch-icon";touch.href="/assets/hsk-ai-logo-256.png";document.head.appendChild(touch);
     var manifest=document.createElement("link");manifest.rel="manifest";manifest.href="/iphone-pwa/manifest.webmanifest";document.head.appendChild(manifest);
-    var glass=document.createElement("link");glass.rel="stylesheet";glass.href="/course_v3_data/iphone-pwa-glass.css?v=20261213-928438bf2eeb";document.head.appendChild(glass);
+    var glass=document.createElement("link");glass.rel="stylesheet";glass.href="/course_v3_data/iphone-pwa-glass.css?v=20261216-b5552596645c";document.head.appendChild(glass);
   })();
+}
+if(TG_CHECKOUT_EMBEDDED){
+  // The PWA's embedded layout: one header row (close/back, title, help) and,
+  // until the first prices answer, the course's cover instead of a jump.
+  document.documentElement.classList.add("hsk-checkout-embedded","hsk-checkout-pending");
+  document.querySelector("header.top").prepend(document.getElementById("pwaCheckoutBackBtn"));
 }
 const API=PWA_CHECKOUT_HOST?{
   overview:"/api/v3/pwa/subscription/overview",
@@ -564,6 +586,12 @@ function checkoutTransport(path,body,signal,keepalive){
     });
   });
 }
+// The verified owner of an embedded checkout: Telegram initData or the PWA session.
+function checkoutOwnerId(){
+  if(!TG_CHECKOUT_EMBEDDED)return checkoutPwaActor().then(function(actor){return Number(actor.user_id)});
+  const id=Number(INIT_DATA&&tg?.initDataUnsafe?.user?.id);
+  return Number.isSafeInteger(id)&&id>0?Promise.resolve(id):Promise.reject(new Error("telegram_owner_missing"));
+}
 // Re-authenticate on Home Screen resume/BFCache restore; never treat a
 // cached browser actor or app screenshot as proof of an active session.
 function verifyPwaReturn(){
@@ -612,7 +640,7 @@ function courseReturnUrl(){
   return (PWA_CHECKOUT_HOST?"/iphone-pwa/course":"/course-v3.html")+"?"+query.toString();
 }
 function returnToCourseFromCheckout(){
-  if(PWA_CHECKOUT_EMBEDDED){
+  if(PWA_CHECKOUT_EMBEDDED||TG_CHECKOUT_EMBEDDED){
     try{if(window.parent.App?.closePwaCheckout(window))return}catch(e){}
   }
   /* A direct checkout and Telegram never navigate to an unknown previous
@@ -621,7 +649,7 @@ function returnToCourseFromCheckout(){
   window.location.replace(courseReturnUrl());
 }
 function initTelegramCourseReturn(){
-  if(!RETURN_TO_COURSE||!INIT_DATA)return;
+  if(!RETURN_TO_COURSE||!INIT_DATA||TG_CHECKOUT_EMBEDDED)return;
   try{
     const back=tg?.BackButton;
     if(!back||typeof back.onClick!=="function"||typeof back.show!=="function")return;
@@ -1840,13 +1868,14 @@ function applyOverview(data){
     state.screenshotNote="";
   }
 }
-/* PWA, embedded from the course (owner, 2026-11-30): the prices the course
-   fetched quietly when Profile opened (no analytics) show at once, for the
-   same verified owner and only for plain plans. The page stays busy, so the
+/* Embedded from the course on both web hosts (owner, 2026-11-30; NXT-019
+   8.3): the prices the course fetched quietly when Profile opened (no
+   analytics) show at once, for the same verified owner and only for plain
+   plans. The page stays busy, so the
    pay button stays off until its own answer, which records the visit as
    before; a failed answer is a failed load, never a payment from memory. */
 function rememberedOverview(){
-  if(!PWA_CHECKOUT_HOST||PARAMS.get("embedded")!=="1"||window.parent===window)return null;
+  if(!(PWA_CHECKOUT_HOST||TG_CHECKOUT_EMBEDDED)||PARAMS.get("embedded")!=="1"||window.parent===window)return null;
   if(state.mode!=="subscription"||PARAMS.get("method")||state.campaignId||state.feedbackId||PARAMS.get("inline_manual")==="1"||PWA_RESUME_RECEIPT)return null;
   try{
     const pro=window.parent.HSKPwaInlinePro,kept=pro&&typeof pro.prefetched==="function"?pro.prefetched(state.source):null;
@@ -1865,8 +1894,8 @@ async function loadOverview(){
       applyOverview(mockOverview());
     }else{
       const kept=state.overview?null:rememberedOverview();
-      if(kept)checkoutPwaActor().then(function(actor){
-        if(!state.overviewLoading||state.overview||Number(actor.user_id)!==Number(kept.owner))return;
+      if(kept)checkoutOwnerId().then(function(owner){
+        if(!state.overviewLoading||state.overview||owner!==Number(kept.owner))return;
         state.remembered=true;
         applyOverview(kept.data);
         state.lang=normalizeLang(kept.data.language||state.lang);
@@ -1968,7 +1997,7 @@ function render(){
   document.body.classList.remove("mode-subscription","mode-referral_discount","mode-admin_discount","mode-feedback_discount","mode-hsk30_unlock");
   document.body.classList.add(`mode-${state.mode}`);
   document.documentElement.lang=state.lang==="tj"?"tg":state.lang;
-  $("#title").textContent=PWA_CHECKOUT_HOST&&state.mode==="subscription"?"HSK AI PRO":modeText(text,"modeTitles");
+  $("#title").textContent=(PWA_CHECKOUT_HOST||TG_CHECKOUT_EMBEDDED)&&state.mode==="subscription"?"HSK AI PRO":modeText(text,"modeTitles");
   /* Obuna sahifasida sarlavha bitta qator — «HSK AI Pro»; chegirma
      sahifalarida «HSK AI» ustida qoladi. */
   $("#kicker").style.display=(state.mode==="subscription"||state.mode==="hsk30_unlock")?"none":"";
@@ -2000,14 +2029,14 @@ function render(){
   renderQrPreview(text);
   renderLava(text,screen);
   $("#backBtn").textContent=text.back;
-  $("#pwaCheckoutBackBtn").hidden=!PWA_CHECKOUT_HOST;
+  $("#pwaCheckoutBackBtn").hidden=!(PWA_CHECKOUT_HOST||TG_CHECKOUT_EMBEDDED);
   const firstCheckoutStep=state.step===0&&!state.pending&&!state.done&&!state.paymentDecision&&!state.lavaStatus&&!state.qrPreviewOpen&&!state.supportOpen&&!state.inviteOpen&&!state.renewalOpen&&PARAMS.get("inline_manual")!=="1";
   $("#pwaCheckoutBackBtn").setAttribute("aria-label",firstCheckoutStep?text.close:text.back);
   $("#pwaCheckoutBackBtn").innerHTML=firstCheckoutStep
     ?'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
     :'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>';
   $("#nextBtn").textContent=nextCtaText(text,screen);
-  $("#backBtn").classList.toggle("hide",PWA_CHECKOUT_HOST||state.step===0);
+  $("#backBtn").classList.toggle("hide",PWA_CHECKOUT_HOST||TG_CHECKOUT_EMBEDDED||state.step===0);
   $("#nextBtn").disabled=lavaScreen(screen)?(state.busy||(screen==="lavaPlans"&&!lavaPlanInfo())||(!state.preview&&state.loadError)):state.busy||!hasCurrentPrice()||(!state.preview&&state.loadError)||(screen==="country"&&!state.region)||(screen==="pay"&&!state.preview&&!state.quote);
 }
 function nextCtaText(text,screen){
@@ -2568,7 +2597,7 @@ async function refreshPaymentStatus(){
 function openHsk30Course(){
   const query=new URLSearchParams({lang:state.lang,level:"nhsk1",tab:"course",source:"hsk30_payment"});
   const target=(PWA_CHECKOUT_HOST?"/iphone-pwa/course":"/course-v3.html")+"?"+query.toString();
-  if(PWA_CHECKOUT_EMBEDDED){window.parent.location.assign(target);return}
+  if(PWA_CHECKOUT_EMBEDDED||TG_CHECKOUT_EMBEDDED){window.parent.location.assign(target);return}
   window.location.assign(target);
 }
 document.addEventListener("click",event=>{
@@ -2668,7 +2697,7 @@ $("#nextBtn").addEventListener("click",()=>{
   setStep(state.step+1);
 });
 $("#backBtn").addEventListener("click",()=>setStep(state.step-1));
-if(PWA_CHECKOUT_HOST){
+if(PWA_CHECKOUT_HOST||TG_CHECKOUT_EMBEDDED){
   // One Back step inside checkout, or null when Back leaves it.
   function checkoutBackStep(){
     if(state.paymentSubmitting)return function(){};

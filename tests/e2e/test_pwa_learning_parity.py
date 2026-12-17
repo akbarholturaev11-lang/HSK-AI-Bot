@@ -130,6 +130,8 @@ class LearningPage:
                                       reduced_motion='reduce')
         page = context.new_page()
         page.set_default_timeout(15000)
+        self.finished = []
+        page.on('requestfinished', lambda request: self.finished.append(urlsplit(request.url).path))
         page.route('**/*', self.serve)
         page.goto(ORIGIN + '/iphone-pwa/course?lang=' + self.lang + '&onboarded=1', wait_until='networkidle')
         page.wait_for_function('window.MAP && MAP.authenticated && window.PWA_COURSE_USER_ID')
@@ -138,6 +140,17 @@ class LearningPage:
         # real DOM action intact, suppress only narration in this offline fixture.
         page.evaluate('Foundation.stopAudio(); Foundation.scheduleAudio=function(){}; narrate=function(){}; foundationSpeak=function(){}')
         return page
+
+    def settle_payment_check(self, page):
+        # The course's own payment check reads the account feed 1.9 s after
+        # load and revalidates the session. A reload that cancels it makes
+        # WebKit report the cancelled fetch as a page error, so let it finish.
+        for _ in range(100):
+            if '/api/v3/pwa/account-notices' in self.finished and '/api/v3/pwa-auth/session' in \
+                    self.finished[self.finished.index('/api/v3/pwa/account-notices'):]:
+                return
+            page.wait_for_timeout(100)
+        raise AssertionError('the course payment check did not run')
 
 
 def test_foundation_all_steps_offline_retry_reload_and_acknowledged_completion():
@@ -189,6 +202,7 @@ def test_foundation_all_steps_offline_retry_reload_and_acknowledged_completion()
             assert page.locator('#flow.on').is_visible()
             assert page.locator('#f-cta').is_enabled()
             assert not page.evaluate('Foundation.completed')
+            fixture.settle_payment_check(page)
             page.reload(wait_until='networkidle')
             page.locator('#hsk-launch-splash:not(.is-done)').wait_for(state='hidden')
             page.wait_for_function('Foundation.active && Foundation.queue[Foundation.i].type === "result"')

@@ -98,7 +98,7 @@ def _pwa_html(request: Request, path: str, headers: dict[str, str]) -> Response:
 # The reviewed shared HTML bytes MUST remain unchanged for source/translation
 # audit anchors. Inject PWA-only assets only after an authenticated route check.
 # The injected HTML is separately ETagged by its FULL bytes, not by file SHA.
-_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880\">\n<script defer src=\"/assets/characters/hsk-pro-panda.js?v=20261216-c8afc02e52de\"></script>\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261216-8fbb0bfe2e97\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261129-82520244a222\"></script>\n".encode("utf-8")
+_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880\">\n<script defer src=\"/assets/characters/hsk-pro-panda.js?v=20261216-c8afc02e52de\"></script>\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261216-8fbb0bfe2e97\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261217-9cea92dfec0d\"></script>\n".encode("utf-8")
 
 # Scope only to the verified browser PWA. The native first-paint skeleton
 # stays in course-v3.html; these are ONLY independent secondary section states.
@@ -127,8 +127,6 @@ _PWA_TELEGRAM_SDK_SCRIPT = b'<script src="/assets/telegram-web-app.js?v=20261019
 # same rules and glyphs, 35 KB of font instead of 870 KB from cdnjs. A glyph
 # outside the subset falls back to the full cdnjs font. Telegram's pages keep
 # the cdnjs stylesheet.
-_TABLER_CDN_CSS = b"https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/tabler-icons.min.css"
-_PWA_ICONS_CSS = b"/course_v3_data/hsk-pwa-icons.css?v=20261130-0e4d3802a396"
 _PWA_CHARACTER_SCRIPT_NAMES = (b"character-pack", b"character-motion",
                                b"study-preparing", b"lesson-presentation")
 _PWA_CHARACTER_SCRIPT_TAG = re.compile(
@@ -224,6 +222,47 @@ def _pwa_course_runtime_response(request: Request) -> Response:
     })
 
 
+def _pwa_runtime_tag(version: str) -> bytes:
+    return (f'<script src="{_PWA_RUNTIME_URL}?v={version}" '
+            'fetchpriority="low" '
+            'onload="clearTimeout(window.hskCourseRuntimeTimer);window.hskCourseRuntimeBroken=false" '
+            'onerror="clearTimeout(window.hskCourseRuntimeTimer);hskCourseRuntimeFailed()"></script>').encode()
+
+
+_MINIAPP_COURSE_CACHE: dict[tuple, tuple[bytes, str]] = {}
+
+
+def miniapp_course_response(request: Request, headers: dict[str, str]) -> Response:
+    """The Telegram Mini App course page with the course code apart from it.
+
+    NXT-019 (package 2): like the PWA, the HTML stays small and revalidated
+    while the code is the same immutable, content-addressed runtime asset with
+    the same recovery screen. None of the PWA-only changes (SDK removal,
+    install guide, progressive CSS, character script order) apply here.
+    """
+    stat = os.stat(_PWA_COURSE_HTML)
+    key = (stat.st_mtime_ns, stat.st_size)
+    cached = _MINIAPP_COURSE_CACHE.get(key)
+    if cached is None:
+        with open(_PWA_COURSE_HTML, "rb") as handle:
+            document = handle.read()
+        runtime = _pwa_course_runtime()
+        if runtime is not None and document.count(runtime[0]) == 1:
+            tag = _pwa_runtime_tag(runtime[2])
+            document = _pwa_runtime_followups(
+                document.replace(runtime[0], _PWA_RUNTIME_RECOVERY + tag, 1), tag)
+        cached = document, 'W/"' + hashlib.sha256(document).hexdigest()[:32] + '"'
+        _MINIAPP_COURSE_CACHE.clear()
+        _MINIAPP_COURSE_CACHE[key] = cached
+    document, etag = cached
+    output_headers = {**headers, "ETag": etag}
+    candidates = {tag.strip().removeprefix("W/")
+                  for tag in request.headers.get("if-none-match", "").split(",")}
+    if etag.removeprefix("W/") in candidates:
+        return Response(status_code=304, headers=output_headers)
+    return Response(content=document, media_type="text/html", headers=output_headers)
+
+
 def _pwa_runtime_followups(document: bytes, runtime_tag: bytes) -> bytes:
     before, _, after = document.partition(runtime_tag)
     # A failed main script cannot initialize its dependent modules. Parser-time
@@ -266,7 +305,6 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
             source = handle.read()
         if source.count(b"</body>") != 1:
             raise RuntimeError("pwa_inline_html_invalid")
-        source = source.replace(_TABLER_CDN_CSS, _PWA_ICONS_CSS)
         if path == _PWA_COURSE_HTML:
             # Safari does not use Telegram WebApp. Remove its blocking SDK
             # from the authenticated PWA response only, never shared source.
@@ -298,10 +336,7 @@ def _pwa_inline_html(request: Request, path: str, headers: dict[str, str],
             source = source.replace(b"</body>", _pwa_install_guide_html() + b"</body>", 1)
             runtime = _pwa_course_runtime()
             if runtime is not None and source.count(runtime[0]) == 1:
-                tag = (f'<script src="{_PWA_RUNTIME_URL}?v={runtime[2]}" '
-                       'fetchpriority="low" '
-                       'onload="clearTimeout(window.hskCourseRuntimeTimer);window.hskCourseRuntimeBroken=false" '
-                       'onerror="clearTimeout(window.hskCourseRuntimeTimer);hskCourseRuntimeFailed()"></script>').encode()
+                tag = _pwa_runtime_tag(runtime[2])
                 source = source.replace(runtime[0], _PWA_RUNTIME_RECOVERY + tag, 1)
                 runtime_tag = tag
         # Inline checkout uses canonical regional labels. Pin that dependency
