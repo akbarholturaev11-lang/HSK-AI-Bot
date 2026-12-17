@@ -445,6 +445,8 @@ async def dispatch_message_batch(*,job_id,session_factory,settings_obj,emit,limi
             campaign=body.get('campaign');video_file_id=body.get('video_file_id');scoped=bool(body.get('scoped'))
     for _ in range(min(max(limit,1),10)):
         scoped_destinations=()
+        message = None
+        claim_invalidated = False
         async with session_factory() as db:
             async with db.begin():
                 principal = await _lock_dispatch_principal(db, job_id, 'running', settings_obj)
@@ -506,7 +508,6 @@ async def dispatch_message_batch(*,job_id,session_factory,settings_obj,emit,limi
                     if campaign:
                         from app.admin_api.pwa_campaigns import record_campaign_attempt
                         await record_campaign_attempt(db,campaign,campaign.get('targets',{}).get(str(user.id),user.telegram_id),'skipped')
-                    continue
                 else:
                     recipient.status='attempting';recipient.attempted_at=now
                     markup=None
@@ -523,6 +524,25 @@ async def dispatch_message_batch(*,job_id,session_factory,settings_obj,emit,limi
                         campaign['phone_texts'][recipient.language] if discount_notice else None,
                         campaign['campaign_id'] if discount_notice else None,
                         tuple(campaign['notify_destinations']) if discount_notice and campaign.get('notify_destinations') else None)
+                # The legacy delivery UPDATE (and the recipient flush) can wait
+                # even after Job/Recipient locks. The principal and target stay
+                # locked: check the current clock before committing either
+                # evidence row, and never hand an invalidated claim to IO.
+                # Scoped destination claims follow the same rule.
+                await db.flush()
+                if not _dispatch_principal_allowed(principal, state, settings_obj, datetime.now(timezone.utc)):
+                    await db.rollback()
+                    claim_invalidated = True
+            if claim_invalidated:
+                # The rollback kept both claim records unchanged. Release only
+                # this run; do not reopen a concurrently stopped/replaced job.
+                async with db.begin():
+                    await db.execute(update(Job).where(
+                        Job.id == job_id, Job.status == 'running', Job.run_token == run_token,
+                    ).values(status='ready', run_token=None))
+                return False
+        if message is None:
+            continue
         if scoped:
             await _dispatch_scoped(job_id=job_id,message=message,destinations=scoped_destinations,
                 session_factory=session_factory,settings_obj=settings_obj,emit=emit)
