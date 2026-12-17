@@ -228,6 +228,11 @@ function auth() {
     content='<h1>'+esc(t('enroll'))+'</h1><p>'+esc(t(state.enrollment?'ownerResumeEnrollmentHint':'enrollHint'))+
       '</p>'+btn('enroll','enroll','primary',busy);
   }
+  else if(state.phase==='enrollmentUnconfirmed') {
+    const restart=state.telegramRecoveryUnavailable?'':btn('ownerRestartRecovery','google','',busy);
+    content='<h1>'+esc(t('ownerRecoverTitle'))+'</h1><p role="status">'+esc(t(state.recoveryIssue))+
+      '</p>'+btn('signIn','signin','primary',busy)+restart;
+  }
   else if(state.phase==='recoveryIssue') {
     const recover=state.recoveryIssue==='error'?btn('retry','approval','primary',busy):
       state.telegramRecoveryUnavailable
@@ -1582,7 +1587,9 @@ async function enroll() {
     await api('auth/passkey/register/verify',{credential:serialize(credential)},{publicAuth:true});
   }catch(error){
     if(error.message==='stale')throw error;
-    state.error=knownRecoveryFailure(error)?'ownerEnrollmentNotConfirmed':'uncertain';render();return;
+    state.approval=null;state.enrollment=false;state.error=null;
+    state.recoveryIssue=knownRecoveryFailure(error)?'ownerEnrollmentNotConfirmed':'ownerEnrollmentUnknown';
+    state.phase='enrollmentUnconfirmed';render();return;
   }
   state.enrollment=false;state.phase='signin';state.error=null;render();
 }

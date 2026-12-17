@@ -16,12 +16,10 @@ from app.admin_api.pwa_enrollment import (
     GrantedPwaEnrollment, finalize_google_admin_enrollment,
 )
 from app.admin_api.pwa_google_transport import (
-    _APPROVAL_COOKIE, _PRIVATE_HEADERS, _gate, _reply, _set_secret_cookie,
+    _APPROVAL_COOKIE, _ENROLL_COOKIE, _PRIVATE_HEADERS, _gate, _reply, _set_secret_cookie,
 )
 
 logger = logging.getLogger(__name__)
-
-_ENROLL_COOKIE = "__Host-hskai_admin_enroll"
 
 
 def _no_duplicate_json_keys(pairs):

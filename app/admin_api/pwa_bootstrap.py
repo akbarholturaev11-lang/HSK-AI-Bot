@@ -140,9 +140,8 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
         # resume the exact current pairing flow; only its own guarded endpoint
         # verifies either cookie. No flags, identifiers or credential contents
         # from an individual account are returned by this 401 response.
-        from app.admin_api.pwa_enrollment_transport import _ENROLL_COOKIE
         from app.admin_api.pwa_google_transport import (
-            _APPROVAL_COOKIE, _REQUEST_COOKIE, _approval_bot_username,
+            _APPROVAL_COOKIE, _ENROLL_COOKIE, _REQUEST_COOKIE, _approval_bot_username,
         )
         return JSONResponse(status_code=401, content={
             "ok": False, "error": "admin_pwa_unauthorized",

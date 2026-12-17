@@ -151,7 +151,9 @@ async def owner_login_browser_checks(output):
                         create_admin_pwa_completion_router, create_admin_pwa_webauthn_router):
             app.include_router(factory(settings_obj=settings, session_factory=fixture.sessions))
         calls = []
+        lose_registration_response = False
         async def serve(route):
+            nonlocal lose_registration_response
             request = route.request
             assert request.url.startswith(ORIGIN + '/'), 'Unexpected external browser request'
             path = request.url.removeprefix(ORIGIN)
@@ -159,6 +161,12 @@ async def owner_login_browser_checks(output):
             async with AsyncClient(transport=ASGITransport(app=app), base_url=ORIGIN) as client:
                 response = await client.request(request.method, path, headers=await request.all_headers(),
                                                 content=request.post_data_buffer)
+            if lose_registration_response and path.endswith('/auth/passkey/register/verify') and response.status_code == 200:
+                # Commit occurred. The simulated gateway failure conceals the
+                # successful result, exactly the case the UI must not retry.
+                lose_registration_response = False
+                await route.fulfill(status=503, json={'ok': False, 'error': 'synthetic_gateway_unavailable'})
+                return
             headers = dict(response.headers)
             headers.pop('content-length', None)
             cookies = response.headers.get_list('set-cookie')
@@ -317,8 +325,14 @@ async def owner_login_browser_checks(output):
             calls.clear()
             await resumed.goto(ORIGIN + '/admin/')
             await expect(resumed.locator('.auth-panel')).to_contain_text(labels['ownerResumeEnrollmentHint'])
+            lose_registration_response = True
             await resumed.locator('[data-action=enroll]').click()
-            await expect(resumed.locator('[data-action=signin]')).to_be_visible(timeout=15000)
+            await expect(resumed.locator('.auth-panel [role=status]')).to_have_text(labels['ownerEnrollmentUnknown'])
+            await expect(resumed.locator('[data-action=enroll]')).to_have_count(0)
+            await expect(resumed.locator('[data-action=google]')).to_have_text(labels['ownerRestartRecovery'])
+            await resumed.locator('[data-action=signin]').click()
+            await expect(resumed.locator('.app')).to_be_visible(timeout=15000)
+            assert sum(path.endswith('/auth/passkey/register/verify') for path in calls) == 1, calls
             assert not any(path.endswith('/auth/telegram/complete') for path in calls), calls
             async with fixture.sessions() as db:
                 grant = await db.scalar(select(AdminPwaEnrollmentGrant).where(
