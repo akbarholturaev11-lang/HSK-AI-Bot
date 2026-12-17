@@ -12,6 +12,7 @@ import hashlib
 import tempfile
 from io import BytesIO
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -34,6 +35,7 @@ from app.admin_api.pwa_hsk30_settings import create_admin_pwa_hsk30_settings_rou
 from app.admin_api.pwa_limits import create_admin_pwa_limits_router
 from app.services.entitlements.limits_config import LimitConfigService
 from app.services.ad_placement_service import AdPlacementService, default_settings
+from app.services.partner_service import PartnerService
 from app.admin_api.pwa_marketing import create_admin_pwa_marketing_router
 from app.admin_api import pwa_marketing as pwa_marketing_api
 from app.admin_api.pwa_user_management import create_admin_pwa_user_management_router
@@ -93,7 +95,7 @@ class BrowserQrBot:
         self.deleted.append((chat_id, message_id))
 
 
-async def browser_checks(output, *, media_only=False, placement_only=False, trial_risk_only=False):
+async def browser_checks(output, *, media_only=False, placement_only=False, trial_risk_only=False, partner_rates_only=False):
     output.mkdir(parents=True, exist_ok=True)
     image_buffer=BytesIO()
     Image.new('RGB',(320,180),(22,108,119)).save(image_buffer,format='PNG')
@@ -407,10 +409,110 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     assert not errors,errors
                     print("Trial risk: one on-demand panel and one signed drawer at 390/1280; age, reasons, device evidence, retry, stale, no global or paid-entitlement change.",flush=True)
 
+                async def verify_partner_rates():
+                    settings_read=lambda:[body for path,body in calls if path=="/api/admin/v1/partners/read"
+                                          and (body or {}).get("kind")=="settings"]
+                    options_path="/api/admin/v1/auth/step-up/options"
+                    baseline=len(settings_read())
+                    baseline_audits=await audit_count()
+                    async with fixture.sessions() as db:
+                        before_jobs=await db.scalar(select(func.count()).select_from(AdminPwaOutboundJob))
+                    open_rates=page.locator('#overlay .drawer-top [data-action="partnerRates"]')
+                    save=page.locator('#drawerFoot [data-action="managementPrepare"]')
+                    for index,(width,key,new_value) in enumerate((
+                            (1280,'usd_tjs_rate','10.9012'),(390,'usd_cny_rate','6.8011'))):
+                        await page.set_viewport_size({"width":width,"height":844})
+                        await navigate('marketing',width)
+                        await page.locator('[data-action="partnerList"]').click()
+                        await expect(open_rates).to_have_text("Ставкалар")
+                        assert await open_rates.evaluate("button=>button.getBoundingClientRect().height>=44")
+                        assert len(settings_read())==baseline+index
+                        await open_rates.click()
+                        await expect(page.locator('#drawerTitle')).to_have_text("Ҳамкорлик ставкалари")
+                        await expect(page.locator('#overlay .drawer')).to_have_count(1)
+                        await expect(page.locator('#managementForm .input')).to_have_count(7)
+                        assert len(settings_read())==baseline+index+1
+                        await expect(save).to_be_disabled()
+                        mode=page.locator("#partnerRate-commission_mode")
+                        await mode.select_option("fixed")
+                        await expect(save).to_be_enabled()
+                        await mode.select_option("percent")
+                        await expect(save).to_be_disabled()
+
+                        min_amount=page.locator("#partnerRate-min_payout_usd")
+                        await min_amount.fill("0")
+                        await expect(save).to_be_disabled()
+                        await expect(min_amount).to_have_attribute("aria-invalid","true")
+                        await expect(page.locator("#partnerRatesValidation")).to_contain_text("нолдан катта")
+                        await min_amount.fill("5.0")
+                        await expect(page.locator("#partnerRatesValidation")).to_be_hidden()
+                        await expect(save).to_be_disabled()  # Formatting-only edit is not a write.
+                        rate=page.locator("#partnerRate-"+key)
+                        old=await rate.input_value()
+                        await rate.fill(old+",01")
+                        await expect(save).to_be_disabled()
+                        await expect(page.locator("#partnerRatesValidation")).to_be_visible()
+                        await rate.fill(new_value.replace(".",","))
+                        await expect(save).to_be_enabled()
+                        await expect(page.locator("#partnerRatesValidation")).to_be_hidden()
+                        assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                        y=await page.evaluate("""() => ["commission_percent","commission_fixed_usd"]
+                          .map(key=>document.getElementById("partnerRate-"+key).getBoundingClientRect().top)""")
+                        assert abs(y[0]-y[1])<1
+                        if width==390:
+                            await page.set_viewport_size({"width":320,"height":700})
+                            assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                            await page.set_viewport_size({"width":390,"height":844})
+                        await page.screenshot(path=str(output/f"partner-rates-editor-{width}.png"))
+
+                        cursor=len(calls)
+                        await prepare_and_save('uz',f"partner-rates-sign-{width}.png")
+                        await expect(page.locator('#overlay')).to_have_count(0)
+                        steps=[body for path,body in calls[cursor:] if path==options_path]
+                        assert len(steps)==1 and steps[0]["action"]=="partners.update" and steps[0]["target"]=="settings"
+                        assert steps[0]["payload"]["settings"][key]==new_value
+                        assert len([p for p,_ in calls[cursor:] if p=="/api/admin/v1/partners/save"])==1
+                        async with fixture.sessions() as db:
+                            service=PartnerService(db)
+                            assert await service.get_usdt_tjs_rate()==Decimal('10.9012')
+                            assert await service.get_usd_cny_rate()==Decimal(new_value if index else '6.8000')
+                            assert await service.get_min_payout_usd()==Decimal('5.00')
+
+                    # Real legacy setter wins if it changes the already-open
+                    # editor's snapshot. Read Current reloads, it never retries.
+                    await page.locator('[data-action="partnerList"]').click()
+                    await open_rates.click()
+                    await expect(page.locator("#partnerRate-commission_fixed_usd")).to_have_value("1.00")
+                    await page.locator("#partnerRate-commission_fixed_usd").fill("2.00")
+                    async with fixture.sessions() as legacy:
+                        await PartnerService(legacy).set_usd_cny_rate(Decimal("7.1200"))
+                        await legacy.commit()
+                    before=len(calls)
+                    await save.click()
+                    await expect(page.locator('#drawerFoot [data-action="partnerRates"]')).to_be_visible()
+                    assert not [path for path,_ in calls[before:] if path in (options_path,"/api/admin/v1/partners/save")]
+                    await page.locator('#drawerFoot [data-action="partnerRates"]').click()
+                    await expect(page.locator("#partnerRate-usd_cny_rate")).to_have_value("7.1200")
+                    await expect(save).to_be_disabled()
+                    await close_or_wait()
+                    assert len(settings_read())==baseline+4
+                    assert settings_read()[baseline:]==[{"kind":"settings"}]*4
+                    assert await audit_count()==baseline_audits+2
+                    async with fixture.sessions() as db:
+                        assert await PartnerService(db).get_commission_usd()==Decimal('1.00')
+                        assert await db.scalar(select(func.count()).select_from(AdminPwaOutboundJob))==before_jobs
+                    assert not errors, errors
+                    assert not await page.evaluate("window.cspFailures"), await page.evaluate("window.cspFailures")
+                    print("Partner rates: existing header and one seven-field signed drawer at 390/1280; true dirty state, precision/positive bounds, lazy read and legacy stale reload verified.",flush=True)
+
                 await page.goto(ORIGIN + "/admin/")
                 await page.wait_for_load_state("networkidle")
                 await authenticate_fresh_launch(page)
                 await expect(page.locator(".sidebar")).to_be_visible(timeout=20000)
+                if partner_rates_only:
+                    assert not any(path=="/api/admin/v1/partners/read" for path,_ in calls)
+                    await verify_partner_rates()
+                    return
                 if trial_risk_only:
                     assert not any(path=="/api/admin/v1/limits/read" for path,_ in calls)
                     await verify_trial_risk()
@@ -1189,6 +1291,8 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                 await expect(page.locator('#noticeText')).to_have_value('Saved {rank}')
                 await expect(page.locator('#noticeEnabled')).to_have_value('false')
                 await close_or_wait()
+                await verify_partner_rates()
+                await page.set_viewport_size({'width':1440,'height':1000})
                 await navigate('marketing',1440)
                 async with fixture.sessions() as db:
                     await db.execute(update(AdminPwaStepUp).values(
@@ -1291,8 +1395,9 @@ if __name__ == "__main__":
     parser.add_argument("--media-only", action="store_true", help="Stop after the first-party course-ad image/video and payment QR upload scenarios")
     parser.add_argument("--placement-only", action="store_true", help="Check only the two ad placement editors")
     parser.add_argument("--trial-risk-only", action="store_true", help="Check only the Course Trial signed risk actions")
+    parser.add_argument("--partner-rates-only", action="store_true", help="Check only the signed Partner Rates editor")
     args = parser.parse_args()
-    if sum((args.media_only,args.placement_only,args.trial_risk_only))>1:
+    if sum((args.media_only,args.placement_only,args.trial_risk_only,args.partner_rates_only))>1:
         parser.error("choose only one focused suite")
     asyncio.run(browser_checks(args.output, media_only=args.media_only, placement_only=args.placement_only,
-                              trial_risk_only=args.trial_risk_only))
+                              trial_risk_only=args.trial_risk_only, partner_rates_only=args.partner_rates_only))

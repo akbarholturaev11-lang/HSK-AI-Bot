@@ -1277,6 +1277,7 @@ function updateManagementAction(){
 function editorValue(){
   if($('lavaMode'))return JSON.stringify(lavaSettingsRequest());
   const d=managementDraft;
+  if(d?.type==='partner_settings')return JSON.stringify(partnerRatesInput());
   if(d?.type==='campaign'&&d.kind==='discount_state'){
     return JSON.stringify({active:$('campaignActive')?.value===String(d.current?.is_active)?'unchanged':$('campaignActive')?.value});
   }
@@ -1318,7 +1319,8 @@ function updateEditorSaveEnabled(){
     editorValue()!=='{"amount":"unchanged"}'&&!priceQrIsReady();
   const placementInvalid=managementDraft?.kind==='ad_placements'&&!adPlacementRule(managementDraft);
   if($('adPlacementScopeValidation'))$('adPlacementScopeValidation').hidden=adPlacementScope().length>0;
-  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing||placementInvalid||(managementDraft?.type==='trial_revoke'&&!trialRiskReasonValue());
+  const ratesInvalid=managementDraft?.type==='partner_settings'&&!partnerRatesInput(true);
+  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing||placementInvalid||(managementDraft?.type==='trial_revoke'&&!trialRiskReasonValue())||ratesInvalid;
 }
 function showSavedAndDismiss(key='changesSaved'){
   const check='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle class="saved-ring" cx="50" cy="50" r="42"/><path class="saved-tick" d="M29 51 44 66 72 35"/></svg>';
@@ -1330,6 +1332,12 @@ function showSavedAndDismiss(key='changesSaved'){
   savedCloseTimer=setTimeout(()=>{if(panel===$('overlay'))closeDrawer();},2500);
 }
 function managementCurrentUnchanged(d,result,payload){
+  if(d.type==='partner_settings'){
+    const operation=result.operation,command=operation?.payload;
+    return !result.execute_payload&&operation?.target==='settings'&&command?.kind==='settings'&&
+      command.expected_hash===d.revisionHash&&samePartnerRates(result.current,d.original)&&
+      samePartnerRates(command.settings,payload.settings);
+  }
   if(d.type==='trial_revoke'){
     const operation=result.operation,command=operation?.payload;
     return !result.execute_payload&&operation?.target==='trial-user-'+d.userId&&
@@ -1470,9 +1478,9 @@ const marketingLabels={sales_experiment:'salesExperiment',desktop_promo:'desktop
 const courseAdTypeLabels={odiy:'adTypeStandard',hamkorlik:'adTypePartner',bot:'adTypeBot',dars_yakuni:'adTypeLessonEnd'};
 const salesModes={off:'salesOff',shadow:'salesShadow',ab:'salesAB',treatment:'salesTreatment'};
 const promoLabels={home_prompt:'promoHome',lesson_end_promo:'promoLesson',ad_promo:'promoAd',macos:'macOS',windows:'Windows',android:'Android',ios:'iPhone PWA'};
-function managementNamespace(type){return type==='trial_revoke'?'limits':type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':type==='partner'?'partners':type==='notice'?'notifications':type==='portfolio'?'portfolio':type==='channel'?'channels':type==='user'?'users':type==='price'?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
+function managementNamespace(type){return type==='trial_revoke'?'limits':type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':['partner','partner_settings'].includes(type)?'partners':type==='notice'?'notifications':type==='portfolio'?'portfolio':type==='channel'?'channels':type==='user'?'users':type==='price'?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
 function managementEndpoint(type,phase){if(type==='payout_completion')return 'partner-payouts/'+(phase==='prepare'?'prepare-completion':'complete');return type==='message_control'?'messages/'+(phase==='prepare'?'prepare-control':'control'):type==='user'?'users/'+(phase==='prepare'?'prepare-management':'manage'):managementNamespace(type)+'/'+phase;}
-function managementAction(type,operation){return type==='trial_revoke'?'limits.update':type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':type==='partner'?'partners.update':type==='notice'?'notifications.update':type==='portfolio'?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):type==='price'?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
+function managementAction(type,operation){return type==='trial_revoke'?'limits.update':type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':['partner','partner_settings'].includes(type)?'partners.update':type==='notice'?'notifications.update':type==='portfolio'?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):type==='price'?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
 const messageKindLabels={direct:'directMessage',broadcast:'broadcastMessage',test:'testMessage'};
 const messageJobLabels={ready:'messageReady',running:'messageRunning',complete:'messageComplete',closed:'messageClosed'};
 const messageCountLabels={pending:'messagePending',attempting:'messageAttempting',attempted:'messageAttempted',uncertain:'messageUncertain',skipped:'messageSkipped',removed:'messageRemoved'};
@@ -1600,6 +1608,70 @@ async function stagePayoutProof(file){
     $('payoutProofPreview').replaceChildren(image,hint);
   }catch(error){if(current===drawerId&&at===epoch&&draft===managementDraft&&version===draft.uploadVersion){$('payoutProofPreview').textContent=t('payoutProofInvalid');$('payoutProofFile').value='';}}
 }
+const PARTNER_RATE_FIELDS={
+  commission_percent:{label:'partnerRatePercent',precision:2,max:100},
+  commission_fixed_usd:{label:'partnerRateFixed',precision:2,max:100000},
+  signup_bonus_usd:{label:'partnerRateBonus',precision:2,max:100000},
+  min_payout_usd:{label:'partnerRateMinimum',precision:2,max:100000,positive:true},
+  usd_tjs_rate:{label:'partnerRateTjs',precision:4,max:100000,positive:true},
+  usd_cny_rate:{label:'partnerRateCny',precision:4,max:100000,positive:true}
+};
+const PARTNER_RATE_KEYS=['commission_mode',...Object.keys(PARTNER_RATE_FIELDS)];
+function normalizedPartnerRate(raw,rule){
+  if(typeof raw!=='string')return null;
+  const match=/^([0-9]{1,6})(?:\.([0-9]{1,4}))?$/.exec(raw.trim().replace(',','.'));
+  if(!match||(match[2]?.length||0)>rule.precision)return null;
+  const whole=Number(match[1]),fraction=(match[2]||'').padEnd(rule.precision,'0');
+  const scale=10**rule.precision,units=whole*scale+Number(fraction);
+  if(units>rule.max*scale||rule.positive&&units===0)return null;
+  return whole+'.'+fraction;
+}
+function samePartnerRates(a,b){
+  return !!a&&!!b&&PARTNER_RATE_KEYS.every(key=>typeof a[key]==='string'&&a[key]===b[key]);
+}
+function partnerRatesInput(markInvalid=false){
+  const mode=$('partnerRate-commission_mode')?.value,values={commission_mode:mode};
+  let invalid=!['percent','fixed'].includes(mode),zero=false;
+  for(const [key,rule] of Object.entries(PARTNER_RATE_FIELDS)){
+    const input=$('partnerRate-'+key),raw=input?.value,normalized=normalizedPartnerRate(raw,rule);
+    if(normalized===null){
+      invalid=true;
+      if(rule.positive&&raw&&/^0+(?:[.,]0+)?$/.test(raw.trim()))zero=true;
+    }
+    if(markInvalid&&input)input.setAttribute('aria-invalid',String(normalized===null));
+    values[key]=normalized;
+  }
+  const hint=$('partnerRatesValidation');
+  if(markInvalid&&hint){hint.hidden=!invalid;if(invalid)hint.textContent=t(zero?'partnerRatesPositive':'partnerRatesInvalid');}
+  return invalid?null:values;
+}
+async function partnerRatesEditor(){
+  if(!state.actor)return;
+  closeDrawer();
+  const current=drawerId,at=epoch;
+  drawer('partnerRatesTitle',statePanel('loading'));
+  try{
+    const data=await api('partners/read',{kind:'settings'});
+    if(current!==drawerId||at!==epoch||!state.actor)return;
+    const settings=data.settings;
+    if(!settings||!['percent','fixed'].includes(settings.commission_mode)||!/^[0-9a-f]{64}$/.test(data.revision_hash||'')||
+      Object.entries(PARTNER_RATE_FIELDS).some(([key,rule])=>typeof settings[key]!=='string'||normalizedPartnerRate(settings[key],rule)!==settings[key])){
+      throw Error('invalid_partner_settings');
+    }
+    managementDraft={type:'partner_settings',original:structuredClone(settings),revisionHash:data.revision_hash};
+    const mode=`<div class="form-field"><label for="partnerRate-commission_mode">${esc(t('partnerRateMode'))}</label>
+      <select class="input" id="partnerRate-commission_mode">${['percent','fixed'].map(value=>`<option value="${value}" ${settings.commission_mode===value?'selected':''}>${esc(t(value==='percent'?'partnerRateModePercent':'partnerRateModeFixed'))}</option>`).join('')}</select></div>`;
+    const fields=Object.entries(PARTNER_RATE_FIELDS).map(([key,rule])=>`<div class="form-field"><label for="partnerRate-${key}">${esc(t(rule.label))}</label>
+      <input class="input" id="partnerRate-${key}" inputmode="decimal" autocomplete="off" maxlength="${7+rule.precision}" required value="${esc(settings[key])}"></div>`).join('');
+    drawer('partnerRatesTitle',`<form id="managementForm" class="partner-rates-form">${mode}<div class="partner-rates-grid">${fields}</div>
+      <p class="source-note">${esc(t('partnerRatesHint'))}</p><p id="partnerRatesValidation" class="source-note error-text" role="status" hidden></p></form>`,
+      btn('saveChanges','managementPrepare','primary'),'partner-rates-drawer');
+    drawerBack=()=>partnerEditor();
+  }catch(error){
+    if(current===drawerId&&at===epoch&&state.actor)drawer('partnerRatesTitle',statePanel(errorKey(error)),
+      btn('retry','partnerRates','primary'),'partner-rates-drawer');
+  }
+}
 const partnerStatusLabels={pending:'pending',active:'accountActive',blocked:'BLOCKED',rejected:'rejected'};
 const partnerOperationLabels={approve:'approve',reject:'reject',block:'partnerBlock',unblock:'partnerUnblock'};
 async function partnerEditor(id=null,before=null){
@@ -1609,7 +1681,9 @@ async function partnerEditor(id=null,before=null){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     if(!id){
       const rows=data.items.map(row=>managementRow(`#${row.id} · ${row.contact_username} · ${t(partnerStatusLabels[row.status])}`,`data-partner-id="${Number(row.id)}"`,'users')).join('');
-      drawer('partners',(rows?`<div class="management-list">${rows}</div>`:statePanel('empty'))+(data.next_before_id?`<button class="btn" data-partner-next="${data.next_before_id}">${esc(t('next'))}</button>`:''),btn('close','close'));return;
+      drawer('partners',(rows?`<div class="management-list">${rows}</div>`:statePanel('empty'))+(data.next_before_id?`<button class="btn" data-partner-next="${data.next_before_id}">${esc(t('next'))}</button>`:''),btn('close','close'));
+      $('drawerTitle').insertAdjacentHTML('afterend',btn('partnerRates','partnerRates','small partner-rates-open'));
+      return;
     }
     const row=data.partner,operations={pending:['approve','reject'],active:['block'],blocked:['unblock'],rejected:[]}[row.status]||[];
     managementDraft={type:'partner',partnerId:id,current:row};
@@ -2081,6 +2155,7 @@ function managementReread(draft){
   if(draft.type==='message_control')return `<button class="btn" data-message-job="${esc(draft.jobId)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='delivery')return `<button class="btn" data-delivery-id="${esc(draft.deliveryId)}">${esc(t('readCurrent'))}</button>`;
   if(['payout','payout_completion'].includes(draft.type))return `<button class="btn" data-payout-id="${draft.payoutId}">${esc(t('readCurrent'))}</button>`;
+  if(draft.type==='partner_settings')return btn('readCurrent','partnerRates');
   if(draft.type==='partner')return `<button class="btn" data-partner-id="${draft.partnerId}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='notice')return `<button class="btn" data-notice-key="${esc(draft.noticeKey)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='portfolio')return btn('readCurrent','portfolioHistory');
@@ -2372,6 +2447,10 @@ async function prepareManagementCommand(current,at){
     else payload={payout_id:draft.payoutId,operation:$('payoutOperation').value,days:$('payoutOperation').value==='deadline'?Number($('payoutDays').value):null};
   }else if(draft.type==='partner'){
     payload={partner_id:draft.partnerId,operation:$('partnerOperation').value};
+  }else if(draft.type==='partner_settings'){
+    const settings=partnerRatesInput();
+    if(!settings||samePartnerRates(settings,draft.original))return;
+    payload={kind:'settings',settings};
   }else if(draft.type==='notice'){
     draft.texts[draft.textLanguage]=$('noticeText').value;
     payload={key:draft.noticeKey,enabled:$('noticeEnabled').value==='true',...Object.fromEntries(['uz','ru','tj'].map(lang=>['text_'+lang,draft.texts[lang]]))};
@@ -2552,6 +2631,12 @@ async function executeManagement(){
       ?await api('marketing/media/save',null,{rawBody:review.mediaFile,extraHeaders:{'X-Admin-PWA-Command':encode(new TextEncoder().encode(JSON.stringify(command))),'X-Admin-PWA-Command-Encoding':'base64url'},timeoutMs:review.executePayload?.change?.operation==='replace_video'||review.executePayload?.change?.media_type==='video'?150000:15000})
       :await api(managementEndpoint(review.type,'save'),command);
     if(current!==drawerId||at!==epoch||!state.actor)return;
+    if(review.type==='partner_settings'){
+      if(!result.command_id||!/^[0-9a-f]{64}$/.test(result.revision_hash||'')||
+        !samePartnerRates(result.settings,review.executePayload.settings))throw Error('invalid_partner_settings_result');
+      managementReview=null;managementDraft=null;
+      showSavedAndDismiss();return;
+    }
     if(review.type==='trial_revoke'){
       if(result.trial?.user_id!==review.userId||result.trial.trial_active!==false||!result.command_id)throw Error('invalid_trial_revoke_result');
       managementReview=null;managementDraft=null;returnFocus=$('trialRiskHeading');
@@ -3784,6 +3869,7 @@ async function action(name) {
   if(name==='deliveryList'){await deliveryEditor();return;}
   if(name==='payoutList'){await payoutEditor();return;}
   if(name==='partnerList'){await partnerEditor();return;}
+  if(name==='partnerRates'){await partnerRatesEditor();return;}
   if(name==='noticeList'){await noticeEditor();return;}
   if(name==='portfolioHistory'){await portfolioHistory();return;}
   if(name==='portfolioEditor'){portfolioEditor();return;}
