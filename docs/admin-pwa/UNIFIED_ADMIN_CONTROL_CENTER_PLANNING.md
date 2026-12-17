@@ -829,465 +829,502 @@ entitlement rollout require parity review, not an inferred replacement.
   matches `/start admin_pwa_<UUID>` and the callback matches
   `admin_pwa:approve:<UUID>` or `admin_pwa:deny:<UUID>`.
 
+**W0 1.2.2 ledger cross-check (2026-12-17).** Each C-group is anchored to the
+[exact declaration ledger](UNIFIED_ADMIN_W0_SOURCE_LEDGER.md#exact-entry-inventory):
+`Lnnn` is the line in the V9.4 ledger, whose indexed source revision was
+`43027339dce09ee95fa25a75882332219f82538c`.
+Match by module + method/path or normalized handler predicate, not by an old
+line number. All 386 ledger declarations join one-to-one. Six existing entries
+missed by the old ledger and one newer export are mapped from current source
+below. Their current decorator lines remain in the table. All 43 groups are
+represented; multiple groups on one row are not multiple entries.
+
+- **W0-R1 — C43:** `app/main.py:2216–2218` serves `app/static/admin.html`;
+  compare the separate PWA shell (ledger L63–67). This is the O2 cutover,
+  not a legacy API mutation.
+- **W0-R2 — C39:** `app/admin_api/pwa_analytics_transport.py:29–57,67–69`
+  authenticates the active owner session and renders the bounded Learning Loop
+  report, not feedback analytics (C41).
+- **W0-R3 — C39:** `app/bot/handlers/commands.py:656–721` reads admin-only account,
+  payment and course-funnel totals. Verify metric definitions at cutover;
+  its usage counts are not current active-user attribution.
+- **W0-R4 — C22, with C07 on send only:** `app/bot/handlers/feedback.py:417–532`
+  opens/cancels/validates a completed feedback reply, and the text handler
+  sends it to its linked learner then records it on that feedback. Existing
+  PWA Inbox detail/triage and a generic direct message do not prove this parity.
+
+**How to read §2 landing.** These are task or freeze/removal checkpoints, not
+claims that the row is already replaced. Narrow gaps go to 2.2–2.7; O10 audio
+management goes to 2.8 and remains excluded while learner playback stays.
+All other legacy declarations go to 2.9.1–3: require evidence of the exact
+replacement or an explicit preserve/exclusion decision before any removal.
+References to later sections are dependencies, not authorization to start
+them or to add features to §2. Payment-receipt decisions (O2), the O3 approval
+bridge and learner release-feedback consumers must survive cutover. Android
+artifact/update-URL writes (C37), entitlement rollout (C34), and feedback-linked
+replies (C22/C07) remain open there: the allowed-version editor, Learning Loop
+settings and Inbox triage respectively are not their replacements. Do not
+implement a new release console, broaden rollout, or remove these paths here.
+
 ### Legacy Mini App · HTTP (53)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `GET /admin.html` | `app/main.py:2216` | legacy · Mini App | A · legacy shell |
-| `POST /api/admin-miniapp/overview` | `app/main.py:4056` | legacy · Mini App | F · overview |
-| `POST /api/admin-miniapp/finance-stats` | `app/main.py:4075` | legacy · Mini App | F · finance |
-| `POST /api/admin-miniapp/sub-entry-stats` | `app/main.py:4086` | legacy · Mini App | F · subscription funnel |
-| `POST /api/admin-miniapp/public-site-traffic` | `app/main.py:4112` | legacy · Mini App | F · traffic |
-| `POST /api/admin-miniapp/desktop-stats` | `app/main.py:4123` | legacy · Mini App | F · historical desktop data |
-| `POST /api/admin-miniapp/android-stats` | `app/main.py:4160` | legacy · Mini App | F · Android |
-| `POST /api/admin-miniapp/management` | `app/main.py:4197` | legacy · Mini App | A · management overview |
-| `POST /api/admin-miniapp/course-access/save` | `app/main.py:4209` | legacy · Mini App | A · course access |
-| `POST /api/admin-miniapp/course-sales-experiment/save` | `app/main.py:4313` | legacy · Mini App | E · sales experiment |
-| `POST /api/admin-miniapp/desktop-promo/save` | `app/main.py:4352` | legacy · Mini App | E · existing promo |
-| `POST /api/admin-miniapp/desktop-promo/media` | `app/main.py:4374` | legacy · Mini App | E · promo media |
-| `POST /api/admin-miniapp/desktop-promo/media/clear` | `app/main.py:4436` | legacy · Mini App | E · promo media |
-| `POST /api/admin-miniapp/users/search` | `app/main.py:4479` | legacy · Mini App | F · directory; A · ALR-06 streak on cards |
-| `POST /api/admin-miniapp/users/detail` | `app/main.py:4581` | legacy · Mini App | A · ALR-06 streak in profile |
-| `POST /api/admin-miniapp/payments/review` | `app/main.py:4603` | legacy · Mini App | C · payment review |
-| `POST /api/admin-miniapp/users/give-access` | `app/main.py:4628` | legacy · Mini App | C · manual grants |
-| `POST /api/admin-miniapp/users/delete` | `app/main.py:4696` | legacy · Mini App | A · user management |
-| `POST /api/admin-miniapp/users/block` | `app/main.py:4752` | legacy · Mini App | A · user management |
-| `POST /api/admin-miniapp/users/message` | `app/main.py:4802` | legacy · Mini App | D · direct message |
-| `POST /api/admin-miniapp/prices/save` | `app/main.py:4857` | legacy · Mini App | A · shared prices |
-| `POST /api/admin-miniapp/prices/qr-upload` | `app/main.py:4892` | legacy · Mini App | C · QR media |
-| `POST /api/admin-miniapp/hsk30/settings` | `app/main.py:4962` | legacy · Mini App | E · course settings |
-| `POST /api/admin-miniapp/hsk30/stats` | `app/main.py:5059` | legacy · Mini App | F · HSK 3.0 |
-| `POST /api/admin-miniapp/payment-details/save` | `app/main.py:5083` | legacy · Mini App | C · payment details |
-| `POST /api/admin-miniapp/ai-model/save` | `app/main.py:5104` | legacy · Mini App | E · shared setting |
-| `POST /api/admin-miniapp/channels/save` | `app/main.py:5124` | legacy · Mini App | E · required Telegram channels |
-| `POST /api/admin-miniapp/help/save` | `app/main.py:5177` | legacy · Mini App | E · help settings |
-| `POST /api/admin-miniapp/portfolio/transaction` | `app/main.py:5209` | legacy · Mini App | A · manual ledger add only |
-| `POST /api/admin-miniapp/broadcast/upload-media` | `app/main.py:5257` | legacy · Mini App | D · broadcast media |
-| `POST /api/admin-miniapp/broadcast/count` | `app/main.py:5293` | legacy · Mini App | D · audience |
-| `POST /api/admin-miniapp/broadcast/test` | `app/main.py:5312` | legacy · Mini App | D · test delivery |
-| `POST /api/admin-miniapp/broadcast/send` | `app/main.py:5346` | legacy · Mini App | D · delivery |
-| `POST /api/admin-miniapp/campaigns/create` | `app/main.py:5379` | legacy · Mini App | D · campaign delivery; E · creative / discount |
-| `POST /api/admin-miniapp/partners/action` | `app/main.py:5503` | legacy · Mini App | A · partner status, not rates |
-| `POST /api/admin-miniapp/audio/list` | `app/main.py:5536` | legacy · Mini App | Exclusion O10 · course audio management |
-| `POST /api/admin-miniapp/open-section` | `app/main.py:5561` | legacy · Mini App | A · deprecated navigation response |
-| `POST /api/admin-miniapp/notifications` | `app/main.py:5584` | legacy · Mini App | D · notice settings |
-| `POST /api/admin-miniapp/notifications/save` | `app/main.py:5596` | legacy · Mini App | D · notice settings |
-| `POST /api/admin-miniapp/notifications/media` | `app/main.py:5623` | legacy · Mini App | D · notice media |
-| `POST /api/admin-miniapp/notifications/media/clear` | `app/main.py:5666` | legacy · Mini App | D · notice media |
-| `POST /api/admin-miniapp/course-ads` | `app/main.py:5701` | legacy · Mini App | E · course creatives |
-| `POST /api/admin-miniapp/course-ads/upload` | `app/main.py:5716` | legacy · Mini App | E · course creatives |
-| `POST /api/admin-miniapp/course-ads/toggle` | `app/main.py:5819` | legacy · Mini App | E · course creatives |
-| `POST /api/admin-miniapp/course-ads/delete` | `app/main.py:5843` | legacy · Mini App | E · course creatives |
-| `POST /api/admin-miniapp/limits` | `app/api/admin_entitlements.py:55` | legacy · Mini App | A · shared quotas |
-| `POST /api/admin-miniapp/limits/save` | `app/api/admin_entitlements.py:64` | legacy · Mini App | A · shared quotas |
-| `POST /api/admin-miniapp/ad-placements` | `app/api/admin_entitlements.py:89` | legacy · Mini App | A · ad placements v2 + 7-day views |
-| `POST /api/admin-miniapp/ad-placements/save` | `app/api/admin_entitlements.py:101` | legacy · Mini App | A · ad placements v2 |
-| `POST /api/admin-miniapp/trial-risk` | `app/api/admin_entitlements.py:121` | legacy · Mini App | A · trial risk report |
-| `POST /api/admin-miniapp/trial/revoke` | `app/api/admin_entitlements.py:140` | legacy · Mini App | A · trial revocation |
-| `POST /api/admin-miniapp/entitlement-shadow` | `app/api/admin_entitlements.py:178` | legacy · Mini App | A · entitlement rollout parity review |
-| `POST /api/admin-miniapp/entitlement-shadow/rollout` | `app/api/admin_entitlements.py:215` | legacy · Mini App | A · entitlement rollout parity review |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `GET /admin.html` | `app/main.py:2216` | legacy · Mini App | A · legacy shell | C43 · source W0-R1 | 2.9.2–3 · redirect only after signoff |
+| `POST /api/admin-miniapp/overview` | `app/main.py:4056` | legacy · Mini App | F · overview | C39 · L187 | 2.9.1 · verify statistics; §7.2 |
+| `POST /api/admin-miniapp/finance-stats` | `app/main.py:4075` | legacy · Mini App | F · finance | C30, C39 · L188 | 2.6.1–3 · manual ledger parity |
+| `POST /api/admin-miniapp/sub-entry-stats` | `app/main.py:4086` | legacy · Mini App | F · subscription funnel | C39 · L189 | 2.9.1 · verify statistics; §7.2 |
+| `POST /api/admin-miniapp/public-site-traffic` | `app/main.py:4112` | legacy · Mini App | F · traffic | C39 · L190 | 2.9.1 · verify statistics; §7.2 |
+| `POST /api/admin-miniapp/desktop-stats` | `app/main.py:4123` | legacy · Mini App | F · historical desktop data | C39 · L191 | 2.9.1 · verify statistics; §7.2 |
+| `POST /api/admin-miniapp/android-stats` | `app/main.py:4160` | legacy · Mini App | F · Android | C39 · L192 | 2.9.1 · verify statistics; §7.2 |
+| `POST /api/admin-miniapp/management` | `app/main.py:4197` | legacy · Mini App | A · management overview | C43 · L193 | 2.9.1 · verify navigation; §8 |
+| `POST /api/admin-miniapp/course-access/save` | `app/main.py:4209` | legacy · Mini App | A · course access | C31 · L194 | 2.9.1 · verify existing shared curriculum access |
+| `POST /api/admin-miniapp/course-sales-experiment/save` | `app/main.py:4313` | legacy · Mini App | E · sales experiment | C34 · L195 | 2.9.1 · verify keep experiment assignment |
+| `POST /api/admin-miniapp/desktop-promo/save` | `app/main.py:4352` | legacy · Mini App | E · existing promo | C12 · L196 | 2.9.1 · verify existing Desktop compatibility only |
+| `POST /api/admin-miniapp/desktop-promo/media` | `app/main.py:4374` | legacy · Mini App | E · promo media | C12 · L197 | 2.9.1 · verify existing Desktop compatibility only |
+| `POST /api/admin-miniapp/desktop-promo/media/clear` | `app/main.py:4436` | legacy · Mini App | E · promo media | C12 · L198 | 2.9.1 · verify existing Desktop compatibility only |
+| `POST /api/admin-miniapp/users/search` | `app/main.py:4479` | legacy · Mini App | F · directory; A · ALR-06 streak on cards | C04 · L199 | 2.7.2–4 / 2.9.1 · card streak |
+| `POST /api/admin-miniapp/users/detail` | `app/main.py:4581` | legacy · Mini App | A · ALR-06 streak in profile | C04 · L200 | 2.7.2–4 · streak |
+| `POST /api/admin-miniapp/payments/review` | `app/main.py:4603` | legacy · Mini App | C · payment review | C24 · L201 | 2.9.1 · verify shared review; §4.2 |
+| `POST /api/admin-miniapp/users/give-access` | `app/main.py:4628` | legacy · Mini App | C · manual grants | C06 · L202 | 2.9.1 · verify shared grants; O5 / 4.2 |
+| `POST /api/admin-miniapp/users/delete` | `app/main.py:4696` | legacy · Mini App | A · user management | C05 · L203 | 2.9.1 · verify existing account controls |
+| `POST /api/admin-miniapp/users/block` | `app/main.py:4752` | legacy · Mini App | A · user management | C05 · L204 | 2.9.1 · verify existing account controls |
+| `POST /api/admin-miniapp/users/message` | `app/main.py:4802` | legacy · Mini App | D · direct message | C07 · L205 | 2.7.4 / 2.9.1 · profile action; §5 |
+| `POST /api/admin-miniapp/prices/save` | `app/main.py:4857` | legacy · Mini App | A · shared prices | C27 · L206 | 2.9.1 · verify existing shared prices |
+| `POST /api/admin-miniapp/prices/qr-upload` | `app/main.py:4892` | legacy · Mini App | C · QR media | C25 · L207 | 2.9.1 · verify QR media; §4.1.3 |
+| `POST /api/admin-miniapp/hsk30/settings` | `app/main.py:4962` | legacy · Mini App | E · course settings | C32 · L208 | 2.9.1 · verify existing shared HSK 3.0 settings/results |
+| `POST /api/admin-miniapp/hsk30/stats` | `app/main.py:5059` | legacy · Mini App | F · HSK 3.0 | C32 · L209 | 2.9.1 · verify existing shared HSK 3.0 settings/results |
+| `POST /api/admin-miniapp/payment-details/save` | `app/main.py:5083` | legacy · Mini App | C · payment details | C28 · L210 | 2.9.1 · verify existing checkout bank details |
+| `POST /api/admin-miniapp/ai-model/save` | `app/main.py:5104` | legacy · Mini App | E · shared setting | C35 · L211 | 2.9.1 · verify existing AI model limits |
+| `POST /api/admin-miniapp/channels/save` | `app/main.py:5124` | legacy · Mini App | E · required Telegram channels | C38 · L212 | 2.9.1 · verify Telegram-only membership policy |
+| `POST /api/admin-miniapp/help/save` | `app/main.py:5177` | legacy · Mini App | E · help settings | C36 · L213 | 2.9.1 · verify existing help/contact |
+| `POST /api/admin-miniapp/portfolio/transaction` | `app/main.py:5209` | legacy · Mini App | A · manual ledger add only | C30 · L214 | 2.6.1–3 · manual ledger parity |
+| `POST /api/admin-miniapp/broadcast/upload-media` | `app/main.py:5257` | legacy · Mini App | D · broadcast media | C07, C08 · L215 | 2.9.1 · verify delivery/media; §5 / campaign assets/buttons; §5–6 |
+| `POST /api/admin-miniapp/broadcast/count` | `app/main.py:5293` | legacy · Mini App | D · audience | C07 · L216 | 2.9.1 · verify delivery/media; §5 |
+| `POST /api/admin-miniapp/broadcast/test` | `app/main.py:5312` | legacy · Mini App | D · test delivery | C07 · L217 | 2.9.1 · verify delivery/media; §5 |
+| `POST /api/admin-miniapp/broadcast/send` | `app/main.py:5346` | legacy · Mini App | D · delivery | C07 · L218 | 2.9.1 · verify delivery/media; §5 |
+| `POST /api/admin-miniapp/campaigns/create` | `app/main.py:5379` | legacy · Mini App | D · campaign delivery; E · creative / discount | C08, C09, C13, C15 · L219 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 / discount; §6.3 / release; §5.5 |
+| `POST /api/admin-miniapp/partners/action` | `app/main.py:5503` | legacy · Mini App | A · partner status, not rates | C16, C18 · L220 | 2.9.1 · verify existing partner decisions / existing payout lifecycle |
+| `POST /api/admin-miniapp/audio/list` | `app/main.py:5536` | legacy · Mini App | Exclusion O10 · course audio management | C42 · L221 | 2.8 · course audio exclusion |
+| `POST /api/admin-miniapp/open-section` | `app/main.py:5561` | legacy · Mini App | A · deprecated navigation response | C43 · L222 | 2.9.1–3 · navigation cutover |
+| `POST /api/admin-miniapp/notifications` | `app/main.py:5584` | legacy · Mini App | D · notice settings | C20, C21 · L223 | 2.9.1 · verify notice policy; §5.5 / keep Smart Reminder policy |
+| `POST /api/admin-miniapp/notifications/save` | `app/main.py:5596` | legacy · Mini App | D · notice settings | C20, C21 · L224 | 2.9.1 · verify notice policy; §5.5 / keep Smart Reminder policy |
+| `POST /api/admin-miniapp/notifications/media` | `app/main.py:5623` | legacy · Mini App | D · notice media | C20 · L225 | 2.9.1 · verify notice policy; §5.5 |
+| `POST /api/admin-miniapp/notifications/media/clear` | `app/main.py:5666` | legacy · Mini App | D · notice media | C20 · L226 | 2.9.1 · verify notice policy; §5.5 |
+| `POST /api/admin-miniapp/course-ads` | `app/main.py:5701` | legacy · Mini App | E · course creatives | C10 · L227 | 2.9.1 · verify course creative; §6 |
+| `POST /api/admin-miniapp/course-ads/upload` | `app/main.py:5716` | legacy · Mini App | E · course creatives | C10 · L228 | 2.9.1 · verify course creative; §6 |
+| `POST /api/admin-miniapp/course-ads/toggle` | `app/main.py:5819` | legacy · Mini App | E · course creatives | C10 · L229 | 2.9.1 · verify course creative; §6 |
+| `POST /api/admin-miniapp/course-ads/delete` | `app/main.py:5843` | legacy · Mini App | E · course creatives | C10 · L230 | 2.9.1 · verify course creative; §6 |
+| `POST /api/admin-miniapp/limits` | `app/api/admin_entitlements.py:55` | legacy · Mini App | A · shared quotas | C33 · L179 | 2.9.1 · verify existing shared quota settings |
+| `POST /api/admin-miniapp/limits/save` | `app/api/admin_entitlements.py:64` | legacy · Mini App | A · shared quotas | C33 · L180 | 2.9.1 · verify existing shared quota settings |
+| `POST /api/admin-miniapp/ad-placements` | `app/api/admin_entitlements.py:89` | legacy · Mini App | A · ad placements v2 + 7-day views | C11 · L181 | 2.2.1–3 · placements v2 |
+| `POST /api/admin-miniapp/ad-placements/save` | `app/api/admin_entitlements.py:101` | legacy · Mini App | A · ad placements v2 | C11 · L182 | 2.2.1–3 · placements v2 |
+| `POST /api/admin-miniapp/trial-risk` | `app/api/admin_entitlements.py:121` | legacy · Mini App | A · trial risk report | C33 · L183 | 2.3.1–2 · risk/revoke |
+| `POST /api/admin-miniapp/trial/revoke` | `app/api/admin_entitlements.py:140` | legacy · Mini App | A · trial revocation | C33 · L184 | 2.3.1–2 · risk/revoke |
+| `POST /api/admin-miniapp/entitlement-shadow` | `app/api/admin_entitlements.py:178` | legacy · Mini App | A · entitlement rollout parity review | C34 · L185 | 2.9.1 · open: rollout authority |
+| `POST /api/admin-miniapp/entitlement-shadow/rollout` | `app/api/admin_entitlements.py:215` | legacy · Mini App | A · entitlement rollout parity review | C34 · L186 | 2.9.1 · open: rollout authority |
 
 ### Admin PWA and related transports · HTTP (120)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `POST /api/admin/v1/users/prepare-access` | `app/admin_api/pwa_access_grants.py:157` | PWA | C · manual grants |
-| `POST /api/admin/v1/users/grant-access` | `app/admin_api/pwa_access_grants.py:161` | PWA | C · manual grants |
-| `POST /api/admin/v1/analytics` | `app/admin_api/pwa_analytics_transport.py:63` | PWA | F · analytics |
-| `POST /api/admin/v1/analytics/export` | `app/admin_api/pwa_analytics_transport.py:67` | PWA | F · analytics |
-| `GET /admin` | `app/admin_api/pwa_bootstrap.py:75` | PWA | G · shell |
-| `GET /admin/` | `app/admin_api/pwa_bootstrap.py:81` | PWA | G · shell |
-| `GET /admin/assets/{filename}` | `app/admin_api/pwa_bootstrap.py:93` | PWA | G · shell |
-| `GET /admin/manifest.webmanifest` | `app/admin_api/pwa_bootstrap.py:104` | PWA | G · shell |
-| `GET /admin/sw.js` | `app/admin_api/pwa_bootstrap.py:118` | PWA | G · shell |
-| `GET /api/admin/v1/me` | `app/admin_api/pwa_bootstrap.py:131` | PWA | B · session |
-| `POST /api/admin/v1/campaign-assets` | `app/admin_api/pwa_campaign_assets.py:183` | PWA | D · campaign media |
-| `GET /api/admin/v1/campaign-assets/{asset_id}` | `app/admin_api/pwa_campaign_assets.py:258` | PWA | D · campaign media |
-| `POST /api/admin/v1/campaigns/read` | `app/admin_api/pwa_campaigns.py:647` | PWA | D · campaign delivery; E · creative / discount |
-| `POST /api/admin/v1/campaigns/prepare` | `app/admin_api/pwa_campaigns.py:651` | PWA | D · campaign delivery; E · creative / discount |
-| `POST /api/admin/v1/campaigns/save` | `app/admin_api/pwa_campaigns.py:655` | PWA | D · campaign delivery; E · creative / discount |
-| `POST /api/admin/v1/channels/read` | `app/admin_api/pwa_channels.py:249` | PWA | E · required Telegram channels |
-| `POST /api/admin/v1/channels/prepare` | `app/admin_api/pwa_channels.py:252` | PWA | E · required Telegram channels |
-| `POST /api/admin/v1/channels/save` | `app/admin_api/pwa_channels.py:255` | PWA | E · required Telegram channels |
-| `POST /api/admin/v1/course-access/read` | `app/admin_api/pwa_course_access.py:193` | PWA | A · course access |
-| `POST /api/admin/v1/course-access/prepare` | `app/admin_api/pwa_course_access.py:197` | PWA | A · course access |
-| `POST /api/admin/v1/course-access/save` | `app/admin_api/pwa_course_access.py:201` | PWA | A · course access |
-| `POST /api/admin/v1/auth/telegram/complete` | `app/admin_api/pwa_enrollment_transport.py:44` | PWA | B · enrollment |
-| `POST /api/admin/v1/feedback/categories` | `app/admin_api/pwa_feedback_analytics.py:253` | PWA | F · feedback analytics |
-| `POST /api/admin/v1/feedback/categories/export` | `app/admin_api/pwa_feedback_analytics.py:257` | PWA | F · feedback analytics |
-| `POST /api/admin/v1/auth/google/start` | `app/admin_api/pwa_google_transport.py:92` | PWA | B · enrollment |
-| `GET /api/admin/v1/auth/google/callback` | `app/admin_api/pwa_google_transport.py:132` | PWA | B · enrollment |
-| `GET /api/admin/v1/auth/telegram/status` | `app/admin_api/pwa_google_transport.py:190` | PWA | B · enrollment |
-| `POST /api/admin/v1/hsk30/read` | `app/admin_api/pwa_hsk30_settings.py:231` | PWA | E · course settings |
-| `POST /api/admin/v1/hsk30/analytics` | `app/admin_api/pwa_hsk30_settings.py:235` | PWA | F · HSK 3.0 |
-| `POST /api/admin/v1/hsk30/prepare` | `app/admin_api/pwa_hsk30_settings.py:239` | PWA | E · course settings |
-| `POST /api/admin/v1/hsk30/save` | `app/admin_api/pwa_hsk30_settings.py:243` | PWA | E · course settings |
-| `GET /api/admin/v1/inbox/android/{report_id}/attachment` | `app/admin_api/pwa_inbox_attachments.py:69` | PWA | G · inbox attachment |
-| `GET /api/admin/v1/inbox/{source}/{item_id}/attachment` | `app/admin_api/pwa_inbox_attachments.py:113` | PWA | G · inbox attachment |
-| `POST /api/admin/v1/inbox/mark-all-read` | `app/admin_api/pwa_inbox_triage.py:313` | PWA | G · inbox triage |
-| `POST /api/admin/v1/inbox/triage` | `app/admin_api/pwa_inbox_triage.py:338` | PWA | G · inbox triage |
-| `POST /api/admin/v1/lava/read` | `app/admin_api/pwa_lava.py:498` | PWA | C · regional provider |
-| `POST /api/admin/v1/lava/catalog` | `app/admin_api/pwa_lava.py:502` | PWA | C · regional provider |
-| `POST /api/admin/v1/lava/prepare` | `app/admin_api/pwa_lava.py:506` | PWA | C · regional provider |
-| `POST /api/admin/v1/lava/save` | `app/admin_api/pwa_lava.py:510` | PWA | C · regional provider |
-| `POST /api/admin/v1/lava/prepare-action` | `app/admin_api/pwa_lava.py:514` | PWA | C · regional provider |
-| `POST /api/admin/v1/lava/action` | `app/admin_api/pwa_lava.py:518` | PWA | C · regional provider |
-| `POST /api/admin/v1/limits/read` | `app/admin_api/pwa_limits.py:196` | PWA | A · shared quotas |
-| `POST /api/admin/v1/limits/prepare` | `app/admin_api/pwa_limits.py:200` | PWA | A · shared quotas |
-| `POST /api/admin/v1/limits/save` | `app/admin_api/pwa_limits.py:204` | PWA | A · shared quotas |
-| `POST /api/internal/admin-pwa/analytics/refresh` | `app/admin_api/pwa_manual_aggregate_refresh.py:96` | PWA · internal | F · internal only, not cookie / MCP |
-| `POST /api/admin/v1/marketing/read` | `app/admin_api/pwa_marketing.py:976` | PWA | E · marketing settings |
-| `POST /api/admin/v1/marketing/prepare` | `app/admin_api/pwa_marketing.py:980` | PWA | E · marketing settings |
-| `POST /api/admin/v1/marketing/media/save` | `app/admin_api/pwa_marketing.py:984` | PWA | E · marketing settings |
-| `POST /api/admin/v1/marketing/save` | `app/admin_api/pwa_marketing.py:1079` | PWA | E · marketing settings |
-| `GET /oauth/authorize` | `app/admin_api/pwa_mcp_consent_transport.py:96` | PWA · MCP | B · MCP consent |
-| `POST /oauth/authorize` | `app/admin_api/pwa_mcp_consent_transport.py:141` | PWA · MCP | B · MCP consent |
-| `GET /.well-known/oauth-protected-resource` | `app/admin_api/pwa_mcp_http.py:187` | PWA · MCP | B · read-only MCP transport |
-| `GET /.well-known/oauth-authorization-server` | `app/admin_api/pwa_mcp_http.py:199` | PWA · MCP | B · read-only MCP transport |
-| `POST /oauth/token` | `app/admin_api/pwa_mcp_http.py:220` | PWA · MCP | B · read-only MCP transport |
-| `GET /mcp` | `app/admin_api/pwa_mcp_http.py:260` | PWA · MCP | B · unsupported method (405 when active) |
-| `DELETE /mcp` | `app/admin_api/pwa_mcp_http.py:267` | PWA · MCP | B · unsupported method (405 when active) |
-| `POST /mcp` | `app/admin_api/pwa_mcp_http.py:274` | PWA · MCP | B · read-only MCP transport |
-| `GET /api/admin/v1/mcp/authorizations` | `app/admin_api/pwa_mcp_management.py:131` | PWA · MCP | B · MCP access |
-| `POST /api/admin/v1/mcp/authorizations/revoke` | `app/admin_api/pwa_mcp_management.py:157` | PWA · MCP | B · MCP access |
-| `POST /api/admin/v1/notifications/read` | `app/admin_api/pwa_notifications.py:262` | PWA | D · notice settings |
-| `POST /api/admin/v1/notifications/prepare` | `app/admin_api/pwa_notifications.py:264` | PWA | D · notice settings |
-| `POST /api/admin/v1/notifications/save` | `app/admin_api/pwa_notifications.py:266` | PWA | D · notice settings |
-| `POST /api/admin/v1/messages/read` | `app/admin_api/pwa_outbound.py:546` | PWA | D · outbound |
-| `POST /api/admin/v1/messages/prepare` | `app/admin_api/pwa_outbound.py:548` | PWA | D · outbound |
-| `POST /api/admin/v1/messages/save` | `app/admin_api/pwa_outbound.py:550` | PWA | D · outbound |
-| `POST /api/admin/v1/messages/run` | `app/admin_api/pwa_outbound.py:556` | PWA | D · outbound |
-| `POST /api/admin/v1/messages/stop` | `app/admin_api/pwa_outbound.py:562` | PWA | D · outbound |
-| `POST /api/admin/v1/messages/prepare-control` | `app/admin_api/pwa_outbound.py:564` | PWA | D · outbound |
-| `POST /api/admin/v1/messages/control` | `app/admin_api/pwa_outbound.py:566` | PWA | D · outbound |
-| `POST /api/admin/v1/partner-payouts/read` | `app/admin_api/pwa_partner_payouts.py:195` | PWA | C · partner payouts |
-| `POST /api/admin/v1/partner-payouts/prepare` | `app/admin_api/pwa_partner_payouts.py:197` | PWA | C · partner payouts |
-| `POST /api/admin/v1/partner-payouts/save` | `app/admin_api/pwa_partner_payouts.py:199` | PWA | C · partner payouts |
-| `POST /api/admin/v1/partners/read` | `app/admin_api/pwa_partners.py:255` | PWA | A · partner management, not rates |
-| `POST /api/admin/v1/partners/prepare` | `app/admin_api/pwa_partners.py:258` | PWA | A · partner management, not rates |
-| `POST /api/admin/v1/partners/save` | `app/admin_api/pwa_partners.py:261` | PWA | A · partner management, not rates |
-| `POST /api/admin/v1/payment-qr/read` | `app/admin_api/pwa_payment_qr.py:411` | PWA | C · payment QR |
-| `POST /api/admin/v1/payment-qr/prepare` | `app/admin_api/pwa_payment_qr.py:415` | PWA | C · payment QR |
-| `POST /api/admin/v1/payment-qr/media/save` | `app/admin_api/pwa_payment_qr.py:419` | PWA | C · payment QR |
-| `GET /api/admin/v1/payments/{payment_id}/receipt` | `app/admin_api/pwa_payment_receipts.py:45` | PWA | C · receipt preview |
-| `POST /api/admin/v1/payment-deliveries/read` | `app/admin_api/pwa_payment_reconciliation.py:178` | PWA | C · delivery reconciliation |
-| `POST /api/admin/v1/payment-deliveries/prepare` | `app/admin_api/pwa_payment_reconciliation.py:180` | PWA | C · delivery reconciliation |
-| `POST /api/admin/v1/payment-deliveries/save` | `app/admin_api/pwa_payment_reconciliation.py:182` | PWA | C · delivery reconciliation |
-| `POST /api/admin/v1/payments/inspect-review` | `app/admin_api/pwa_payment_review_transport.py:66` | PWA | C · payment review |
-| `POST /api/admin/v1/payments/prepare-review` | `app/admin_api/pwa_payment_review_transport.py:70` | PWA | C · payment review |
-| `POST /api/admin/v1/payments/review` | `app/admin_api/pwa_payment_review_transport.py:74` | PWA | C · payment review |
-| `POST /api/admin/v1/partner-payouts/{payout_id}/proof` | `app/admin_api/pwa_payout_completion.py:221` | PWA | C · payout proof / completion |
-| `GET /api/admin/v1/payout-proofs/{proof_id}` | `app/admin_api/pwa_payout_completion.py:258` | PWA | C · payout proof / completion |
-| `POST /api/admin/v1/partner-payouts/prepare-completion` | `app/admin_api/pwa_payout_completion.py:307` | PWA | C · payout proof / completion |
-| `POST /api/admin/v1/partner-payouts/complete` | `app/admin_api/pwa_payout_completion.py:312` | PWA | C · payout proof / completion |
-| `POST /api/admin/v1/portfolio/read` | `app/admin_api/pwa_portfolio.py:165` | PWA | A · manual ledger, add only |
-| `POST /api/admin/v1/portfolio/prepare` | `app/admin_api/pwa_portfolio.py:168` | PWA | A · manual ledger, add only |
-| `POST /api/admin/v1/portfolio/save` | `app/admin_api/pwa_portfolio.py:171` | PWA | A · manual ledger, add only |
-| `POST /api/admin/v1/push/list` | `app/admin_api/pwa_push.py:235` | PWA | B · administrator devices |
-| `POST /api/admin/v1/push/subscribe` | `app/admin_api/pwa_push.py:239` | PWA | B · administrator devices |
-| `POST /api/admin/v1/push/revoke` | `app/admin_api/pwa_push.py:243` | PWA | B · administrator devices |
-| `POST /api/admin/v1/statistics` | `app/admin_api/pwa_read.py:506` | PWA | F · statistics |
-| `POST /api/admin/v1/statistics/export` | `app/admin_api/pwa_read.py:510` | PWA | F · export |
-| `POST /api/admin/v1/users/search` | `app/admin_api/pwa_read.py:514` | PWA | F · directory |
-| `POST /api/admin/v1/users/detail` | `app/admin_api/pwa_read.py:518` | PWA | A · profile |
-| `POST /api/admin/v1/users/payments` | `app/admin_api/pwa_read.py:522` | PWA | C · payment history |
-| `POST /api/admin/v1/feedback/list` | `app/admin_api/pwa_read.py:526` | PWA | F · feedback |
-| `POST /api/admin/v1/inbox/list` | `app/admin_api/pwa_read.py:530` | PWA | G · inbox |
-| `POST /api/admin/v1/inbox/feedback-detail` | `app/admin_api/pwa_read.py:534` | PWA | G · inbox |
-| `POST /api/admin/v1/inbox/unread-count` | `app/admin_api/pwa_read.py:538` | PWA | G · inbox |
-| `POST /api/admin/v1/payments/list` | `app/admin_api/pwa_read.py:542` | PWA | C · payment review |
-| `POST /api/admin/v1/settings/read` | `app/admin_api/pwa_settings.py:363` | PWA | E · settings incl. Learning Loop; C · payment details |
-| `POST /api/admin/v1/settings/prepare` | `app/admin_api/pwa_settings.py:367` | PWA | E · settings incl. Learning Loop; C · payment details |
-| `POST /api/admin/v1/settings/save` | `app/admin_api/pwa_settings.py:371` | PWA | E · settings incl. Learning Loop; C · payment details |
-| `POST /api/admin/v1/auth/step-up/options` | `app/admin_api/pwa_step_up_transport.py:29` | PWA | B · step-up |
-| `POST /api/admin/v1/auth/step-up/verify` | `app/admin_api/pwa_step_up_transport.py:61` | PWA | B · step-up |
-| `POST /api/admin/v1/subscription-prices/read` | `app/admin_api/pwa_subscription_prices.py:234` | PWA | A · shared prices, not FX controls |
-| `POST /api/admin/v1/subscription-prices/prepare` | `app/admin_api/pwa_subscription_prices.py:238` | PWA | A · shared prices, not FX controls |
-| `POST /api/admin/v1/subscription-prices/save` | `app/admin_api/pwa_subscription_prices.py:242` | PWA | A · shared prices, not FX controls |
-| `POST /api/admin/v1/users/prepare-management` | `app/admin_api/pwa_user_management.py:195` | PWA | A · user management |
-| `POST /api/admin/v1/users/manage` | `app/admin_api/pwa_user_management.py:199` | PWA | A · user management |
-| `POST /api/admin/v1/auth/passkey/login/options` | `app/admin_api/pwa_webauthn_login_transport.py:37` | PWA | B · passkey session |
-| `POST /api/admin/v1/auth/passkey/login/verify` | `app/admin_api/pwa_webauthn_login_transport.py:64` | PWA | B · passkey session |
-| `POST /api/admin/v1/auth/logout` | `app/admin_api/pwa_webauthn_login_transport.py:100` | PWA | B · passkey session |
-| `POST /api/admin/v1/auth/passkey/register/options` | `app/admin_api/pwa_webauthn_transport.py:60` | PWA | B · passkey enrollment |
-| `POST /api/admin/v1/auth/passkey/register/verify` | `app/admin_api/pwa_webauthn_transport.py:91` | PWA | B · passkey enrollment |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `POST /api/admin/v1/users/prepare-access` | `app/admin_api/pwa_access_grants.py:157` | PWA | C · manual grants | C06 · L60 | existing PWA baseline |
+| `POST /api/admin/v1/users/grant-access` | `app/admin_api/pwa_access_grants.py:161` | PWA | C · manual grants | C06 · L61 | existing PWA baseline |
+| `POST /api/admin/v1/analytics` | `app/admin_api/pwa_analytics_transport.py:63` | PWA | F · analytics | C39 · L62 | existing PWA baseline |
+| `POST /api/admin/v1/analytics/export` | `app/admin_api/pwa_analytics_transport.py:67` | PWA | F · analytics | C39 · source W0-R2 | existing PWA baseline |
+| `GET /admin` | `app/admin_api/pwa_bootstrap.py:75` | PWA | G · shell | C43 · L63 | existing PWA baseline |
+| `GET /admin/` | `app/admin_api/pwa_bootstrap.py:81` | PWA | G · shell | C43 · L64 | existing PWA baseline |
+| `GET /admin/assets/{filename}` | `app/admin_api/pwa_bootstrap.py:93` | PWA | G · shell | C43 · L65 | existing PWA baseline |
+| `GET /admin/manifest.webmanifest` | `app/admin_api/pwa_bootstrap.py:104` | PWA | G · shell | C43 · L66 | existing PWA baseline |
+| `GET /admin/sw.js` | `app/admin_api/pwa_bootstrap.py:118` | PWA | G · shell | C43 · L67 | existing PWA baseline |
+| `GET /api/admin/v1/me` | `app/admin_api/pwa_bootstrap.py:131` | PWA | B · session | C01 · L68 | existing PWA baseline |
+| `POST /api/admin/v1/campaign-assets` | `app/admin_api/pwa_campaign_assets.py:183` | PWA | D · campaign media | C08, C09, C13, C15 · L69 | existing PWA baseline |
+| `GET /api/admin/v1/campaign-assets/{asset_id}` | `app/admin_api/pwa_campaign_assets.py:258` | PWA | D · campaign media | C08, C09, C13, C15 · L70 | existing PWA baseline |
+| `POST /api/admin/v1/campaigns/read` | `app/admin_api/pwa_campaigns.py:647` | PWA | D · campaign delivery; E · creative / discount | C09, C13, C15 · L71 | existing PWA baseline |
+| `POST /api/admin/v1/campaigns/prepare` | `app/admin_api/pwa_campaigns.py:651` | PWA | D · campaign delivery; E · creative / discount | C09, C13, C15 · L72 | existing PWA baseline |
+| `POST /api/admin/v1/campaigns/save` | `app/admin_api/pwa_campaigns.py:655` | PWA | D · campaign delivery; E · creative / discount | C09, C13, C15 · L73 | existing PWA baseline |
+| `POST /api/admin/v1/channels/read` | `app/admin_api/pwa_channels.py:249` | PWA | E · required Telegram channels | C38 · L74 | existing PWA baseline |
+| `POST /api/admin/v1/channels/prepare` | `app/admin_api/pwa_channels.py:252` | PWA | E · required Telegram channels | C38 · L75 | existing PWA baseline |
+| `POST /api/admin/v1/channels/save` | `app/admin_api/pwa_channels.py:255` | PWA | E · required Telegram channels | C38 · L76 | existing PWA baseline |
+| `POST /api/admin/v1/course-access/read` | `app/admin_api/pwa_course_access.py:193` | PWA | A · course access | C31 · L77 | existing PWA baseline |
+| `POST /api/admin/v1/course-access/prepare` | `app/admin_api/pwa_course_access.py:197` | PWA | A · course access | C31 · L78 | existing PWA baseline |
+| `POST /api/admin/v1/course-access/save` | `app/admin_api/pwa_course_access.py:201` | PWA | A · course access | C31 · L79 | existing PWA baseline |
+| `POST /api/admin/v1/auth/telegram/complete` | `app/admin_api/pwa_enrollment_transport.py:44` | PWA | B · enrollment | C01 · L80 | existing PWA baseline |
+| `POST /api/admin/v1/feedback/categories` | `app/admin_api/pwa_feedback_analytics.py:253` | PWA | F · feedback analytics | C41 · L81 | existing PWA baseline |
+| `POST /api/admin/v1/feedback/categories/export` | `app/admin_api/pwa_feedback_analytics.py:257` | PWA | F · feedback analytics | C41 · L82 | existing PWA baseline |
+| `POST /api/admin/v1/auth/google/start` | `app/admin_api/pwa_google_transport.py:92` | PWA | B · enrollment | C01 · L83 | existing PWA baseline |
+| `GET /api/admin/v1/auth/google/callback` | `app/admin_api/pwa_google_transport.py:132` | PWA | B · enrollment | C01 · L84 | existing PWA baseline |
+| `GET /api/admin/v1/auth/telegram/status` | `app/admin_api/pwa_google_transport.py:190` | PWA | B · enrollment | C01 · L85 | existing PWA baseline |
+| `POST /api/admin/v1/hsk30/read` | `app/admin_api/pwa_hsk30_settings.py:231` | PWA | E · course settings | C32 · L86 | existing PWA baseline |
+| `POST /api/admin/v1/hsk30/analytics` | `app/admin_api/pwa_hsk30_settings.py:235` | PWA | F · HSK 3.0 | C32 · L87 | existing PWA baseline |
+| `POST /api/admin/v1/hsk30/prepare` | `app/admin_api/pwa_hsk30_settings.py:239` | PWA | E · course settings | C32 · L88 | existing PWA baseline |
+| `POST /api/admin/v1/hsk30/save` | `app/admin_api/pwa_hsk30_settings.py:243` | PWA | E · course settings | C32 · L89 | existing PWA baseline |
+| `GET /api/admin/v1/inbox/android/{report_id}/attachment` | `app/admin_api/pwa_inbox_attachments.py:69` | PWA | G · inbox attachment | C22 · L90 | existing PWA baseline |
+| `GET /api/admin/v1/inbox/{source}/{item_id}/attachment` | `app/admin_api/pwa_inbox_attachments.py:113` | PWA | G · inbox attachment | C22 · L91 | existing PWA baseline |
+| `POST /api/admin/v1/inbox/mark-all-read` | `app/admin_api/pwa_inbox_triage.py:313` | PWA | G · inbox triage | C22 · L92 | existing PWA baseline |
+| `POST /api/admin/v1/inbox/triage` | `app/admin_api/pwa_inbox_triage.py:338` | PWA | G · inbox triage | C22 · L93 | existing PWA baseline |
+| `POST /api/admin/v1/lava/read` | `app/admin_api/pwa_lava.py:498` | PWA | C · regional provider | C29 · L94 | existing PWA baseline |
+| `POST /api/admin/v1/lava/catalog` | `app/admin_api/pwa_lava.py:502` | PWA | C · regional provider | C29 · L95 | existing PWA baseline |
+| `POST /api/admin/v1/lava/prepare` | `app/admin_api/pwa_lava.py:506` | PWA | C · regional provider | C29 · L96 | existing PWA baseline |
+| `POST /api/admin/v1/lava/save` | `app/admin_api/pwa_lava.py:510` | PWA | C · regional provider | C29 · L97 | existing PWA baseline |
+| `POST /api/admin/v1/lava/prepare-action` | `app/admin_api/pwa_lava.py:514` | PWA | C · regional provider | C29 · L98 | existing PWA baseline |
+| `POST /api/admin/v1/lava/action` | `app/admin_api/pwa_lava.py:518` | PWA | C · regional provider | C29 · L99 | existing PWA baseline |
+| `POST /api/admin/v1/limits/read` | `app/admin_api/pwa_limits.py:196` | PWA | A · shared quotas | C33 · L100 | existing PWA baseline |
+| `POST /api/admin/v1/limits/prepare` | `app/admin_api/pwa_limits.py:200` | PWA | A · shared quotas | C33 · L101 | existing PWA baseline |
+| `POST /api/admin/v1/limits/save` | `app/admin_api/pwa_limits.py:204` | PWA | A · shared quotas | C33 · L102 | existing PWA baseline |
+| `POST /api/internal/admin-pwa/analytics/refresh` | `app/admin_api/pwa_manual_aggregate_refresh.py:96` | PWA · internal | F · internal only, not cookie / MCP | C40 · L103 | existing PWA baseline |
+| `POST /api/admin/v1/marketing/read` | `app/admin_api/pwa_marketing.py:976` | PWA | E · marketing settings | C08, C10, C12, C34 · L104 | existing PWA baseline |
+| `POST /api/admin/v1/marketing/prepare` | `app/admin_api/pwa_marketing.py:980` | PWA | E · marketing settings | C08, C10, C12, C34 · L105 | existing PWA baseline |
+| `POST /api/admin/v1/marketing/media/save` | `app/admin_api/pwa_marketing.py:984` | PWA | E · marketing settings | C08, C10, C12, C34 · L106 | existing PWA baseline |
+| `POST /api/admin/v1/marketing/save` | `app/admin_api/pwa_marketing.py:1079` | PWA | E · marketing settings | C08, C10, C12, C34 · L107 | existing PWA baseline |
+| `GET /oauth/authorize` | `app/admin_api/pwa_mcp_consent_transport.py:96` | PWA · MCP | B · MCP consent | C03 · L108 | existing PWA baseline |
+| `POST /oauth/authorize` | `app/admin_api/pwa_mcp_consent_transport.py:141` | PWA · MCP | B · MCP consent | C03 · L109 | existing PWA baseline |
+| `GET /.well-known/oauth-protected-resource` | `app/admin_api/pwa_mcp_http.py:187` | PWA · MCP | B · read-only MCP transport | C03 · L110 | existing PWA baseline |
+| `GET /.well-known/oauth-authorization-server` | `app/admin_api/pwa_mcp_http.py:199` | PWA · MCP | B · read-only MCP transport | C03 · L111 | existing PWA baseline |
+| `POST /oauth/token` | `app/admin_api/pwa_mcp_http.py:220` | PWA · MCP | B · read-only MCP transport | C03 · L112 | existing PWA baseline |
+| `GET /mcp` | `app/admin_api/pwa_mcp_http.py:260` | PWA · MCP | B · unsupported method (405 when active) | C03 · L113 | existing PWA baseline |
+| `DELETE /mcp` | `app/admin_api/pwa_mcp_http.py:267` | PWA · MCP | B · unsupported method (405 when active) | C03 · L114 | existing PWA baseline |
+| `POST /mcp` | `app/admin_api/pwa_mcp_http.py:274` | PWA · MCP | B · read-only MCP transport | C03 · L115 | existing PWA baseline |
+| `GET /api/admin/v1/mcp/authorizations` | `app/admin_api/pwa_mcp_management.py:131` | PWA · MCP | B · MCP access | C03 · L116 | existing PWA baseline |
+| `POST /api/admin/v1/mcp/authorizations/revoke` | `app/admin_api/pwa_mcp_management.py:157` | PWA · MCP | B · MCP access | C03 · L117 | existing PWA baseline |
+| `POST /api/admin/v1/notifications/read` | `app/admin_api/pwa_notifications.py:262` | PWA | D · notice settings | C20, C21 · L118 | existing PWA baseline |
+| `POST /api/admin/v1/notifications/prepare` | `app/admin_api/pwa_notifications.py:264` | PWA | D · notice settings | C20, C21 · L119 | existing PWA baseline |
+| `POST /api/admin/v1/notifications/save` | `app/admin_api/pwa_notifications.py:266` | PWA | D · notice settings | C20, C21 · L120 | existing PWA baseline |
+| `POST /api/admin/v1/messages/read` | `app/admin_api/pwa_outbound.py:546` | PWA | D · outbound | C07 · L121 | existing PWA baseline |
+| `POST /api/admin/v1/messages/prepare` | `app/admin_api/pwa_outbound.py:548` | PWA | D · outbound | C07 · L122 | existing PWA baseline |
+| `POST /api/admin/v1/messages/save` | `app/admin_api/pwa_outbound.py:550` | PWA | D · outbound | C07 · L123 | existing PWA baseline |
+| `POST /api/admin/v1/messages/run` | `app/admin_api/pwa_outbound.py:556` | PWA | D · outbound | C07 · L124 | existing PWA baseline |
+| `POST /api/admin/v1/messages/stop` | `app/admin_api/pwa_outbound.py:562` | PWA | D · outbound | C07 · L125 | existing PWA baseline |
+| `POST /api/admin/v1/messages/prepare-control` | `app/admin_api/pwa_outbound.py:564` | PWA | D · outbound | C07 · L126 | existing PWA baseline |
+| `POST /api/admin/v1/messages/control` | `app/admin_api/pwa_outbound.py:566` | PWA | D · outbound | C07 · L127 | existing PWA baseline |
+| `POST /api/admin/v1/partner-payouts/read` | `app/admin_api/pwa_partner_payouts.py:195` | PWA | C · partner payouts | C18 · L128 | existing PWA baseline |
+| `POST /api/admin/v1/partner-payouts/prepare` | `app/admin_api/pwa_partner_payouts.py:197` | PWA | C · partner payouts | C18 · L129 | existing PWA baseline |
+| `POST /api/admin/v1/partner-payouts/save` | `app/admin_api/pwa_partner_payouts.py:199` | PWA | C · partner payouts | C18 · L130 | existing PWA baseline |
+| `POST /api/admin/v1/partners/read` | `app/admin_api/pwa_partners.py:255` | PWA | A · partner management, not rates | C16 · L131 | existing PWA baseline |
+| `POST /api/admin/v1/partners/prepare` | `app/admin_api/pwa_partners.py:258` | PWA | A · partner management, not rates | C16 · L132 | existing PWA baseline |
+| `POST /api/admin/v1/partners/save` | `app/admin_api/pwa_partners.py:261` | PWA | A · partner management, not rates | C16 · L133 | existing PWA baseline |
+| `POST /api/admin/v1/payment-qr/read` | `app/admin_api/pwa_payment_qr.py:411` | PWA | C · payment QR | C25 · L134 | existing PWA baseline |
+| `POST /api/admin/v1/payment-qr/prepare` | `app/admin_api/pwa_payment_qr.py:415` | PWA | C · payment QR | C25 · L135 | existing PWA baseline |
+| `POST /api/admin/v1/payment-qr/media/save` | `app/admin_api/pwa_payment_qr.py:419` | PWA | C · payment QR | C25 · L136 | existing PWA baseline |
+| `GET /api/admin/v1/payments/{payment_id}/receipt` | `app/admin_api/pwa_payment_receipts.py:45` | PWA | C · receipt preview | C24 · L137 | existing PWA baseline |
+| `POST /api/admin/v1/payment-deliveries/read` | `app/admin_api/pwa_payment_reconciliation.py:178` | PWA | C · delivery reconciliation | C26 · L138 | existing PWA baseline |
+| `POST /api/admin/v1/payment-deliveries/prepare` | `app/admin_api/pwa_payment_reconciliation.py:180` | PWA | C · delivery reconciliation | C26 · L139 | existing PWA baseline |
+| `POST /api/admin/v1/payment-deliveries/save` | `app/admin_api/pwa_payment_reconciliation.py:182` | PWA | C · delivery reconciliation | C26 · L140 | existing PWA baseline |
+| `POST /api/admin/v1/payments/inspect-review` | `app/admin_api/pwa_payment_review_transport.py:66` | PWA | C · payment review | C24 · L141 | existing PWA baseline |
+| `POST /api/admin/v1/payments/prepare-review` | `app/admin_api/pwa_payment_review_transport.py:70` | PWA | C · payment review | C24 · L142 | existing PWA baseline |
+| `POST /api/admin/v1/payments/review` | `app/admin_api/pwa_payment_review_transport.py:74` | PWA | C · payment review | C24 · L143 | existing PWA baseline |
+| `POST /api/admin/v1/partner-payouts/{payout_id}/proof` | `app/admin_api/pwa_payout_completion.py:221` | PWA | C · payout proof / completion | C19 · L144 | existing PWA baseline |
+| `GET /api/admin/v1/payout-proofs/{proof_id}` | `app/admin_api/pwa_payout_completion.py:258` | PWA | C · payout proof / completion | C19 · L145 | existing PWA baseline |
+| `POST /api/admin/v1/partner-payouts/prepare-completion` | `app/admin_api/pwa_payout_completion.py:307` | PWA | C · payout proof / completion | C19 · L146 | existing PWA baseline |
+| `POST /api/admin/v1/partner-payouts/complete` | `app/admin_api/pwa_payout_completion.py:312` | PWA | C · payout proof / completion | C19 · L147 | existing PWA baseline |
+| `POST /api/admin/v1/portfolio/read` | `app/admin_api/pwa_portfolio.py:165` | PWA | A · manual ledger, add only | C30 · L148 | existing PWA baseline |
+| `POST /api/admin/v1/portfolio/prepare` | `app/admin_api/pwa_portfolio.py:168` | PWA | A · manual ledger, add only | C30 · L149 | existing PWA baseline |
+| `POST /api/admin/v1/portfolio/save` | `app/admin_api/pwa_portfolio.py:171` | PWA | A · manual ledger, add only | C30 · L150 | existing PWA baseline |
+| `POST /api/admin/v1/push/list` | `app/admin_api/pwa_push.py:235` | PWA | B · administrator devices | C23 · L151 | existing PWA baseline |
+| `POST /api/admin/v1/push/subscribe` | `app/admin_api/pwa_push.py:239` | PWA | B · administrator devices | C23 · L152 | existing PWA baseline |
+| `POST /api/admin/v1/push/revoke` | `app/admin_api/pwa_push.py:243` | PWA | B · administrator devices | C23 · L153 | existing PWA baseline |
+| `POST /api/admin/v1/statistics` | `app/admin_api/pwa_read.py:506` | PWA | F · statistics | C39 · L154 | existing PWA baseline |
+| `POST /api/admin/v1/statistics/export` | `app/admin_api/pwa_read.py:510` | PWA | F · export | C39 · L155 | existing PWA baseline |
+| `POST /api/admin/v1/users/search` | `app/admin_api/pwa_read.py:514` | PWA | F · directory | C04 · L156 | existing PWA baseline |
+| `POST /api/admin/v1/users/detail` | `app/admin_api/pwa_read.py:518` | PWA | A · profile | C04 · L157 | existing PWA baseline |
+| `POST /api/admin/v1/users/payments` | `app/admin_api/pwa_read.py:522` | PWA | C · payment history | C04, C24 · L158 | existing PWA baseline |
+| `POST /api/admin/v1/feedback/list` | `app/admin_api/pwa_read.py:526` | PWA | F · feedback | C22, C41 · L159 | existing PWA baseline |
+| `POST /api/admin/v1/inbox/list` | `app/admin_api/pwa_read.py:530` | PWA | G · inbox | C22 · L160 | existing PWA baseline |
+| `POST /api/admin/v1/inbox/feedback-detail` | `app/admin_api/pwa_read.py:534` | PWA | G · inbox | C22 · L161 | existing PWA baseline |
+| `POST /api/admin/v1/inbox/unread-count` | `app/admin_api/pwa_read.py:538` | PWA | G · inbox | C22 · L162 | existing PWA baseline |
+| `POST /api/admin/v1/payments/list` | `app/admin_api/pwa_read.py:542` | PWA | C · payment review | C24 · L163 | existing PWA baseline |
+| `POST /api/admin/v1/settings/read` | `app/admin_api/pwa_settings.py:363` | PWA | E · settings incl. Learning Loop; C · payment details | C28, C34, C35, C36, C37 · L164 | existing PWA baseline |
+| `POST /api/admin/v1/settings/prepare` | `app/admin_api/pwa_settings.py:367` | PWA | E · settings incl. Learning Loop; C · payment details | C28, C34, C35, C36, C37 · L165 | existing PWA baseline |
+| `POST /api/admin/v1/settings/save` | `app/admin_api/pwa_settings.py:371` | PWA | E · settings incl. Learning Loop; C · payment details | C28, C34, C35, C36, C37 · L166 | existing PWA baseline |
+| `POST /api/admin/v1/auth/step-up/options` | `app/admin_api/pwa_step_up_transport.py:29` | PWA | B · step-up | C02 · L167 | existing PWA baseline |
+| `POST /api/admin/v1/auth/step-up/verify` | `app/admin_api/pwa_step_up_transport.py:61` | PWA | B · step-up | C02 · L168 | existing PWA baseline |
+| `POST /api/admin/v1/subscription-prices/read` | `app/admin_api/pwa_subscription_prices.py:234` | PWA | A · shared prices, not FX controls | C27 · L169 | existing PWA baseline |
+| `POST /api/admin/v1/subscription-prices/prepare` | `app/admin_api/pwa_subscription_prices.py:238` | PWA | A · shared prices, not FX controls | C27 · L170 | existing PWA baseline |
+| `POST /api/admin/v1/subscription-prices/save` | `app/admin_api/pwa_subscription_prices.py:242` | PWA | A · shared prices, not FX controls | C27 · L171 | existing PWA baseline |
+| `POST /api/admin/v1/users/prepare-management` | `app/admin_api/pwa_user_management.py:195` | PWA | A · user management | C05 · L172 | existing PWA baseline |
+| `POST /api/admin/v1/users/manage` | `app/admin_api/pwa_user_management.py:199` | PWA | A · user management | C05 · L173 | existing PWA baseline |
+| `POST /api/admin/v1/auth/passkey/login/options` | `app/admin_api/pwa_webauthn_login_transport.py:37` | PWA | B · passkey session | C01, C02 · L174 | existing PWA baseline |
+| `POST /api/admin/v1/auth/passkey/login/verify` | `app/admin_api/pwa_webauthn_login_transport.py:64` | PWA | B · passkey session | C01, C02 · L175 | existing PWA baseline |
+| `POST /api/admin/v1/auth/logout` | `app/admin_api/pwa_webauthn_login_transport.py:100` | PWA | B · passkey session | C01, C02 · L176 | existing PWA baseline |
+| `POST /api/admin/v1/auth/passkey/register/options` | `app/admin_api/pwa_webauthn_transport.py:60` | PWA | B · passkey enrollment | C01, C02 · L177 | existing PWA baseline |
+| `POST /api/admin/v1/auth/passkey/register/verify` | `app/admin_api/pwa_webauthn_transport.py:91` | PWA | B · passkey enrollment | C01, C02 · L178 | existing PWA baseline |
 
 ### Telegram · admin.py (46)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `message(Command('admin'))` | `app/bot/handlers/admin.py:1119` | legacy · Telegram | A · legacy menu |
-| `callback_query(F.data == 'adm:entry')` | `app/bot/handlers/admin.py:1130` | legacy · Telegram | A · legacy menu |
-| `callback_query(F.data == 'adm:menu')` | `app/bot/handlers/admin.py:1145` | legacy · Telegram | A · legacy menu |
-| `callback_query(F.data == 'adm:portfolio')` | `app/bot/handlers/admin.py:1160` | legacy · Telegram | A · manual ledger |
-| `callback_query(F.data == 'adm:user_search_info')` | `app/bot/handlers/admin.py:1178` | legacy · Telegram | F · directory |
-| `message(Command('user'))` | `app/bot/handlers/admin.py:1194` | legacy · Telegram | F · directory |
-| `callback_query(F.data == 'adm:prices')` | `app/bot/handlers/admin.py:1223` | legacy · Telegram | A · shared prices |
-| `callback_query(F.data.startswith('adm:price_set:'))` | `app/bot/handlers/admin.py:1238` | legacy · Telegram | A · shared prices |
-| `message(StateFilter(AdminPriceStates.waiting_amount))` | `app/bot/handlers/admin.py:1268` | legacy · Telegram | A · shared prices |
-| `message(StateFilter(AdminPriceStates.waiting_qr_code), F.photo)` | `app/bot/handlers/admin.py:1335` | legacy · Telegram | C · QR media |
-| `message(StateFilter(AdminPriceStates.waiting_qr_code))` | `app/bot/handlers/admin.py:1388` | legacy · Telegram | C · QR media |
-| `callback_query(F.data.startswith('adm:visa_rate_auto:'))` | `app/bot/handlers/admin.py:1396` | legacy · Telegram | A · FX auto / manual |
-| `callback_query(F.data.startswith('adm:visa_rate_set:'))` | `app/bot/handlers/admin.py:1414` | legacy · Telegram | A · FX auto / manual |
-| `message(StateFilter(AdminPriceStates.waiting_rate))` | `app/bot/handlers/admin.py:1441` | legacy · Telegram | A · FX auto / manual |
-| `callback_query(F.data == 'adm:payment_details')` | `app/bot/handlers/admin.py:1481` | legacy · Telegram | C · payment details |
-| `message(StateFilter(AdminPriceStates.waiting_payment_details))` | `app/bot/handlers/admin.py:1502` | legacy · Telegram | C · payment details |
-| `callback_query(F.data.in_({'adm:help_settings', 'adm:support_contact'}))` | `app/bot/handlers/admin.py:1527` | legacy · Telegram | E · help settings |
-| `callback_query(F.data.startswith('adm:help_link:'))` | `app/bot/handlers/admin.py:1542` | legacy · Telegram | E · help settings |
-| `message(StateFilter(AdminHelpStates.waiting_link))` | `app/bot/handlers/admin.py:1582` | legacy · Telegram | E · help settings |
-| `callback_query(F.data == 'adm:channels')` | `app/bot/handlers/admin.py:1653` | legacy · Telegram | E · required Telegram channels |
-| `callback_query(F.data.startswith('adm:channels_mode:'))` | `app/bot/handlers/admin.py:1664` | legacy · Telegram | E · required Telegram channels |
-| `callback_query(F.data == 'adm:channel_add')` | `app/bot/handlers/admin.py:1678` | legacy · Telegram | E · required Telegram channels |
-| `message(StateFilter(AdminRequiredChannelStates.waiting_channel))` | `app/bot/handlers/admin.py:1698` | legacy · Telegram | E · required Telegram channels |
-| `callback_query(F.data.startswith('adm:channel_toggle:'))` | `app/bot/handlers/admin.py:1728` | legacy · Telegram | E · required Telegram channels |
-| `callback_query(F.data.startswith('adm:channel_delete:'))` | `app/bot/handlers/admin.py:1747` | legacy · Telegram | E · required Telegram channels |
-| `callback_query(F.data == 'adm:portfolio_history')` | `app/bot/handlers/admin.py:1763` | legacy · Telegram | A · manual ledger |
-| `callback_query(F.data.startswith('adm:portfolio_edit:'))` | `app/bot/handlers/admin.py:1780` | legacy · Telegram | A · portfolio edit (manual) |
-| `callback_query(F.data.startswith('adm:portfolio_edit_type:'))` | `app/bot/handlers/admin.py:1818` | legacy · Telegram | A · portfolio edit (manual) |
-| `callback_query(F.data == 'adm:portfolio_expense_info')` | `app/bot/handlers/admin.py:1864` | legacy · Telegram | A · manual ledger |
-| `callback_query(F.data == 'adm:portfolio_profit_info')` | `app/bot/handlers/admin.py:1877` | legacy · Telegram | A · manual ledger |
-| `callback_query(F.data == 'adm:portfolio_cancel')` | `app/bot/handlers/admin.py:1890` | legacy · Telegram | A · manual ledger |
-| `message(Command('portfolio_expense'))` | `app/bot/handlers/admin.py:1908` | legacy · Telegram | A · manual ledger |
-| `message(Command('portfolio_profit'))` | `app/bot/handlers/admin.py:1920` | legacy · Telegram | A · manual ledger |
-| `message(StateFilter(AdminPortfolioStates.waiting_amount))` | `app/bot/handlers/admin.py:1932` | legacy · Telegram | A · manual ledger |
-| `message(StateFilter(AdminPortfolioStates.waiting_reason))` | `app/bot/handlers/admin.py:1974` | legacy · Telegram | A · manual ledger |
-| `callback_query(F.data == 'adm:stats')` | `app/bot/handlers/admin.py:2060` | legacy · Telegram | F · statistics |
-| `callback_query(F.data == 'adm:feedback_stats')` | `app/bot/handlers/admin.py:2300` | legacy · Telegram | F · statistics |
-| `callback_query(F.data == 'adm:deleteuser_info')` | `app/bot/handlers/admin.py:2431` | legacy · Telegram | A · user management |
-| `message(StateFilter(AdminUserStates.waiting_delete_user_id))` | `app/bot/handlers/admin.py:2469` | legacy · Telegram | A · user management |
-| `message(Command('deleteuser'))` | `app/bot/handlers/admin.py:2526` | legacy · Telegram | A · user management |
-| `callback_query(F.data == 'adm:broadcast_info')` | `app/bot/handlers/admin.py:2551` | legacy · Telegram | D · broadcast |
-| `message(Command('broadcast_all'))` | `app/bot/handlers/admin.py:2560` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data == 'adm:giveaccess_info')` | `app/bot/handlers/admin.py:2585` | legacy · Telegram | C · manual grants |
-| `message(Command('audio_list'))` | `app/bot/handlers/admin.py:2603` | legacy · Telegram | Exclusion O10 · course audio management |
-| `message(F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin.py:2638` | legacy · Telegram | Exclusion O10 · course audio management |
-| `message(Command('giveaccess'))` | `app/bot/handlers/admin.py:2698` | legacy · Telegram | C · manual grants |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `message(Command('admin'))` | `app/bot/handlers/admin.py:1119` | legacy · Telegram | A · legacy menu | C43 · L231 | 2.9.1–3 · navigation cutover |
+| `callback_query(F.data == 'adm:entry')` | `app/bot/handlers/admin.py:1130` | legacy · Telegram | A · legacy menu | C43 · L232 | 2.9.1–3 · navigation cutover |
+| `callback_query(F.data == 'adm:menu')` | `app/bot/handlers/admin.py:1145` | legacy · Telegram | A · legacy menu | C43 · L233 | 2.9.1–3 · navigation cutover |
+| `callback_query(F.data == 'adm:portfolio')` | `app/bot/handlers/admin.py:1160` | legacy · Telegram | A · manual ledger | C30 · L234 | 2.6.1–3 · manual ledger parity |
+| `callback_query(F.data == 'adm:user_search_info')` | `app/bot/handlers/admin.py:1178` | legacy · Telegram | F · directory | C04 · L235 | 2.9.1 · verify directory; §7.1 |
+| `message(Command('user'))` | `app/bot/handlers/admin.py:1194` | legacy · Telegram | F · directory | C04 · L236 | 2.9.1 · verify directory; §7.1 |
+| `callback_query(F.data == 'adm:prices')` | `app/bot/handlers/admin.py:1223` | legacy · Telegram | A · shared prices | C27 · L237 | 2.9.1 · verify existing shared prices |
+| `callback_query(F.data.startswith('adm:price_set:'))` | `app/bot/handlers/admin.py:1238` | legacy · Telegram | A · shared prices | C27 · L238 | 2.9.1 · verify existing shared prices |
+| `message(StateFilter(AdminPriceStates.waiting_amount))` | `app/bot/handlers/admin.py:1268` | legacy · Telegram | A · shared prices | C27 · L239 | 2.9.1 · verify existing shared prices |
+| `message(StateFilter(AdminPriceStates.waiting_qr_code), F.photo)` | `app/bot/handlers/admin.py:1335` | legacy · Telegram | C · QR media | C25 · L240 | 2.9.1 · verify QR media; §4.1.3 |
+| `message(StateFilter(AdminPriceStates.waiting_qr_code))` | `app/bot/handlers/admin.py:1388` | legacy · Telegram | C · QR media | C25 · L241 | 2.9.1 · verify QR media; §4.1.3 |
+| `callback_query(F.data.startswith('adm:visa_rate_auto:'))` | `app/bot/handlers/admin.py:1396` | legacy · Telegram | A · FX auto / manual | C27 · L242 | 2.5.1–2 · FX parity |
+| `callback_query(F.data.startswith('adm:visa_rate_set:'))` | `app/bot/handlers/admin.py:1414` | legacy · Telegram | A · FX auto / manual | C27 · L243 | 2.5.1–2 · FX parity |
+| `message(StateFilter(AdminPriceStates.waiting_rate))` | `app/bot/handlers/admin.py:1441` | legacy · Telegram | A · FX auto / manual | C27 · L244 | 2.5.1–2 · FX parity |
+| `callback_query(F.data == 'adm:payment_details')` | `app/bot/handlers/admin.py:1481` | legacy · Telegram | C · payment details | C28 · L245 | 2.9.1 · verify existing checkout bank details |
+| `message(StateFilter(AdminPriceStates.waiting_payment_details))` | `app/bot/handlers/admin.py:1502` | legacy · Telegram | C · payment details | C28 · L246 | 2.9.1 · verify existing checkout bank details |
+| `callback_query(F.data.in_({'adm:help_settings', 'adm:support_contact'}))` | `app/bot/handlers/admin.py:1527` | legacy · Telegram | E · help settings | C36 · L247 | 2.9.1 · verify existing help/contact |
+| `callback_query(F.data.startswith('adm:help_link:'))` | `app/bot/handlers/admin.py:1542` | legacy · Telegram | E · help settings | C36 · L248 | 2.9.1 · verify existing help/contact |
+| `message(StateFilter(AdminHelpStates.waiting_link))` | `app/bot/handlers/admin.py:1582` | legacy · Telegram | E · help settings | C36 · L249 | 2.9.1 · verify existing help/contact |
+| `callback_query(F.data == 'adm:channels')` | `app/bot/handlers/admin.py:1653` | legacy · Telegram | E · required Telegram channels | C38 · L250 | 2.9.1 · verify Telegram-only membership policy |
+| `callback_query(F.data.startswith('adm:channels_mode:'))` | `app/bot/handlers/admin.py:1664` | legacy · Telegram | E · required Telegram channels | C38 · L251 | 2.9.1 · verify Telegram-only membership policy |
+| `callback_query(F.data == 'adm:channel_add')` | `app/bot/handlers/admin.py:1678` | legacy · Telegram | E · required Telegram channels | C38 · L252 | 2.9.1 · verify Telegram-only membership policy |
+| `message(StateFilter(AdminRequiredChannelStates.waiting_channel))` | `app/bot/handlers/admin.py:1698` | legacy · Telegram | E · required Telegram channels | C38 · L253 | 2.9.1 · verify Telegram-only membership policy |
+| `callback_query(F.data.startswith('adm:channel_toggle:'))` | `app/bot/handlers/admin.py:1728` | legacy · Telegram | E · required Telegram channels | C38 · L254 | 2.9.1 · verify Telegram-only membership policy |
+| `callback_query(F.data.startswith('adm:channel_delete:'))` | `app/bot/handlers/admin.py:1747` | legacy · Telegram | E · required Telegram channels | C38 · L255 | 2.9.1 · verify Telegram-only membership policy |
+| `callback_query(F.data == 'adm:portfolio_history')` | `app/bot/handlers/admin.py:1763` | legacy · Telegram | A · manual ledger | C30 · L256 | 2.6.1–3 · manual ledger parity |
+| `callback_query(F.data.startswith('adm:portfolio_edit:'))` | `app/bot/handlers/admin.py:1780` | legacy · Telegram | A · portfolio edit (manual) | C30 · L257 | 2.6.1–3 · manual ledger parity |
+| `callback_query(F.data.startswith('adm:portfolio_edit_type:'))` | `app/bot/handlers/admin.py:1818` | legacy · Telegram | A · portfolio edit (manual) | C30 · L258 | 2.6.1–3 · manual ledger parity |
+| `callback_query(F.data == 'adm:portfolio_expense_info')` | `app/bot/handlers/admin.py:1864` | legacy · Telegram | A · manual ledger | C30 · L259 | 2.6.1–3 · manual ledger parity |
+| `callback_query(F.data == 'adm:portfolio_profit_info')` | `app/bot/handlers/admin.py:1877` | legacy · Telegram | A · manual ledger | C30 · L260 | 2.6.1–3 · manual ledger parity |
+| `callback_query(F.data == 'adm:portfolio_cancel')` | `app/bot/handlers/admin.py:1890` | legacy · Telegram | A · manual ledger | C30 · L261 | 2.6.1–3 · manual ledger parity |
+| `message(Command('portfolio_expense'))` | `app/bot/handlers/admin.py:1908` | legacy · Telegram | A · manual ledger | C30 · L262 | 2.6.1–3 · manual ledger parity |
+| `message(Command('portfolio_profit'))` | `app/bot/handlers/admin.py:1920` | legacy · Telegram | A · manual ledger | C30 · L263 | 2.6.1–3 · manual ledger parity |
+| `message(StateFilter(AdminPortfolioStates.waiting_amount))` | `app/bot/handlers/admin.py:1932` | legacy · Telegram | A · manual ledger | C30 · L264 | 2.6.1–3 · manual ledger parity |
+| `message(StateFilter(AdminPortfolioStates.waiting_reason))` | `app/bot/handlers/admin.py:1974` | legacy · Telegram | A · manual ledger | C30 · L265 | 2.6.1–3 · manual ledger parity |
+| `callback_query(F.data == 'adm:stats')` | `app/bot/handlers/admin.py:2060` | legacy · Telegram | F · statistics | C39 · L266 | 2.9.1 · verify statistics; §7.2 |
+| `callback_query(F.data == 'adm:feedback_stats')` | `app/bot/handlers/admin.py:2300` | legacy · Telegram | F · statistics | C41 · L267 | 2.9.1 · verify existing feedback statistics |
+| `callback_query(F.data == 'adm:deleteuser_info')` | `app/bot/handlers/admin.py:2431` | legacy · Telegram | A · user management | C05 · L268 | 2.9.1 · verify existing account controls |
+| `message(StateFilter(AdminUserStates.waiting_delete_user_id))` | `app/bot/handlers/admin.py:2469` | legacy · Telegram | A · user management | C05 · L269 | 2.9.1 · verify existing account controls |
+| `message(Command('deleteuser'))` | `app/bot/handlers/admin.py:2526` | legacy · Telegram | A · user management | C05 · L270 | 2.9.1 · verify existing account controls |
+| `callback_query(F.data == 'adm:broadcast_info')` | `app/bot/handlers/admin.py:2551` | legacy · Telegram | D · broadcast | C07 · L271 | 2.9.1 · verify delivery/media; §5 |
+| `message(Command('broadcast_all'))` | `app/bot/handlers/admin.py:2560` | legacy · Telegram | D · broadcast | C07 · L272 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data == 'adm:giveaccess_info')` | `app/bot/handlers/admin.py:2585` | legacy · Telegram | C · manual grants | C06 · L273 | 2.9.1 · verify shared grants; O5 / 4.2 |
+| `message(Command('audio_list'))` | `app/bot/handlers/admin.py:2603` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L274 | 2.8 · course audio exclusion |
+| `message(F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin.py:2638` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L275 | 2.8 · course audio exclusion |
+| `message(Command('giveaccess'))` | `app/bot/handlers/admin.py:2698` | legacy · Telegram | C · manual grants | C06 · L276 | 2.9.1 · verify shared grants; O5 / 4.2 |
 
 ### Telegram · admin_ads.py (26)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `message(Command('ads'))` | `app/bot/handlers/admin_ads.py:365` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data == 'adm:ads_panel')` | `app/bot/handlers/admin_ads.py:378` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data == 'ads:new')` | `app/bot/handlers/admin_ads.py:394` | legacy · Telegram | E · ad campaign |
-| `message(StateFilter(AdCampaignStates.waiting_title))` | `app/bot/handlers/admin_ads.py:410` | legacy · Telegram | E · ad campaign |
-| `message(StateFilter(AdCampaignStates.waiting_content))` | `app/bot/handlers/admin_ads.py:438` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data == 'ads:button:none')` | `app/bot/handlers/admin_ads.py:493` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data.startswith('ads:button:'))` | `app/bot/handlers/admin_ads.py:515` | legacy · Telegram | E · ad campaign |
-| `message(StateFilter(AdCampaignStates.waiting_button_url))` | `app/bot/handlers/admin_ads.py:554` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data == 'ads:button_text_default')` | `app/bot/handlers/admin_ads.py:581` | legacy · Telegram | E · ad campaign |
-| `message(StateFilter(AdCampaignStates.waiting_button_text))` | `app/bot/handlers/admin_ads.py:612` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data.startswith('ads:duration:'))` | `app/bot/handlers/admin_ads.py:660` | legacy · Telegram | E · ad campaign |
-| `message(StateFilter(AdCampaignStates.waiting_custom_duration))` | `app/bot/handlers/admin_ads.py:688` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data.startswith('ads:count:'))` | `app/bot/handlers/admin_ads.py:717` | legacy · Telegram | E · ad campaign |
-| `message(StateFilter(AdCampaignStates.waiting_send_count))` | `app/bot/handlers/admin_ads.py:737` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data.startswith('ads:lang:'))` | `app/bot/handlers/admin_ads.py:752` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data == 'ads:lang_done')` | `app/bot/handlers/admin_ads.py:778` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data.startswith('ads:track:'))` | `app/bot/handlers/admin_ads.py:793` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data.startswith('ads:level:'))` | `app/bot/handlers/admin_ads.py:814` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data.startswith('ads:active:'))` | `app/bot/handlers/admin_ads.py:844` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data.startswith('ads:start:'))` | `app/bot/handlers/admin_ads.py:861` | legacy · Telegram | E · ad campaign |
-| `message(StateFilter(AdCampaignStates.waiting_start_at))` | `app/bot/handlers/admin_ads.py:883` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data == 'ads:test')` | `app/bot/handlers/admin_ads.py:918` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data == 'ads:confirm')` | `app/bot/handlers/admin_ads.py:955` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data == 'ads:list')` | `app/bot/handlers/admin_ads.py:1000` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data.startswith('ads:disable:'))` | `app/bot/handlers/admin_ads.py:1047` | legacy · Telegram | E · ad campaign |
-| `callback_query(F.data == 'ads:cancel')` | `app/bot/handlers/admin_ads.py:1068` | legacy · Telegram | E · ad campaign |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `message(Command('ads'))` | `app/bot/handlers/admin_ads.py:365` | legacy · Telegram | E · ad campaign | C08, C09 · L277 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data == 'adm:ads_panel')` | `app/bot/handlers/admin_ads.py:378` | legacy · Telegram | E · ad campaign | C08, C09 · L278 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data == 'ads:new')` | `app/bot/handlers/admin_ads.py:394` | legacy · Telegram | E · ad campaign | C08, C09 · L279 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `message(StateFilter(AdCampaignStates.waiting_title))` | `app/bot/handlers/admin_ads.py:410` | legacy · Telegram | E · ad campaign | C08, C09 · L280 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `message(StateFilter(AdCampaignStates.waiting_content))` | `app/bot/handlers/admin_ads.py:438` | legacy · Telegram | E · ad campaign | C08, C09 · L281 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data == 'ads:button:none')` | `app/bot/handlers/admin_ads.py:493` | legacy · Telegram | E · ad campaign | C08, C09 · L282 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data.startswith('ads:button:'))` | `app/bot/handlers/admin_ads.py:515` | legacy · Telegram | E · ad campaign | C08, C09 · L283 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `message(StateFilter(AdCampaignStates.waiting_button_url))` | `app/bot/handlers/admin_ads.py:554` | legacy · Telegram | E · ad campaign | C08, C09 · L284 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data == 'ads:button_text_default')` | `app/bot/handlers/admin_ads.py:581` | legacy · Telegram | E · ad campaign | C08, C09 · L285 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `message(StateFilter(AdCampaignStates.waiting_button_text))` | `app/bot/handlers/admin_ads.py:612` | legacy · Telegram | E · ad campaign | C08, C09 · L286 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data.startswith('ads:duration:'))` | `app/bot/handlers/admin_ads.py:660` | legacy · Telegram | E · ad campaign | C08, C09 · L287 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `message(StateFilter(AdCampaignStates.waiting_custom_duration))` | `app/bot/handlers/admin_ads.py:688` | legacy · Telegram | E · ad campaign | C08, C09 · L288 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data.startswith('ads:count:'))` | `app/bot/handlers/admin_ads.py:717` | legacy · Telegram | E · ad campaign | C08, C09 · L289 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `message(StateFilter(AdCampaignStates.waiting_send_count))` | `app/bot/handlers/admin_ads.py:737` | legacy · Telegram | E · ad campaign | C08, C09 · L290 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data.startswith('ads:lang:'))` | `app/bot/handlers/admin_ads.py:752` | legacy · Telegram | E · ad campaign | C08, C09 · L291 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data == 'ads:lang_done')` | `app/bot/handlers/admin_ads.py:778` | legacy · Telegram | E · ad campaign | C08, C09 · L292 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data.startswith('ads:track:'))` | `app/bot/handlers/admin_ads.py:793` | legacy · Telegram | E · ad campaign | C08, C09 · L293 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data.startswith('ads:level:'))` | `app/bot/handlers/admin_ads.py:814` | legacy · Telegram | E · ad campaign | C08, C09 · L294 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data.startswith('ads:active:'))` | `app/bot/handlers/admin_ads.py:844` | legacy · Telegram | E · ad campaign | C08, C09 · L295 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data.startswith('ads:start:'))` | `app/bot/handlers/admin_ads.py:861` | legacy · Telegram | E · ad campaign | C08, C09 · L296 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `message(StateFilter(AdCampaignStates.waiting_start_at))` | `app/bot/handlers/admin_ads.py:883` | legacy · Telegram | E · ad campaign | C08, C09 · L297 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data == 'ads:test')` | `app/bot/handlers/admin_ads.py:918` | legacy · Telegram | E · ad campaign | C08, C09 · L298 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data == 'ads:confirm')` | `app/bot/handlers/admin_ads.py:955` | legacy · Telegram | E · ad campaign | C08, C09 · L299 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data == 'ads:list')` | `app/bot/handlers/admin_ads.py:1000` | legacy · Telegram | E · ad campaign | C08, C09 · L300 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data.startswith('ads:disable:'))` | `app/bot/handlers/admin_ads.py:1047` | legacy · Telegram | E · ad campaign | C08, C09 · L301 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
+| `callback_query(F.data == 'ads:cancel')` | `app/bot/handlers/admin_ads.py:1068` | legacy · Telegram | E · ad campaign | C08, C09 · L302 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 |
 
 ### Telegram · admin_android.py (13)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `message(Command('admin_android'))` | `app/bot/handlers/admin_android.py:176` | legacy · Telegram | A · Android release parity review, no new console |
-| `callback_query(F.data == 'adm:android_panel')` | `app/bot/handlers/admin_android.py:189` | legacy · Telegram | A · Android release parity review, no new console |
-| `callback_query(F.data == 'adm_android:upload')` | `app/bot/handlers/admin_android.py:198` | legacy · Telegram | A · Android release parity review, no new console |
-| `message(StateFilter(AdminAndroidStates.waiting_for_apk), F.document)` | `app/bot/handlers/admin_android.py:215` | legacy · Telegram | A · Android release parity review, no new console |
-| `message(StateFilter(AdminAndroidStates.waiting_for_apk), F.photo \| F.video \| F.audio \| F.voice \| F.animation)` | `app/bot/handlers/admin_android.py:277` | legacy · Telegram | A · Android release parity review, no new console |
-| `message(StateFilter(AdminAndroidStates.waiting_for_version), F.text)` | `app/bot/handlers/admin_android.py:298` | legacy · Telegram | A · Android release parity review, no new console |
-| `callback_query(F.data == 'adm_android:retype')` | `app/bot/handlers/admin_android.py:336` | legacy · Telegram | A · Android release parity review, no new console |
-| `callback_query(F.data == 'adm_android:publish')` | `app/bot/handlers/admin_android.py:350` | legacy · Telegram | A · Android release parity review, no new console |
-| `callback_query(F.data == 'adm_android:preview')` | `app/bot/handlers/admin_android.py:385` | legacy · Telegram | A · Android release parity review, no new console |
-| `callback_query(F.data == 'adm_android:set_update_url')` | `app/bot/handlers/admin_android.py:403` | legacy · Telegram | E · Android update URL |
-| `message(StateFilter(AdminAndroidStates.waiting_for_update_url), F.text)` | `app/bot/handlers/admin_android.py:421` | legacy · Telegram | E · Android update URL |
-| `callback_query(F.data == 'adm_android:clear_update_url')` | `app/bot/handlers/admin_android.py:438` | legacy · Telegram | E · Android update URL |
-| `callback_query(F.data == 'adm_android:withdraw')` | `app/bot/handlers/admin_android.py:453` | legacy · Telegram | A · Android release parity review, no new console |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `message(Command('admin_android'))` | `app/bot/handlers/admin_android.py:176` | legacy · Telegram | A · Android release parity review, no new console | C37 · L303 | 2.9.1 · open: Android release controls |
+| `callback_query(F.data == 'adm:android_panel')` | `app/bot/handlers/admin_android.py:189` | legacy · Telegram | A · Android release parity review, no new console | C37 · L304 | 2.9.1 · open: Android release controls |
+| `callback_query(F.data == 'adm_android:upload')` | `app/bot/handlers/admin_android.py:198` | legacy · Telegram | A · Android release parity review, no new console | C37 · L305 | 2.9.1 · open: Android release controls |
+| `message(StateFilter(AdminAndroidStates.waiting_for_apk), F.document)` | `app/bot/handlers/admin_android.py:215` | legacy · Telegram | A · Android release parity review, no new console | C37 · L306 | 2.9.1 · open: Android release controls |
+| `message(StateFilter(AdminAndroidStates.waiting_for_apk), F.photo \| F.video \| F.audio \| F.voice \| F.animation)` | `app/bot/handlers/admin_android.py:277` | legacy · Telegram | A · Android release parity review, no new console | C37 · L307 | 2.9.1 · open: Android release controls |
+| `message(StateFilter(AdminAndroidStates.waiting_for_version), F.text)` | `app/bot/handlers/admin_android.py:298` | legacy · Telegram | A · Android release parity review, no new console | C37 · L308 | 2.9.1 · open: Android release controls |
+| `callback_query(F.data == 'adm_android:retype')` | `app/bot/handlers/admin_android.py:336` | legacy · Telegram | A · Android release parity review, no new console | C37 · L309 | 2.9.1 · open: Android release controls |
+| `callback_query(F.data == 'adm_android:publish')` | `app/bot/handlers/admin_android.py:350` | legacy · Telegram | A · Android release parity review, no new console | C37 · L310 | 2.9.1 · open: Android release controls |
+| `callback_query(F.data == 'adm_android:preview')` | `app/bot/handlers/admin_android.py:385` | legacy · Telegram | A · Android release parity review, no new console | C37 · L311 | 2.9.1 · open: Android release controls |
+| `callback_query(F.data == 'adm_android:set_update_url')` | `app/bot/handlers/admin_android.py:403` | legacy · Telegram | E · Android update URL | C37 · L312 | 2.9.1 · open: Android release controls |
+| `message(StateFilter(AdminAndroidStates.waiting_for_update_url), F.text)` | `app/bot/handlers/admin_android.py:421` | legacy · Telegram | E · Android update URL | C37 · L313 | 2.9.1 · open: Android release controls |
+| `callback_query(F.data == 'adm_android:clear_update_url')` | `app/bot/handlers/admin_android.py:438` | legacy · Telegram | E · Android update URL | C37 · L314 | 2.9.1 · open: Android release controls |
+| `callback_query(F.data == 'adm_android:withdraw')` | `app/bot/handlers/admin_android.py:453` | legacy · Telegram | A · Android release parity review, no new console | C37 · L315 | 2.9.1 · open: Android release controls |
 
 ### Telegram · admin_audio.py (10)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `message(Command('admin_audio'))` | `app/bot/handlers/admin_audio.py:203` | legacy · Telegram | Exclusion O10 · course audio management |
-| `callback_query(F.data == 'adm:audio_panel')` | `app/bot/handlers/admin_audio.py:215` | legacy · Telegram | Exclusion O10 · course audio management |
-| `callback_query(F.data == 'adm_audio:back_levels')` | `app/bot/handlers/admin_audio.py:230` | legacy · Telegram | Exclusion O10 · course audio management |
-| `callback_query(F.data == 'adm_audio:stats')` | `app/bot/handlers/admin_audio.py:245` | legacy · Telegram | Exclusion O10 · course audio management |
-| `callback_query(F.data.startswith('adm_audio:level:'))` | `app/bot/handlers/admin_audio.py:322` | legacy · Telegram | Exclusion O10 · course audio management |
-| `callback_query(F.data.startswith('adm_audio:page:'))` | `app/bot/handlers/admin_audio.py:332` | legacy · Telegram | Exclusion O10 · course audio management |
-| `callback_query(F.data.startswith('adm_audio:lesson:'))` | `app/bot/handlers/admin_audio.py:346` | legacy · Telegram | Exclusion O10 · course audio management |
-| `callback_query(F.data.startswith('adm_audio:upload:'))` | `app/bot/handlers/admin_audio.py:389` | legacy · Telegram | Exclusion O10 · course audio management |
-| `message(StateFilter(AdminAudioStates.waiting_for_audio), F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin_audio.py:435` | legacy · Telegram | Exclusion O10 · course audio management |
-| `message(StateFilter(AdminAudioStates.waiting_for_audio))` | `app/bot/handlers/admin_audio.py:508` | legacy · Telegram | Exclusion O10 · course audio management |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `message(Command('admin_audio'))` | `app/bot/handlers/admin_audio.py:203` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L316 | 2.8 · course audio exclusion |
+| `callback_query(F.data == 'adm:audio_panel')` | `app/bot/handlers/admin_audio.py:215` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L317 | 2.8 · course audio exclusion |
+| `callback_query(F.data == 'adm_audio:back_levels')` | `app/bot/handlers/admin_audio.py:230` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L318 | 2.8 · course audio exclusion |
+| `callback_query(F.data == 'adm_audio:stats')` | `app/bot/handlers/admin_audio.py:245` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L319 | 2.8 · course audio exclusion |
+| `callback_query(F.data.startswith('adm_audio:level:'))` | `app/bot/handlers/admin_audio.py:322` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L320 | 2.8 · course audio exclusion |
+| `callback_query(F.data.startswith('adm_audio:page:'))` | `app/bot/handlers/admin_audio.py:332` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L321 | 2.8 · course audio exclusion |
+| `callback_query(F.data.startswith('adm_audio:lesson:'))` | `app/bot/handlers/admin_audio.py:346` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L322 | 2.8 · course audio exclusion |
+| `callback_query(F.data.startswith('adm_audio:upload:'))` | `app/bot/handlers/admin_audio.py:389` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L323 | 2.8 · course audio exclusion |
+| `message(StateFilter(AdminAudioStates.waiting_for_audio), F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin_audio.py:435` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L324 | 2.8 · course audio exclusion |
+| `message(StateFilter(AdminAudioStates.waiting_for_audio))` | `app/bot/handlers/admin_audio.py:508` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L325 | 2.8 · course audio exclusion |
 
 ### Telegram · admin_broadcast.py (25)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `message(Command('broadcast'))` | `app/bot/handlers/admin_broadcast.py:358` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:section:'))` | `app/bot/handlers/admin_broadcast.py:368` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:lang:'))` | `app/bot/handlers/admin_broadcast.py:380` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:status:'))` | `app/bot/handlers/admin_broadcast.py:402` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:track:'))` | `app/bot/handlers/admin_broadcast.py:416` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:level:'))` | `app/bot/handlers/admin_broadcast.py:421` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:mode:'))` | `app/bot/handlers/admin_broadcast.py:448` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:paystatus:'))` | `app/bot/handlers/admin_broadcast.py:453` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:paymethod:'))` | `app/bot/handlers/admin_broadcast.py:458` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:plan:'))` | `app/bot/handlers/admin_broadcast.py:463` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:discount:'))` | `app/bot/handlers/admin_broadcast.py:468` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:promo:'))` | `app/bot/handlers/admin_broadcast.py:473` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:activity:'))` | `app/bot/handlers/admin_broadcast.py:478` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data == 'bc:enter_text')` | `app/bot/handlers/admin_broadcast.py:485` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data == 'bc:target_user')` | `app/bot/handlers/admin_broadcast.py:504` | legacy · Telegram | D · broadcast |
-| `message(StateFilter(BroadcastStates.waiting_for_target))` | `app/bot/handlers/admin_broadcast.py:522` | legacy · Telegram | D · broadcast |
-| `message(StateFilter(BroadcastStates.waiting_for_text))` | `app/bot/handlers/admin_broadcast.py:551` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data == 'bc:button:none')` | `app/bot/handlers/admin_broadcast.py:599` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data.startswith('bc:button:'))` | `app/bot/handlers/admin_broadcast.py:615` | legacy · Telegram | D · broadcast |
-| `message(StateFilter(BroadcastStates.waiting_for_button_url))` | `app/bot/handlers/admin_broadcast.py:654` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data == 'bc:button_text_default')` | `app/bot/handlers/admin_broadcast.py:681` | legacy · Telegram | D · broadcast |
-| `message(StateFilter(BroadcastStates.waiting_for_button_text))` | `app/bot/handlers/admin_broadcast.py:706` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data == 'bc:test')` | `app/bot/handlers/admin_broadcast.py:750` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data == 'bc:confirm')` | `app/bot/handlers/admin_broadcast.py:797` | legacy · Telegram | D · broadcast |
-| `callback_query(F.data == 'bc:cancel')` | `app/bot/handlers/admin_broadcast.py:920` | legacy · Telegram | D · broadcast |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `message(Command('broadcast'))` | `app/bot/handlers/admin_broadcast.py:358` | legacy · Telegram | D · broadcast | C07 · L326 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:section:'))` | `app/bot/handlers/admin_broadcast.py:368` | legacy · Telegram | D · broadcast | C07 · L327 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:lang:'))` | `app/bot/handlers/admin_broadcast.py:380` | legacy · Telegram | D · broadcast | C07 · L328 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:status:'))` | `app/bot/handlers/admin_broadcast.py:402` | legacy · Telegram | D · broadcast | C07 · L329 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:track:'))` | `app/bot/handlers/admin_broadcast.py:416` | legacy · Telegram | D · broadcast | C07 · L330 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:level:'))` | `app/bot/handlers/admin_broadcast.py:421` | legacy · Telegram | D · broadcast | C07 · L331 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:mode:'))` | `app/bot/handlers/admin_broadcast.py:448` | legacy · Telegram | D · broadcast | C07 · L332 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:paystatus:'))` | `app/bot/handlers/admin_broadcast.py:453` | legacy · Telegram | D · broadcast | C07 · L333 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:paymethod:'))` | `app/bot/handlers/admin_broadcast.py:458` | legacy · Telegram | D · broadcast | C07 · L334 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:plan:'))` | `app/bot/handlers/admin_broadcast.py:463` | legacy · Telegram | D · broadcast | C07 · L335 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:discount:'))` | `app/bot/handlers/admin_broadcast.py:468` | legacy · Telegram | D · broadcast | C07 · L336 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:promo:'))` | `app/bot/handlers/admin_broadcast.py:473` | legacy · Telegram | D · broadcast | C07 · L337 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:activity:'))` | `app/bot/handlers/admin_broadcast.py:478` | legacy · Telegram | D · broadcast | C07 · L338 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data == 'bc:enter_text')` | `app/bot/handlers/admin_broadcast.py:485` | legacy · Telegram | D · broadcast | C07 · L339 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data == 'bc:target_user')` | `app/bot/handlers/admin_broadcast.py:504` | legacy · Telegram | D · broadcast | C07 · L340 | 2.9.1 · verify delivery/media; §5 |
+| `message(StateFilter(BroadcastStates.waiting_for_target))` | `app/bot/handlers/admin_broadcast.py:522` | legacy · Telegram | D · broadcast | C07 · L341 | 2.9.1 · verify delivery/media; §5 |
+| `message(StateFilter(BroadcastStates.waiting_for_text))` | `app/bot/handlers/admin_broadcast.py:551` | legacy · Telegram | D · broadcast | C07 · L342 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data == 'bc:button:none')` | `app/bot/handlers/admin_broadcast.py:599` | legacy · Telegram | D · broadcast | C07 · L343 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data.startswith('bc:button:'))` | `app/bot/handlers/admin_broadcast.py:615` | legacy · Telegram | D · broadcast | C07 · L344 | 2.9.1 · verify delivery/media; §5 |
+| `message(StateFilter(BroadcastStates.waiting_for_button_url))` | `app/bot/handlers/admin_broadcast.py:654` | legacy · Telegram | D · broadcast | C07 · L345 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data == 'bc:button_text_default')` | `app/bot/handlers/admin_broadcast.py:681` | legacy · Telegram | D · broadcast | C07 · L346 | 2.9.1 · verify delivery/media; §5 |
+| `message(StateFilter(BroadcastStates.waiting_for_button_text))` | `app/bot/handlers/admin_broadcast.py:706` | legacy · Telegram | D · broadcast | C07 · L347 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data == 'bc:test')` | `app/bot/handlers/admin_broadcast.py:750` | legacy · Telegram | D · broadcast | C07 · L348 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data == 'bc:confirm')` | `app/bot/handlers/admin_broadcast.py:797` | legacy · Telegram | D · broadcast | C07 · L349 | 2.9.1 · verify delivery/media; §5 |
+| `callback_query(F.data == 'bc:cancel')` | `app/bot/handlers/admin_broadcast.py:920` | legacy · Telegram | D · broadcast | C07 · L350 | 2.9.1 · verify delivery/media; §5 |
 
 ### Telegram · admin_discount.py (28)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `callback_query(F.data == 'adm:discount_panel')` | `app/bot/handlers/admin_discount.py:418` | legacy · Telegram | E · discount |
-| `callback_query(F.data == 'disc:new')` | `app/bot/handlers/admin_discount.py:445` | legacy · Telegram | E · discount |
-| `callback_query(F.data == 'disc:target')` | `app/bot/handlers/admin_discount.py:461` | legacy · Telegram | E · discount |
-| `message(StateFilter(DiscountStates.waiting_target_identifier))` | `app/bot/handlers/admin_discount.py:479` | legacy · Telegram | E · discount |
-| `message(StateFilter(DiscountStates.waiting_title))` | `app/bot/handlers/admin_discount.py:521` | legacy · Telegram | E · discount |
-| `message(StateFilter(DiscountStates.waiting_percent))` | `app/bot/handlers/admin_discount.py:552` | legacy · Telegram | E · discount |
-| `callback_query(F.data.startswith('disc:duration:'))` | `app/bot/handlers/admin_discount.py:595` | legacy · Telegram | E · discount |
-| `message(StateFilter(DiscountStates.waiting_custom_duration))` | `app/bot/handlers/admin_discount.py:634` | legacy · Telegram | E · discount |
-| `callback_query(F.data.startswith('disc:status:'))` | `app/bot/handlers/admin_discount.py:684` | legacy · Telegram | E · discount |
-| `callback_query(F.data.startswith('disc:lang:'))` | `app/bot/handlers/admin_discount.py:700` | legacy · Telegram | E · discount |
-| `callback_query(F.data.startswith('disc:method:'))` | `app/bot/handlers/admin_discount.py:720` | legacy · Telegram | E · discount |
-| `callback_query(F.data.startswith('disc:plan:'))` | `app/bot/handlers/admin_discount.py:737` | legacy · Telegram | E · discount |
-| `callback_query(F.data.startswith('disc:start:'))` | `app/bot/handlers/admin_discount.py:758` | legacy · Telegram | E · discount |
-| `message(StateFilter(DiscountStates.waiting_start_at))` | `app/bot/handlers/admin_discount.py:789` | legacy · Telegram | E · discount |
-| `callback_query(F.data.startswith('disc:usage:'))` | `app/bot/handlers/admin_discount.py:826` | legacy · Telegram | E · discount |
-| `message(StateFilter(DiscountStates.waiting_repeat_days))` | `app/bot/handlers/admin_discount.py:854` | legacy · Telegram | E · discount |
-| `message(StateFilter(DiscountStates.waiting_quota))` | `app/bot/handlers/admin_discount.py:892` | legacy · Telegram | E · discount |
-| `callback_query(F.data.startswith('disc:notify:'))` | `app/bot/handlers/admin_discount.py:934` | legacy · Telegram | E · discount |
-| `callback_query(F.data == 'disc:notify_media_skip')` | `app/bot/handlers/admin_discount.py:980` | legacy · Telegram | E · discount |
-| `message(StateFilter(DiscountStates.waiting_notify_media))` | `app/bot/handlers/admin_discount.py:999` | legacy · Telegram | E · discount |
-| `message(StateFilter(DiscountStates.waiting_payment_qr), F.photo)` | `app/bot/handlers/admin_discount.py:1042` | legacy · Telegram | C · QR media; E · discount |
-| `message(StateFilter(DiscountStates.waiting_payment_qr))` | `app/bot/handlers/admin_discount.py:1070` | legacy · Telegram | C · QR media; E · discount |
-| `callback_query(F.data == 'disc:review')` | `app/bot/handlers/admin_discount.py:1078` | legacy · Telegram | E · discount |
-| `callback_query(F.data.startswith('disc:edit:'))` | `app/bot/handlers/admin_discount.py:1091` | legacy · Telegram | E · discount |
-| `callback_query(F.data == 'disc:confirm')` | `app/bot/handlers/admin_discount.py:1208` | legacy · Telegram | E · discount |
-| `callback_query(F.data == 'disc:list')` | `app/bot/handlers/admin_discount.py:1305` | legacy · Telegram | E · discount |
-| `callback_query(F.data.startswith('disc:disable:'))` | `app/bot/handlers/admin_discount.py:1352` | legacy · Telegram | E · discount |
-| `callback_query(F.data == 'disc:cancel')` | `app/bot/handlers/admin_discount.py:1372` | legacy · Telegram | E · discount |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `callback_query(F.data == 'adm:discount_panel')` | `app/bot/handlers/admin_discount.py:418` | legacy · Telegram | E · discount | C13 · L351 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data == 'disc:new')` | `app/bot/handlers/admin_discount.py:445` | legacy · Telegram | E · discount | C13 · L352 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data == 'disc:target')` | `app/bot/handlers/admin_discount.py:461` | legacy · Telegram | E · discount | C13 · L353 | 2.9.1 · verify discount; §6.3 |
+| `message(StateFilter(DiscountStates.waiting_target_identifier))` | `app/bot/handlers/admin_discount.py:479` | legacy · Telegram | E · discount | C13 · L354 | 2.9.1 · verify discount; §6.3 |
+| `message(StateFilter(DiscountStates.waiting_title))` | `app/bot/handlers/admin_discount.py:521` | legacy · Telegram | E · discount | C13 · L355 | 2.9.1 · verify discount; §6.3 |
+| `message(StateFilter(DiscountStates.waiting_percent))` | `app/bot/handlers/admin_discount.py:552` | legacy · Telegram | E · discount | C13 · L356 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data.startswith('disc:duration:'))` | `app/bot/handlers/admin_discount.py:595` | legacy · Telegram | E · discount | C13 · L357 | 2.9.1 · verify discount; §6.3 |
+| `message(StateFilter(DiscountStates.waiting_custom_duration))` | `app/bot/handlers/admin_discount.py:634` | legacy · Telegram | E · discount | C13 · L358 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data.startswith('disc:status:'))` | `app/bot/handlers/admin_discount.py:684` | legacy · Telegram | E · discount | C13 · L359 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data.startswith('disc:lang:'))` | `app/bot/handlers/admin_discount.py:700` | legacy · Telegram | E · discount | C13 · L360 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data.startswith('disc:method:'))` | `app/bot/handlers/admin_discount.py:720` | legacy · Telegram | E · discount | C13 · L361 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data.startswith('disc:plan:'))` | `app/bot/handlers/admin_discount.py:737` | legacy · Telegram | E · discount | C13 · L362 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data.startswith('disc:start:'))` | `app/bot/handlers/admin_discount.py:758` | legacy · Telegram | E · discount | C13 · L363 | 2.9.1 · verify discount; §6.3 |
+| `message(StateFilter(DiscountStates.waiting_start_at))` | `app/bot/handlers/admin_discount.py:789` | legacy · Telegram | E · discount | C13 · L364 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data.startswith('disc:usage:'))` | `app/bot/handlers/admin_discount.py:826` | legacy · Telegram | E · discount | C13 · L365 | 2.9.1 · verify discount; §6.3 |
+| `message(StateFilter(DiscountStates.waiting_repeat_days))` | `app/bot/handlers/admin_discount.py:854` | legacy · Telegram | E · discount | C13 · L366 | 2.9.1 · verify discount; §6.3 |
+| `message(StateFilter(DiscountStates.waiting_quota))` | `app/bot/handlers/admin_discount.py:892` | legacy · Telegram | E · discount | C13 · L367 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data.startswith('disc:notify:'))` | `app/bot/handlers/admin_discount.py:934` | legacy · Telegram | E · discount | C13, C14 · L368 | 2.9.1 · verify discount; §6.3 / discount delivery; §5.5 |
+| `callback_query(F.data == 'disc:notify_media_skip')` | `app/bot/handlers/admin_discount.py:980` | legacy · Telegram | E · discount | C13, C14 · L369 | 2.9.1 · verify discount; §6.3 / discount delivery; §5.5 |
+| `message(StateFilter(DiscountStates.waiting_notify_media))` | `app/bot/handlers/admin_discount.py:999` | legacy · Telegram | E · discount | C13, C14 · L370 | 2.9.1 · verify discount; §6.3 / discount delivery; §5.5 |
+| `message(StateFilter(DiscountStates.waiting_payment_qr), F.photo)` | `app/bot/handlers/admin_discount.py:1042` | legacy · Telegram | C · QR media; E · discount | C13, C25 · L371 | 2.9.1 · verify discount; §6.3 / QR media; §4.1.3 |
+| `message(StateFilter(DiscountStates.waiting_payment_qr))` | `app/bot/handlers/admin_discount.py:1070` | legacy · Telegram | C · QR media; E · discount | C13, C25 · L372 | 2.9.1 · verify discount; §6.3 / QR media; §4.1.3 |
+| `callback_query(F.data == 'disc:review')` | `app/bot/handlers/admin_discount.py:1078` | legacy · Telegram | E · discount | C13 · L373 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data.startswith('disc:edit:'))` | `app/bot/handlers/admin_discount.py:1091` | legacy · Telegram | E · discount | C13 · L374 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data == 'disc:confirm')` | `app/bot/handlers/admin_discount.py:1208` | legacy · Telegram | E · discount | C13 · L375 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data == 'disc:list')` | `app/bot/handlers/admin_discount.py:1305` | legacy · Telegram | E · discount | C13 · L376 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data.startswith('disc:disable:'))` | `app/bot/handlers/admin_discount.py:1352` | legacy · Telegram | E · discount | C13 · L377 | 2.9.1 · verify discount; §6.3 |
+| `callback_query(F.data == 'disc:cancel')` | `app/bot/handlers/admin_discount.py:1372` | legacy · Telegram | E · discount | C13 · L378 | 2.9.1 · verify discount; §6.3 |
 
 ### Telegram · admin_partner.py (29)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `callback_query(F.data == 'adm:partners')` | `app/bot/handlers/admin_partner.py:279` | legacy · Telegram | A · partner management |
-| `callback_query(F.data.in_({'adm:partners:pending', 'adm:partners:active'}))` | `app/bot/handlers/admin_partner.py:293` | legacy · Telegram | A · partner management |
-| `callback_query(F.data.startswith('adm:partner:'))` | `app/bot/handlers/admin_partner.py:314` | legacy · Telegram | A · partner management |
-| `callback_query(F.data.startswith('adm:partner_approve:'))` | `app/bot/handlers/admin_partner.py:352` | legacy · Telegram | A · partner management |
-| `callback_query(F.data.startswith('adm:partner_block:'))` | `app/bot/handlers/admin_partner.py:357` | legacy · Telegram | A · partner management |
-| `callback_query(F.data.startswith('adm:partner_unblock:'))` | `app/bot/handlers/admin_partner.py:362` | legacy · Telegram | A · partner management |
-| `callback_query(F.data == 'adm:partners:payouts')` | `app/bot/handlers/admin_partner.py:367` | legacy · Telegram | C · partner payout |
-| `callback_query(F.data.startswith('adm:payout:'))` | `app/bot/handlers/admin_partner.py:391` | legacy · Telegram | C · partner payout |
-| `callback_query(F.data.startswith('adm:payout_qr:'))` | `app/bot/handlers/admin_partner.py:412` | legacy · Telegram | C · partner payout |
-| `callback_query(F.data.startswith('adm:payout_pay:'))` | `app/bot/handlers/admin_partner.py:443` | legacy · Telegram | C · partner payout |
-| `callback_query(F.data.startswith('adm:payout_payment_cancel:'))` | `app/bot/handlers/admin_partner.py:469` | legacy · Telegram | C · partner payout |
-| `message(StateFilter(AdminPartnerStates.waiting_payout_screenshot), F.photo)` | `app/bot/handlers/admin_partner.py:495` | legacy · Telegram | C · partner payout |
-| `message(StateFilter(AdminPartnerStates.waiting_payout_screenshot))` | `app/bot/handlers/admin_partner.py:537` | legacy · Telegram | C · partner payout |
-| `callback_query(F.data.startswith('adm:payout_message:'))` | `app/bot/handlers/admin_partner.py:551` | legacy · Telegram | D · partner message |
-| `message(StateFilter(AdminPartnerStates.waiting_partner_message))` | `app/bot/handlers/admin_partner.py:571` | legacy · Telegram | D · partner message |
-| `callback_query(F.data.startswith('adm:payout_deadline:'))` | `app/bot/handlers/admin_partner.py:595` | legacy · Telegram | C · partner payout |
-| `callback_query(F.data.startswith('adm:payout_due:'))` | `app/bot/handlers/admin_partner.py:611` | legacy · Telegram | C · partner payout |
-| `callback_query(F.data.startswith('adm:payout_reject:'))` | `app/bot/handlers/admin_partner.py:643` | legacy · Telegram | C · partner payout |
-| `callback_query(F.data == 'adm:partners:settings')` | `app/bot/handlers/admin_partner.py:663` | legacy · Telegram | A · partner rates / commission |
-| `callback_query(F.data == 'adm:partners:commission_mode')` | `app/bot/handlers/admin_partner.py:673` | legacy · Telegram | A · partner rates / commission |
-| `callback_query(F.data.startswith('adm:partners:mode:'))` | `app/bot/handlers/admin_partner.py:692` | legacy · Telegram | A · partner rates / commission |
-| `callback_query(F.data.in_({'adm:partners:set_rate', 'adm:partners:set_cny_rate', 'adm:partners:set_percent', 'adm:partners:set_fixed', 'adm:partners:set_bonus', 'adm:partners:set_minimum'}))` | `app/bot/handlers/admin_partner.py:709` | legacy · Telegram | A · partner rates / commission |
-| `message(StateFilter(AdminPartnerStates.waiting_usdt_tjs_rate))` | `app/bot/handlers/admin_partner.py:797` | legacy · Telegram | A · partner rates / commission |
-| `message(StateFilter(AdminPartnerStates.waiting_usd_cny_rate))` | `app/bot/handlers/admin_partner.py:802` | legacy · Telegram | A · partner rates / commission |
-| `message(StateFilter(AdminPartnerStates.waiting_commission_percent))` | `app/bot/handlers/admin_partner.py:807` | legacy · Telegram | A · partner rates / commission |
-| `message(StateFilter(AdminPartnerStates.waiting_commission_fixed))` | `app/bot/handlers/admin_partner.py:812` | legacy · Telegram | A · partner rates / commission |
-| `message(StateFilter(AdminPartnerStates.waiting_signup_bonus))` | `app/bot/handlers/admin_partner.py:817` | legacy · Telegram | A · partner rates / commission |
-| `message(StateFilter(AdminPartnerStates.waiting_min_payout))` | `app/bot/handlers/admin_partner.py:822` | legacy · Telegram | A · partner rates / commission |
-| `callback_query(F.data == 'adm:partners:stats')` | `app/bot/handlers/admin_partner.py:827` | legacy · Telegram | F · partner statistics |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `callback_query(F.data == 'adm:partners')` | `app/bot/handlers/admin_partner.py:279` | legacy · Telegram | A · partner management | C16 · L379 | 2.9.1 · verify existing partner decisions |
+| `callback_query(F.data.in_({'adm:partners:pending', 'adm:partners:active'}))` | `app/bot/handlers/admin_partner.py:293` | legacy · Telegram | A · partner management | C16 · L380 | 2.9.1 · verify existing partner decisions |
+| `callback_query(F.data.startswith('adm:partner:'))` | `app/bot/handlers/admin_partner.py:314` | legacy · Telegram | A · partner management | C16 · L381 | 2.9.1 · verify existing partner decisions |
+| `callback_query(F.data.startswith('adm:partner_approve:'))` | `app/bot/handlers/admin_partner.py:352` | legacy · Telegram | A · partner management | C16 · L382 | 2.9.1 · verify existing partner decisions |
+| `callback_query(F.data.startswith('adm:partner_block:'))` | `app/bot/handlers/admin_partner.py:357` | legacy · Telegram | A · partner management | C16 · L383 | 2.9.1 · verify existing partner decisions |
+| `callback_query(F.data.startswith('adm:partner_unblock:'))` | `app/bot/handlers/admin_partner.py:362` | legacy · Telegram | A · partner management | C16 · L384 | 2.9.1 · verify existing partner decisions |
+| `callback_query(F.data == 'adm:partners:payouts')` | `app/bot/handlers/admin_partner.py:367` | legacy · Telegram | C · partner payout | C18 · L385 | 2.9.1 · verify existing payout lifecycle |
+| `callback_query(F.data.startswith('adm:payout:'))` | `app/bot/handlers/admin_partner.py:391` | legacy · Telegram | C · partner payout | C18 · L386 | 2.9.1 · verify existing payout lifecycle |
+| `callback_query(F.data.startswith('adm:payout_qr:'))` | `app/bot/handlers/admin_partner.py:412` | legacy · Telegram | C · partner payout | C18, C19 · L387 | 2.9.1 · verify existing payout lifecycle / payout proof; §4.1.4 |
+| `callback_query(F.data.startswith('adm:payout_pay:'))` | `app/bot/handlers/admin_partner.py:443` | legacy · Telegram | C · partner payout | C18, C19 · L388 | 2.9.1 · verify existing payout lifecycle / payout proof; §4.1.4 |
+| `callback_query(F.data.startswith('adm:payout_payment_cancel:'))` | `app/bot/handlers/admin_partner.py:469` | legacy · Telegram | C · partner payout | C18, C19 · L389 | 2.9.1 · verify existing payout lifecycle / payout proof; §4.1.4 |
+| `message(StateFilter(AdminPartnerStates.waiting_payout_screenshot), F.photo)` | `app/bot/handlers/admin_partner.py:495` | legacy · Telegram | C · partner payout | C18, C19 · L390 | 2.9.1 · verify existing payout lifecycle / payout proof; §4.1.4 |
+| `message(StateFilter(AdminPartnerStates.waiting_payout_screenshot))` | `app/bot/handlers/admin_partner.py:537` | legacy · Telegram | C · partner payout | C18, C19 · L391 | 2.9.1 · verify existing payout lifecycle / payout proof; §4.1.4 |
+| `callback_query(F.data.startswith('adm:payout_message:'))` | `app/bot/handlers/admin_partner.py:551` | legacy · Telegram | D · partner message | C18, C07 · L392 | 2.9.1 · verify existing payout lifecycle / delivery/media; §5 |
+| `message(StateFilter(AdminPartnerStates.waiting_partner_message))` | `app/bot/handlers/admin_partner.py:571` | legacy · Telegram | D · partner message | C18, C07 · L393 | 2.9.1 · verify existing payout lifecycle / delivery/media; §5 |
+| `callback_query(F.data.startswith('adm:payout_deadline:'))` | `app/bot/handlers/admin_partner.py:595` | legacy · Telegram | C · partner payout | C18 · L394 | 2.9.1 · verify existing payout lifecycle |
+| `callback_query(F.data.startswith('adm:payout_due:'))` | `app/bot/handlers/admin_partner.py:611` | legacy · Telegram | C · partner payout | C18 · L395 | 2.9.1 · verify existing payout lifecycle |
+| `callback_query(F.data.startswith('adm:payout_reject:'))` | `app/bot/handlers/admin_partner.py:643` | legacy · Telegram | C · partner payout | C18 · L396 | 2.9.1 · verify existing payout lifecycle |
+| `callback_query(F.data == 'adm:partners:settings')` | `app/bot/handlers/admin_partner.py:663` | legacy · Telegram | A · partner rates / commission | C17 · L397 | 2.4.1–2 · partner rates |
+| `callback_query(F.data == 'adm:partners:commission_mode')` | `app/bot/handlers/admin_partner.py:673` | legacy · Telegram | A · partner rates / commission | C17 · L398 | 2.4.1–2 · partner rates |
+| `callback_query(F.data.startswith('adm:partners:mode:'))` | `app/bot/handlers/admin_partner.py:692` | legacy · Telegram | A · partner rates / commission | C17 · L399 | 2.4.1–2 · partner rates |
+| `callback_query(F.data.in_({'adm:partners:set_rate', 'adm:partners:set_cny_rate', 'adm:partners:set_percent', 'adm:partners:set_fixed', 'adm:partners:set_bonus', 'adm:partners:set_minimum'}))` | `app/bot/handlers/admin_partner.py:709` | legacy · Telegram | A · partner rates / commission | C17 · L400 | 2.4.1–2 · partner rates |
+| `message(StateFilter(AdminPartnerStates.waiting_usdt_tjs_rate))` | `app/bot/handlers/admin_partner.py:797` | legacy · Telegram | A · partner rates / commission | C17 · L401 | 2.4.1–2 · partner rates |
+| `message(StateFilter(AdminPartnerStates.waiting_usd_cny_rate))` | `app/bot/handlers/admin_partner.py:802` | legacy · Telegram | A · partner rates / commission | C17 · L402 | 2.4.1–2 · partner rates |
+| `message(StateFilter(AdminPartnerStates.waiting_commission_percent))` | `app/bot/handlers/admin_partner.py:807` | legacy · Telegram | A · partner rates / commission | C17 · L403 | 2.4.1–2 · partner rates |
+| `message(StateFilter(AdminPartnerStates.waiting_commission_fixed))` | `app/bot/handlers/admin_partner.py:812` | legacy · Telegram | A · partner rates / commission | C17 · L404 | 2.4.1–2 · partner rates |
+| `message(StateFilter(AdminPartnerStates.waiting_signup_bonus))` | `app/bot/handlers/admin_partner.py:817` | legacy · Telegram | A · partner rates / commission | C17 · L405 | 2.4.1–2 · partner rates |
+| `message(StateFilter(AdminPartnerStates.waiting_min_payout))` | `app/bot/handlers/admin_partner.py:822` | legacy · Telegram | A · partner rates / commission | C17 · L406 | 2.4.1–2 · partner rates |
+| `callback_query(F.data == 'adm:partners:stats')` | `app/bot/handlers/admin_partner.py:827` | legacy · Telegram | F · partner statistics | C16 · L407 | 2.9.1 · verify existing partner decisions |
 
 ### Telegram · admin_payments.py (4)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `callback_query(F.data.startswith('admin_payment:approve:'))` | `app/bot/handlers/admin_payments.py:35` | legacy · Telegram | C · keep Telegram receipt controls (O2) |
-| `callback_query(F.data.startswith('admin_payment:reject:'))` | `app/bot/handlers/admin_payments.py:164` | legacy · Telegram | C · keep Telegram receipt controls (O2) |
-| `callback_query(F.data.startswith('admin_payment:reject_reason:'))` | `app/bot/handlers/admin_payments.py:224` | legacy · Telegram | C · keep Telegram receipt controls (O2) |
-| `callback_query(F.data.startswith('admin_payment:reject_with:'))` | `app/bot/handlers/admin_payments.py:237` | legacy · Telegram | C · keep Telegram receipt controls (O2) |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `callback_query(F.data.startswith('admin_payment:approve:'))` | `app/bot/handlers/admin_payments.py:35` | legacy · Telegram | C · keep Telegram receipt controls (O2) | C24 · L408 | 2.9.3 · keep O2 receipt actions |
+| `callback_query(F.data.startswith('admin_payment:reject:'))` | `app/bot/handlers/admin_payments.py:164` | legacy · Telegram | C · keep Telegram receipt controls (O2) | C24 · L409 | 2.9.3 · keep O2 receipt actions |
+| `callback_query(F.data.startswith('admin_payment:reject_reason:'))` | `app/bot/handlers/admin_payments.py:224` | legacy · Telegram | C · keep Telegram receipt controls (O2) | C24 · L410 | 2.9.3 · keep O2 receipt actions |
+| `callback_query(F.data.startswith('admin_payment:reject_with:'))` | `app/bot/handlers/admin_payments.py:237` | legacy · Telegram | C · keep Telegram receipt controls (O2) | C24 · L411 | 2.9.3 · keep O2 receipt actions |
 
 ### Telegram · admin_pwa.py (2)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `message(F.text.regexp(_START_PATTERN.pattern))` | `app/bot/handlers/admin_pwa.py:70` | PWA · Telegram | B · keep Telegram approval (O3) |
-| `callback_query(F.data.regexp(_CALLBACK_PATTERN.pattern))` | `app/bot/handlers/admin_pwa.py:101` | PWA · Telegram | B · keep Telegram approval (O3) |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `message(F.text.regexp(_START_PATTERN.pattern))` | `app/bot/handlers/admin_pwa.py:70` | PWA · Telegram | B · keep Telegram approval (O3) | C01 · L412 | 2.9.1 · keep O3 approval; §3.1.4 |
+| `callback_query(F.data.regexp(_CALLBACK_PATTERN.pattern))` | `app/bot/handlers/admin_pwa.py:101` | PWA · Telegram | B · keep Telegram approval (O3) | C01 · L413 | 2.9.1 · keep O3 approval; §3.1.4 |
 
 ### Telegram · commands.py (1)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `message(Command('admin_stats'))` | `app/bot/handlers/commands.py:656` | legacy · Telegram | F · statistics |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `message(Command('admin_stats'))` | `app/bot/handlers/commands.py:656` | legacy · Telegram | F · statistics | C39 · source W0-R3 | 2.9.1 · verify statistics; §7.2 |
 
 ### Telegram · feedback.py (4)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `callback_query(F.data.startswith('admin_feedback:reply:'))` | `app/bot/handlers/feedback.py:417` | legacy · Telegram | D · operator reply |
-| `callback_query(F.data.startswith('admin_feedback:cancel:'))` | `app/bot/handlers/feedback.py:448` | legacy · Telegram | D · operator reply |
-| `message(StateFilter(FeedbackStates.waiting_admin_reply), F.text)` | `app/bot/handlers/feedback.py:460` | legacy · Telegram | D · operator reply |
-| `message(StateFilter(FeedbackStates.waiting_admin_reply))` | `app/bot/handlers/feedback.py:526` | legacy · Telegram | D · operator reply |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `callback_query(F.data.startswith('admin_feedback:reply:'))` | `app/bot/handlers/feedback.py:417` | legacy · Telegram | D · operator reply | C22 · source W0-R4 | 2.9.1 · open: feedback-linked reply |
+| `callback_query(F.data.startswith('admin_feedback:cancel:'))` | `app/bot/handlers/feedback.py:448` | legacy · Telegram | D · operator reply | C22 · source W0-R4 | 2.9.1 · open: feedback-linked reply |
+| `message(StateFilter(FeedbackStates.waiting_admin_reply), F.text)` | `app/bot/handlers/feedback.py:460` | legacy · Telegram | D · operator reply | C07, C22 · source W0-R4 | 2.9.1 · open: feedback-linked reply |
+| `message(StateFilter(FeedbackStates.waiting_admin_reply))` | `app/bot/handlers/feedback.py:526` | legacy · Telegram | D · operator reply | C22 · source W0-R4 | 2.9.1 · open: feedback-linked reply |
 
 ### Telegram · release_feedback.py (32)
 
-|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion |
-|---|---|---|---|
-| `message(Command('release_feedback'))` | `app/bot/handlers/release_feedback.py:578` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data == 'adm:release_feedback')` | `app/bot/handlers/release_feedback.py:585` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data == 'rf:panel')` | `app/bot/handlers/release_feedback.py:593` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data == 'rf:filters')` | `app/bot/handlers/release_feedback.py:601` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:section:'))` | `app/bot/handlers/release_feedback.py:614` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:lang:'))` | `app/bot/handlers/release_feedback.py:626` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:status:'))` | `app/bot/handlers/release_feedback.py:658` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:level:'))` | `app/bot/handlers/release_feedback.py:663` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:mode:'))` | `app/bot/handlers/release_feedback.py:668` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:paystatus:'))` | `app/bot/handlers/release_feedback.py:673` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:paymethod:'))` | `app/bot/handlers/release_feedback.py:678` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:plan:'))` | `app/bot/handlers/release_feedback.py:683` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:discount:'))` | `app/bot/handlers/release_feedback.py:688` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:promo:'))` | `app/bot/handlers/release_feedback.py:693` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:activity:'))` | `app/bot/handlers/release_feedback.py:698` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data == 'rf:new')` | `app/bot/handlers/release_feedback.py:703` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data == 'rf:template:course_miniapp_v2')` | `app/bot/handlers/release_feedback.py:721` | legacy · Telegram | D · release campaign |
-| `message(StateFilter(ReleaseFeedbackAdminStates.waiting_title))` | `app/bot/handlers/release_feedback.py:741` | legacy · Telegram | D · release campaign |
-| `message(StateFilter(ReleaseFeedbackAdminStates.waiting_content))` | `app/bot/handlers/release_feedback.py:764` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:feature:'))` | `app/bot/handlers/release_feedback.py:804` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:send_at:'))` | `app/bot/handlers/release_feedback.py:823` | legacy · Telegram | D · release campaign |
-| `message(StateFilter(ReleaseFeedbackAdminStates.waiting_send_at))` | `app/bot/handlers/release_feedback.py:843` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data == 'rf:test')` | `app/bot/handlers/release_feedback.py:868` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data == 'rf:confirm')` | `app/bot/handlers/release_feedback.py:898` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data == 'rf:list')` | `app/bot/handlers/release_feedback.py:943` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data.startswith('rf:stats:'))` | `app/bot/handlers/release_feedback.py:974` | legacy · Telegram | F · release results |
-| `callback_query(F.data.startswith('rf:stop:'))` | `app/bot/handlers/release_feedback.py:1016` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data == 'rf:cancel')` | `app/bot/handlers/release_feedback.py:1037` | legacy · Telegram | D · release campaign |
-| `callback_query(F.data == 'relfb:test')` | `app/bot/handlers/release_feedback.py:1051` | legacy · Telegram | D · test acknowledgement, not an admin write |
-| `callback_query(F.data.startswith('relfb:'))` | `app/bot/handlers/release_feedback.py:1056` | legacy · Telegram | Exclusion · learner feedback, preserve |
-| `message(StateFilter(ReleaseFeedbackUserStates.waiting_required_comment))` | `app/bot/handlers/release_feedback.py:1184` | legacy · Telegram | Exclusion · learner feedback, preserve |
-| `message(StateFilter(ReleaseFeedbackUserStates.waiting_optional_comment))` | `app/bot/handlers/release_feedback.py:1253` | legacy · Telegram | Exclusion · learner feedback, preserve |
+|entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
+|---|---|---|---|---|---|
+| `message(Command('release_feedback'))` | `app/bot/handlers/release_feedback.py:578` | legacy · Telegram | D · release campaign | C15 · L414 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data == 'adm:release_feedback')` | `app/bot/handlers/release_feedback.py:585` | legacy · Telegram | D · release campaign | C15 · L415 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data == 'rf:panel')` | `app/bot/handlers/release_feedback.py:593` | legacy · Telegram | D · release campaign | C15 · L416 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data == 'rf:filters')` | `app/bot/handlers/release_feedback.py:601` | legacy · Telegram | D · release campaign | C15 · L417 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:section:'))` | `app/bot/handlers/release_feedback.py:614` | legacy · Telegram | D · release campaign | C15 · L418 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:lang:'))` | `app/bot/handlers/release_feedback.py:626` | legacy · Telegram | D · release campaign | C15 · L419 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:status:'))` | `app/bot/handlers/release_feedback.py:658` | legacy · Telegram | D · release campaign | C15 · L420 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:level:'))` | `app/bot/handlers/release_feedback.py:663` | legacy · Telegram | D · release campaign | C15 · L421 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:mode:'))` | `app/bot/handlers/release_feedback.py:668` | legacy · Telegram | D · release campaign | C15 · L422 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:paystatus:'))` | `app/bot/handlers/release_feedback.py:673` | legacy · Telegram | D · release campaign | C15 · L423 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:paymethod:'))` | `app/bot/handlers/release_feedback.py:678` | legacy · Telegram | D · release campaign | C15 · L424 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:plan:'))` | `app/bot/handlers/release_feedback.py:683` | legacy · Telegram | D · release campaign | C15 · L425 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:discount:'))` | `app/bot/handlers/release_feedback.py:688` | legacy · Telegram | D · release campaign | C15 · L426 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:promo:'))` | `app/bot/handlers/release_feedback.py:693` | legacy · Telegram | D · release campaign | C15 · L427 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:activity:'))` | `app/bot/handlers/release_feedback.py:698` | legacy · Telegram | D · release campaign | C15 · L428 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data == 'rf:new')` | `app/bot/handlers/release_feedback.py:703` | legacy · Telegram | D · release campaign | C15 · L429 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data == 'rf:template:course_miniapp_v2')` | `app/bot/handlers/release_feedback.py:721` | legacy · Telegram | D · release campaign | C15 · L430 | 2.9.1 · verify release; §5.5 |
+| `message(StateFilter(ReleaseFeedbackAdminStates.waiting_title))` | `app/bot/handlers/release_feedback.py:741` | legacy · Telegram | D · release campaign | C15 · L431 | 2.9.1 · verify release; §5.5 |
+| `message(StateFilter(ReleaseFeedbackAdminStates.waiting_content))` | `app/bot/handlers/release_feedback.py:764` | legacy · Telegram | D · release campaign | C15 · L432 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:feature:'))` | `app/bot/handlers/release_feedback.py:804` | legacy · Telegram | D · release campaign | C15 · L433 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:send_at:'))` | `app/bot/handlers/release_feedback.py:823` | legacy · Telegram | D · release campaign | C15 · L434 | 2.9.1 · verify release; §5.5 |
+| `message(StateFilter(ReleaseFeedbackAdminStates.waiting_send_at))` | `app/bot/handlers/release_feedback.py:843` | legacy · Telegram | D · release campaign | C15 · L435 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data == 'rf:test')` | `app/bot/handlers/release_feedback.py:868` | legacy · Telegram | D · release campaign | C15 · L436 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data == 'rf:confirm')` | `app/bot/handlers/release_feedback.py:898` | legacy · Telegram | D · release campaign | C15 · L437 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data == 'rf:list')` | `app/bot/handlers/release_feedback.py:943` | legacy · Telegram | D · release campaign | C15 · L438 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:stats:'))` | `app/bot/handlers/release_feedback.py:974` | legacy · Telegram | F · release results | C15 · L439 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data.startswith('rf:stop:'))` | `app/bot/handlers/release_feedback.py:1016` | legacy · Telegram | D · release campaign | C15 · L440 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data == 'rf:cancel')` | `app/bot/handlers/release_feedback.py:1037` | legacy · Telegram | D · release campaign | C15 · L441 | 2.9.1 · verify release; §5.5 |
+| `callback_query(F.data == 'relfb:test')` | `app/bot/handlers/release_feedback.py:1051` | legacy · Telegram | D · test acknowledgement, not an admin write | C15 · L442 | 2.9.1 · release test flow; §5.5 |
+| `callback_query(F.data.startswith('relfb:'))` | `app/bot/handlers/release_feedback.py:1056` | legacy · Telegram | Exclusion · learner feedback, preserve | C15 · L443 | 2.9.1 · exclude learner flow from removal |
+| `message(StateFilter(ReleaseFeedbackUserStates.waiting_required_comment))` | `app/bot/handlers/release_feedback.py:1184` | legacy · Telegram | Exclusion · learner feedback, preserve | C15 · L444 | 2.9.1 · exclude learner flow from removal |
+| `message(StateFilter(ReleaseFeedbackUserStates.waiting_optional_comment))` | `app/bot/handlers/release_feedback.py:1253` | legacy · Telegram | Exclusion · learner feedback, preserve | C15 · L445 | 2.9.1 · exclude learner flow from removal |
