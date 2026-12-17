@@ -16,6 +16,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ("uz", "ru", "tj")
+ADMIN_PREFIX = "ui.admin_pwa."
 TARGET = "app/static/course_v3_data/hsk-miniapp-i18n.js"
 KEY = re.compile(r"[a-zA-Z][a-zA-Z0-9_.]*")
 VARIABLE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
@@ -102,13 +103,22 @@ def read_sources(root: Path = ROOT):
         data["_shared"] = shared
         catalogs[locale] = data
     first = catalogs["uz"]
+    first_learner = _learner_messages(first)
     for locale, data in catalogs.items():
-        if set(data["messages"]) != set(first["messages"]) or data["maps"] != first["maps"]:
+        learner = _learner_messages(data)
+        if locale != "uz" and len(learner) != len(data["messages"]):
+            raise ValueError("Admin PWA UI belongs to Uzbek only")
+        if set(learner) != set(first_learner) or data["maps"] != first["maps"]:
             raise ValueError("Mini App UI locale/layout parity")
-        for key, text in data["messages"].items():
-            if _signature(text) != _signature(first["messages"][key]):
+        for key, text in learner.items():
+            if _signature(text) != _signature(first_learner[key]):
                 raise ValueError("Mini App UI placeholder parity: " + key)
     return catalogs
+
+
+def _learner_messages(data):
+    return {key: value for key, value in data["messages"].items()
+            if not key.startswith(ADMIN_PREFIX)}
 
 
 def output_files(catalogs):
@@ -117,9 +127,7 @@ def output_files(catalogs):
                 .replace("<", r"\u003c").replace("\u2028", r"\u2028").replace("\u2029", r"\u2029"))
     # Keep admin-only copy out of learner bundles; one canonical namespace
     # supplies a small, separately generated public Admin PWA catalog.
-    messages = {locale: {key: value for key, value in data["messages"].items()
-                         if not key.startswith("ui.admin_pwa.")}
-                for locale, data in catalogs.items()}
+    messages = {locale: _learner_messages(data) for locale, data in catalogs.items()}
     references = {"common": set(), "course": set()}
     def collect(node):
         if "reference" in node:
@@ -156,15 +164,13 @@ def output_files(catalogs):
         "  var result={};Object.keys(fallback).forEach(function(locale){result[locale]=render(layout,fallback[locale],locale)});return result;\n"
         "};\n})(window);\n"
     )
-    admin = {locale: {key.removeprefix("ui.admin_pwa."): value
-                      for key, value in data["messages"].items() if key.startswith("ui.admin_pwa.")}
-             for locale, data in catalogs.items()}
-    for locale, data in catalogs.items():
-        for key, shared_key in {"close": "action.close", "logout": "action.logout",
-                                "retry": "desktopAuth.retry", "loading": "state.loading"}.items():
-            admin[locale][key] = data["_shared"]["common"][shared_key]
+    admin = {"uz": {key.removeprefix(ADMIN_PREFIX): value
+                    for key, value in catalogs["uz"]["messages"].items()
+                    if key.startswith(ADMIN_PREFIX)}}
+    if not {"close", "logout", "retry", "loading"} <= admin["uz"].keys():
+        raise ValueError("Admin PWA UI is missing a required shell label")
     return {TARGET: body, "app/static/admin-pwa/catalog.js":
-            "/* Generated from canonical Mini App/common catalogs; do not edit. */\n"
+            "/* Generated from the canonical Uzbek Admin PWA catalog; do not edit. */\n"
             + "window.HSKAI_ADMIN_I18N=" + encode(admin) + ";\n"}
 
 
