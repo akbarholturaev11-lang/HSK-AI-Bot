@@ -1395,6 +1395,36 @@ Neither demonstrates a reusable private, independently reachable media store
 for these four paths. Retain existing references and lifecycle semantics;
 storage selection remains a separate §4.1.1 gate. No cleanup scheduled or run.
 
+### 4.1.1 private media store — STOP (2026-12-18, Mac source review)
+
+The W1 code snapshot at `7af15460252ff13e16db49b176d649a1e519c277`
+confirms the §1.4.1 map. Campaign attachment uploads and payout proof
+uploads/reads are wired to the private Telegram Bot in `app/main.py:915–938`;
+the PWA stores references, not independent media bytes. Receipts and QR
+also use Bot references. `PrivateR2AggregateStore` in
+`app/admin_api/pwa_r2_aggregate_store.py` only stores aggregate/feedback
+data; learner `MEDIA_ROOT` is not an evidenced private proof store.
+No qualifying private, Telegram-independent store already used for these
+assets is evidenced, so §4.1.1 and implementation §§4.1.2–4.1.4 are held.
+No live provider, bucket setting, object, credential or permission was
+accessed to reach this source conclusion.
+
+**Option, not approval.** First verify read-only whether an existing R2
+bucket is private and can enforce a dedicated Admin-media capability:
+isolated object prefix, backend-only least-privilege credentials, no public
+route, canonical owner checks and verified hash/type. A prefix is
+not an access control. Preserve existing Bot references, the 15-minute
+draft staging windows and retained financial proof; verify separate
+retention and compensation rules before proposing any cleanup. If privacy
+or isolation cannot be verified, keep the block. No provisioning, live
+upload, bucket/routing setting change or media implementation is authorized
+by this checkpoint.
+
+§§4.2–4.4 are separable in order. The owner approved just this
+dependency-free sequence on 2026-12-18 at 01:00 Asia/Shanghai; see §16.8.7
+for what remains local and what is included in the draft candidate.
+Integrated §4.5 and §5.2.2 media are not covered.
+
 ### 1.4.2 Approved capability boundaries (O7/O8)
 
 For messages and ads, **Android is one selectable leaf** covering Play and
@@ -1684,6 +1714,74 @@ verified PWA parity or an explicit preserve/exclude decision for each gap; later
 delivery/auth, finance and analytics tasks still require their own verification.
 Do not request a removal date (2.9.2), delete a route, migrate schema or switch
 traffic. No live DB, providers, users or deploys were used to make this finding.
+
+**Owner continuation decision (2026-12-17, 22:49 Asia/Shanghai):** keep the
+legacy Admin fully in place and continue canonical §§3–8 in order on Mac. This
+defers the 2.9.1 parity closure; the 19 known declarations in its three open
+chains are not waived. No retirement date, removal, redirect or shutdown
+(2.9.2/2.9.3) until parity and a separate owner decision. Continue existing
+features only inside their approved implementation scopes. Keep A and B as
+separate local schema units, with no live seed, deployment or migration run;
+draft integration and all release approvals remain separate.
+
+#### 16.8.6 W1 (§§3.1–3.4) — local implementation and QA only
+
+Code reviewed at `7af15460252ff13e16db49b176d649a1e519c277` on Mac,
+2026-12-18; this documentation checkpoint does not carry that code.
+
+- §§3.1–3.2: migration A, canonical owner/recovery and last usable key
+  protection are tested with disposable fixtures, not seeded or activated.
+  Exact command proof rechecks current authority and deadlines under the
+  target locks. The existing empty-table/OFF legacy-link limitation still
+  applies; it is not proof of exact fallback link-remap tracking.
+- §3.3: MCP, campaign polls/claims and enrolled Apple push use the current
+  owner guard. Browser logout denies new MCP exchange; an already issued,
+  independent statistics-only token keeps its own expiry unless revoked.
+  Local database tests covered late claim expiry and lock order, revocation
+  and duplicate claims. Provider I/O is outside locks, and an already
+  committed valid delivery claim cannot be recalled.
+- §3.4: ordinary Passkey sign-in has no Telegram pairing wait; the banner
+  indicates missing Bot-link configuration, not a measured outage.
+  Owner-only key management requires another Passkey and blocks revoking
+  the last usable key. A revoked key cannot authenticate again; the UI
+  explicitly says existing sessions stay open. Recovery resumes an unused
+  grant without the shorter pairing cookie, preserves single challenge and
+  single use, and gives sign-in/restart instead of resubmitting an uncertain
+  registration. No real enrollment, provider, or credential was used.
+- Local evidence at the code head: 893 Admin/checkout tests and 572
+  subtests passed (150 opt-in skips), all 9 canonical browser scenario
+  groups passed with virtual WebAuthn, and shell 14/14, strict OpenSpec,
+  analytics/backend and 100 localization artifacts checked. The identical
+  backend passed 106 tests and 71 subtests on disposable PostgreSQL.
+
+**Still open:** the independent physical backup iPhone/recovery and staging
+gates, CI and release on the held lineage. Draft #462 and this draft
+candidate do not include that implementation or its migrations. Hosted
+checks at `f5a4b7354` do not verify W1 or new candidate code. No activation,
+live seed, production, staging provisioning or preview deployment was
+performed for W1. §4.1.1 remains a separate STOP.
+
+#### 16.8.7 W2 evidence and draft scope — §§4.2–4.4 only
+
+The owner deferred the private-media decision and explicitly chose the
+media-independent sequence §§4.2–4.4 (2026-12-18, 01:00 Asia/Shanghai).
+The §4.1.1 stop stands. This decision authorizes no media changes,
+receipt/QR/proof migration, §4.5 implementation or §5 work.
+
+| Task | Status and evidence |
+|---|---|
+| 4.2 / S29, S36, O5 | **Held locally, not in the draft candidate.** The W1-dependent branch at `f029026ee` was checked on Mac: 68 focused tests and 43 subtests (2 opt-in skipped), 12 disposable PostgreSQL finance/race cases and 10 Chromium scenario groups. It keeps manual review atomic with audit and outbox, asks for a reason only on reject, retains the per-command 365-day Pro limit, and tests bounded fresh return to the account-scoped Inbox at 390/1440. Delivery is separate. Receipt viewing is a UI guard; the server checks the stored reference, not proof-of-view. |
+| 4.3 / C29 | **Only runtime change in the draft candidate based on `f5a4b7354`.** Independently reviewed read-only Lava projection from `d1d311cbd`. The existing catalog shows configured offer/term prices in enabled USD/RUB. It distinguishes disabled, missing, unavailable and zero (not sellable), and never uses a saved snapshot as a current price. The unchanged invoice read shows whether an amount is expected or paid, separately from recorded renewal state. The existing active-or-unrecorded compatibility count is labeled as such; a missing metric is not zero and currency does not infer buyer region. Existing endpoints, signed settings and provider/financial actions are unchanged. No additional catalog query or provider request. |
+| 4.4 / C42, O10 | **Evidence only in the draft candidate.** Existing `CourseAudioRepository.get` reads the stored `course_audio.file_id` by level/order/type; `_send_audio_file` passes it to the existing Telegram learner transport. Four synthetic Mac cases covered vocabulary, legacy dialogue, indexed dialogue and missing audio. Do not add an Admin editor or change playback, references, or legacy upload paths. O2 cutover remains gated; this is not live audio verification. |
+
+**Affected clients:** owner Admin PWA only for the read-only projection;
+learner PWA, Telegram Mini App, Android Play/Direct, Desktop and the
+existing Bot/payment provider keep their previous contracts. §4.4
+observes existing Bot behavior only. **Analytics/monitoring impact:** no
+new events, metrics, writes, pricing or entitlement rules, platform
+counting, or data collection; retain existing read/error and outbox
+signals. Earlier and held-lineage evidence is not candidate CI, actual
+provider/device QA or release approval.
 
 ## 17. Screen inventory and Penpot mockup plan
 

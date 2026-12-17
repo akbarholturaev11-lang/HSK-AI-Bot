@@ -178,8 +178,12 @@ from the original editor’s contextual action, without a second app window.
   lists and upload/replace controls are not rebuilt in the Admin PWA. Once the
   separately approved O2 cutover is complete, there is no admin audio editor.
   Existing bot lessons continue to read their saved `course_audio` references
-  and play them. Do not alter playback, data, or other learner audio features
-  to enforce this exclusion; the freeze itself removes nothing.
+  and play them. §4.4 rechecked the vocabulary, legacy and indexed dialogue
+  callbacks and missing-file behavior against a synthetic local database;
+  the existing reference is passed unchanged to the Bot transport. This
+  covers no new Admin editor, provider, migration or live playback. Do not
+  alter playback, data, or other learner audio features to enforce this
+  exclusion; the freeze itself removes nothing.
 
 ## Exact payment confirmation
 
