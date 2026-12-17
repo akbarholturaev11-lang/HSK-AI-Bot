@@ -57,6 +57,7 @@ from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from app.db.models.admin_pwa_payment_review import AdminPwaPaymentReview,AdminPwaPaymentOutbox
 from app.db.models.partner import Partner, PartnerPayout
+from app.db.models.portfolio import PortfolioTransaction
 from app.db.models.admin_pwa_outbound import AdminPwaOutboundJob
 from app.db.models.user import User
 from app.db.models.trial_risk_event import TrialRiskEvent
@@ -96,7 +97,7 @@ class BrowserQrBot:
         self.deleted.append((chat_id, message_id))
 
 
-async def browser_checks(output, *, media_only=False, placement_only=False, trial_risk_only=False, partner_rates_only=False, fx_only=False):
+async def browser_checks(output, *, media_only=False, placement_only=False, trial_risk_only=False, partner_rates_only=False, fx_only=False, ledger_only=False):
     output.mkdir(parents=True, exist_ok=True)
     image_buffer=BytesIO()
     Image.new('RGB',(320,180),(22,108,119)).save(image_buffer,format='PNG')
@@ -610,10 +611,93 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     assert not errors,errors
                     print("FX: one Prices drawer, 1280/390/320; signed exact mode and rate, real SQL, lazy/fallback and retry, no provider call on auto off.",flush=True)
 
+                async def verify_ledger_adjustments():
+                    booked=datetime.now(timezone.utc)-timedelta(days=34)
+                    async with fixture.sessions() as db:
+                        db.add_all([PortfolioTransaction(id=870,transaction_type='expense',source='manual_expense',
+                            amount_usd=20,original_amount=20,original_currency='USD',created_at=booked,
+                            note='Synthetic marketing ledger item'),PortfolioTransaction(id=871,
+                            transaction_type='profit',source='subscription_profit',amount_usd=45,original_amount=45,
+                            original_currency='USD',payment_id=999,created_at=booked,note='Synthetic provider ledger item')])
+                        await db.commit()
+                    async def effective(id):
+                        async with fixture.sessions() as db:
+                            row=await db.get(PortfolioTransaction,id)
+                            return row.created_at.replace(tzinfo=timezone.utc),row.amount_usd
+                    opts=lambda offset:[body for path,body in calls[offset:] if path=="/api/admin/v1/auth/step-up/options"]
+                    before=await audit_count()
+                    save=page.locator('#drawerFoot [data-action="managementPrepare"]')
+                    await page.set_viewport_size({"width":1280,"height":844})
+                    await navigate('payments',1280)
+                    await page.locator('[data-finance-tab="portfolio"]').click()
+                    provider=page.locator('[data-ledger-entry="871"]')
+                    await expect(provider).to_contain_text('Обунанинг ўзгармас ёзуви')
+                    await provider.click()
+                    await expect(page.locator('#ledgerEntryState')).to_have_text('Обунанинг ўзгармас ёзуви')
+                    await expect(save).to_have_count(0)
+                    await close_or_wait()
+
+                    await page.locator('[data-ledger-entry="870"]').click()
+                    await expect(page.locator('#portfolioAmount')).to_have_value('20.0')
+                    await expect(save).to_be_disabled()
+                    await page.locator('#portfolioAmount').fill('20.00')
+                    await expect(save).to_be_disabled()
+                    await page.locator('#portfolioAmount').fill('12.00')
+                    await expect(save).to_be_enabled()
+                    await page.screenshot(path=str(output/'ledger-correct-1280.png'))
+                    offset=len(calls)
+                    await prepare_and_save('uz')
+                    await expect(page.locator('#overlay')).to_have_count(0)
+                    shot=opts(offset)
+                    assert len(shot)==1 and shot[0]["target"]=="manual-correction-870"
+                    assert shot[0]["payload"]["kind"]=="correct" and shot[0]["payload"]["replacement"]["amount_minor"]==1200
+                    async with fixture.sessions() as db:
+                        audit=await db.scalar(select(AdminPwaCommandAudit).where(
+                            AdminPwaCommandAudit.target=="manual-correction-870"))
+                        ids=json.loads(audit.result_json)
+                    assert await effective(ids["reversal_id"])==(booked,-20)
+                    assert await effective(ids["replacement_id"])==(booked,12)
+                    await expect(page.locator('[data-ledger-entry="870"]')).to_contain_text('Асл ёзув сақланган')
+                    await expect(page.locator(f'[data-ledger-entry="{ids["reversal_id"]}"]')).to_contain_text('Тескари ёзув')
+                    await page.locator('[data-ledger-entry="870"]').click()
+                    await expect(save).to_have_count(0)
+                    await close_or_wait()
+
+                    await page.set_viewport_size({"width":390,"height":844})
+                    replacement=ids["replacement_id"]
+                    await page.locator(f'[data-ledger-entry="{replacement}"]').click()
+                    await page.locator('#ledgerOperation').select_option('reverse')
+                    await expect(page.locator('#ledgerReplacement')).to_be_hidden()
+                    await expect(page.locator('#ledgerReverseHint')).to_contain_text('Тарих ўчмайди')
+                    await expect(save).to_have_text('Ёзувни бекор қилиш')
+                    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    await page.set_viewport_size({"width":320,"height":680})
+                    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    await page.set_viewport_size({"width":390,"height":844})
+                    await page.screenshot(path=str(output/'ledger-reverse-390.png'))
+                    offset=len(calls)
+                    await prepare_and_save('uz')
+                    await expect(page.locator('#overlay')).to_have_count(0)
+                    shot=opts(offset)
+                    assert len(shot)==1 and shot[0]["target"]==f"manual-correction-{replacement}"
+                    assert shot[0]["payload"]["kind"]=="reverse" and shot[0]["payload"]["replacement"] is None
+                    await expect(page.locator(f'[data-ledger-entry="{replacement}"]')).to_contain_text('Асл ёзув сақланган')
+                    assert await effective(870)==(booked,20)
+                    assert await effective(871)==(booked,45)
+                    assert await effective(replacement)==(booked,12)
+                    assert await audit_count()==before+2
+                    assert not errors,errors
+                    assert not await page.evaluate("window.cspFailures")
+                    print("Ledger: one drawer at 1280/390/320; native signed correction and reversal, provider/original read-only and same booked date preserved.",flush=True)
+
                 await page.goto(ORIGIN + "/admin/")
                 await page.wait_for_load_state("networkidle")
                 await authenticate_fresh_launch(page)
                 await expect(page.locator(".sidebar")).to_be_visible(timeout=20000)
+                if ledger_only:
+                    assert not any(path=="/api/admin/v1/portfolio/read" for path,_ in calls)
+                    await verify_ledger_adjustments()
+                    return
                 if fx_only:
                     assert not any(path=="/api/admin/v1/subscription-prices/read" for path,_ in calls)
                     await verify_fx()
@@ -1406,6 +1490,11 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                         created_at=datetime.now(timezone.utc)-timedelta(minutes=11)))
                     await db.commit()
                 await verify_fx()
+                async with fixture.sessions() as db:
+                    await db.execute(update(AdminPwaStepUp).values(
+                        created_at=datetime.now(timezone.utc)-timedelta(minutes=11)))
+                    await db.commit()
+                await verify_ledger_adjustments()
                 await page.set_viewport_size({'width':1440,'height':1000})
                 await navigate('marketing',1440)
                 async with fixture.sessions() as db:
@@ -1511,8 +1600,9 @@ if __name__ == "__main__":
     parser.add_argument("--trial-risk-only", action="store_true", help="Check only the Course Trial signed risk actions")
     parser.add_argument("--partner-rates-only", action="store_true", help="Check only the signed Partner Rates editor")
     parser.add_argument('--fx-only',action='store_true',help='Check only the FX drawer')
+    parser.add_argument('--ledger-only',action='store_true',help='Check only ledger correction and reversal')
     args = parser.parse_args()
-    if sum((args.media_only,args.placement_only,args.trial_risk_only,args.partner_rates_only,args.fx_only))>1:
+    if sum((args.media_only,args.placement_only,args.trial_risk_only,args.partner_rates_only,args.fx_only,args.ledger_only))>1:
         parser.error("choose only one focused suite")
     asyncio.run(browser_checks(args.output, media_only=args.media_only, placement_only=args.placement_only,
-                              trial_risk_only=args.trial_risk_only, partner_rates_only=args.partner_rates_only, fx_only=args.fx_only))
+                              trial_risk_only=args.trial_risk_only, partner_rates_only=args.partner_rates_only, fx_only=args.fx_only, ledger_only=args.ledger_only))

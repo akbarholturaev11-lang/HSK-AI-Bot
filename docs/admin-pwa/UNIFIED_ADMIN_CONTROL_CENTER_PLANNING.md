@@ -1634,6 +1634,15 @@ Synthetic historical gross income/expense, net/CAC, UTC date, provider
 immutability, stale confirmation, independent-proof contention and audit
 rollback were checked on Mac, including disposable loopback PostgreSQL.
 
+**2.6.3 Admin drawer.** Payments → Ledger presents a single compact list.
+A row opens its detail; a provider row, reversal or superseded original is
+read-only. A still-open manual row supports edit or cancel as an immutable
+reversal. No new page or interim confirmation dialog: the exact changed
+operation opens the existing native Passkey, then verified success closes
+the drawer and refreshes only Ledger. Invalid input and unchanged values
+don't start a proof. All learner clients, real payments and ledger data are
+unchanged by local QA.
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)

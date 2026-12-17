@@ -1061,11 +1061,9 @@ function financeView(){
       tile('lavaSettings','data-action="lavaSettings"','sliders')+tile('lavaPayments','data-action="lavaPayments"','wallet')+'</div></section>';
   }else{
     // No extra "Ledger" tile inside the already-selected Ledger tab.
-    const entries=(financePortfolio?.items||[]).map(row=>
-      '<article class="feedback-item"><strong>#'+Number(row.id)+' · '+esc(t({profit:'ledgerProfit',expense:'ledgerExpense'}[row.transaction_type]))+' · '+esc(row.amount??'—')+' '+esc(row.currency)+'</strong><p>'+esc(row.note)+(row.note_truncated?'…':'')+'</p><small>'+esc(t('ledgerUSD'))+': '+esc(row.amount_usd??'—')+' USD · '+esc(date(row.created_at))+'</small></article>'
-    ).join('');
+    const entries=(financePortfolio?.items||[]).map(ledgerRowButton).join('');
     body='<section class="finance-portfolio-inline"><div class="finance-portfolio-toolbar"><p class="source-note">'+esc(t('ledgerRateHint'))+'</p>'+btn('newLedgerEntry','portfolioEditor','primary')+'</div>'+
-      (financePortfolioLoading?statePanel('loading'):financePortfolio?.error?statePanel('error'):entries||statePanel('empty'))+
+      (financePortfolioLoading?statePanel('loading'):financePortfolio?.error?statePanel('error')+btn('retry','portfolioRefresh'):entries||statePanel('empty'))+
       (financePortfolio?.next_before_id?'<button class="btn" data-finance-portfolio-next="'+Number(financePortfolio.next_before_id)+'">'+esc(t('next'))+'</button>':'')+'</section>';
   }
   return '<div class="finance-page">'+tabBar+'<div id="finance-tabpanel" class="finance-content" role="tabpanel" aria-labelledby="finance-tab-'+selected+'">'+body+'</div></div>';
@@ -1076,7 +1074,7 @@ async function loadFinancePortfolio(before=null){
   const ticket=++financePortfolioRequest,at=epoch;
   financePortfolioLoading=true;render();
   try{
-    const data=await api('portfolio/read',before?{before_id:before}:{});
+    const data=await api('portfolio/read',{include_read_only:true,...(before?{before_id:before}:{})});
     if(ticket!==financePortfolioRequest||at!==epoch||state.route!=='payments'||state.financeTab!=='portfolio')return;
     financePortfolio={items:Array.isArray(data.items)?data.items:[],next_before_id:data.next_before_id||null};
   }catch(error){
@@ -1265,6 +1263,7 @@ function updateManagementAction(){
   else if(d.type==='partner')label={approve:'acceptPartner',reject:'rejectPartner',block:'partnerBlock',unblock:'partnerUnblock'}[$('partnerOperation')?.value]||'saveChanges';
   else if(d.type==='delivery')label='recordResult';
   else if(d.type==='portfolio')label='addLedgerEntry';
+  else if(d.type==='portfolio_adjustment'&&$('ledgerOperation')?.value==='reverse'){label='ledgerReverse';danger=true;}
   else if(d.type==='trial_revoke'){label='trialRiskClose';danger=true;}
   else if(d.type==='payment_qr')label='replaceMedia';
   else if(d.type==='channel'){label=d.kind==='add'?'addItem':$('channelOperation')?.value==='delete'?'deleteItem':'saveChanges';danger=label==='deleteItem';}
@@ -1279,6 +1278,7 @@ function editorValue(){
   const d=managementDraft;
   if(d?.type==='partner_settings')return JSON.stringify(partnerRatesInput());
   if(d?.type==='fx')return JSON.stringify(fxDraft());
+  if(d?.type==='portfolio_adjustment')return JSON.stringify(ledgerAdjustment());
   if(d?.type==='campaign'&&d.kind==='discount_state'){
     return JSON.stringify({active:$('campaignActive')?.value===String(d.current?.is_active)?'unchanged':$('campaignActive')?.value});
   }
@@ -1322,7 +1322,8 @@ function updateEditorSaveEnabled(){
   if($('adPlacementScopeValidation'))$('adPlacementScopeValidation').hidden=adPlacementScope().length>0;
   const ratesInvalid=managementDraft?.type==='partner_settings'&&!partnerRatesInput(true);
   const fxInvalid=managementDraft?.type==='fx'&&!fxDraft(true);
-  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing||placementInvalid||(managementDraft?.type==='trial_revoke'&&!trialRiskReasonValue())||ratesInvalid||fxInvalid;
+  const ledgerInvalid=managementDraft?.type==='portfolio_adjustment'&&!ledgerAdjustment(true);
+  b.disabled=!dirty||requiresProof||mediaPending||priceQrPending||managementDraft?.priceQrBusy||managementPreparing||!!signing||placementInvalid||(managementDraft?.type==='trial_revoke'&&!trialRiskReasonValue())||ratesInvalid||fxInvalid||ledgerInvalid;
 }
 function showSavedAndDismiss(key='changesSaved'){
   const check='<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle class="saved-ring" cx="50" cy="50" r="42"/><path class="saved-tick" d="M29 51 44 66 72 35"/></svg>';
@@ -1334,6 +1335,13 @@ function showSavedAndDismiss(key='changesSaved'){
   savedCloseTimer=setTimeout(()=>{if(panel===$('overlay'))closeDrawer();},2500);
 }
 function managementCurrentUnchanged(d,result,payload){
+  if(d.type==='portfolio_adjustment'){
+    const operation=result.operation,command=operation?.payload;
+    if(result.execute_payload||operation?.target!=='manual-correction-'+d.ledgerId||
+        command?.expected_hash!==d.revisionHash||command.kind!==payload.kind||command.transaction_id!==d.ledgerId)return false;
+    return payload.replacement===null?command.replacement===null:!!command.replacement&&
+      Object.entries(payload.replacement).every(([key,value])=>value===command.replacement[key]);
+  }
   if(d.type==='fx'){
     const operation=result.operation,command=operation?.payload,target=payload.kind==='fx_auto'?'fx-auto':'fx-rate-'+payload.code;
     return !result.execute_payload&&operation?.target===target&&command?.expected_hash===d.revisionHash&&
@@ -1485,9 +1493,9 @@ const marketingLabels={sales_experiment:'salesExperiment',desktop_promo:'desktop
 const courseAdTypeLabels={odiy:'adTypeStandard',hamkorlik:'adTypePartner',bot:'adTypeBot',dars_yakuni:'adTypeLessonEnd'};
 const salesModes={off:'salesOff',shadow:'salesShadow',ab:'salesAB',treatment:'salesTreatment'};
 const promoLabels={home_prompt:'promoHome',lesson_end_promo:'promoLesson',ad_promo:'promoAd',macos:'macOS',windows:'Windows',android:'Android',ios:'iPhone PWA'};
-function managementNamespace(type){return type==='trial_revoke'?'limits':type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':['partner','partner_settings'].includes(type)?'partners':type==='notice'?'notifications':type==='portfolio'?'portfolio':type==='channel'?'channels':type==='user'?'users':['price','fx'].includes(type)?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
+function managementNamespace(type){return type==='trial_revoke'?'limits':type==='campaign'?'campaigns':['message','message_control'].includes(type)?'messages':type==='delivery'?'payment-deliveries':type==='payout'?'partner-payouts':['partner','partner_settings'].includes(type)?'partners':type==='notice'?'notifications':['portfolio','portfolio_adjustment'].includes(type)?'portfolio':type==='channel'?'channels':type==='user'?'users':['price','fx'].includes(type)?'subscription-prices':type==='payment_qr'?'payment-qr':type==='marketing'?'marketing':'settings';}
 function managementEndpoint(type,phase){if(type==='payout_completion')return 'partner-payouts/'+(phase==='prepare'?'prepare-completion':'complete');return type==='message_control'?'messages/'+(phase==='prepare'?'prepare-control':'control'):type==='user'?'users/'+(phase==='prepare'?'prepare-management':'manage'):managementNamespace(type)+'/'+phase;}
-function managementAction(type,operation){return type==='trial_revoke'?'limits.update':type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':['partner','partner_settings'].includes(type)?'partners.update':type==='notice'?'notifications.update':type==='portfolio'?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):['price','fx'].includes(type)?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
+function managementAction(type,operation){return type==='trial_revoke'?'limits.update':type==='campaign'?'marketing.update':type==='message'?'broadcast.send':type==='message_control'?'broadcast.control':type==='delivery'?'payments.delivery_reconcile':['payout','payout_completion'].includes(type)?'partners.payout':['partner','partner_settings'].includes(type)?'partners.update':type==='notice'?'notifications.update':['portfolio','portfolio_adjustment'].includes(type)?'portfolio.add':type==='channel'?'channels.update':type==='user'?(operation==='delete'?'users.delete':'users.block'):['price','fx'].includes(type)?'subscription.prices':type==='payment_qr'?'subscription.qr_media':type==='marketing'?'marketing.update':'settings.update';}
 const messageKindLabels={direct:'directMessage',broadcast:'broadcastMessage',test:'testMessage'};
 const messageJobLabels={ready:'messageReady',running:'messageRunning',complete:'messageComplete',closed:'messageClosed'};
 const messageCountLabels={pending:'messagePending',attempting:'messageAttempting',attempted:'messageAttempted',uncertain:'messageUncertain',skipped:'messageSkipped',removed:'messageRemoved'};
@@ -1751,18 +1759,90 @@ function updateNoticeLanguage(){
   draft.texts[draft.textLanguage]=$('noticeText').value;draft.textLanguage=next;
   $('noticeText').value=draft.texts[next];$('noticeText').placeholder=draft.noticeKey==='smart_study'?'':draft.template.defaults[next];updateEditorSaveEnabled();
 }
+
+const ledgerTypeLabels={profit:'ledgerProfit',expense:'ledgerExpense'};
+function ledgerStatus(row){
+  if(row.source==='subscription_profit')return 'ledgerProviderReadOnly';
+  if(row.corrected)return 'ledgerOriginalKept';
+  if(row.reversal)return 'ledgerReversalEntry';
+  return row.can_correct?'':'ledgerReadOnly';
+}
+function ledgerRowButton(row){
+  const status=ledgerStatus(row);
+  return `<button type="button" class="feedback-item ledger-entry" data-ledger-entry="${Number(row.id)}"><span class="ledger-entry-line"><strong>${esc(t(ledgerTypeLabels[row.transaction_type]))} · ${esc(row.amount??'—')} ${esc(row.currency||'')}</strong>${status?`<span class="pill gray">${esc(t(status))}</span>`:''}</span>
+    <span class="ledger-entry-note">${esc(row.note)}${row.note_truncated?'…':''}</span>
+    <small>${esc(date(row.created_at))}</small></button>`;
+}
+function ledgerAmountMinor(raw){
+  if(!/^(?:0|[1-9][0-9]{0,6})(?:\.[0-9]{1,2})?$/.test(raw||''))return null;
+  const [whole,fraction='']=raw.split('.'),minor=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+  return minor>=1&&minor<=100000000?minor:null;
+}
+function ledgerEditValues(){
+  const amount=ledgerAmountMinor($('portfolioAmount')?.value.trim()),currency=$('portfolioCurrency')?.value,
+    type=$('portfolioType')?.value,note=$('portfolioNote')?.value.trim();
+  if(amount===null||!['USD','TJS','CNY'].includes(currency)||!Object.hasOwn(ledgerTypeLabels,type)||!note||note.length<2||note.length>300)return null;
+  return {transaction_type:type,amount_minor:amount,currency,note};
+}
+function ledgerEditFields(row=null){
+  const currencies=['USD','TJS','CNY'],initial=String(row?.currency||'USD').toUpperCase();
+  const amount=String(row?.amount??'');
+  const canonical=ledgerAmountMinor(amount)!==null?amount:'';
+  const note=row?.note_truncated?'':row?.note||'';
+  return `<div class="form-field"><label for="portfolioType">${esc(t('ledgerType'))}</label><select class="input" id="portfolioType">${Object.entries(ledgerTypeLabels).map(([key,label])=>
+    `<option value="${key}" ${(row?.transaction_type||'profit')===key?'selected':''}>${esc(t(label))}</option>`).join('')}</select></div>
+    <div class="form-field"><label for="portfolioCurrency">${esc(t('ledgerCurrency'))}</label><select class="input" id="portfolioCurrency">
+      ${!currencies.includes(initial)?'<option value="" selected>—</option>':''}${currencies.map(code=>`<option ${initial===code?'selected':''}>${code}</option>`).join('')}</select></div>
+    <div class="form-field"><label for="portfolioAmount">${esc(t('amount'))}</label><input class="input" id="portfolioAmount" type="number" min="0.01" max="1000000" step="0.01" value="${esc(canonical)}" required></div>
+    <div class="form-field"><label for="portfolioNote">${esc(t('ledgerNote'))}</label><textarea class="input setting-value" id="portfolioNote" minlength="2" maxlength="300" required>${esc(note)}</textarea></div>`;
+}
+function ledgerAdjustment(sync=false){
+  const d=managementDraft,kind=$('ledgerOperation')?.value;
+  if(d?.type!=='portfolio_adjustment'||!['correct','reverse'].includes(kind))return null;
+  const reverse=kind==='reverse',fields=$('ledgerReplacement');
+  if(sync&&fields){fields.disabled=reverse;fields.hidden=reverse;$('ledgerReverseHint').hidden=!reverse;}
+  const replacement=reverse?null:ledgerEditValues();
+  if(!reverse&&!replacement)return null;
+  return {transaction_id:d.ledgerId,kind,replacement};
+}
+async function ledgerEntry(id){
+  if(!state.actor||!Number.isSafeInteger(id)||id<=0)return;
+  closeDrawer();const current=drawerId,at=epoch;
+  drawer('ledgerEntryTitle',statePanel('loading'));
+  try{
+    const data=await api('portfolio/read',{transaction_id:id});
+    if(current!==drawerId||at!==epoch||!state.actor)return;
+    const row=data.transaction;
+    if(row?.id!==id||typeof row.can_correct!=='boolean'||!/^[0-9a-f]{64}$/.test(row.revision_hash||''))throw Error('invalid_ledger_detail');
+    const summary=profileFields([['ledgerType',t(ledgerTypeLabels[row.transaction_type])],
+      ['amount',`${row.amount??'—'} ${row.currency||''}`],['ledgerUSD',`${row.amount_usd??'—'} USD`],
+      ['ledgerEffectiveDate',date(row.created_at)],['ledgerNote',(row.note||'—')+(row.note_truncated?'…':'')]]);
+    if(!row.can_correct){
+      drawer('ledgerEntryTitle',summary+`<p class="source-note" id="ledgerEntryState">${esc(t(ledgerStatus(row)||'ledgerReadOnly'))}</p>`);return;
+    }
+    managementDraft={type:'portfolio_adjustment',ledgerId:id,revisionHash:row.revision_hash,effectiveAt:row.created_at};
+    drawer('ledgerEntryTitle',summary+`<form id="managementForm" class="ledger-edit">
+      <div class="form-field"><label for="ledgerOperation">${esc(t('operation'))}</label><select class="input" id="ledgerOperation">
+        <option value="correct">${esc(t('ledgerCorrect'))}</option><option value="reverse">${esc(t('ledgerReverse'))}</option>
+      </select></div>
+      <fieldset id="ledgerReplacement">${ledgerEditFields(row)}<p class="source-note">${esc(t('ledgerKeepDateHint'))}</p></fieldset>
+      <p class="source-note" id="ledgerReverseHint" hidden>${esc(t('ledgerReverseHint'))}</p></form>`,btn('saveChanges','managementPrepare','primary'),'ledger-drawer');
+  }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('ledgerEntryTitle',statePanel(errorKey(error)),
+    `<button class="btn primary" data-ledger-entry="${id}">${esc(t('retry'))}</button>`);}
+}
+
 async function portfolioHistory(before=null){
   closeDrawer();const current=drawerId,at=epoch;drawer('ledger',statePanel('loading'));
   try{
-    const data=await api('portfolio/read',before?{before_id:before}:{});
+    const data=await api('portfolio/read',{include_read_only:true,...(before?{before_id:before}:{})});
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const rows=data.items.map(row=>`<article class="feedback-item"><strong>#${Number(row.id)} · ${esc(t({profit:'ledgerProfit',expense:'ledgerExpense'}[row.transaction_type]))} · ${esc(row.amount??'—')} ${esc(row.currency)}</strong><p>${esc(row.note)}${row.note_truncated?'…':''}</p><small>${esc(t('ledgerUSD'))}: ${esc(row.amount_usd??'—')} USD · ${esc(date(row.created_at))}</small></article>`).join('');
+    const rows=data.items.map(ledgerRowButton).join('');
     drawer('ledger',`<p class="source-note">${esc(t('ledgerRateHint'))}</p>`+(rows||statePanel('empty'))+(data.next_before_id?`<button class="btn" data-portfolio-next="${data.next_before_id}">${esc(t('next'))}</button>`:''),btn('close','close')+btn('newLedgerEntry','portfolioEditor','primary'));
   }catch(error){if(current===drawerId&&at===epoch&&state.actor)drawer('ledger',statePanel(errorKey(error)),btn('close','close')+btn('readCurrent','portfolioHistory'));}
 }
 function portfolioEditor(){
   closeDrawer();managementDraft={type:'portfolio'};
-  const body=`<p class="source-note">${esc(t('ledgerHint'))}</p><div class="form-field"><label for="portfolioType">${esc(t('ledgerType'))}</label><select class="input" id="portfolioType"><option value="profit">${esc(t('ledgerProfit'))}</option><option value="expense">${esc(t('ledgerExpense'))}</option></select></div><div class="form-field"><label for="portfolioCurrency">${esc(t('ledgerCurrency'))}</label><select class="input" id="portfolioCurrency">${['USD','TJS','CNY'].map(code=>`<option>${code}</option>`).join('')}</select></div><div class="form-field"><label for="portfolioAmount">${esc(t('amount'))}</label><input class="input" id="portfolioAmount" type="number" min="0.01" max="1000000" step="0.01" required></div><div class="form-field"><label for="portfolioNote">${esc(t('ledgerNote'))}</label><textarea class="input setting-value" id="portfolioNote" minlength="2" maxlength="300" required></textarea></div>`;
+  const body=`<p class="source-note">${esc(t('ledgerHint'))}</p>${ledgerEditFields()}`;
   drawer('newLedgerEntry',`<form id="managementForm">${body}</form>`,btn('saveChanges','managementPrepare','primary'));
 }
 async function channelEditor(kind,before=null){
@@ -2167,6 +2247,7 @@ function managementReread(draft){
   if(draft.type==='partner')return `<button class="btn" data-partner-id="${draft.partnerId}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='notice')return `<button class="btn" data-notice-key="${esc(draft.noticeKey)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='portfolio')return btn('readCurrent','portfolioHistory');
+  if(draft.type==='portfolio_adjustment')return `<button class="btn" data-ledger-entry="${Number(draft.ledgerId)}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='campaign')return `<button class="btn" data-campaign-list="${esc(draft.campaignKind||({ad_send:'ad',release_create:'release',discount_create:'discount',discount_state:'discount'}[draft.kind]))}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='channel')return `<button class="btn" data-channels-kind="${draft.kind==='mode'?'mode':'list'}">${esc(t('readCurrent'))}</button>`;
   if(draft.type==='user')return `<button class="btn" data-user-detail="${draft.userId}">${esc(t('readCurrent'))}</button>`;
@@ -2529,10 +2610,9 @@ async function prepareManagementCommand(current,at){
     draft.texts[draft.textLanguage]=$('noticeText').value;
     payload={key:draft.noticeKey,enabled:$('noticeEnabled').value==='true',...Object.fromEntries(['uz','ru','tj'].map(lang=>['text_'+lang,draft.texts[lang]]))};
   }else if(draft.type==='portfolio'){
-    const raw=$('portfolioAmount').value;
-    if(!/^(?:0|[1-9][0-9]{0,6})(?:\.[0-9]{1,2})?$/.test(raw))return;
-    const [whole,fraction='']=raw.split('.'),minor=Number(whole)*100+Number(fraction.padEnd(2,'0'));
-    payload={transaction_type:$('portfolioType').value,amount_minor:minor,currency:$('portfolioCurrency').value,note:$('portfolioNote').value};
+    payload=ledgerEditValues();if(!payload)return;
+  }else if(draft.type==='portfolio_adjustment'){
+    payload=ledgerAdjustment();if(!payload)return;
   }else if(draft.type==='channel'){
     let change;
     if(draft.kind==='mode')change={kind:'mode',enabled:$('channelEnabled').value==='true'};
@@ -2646,7 +2726,7 @@ async function prepareManagementCommand(current,at){
     if(current!==drawerId||at!==epoch||!state.actor)return;
     const operation=structuredClone(result.operation);
     if(operation?.action!==managementAction(draft.type,draft.userOperation)||!operation.target||!operation.payload)throw Error('invalid_operation');
-    managementReview=Object.freeze({type:draft.type,kind:draft.kind,bank:draft.bank,adPlacement:draft.adPlacement,method:draft.method,plan:draft.plan,userId:draft.userId,userOperation:draft.userOperation,noticeKey:draft.noticeKey,partnerId:draft.partnerId,payoutId:draft.payoutId,deliveryId:draft.deliveryId,jobId:draft.jobId,mediaFile:draft.mediaFile||null,executePayload:structuredClone(result.execute_payload||operation.payload),operation:Object.freeze(operation)});
+    managementReview=Object.freeze({type:draft.type,kind:draft.kind,bank:draft.bank,adPlacement:draft.adPlacement,method:draft.method,plan:draft.plan,userId:draft.userId,userOperation:draft.userOperation,noticeKey:draft.noticeKey,partnerId:draft.partnerId,payoutId:draft.payoutId,deliveryId:draft.deliveryId,ledgerId:draft.ledgerId,effectiveAt:draft.effectiveAt,jobId:draft.jobId,mediaFile:draft.mediaFile||null,executePayload:structuredClone(result.execute_payload||operation.payload),operation:Object.freeze(operation)});
     if(!managementCurrentUnchanged(draft,result,payload))throw new ApiError('confirmation_changed',409);
     await executeManagement();
   }catch(error){
@@ -2707,6 +2787,13 @@ async function executeManagement(){
       ?await api('marketing/media/save',null,{rawBody:review.mediaFile,extraHeaders:{'X-Admin-PWA-Command':encode(new TextEncoder().encode(JSON.stringify(command))),'X-Admin-PWA-Command-Encoding':'base64url'},timeoutMs:review.executePayload?.change?.operation==='replace_video'||review.executePayload?.change?.media_type==='video'?150000:15000})
       :await api(managementEndpoint(review.type,'save'),command);
     if(current!==drawerId||at!==epoch||!state.actor)return;
+    if(review.type==='portfolio_adjustment'){
+      const c=result.correction,command=review.executePayload;
+      if(!result.command_id||c?.original_id!==review.ledgerId||c.kind!==command.kind||c.effective_at!==review.effectiveAt||
+        !Number.isSafeInteger(c.reversal_id)||(command.kind==='reverse'?c.replacement_id!==null:!Number.isSafeInteger(c.replacement_id)))throw Error('invalid_ledger_correction');
+      managementReview=null;managementDraft=null;
+      showSavedAndDismiss();void loadFinancePortfolio();return;
+    }
     if(review.type==='fx'){
       const command=review.executePayload,fx=result.fx;
       const confirmed=command.kind==='fx_auto'?fx?.auto_enabled===command.enabled:fx?.saved_rates?.[command.code]===command.rate;
@@ -3956,6 +4043,7 @@ async function action(name) {
   if(name==='partnerRates'){await partnerRatesEditor();return;}
   if(name==='noticeList'){await noticeEditor();return;}
   if(name==='portfolioHistory'){await portfolioHistory();return;}
+  if(name==='portfolioRefresh'){await loadFinancePortfolio();return;}
   if(name==='portfolioEditor'){portfolioEditor();return;}
   if(name==='campaignMediaClear'){clearCampaignMedia();return;}
   if(name==='managementPrepare'){await prepareManagement();return;}
@@ -4139,6 +4227,7 @@ document.addEventListener('click',event=>{
     }
     else if(button.dataset.lavaAct){await lavaRowAction(button.dataset.lavaAct,Number(button.dataset.lavaInvoice)||null,Number(button.dataset.lavaUser)||null,button.dataset.lavaOutcome||null);}
     else if(button.dataset.financePortfolioNext){await loadFinancePortfolio(Number(button.dataset.financePortfolioNext));}
+    else if(button.dataset.ledgerEntry){await ledgerEntry(Number(button.dataset.ledgerEntry));}
     else if(button.dataset.paymentQrTarget){
       const match=/^(alipay|wechat)-(10_days|1_month|3_months)$/.exec(button.dataset.paymentQrTarget);
       if(match)await priceQrSettings(match[1],match[2],{scope:button.dataset.qrScope||'subscription',campaign_id:Number(button.dataset.qrCampaign)||null,amount:Number(button.dataset.qrAmount)||null});
@@ -4223,6 +4312,7 @@ document.addEventListener('input',event=>{
 });
 document.addEventListener('change',event=>{
   if(event.target.id==='fxCode'){updateFxCurrency();return;}
+  if(event.target.id==='ledgerOperation'){updateManagementAction();return;}
   if(event.target.id==='discountOperation'){if($('discountStateFields'))$('discountStateFields').hidden=event.target.value==='send';updateManagementAction();return;}
   if(event.target.id==='campaignMediaFile'){void stageCampaignMedia(event.target.files?.[0]);return;}
   if(['campaignButtonAction','campaignButtonCustom'].includes(event.target.id))updateCampaignButtonFields();

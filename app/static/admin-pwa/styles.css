@@ -915,6 +915,11 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .finance-qr-action-icon svg{width:19px;height:19px}
 .finance-portfolio-inline{display:grid;gap:13px}
 .finance-portfolio-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ledger-entry{display:grid;gap:5px;text-align:start;width:100%;min-width:0;min-height:56px;color:var(--ink);cursor:pointer}
+.ledger-entry:hover{background:var(--raised)}
+.ledger-entry-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.ledger-entry-note{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.ledger-edit fieldset{margin:0;padding:0;border:0;min-width:0}
 .finance-portfolio-toolbar .source-note{margin:0;min-width:0}
 .finance-secondary{max-width:460px;margin-top:19px}
 .finance-payments-content .payment-status-filters{margin-top:0}
