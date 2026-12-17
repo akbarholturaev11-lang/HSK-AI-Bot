@@ -36,6 +36,19 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('user_id',shell.text)
 
 
+    async def test_ad_placements_use_admin_settings_and_title_context_without_extra_preview(self):
+        script=(await self.get('/admin/assets/app.js')).text
+        catalog=(await self.get('/admin/assets/catalog.js')).text
+        editor=script.split('async function editAdPlacement(placement){',1)[1].split('async function editSetting',1)[0]
+        self.assertIn("api('settings/read',{kind:'ad_placements'})", editor)
+        self.assertIn('data-ad-placement-client=', editor)
+        self.assertIn('disabled aria-describedby="adPlacementDesktopHint"', editor)
+        self.assertIn("btn('saveChanges','managementPrepare','primary')", editor)
+        self.assertIn("adPlacementViews(data.stats)", editor)
+        self.assertIn("||!!signing||placementInvalid",script)
+        self.assertNotIn("/api/admin-miniapp/ad-placements",script)
+        self.assertIn('"adPlacements":"Реклама жойлари"',catalog)
+
     async def test_finance_v10_tabs_use_authoritative_payment_flows_without_duplicates(self):
         script=(await self.get('/admin/assets/app.js')).text
         styles=(await self.get('/admin/assets/styles.css')).text

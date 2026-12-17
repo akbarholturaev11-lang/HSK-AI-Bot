@@ -33,6 +33,7 @@ from app.admin_api.pwa_course_access import create_admin_pwa_course_access_route
 from app.admin_api.pwa_hsk30_settings import create_admin_pwa_hsk30_settings_router
 from app.admin_api.pwa_limits import create_admin_pwa_limits_router
 from app.services.entitlements.limits_config import LimitConfigService
+from app.services.ad_placement_service import AdPlacementService, default_settings
 from app.admin_api.pwa_marketing import create_admin_pwa_marketing_router
 from app.admin_api import pwa_marketing as pwa_marketing_api
 from app.admin_api.pwa_user_management import create_admin_pwa_user_management_router
@@ -57,7 +58,7 @@ from app.db.models.partner import Partner, PartnerPayout
 from app.db.models.admin_pwa_outbound import AdminPwaOutboundJob
 from app.db.models.user import User
 from app.bot.utils.i18n import t
-from app.db.models.course_ad import CourseAdCreative
+from app.db.models.course_ad import CourseAdCreative, CourseAdView
 from app.db.models.payment_qr_code import PaymentQrCode
 from app.db.models.ad_campaign import AdCampaign
 from app.repositories.bot_setting_repo import BotSettingRepository
@@ -91,7 +92,7 @@ class BrowserQrBot:
         self.deleted.append((chat_id, message_id))
 
 
-async def browser_checks(output, *, media_only=False):
+async def browser_checks(output, *, media_only=False, placement_only=False):
     output.mkdir(parents=True, exist_ok=True)
     image_buffer=BytesIO()
     Image.new('RGB',(320,180),(22,108,119)).save(image_buffer,format='PNG')
@@ -264,6 +265,85 @@ async def browser_checks(output, *, media_only=False):
                 await page.wait_for_load_state("networkidle")
                 await authenticate_fresh_launch(page)
                 await expect(page.locator(".sidebar")).to_be_visible(timeout=20000)
+                if not media_only:
+                    baseline=default_settings().public_payload()
+                    baseline["placements"]["screen_center"]["clients"]=["pwa"]
+                    async with fixture.sessions() as db:
+                        await AdPlacementService(db).save_settings(baseline)
+                        db.add(CourseAdView(level="hsk1",lesson_order=1,placement="lesson_end",
+                                            client=None,completed=True))
+                        await db.commit()
+                    initial_audits=await audit_count()
+                    initial_options=len([path for path,_ in calls if path.endswith("step-up/options")])
+
+                    for width,placement in ((1280,"lesson_end"),(390,"screen_center")):
+                        await page.set_viewport_size({"width":width,"height":844})
+                        await navigate("marketing",width)
+                        await expect(page.get_by_role("heading",name="Реклама жойлари")).to_be_visible()
+                        await page.locator(f'.management-list [data-ad-placement="{placement}"]').click()
+                        expected_title="Дарс якуни" if placement=="lesson_end" else "Экран маркази"
+                        await expect(page.locator("#drawerTitle")).to_have_text(expected_title)
+                        await expect(page.locator("#overlay .drawer")).to_have_count(1)
+                        await expect(page.locator("#adPlacementDailyCapHint")).to_have_text("0 = чегара йўқ.")
+                        await expect(page.locator("#adPlacementSkipAfterHint")).to_have_text("0 = дарҳол.")
+                        save=page.locator('#drawerFoot [data-action="managementPrepare"]')
+                        await expect(save).to_be_disabled()
+                        toggle=page.locator("#adPlacementEnabled")
+                        assert await toggle.evaluate("n=>n.getBoundingClientRect().width>=36")
+                        await toggle.uncheck()
+                        await expect(save).to_be_enabled()
+                        await toggle.check()
+                        await expect(save).to_be_disabled()
+                        desktop=page.locator('[data-ad-placement-client="desktop"]')
+                        await expect(desktop).to_be_disabled()
+                        await page.locator('#drawerContent summary').filter(has_text="Кўришлар · 7 кун").click()
+                        views=page.locator(".ad-placement-stats")
+                        await expect(views).to_be_visible()
+                        missing=views.get_by_role("row").filter(has_text="Номаълум")
+                        assert await missing.get_by_role("cell").all_text_contents()==["1","0"]
+                        await views.scroll_into_view_if_needed()
+                        await page.screenshot(path=str(output/f"ad-placement-views-{width}.png"))
+                        assert await page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth")
+                        if placement=="lesson_end":
+                            await expect(desktop).to_be_checked()
+                            cap=page.locator("#adPlacementDailyCap")
+                            await cap.fill("2")
+                            await expect(save).to_be_enabled()
+                            await cap.fill("1")
+                            await expect(save).to_be_disabled()
+                            await cap.fill("2")
+                        else:
+                            await expect(desktop).not_to_be_checked()
+                            await page.locator('[data-ad-placement-client="pwa"]').uncheck()
+                            await expect(page.locator("#adPlacementScopeValidation")).to_be_visible()
+                            await expect(save).to_be_disabled()
+                            await page.locator('[data-ad-placement-client="android"]').check()
+                            await expect(page.locator("#adPlacementScopeValidation")).to_be_hidden()
+                            await page.locator("#adPlacementSkipAfter").fill("6")
+                        await expect(save).to_be_enabled()
+                        await page.screenshot(path=str(output/f"ad-placement-editor-{width}.png"))
+                        await prepare_and_save("uz",f"ad-placement-sign-{width}.png")
+                        await expect(page.locator("#overlay")).to_have_count(0)
+
+                    async with fixture.sessions() as db:
+                        config=(await AdPlacementService(db).get_settings()).public_payload()
+                    assert config["placements"]=={
+                        "lesson_end":{**baseline["placements"]["lesson_end"],"daily_cap":2},
+                        "screen_center":{**baseline["placements"]["screen_center"],
+                                         "clients":["android"],"skip_after_seconds":6},
+                    }
+                    assert sum(path=="/api/admin/v1/settings/read" and body=={"kind":"ad_placements"}
+                               for path,body in calls)==2
+                    assert not any(path.startswith("/api/admin-miniapp/") for path,_ in calls)
+                    assert len([path for path,_ in calls if path.endswith("step-up/options")])==initial_options+2
+                    assert await audit_count()==initial_audits+2
+                    assert not errors,errors
+                    assert not await page.evaluate("window.cspFailures"), await page.evaluate("window.cspFailures")
+                    print("Ad placements: one drawer + virtual Passkey at 390/1280, known/unknown view counts, Desktop locked, invalid empty scope blocked.",flush=True)
+                    if placement_only:
+                        return
+                    await page.set_viewport_size({"width":1440,"height":1000})
+
                 live_cookie=next(cookie['value'] for cookie in await context.cookies()
                     if cookie['name']=='__Host-hskai_admin')
                 async with fixture.sessions() as db:
@@ -1057,5 +1137,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=Path("/tmp/hsk-admin-pwa-settings"))
     parser.add_argument("--media-only", action="store_true", help="Stop after the first-party course-ad image/video and payment QR upload scenarios")
+    parser.add_argument("--placement-only", action="store_true", help="Check only the two ad placement editors")
     args = parser.parse_args()
-    asyncio.run(browser_checks(args.output, media_only=args.media_only))
+    if args.media_only and args.placement_only:
+        parser.error("choose only one focused suite")
+    asyncio.run(browser_checks(args.output, media_only=args.media_only, placement_only=args.placement_only))
