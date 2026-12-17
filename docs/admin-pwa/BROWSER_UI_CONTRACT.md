@@ -174,6 +174,12 @@ from the original editor’s contextual action, without a second app window.
   This freeze does not remove or disable anything.
 - Keep Telegram admin alerts, including receipt Approve and Reject. Their
   existing canonical payment-review service and race protection remain in use.
+- **O10: Course audio management is excluded.** The legacy course-audio
+  lists and upload/replace controls are not rebuilt in the Admin PWA. Once the
+  separately approved O2 cutover is complete, there is no admin audio editor.
+  Existing bot lessons continue to read their saved `course_audio` references
+  and play them. Do not alter playback, data, or other learner audio features
+  to enforce this exclusion; the freeze itself removes nothing.
 
 ## Exact payment confirmation
 

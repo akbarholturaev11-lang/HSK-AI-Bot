@@ -854,8 +854,11 @@ represented; multiple groups on one row are not multiple entries.
   PWA Inbox detail/triage and a generic direct message do not prove this parity.
 
 **How to read §2 landing.** These are task or freeze/removal checkpoints, not
-claims that the row is already replaced. Narrow gaps go to 2.2–2.7; O10 audio
-management goes to 2.8 and remains excluded while learner playback stays.
+claims that the row is already replaced. Narrow gaps go to 2.2–2.7. O10
+excludes the 13 C42 course-audio management declarations below: no PWA
+list/upload editor and no post-O2 admin editor. The existing learner voice
+playback reads the same saved course-audio references and remains in place.
+This only records the exclusion; it removes no app route, writer or data.
 All other legacy declarations go to 2.9.1–3: require evidence of the exact
 replacement or an explicit preserve/exclusion decision before any removal.
 References to later sections are dependencies, not authorization to start
@@ -905,7 +908,7 @@ implement a new release console, broaden rollout, or remove these paths here.
 | `POST /api/admin-miniapp/broadcast/send` | `app/main.py:5346` | legacy · Mini App | D · delivery | C07 · L218 | 2.9.1 · verify delivery/media; §5 |
 | `POST /api/admin-miniapp/campaigns/create` | `app/main.py:5379` | legacy · Mini App | D · campaign delivery; E · creative / discount | C08, C09, C13, C15 · L219 | 2.9.1 · verify campaign assets/buttons; §5–6 / campaign delivery; §5.4 / discount; §6.3 / release; §5.5 |
 | `POST /api/admin-miniapp/partners/action` | `app/main.py:5503` | legacy · Mini App | A · partner status, not rates | C16, C18 · L220 | 2.9.1 · verify existing partner decisions / existing payout lifecycle |
-| `POST /api/admin-miniapp/audio/list` | `app/main.py:5536` | legacy · Mini App | Exclusion O10 · course audio management | C42 · L221 | 2.8 · course audio exclusion |
+| `POST /api/admin-miniapp/audio/list` | `app/main.py:5536` | legacy · Mini App | Exclusion O10 · course audio management | C42 · L221 | 2.8 · exclude admin control; preserve learner playback |
 | `POST /api/admin-miniapp/open-section` | `app/main.py:5561` | legacy · Mini App | A · deprecated navigation response | C43 · L222 | 2.9.1–3 · navigation cutover |
 | `POST /api/admin-miniapp/notifications` | `app/main.py:5584` | legacy · Mini App | D · notice settings | C20, C21 · L223 | 2.9.1 · verify notice policy; §5.5 / keep Smart Reminder policy |
 | `POST /api/admin-miniapp/notifications/save` | `app/main.py:5596` | legacy · Mini App | D · notice settings | C20, C21 · L224 | 2.9.1 · verify notice policy; §5.5 / keep Smart Reminder policy |
@@ -1096,8 +1099,8 @@ implement a new release console, broaden rollout, or remove these paths here.
 | `callback_query(F.data == 'adm:broadcast_info')` | `app/bot/handlers/admin.py:2551` | legacy · Telegram | D · broadcast | C07 · L271 | 2.9.1 · verify delivery/media; §5 |
 | `message(Command('broadcast_all'))` | `app/bot/handlers/admin.py:2560` | legacy · Telegram | D · broadcast | C07 · L272 | 2.9.1 · verify delivery/media; §5 |
 | `callback_query(F.data == 'adm:giveaccess_info')` | `app/bot/handlers/admin.py:2585` | legacy · Telegram | C · manual grants | C06 · L273 | 2.9.1 · verify shared grants; O5 / 4.2 |
-| `message(Command('audio_list'))` | `app/bot/handlers/admin.py:2603` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L274 | 2.8 · course audio exclusion |
-| `message(F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin.py:2638` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L275 | 2.8 · course audio exclusion |
+| `message(Command('audio_list'))` | `app/bot/handlers/admin.py:2603` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L274 | 2.8 · exclude admin control; preserve learner playback |
+| `message(F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin.py:2638` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L275 | 2.8 · exclude admin control; preserve learner playback |
 | `message(Command('giveaccess'))` | `app/bot/handlers/admin.py:2698` | legacy · Telegram | C · manual grants | C06 · L276 | 2.9.1 · verify shared grants; O5 / 4.2 |
 
 ### Telegram · admin_ads.py (26)
@@ -1153,16 +1156,16 @@ implement a new release console, broaden rollout, or remove these paths here.
 
 |entry | file:line | legacy or PWA | owner slice (A–J) or exclusion | C-group · evidence | §2 landing |
 |---|---|---|---|---|---|
-| `message(Command('admin_audio'))` | `app/bot/handlers/admin_audio.py:203` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L316 | 2.8 · course audio exclusion |
-| `callback_query(F.data == 'adm:audio_panel')` | `app/bot/handlers/admin_audio.py:215` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L317 | 2.8 · course audio exclusion |
-| `callback_query(F.data == 'adm_audio:back_levels')` | `app/bot/handlers/admin_audio.py:230` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L318 | 2.8 · course audio exclusion |
-| `callback_query(F.data == 'adm_audio:stats')` | `app/bot/handlers/admin_audio.py:245` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L319 | 2.8 · course audio exclusion |
-| `callback_query(F.data.startswith('adm_audio:level:'))` | `app/bot/handlers/admin_audio.py:322` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L320 | 2.8 · course audio exclusion |
-| `callback_query(F.data.startswith('adm_audio:page:'))` | `app/bot/handlers/admin_audio.py:332` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L321 | 2.8 · course audio exclusion |
-| `callback_query(F.data.startswith('adm_audio:lesson:'))` | `app/bot/handlers/admin_audio.py:346` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L322 | 2.8 · course audio exclusion |
-| `callback_query(F.data.startswith('adm_audio:upload:'))` | `app/bot/handlers/admin_audio.py:389` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L323 | 2.8 · course audio exclusion |
-| `message(StateFilter(AdminAudioStates.waiting_for_audio), F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin_audio.py:435` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L324 | 2.8 · course audio exclusion |
-| `message(StateFilter(AdminAudioStates.waiting_for_audio))` | `app/bot/handlers/admin_audio.py:508` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L325 | 2.8 · course audio exclusion |
+| `message(Command('admin_audio'))` | `app/bot/handlers/admin_audio.py:203` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L316 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data == 'adm:audio_panel')` | `app/bot/handlers/admin_audio.py:215` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L317 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data == 'adm_audio:back_levels')` | `app/bot/handlers/admin_audio.py:230` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L318 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data == 'adm_audio:stats')` | `app/bot/handlers/admin_audio.py:245` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L319 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data.startswith('adm_audio:level:'))` | `app/bot/handlers/admin_audio.py:322` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L320 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data.startswith('adm_audio:page:'))` | `app/bot/handlers/admin_audio.py:332` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L321 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data.startswith('adm_audio:lesson:'))` | `app/bot/handlers/admin_audio.py:346` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L322 | 2.8 · exclude admin control; preserve learner playback |
+| `callback_query(F.data.startswith('adm_audio:upload:'))` | `app/bot/handlers/admin_audio.py:389` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L323 | 2.8 · exclude admin control; preserve learner playback |
+| `message(StateFilter(AdminAudioStates.waiting_for_audio), F.voice \| F.audio \| F.document)` | `app/bot/handlers/admin_audio.py:435` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L324 | 2.8 · exclude admin control; preserve learner playback |
+| `message(StateFilter(AdminAudioStates.waiting_for_audio))` | `app/bot/handlers/admin_audio.py:508` | legacy · Telegram | Exclusion O10 · course audio management | C42 · L325 | 2.8 · exclude admin control; preserve learner playback |
 
 ### Telegram · admin_broadcast.py (25)
 
