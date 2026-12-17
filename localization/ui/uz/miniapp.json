@@ -593,6 +593,7 @@
     "ui.admin_pwa.ownerKeyRevoked": "Кириш калити бекор қилинди",
     "ui.admin_pwa.ownerLastKey": "Охирги ишлайдиган калитни бекор қилиб бўлмайди.",
     "ui.admin_pwa.ownerKeyProofHint": "Калитни бекор қилишни бошқа кириш калити билан тасдиқланг.",
+    "ui.admin_pwa.ownerKeySessionHint": "Бу калит билан қайта кириб бўлмайди, очиқ сессиялар эса ёпилмайди.",
     "ui.admin_pwa.signInTitle": "HSK AI бошқарувига кириш",
     "ui.admin_pwa.passkeyHint": "Қурилма юзни таниш, бармоқ изи, Виндоус Ҳелло ёки ПИН орқали тасдиқлашни таклиф қилиши мумкин.",
     "ui.admin_pwa.google": "Биринчи кириш ёки тиклаш",

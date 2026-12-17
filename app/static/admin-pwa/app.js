@@ -4743,7 +4743,8 @@ async function confirmOwnerKeyRevocation(keyId){
   const current=drawerId,at=epoch,control=new AbortController();
   const currentDrawer=()=>current===drawerId&&at===epoch&&!!state.actor;
   signing=control;let submitted=false;
-  drawer('ownerKeyRevoke','<p class="source-note">'+esc(t('ownerKeyProofHint'))+'</p>',btn('close','close'));
+  drawer('ownerKeyRevoke','<p class="source-note">'+esc(t('ownerKeyProofHint'))+'</p><p class="source-note">'+
+    esc(t('ownerKeySessionHint'))+'</p>',btn('close','close'));
   try{
     const key={credential_record_id:keyId};
     const prepared=await api('auth/passkeys/prepare-revoke',key);

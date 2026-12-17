@@ -168,6 +168,7 @@ async def owner_login_browser_checks(output):
             await context.route('**/*', serve)
             page = await context.new_page()
             await setup_fresh_login(context, page, fixture)
+            await install_step_up_gate(page)
             # Simulate the browser needing a tap for its first request;
             # the next call uses the real virtual assertion and server.
             await page.add_init_script("""(() => {
@@ -231,6 +232,9 @@ async def owner_login_browser_checks(output):
                     await expect(page.locator('.owner-key-setup')).to_have_text(labels['ownerBackupUnavailable'])
                 await page.screenshot(path=str(output / f'owner-keys-before-{width}.png'))
                 await page.locator(f'[data-owner-key-revoke="{target}"]').click()
+                await wait_js(page, '() => window.stepUpWaiting === true')
+                await expect(page.locator('#drawerContent')).to_contain_text(labels['ownerKeySessionHint'])
+                await finish_step_up(page)
                 await expect(page.locator('.saved-animation')).to_be_visible(timeout=15000)
                 await expect(page.locator('#overlay')).to_be_hidden(timeout=6000)
                 await page.locator('[data-action=ownerSecurity]').click()
