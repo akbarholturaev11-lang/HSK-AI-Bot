@@ -59,7 +59,10 @@ from app.db.models.admin_pwa_payment_review import AdminPwaPaymentReview,AdminPw
 from app.db.models.partner import Partner, PartnerPayout
 from app.db.models.portfolio import PortfolioTransaction
 from app.db.models.admin_pwa_outbound import AdminPwaOutboundJob
+from app.db.models.course_miniapp_profile import CourseMiniAppProfile
+from app.db.models.desktop import DesktopDevice
 from app.db.models.user import User
+from app.db.models.user_client_presence import UserClientPresence
 from app.db.models.trial_risk_event import TrialRiskEvent
 from app.bot.utils.i18n import t
 from app.db.models.course_ad import CourseAdCreative, CourseAdView
@@ -97,7 +100,7 @@ class BrowserQrBot:
         self.deleted.append((chat_id, message_id))
 
 
-async def browser_checks(output, *, media_only=False, placement_only=False, trial_risk_only=False, partner_rates_only=False, fx_only=False, ledger_only=False):
+async def browser_checks(output, *, media_only=False, placement_only=False, trial_risk_only=False, partner_rates_only=False, fx_only=False, ledger_only=False, profile_only=False):
     output.mkdir(parents=True, exist_ok=True)
     image_buffer=BytesIO()
     Image.new('RGB',(320,180),(22,108,119)).save(image_buffer,format='PNG')
@@ -690,10 +693,66 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                     assert not await page.evaluate("window.cspFailures")
                     print("Ledger: one drawer at 1280/390/320; native signed correction and reversal, provider/original read-only and same booked date preserved.",flush=True)
 
+                async def verify_profile_header():
+                    now=datetime.now(timezone.utc)
+                    async with fixture.sessions() as db:
+                        user=await db.get(User,2)
+                        user.created_at=now-timedelta(days=2)
+                        user.full_name="Азиза Нурова"
+                        user.username="qa_profile_user"
+                        db.add(CourseMiniAppProfile(user_id=2,current_streak=4,longest_streak=4,
+                            last_activity_date=now.date()))
+                        db.add(DesktopDevice(id="profile-qa-android",user_id=2,platform="android",
+                            app_version="qa",installation_key_hash="synthetic-profile-device",last_seen_at=now))
+                        db.add(UserClientPresence(user_id=2,telegram_id=2002,platform="ios",
+                            surface="telegram_miniapp",last_foreground_at=now))
+                        await db.commit()
+                    before=await audit_count()
+                    for width in (1280,390,320):
+                        await page.set_viewport_size({"width":width,"height":844})
+                        nav=page.locator(('.nav' if width>760 else '.mobile-tabs')+' [data-route="users"]')
+                        await nav.click()
+                        await page.locator('[data-user-detail="2"]:visible').click()
+                        header=page.locator('.user-profile-drawer .profile-overview')
+                        await expect(header.get_by_role('heading',name='Азиза Нурова',exact=True)).to_be_visible()
+                        await expect(header.locator('.profile-overview-identity p')).to_have_text('#2 · qa_profile_user')
+                        await expect(header.locator('[data-profile-lifecycle]')).to_have_text('Янги')
+                        await expect(header.locator('[data-profile-streak]')).to_have_text('Кетма-кет ўқиш: 4 кун')
+                        await expect(header.locator('[data-profile-platforms]')).to_have_text(
+                            'Платформалар: Android · Telegram Mini App')
+                        action=header.get_by_role('button',name='Хабар юбориш',exact=True)
+                        await expect(action).to_be_visible()
+                        assert (await action.bounding_box())['height']>=44
+                        await expect(page.locator('.user-profile-drawer [data-message-user]')).to_have_count(1)
+                        await expect(page.locator('.profile-more-actions [data-message-user]')).to_have_count(0)
+                        assert await header.evaluate('(el)=>el.scrollWidth<=el.clientWidth+1')
+                        assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                        if width!=320:
+                            await page.screenshot(path=str(output/f'profile-header-{width}.png'))
+                        # Opening the existing editor does not prepare, approve,
+                        # queue or deliver a message.
+                        offset=len(calls)
+                        await action.click()
+                        await expect(page.locator('#messageText')).to_be_visible()
+                        await expect(page.locator('#managementForm .review-summary dd')).to_have_text('2')
+                        assert not any('/messages/' in path or '/step-up/' in path for path,_ in calls[offset:])
+                        await close_or_wait()
+                    await page.locator('[data-user-detail="1"]:visible').click()
+                    await expect(page.locator('[data-profile-platforms]')).to_have_text('Платформалар: Номаълум')
+                    await expect(page.locator('[data-profile-streak]')).to_have_text('Кетма-кет ўқиш: 0 кун')
+                    await close_or_wait()
+                    assert await audit_count()==before
+                    assert not errors,errors
+                    assert not await page.evaluate("window.cspFailures")
+                    print("Profile: 1280/390/320; verified lifecycle, local streak and platforms, one direct-editor entry, no delivery/audit.",flush=True)
+
                 await page.goto(ORIGIN + "/admin/")
                 await page.wait_for_load_state("networkidle")
                 await authenticate_fresh_launch(page)
                 await expect(page.locator(".sidebar")).to_be_visible(timeout=20000)
+                if profile_only:
+                    await verify_profile_header()
+                    return
                 if ledger_only:
                     assert not any(path=="/api/admin/v1/portfolio/read" for path,_ in calls)
                     await verify_ledger_adjustments()
@@ -1366,6 +1425,7 @@ async def browser_checks(output, *, media_only=False, placement_only=False, tria
                 async with fixture.sessions() as db:
                     self_ad = await db.get(CourseAdCreative,1)
                     assert self_ad is None
+                await verify_profile_header()
                 # Account actions now live inside the profile: block is visible,
                 # deletion stays in the expandable additional-actions group.
                 for language in ('uz',):
@@ -1601,8 +1661,9 @@ if __name__ == "__main__":
     parser.add_argument("--partner-rates-only", action="store_true", help="Check only the signed Partner Rates editor")
     parser.add_argument('--fx-only',action='store_true',help='Check only the FX drawer')
     parser.add_argument('--ledger-only',action='store_true',help='Check only ledger correction and reversal')
+    parser.add_argument('--profile-only',action='store_true',help='Check the first-party profile header and direct editor link')
     args = parser.parse_args()
-    if sum((args.media_only,args.placement_only,args.trial_risk_only,args.partner_rates_only,args.fx_only,args.ledger_only))>1:
+    if sum((args.media_only,args.placement_only,args.trial_risk_only,args.partner_rates_only,args.fx_only,args.ledger_only,args.profile_only))>1:
         parser.error("choose only one focused suite")
     asyncio.run(browser_checks(args.output, media_only=args.media_only, placement_only=args.placement_only,
-                              trial_risk_only=args.trial_risk_only, partner_rates_only=args.partner_rates_only, fx_only=args.fx_only, ledger_only=args.ledger_only))
+                              trial_risk_only=args.trial_risk_only, partner_rates_only=args.partner_rates_only, fx_only=args.fx_only, ledger_only=args.ledger_only, profile_only=args.profile_only))

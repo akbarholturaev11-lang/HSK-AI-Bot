@@ -1643,6 +1643,22 @@ the drawer and refreshes only Ledger. Invalid input and unchanged values
 don't start a proof. All learner clients, real payments and ledger data are
 unchanged by local QA.
 
+#### 16.8.4 A6 account profile header (2.7.1–2.7.4)
+
+- Directory and profile still address canonical `users.id`. One ID-scoped
+  lifecycle statement uses the same verified 30-day events and classification
+  as the aggregate. The course service supplies the learner-visible local-day
+  streak without creating profiles; the legacy reader reuses it.
+- The header lists already known native account devices and actual Telegram
+  Mini App presence. The system within Telegram is not a native app or
+  an iPhone PWA visit; an empty list is unknown, not a registration source.
+  Existing raw-detail projections and the message delivery rules are unchanged.
+- The existing drawer now contains one primary Cyrillic message action,
+  opening the same addressed editor without a send, preview job or passkey.
+  Test data was synthetic. The signed-in local browser checks 390/1280 and
+  narrow 320 layout; the A6 artboards are indexed in §17.4. Fresh native
+  visual readback was unavailable during this check (no pixel-parity claim).
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)

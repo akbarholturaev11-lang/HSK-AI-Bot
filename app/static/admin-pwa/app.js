@@ -1381,6 +1381,27 @@ function profileFields(fields) {
 function profilePayments(data,userId) {
   return `${data.items.map(row=>`<article class="feedback-item"><strong>#${row.payment_id} · ${esc(row.amount)} ${esc(row.currency)}</strong><p>${esc(displayPlan(row.plan_type))} · ${esc(t(row.status))} · ${esc(row.payment_method||'—')}</p><small>${esc(row.source)} · ${esc(date(row.reviewed_at||row.submitted_at))}</small></article>`).join('')||`<p class="source-note">${esc(t('empty'))}</p>`}${data.next_before_id?`<button class="btn" data-profile-payments="${userId}" data-before="${data.next_before_id}">${esc(t('next'))}</button>`:''}`;
 }
+const profileLifecycleLabels={
+  new:'profileLifecycleNew',current:'profileLifecycleCurrent',reactivated:'profileLifecycleReactivated',
+  at_risk:'profileLifecycleAtRisk',dormant:'profileLifecycleDormant',
+};
+const knownProfilePlatforms={android:'Android',macos:'macOS',windows:'Windows',telegram_miniapp:'Telegram Mini App'};
+function profileHeader(u,canOpenMessage) {
+  const stateKey=u.lifecycle_state;
+  const lifecycle=Object.hasOwn(profileLifecycleLabels,stateKey)?profileLifecycleLabels[stateKey]:'analyticsUnknown';
+  const known=(u.known_platforms??[]).filter(key=>Object.hasOwn(knownProfilePlatforms,key)).map(key=>knownProfilePlatforms[key]);
+  const streak=Number.isInteger(u.course_streak)?number(u.course_streak)+' '+t('relativeDay'):'—';
+  return `<div class="profile-heading profile-overview">
+    <div class="profile-overview-identity">
+      <h3>${esc(u.name||'—')}</h3><p>#${esc(u.user_id)}${u.username?' · '+esc(u.username):''}</p>
+      <div class="profile-overview-states"><span class="pill" data-profile-lifecycle title="${esc(t('analyticsLifecycleState'))}">${esc(t(lifecycle))}</span>
+      <span class="pill gray">${esc(t(u.access_state))}</span></div>
+    </div>
+    <div class="profile-overview-facts"><span data-profile-streak>${esc(t('profileStreak'))}: <strong>${esc(streak)}</strong></span>
+      <span data-profile-platforms>${esc(t('profileKnownPlatforms'))}: <strong>${esc(known.join(' · ')||t('analyticsUnknown'))}</strong></span></div>
+    ${canOpenMessage?`<button type="button" class="btn primary profile-message" data-message-user="${esc(u.user_id)}">${icon('send')}${esc(t('profileMessage'))}</button>`:''}
+  </div>`;
+}
 async function userProfile(userId) {
   closeDrawer();const current=drawerId;drawer('userProfile',statePanel('loading'));
   try {
@@ -1400,7 +1421,7 @@ async function userProfile(userId) {
       const preRegistration=row.before_registration?`<p class="source-note">⚠ ${esc(t('created'))}: ${esc(date(u.created_at))}</p>`:'';
       return `<article class="feedback-item"><strong>Telegram Mini App · ${esc(platform)}</strong>${profileFields([['lastActive',date(row.last_opened_at)]])}${preRegistration}</article>`;
     }).join('');
-    drawer('userProfile',`<div class="profile-heading"><h3>${esc(u.name||'—')}</h3><p>#${u.user_id} · ${esc(u.username||'—')}</p><span class="pill">${esc(t(u.access_state))}</span></div>`+
+    drawer('userProfile',profileHeader(u,userId!==state.actor.user_id)+
       profileFields([['language',u.language],['level',u.level],['created',date(u.created_at)],['lastActive',relativeLastActive(u.last_active_at)],['userSelectedPlan',displayPlan(u.selected_plan_type)],['userSelectedMethod',u.selected_payment_method||'—'],['accessUntil',date(u.access_expires_at)]])+
       section('course',courseRows||`<p class="source-note">${esc(t('empty'))}</p>`)+
       section('referrals',profileFields([['invitedTotal',r.invited_total],['invitedActive',r.invited_active],['discountQualified',r.discount_qualified]]))+
@@ -1417,7 +1438,6 @@ async function userProfile(userId) {
       </div>${userId===state.actor.user_id?'':`<button type="button" class="btn profile-block-action" data-user-management="${userId}" data-user-operation="${blocked?'unblock':'block'}">${icon('shield')}${esc(t(blocked?'unblockAccount':'blockAccount'))}</button>
       <details class="profile-more-actions"><summary>${esc(t('userMoreActions'))}</summary>
       <div class="profile-extra-buttons">
-        <button type="button" data-message-user="${userId}">${icon('send')}${esc(t('directMessage'))}</button>
         <button type="button" data-user-discount="${userId}">${icon('gift')}${esc(t('userDiscount'))}</button>
         <button type="button" class="profile-delete-action" data-user-management="${userId}" data-user-operation="delete">${icon('delete')}${esc(t('deleteAccount'))}</button>
       </div></details>`}`)+`<p class="source-note">${esc(t('updated'))}: ${esc(date(data.generated_at))}</p>`, 
