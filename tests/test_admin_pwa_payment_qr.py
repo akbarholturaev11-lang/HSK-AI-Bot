@@ -12,6 +12,7 @@ from sqlalchemy import func, select
 
 from app.admin_api import pwa_payment_qr as qr_api
 from app.admin_api.pwa_step_up import begin_step_up, verify_step_up
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from app.db.models.payment import Payment
@@ -122,6 +123,25 @@ class AdminPwaPaymentQrTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioT
         with self.assertRaisesRegex(qr_api.CommandError, "step_up_denied"):
             await self.execute(command, proof, image, bot)
         self.assertEqual(len(bot.sent), 1)
+
+    async def test_telegram_provenance_required_before_qr_provider_upload(self):
+        command,image=await self.prepare()
+        proof=await self.proof(command)
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        async with self.sessions() as db:
+            owner=await db.get(User,101)
+            owner.telegram_id=None
+            db.add(AdminPwaAuthority(user_id=101,role="owner",granted_by_user_id=101,
+                                     granted_at=datetime.now(timezone.utc)))
+            await db.commit()
+        bot=FakeBot()
+        with self.assertRaisesRegex(qr_api.CommandError,"step_up_denied"):
+            await self.execute(command,proof,image,bot)
+        self.assertEqual(bot.sent,[])
+        self.assertEqual(bot.deleted,[])
+        async with self.sessions() as db:
+            self.assertEqual((await db.get(AdminPwaStepUp,proof)).status,"verified")
+            self.assertEqual(await db.scalar(select(func.count()).select_from(PaymentQrCode)),0)
 
     async def test_20_percent_and_future_prices_have_separate_signed_qr_scopes(self):
         bot = FakeBot()

@@ -21,6 +21,7 @@ from app.admin_api.pwa_sessions import authenticate_admin_pwa_session, revoke_ad
 from app.db.models.admin_pwa_authentication import AdminPwaAuthenticationChallenge
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.user import User
 
 NOW = datetime(2026, 10, 24, 18, tzinfo=timezone.utc)
@@ -70,7 +71,7 @@ class AsyncAdapter:
 class PasskeyLoginTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.engine = create_engine("sqlite+pysqlite:///:memory:")
-        for m in (User, AdminPwaCredential, AdminPwaAuthenticationChallenge, AdminPwaSession):
+        for m in (User, AdminPwaAuthority, AdminPwaCredential, AdminPwaAuthenticationChallenge, AdminPwaSession):
             m.__table__.create(self.engine)
         self.session = Session(self.engine)
         self.db = AsyncAdapter(self.session)
@@ -158,6 +159,22 @@ class PasskeyLoginTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(await authenticate_admin_pwa_session(self.db, signed.token, self.settings, now=NOW))
         self.fresh()
         self.assertFalse(await revoke_admin_pwa_session(self.db, signed.token, now=NOW))
+
+    async def test_canonical_owner_without_telegram_can_sign_in_and_read(self):
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        owner = self.session.get(User, 1001)
+        owner.telegram_id = None
+        self.session.add(AdminPwaAuthority(user_id=owner.id, role="owner",
+                                           granted_by_user_id=owner.id, granted_at=NOW))
+        self.session.commit()
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        signed = await self.finish(await self.start())
+        self.assertIsNotNone(signed)
+        actor = await authenticate_admin_pwa_session(self.db, signed.token, self.settings, now=NOW)
+        self.assertIsNotNone(actor)
+        self.assertEqual(actor.user_id, 1001)
+        self.assertIsNone(actor.telegram_id)
+        self.assertTrue(self.mock_verify.call_args.kwargs["require_user_verification"])
 
     async def test_same_challenge_cannot_replay(self):
         started = await self.start()

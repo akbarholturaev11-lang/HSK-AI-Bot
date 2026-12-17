@@ -84,16 +84,19 @@ class ExecutePayout(PayoutCommand):
 
 
 def _public(row, actor):
+    actor_tid = getattr(actor, "telegram_id", None)
+    has_payment_actor = type(actor_tid) is int and actor_tid > 0
     result = {key:getattr(row,key) for key in ('id','partner_id','status','payment_method','bank_name','local_currency')}
     result.update(amount_usd=str(row.amount_usd), local_amount=str(row.local_amount),
         exchange_rate=str(row.exchange_rate), account_details=row.account_details[:2000],
         holder_name=row.holder_name, note=(row.note or '')[:500],
         deadline_at=_utc(row.deadline_at).isoformat() if row.deadline_at else None,
         has_qr=bool(row.recipient_qr_code_file_id), has_proof=bool(row.proof_screenshot_file_id),
-        owned_reservation=bool(row.status=='processing' and row.processing_by_telegram_id==actor.telegram_id))
+        owned_reservation=bool(has_payment_actor and row.status=='processing'
+                               and row.processing_by_telegram_id==actor_tid))
     operations = ['deadline','reject','claim'] if row.status in PAYOUT_EDITABLE_STATUSES else (
         ['release'] if result['owned_reservation'] else [])
-    result['operations']=operations
+    result['operations']=operations if has_payment_actor else []
     return result
 
 

@@ -18,6 +18,7 @@ from app.admin_api.pwa_step_up import (
 )
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
 from app.db.models.user import User
 
@@ -68,7 +69,7 @@ class Adapter:
 class StepUpTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.engine = create_engine("sqlite+pysqlite:///:memory:")
-        for model in (User, AdminPwaSession, AdminPwaCredential, AdminPwaStepUp):
+        for model in (User, AdminPwaAuthority, AdminPwaSession, AdminPwaCredential, AdminPwaStepUp):
             model.__table__.create(self.engine)
         self.session = Session(self.engine)
         self.db = Adapter(self.session)
@@ -152,6 +153,16 @@ class StepUpTests(unittest.IsolatedAsyncioTestCase):
                 action=action, target=target, payload=payload,
                 settings_obj=self.settings, now=now,
             )
+
+    async def test_no_telegram_owner_does_not_receive_unported_write_proof(self):
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        owner = self.session.get(User, 1001)
+        owner.telegram_id = None
+        self.session.add(AdminPwaAuthority(user_id=owner.id, role="owner",
+                                           granted_by_user_id=owner.id, granted_at=NOW))
+        self.session.commit()
+        self.assertIsNone(await self.start())
+        self.assertEqual(self.session.execute(select(AdminPwaStepUp)).scalars().all(), [])
 
     async def test_exact_signed_payload_consumed_once(self):
         started = await self.start()

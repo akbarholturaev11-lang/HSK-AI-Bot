@@ -14,6 +14,7 @@ from app.admin_api.pwa_mcp_oauth import (
 )
 from app.admin_api.pwa_mcp_resource import verify_readonly_mcp_bearer
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_mcp import AdminPwaMcpAccessGrant
 from app.db.models.admin_pwa_mcp_authorization import AdminPwaMcpAuthorization
 from app.db.models.user import User
@@ -32,7 +33,7 @@ class McpConsentManagementTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.engine = create_async_engine("sqlite+aiosqlite:///:memory:")
         async with self.engine.begin() as connection:
-            for model in (User, AdminPwaSession, AdminPwaMcpAuthorization,
+            for model in (User, AdminPwaSession, AdminPwaAuthority, AdminPwaMcpAuthorization,
                           AdminPwaMcpAccessGrant):
                 await connection.run_sync(model.__table__.create)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)

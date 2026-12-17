@@ -53,8 +53,6 @@ async def seed_owner_authority(
         if postgres:
             if apply:
                 await db.execute(text("SET LOCAL lock_timeout = '5000'"))
-                # Serialize this one-time operation even while the table has no rows.
-                await db.execute(text("LOCK TABLE admin_pwa_authorities IN SHARE ROW EXCLUSIVE MODE"))
             else:
                 await db.execute(text("SET TRANSACTION READ ONLY"))
 
@@ -65,6 +63,10 @@ async def seed_owner_authority(
         if (user is None or user.telegram_id != legacy_owner
                 or str(user.status or "").strip().lower() == "blocked"):
             raise SeedRefused("The selected account is not the verified, unblocked legacy owner.")
+        if apply and postgres:
+            # Serialize the empty-table seed after the canonical User lock,
+            # matching the User -> authority order of passkey/session checks.
+            await db.execute(text("LOCK TABLE admin_pwa_authorities IN SHARE ROW EXCLUSIVE MODE"))
 
         grants = (await db.execute(select(
             AdminPwaAuthority.user_id, AdminPwaAuthority.role, AdminPwaAuthority.revoked_at,

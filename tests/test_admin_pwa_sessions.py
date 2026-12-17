@@ -13,13 +13,17 @@ from app.admin_api.pwa_sessions import (
     authenticate_admin_pwa_session,
 )
 
+from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
+
 TOKEN = "A" * 72
 NOW = datetime(2026, 10, 23, 15, tzinfo=timezone.utc)
 
 
 class _Db:
-    def __init__(self, row, user):
+    def __init__(self, row, user, *, authority=None, any_authority_user_id=None):
         self.row, self.user = row, user
+        self.authority, self.any_authority_user_id = authority, any_authority_user_id
 
     async def __aenter__(self):
         return self
@@ -28,7 +32,14 @@ class _Db:
         pass
 
     async def execute(self, query):
-        return SimpleNamespace(scalar_one_or_none=lambda: self.row)
+        field = query.column_descriptions[0]
+        if field["entity"] is AdminPwaSession:
+            value = self.row
+        elif field["entity"] is AdminPwaAuthority:
+            value = self.authority if field["expr"] is AdminPwaAuthority else self.any_authority_user_id
+        else:
+            raise AssertionError("Unexpected session projection")
+        return SimpleNamespace(scalar_one_or_none=lambda: value)
 
     async def get(self, cls, pk):
         return self.user if self.user and self.user.id == pk else None
@@ -64,6 +75,38 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
     async def test_good_session_resolves_only_allowlisted_admin(self):
         actor = await authenticate_admin_pwa_session(_Db(row(), user()), TOKEN, settings(), now=NOW)
         self.assertEqual((actor.user_id, actor.telegram_id, actor.auth_method), (14, 9001, "webauthn"))
+
+    async def test_active_canonical_owner_does_not_require_telegram(self):
+        authority = SimpleNamespace(role="owner", granted_at=NOW, revoked_at=None)
+        candidate = _Db(row(), user(telegram_id=None), authority=authority)
+        policy = settings()
+        self.assertIsNone(await authenticate_admin_pwa_session(candidate, TOKEN, policy, now=NOW))
+        policy.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        policy.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        actor = await authenticate_admin_pwa_session(candidate, TOKEN, policy, now=NOW)
+        self.assertEqual((actor.user_id, actor.telegram_id, actor.auth_method), (14, None, "webauthn"))
+
+    async def test_revoked_future_or_different_authority_does_not_fall_back(self):
+        cases = [
+            _Db(row(), user(), authority=SimpleNamespace(role="owner", granted_at=NOW, revoked_at=NOW)),
+            _Db(row(), user(), authority=SimpleNamespace(role="owner", granted_at=NOW+timedelta(seconds=1), revoked_at=None)),
+            _Db(row(), user(), any_authority_user_id=888),
+        ]
+        for enabled in (False, True):
+            policy = settings()
+            policy.ADMIN_PWA_CANONICAL_OWNER_ENABLED = enabled
+            for candidate in cases:
+                self.assertIsNone(await authenticate_admin_pwa_session(candidate, TOKEN, policy, now=NOW))
+
+    async def test_canonical_mode_legacy_fallback_requires_unique_owner_and_enablement(self):
+        policy = settings()
+        policy.admin_id_list = [9001, 9002]
+        self.assertIsNotNone(await authenticate_admin_pwa_session(_Db(row(), user()), TOKEN, policy, now=NOW))
+        policy.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.assertIsNone(await authenticate_admin_pwa_session(_Db(row(), user()), TOKEN, policy, now=NOW))
+        policy.admin_id_list = [9001]
+        policy.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        self.assertIsNone(await authenticate_admin_pwa_session(_Db(row(), user()), TOKEN, policy, now=NOW))
 
     async def test_no_cookie_or_invalid_token_denied(self):
         for token in ("", "short", "x" * 300, "bad!" * 16, "B" * 72):

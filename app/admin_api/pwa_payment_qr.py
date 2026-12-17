@@ -238,6 +238,7 @@ async def _preflight(db, *, cookie, request, settings_obj):
                 or step.action != operation["action"] or step.target != operation["target"]
                 or step.payload_hash != digest
                 or int(step.user_id) != int(actor.user_id)
+                or not isinstance(actor.telegram_id, int) or actor.telegram_id <= 0
                 or _utc(step.expires_at) <= now or _utc(session.expires_at) <= now):
             raise CommandError("admin_pwa_step_up_denied", 403)
         _, _, current = await _target(db, request.method, request.plan, scope=request.scope,

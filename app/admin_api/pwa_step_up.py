@@ -27,7 +27,7 @@ from webauthn.helpers.structs import (
 )
 
 from app.admin_api.pwa_approval import _utc
-from app.admin_api.pwa_sessions import _authorized_admin, _COOKIE_PATTERN
+from app.admin_api.pwa_sessions import _authorized_pwa_owner, _COOKIE_PATTERN, linked_admin_telegram_id
 from app.admin_api.pwa_webauthn_login import _decode_b64
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
@@ -104,7 +104,11 @@ async def _locked_session(db: Any, cookie: str, settings_obj: Any, stamp: dateti
     user = (await db.execute(select(User).where(
         User.id == row.user_id,
     ).with_for_update(key_share=allow_owner_fk).execution_options(populate_existing=True))).scalar_one_or_none()
-    if not _authorized_admin(user, settings_obj):
+    # Until mutation adapters are individually migrated, do not issue or
+    # consume a write proof for a missing Telegram actor/provenance value.
+    if linked_admin_telegram_id(user) is None:
+        return None
+    if not await _authorized_pwa_owner(db, user, settings_obj, now=stamp, lock=True):
         return None
     return row, user
 

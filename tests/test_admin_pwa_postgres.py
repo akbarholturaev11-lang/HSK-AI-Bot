@@ -168,6 +168,42 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
             ))
 
 
+    async def test_canonical_owner_passkey_login_without_telegram_uses_real_signature(self):
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from tests.test_admin_pwa_webauthn_crypto_vectors import make_assertion
+
+        await self.seed_payment()
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        async with self.sessions.begin() as db:
+            user = await db.get(User, 101)
+            user.telegram_id = None
+            db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101,
+                                     granted_at=datetime.now(timezone.utc)))
+        started = await self._new_login_challenge()
+        async with self.sessions() as db:
+            row = (await db.scalars(select(AdminPwaAuthenticationChallenge))).one()
+            assertion = make_assertion(self.key, challenge=bytes(row.challenge))
+        async with self.sessions() as db:
+            result = await complete_passkey_login(
+                db, browser_proof=started.browser_proof, credential=assertion,
+                settings_obj=self.settings,
+            )
+        self.assertIsNotNone(result)
+        async with self.sessions() as db:
+            actor = await authenticate_admin_pwa_session(db, result.token, self.settings)
+            self.assertEqual(actor.user_id, 101)
+            self.assertIsNone(actor.telegram_id)
+        async with self.sessions.begin() as db:
+            authority = await db.get(AdminPwaAuthority, 101)
+            authority.revoked_at = datetime.now(timezone.utc)
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = False
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = True
+        async with self.sessions.begin() as db:
+            (await db.get(User, 101)).telegram_id = 9001
+        async with self.sessions() as db:
+            self.assertIsNone(await authenticate_admin_pwa_session(db, result.token, self.settings))
+
     async def test_action_receipt_consumed_once_with_real_pg_locks(self):
         now = datetime.now(timezone.utc)
         cookie = "S" * 64

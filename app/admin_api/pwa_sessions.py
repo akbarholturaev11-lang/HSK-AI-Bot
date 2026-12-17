@@ -15,6 +15,7 @@ from typing import Any
 from sqlalchemy import select
 
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.user import User
 
 
@@ -25,7 +26,7 @@ _COOKIE_PATTERN = re.compile(r"^[A-Za-z0-9_-]{40,192}$")
 @dataclass(frozen=True)
 class AdminPwaActor:
     user_id: int
-    telegram_id: int
+    telegram_id: int | None
     auth_method: str
 
 
@@ -34,7 +35,7 @@ def _utc(value: datetime) -> datetime:
 
 
 def _authorized_admin(user: Any, settings_obj: Any) -> bool:
-    """A verified Telegram admin identity is required, never email matching."""
+    """Legacy Telegram gate kept by adapters not yet migrated to canonical authority."""
     raw = getattr(user, "telegram_id", None)
     try:
         tid = int(raw) if raw is not None else 0
@@ -43,6 +44,52 @@ def _authorized_admin(user: Any, settings_obj: Any) -> bool:
                 and str(getattr(user, "status", "")).strip().lower() != "blocked")
     except (ValueError, TypeError):
         return False
+
+
+def linked_admin_telegram_id(user: Any) -> int | None:
+    raw = getattr(user, "telegram_id", None)
+    return raw if type(raw) is int and raw > 0 else None
+
+
+async def _authorized_pwa_owner(
+    db: Any, user: Any, settings_obj: Any, *, now: datetime, lock: bool = False,
+) -> bool:
+    """Check present, server-owned authority for the canonical Admin PWA account.
+
+    Before the first grant the default OFF preserves the legacy check; ON only
+    allows a singleton fallback. Neither mode may override a stored revocation
+    or fall back to a non-owner while authority history exists.
+    """
+    user_id = getattr(user, "id", None)
+    if (type(user_id) is not int or user_id <= 0
+            or str(getattr(user, "status", "")).strip().lower() == "blocked"):
+        return False
+    query = select(AdminPwaAuthority).where(AdminPwaAuthority.user_id == user_id)
+    if lock:
+        query = query.with_for_update()
+    authority = (await db.execute(query.execution_options(populate_existing=True))).scalar_one_or_none()
+    canonical_mode = getattr(settings_obj, "ADMIN_PWA_CANONICAL_OWNER_ENABLED", False) is True
+    legacy_allowed = (getattr(settings_obj, "ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED", True) is True
+                      and _authorized_admin(user, settings_obj))
+    if authority is not None:
+        active = (authority.role == "owner" and authority.revoked_at is None
+                  and _utc(authority.granted_at) <= _utc(now))
+        # Flag-off limits a live owner to their previously permitted legacy
+        # path, but never masks a later revocation or gives another user access.
+        return bool(active and (canonical_mode or legacy_allowed))
+
+    if not legacy_allowed:
+        return False
+    if canonical_mode:
+        legacy_id = linked_admin_telegram_id(user)
+        try:
+            configured = tuple(getattr(settings_obj, "admin_id_list", ()))
+        except (ValueError, TypeError):
+            return False
+        if legacy_id is None or not configured or any(type(tid) is not int or tid != legacy_id for tid in configured):
+            return False
+    existing = (await db.execute(select(AdminPwaAuthority.user_id).limit(1))).scalar_one_or_none()
+    return existing is None
 
 
 async def authenticate_admin_pwa_session(db: Any, cookie: str, settings_obj: Any, *, now: datetime | None = None) -> AdminPwaActor | None:
@@ -62,13 +109,13 @@ async def authenticate_admin_pwa_session(db: Any, cookie: str, settings_obj: Any
         return None
     if not hmac.compare_digest(str(row.token_hash), token_hash):
         return None
-    user = await db.get(User, row.user_id)
-    if not _authorized_admin(user, settings_obj):
-        return None
     if row.auth_method not in ("google_telegram", "webauthn"):
         return None
+    user = await db.get(User, row.user_id)
+    if not await _authorized_pwa_owner(db, user, settings_obj, now=current_time):
+        return None
     return AdminPwaActor(
-        user_id=int(user.id), telegram_id=int(user.telegram_id), auth_method=row.auth_method
+        user_id=user.id, telegram_id=linked_admin_telegram_id(user), auth_method=row.auth_method,
     )
 
 

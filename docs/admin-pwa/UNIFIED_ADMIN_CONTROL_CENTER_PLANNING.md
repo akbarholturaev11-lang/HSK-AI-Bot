@@ -1587,6 +1587,20 @@ Mac disposable PostgreSQL dry run left zero authority rows; synthetic
 concurrent applications wrote exactly one and kept preexisting credentials
 and sessions unchanged. Neither an actual owner seed nor enrollment ran.
 
+**Local §3.1.3 authority transition:** first-party session and passkey login
+check the current canonical row. With an empty table the default OFF mode
+preserves the existing Telegram allowlist; ON allows only an exact singleton
+legacy fallback, and that fallback can be disabled separately. Once any
+authority record exists, neither mode may bypass stored revocation or fall
+back to a different identity. The active owner can pass local WebAuthn
+without a Telegram ID in ON; the default mode grants no new access. Staged
+writes still require the original, actual Telegram actor for methods that
+cannot yet record canonical provenance; no synthetic actor or Bot upload
+is substituted. Step-up, legacy command adapters, the MCP/worker inventory
+and the recovery/last-passkey procedures still require §§3.1.4–3.3 and
+independent release review. Local examples are synthetic; no flags, actual
+sessions, access, legacy role or production behavior were activated.
+
 #### B. Scoped destination claims (C07/C09/C14/C20/C22, §5.3)
 
 **Why a child, not another queue.** `admin_pwa_outbound.py:8–47` (model)

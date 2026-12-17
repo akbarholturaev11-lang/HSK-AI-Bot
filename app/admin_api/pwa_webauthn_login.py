@@ -26,7 +26,7 @@ from webauthn.helpers.exceptions import InvalidAuthenticationResponse
 from webauthn.helpers.structs import UserVerificationRequirement
 
 from app.admin_api.pwa_approval import _utc
-from app.admin_api.pwa_sessions import _authorized_admin
+from app.admin_api.pwa_sessions import _authorized_pwa_owner
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_authentication import AdminPwaAuthenticationChallenge
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
@@ -180,7 +180,7 @@ async def complete_passkey_login(
             user = (await db.execute(select(User).where(User.id == stored.user_id)
                                      .with_for_update().execution_options(populate_existing=True)
             )).scalar_one_or_none()
-            if not _authorized_admin(user, settings_obj):
+            if not await _authorized_pwa_owner(db, user, settings_obj, now=stamp, lock=True):
                 return None
             try:
                 verification = verify_authentication_response(

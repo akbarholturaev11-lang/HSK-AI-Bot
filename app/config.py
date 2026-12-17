@@ -147,6 +147,10 @@ class Settings(BaseSettings):
     SHOP_CUSTOMER_CLIENT_CREDENTIAL: str = ""
     SHOP_CUSTOMER_SIGNING_KEY: str = ""
     SHOP_CUSTOMER_SIGNING_KID: str = ""
+    # Enable independent canonical login only after separate owner approval.
+    ADMIN_PWA_CANONICAL_OWNER_ENABLED: bool = False
+    # Transitional only; this never overrides existing owner-authority history.
+    ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED: bool = True
     # UIUX-007 personal review questions inside ordinary lessons. Off = every
     # client runs the original lesson (instant rollback, no client release).
     COURSE_ADAPTIVE_ENABLED: bool = False
