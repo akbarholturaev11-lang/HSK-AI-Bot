@@ -15,9 +15,10 @@ from uuid import uuid4
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from sqlalchemy import and_, case, func, or_, select
+from sqlalchemy.orm import load_only
 
 from app.admin_api.pwa_push import _configuration, _decode, _validate_subscription, SubscribeRequest
-from app.admin_api.pwa_sessions import _authorized_admin
+from app.admin_api.pwa_sessions import _authorized_pwa_owner, _current_pwa_owner_filter
 from app.db.models.admin_pwa_inbox_triage import AdminPwaInboxTriage
 from app.db.models.admin_pwa_native_report import AdminPwaNativeReport
 from app.db.models.admin_pwa_push import AdminPwaPushSubscription
@@ -140,44 +141,57 @@ async def _claim_one(session_factory, settings_obj, now, worker_id):
     """Claim one due item under DB locks; never hold locks across network IO."""
     async with session_factory() as db:
         async with db.begin():
-            query = (select(AdminPwaPushOutbox)
-                     .join(AdminPwaPushSubscription,
-                           AdminPwaPushSubscription.id == AdminPwaPushOutbox.subscription_id)
-                     .join(User, User.id == AdminPwaPushSubscription.user_id)
-                     .where(
-                         AdminPwaPushSubscription.revoked_at.is_(None),
-                         User.telegram_id.in_(getattr(settings_obj, "admin_id_list", [])),
-                         func.lower(func.trim(func.coalesce(User.status, ""))) != "blocked",
-                         AdminPwaPushOutbox.attempts < _MAX_ATTEMPTS,
-                         or_(
-                             (AdminPwaPushOutbox.state.in_(("pending", "retry"))
-                              & (AdminPwaPushOutbox.next_attempt_at <= now)),
-                             ((AdminPwaPushOutbox.state == "leased")
-                              & (AdminPwaPushOutbox.lease_expires_at <= now)),
-                         ))
-                     .order_by(case((AdminPwaPushOutbox.source == 'payment', 0),
-                                    (AdminPwaPushOutbox.source == 'diagnostic', 2), else_=1),
-                               AdminPwaPushOutbox.created_at, AdminPwaPushOutbox.id)
-                     .limit(24).with_for_update(skip_locked=True, of=AdminPwaPushOutbox))
+            due = (
+                AdminPwaPushOutbox.attempts < _MAX_ATTEMPTS,
+                or_(
+                    (AdminPwaPushOutbox.state.in_(("pending", "retry"))
+                     & (AdminPwaPushOutbox.next_attempt_at <= now)),
+                    ((AdminPwaPushOutbox.state == "leased")
+                     & (AdminPwaPushOutbox.lease_expires_at <= now)),
+                ),
+            )
             diagnostic_enabled = (getattr(settings_obj, "MONITORING_PUSH_ENABLED", False)
                                   and str(getattr(settings_obj, "MONITORING_MODE", "off")).strip().lower() in ("owners", "all"))
             if not diagnostic_enabled:
-                query = query.where(AdminPwaPushOutbox.source != "diagnostic")
-            rows = (await db.scalars(query)).all()
-            for row in rows:
-                # Serializing on the subscription row prevents concurrent sends
-                # to one iPhone/Mac device even from independent worker processes.
-                subscription = await db.get(AdminPwaPushSubscription, row.subscription_id,
-                                            with_for_update=True)
-                if subscription is None or subscription.revoked_at is not None:
+                due += (AdminPwaPushOutbox.source != "diagnostic",)
+            candidates = (select(AdminPwaPushOutbox.id, AdminPwaPushSubscription.user_id)
+                          .join(AdminPwaPushSubscription,
+                                AdminPwaPushSubscription.id == AdminPwaPushOutbox.subscription_id)
+                          .join(User, User.id == AdminPwaPushSubscription.user_id)
+                          .where(*due, AdminPwaPushSubscription.revoked_at.is_(None),
+                                 _current_pwa_owner_filter(settings_obj, now=now))
+                          .order_by(case((AdminPwaPushOutbox.source == 'payment', 0),
+                                         (AdminPwaPushOutbox.source == 'diagnostic', 2), else_=1),
+                                    AdminPwaPushOutbox.created_at, AdminPwaPushOutbox.id)
+                          .limit(24))
+            for event_id, owner_id in (await db.execute(candidates)).all():
+                # A candidate is not a claim. Lock the principal before targets
+                # as interactive admin writers do. A busy User leaves the event
+                # pending rather than blocking or taking its Outbox lock.
+                owner = await db.scalar(select(User).options(
+                    load_only(User.id, User.telegram_id, User.status, raiseload=True),
+                ).where(User.id == owner_id).with_for_update(skip_locked=True, of=User)
+                    .execution_options(populate_existing=True))
+                if owner is None:
+                    continue
+                authorized = await _authorized_pwa_owner(db, owner, settings_obj, now=now, lock=True)
+                row = await db.scalar(select(AdminPwaPushOutbox).where(
+                    AdminPwaPushOutbox.id == event_id, *due,
+                ).with_for_update(skip_locked=True, of=AdminPwaPushOutbox)
+                    .execution_options(populate_existing=True))
+                if row is None:
+                    continue
+                if not authorized:
                     row.state = "cancelled"
                     row.updated_at = now
                     continue
-                # Subscription locking can wait. Recheck the current canonical
-                # admin using the same status/allowlist policy as browser auth.
-                owner = (await db.execute(select(User.telegram_id, User.status).where(
-                    User.id == subscription.user_id))).one_or_none()
-                if not _authorized_admin(owner, settings_obj):
+                # Match the finalizer's Outbox -> Subscription order. A claim
+                # still serializes sends to the same device and holds no locks
+                # across provider I/O.
+                subscription = await db.get(AdminPwaPushSubscription, row.subscription_id,
+                                            with_for_update=True, populate_existing=True)
+                if (subscription is None or subscription.revoked_at is not None
+                        or subscription.user_id != owner_id):
                     row.state = "cancelled"
                     row.updated_at = now
                     continue

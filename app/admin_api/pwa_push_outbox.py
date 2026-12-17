@@ -7,12 +7,12 @@ arrival. The original triage transaction owns this enqueue and its rollback.
 import hashlib
 from uuid import uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 
-from app.db.models.user import User
-
+from app.admin_api.pwa_sessions import _current_pwa_owner_filter
 from app.db.models.admin_pwa_push import AdminPwaPushSubscription
 from app.db.models.admin_pwa_push_outbox import AdminPwaPushOutbox
+from app.db.models.user import User
 
 
 async def enqueue_important_triage(db, *, settings_obj, actor_id: int, source: str,
@@ -53,8 +53,9 @@ async def enqueue_automatic_alert(db, *, settings_obj, source: str, source_id: i
                                   alert_epoch=None, diagnostic_kind=None) -> int:
     """Queue a newly submitted payment receipt or durable Android error.
 
-    Only current allowlisted admins with explicitly enrolled devices qualify.
-    Called inside the original creator's transaction and canonical owner lock.
+    Only current Admin PWA owners with explicitly enrolled devices qualify.
+    This advisory fanout is atomic with the original creator's transaction;
+    actual dispatch rechecks owner authority under lock.
     A fixed event key means re-upload/retry never duplicates delivery.
     This does not send an HTTP push; no message/receipt bytes are persisted here.
     """
@@ -70,19 +71,14 @@ async def enqueue_automatic_alert(db, *, settings_obj, source: str, source_id: i
             raise ValueError("invalid_diagnostic_epoch")
     elif alert_epoch is not None or diagnostic_kind is not None:
         raise ValueError("unexpected_diagnostic_epoch")
-    admins = getattr(settings_obj, "admin_id_list", [])
-    if not admins:
-        return 0
     identity = f"automatic-important-v1:{source}:{source_id}"
     if alert_epoch is not None:
         identity += f":{alert_epoch}"
     event_key = hashlib.sha256(identity.encode("ascii")).hexdigest()
     device_query = (select(AdminPwaPushSubscription.id)
         .join(User, User.id == AdminPwaPushSubscription.user_id)
-        .where(User.telegram_id.in_(admins),
+        .where(_current_pwa_owner_filter(settings_obj, now=now),
                AdminPwaPushSubscription.revoked_at.is_(None)))
-    if source == "diagnostic":
-        device_query = device_query.where(func.lower(func.trim(func.coalesce(User.status, ""))) != "blocked")
     devices = (await db.scalars(device_query.order_by(AdminPwaPushSubscription.id).limit(32))).all()
     if not devices:
         return 0
