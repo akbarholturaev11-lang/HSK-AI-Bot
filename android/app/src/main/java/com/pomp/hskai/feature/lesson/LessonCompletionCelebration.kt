@@ -1,5 +1,6 @@
 package com.pomp.hskai.feature.lesson
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -364,19 +365,21 @@ private fun RevealedScene(
             }
             HskFadeIn(durationMillis = 400) {
                 PrimaryAction(
-                    text = stringResource(
-                        when {
-                            !isLast -> R.string.hsk_common_action_continue
-                            outcome.learningResult != null -> R.string.hsk_course_learning_result_continue
-                            else -> R.string.lesson_back_to_course
-                        }
-                    ),
+                    text = stringResource(nextActionLabel(outcome, isLast)),
                     onClick = onNext,
                 )
             }
             Spacer(Modifier.height(20.dp))
         }
     }
+}
+
+/** The result's button: continue to the next step, or leave with the right words. */
+@StringRes
+private fun nextActionLabel(outcome: LessonOutcome.Completed, isLast: Boolean): Int = when {
+    !isLast -> R.string.hsk_common_action_continue
+    outcome.learningResult != null -> R.string.hsk_course_learning_result_continue
+    else -> R.string.lesson_back_to_course
 }
 
 /** A mission (Learning Loop) or a topic with its review: the result's second step. */
@@ -429,13 +432,7 @@ private fun HybridResult(
         }
         Box(Modifier.padding(horizontal = 24.dp)) {
             PrimaryAction(
-                text = stringResource(
-                    when {
-                        !isLast -> R.string.hsk_common_action_continue
-                        outcome.learningResult != null -> R.string.hsk_course_learning_result_continue
-                        else -> R.string.lesson_back_to_course
-                    }
-                ),
+                text = stringResource(nextActionLabel(outcome, isLast)),
                 onClick = onNext,
             )
         }
