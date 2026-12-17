@@ -1662,6 +1662,29 @@ unchanged by local QA.
   narrow 320 layout; the A6 artboards are indexed in §17.4. Fresh native
   visual readback was unavailable during this check (no pixel-parity claim).
 
+#### 16.8.5 Legacy removal gate (2.9.1) — blocked
+
+Rechecked the §16.5 map on GitHub main `d9ad36149942ed744b2e42c01ad8a9899980f351`
+and the Mac-local A6/O10 candidate ending `6c19f1c9d` (2026-12-17).
+The inventory contains 271 legacy rows. Thirteen C42 rows are excluded by O10;
+three learner feedback rows and four Telegram receipt-action rows are explicitly
+preserved, not evidence of an admin replacement. At least 19 declarations are
+still open in three currently verifiable chains. The remaining 232 rows'
+task mappings are not a completed exact-equivalence signoff.
+
+| Blocking chain | Legacy rows | Current first-party evidence and missing parity |
+|---|---:|---|
+| C37 Android artifact / update URL | 13 | `app/bot/handlers/admin_android.py` still previews, publishes/withdraws the APK and sets/clears its update URL via `AndroidReleaseService`. `app/admin_api/pwa_settings.py` handles allowed old versions, not artifact availability or update URL writes. |
+| C22/C07 feedback-linked reply | 4 | `app/bot/handlers/feedback.py` targets the selected feedback, resolves its linked recipient and records that reply on the feedback after send. The PWA Inbox/triage and existing direct-message editor (`pwa_inbox*.py`, `pwa_outbound.py`) are not source-level proof of that linkage/audit. |
+| C34 entitlement rollout | 2 | `app/api/admin_entitlements.py` has the disagreement report and `EntitlementShadowService.save_rollout`. The PWA Learning Loop setting and Smart Reminder status have different domain owners; they do not replace these controls. |
+
+Keep the current legacy surfaces, O2 receipt actions, O3 approval bridge and
+learner consumers in place. No row was newly excluded here. Closure requires
+verified PWA parity or an explicit preserve/exclude decision for each gap; later
+delivery/auth, finance and analytics tasks still require their own verification.
+Do not request a removal date (2.9.2), delete a route, migrate schema or switch
+traffic. No live DB, providers, users or deploys were used to make this finding.
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)
