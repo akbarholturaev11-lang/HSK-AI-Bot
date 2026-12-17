@@ -1593,6 +1593,30 @@ Separate explicit production authorization and verified release gates,
 including independent review, mandatory CI and the required staging
 evidence, are required first. The deferred baseline stays open.
 
+### 16.8.3 C30 / 2.6.1 manual-ledger parity evidence
+
+Scope: Mac source and disposable fixtures only, pinned against main `d9ad36149`.
+No production ledger, reconciliation, provider mutation or authorizing
+financial policy decision was exercised.
+
+| Path | Observed behavior | Scope consequence |
+|---|---|---|
+| Telegram `admin.py` around 1781–1863 and 1975–2032 | Both selection and submit use `PortfolioService.get_manual_transaction/update_manual_transaction`. `MANUAL_SOURCES` is exactly `manual_profit/manual_expense`; the existing method substitutes type, amount, currency and note on the same row. | **Provider edits are not present.** Reuse canonical conversion and manual-authority boundary only, not the in-place write for the new A5 workflow. |
+| Legacy Mini App `POST /api/admin-miniapp/portfolio/transaction` | Only `add_manual_transaction`; no row ID, update, delete or reversal branch. | No additional legacy behavior to port. |
+| First-party Admin PWA `portfolio/read,prepare,save` | Bounded, non-syncing manual list and exact signed **add** (USD/TJS/CNY). No correction/reversal or provider edit. | The missing parity is safe manual correction. Do not make a private read invoke legacy `get_summary/list_history`, which synchronize approved provider payments. |
+| Accounting consumers | Finance windows rows by `PortfolioTransaction.created_at`; manual income/expense preserves transaction category. Tagged marketing expense and its acquisition-cost numerator also match existing note text. | A new reversing entry must offset the same category and original booked USD, and preserve its marketing classification; opposite-category adjustments would inflate gross lines even if net looks right. Dating policy changes period metrics. |
+
+Local evidence: in-memory SQLite against the real service returned no
+provider row and made no change to its amount/payment ID; the existing manual
+editor modified the same manual row in place. Existing bounded read/proof tests
+passed. A5 requires correction to be a **new** entry. No physical removal is
+required by legacy parity. A signed same-category reversal and (when
+correcting) a replacement could retain the original, with the existing audit
+linking records. Owner selected the original accounting date on 2026-12-17 (21:47 Asia/Shanghai):
+correction time is retained separately in the immutable command audit. The
+accepted manual-ledger deletion gesture means reversal only, never erasure.
+This source audit does not implement either operation or authorize rollout.
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)
