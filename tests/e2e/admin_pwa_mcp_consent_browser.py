@@ -114,7 +114,7 @@ async def main():
                 await page.goto(ORIGIN+"/oauth/authorize?"+urlencode(QUERY))
                 await page.wait_for_load_state("networkidle")
                 await expect(page.get_by_role("heading",level=1)).to_contain_text(
-                    "Statistikaga kirishga ruxsat berish",
+                    "Статистикага киришга рухсат бериш",
                 )
                 await expect(page.locator('button[value="allow"]')).to_be_visible()
                 await expect(page.locator('button[value="deny"]')).to_be_visible()
