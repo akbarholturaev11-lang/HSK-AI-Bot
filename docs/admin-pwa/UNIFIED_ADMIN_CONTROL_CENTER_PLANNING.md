@@ -1616,7 +1616,10 @@ No real Bot messages, owner recovery, iPhone enrollment or release occurred.
 **Local §3.1.5 last-owner guard:** return 409 if a removal would leave no
 active canonical owner or no active stored passkey on an active owner.
 Blocked accounts, ungranted/revoked authority and revoked keys do not count.
-The shared PostgreSQL lock serializes suspected overlapping removals in
+An unrevoked key counts only when its stored ID, handle and counter are
+usable and the existing WebAuthn COSE parser accepts a supported public key.
+Malformed or unsupported stored keys are not evidence of a fallback.
+The shared PostgreSQL lock serializes overlapping removals in
 the same transaction as the future signed command. The guard has no route,
 does not mutate records and grants nobody access. SQLite tested denials and
 legitimate alternatives; disposable PostgreSQL proved simultaneous removals

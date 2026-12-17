@@ -6,6 +6,9 @@ import os
 import unittest
 from uuid import uuid4
 
+import cbor2
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
@@ -15,6 +18,7 @@ from app.db.base import Base
 from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
 from app.db.models.user import User
+from tests.test_admin_pwa_webauthn_crypto_vectors import cose_es256_public_key
 
 NOW = datetime(2026, 12, 17, 12, tzinfo=timezone.utc)
 MODELS = (User, AdminPwaAuthority, AdminPwaCredential)
@@ -29,6 +33,7 @@ class OwnerProtectionFixtures:
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
 
     async def seed(self, user_id, *, credentials=1, status="active", revoked=False, future=False):
+        public_key = cose_es256_public_key(ec.generate_private_key(ec.SECP256R1()))
         async with self.sessions.begin() as db:
             db.add(User(id=user_id, status=status))
             await db.flush()
@@ -41,7 +46,7 @@ class OwnerProtectionFixtures:
             for key_id in key_ids:
                 db.add(AdminPwaCredential(
                     id=key_id, user_id=user_id, credential_id=key_id.encode("ascii"),
-                    public_key=b"fixture-no-verifier", user_handle=b"F" * 32,
+                    public_key=public_key, user_handle=b"F" * 32,
                     sign_count=0, device_type="single_device", backed_up=False, created_at=NOW,
                 ))
         return key_ids
@@ -97,6 +102,56 @@ class LastOwnerProtectionTests(OwnerProtectionFixtures, unittest.IsolatedAsyncio
         await self.assert_conflict("admin_pwa_last_passkey", user_id=1, credential_id=key)
         await self.assert_conflict("admin_pwa_passkey_target_changed", user_id=1, credential_id=extra)
         await self.assert_conflict("admin_pwa_owner_target_changed", user_id=999)
+
+    async def test_corrupted_or_unsupported_backup_never_counts(self):
+        target, backup = await self.seed(1, credentials=2)
+        async with self.sessions() as db:
+            public_key = (await db.get(AdminPwaCredential, backup)).public_key
+        mismatched_algorithm = cbor2.loads(public_key)
+        mismatched_algorithm[3] = -257  # Valid EC point, unsupported RSA/EC pairing.
+        cases = (
+            {"credential_id": b""},
+            {"credential_id": b"A" * 1025},
+            {"user_handle": b""},
+            {"user_handle": b"F" * 31},
+            {"public_key": b""},
+            {"public_key": b"not-a-cose-key"},
+            {"public_key": cbor2.dumps(mismatched_algorithm)},
+            {"sign_count": -1},
+            {"sign_count": (1 << 32) - 1},
+        )
+        for fields in cases:
+            with self.subTest(fields=tuple(fields)):
+                async with self.sessions.begin() as db:
+                    row = await db.get(AdminPwaCredential, backup)
+                    row.credential_id = backup.encode("ascii")
+                    row.user_handle = b"F" * 32
+                    row.public_key = public_key
+                    row.sign_count = 0
+                    for field, value in fields.items():
+                        setattr(row, field, value)
+                await self.assert_conflict("admin_pwa_last_passkey", user_id=1, credential_id=target)
+
+        # A corrupt entry must not hide a distinct, truly usable fallback.
+        await self.seed(2)
+        await self.guard(1, target)
+        await self.guard(1)
+
+    async def test_other_registration_key_families_remain_supported(self):
+        target, backup = await self.seed(1, credentials=2)
+        ed25519_public = ed25519.Ed25519PrivateKey.generate().public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw,
+        )
+        rsa_numbers = rsa.generate_private_key(public_exponent=65537, key_size=2048).public_key().public_numbers()
+        public_keys = (
+            cbor2.dumps({1: 1, 3: -8, -1: 6, -2: ed25519_public}),
+            cbor2.dumps({1: 3, 3: -257, -1: rsa_numbers.n.to_bytes(256, "big"),
+                         -2: rsa_numbers.e.to_bytes(3, "big")}),
+        )
+        for public_key in public_keys:
+            async with self.sessions.begin() as db:
+                (await db.get(AdminPwaCredential, backup)).public_key = public_key
+            await self.guard(1, target)
 
     async def test_requires_a_caller_owned_transaction(self):
         await self.seed(1)
@@ -157,6 +212,15 @@ class LastOwnerPostgresTests(OwnerProtectionFixtures, unittest.IsolatedAsyncioTe
                 AdminPwaAuthority.revoked_at.is_(None),
             ))
             self.assertEqual(remaining, 1)
+
+    async def test_corrupted_backup_does_not_allow_removing_the_last_valid_passkey(self):
+        key, extra = await self.seed(1, credentials=2)
+        async with self.sessions.begin() as db:
+            backup = await db.get(AdminPwaCredential, extra)
+            backup.public_key = b"invalid-stored-cose"
+        await self.assert_conflict("admin_pwa_last_passkey", user_id=1, credential_id=key)
+        async with self.sessions() as db:
+            self.assertIsNone((await db.get(AdminPwaCredential, key)).revoked_at)
 
     async def test_simultaneous_removals_cannot_remove_both_remaining_passkeys(self):
         key, extra = await self.seed(1, credentials=2)
