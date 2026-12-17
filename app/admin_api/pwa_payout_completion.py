@@ -23,7 +23,7 @@ from app.admin_api.pwa_partner_payouts import _public, _target
 from app.admin_api.pwa_partners import _authenticate
 from app.admin_api.pwa_payment_review import PositiveId, StrictModel
 from app.admin_api.pwa_read import read_transaction
-from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_admin
+from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_pwa_owner
 from app.admin_api.pwa_step_up import _enabled, _locked_session, consume_step_up_in_mutation, operation_digest
 from app.admin_api.pwa_webauthn_transport import _body, _guard_post
 from app.bot.utils.i18n import t
@@ -66,10 +66,10 @@ class UploadProof:
     media_type: str
 
 
-def _authority(user, session, settings_obj, now, step=None):
-    if (not _enabled(settings_obj) or not _authorized_admin(user,settings_obj)
-            or session.revoked_at is not None or _utc(session.expires_at)<=now
-            or step is not None and _utc(step.expires_at)<=now):
+async def _authority(db, user, session, settings_obj, now, step=None):
+    if (not _enabled(settings_obj) or session.revoked_at is not None or _utc(session.expires_at)<=now
+            or (step is not None and _utc(step.expires_at)<=now)
+            or not await _authorized_pwa_owner(db, user, settings_obj, now=now, lock=True)):
         raise CommandError('admin_pwa_step_up_denied',403)
 
 
@@ -106,7 +106,7 @@ async def reserve_upload(db, *, session_cookie, payout_id, content_hash, byte_co
         session,user=pair
         await BotSettingRepository(db).lock_key('pwa_payout_upload:'+str(user.id))
         row,_=await _target(db,payout_id,lock=True);_reserved(row,user)
-        now=datetime.now(timezone.utc);_authority(user,session,settings_obj,now)
+        now=datetime.now(timezone.utc);await _authority(db,user,session,settings_obj,now)
         recent=(await db.scalars(select(Proof.id).where(Proof.actor_user_id==user.id,
             Proof.created_at>now-timedelta(hours=1)).limit(20))).all()
         if len(recent)>=20:raise CommandError('admin_pwa_proof_rate_limited',429)
@@ -126,7 +126,7 @@ async def finish_upload(db, *, session_cookie, proof_id, file_id, settings_obj):
         proof=await db.scalar(select(Proof).where(Proof.id==proof_id,Proof.actor_user_id==user.id,
             Proof.session_id==session.id).with_for_update())
         if proof is None or proof.status!='uploading':raise CommandError('confirmation_changed',409)
-        _authority(user,session,settings_obj,datetime.now(timezone.utc))
+        await _authority(db,user,session,settings_obj,datetime.now(timezone.utc))
         if _utc(proof.expires_at)<=datetime.now(timezone.utc):raise CommandError('admin_pwa_proof_unavailable',409)
         if not isinstance(file_id,str) or not 1<=len(file_id)<=512 or any(c.isspace() for c in file_id):
             proof.status='failed';return None
@@ -184,7 +184,7 @@ async def execute_completion(db, *, session_cookie, request, settings_obj):
         _reserved(row,actor)
         proof=await _owned_proof(db,command.proof_id,row.id,actor.id,session.id,lock=True)
         texts,recipient,notice_hash=await _notice(db,row,settings_obj,lock=True)
-        _authority(actor,session,settings_obj,datetime.now(timezone.utc),step)
+        await _authority(db,actor,session,settings_obj,datetime.now(timezone.utc),step)
         if (revision!=command.expected_hash or _proof_revision(proof)!=command.proof_hash
                 or notice_hash!=command.notice_hash or _utc(proof.expires_at)<=datetime.now(timezone.utc)):
             raise CommandError('confirmation_changed',409)
