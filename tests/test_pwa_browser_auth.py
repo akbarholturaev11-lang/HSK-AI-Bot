@@ -817,7 +817,7 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("r.layerPainted(window)})})}catch(e){}})();</script></body>", response.text)
             # The PWA checkout sets `tg` to null, so it loads no Telegram SDK.
             self.assertNotIn("telegram-web-app.js", response.text)
-            self.assertIn('const tg=PWA_CHECKOUT_HOST?null:window.Telegram?.WebApp;', response.text)
+            self.assertIn('const tg=PWA_CHECKOUT_HOST?null:(TG_CHECKOUT_EMBEDDED?TG_CHECKOUT_PARENT.Telegram?.WebApp:window.Telegram?.WebApp);', response.text)
         # Telegram's own checkout keeps its bytes, the SDK included.
         source = (Path("app/static") / "subscription.html").read_text(encoding="utf-8")
         self.assertNotIn("layerPainted", source)
@@ -4041,8 +4041,11 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         # NXT-019 (package 3): five practice limits open the shared inline Pro sheet.
         self.assertEqual(course.count('CourseAds.showLimitPromo'), 0)
         self.assertGreaterEqual(course.count('if(openLimitPro("v3_'), 5)
-        self.assertIn('App.openPwaCheckout(query);return}', course)
-        self.assertIn('frame.src="/iphone-pwa/checkout?"+query.toString()', course)
+        # NXT-019 8.2: purchases open the in-page checkout layer on both hosts;
+        # each host frames its own canonical checkout page.
+        self.assertIn('query.set("mode","subscription");App.openPwaCheckout(query);', course)
+        self.assertIn('trial:"/iphone-pwa/onboarding/li",pay:"/iphone-pwa/checkout"', course)
+        self.assertIn('frame.src=CHECKOUT_LAYER_HOST[trial?"trial":"pay"]+"?"+query.toString();', course)
 
     def test_existing_checkout_ui_never_enters_fake_pwa_preview(self):
         html = (Path("app/static") / "subscription.html").read_text(encoding="utf-8")
@@ -4061,8 +4064,11 @@ class PwaBrowserAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('"X-HSK-PWA-CSRF":actor.csrf', html)
         self.assertIn('const response=await checkoutTransport(API.event', html)
         self.assertIn('"/iphone-pwa/practice/voice"', html)
-        self.assertIn('App.openPwaCheckout(query);return}', course)
-        self.assertIn('frame.src="/iphone-pwa/checkout?"+query.toString()', course)
+        # NXT-019 8.2: purchases open the in-page checkout layer on both hosts;
+        # each host frames its own canonical checkout page.
+        self.assertIn('query.set("mode","subscription");App.openPwaCheckout(query);', course)
+        self.assertIn('trial:"/iphone-pwa/onboarding/li",pay:"/iphone-pwa/checkout"', course)
+        self.assertIn('frame.src=CHECKOUT_LAYER_HOST[trial?"trial":"pay"]+"?"+query.toString();', course)
 
     async def test_pwa_language_updates_canonical_learner_only_with_csrf(self):
         path = "/api/v3/pwa/language"

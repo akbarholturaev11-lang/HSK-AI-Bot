@@ -149,7 +149,7 @@ def test_browser_checkout_returns_only_to_original_allowlisted_practice_pages():
     end = html.index("function initTelegramCourseReturn(){", start)
     return_source = html[start:end]
     script = (
-        'let PARAMS=new URLSearchParams();let PWA_CHECKOUT_HOST=true;'
+        'let PARAMS=new URLSearchParams();let PWA_CHECKOUT_HOST=true;const TG_CHECKOUT_EMBEDDED=false;'
         'const window={location:{replace:(url)=>{window.result=url}}};'
         + return_source
         + """

@@ -1686,9 +1686,12 @@ def test_course_v3_sales_treatment_primary_opens_outcome_checkout(page):
     expect(page.locator("#sheet")).not_to_have_class(re.compile(r"\bon\b"))
     assert page.evaluate("document.getElementById('paywall').inert") is False
     page.locator("#paywall .sales-offer .scta").click()
-    expect(page).to_have_url(
-        re.compile(r"/subscription\.html\?.*source=v3_hsk1_checkpoint_outcome")
+    # NXT-019 8.2: Telegram opens its own subscription page in the course's
+    # in-page Pro layer, as the PWA does with its checkout.
+    expect(page.locator("#pwa-checkout-layer iframe")).to_have_attribute(
+        "src", re.compile(r"^/subscription\.html\?.*source=v3_hsk1_checkpoint_outcome")
     )
+    assert re.search(r"/course-v3\.html\?", page.url)
 
     cta = next(event for event in events if event.get("event") == "sales_bridge_cta")
     assert cta["action"] == "unlock_path"

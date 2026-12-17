@@ -37,8 +37,8 @@
 
 ## 8. Package 3: limit windows and Pro (UI shared, provider transport stays per host)
 - [x] 8.1 Every server-confirmed limit opens the Pro limit sheet directly on both hosts; the `ads.js` limit window retires; `paywall_seen` sources unchanged. Shared `openLimitPro` in the course code (Telegram loads the sheet on the tap; its manual receipt and a failed load keep the subscription page); the PWA bridge no longer intercepts course limits. Note: Telegram's `checkout_opened` now counts limit-sheet openings (the sheet records its own opening), as the PWA's sheet funnel does.
-- [ ] 8.2 Profile and paywall Pro open the same sheet with the unused-trial offer and the in-page checkout layer; Telegram keeps its auth, provider return and receipt delivery; `subscription.html` colours unchanged.
-- [ ] 8.3 Checkout prices fetched quietly once Profile settles, on both hosts.
+- [x] 8.2 Profile and paywall Pro open the same sheet with the unused-trial offer and the in-page checkout layer; Telegram keeps its auth, provider return and receipt delivery; `subscription.html` colours unchanged. Done: the trial offer, `beforePurchase` and the checkout layer moved from the PWA bridge into the course (both hosts); each host frames its own pages (Telegram: `/subscription.html` and Li trial scenes, using the parent's Telegram WebApp for initData, payment links and BackButton), declared once in `CHECKOUT_LAYER_HOST`. The HSK 3.0 unlock checkout uses the same layer. Telegram keeps `checkout_opened` and `trial_started`; the bot's direct `/subscription.html` and the limit sheet's manual receipt page are unchanged.
+- [x] 8.3 Checkout prices fetched quietly once Profile settles, on both hosts. Done: Telegram loads the shared sheet on Profile and prefetches `profile_subscription` (`inline_preview`, no analytics); the embedded Telegram checkout shows them at once for the same owner.
 
 ## 9. Package 4: AI Voice V8 on Telegram
 - [ ] 9.1 Telegram opens `iphone-pwa-voice.html` through its signed voice routes (session, mode, message, end) with the same AI budget and Live checks; the inline voice call retires after device QA.

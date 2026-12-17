@@ -568,7 +568,9 @@ class ReviewedCommonUIAdoptionTests(unittest.TestCase):
         html = (ROOT / "app/static/course-v3.html").read_text(encoding="utf-8")
         expected = {
             "planTitle": 1, "planBody": 1, "planPay": 1, "planFree": 1,
-            "trialOn": 1, "trialFail": 2, "trialCta": 2,
+            # NXT-019 8.2: Li's trial scenes confirm the trial on both hosts (no course
+            # toast); one shared failure toast when the unused-trial check cannot be read.
+            "trialOn": 0, "trialFail": 1, "trialCta": 2,
             "paySub": 1, "subscribe": 1,
         }
         for key, count in expected.items():

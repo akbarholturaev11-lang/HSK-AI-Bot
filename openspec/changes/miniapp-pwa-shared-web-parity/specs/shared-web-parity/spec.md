@@ -12,6 +12,10 @@ Inline Pro, the exit discount, Shake Report, XP/Streak detail sheets, the learni
 - **WHEN** a server-confirmed limit is reached in the Telegram Mini App
 - **THEN** the shared inline Pro sheet opens and the subscription page stays the fallback.
 
+#### Scenario: Telegram Pro from Profile or the paywall
+- **WHEN** a Telegram learner without Pro taps Pro on Profile or the paywall
+- **THEN** an unused trial is offered first in the shared trial scenes, otherwise Telegram's own subscription page opens in the course's in-page checkout layer with its own signed transport, and the bot's direct subscription page is unchanged.
+
 ### Requirement: Server-owned reward chest
 Every host SHALL open the reward chest through the server; a host SHALL NOT show XP that the server did not award.
 

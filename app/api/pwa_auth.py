@@ -98,7 +98,7 @@ def _pwa_html(request: Request, path: str, headers: dict[str, str]) -> Response:
 # The reviewed shared HTML bytes MUST remain unchanged for source/translation
 # audit anchors. Inject PWA-only assets only after an authenticated route check.
 # The injected HTML is separately ETagged by its FULL bytes, not by file SHA.
-_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880\">\n<script defer src=\"/assets/characters/hsk-pro-panda.js?v=20261215-cc5a39a30518\"></script>\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261215-3bc551a0f23f\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261217-21cf8a6e396b\"></script>\n".encode("utf-8")
+_PWA_INLINE_PRO_HTML = "\n<link rel=\"stylesheet\" href=\"/assets/characters/hsk-pro-panda.css?v=20261215-b3f5b7edf880\">\n<script defer src=\"/assets/characters/hsk-pro-panda.js?v=20261215-cc5a39a30518\"></script>\n<link rel=\"stylesheet\" href=\"/course_v3_data/iphone-pwa-inline-pro.css?v=20261215-04a607d964b4\">\n<script src=\"/course_v3_data/iphone-pwa-inline-pro.js?v=20261215-3bc551a0f23f\"></script>\n<script src=\"/course_v3_data/iphone-pwa-inline-pro-bridge.js?v=20261217-9cea92dfec0d\"></script>\n".encode("utf-8")
 
 # Scope only to the verified browser PWA. The native first-paint skeleton
 # stays in course-v3.html; these are ONLY independent secondary section states.

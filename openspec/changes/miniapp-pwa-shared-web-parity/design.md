@@ -55,8 +55,8 @@ The owner confirmed on 2026-12-15 that the Mini App keeps only its own analytics
 | Course code cache | inside the HTML | `hsk-course-runtime.js` | 2 (7.3), done |
 | Placement test | yes | hidden | 2 (7.4), done |
 | Limit window | `ads.js` limit window, then the Pro sheet | Pro limit sheet at once | 3 (8.1), done |
-| Pro from Profile and paywall | `subscription.html` page | sheet, trial offer, checkout layer | 3 (8.2) |
-| Checkout price prefetch | no | after Profile settles | 3 (8.3) |
+| Pro from Profile and paywall | `subscription.html` page | sheet, trial offer, checkout layer | 3 (8.2), done: each host frames its own checkout and trial pages |
+| Checkout price prefetch | no | after Profile settles | 3 (8.3), done |
 
 Unchanged platform exceptions: sign-in and onboarding transport, bot chat vs Inbox/Push and in-app feedback, ads and analytics attribution, checkout provider auth/return/receipt, referral share, duel and chat, install guide and service worker.
 

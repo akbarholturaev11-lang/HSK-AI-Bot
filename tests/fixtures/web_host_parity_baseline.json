@@ -8,9 +8,9 @@
   ],
   "gate_counts": {
     "app/static/course-v3.html": {
-      "PWA_COURSE_HOST": 147,
-      "/iphone-pwa": 46,
-      "hsk-pwa-browser": 23
+      "PWA_COURSE_HOST": 143,
+      "/iphone-pwa": 47,
+      "hsk-pwa-browser": 18
     },
     "app/static/course_v3_li_onboarding.html": {
       "/iphone-pwa": 1
@@ -63,7 +63,7 @@
       "/iphone-pwa": 2
     },
     "app/static/course_v3_data/iphone-pwa-inline-pro-bridge.js": {
-      "/iphone-pwa": 12
+      "/iphone-pwa": 10
     },
     "app/static/course_v3_data/iphone-pwa-inline-pro.js": {
       "PWA_COURSE_HOST": 1,
@@ -109,6 +109,9 @@
       "hsk-pwa-browser": 29
     }
   },
+  "gate_count_reasons": {
+    "app/static/course-v3.html /iphone-pwa 47": "Platform exception (NXT-019 8.2): the trial offer and checkout layer moved from the PWA bridge into the shared course; its transport table names each host's own pages and, for the PWA only, the sign-in page a changed session returns to (one literal moved from the bridge, whose count fell by two)."
+  },
   "pwa_only_assets": {
     "app/static/iphone-pwa-voice.html": "GAP: AI Voice V8. NXT-019 package 4 serves it to Telegram too.",
     "app/static/iphone-pwa-login.html": "Platform exception: PWA sign-in.",
@@ -116,7 +119,7 @@
     "app/static/iphone-pwa-handoff.html": "Platform exception: Telegram to PWA sign-in handoff.",
     "app/static/iphone-pwa-handoff.js": "Platform exception: Telegram to PWA sign-in handoff.",
     "app/static/iphone-pwa-sw.js": "Platform exception: Home Screen service worker.",
-    "/course_v3_data/iphone-pwa-inline-pro-bridge.js": "GAP: limit windows open the Pro sheet directly. NXT-019 package 3.",
+    "/course_v3_data/iphone-pwa-inline-pro-bridge.js": "GAP: the PWA's standalone practice pages open the Pro sheet at their limit and its manual checkout runs inside that sheet; Telegram's standalone practice pages keep their own limit screen. The course owns limits, the trial offer and the checkout layer on both hosts (NXT-019 8.1-8.2).",
     "/course_v3_data/li-onboarding-install.js": "Platform exception: Home Screen install guide.",
     "/course_v3_data/li-onboarding-install.css": "Platform exception: Home Screen install guide.",
     "/course_v3_data/hsk-li-onboarding-i18n.js": "Platform exception: Home Screen install guide copy."

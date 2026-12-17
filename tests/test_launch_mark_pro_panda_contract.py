@@ -174,7 +174,7 @@ class ProTrialPaletteContractTests(unittest.TestCase):
         trial = LI[LI.index(".trial h2{"):LI.index(".trial-hero{")]
         self.assertNotIn("255,255,255", trial)
         course = (STATIC / "course-v3.html").read_text(encoding="utf-8")
-        self.assertIn("html.hsk-pwa-browser:has(.pwa-checkout-trial) body{background:var(--paper)}", course)
+        self.assertIn("html.hsk-web:has(.pwa-checkout-trial) body{background:var(--paper)}", course)
         self.assertNotIn('theme.setAttribute("content","#211D17")', course)
         bridge = (STATIC / "course_v3_data/iphone-pwa-inline-pro-bridge.js").read_text(encoding="utf-8")
         self.assertNotIn("#211D17", bridge)
