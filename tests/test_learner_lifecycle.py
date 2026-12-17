@@ -4,6 +4,7 @@
 `tests/test_learner_lifecycle_postgres.py`; `self.sessions` is the factory.
 """
 import unittest
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -12,7 +13,7 @@ from sqlalchemy.pool import StaticPool
 
 import app.db.models  # noqa: F401  (register every table)
 from app.admin_api.pwa_analytics_learning import (
-    LIFECYCLE_STATES, learner_lifecycle, retention, return_retention,
+    LIFECYCLE_STATES, learner_lifecycle, learner_lifecycle_for, retention, return_retention,
 )
 from app.db.base import Base
 from app.db.models.ai_usage import AIUsageEvent
@@ -91,6 +92,17 @@ class LifecycleCases:
         self.assertEqual({key: value["states"][key]["accounts"] for key in LIFECYCLE_STATES},
                          {"new": 2, "current": 3, "reactivated": 3, "at_risk": 3, "dormant": 6})
         self.assertEqual(sum(value["states"][key]["accounts"] for key in LIFECYCLE_STATES), value["accounts"])
+        expected={
+            1:'new', 2:'new', 3:'current', 4:'current', 5:'reactivated', 6:'at_risk',
+            7:'dormant', 8:'dormant', 9:'current', 10:'dormant', 11:'reactivated',
+            12:'reactivated', 13:'at_risk', 14:'at_risk', 15:'dormant', 16:'dormant', 17:'dormant',
+        }
+        async with self.sessions() as db:
+            per_user={uid:await learner_lifecycle_for(db,uid,NOW) for uid in expected}
+            self.assertIsNone(await learner_lifecycle_for(db,99999,NOW))
+        self.assertEqual(per_user,expected)
+        self.assertEqual(Counter(per_user.values()),
+                         {key:value["states"][key]["accounts"] for key in LIFECYCLE_STATES})
         self.assertEqual(value["states"]["dormant"], {"accounts": 6, "percent": 35.29})
         self.assertEqual(value["declining"], {"accounts": 1, "percent": 33.33})
         self.assertEqual(value["active"], {"dau": 3, "wau": 7, "mau": 10, "dau_mau_percent": 30.0})
@@ -99,6 +111,19 @@ class LifecycleCases:
         # Registered 14+ days ago without use in week 1: 5, 7, 8, 10, 11, 12, 14, 15, 16; 5, 11, 12 returned.
         self.assertEqual(value["reactivation"], {"eligible": 9, "returned": 3, "percent": 33.33})
         self.assertEqual((value["window_days"], value["as_of"]), (30, NOW.isoformat()))
+
+    async def test_single_user_scope_rejects_foreign_rows_future_registration_and_passive_use(self):
+        await self.seed(
+            account(1,ago(days=48)),account(2,ago(days=60)),account(3,NOW+DAY),
+            # Real explicit owner wins over a different Telegram transport.
+            use(2,ago(hours=1),telegram_id=9001),
+            use(1,ago(hours=2),"lesson_card_viewed"),
+            use(3,ago(hours=2)),
+        )
+        async with self.sessions() as db:
+            self.assertEqual(await learner_lifecycle_for(db,1,NOW),'dormant')
+            self.assertEqual(await learner_lifecycle_for(db,2,NOW),'reactivated')
+            self.assertIsNone(await learner_lifecycle_for(db,3,NOW))
 
     async def test_empty_base_reports_counts_without_percentages(self):
         value = await self.lifecycle()
