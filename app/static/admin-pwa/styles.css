@@ -1,6 +1,6 @@
 /* Visual base adapted from owner-provided V10 (SHA256 1ff92bf8…). */
 
-/* O14 is private to the Admin PWA. Legacy aliases are removed as the last surfaces move over. */
+/* O14 is private to the Admin PWA. The line token is decorative; interactive outlines have their own contrast guard. */
 :root{
   --bg:#0B1424;--surface:#111C30;--raised:#16233A;--side:#070E1B;--side-active:#1A2A47;
   --line:#22314D;--ink:#E8EEF8;--muted:#8A9AB5;--placeholder:#7487A8;--accent:#2F6BE8;
@@ -14,9 +14,6 @@
   --seal-red-light:#F0614C;--seal-red-dark:#C02F32;--seal-gold-light:#F7C948;--seal-gold-dark:#D9920F;
   --seal-title-gold:#D99A16;--seal-glint:#FFF7C8;--seal-book-gold:#E2A51D;
   --seal-halo:rgb(224 74 64 / .24);--seal-halo-clear:rgb(224 74 64 / 0);--seal-shadow:rgb(158 48 39 / .25);
-  --legacy-bg:#f5f7f7;--paper:#fff;--legacy-ink:#1d2c36;--legacy-muted:#7a8993;--legacy-line:#e2e8e9;
-  --legacy-accent:#345d6c;--legacy-accent-soft:#e9f1f3;--legacy-side:#172731;--legacy-green:#159975;
-  --legacy-amber:#c78b32;--legacy-red:#d05466;--legacy-shadow:0 8px 28px rgba(29,43,81,.042);
 }
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:14px}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}a{color:inherit}input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 .app{display:flex;min-height:100vh}.sidebar{width:248px;position:sticky;top:0;height:100vh;background:var(--side);color:var(--ink);padding:28px 15px 20px;display:flex;flex-direction:column;flex-shrink:0}.brand{display:flex;align-items:center;gap:12px;margin:2px 12px 38px}.brand-logo{background:var(--accent-soft);width:41px;height:41px;display:grid;place-items:center;border-radius:14px;font-size:21px;font-weight:850;letter-spacing:-.12em;box-shadow:0 7px 19px var(--shadow-mid)}.brand-title{font-size:18px;font-weight:790;letter-spacing:-.03em}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.13em;font-weight:700;margin-top:4px}.nav-cap{font-size:10px;letter-spacing:.13em;font-weight:800;color:var(--link);padding:0 14px;margin:0 0 13px}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;gap:13px;border:0;color:var(--muted);background:none;text-align:left;padding:13px 15px;width:100%;border-radius:11px;font-weight:640}.nav button.active{background:var(--side-active);color:var(--ink)}.nav button:hover:not(.active){background:var(--side-active);color:var(--ink)}.nav svg{width:19px;height:19px;flex-shrink:0}.side-foot{margin-top:auto;border-top:1px solid var(--line);padding:20px 12px 0;display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}.avatar{width:34px;height:34px;border-radius:11px;background:var(--accent-soft);color:var(--link);display:grid;place-items:center;font-weight:850}.side-foot .avatar{background:var(--accent-soft);color:var(--muted)}
