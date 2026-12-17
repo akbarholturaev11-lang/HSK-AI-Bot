@@ -1223,7 +1223,9 @@ function managementView(){
   const group=(label,rows)=>`<section class="management-section"><h2>${esc(t(label))}</h2><div class="management-list">${rows}</div></section>`;
   if(state.route==='course')return renderCourseView();
   if(state.route==='marketing')return `<div class="management-page">${group('adPlacements',Object.entries(adPlacementLabels).map(([id,key])=>managementRow(t(key),`data-ad-placement="${id}"`,'sliders')).join(''))}${group('marketing',managementRow(t('messages'),'data-action="messageList"','mega')+managementRow(t('adCampaigns'),'data-campaign-list="ad"','mega')+managementRow(t('releaseCampaigns'),'data-campaign-list="release"','bell')+managementRow(t('discountCampaigns'),'data-campaign-list="discount"','wallet')+managementRow(t('desktopPromo'),'data-marketing-kind="desktop_promo"','device')+managementRow(t('courseAds'),'data-marketing-kind="course_ad"','mega')+managementRow(t('partners'),'data-action="partnerList"','users')+managementRow(t('partnerPayouts'),'data-action="payoutList"','wallet'))}</div>`;
-  return `<div class="management-page">${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link'))}</div>`;
+  const security=state.actor?.passkey_management_available
+    ?group('ownerSecurity',managementRow(t('ownerPasskeys'),'data-action="ownerSecurity"','shield')):'';
+  return `<div class="management-page">${security}${group('noticeSmartStudy',managementRow(t('noticeSmartStudy'),'data-notice-key="smart_study"','bell'))}${group('notices',managementRow(t('notices'),'data-action="noticeList"','bell'))}${group('learningLoopTitle',managementRow(t('learningLoopTitle'),'data-setting-kind="learning_loop"','target'))}${group('aiModel',managementRow(t('aiModel'),'data-setting-kind="ai_model"','spark'))}${group('androidUpdates',managementRow(t('androidUpdatePolicy'),'data-setting-kind="android_update"','device'))}${group('requiredChannels',managementRow(t('requiredChannels'),'data-channels-kind="list"','link')+managementRow(t('channelMode'),'data-channels-kind="mode"','shield'))}${group('helpSettings',managementRow(t('helpContact'),'data-setting-kind="help_contact"','link'))}</div>`;
 }
 // Concurrent section reads share one assertion/exchange: each assertion id is
 // single-use on the Shop side, so parallel exchanges would only waste them.
@@ -4691,6 +4693,86 @@ function mcpStateKey(row) {
   if(row.active_access)return 'mcpActive';
   return row.status==='pending'||row.status==='approved'?'mcpPending':'mcpExpired';
 }
+
+const ownerKeyId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function ownerKeyType(type){
+  return t(type==='single_device'?'ownerKeySingle':type==='multi_device'?'ownerKeySync':'ownerKeyUnknown');
+}
+async function ownerSecurity(){
+  if(!state.actor?.passkey_management_available)return;
+  closeDrawer();const current=drawerId;
+  drawer('ownerPasskeys',statePanel('loading'));
+  try{
+    const data=await api('auth/passkeys/list',{});
+    if(current!==drawerId||!state.actor)return;
+    const list=Array.isArray(data.keys)?data.keys.filter(row=>ownerKeyId.test(row.id)):[];
+    const last=list.length===1&&!data.has_more;
+    const rows=list.map(row=>{
+      const label=ownerKeyType(row.device_type),stamp=dateOnly(row.created_at);
+      return '<article class="owner-key-row"><div><strong>'+esc(label)+'</strong><small>'+esc(stamp)+
+        '</small></div><button type="button" class="btn" data-owner-key-revoke="'+esc(row.id)+'" '+
+        'aria-label="'+esc(t('ownerKeyRevoke')+' · '+label+' · '+stamp)+'" '+(last?'disabled':'')+'>'+
+        esc(t('ownerKeyRevoke'))+'</button></article>';
+    }).join('');
+    const note=last?'<p class="source-note">'+esc(t('ownerLastKey'))+'</p>':
+      data.has_more?'<p class="source-note">'+esc(t('ownerKeysLimited'))+'</p>':'';
+    const backup=data.telegram_pairing_configured
+      ?'<details class="owner-key-setup"><summary>'+esc(t('ownerBackupAdd'))+'</summary><p>'+
+       esc(t('ownerBackupHint'))+'</p><input id="ownerBackupUrl" type="url" readonly aria-label="'+
+       esc(t('ownerBackupCopy'))+'" value="'+esc(location.origin+'/admin/')+'">'+btn('ownerBackupCopy','copyOwnerBackup')+'</details>'
+      :'<p class="source-note owner-key-setup">'+esc(t('ownerBackupUnavailable'))+'</p>';
+    drawer('ownerPasskeys',(rows?'<div class="owner-key-list">'+rows+'</div>':statePanel('empty'))+note+backup);
+  }catch(error){
+    if(current!==drawerId||!state.actor)return;
+    drawer('ownerPasskeys',statePanel(error.status===403?'authFailed':'error'),btn('retry','ownerSecurity','primary'));
+  }
+}
+async function copyOwnerBackup(){
+  const field=$('ownerBackupUrl');
+  if(!field||!state.actor?.passkey_management_available)return;
+  try{
+    await navigator.clipboard.writeText(location.origin+'/admin/');
+    showNotice('ownerBackupCopied');
+  }catch(_){
+    field.focus();field.select();
+  }
+}
+async function confirmOwnerKeyRevocation(keyId){
+  if(!ownerKeyId.test(keyId)||!state.actor?.passkey_management_available||signing)return;
+  if(!supportsPasskey()){showNotice('passkeyUnsupported');return;}
+  const current=drawerId,at=epoch,control=new AbortController();
+  const currentDrawer=()=>current===drawerId&&at===epoch&&!!state.actor;
+  signing=control;let submitted=false;
+  drawer('ownerKeyRevoke','<p class="source-note">'+esc(t('ownerKeyProofHint'))+'</p>',btn('close','close'));
+  try{
+    const key={credential_record_id:keyId};
+    const prepared=await api('auth/passkeys/prepare-revoke',key);
+    if(!currentDrawer())return;
+    const operation=prepared.operation;
+    if(operation?.action!=='owner.passkey.revoke'||operation.target!==keyId
+       ||operation.payload?.credential_record_id!==keyId||Object.keys(operation.payload).length!==1){
+      throw new ApiError('confirmation_changed',409);
+    }
+    const options=await api('auth/step-up/options',operation);
+    if(!currentDrawer())return;
+    const credential=await navigator.credentials.get({publicKey:publicKey(options.publicKey),signal:control.signal});
+    if(!currentDrawer())return;
+    await api('auth/step-up/verify',{step_up_id:options.step_up_id,credential:serialize(credential)});
+    if(!currentDrawer())return;
+    submitted=true;
+    const committed=await api('auth/passkeys/revoke',{...key,step_up_id:options.step_up_id});
+    if(!currentDrawer())return;
+    if(committed.status!=='revoked')throw new ApiError('unknown_commit',0);
+    showSavedAndDismiss('ownerKeyRevoked');
+  }catch(error){
+    if(!currentDrawer())return;
+    const rejected=[400,403,404,409].includes(error.status);
+    const reason=error.message==='admin_pwa_last_passkey'?'ownerLastKey':
+      submitted&&!rejected?'uncertain':errorKey(error);
+    drawer('ownerPasskeys',statePanel(reason),btn('retry','ownerSecurity','primary'));
+    // Cancellation, uncertainty and stale state never try the command again.
+  }finally{if(signing===control)signing=null;}
+}
 async function mcpConnections() {
   closeDrawer();const current=drawerId;
   drawer('mcpConnections',statePanel('loading'));
@@ -4738,6 +4820,8 @@ async function action(name) {
   if(name==='close'){if(reviewId!==null){await closePaymentReview();return;}const riskDrawer=document.querySelector('.trial-risk-drawer');closeDrawer();if(!riskDrawer&&state.route==='course'&&courseData)render();return;}
   if(name==='boot'){await lockAndRequirePasskey();return;}
   if(name==='reload'){await load();return;}
+  if(name==='ownerSecurity'){await ownerSecurity();return;}
+  if(name==='copyOwnerBackup'){await copyOwnerBackup();return;}
   if(name==='mcpConnections'){await mcpConnections();return;}
   if(name==='pushSettings'){await pushSettings();return;}
   if(name==='homeLimits'){sectionBackStack.push(state.route);state.route='course';state.courseTab='access';await load();return;}
@@ -4927,6 +5011,7 @@ document.addEventListener('click',event=>{
         document.querySelectorAll('[data-user-days]').forEach(item=>item.classList.toggle('selected',item===button));}
     }
     else if(button.dataset.userDiscount){campaignCreate('discount',Number(button.dataset.userDiscount));}
+    else if(button.dataset.ownerKeyRevoke){await confirmOwnerKeyRevocation(button.dataset.ownerKeyRevoke);}
     else if(button.dataset.financeDiscount){
       const match=/^(visa|alipay|wechat)-(10_days|1_month)$/.exec(button.dataset.financeDiscount);
       if(match)campaignCreate('discount',null,{method:match[1],plan:match[2]});

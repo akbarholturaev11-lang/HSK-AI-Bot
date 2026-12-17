@@ -28,6 +28,7 @@ class AdminPwaActor:
     user_id: int
     telegram_id: int | None
     auth_method: str
+    canonical_owner: bool = False
 
 
 @dataclass(frozen=True)
@@ -170,10 +171,12 @@ async def authenticate_admin_pwa_session(db: Any, cookie: str, settings_obj: Any
     if row.auth_method not in ("google_telegram", "webauthn"):
         return None
     user = await db.get(User, row.user_id)
-    if not await _authorized_pwa_owner(db, user, settings_obj, now=current_time):
+    access = await _current_pwa_owner_access(db, user, settings_obj, now=current_time)
+    if access is None:
         return None
     return AdminPwaActor(
-        user_id=user.id, telegram_id=linked_admin_telegram_id(user), auth_method=row.auth_method,
+        user_id=user.id, telegram_id=access.telegram_id, auth_method=row.auth_method,
+        canonical_owner=access.canonical_mode and access.authority is not None,
     )
 
 

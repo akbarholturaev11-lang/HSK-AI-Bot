@@ -179,6 +179,8 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
             "ok": True,
             "user_id": actor.user_id,
             "auth_method": actor.auth_method,
+            **({"passkey_management_available": True}
+               if actor.auth_method == "webauthn" and getattr(actor, "canonical_owner", False) else {}),
             "push_available": actor.auth_method == "webauthn" and bool(
                 getattr(settings_obj, "ADMIN_PWA_PUSH_ENABLED", False)),
             "mcp_available": actor.auth_method == "webauthn" and bool(

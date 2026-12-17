@@ -23,6 +23,7 @@ from uuid import uuid4
 from PIL import Image, ImageDraw
 
 from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from playwright.async_api import async_playwright, expect
@@ -52,6 +53,7 @@ from app.admin_api.pwa_bootstrap import create_admin_pwa_bootstrap_router
 from app.admin_api.pwa_google_transport import create_admin_pwa_google_router
 from app.admin_api.pwa_webauthn_login_transport import create_admin_pwa_passkey_login_router
 from app.admin_api.pwa_step_up_transport import create_admin_pwa_step_up_router
+from app.admin_api.pwa_passkey_management import create_admin_pwa_passkey_management_router
 from app.admin_api.pwa_payment_review_transport import create_admin_pwa_payment_review_router
 from app.admin_api.pwa_payment_receipts import create_admin_pwa_receipt_router, download_receipt_image
 from app.admin_api.pwa_mcp_management import create_admin_pwa_mcp_management_router
@@ -71,7 +73,7 @@ from app.services.desktop_auth_service import DesktopAuthService
 from tests.monitoring_chain import PG_URL, client_event, pg_sessions
 from tests.test_pwa_browser_auth import settings as learner_settings
 from tests.test_admin_pwa_payment_review import PaymentFixtures, COOKIE
-from tests.test_admin_pwa_webauthn_crypto_vectors import CRED_ID, HANDLE
+from tests.test_admin_pwa_webauthn_crypto_vectors import CRED_ID, HANDLE, cose_es256_public_key
 from tests.test_admin_pwa_receipts import png
 
 ORIGIN='https://hskai.app'
@@ -141,7 +143,8 @@ async def owner_login_browser_checks(output):
                                      granted_at=datetime.now(timezone.utc)))
         app = FastAPI()
         for factory in (create_admin_pwa_bootstrap_router, create_admin_pwa_google_router,
-                        create_admin_pwa_passkey_login_router, create_admin_pwa_read_router):
+                        create_admin_pwa_passkey_login_router, create_admin_pwa_read_router,
+                        create_admin_pwa_step_up_router, create_admin_pwa_passkey_management_router):
             app.include_router(factory(settings_obj=settings, session_factory=fixture.sessions))
         calls = []
         async def serve(route):
@@ -194,10 +197,55 @@ async def owner_login_browser_checks(output):
                 await expect(page.locator('.app')).to_be_visible(timeout=15000)
                 assert any(path.endswith('/auth/passkey/login/verify') for path in calls)
                 assert not any('/auth/telegram/' in path or '/auth/google/' in path for path in calls), calls
+
+                # The visible target is a synthetic second row. WebAuthn can
+                # only use the other credential to sign its exact removal.
+                target = str(uuid4())
+                async with fixture.sessions.begin() as db:
+                    db.add(AdminPwaCredential(
+                        id=target, user_id=101, credential_id=target.encode("ascii"),
+                        public_key=cose_es256_public_key(ec.generate_private_key(ec.SECP256R1())),
+                        user_handle=HANDLE, device_type="single_device", sign_count=0,
+                        backed_up=False, created_at=datetime.now(timezone.utc),
+                    ))
+                    if width == 1280:
+                        # Verify the existing approved setup link is offered
+                        # when Bot pairing is configured, without opening it.
+                        (await db.get(User, 101)).telegram_id = 9001
+                        settings.admin_id_list = [9001]
+                        settings.BOT_USERNAME = "syntheticQaBot"
+                if width < 760:
+                    more = page.locator('.mobile-tabs [data-action=more]')
+                    await expect(more).to_be_enabled()
+                    await more.click()
+                    await page.locator('#overlay [data-route=system]').click()
+                else:
+                    await page.locator('.sidebar [data-route=system]').click()
+                await page.locator('[data-action=ownerSecurity]').click()
+                await expect(page.locator('.owner-key-row')).to_have_count(2)
+                if width == 1280:
+                    setup = page.locator('.owner-key-setup')
+                    await setup.locator('summary').click()
+                    await expect(setup.locator('input')).to_have_value(ORIGIN + '/admin/')
+                else:
+                    await expect(page.locator('.owner-key-setup')).to_have_text(labels['ownerBackupUnavailable'])
+                await page.screenshot(path=str(output / f'owner-keys-before-{width}.png'))
+                await page.locator(f'[data-owner-key-revoke="{target}"]').click()
+                await expect(page.locator('.saved-animation')).to_be_visible(timeout=15000)
+                await expect(page.locator('#overlay')).to_be_hidden(timeout=6000)
+                await page.locator('[data-action=ownerSecurity]').click()
+                await expect(page.locator('.owner-key-row')).to_have_count(1)
+                await expect(page.locator('[data-owner-key-revoke]')).to_be_disabled()
+                await expect(page.locator('#drawerContent .source-note').first).to_have_text(labels['ownerLastKey'])
+                assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                await page.screenshot(path=str(output / f'owner-last-key-{width}.png'))
+                async with fixture.sessions() as db:
+                    assert (await db.get(AdminPwaCredential, target)).revoked_at is not None
+                await page.locator('.drawer-close').click()
             await browser.close()
     finally:
         await engine.dispose()
-    print('Owner login: mobile/desktop Passkey fallback without Telegram, real isolated assertions', flush=True)
+    print('Owner sign-in and security: mobile/desktop, explicit setup, signed other-key removal and last-key guard', flush=True)
 
 
 async def complete_telegram_lesson_through_route(sessions):

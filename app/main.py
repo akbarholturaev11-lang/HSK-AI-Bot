@@ -31,6 +31,7 @@ from app.admin_api.pwa_bootstrap import create_admin_pwa_bootstrap_router
 from app.admin_api.pwa_google_transport import create_admin_pwa_google_router
 from app.admin_api.pwa_enrollment_transport import create_admin_pwa_completion_router
 from app.admin_api.pwa_webauthn_transport import create_admin_pwa_webauthn_router
+from app.admin_api.pwa_passkey_management import create_admin_pwa_passkey_management_router
 from app.admin_api.pwa_webauthn_login_transport import create_admin_pwa_passkey_login_router
 from app.admin_api.pwa_step_up_transport import create_admin_pwa_step_up_router
 from app.admin_api.pwa_shop_bridge import create_admin_pwa_shop_bridge_router
@@ -825,6 +826,7 @@ app.include_router(create_admin_pwa_bootstrap_router(settings_obj=settings, sess
 app.include_router(create_admin_pwa_google_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_completion_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_webauthn_router(settings_obj=settings, session_factory=async_session_maker))
+app.include_router(create_admin_pwa_passkey_management_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_passkey_login_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_step_up_router(settings_obj=settings, session_factory=async_session_maker))
 app.include_router(create_admin_pwa_shop_bridge_router(settings_obj=settings, session_factory=async_session_maker))

@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import uuid4
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from webauthn import (
     generate_authentication_options, options_to_json,
@@ -38,11 +38,12 @@ from app.db.models.user import User
 
 _ORIGIN = "https://hskai.app"
 _RP_ID = "hskai.app"
+_OWNER_PASSKEY_REVOKE = "owner.passkey.revoke"
 _ACTIONS = frozenset({"payments.review", "users.delete", "broadcast.send", "users.grant_access",
                       "course.access_policy", "hsk30.settings", "limits.update", "subscription.prices",
                       "settings.update", "marketing.update", "users.block", "channels.update", "portfolio.add", "notifications.update", "partners.update", "partners.payout", "payments.delivery_reconcile", "broadcast.control", "subscription.qr_media",
                       "lava.settings", "lava.recheck", "lava.link", "lava.cancel", "lava.chargeback",
-                      "shop.bridge_step_up"})
+                      "shop.bridge_step_up", _OWNER_PASSKEY_REVOKE})
 _TARGET = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 _CHALLENGE_TTL = timedelta(minutes=2)
@@ -77,6 +78,9 @@ def operation_digest(*, action: str, target: str, payload: Any) -> str | None:
             or not isinstance(target, str) or not _TARGET.fullmatch(target)
             or not isinstance(payload, dict) or not payload
             or not all(isinstance(key, str) for key in payload)):
+        return None
+    if action == _OWNER_PASSKEY_REVOKE and (
+            not _UUID.fullmatch(target) or payload != {"credential_record_id": target}):
         return None
     try:
         encoded = json.dumps(
@@ -145,6 +149,7 @@ async def _current_step_up_preflight_digest(
 
 async def _locked_session_with_access(
     db: Any, cookie: str, settings_obj: Any, stamp: datetime, *, allow_owner_fk=False,
+    canonical_security=False,
 ):
     if not isinstance(cookie, str) or not _COOKIE_PATTERN.fullmatch(cookie):
         return None
@@ -160,7 +165,12 @@ async def _locked_session_with_access(
     # Until mutation adapters are individually migrated, do not issue or
     # consume a write proof for a missing Telegram actor/provenance value.
     access = await _current_pwa_owner_access(db, user, settings_obj, now=stamp, lock=True)
-    if access is None or access.telegram_id is None:
+    if access is None:
+        return None
+    if canonical_security:
+        if not access.canonical_mode or access.authority is None:
+            return None
+    elif access.telegram_id is None:
         return None
     return row, user, access
 
@@ -180,7 +190,10 @@ async def begin_step_up(
         return None
     stamp = _utc(now or datetime.now(timezone.utc))
     async with db.begin():
-        pair = await _locked_session_with_access(db, session_cookie, settings_obj, stamp)
+        passkey_revoke = action == _OWNER_PASSKEY_REVOKE
+        pair = await _locked_session_with_access(
+            db, session_cookie, settings_obj, stamp, canonical_security=passkey_revoke,
+        )
         if pair is None:
             return None
         session, user, access = pair
@@ -195,6 +208,10 @@ async def begin_step_up(
             AdminPwaCredential.user_id == user.id,
             AdminPwaCredential.revoked_at.is_(None),
         ))).scalars().all()
+        if passkey_revoke:
+            if not any(cred.id == target for cred in credentials):
+                return None
+            credentials = [cred for cred in credentials if cred.id != target]
         if not credentials:
             return None
         nonce = secrets.token_bytes(32)
@@ -259,9 +276,12 @@ async def verify_step_up(
                 AdminPwaCredential.user_id == step.user_id,
                 AdminPwaCredential.revoked_at.is_(None),
             ).with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
-            if stored is None:
+            passkey_revoke = step.action == _OWNER_PASSKEY_REVOKE
+            if stored is None or (passkey_revoke and stored.id == step.target):
                 return False
-            pair = await _locked_session_with_access(db, session_cookie, settings_obj, stamp)
+            pair = await _locked_session_with_access(
+                db, session_cookie, settings_obj, stamp, canonical_security=passkey_revoke,
+            )
             if pair is None:
                 return False
             session, user, access = pair
@@ -336,6 +356,10 @@ async def consume_step_up_in_mutation(
     if (not _enabled(settings_obj) or digest is None or not isinstance(step_up_id, str)
             or not _UUID.fullmatch(step_up_id) or not db.in_transaction()):
         return False
+    passkey_revoke = action == _OWNER_PASSKEY_REVOKE
+    if passkey_revoke:
+        from app.admin_api.pwa_owner_protection import lock_owner_security_change
+        await lock_owner_security_change(db)
     stamp = _utc(now or datetime.now(timezone.utc))
     step = (await db.execute(select(AdminPwaStepUp).where(
         AdminPwaStepUp.id == step_up_id,
@@ -350,14 +374,27 @@ async def consume_step_up_in_mutation(
     # lock order to avoid reciprocal credential-vs-user PostgreSQL deadlocks.
     if not step.credential_id:
         return False
-    credential = (await db.execute(select(AdminPwaCredential).where(
-        AdminPwaCredential.credential_id == bytes(step.credential_id),
+    proof_key = AdminPwaCredential.credential_id == bytes(step.credential_id)
+    query = select(AdminPwaCredential).where(
         AdminPwaCredential.user_id == step.user_id,
         AdminPwaCredential.revoked_at.is_(None),
-    ).with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
-    if credential is None:
-        return False
-    pair = await _locked_session_with_access(db, session_cookie, settings_obj, stamp)
+    )
+    if passkey_revoke:
+        # Both rows must precede Session/User, including the key being
+        # revoked. Taking that second row after User inverts normal login.
+        rows = (await db.scalars(query.where(or_(proof_key, AdminPwaCredential.id == target))
+            .order_by(AdminPwaCredential.id)
+            .with_for_update().execution_options(populate_existing=True))).all()
+        if len(rows) != 2 or not any(row.id == target for row in rows):
+            return False
+    else:
+        credential = (await db.execute(query.where(proof_key)
+            .with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
+        if credential is None:
+            return False
+    pair = await _locked_session_with_access(
+        db, session_cookie, settings_obj, stamp, canonical_security=passkey_revoke,
+    )
     if pair is None:
         return False
     session, user, access = pair

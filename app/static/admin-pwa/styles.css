@@ -1090,3 +1090,12 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
 .sheet-group{margin:4px 0 8px;font-size:12px;font-weight:700;color:var(--muted)}
 .platform-summary{display:flex;margin:6px 0 0;cursor:default}
+
+.owner-key-list{display:grid;gap:4px}
+.owner-key-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.owner-key-row strong,.owner-key-row small{display:block;overflow-wrap:anywhere}
+.owner-key-row small{margin-top:4px;color:var(--muted)}
+.owner-key-row .btn{min-height:44px;max-width:52%;white-space:normal}
+.owner-key-setup{margin-top:18px}
+.owner-key-setup summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.owner-key-setup input{width:100%;margin:0 0 8px;font-size:16px}
