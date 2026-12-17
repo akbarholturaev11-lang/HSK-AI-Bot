@@ -21,6 +21,7 @@ from PIL import Image
 from app.admin_api import pwa_marketing as marketing
 from app.admin_api.pwa_step_up import begin_step_up, operation_digest, verify_step_up
 from app.db.models.admin_pwa import AdminPwaSession
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
 from app.db.models.ad_campaign import AdCampaign, AdCampaignDelivery
@@ -70,8 +71,8 @@ class AdminPwaMarketingTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioT
                 start = await begin_step_up(db, session_cookie=fixtures.COOKIE,
                     settings_obj=self.settings, **command.operation())
             self.assertIsNotNone(start)
-            async with self.sessions() as db:
-                challenge = bytes((await db.get(AdminPwaStepUp, start.step_up_id)).challenge)
+            encoded = start.options["challenge"]
+            challenge = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
             async with self.sessions() as db:
                 self.assertTrue(await verify_step_up(db, session_cookie=fixtures.COOKIE,
                     step_up_id=start.step_up_id, settings_obj=self.settings,
@@ -181,6 +182,54 @@ class AdminPwaMarketingTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioT
         for value in invalid:
             with self.subTest(value=value), self.assertRaises(ValidationError):
                 marketing.PrepareMarketing.model_validate({"change": value})
+
+    async def enable_canonical_fixture(self):
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        self.settings.admin_id_list = []
+        async with self.sessions.begin() as db:
+            db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101,
+                                     granted_at=datetime.now(timezone.utc)))
+
+    async def test_canonical_video_preflight_and_save_with_same_receipt_and_real_owner_transport(self):
+        await self.enable_canonical_fixture()
+        data = b"synthetic-source"
+        command = await self.prepare_marketing(self.creative_change(data, language="uz", media_type="video"))
+        proof = await self.proof_marketing(command, signed=True)
+        with tempfile.TemporaryDirectory(prefix="admin-pwa-canonical-video-") as media_root:
+            with patch.object(marketing, "COURSE_AD_MEDIA_ROOT", media_root):
+                def fake_encode(raw, *, raw_ext, media_root):
+                    filename = "course_ad_pwa_0123456789abcdef0123456789abcdef.mp4"
+                    (Path(media_root) / filename).write_bytes(b"local-fixture-mp4")
+                    return filename
+                with patch.object(marketing, "prepare_pwa_course_ad_video_file", side_effect=fake_encode) as encode:
+                    result = await self.execute_marketing(
+                        command, proof, media_bytes=data, media_content_type="video/mp4",
+                    )
+                encode.assert_called_once()
+                self.assertTrue((Path(media_root) / "course_ad_pwa_0123456789abcdef0123456789abcdef.mp4").is_file())
+        async with self.sessions() as db:
+            row = await db.get(CourseAdCreative, result["result"]["id"])
+            step = await db.get(AdminPwaStepUp, proof)
+            self.assertFalse(row.is_active)
+            self.assertEqual(step.status, "consumed")
+            self.assertEqual(await db.scalar(select(AdminPwaCommandAudit.actor_user_id)), 101)
+
+    async def test_changed_owner_generation_denies_before_video_work_and_unspent_proof(self):
+        await self.enable_canonical_fixture()
+        data = b"synthetic-source"
+        command = await self.prepare_marketing(self.creative_change(data, language="uz", media_type="video"))
+        proof = await self.proof_marketing(command, signed=True)
+        async with self.sessions.begin() as db:
+            (await db.get(AdminPwaAuthority, 101)).granted_at = datetime.now(timezone.utc)
+        with patch.object(marketing, "prepare_pwa_course_ad_video_file") as encode:
+            with self.assertRaisesRegex(marketing.CommandError, "step_up_denied"):
+                await self.execute_marketing(command, proof, media_bytes=data, media_content_type="video/mp4")
+        encode.assert_not_called()
+        async with self.sessions() as db:
+            self.assertIsNone(await db.scalar(select(CourseAdCreative.id)))
+            self.assertIsNone(await db.scalar(select(AdminPwaCommandAudit.id)))
+            self.assertEqual((await db.get(AdminPwaStepUp, proof)).status, "verified")
 
     async def test_new_creative_video_preflight_is_same_session_and_encoding_has_no_db_transaction(self):
         data = b"source-video"

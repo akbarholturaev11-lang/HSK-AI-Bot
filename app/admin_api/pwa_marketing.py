@@ -31,9 +31,11 @@ from app.admin_api.pwa_approval import _utc
 from app.admin_api.pwa_google_transport import _PRIVATE_HEADERS, _gate, _reply
 from app.admin_api.pwa_payment_review import PositiveId, StrictModel
 from app.admin_api.pwa_sessions import (
-    ADMIN_PWA_COOKIE_NAME, _authorized_admin, authenticate_admin_pwa_session,
+    ADMIN_PWA_COOKIE_NAME, _authorized_pwa_owner, authenticate_admin_pwa_session,
 )
-from app.admin_api.pwa_step_up import _enabled, consume_step_up_in_mutation, operation_digest
+from app.admin_api.pwa_step_up import (
+    _current_step_up_preflight_digest, _enabled, consume_step_up_in_mutation, operation_digest,
+)
 from app.admin_api.pwa_webauthn_transport import _body, _guard_post, _no_duplicate_json_keys
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
@@ -516,8 +518,7 @@ async def _preflight_course_ad_video(db, *, session_cookie, request, settings_ob
     """
     command = MarketingCommand.model_validate(request.model_dump(exclude={"step_up_id"}))
     operation = command.operation()
-    digest = operation_digest(**operation)
-    if digest is None:
+    if operation_digest(**operation) is None:
         raise CommandError("admin_pwa_step_up_denied", 403)
     async with db.begin():
         actor = await _authenticate(db, session_cookie, settings_obj)
@@ -526,7 +527,10 @@ async def _preflight_course_ad_video(db, *, session_cookie, request, settings_ob
         ).where(AdminPwaStepUp.id == request.step_up_id,
                 AdminPwaSession.token_hash == hashlib.sha256(session_cookie.encode("ascii")).hexdigest()))
         now = datetime.now(timezone.utc)
-        if (step is None or step.status != "verified" or step.verified_at is None
+        digest = await _current_step_up_preflight_digest(
+            db, actor=actor, settings_obj=settings_obj, now=now, **operation,
+        )
+        if (digest is None or step is None or step.status != "verified" or step.verified_at is None
                 or step.consumed_at is not None or _utc(step.expires_at) <= now
                 or step.action != operation["action"] or step.target != operation["target"]
                 or not hmac.compare_digest(step.payload_hash, digest)
@@ -781,8 +785,9 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
             actor = await db.get(User, step.user_id)
             row, before = await _target(db, command.change, lock=True)
             now = datetime.now(timezone.utc)
-            if (not _enabled(settings_obj) or not _authorized_admin(actor, settings_obj)
-                    or min(_utc(step.expires_at), _utc(session.expires_at)) <= now):
+            if (not _enabled(settings_obj) or session.revoked_at is not None
+                    or min(_utc(step.expires_at), _utc(session.expires_at)) <= now
+                    or not await _authorized_pwa_owner(db, actor, settings_obj, now=now, lock=True)):
                 raise CommandError("admin_pwa_step_up_denied", 403)
             if before["revision_hash"] != command.expected_hash:
                 raise CommandError("confirmation_changed", 409)
@@ -921,10 +926,11 @@ async def execute_marketing(db, *, session_cookie, request, settings_obj,
                 result_json=json.dumps(audit_result, sort_keys=True)))
             await db.flush()
             if campaign_asset is not None:
-                if (not _enabled(settings_obj) or not _authorized_admin(actor, settings_obj)
-                        or session.revoked_at is not None
+                commit_time = datetime.now(timezone.utc)
+                if (not _enabled(settings_obj) or session.revoked_at is not None
                         or min(_utc(step.expires_at), _utc(session.expires_at), _utc(campaign_asset.expires_at))
-                        <= datetime.now(timezone.utc)):
+                        <= commit_time
+                        or not await _authorized_pwa_owner(db, actor, settings_obj, now=commit_time, lock=True)):
                     raise CommandError('admin_pwa_step_up_denied', 403)
                 campaign_asset.status = 'used'
                 campaign_asset.command_id = audit_id
