@@ -26,7 +26,7 @@ from app.admin_api.pwa_outbound import (
 from app.admin_api.pwa_partners import _authenticate
 from app.admin_api.pwa_payment_review import PositiveId, StrictModel
 from app.admin_api.pwa_read import read_transaction
-from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_admin
+from app.admin_api.pwa_sessions import ADMIN_PWA_COOKIE_NAME, _authorized_pwa_owner
 from app.admin_api.pwa_step_up import _enabled, consume_step_up_in_mutation, operation_digest
 from app.admin_api.pwa_webauthn_transport import _body, _guard_post
 from app.bot.keyboards.release_feedback import release_feedback_rating_keyboard
@@ -481,7 +481,7 @@ async def execute_campaign(db, *, session_cookie, request, settings_obj):
         row, current_hash, content_hash, snapshots, metadata, texts = await _prepare_state(
             db, command.change, settings_obj, cookie=session_cookie, lock=True)
         now = datetime.now(timezone.utc)
-        if (not _enabled(settings_obj) or not _authorized_admin(actor, settings_obj) or session.revoked_at is not None
+        if (not _enabled(settings_obj) or not await _authorized_pwa_owner(db, actor, settings_obj, now=datetime.now(timezone.utc), lock=True) or session.revoked_at is not None
                 or min(_utc(step.expires_at), _utc(session.expires_at)) <= now):
             raise CommandError('admin_pwa_step_up_denied', 403)
         if (current_hash != command.expected_hash or content_hash != command.content_hash
@@ -545,7 +545,7 @@ async def execute_campaign(db, *, session_cookie, request, settings_obj):
             from app.admin_api.pwa_campaign_assets import owned_campaign_asset
             asset = await owned_campaign_asset(db, cookie=session_cookie, asset_id=change.asset_id,
                 expected_hash=change.asset_hash, settings_obj=settings_obj, lock=True)
-            if (not _authorized_admin(actor, settings_obj) or session.revoked_at is not None
+            if (not await _authorized_pwa_owner(db, actor, settings_obj, now=datetime.now(timezone.utc), lock=True) or session.revoked_at is not None
                     or min(_utc(step.expires_at), _utc(session.expires_at)) <= datetime.now(timezone.utc)):
                 raise CommandError('admin_pwa_step_up_denied', 403)
             asset.status, asset.command_id = 'used', audit_id
