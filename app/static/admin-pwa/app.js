@@ -3075,6 +3075,27 @@ function lavaCurrencyPolicy(selection,legacyDefault){
   const currency=selection==='both'?(['USD','RUB'].includes(legacyDefault)?legacyDefault:'USD'):selection;
   return {currency,enabled_currencies};
 }
+function lavaRegionalCatalog(config,preflight){
+  const available=(preflight?.checks||[]).some(check=>check.code==='api_access'&&check.ok===true);
+  const enabled=config.enabled_currencies||['USD','RUB'];
+  const rows=LAVA_TERMS.map(([plan,label,periodicity])=>{
+    const term=config.plans?.[plan];
+    const offer=available&&(preflight.offers||[]).find(row=>row.offer_id===term?.offer_id&&row.product_type==='SUBSCRIPTION');
+    const priceFor=currency=>{
+      if(!term?.enabled||!enabled.includes(currency))return t('lavaDisabled');
+      if(!available)return '—';
+      const price=(offer?.prices||[]).find(row=>row.currency===currency&&row.periodicity===periodicity&&row.amount!=null);
+      if(!price)return t('lavaCatalogPriceMissing');
+      return Number(price.amount)>0?price.amount:price.amount+' · '+t('lavaNotSellable');
+    };
+    return '<tr data-lava-catalog-plan="'+plan+'"><th scope="row">'+esc(t(label))+'</th>'+
+      ['USD','RUB'].map(code=>'<td>'+esc(priceFor(code))+'</td>').join('')+'</tr>';
+  });
+  return '<section class="lava-list" aria-labelledby="lavaRegionalCatalog"><h3 id="lavaRegionalCatalog">'+esc(t('lavaRegionalCatalog'))+'</h3>'+
+    (available?'':'<p>'+esc(t('unavailable'))+'</p>')+
+    '<div class="table-wrap"><table class="data-table lava-compact-table"><thead><tr><th scope="col">'+esc(t('lavaTerms'))+'</th>'+
+    '<th scope="col">USD</th><th scope="col">RUB</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div></section>';
+}
 async function lavaSettings(){
   closeDrawer();const current=drawerId,at=epoch;
   drawer('lavaSettings',statePanel('loading'));
@@ -3112,7 +3133,8 @@ async function lavaSettings(){
       +'<div class="lava-term"><span class="lava-term-toggle">'+esc(t('lavaPromoFeedback'))+'</span>'+promoInput('lavaPromoFeedback',promos['feedback_price_offer:20'])+'</div>'
       +'<div class="lava-term"><span class="lava-term-toggle">PWA Exit Offer · 20%</span>'+promoInput('lavaPromoExit',promos['exit_offer:20'])+'</div>'
       +'<p class="source-note">'+esc(t('lavaPromoAdmin'))+'</p>'+adminRows+'</fieldset>';
-    const body=status+mode+currency+'<fieldset class="form-field"><legend>'+esc(t('lavaTerms'))+'</legend>'+terms+'</fieldset>'+promo;
+    const body=status+mode+currency+'<fieldset class="form-field"><legend>'+esc(t('lavaTerms'))+'</legend>'+terms+'</fieldset>'+
+      lavaRegionalCatalog(config,preflight)+promo;
     drawer('lavaSettings',body,btn('saveChanges','lavaPrepare','primary'));
   }catch(error){
     if(current!==drawerId||at!==epoch||!state.actor)return;
@@ -3187,13 +3209,20 @@ async function executeLavaCommand(endpoint,retryAction,onDone){
 }
 function lavaInvoiceRow(row,actions){
   const who=row.user_id?'#'+row.user_id:(row.email||'—');
-  const money=row.amount?row.amount+' '+row.currency:row.currency;
+  const money=row.amount!=null?row.amount+' '+row.currency:'—';
+  const amountKeys={paid:'lavaPaidAmount',expected:'lavaExpectedAmount'};
+  const renewalKeys={active:'lavaEnabled',cancelled:'lavaDisabled',failed:'lavaStatus_failed'};
+  const amountLabel=Object.hasOwn(amountKeys,row.amount_basis)?amountKeys[row.amount_basis]:'amount';
+  const renewalKey=Object.hasOwn(renewalKeys,row.subscription_status)?renewalKeys[row.subscription_status]:null;
+  const renewal=row.kind!=='renewal'&&(renewalKey||row.status==='paid')
+    ?'<small>'+esc(t('lavaRenewalStatus'))+': '+esc(renewalKey?t(renewalKey):'—')+'</small>':'';
   const plan=LAVA_TERMS.find(([plan])=>plan===row.plan_type);
   const reasonKey='lavaReviewReason_'+row.review_reason;
   const reason=row.review_reason?(adminCopy[reasonKey]?t(reasonKey):t('lavaTechnicalReview')):'';
-  return '<article class="lava-row"><div><strong>'+esc(lavaStatusLabel(row.status))+' · '+esc(money)+'</strong>'
+  return '<article class="lava-row" data-lava-invoice-state="'+esc(row.status)+'"><div><strong>'+esc(lavaStatusLabel(row.status))+'</strong>'
+    +'<small>'+esc(t(amountLabel))+': '+esc(money)+'</small>'
     +'<small>'+esc(who)+(plan?' · '+esc(t(plan[1])):'')+' · '+esc(date(row.paid_at||row.created_at))+'</small>'
-    +(reason?'<small>'+esc(reason)+'</small>':'')+'</div>'
+    +renewal+(reason?'<small>'+esc(reason)+'</small>':'')+'</div>'
     +(actions?'<div class="lava-row-actions">'+actions+'</div>':'')+'</article>';
 }
 function lavaRowButton(label,kind,row,extra=''){
@@ -3205,8 +3234,8 @@ async function lavaPayments(){
   try{
     const data=await api('lava/read',{});
     if(current!==drawerId||at!==epoch||!state.actor)return;
-    const lava=data.lava,c=lava.counts;
-    const metric=(label,value)=>'<div class="lava-metric"><span>'+esc(t(label))+'</span><strong>'+esc(String(value??0))+'</strong></div>';
+    const lava=data.lava,c=lava.counts||{};
+    const metric=(label,value)=>'<div class="lava-metric"><span>'+esc(t(label))+'</span><strong>'+esc(String(value??'—'))+'</strong></div>';
     const metrics='<div class="lava-metrics">'+metric('lavaActiveSubs',c.active_subscriptions)+metric('lavaPaid30',c.paid_30d)+metric('lavaAwaitingCount',c.awaiting_payment)+metric('lavaUnsuccessfulCount',c.unsuccessful_payments)+metric('lavaQueued',c.queued_events)+metric('lavaReviewEvents',c.review_events)+'</div>';
     const attention=(lava.attention||[]).map(row=>{
       let actions='';

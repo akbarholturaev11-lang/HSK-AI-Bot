@@ -989,6 +989,8 @@ fieldset.form-field legend{padding:0 6px;font-size:13px;font-weight:650}
 .lava-metric{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
 .lava-metric span{display:block;font-size:11px;color:var(--muted)}.lava-metric strong{display:block;margin-top:6px;font-size:20px}
 .lava-list{display:grid;gap:8px;margin-bottom:16px}
+.lava-list .lava-compact-table{min-width:0}
+.lava-compact-table tbody th{text-align:left;font-weight:650}
 .lava-row{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--surface)}
 .lava-row strong{display:block;font-size:13px}.lava-row small{display:block;margin-top:3px;font-size:11px;color:var(--muted)}
 .lava-row-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}

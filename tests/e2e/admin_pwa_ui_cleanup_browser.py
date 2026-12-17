@@ -45,6 +45,7 @@ async def browser_checks(output, *, lava_only=False):
     requests, triage, errors = [], [], []
     paginated = [False]
     held_inbox = [None]
+    lava_catalog_available = [True]
     stream = io.BytesIO()
     Image.new("RGB", (320, 150), "#e7f0f2").save(stream, "PNG")
 
@@ -174,15 +175,26 @@ async def browser_checks(output, *, lava_only=False):
                 "checkout_mode": "both", "currency": "USD",
                 "plans": {"1_month": {"enabled": True, "offer_id": UUID,
                                       "price": {"amount": "10.00", "currency": "USD"},
-                                      "regional_prices": {"RUB": "900.00"}}},
+                                      "regional_prices": {"RUB": "900.00"}},
+                          "3_months": {"enabled": True, "offer_id": UUID}},
                 "promo_codes": {"referral:20": "SYNTH20", "admin_campaign:10": "SYNTH10",
                                 "admin_campaign:15": "SYNTH15", "admin_campaign:25": "SYNTH25",
                                 "admin_campaign:30": "SYNTH30"},
-            }, "status": {}})
+            }, "status": {}, "counts": {"active_subscriptions":1,"paid_30d":2,"awaiting_payment":1,"unsuccessful_payments":0},
+                "recent":[{"id":8,"status":"paid","kind":"first","user_id":7,"plan_type":"1_month",
+                           "amount":"950.00","amount_basis":"paid","currency":"RUB","subscription_status":"cancelled","created_at":STAMP},
+                          {"id":10,"status":"paid","kind":"first","user_id":None,"plan_type":"1_month",
+                           "amount":"10.00","amount_basis":"paid","currency":"USD","subscription_status":None,"created_at":STAMP}],
+                "awaiting":[{"id":9,"status":"created","kind":"first","user_id":7,"plan_type":"1_month",
+                             "amount":"11.00","amount_basis":"expected","currency":"USD","created_at":STAMP}]})
         elif path.endswith("/lava/catalog"):
-            data.update(preflight={"offers": [{"offer_id":UUID,"offer_name":"Synthetic Pro","prices":[
+            visible=lava_catalog_available[0]
+            data.update(preflight={"offers": [{"offer_id":UUID,"offer_name":"Synthetic Pro",
+                "product_type":"SUBSCRIPTION","prices":[
                 {"amount":"11.00" if lava_only else "10.00","currency":"USD","periodicity":"MONTHLY"},
-                {"amount":"950.00" if lava_only else "900.00","currency":"RUB","periodicity":"MONTHLY"}]}], "checks": []})
+                {"amount":"950.00" if lava_only else "900.00","currency":"RUB","periodicity":"MONTHLY"},
+                {"amount":"0.00","currency":"USD","periodicity":"PERIOD_90_DAYS"}]}] if visible else [],
+                "checks":[{"code":"api_access","ok":visible}]})
         elif path.endswith("/lava/prepare"):
             await route.fulfill(status=409, json={"ok": False, "error": "confirmation_changed"})
             return
@@ -221,6 +233,33 @@ async def browser_checks(output, *, lava_only=False):
                             await page.locator('[data-action="more"]').click()
                         await page.locator('[data-route="payments"]:visible').first.click()
                         await page.locator('[data-finance-tab="methods"]').click()
+                        if lava_only:
+                            initial_read_count=len(requests)
+                            await page.locator('[data-action="lavaPayments"]').click()
+                            paid=page.locator('[data-lava-invoice-state="paid"]').filter(has_text='950.00 RUB')
+                            unknown=page.locator('[data-lava-invoice-state="paid"]').filter(has_text='10.00 USD')
+                            awaiting=page.locator('[data-lava-invoice-state="created"]')
+                            await expect(paid).to_contain_text('Тўланган сумма: 950.00 RUB')
+                            await expect(paid).to_contain_text('Авто-янгилаш: Ўчирилган')
+                            await expect(unknown).to_contain_text('Авто-янгилаш: —')
+                            metric=lambda label:page.locator('.lava-metric').filter(has_text=label).locator('strong')
+                            await expect(metric('Фаол ёки ҳолати номаълум обуналар')).to_have_text('1')
+                            await expect(metric('Ўтмаган тўловлар')).to_have_text('0')
+                            await expect(metric('Навбатдаги ҳодисалар')).to_have_text('—')
+                            await expect(awaiting).to_contain_text('Кутилган сумма: 11.00 USD')
+                            await expect(awaiting).not_to_contain_text('Тўланган сумма')
+                            await expect(page.locator('#drawerContent [data-lava-act]')).to_have_count(0)
+                            assert [path for path,_ in requests[initial_read_count:] if '/lava/' in path]==['/api/admin/v1/lava/read']
+                            await page.screenshot(path=str(output/f'lava-invoices-{width}.png'))
+                            await page.locator('.drawer-close').click()
+                            lava_catalog_available[0]=False
+                            await page.locator('[data-action="lavaSettings"]').click()
+                            catalog=page.locator('#drawerContent section').filter(has=page.locator('#lavaRegionalCatalog'))
+                            await expect(catalog).to_contain_text('Бу маълумот ҳали мавжуд эмас')
+                            await expect(catalog.locator('[data-lava-catalog-plan="1_month"] td')).to_have_text(['—','—'])
+                            await expect(catalog).not_to_contain_text('900.00')
+                            await page.locator('.drawer-close').click()
+                            lava_catalog_available[0]=True
                         await page.locator('[data-action="lavaSettings"]').click()
                         save = page.locator('[data-action="lavaPrepare"]')
                         await expect(save).to_be_disabled()
@@ -229,6 +268,15 @@ async def browser_checks(output, *, lava_only=False):
                         await expect(page.locator('#lavaCurrency option[value="both"]')).to_have_text('USD + RUB')
                         await expect(page.locator('#lavaOffer_1_month')).to_contain_text(
                             '11.00 USD / 950.00 RUB' if lava_only else '10.00 USD / 900.00 RUB')
+                        regional=page.locator('.lava-compact-table')
+                        await expect(regional.locator('[data-lava-catalog-plan="1_month"] td')).to_have_text(
+                            ['11.00','950.00'] if lava_only else ['10.00','900.00'])
+                        await expect(regional.locator('[data-lava-catalog-plan="3_months"] td')).to_have_text(
+                            ['0.00 · Сотувда йўқ','Каталогда топилмади'])
+                        await expect(regional.locator('[data-lava-catalog-plan="6_months"] td')).to_have_text(
+                            ['Ўчирилган','Ўчирилган'])
+                        assert await regional.evaluate('node=>node.scrollWidth<=node.parentElement.clientWidth')
+                        await regional.screenshot(path=str(output/f'lava-regional-verified-{width}.png'))
                         for currency in ['USD','RUB']:
                             await page.locator('#lavaCurrency').select_option(currency)
                             await expect(save).to_be_enabled()
@@ -331,7 +379,7 @@ async def browser_checks(output, *, lava_only=False):
             if lava_only:
                 assert not errors,errors
                 assert not await page.evaluate('window.cspFailures'),await page.evaluate('window.cspFailures')
-                print('Lava currency selector: Uzbek Cyrillic mobile/desktop, three choices, exact revert and no price-only Save passed')
+                print('Lava: read-only regional catalog and invoice state, missing/zero/outage, 390/1440 and unchanged signed settings passed')
                 return
             # The simplified UI has no manual triage, menus or importance flags.
             await page.set_viewport_size({"width": 390, "height": 844})
