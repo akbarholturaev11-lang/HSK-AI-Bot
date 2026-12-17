@@ -256,8 +256,9 @@ class TrialRiskService:
             reasons=tuple(reasons),
         )
 
-    async def report(self, *, days: int = 7, limit: int = 20) -> dict:
-        """Admin uchun hashlarni oshkor qilmaydigan anti-abuse hisoboti."""
+    async def report(self, *, days: int = 7, limit: int = 20,
+                     canonical_targets: bool = False) -> dict:
+        """Admin risk report without hashes; the PWA targets canonical accounts."""
         days = max(1, min(int(days), 90))
         limit = max(1, min(int(limit), 50))
         since = datetime.now(timezone.utc) - timedelta(days=days)
@@ -335,9 +336,11 @@ class TrialRiskService:
                 mode=row.mode or MODE_ENFORCED,
             )
             decision = self.evaluate(row_snapshot)
+            target = ({"user_id": int(row.user_id) if row.user_id else None} if canonical_targets else
+                      {"telegram_id": int(row.telegram_id) if row.telegram_id else None})
             examples.append(
                 {
-                    "telegram_id": int(row.telegram_id) if row.telegram_id else None,
+                    **target,
                     "client": row.client,
                     "source": row.source,
                     "account_age_minutes": row.account_age_minutes,
