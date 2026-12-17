@@ -162,6 +162,9 @@ async def browser_checks(output, *, lava_only=False):
             data.update(revoked=True)
         elif path.endswith("/push/list"):
             data.update(sending_enabled=False, subscriptions=[dict(id=UUID, platform="iphone", created_at=STAMP)])
+        elif path.endswith("/users/search"):
+            assert payload=={"query":"","segment":"all","before_id":None,"limit":30},payload
+            data.update(items=[],next_before_id=None)
         elif path.endswith("/payments/list"):
             data.update(items=[], next_before_id=None)
         elif path.endswith("/hsk30/analytics"):
@@ -223,6 +226,58 @@ async def browser_checks(output, *, lava_only=False):
             page = await context.new_page()
             page.on("pageerror", lambda error: errors.append(str(error)))
             await page.add_init_script("window.cspFailures=[];document.addEventListener('securitypolicyviolation',e=>window.cspFailures.push(e.violatedDirective));")
+            if not lava_only:
+                for width, shortcut, term, route, title in (
+                    (390, None, "фойдал", "users", "Фойдаланувчилар"),
+                    (768, "Control+k", "созлам", "system", "Созламалар"),
+                    (1280, "Meta+k", "тўлов", "payments", "Тўловлар"),
+                ):
+                    await page.set_viewport_size({"width": width, "height": 844})
+                    await page.goto(ORIGIN + "/admin/")
+                    await page.wait_for_load_state("networkidle")
+                    entry = page.get_by_role("button", name="Бўлим қидириш")
+                    await expect(entry).to_have_count(1)
+                    await expect(entry).to_be_visible()
+                    nav_requests = len(requests)
+                    if shortcut:
+                        await page.keyboard.press(shortcut)
+                    else:
+                        await entry.click()
+                    field = page.locator("#sectionSearchInput")
+                    nav_rows = page.locator("#sectionSearchResults button[data-route]")
+                    await expect(field).to_be_focused()
+                    assert await nav_rows.evaluate_all("(items) => items.map(item => item.dataset.route)") == [
+                        "home", "stats", "users", "payments", "course", "marketing", "system",
+                    ]
+                    assert await page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    await field.fill("delete account")
+                    await expect(page.locator("#sectionSearchEmpty")).to_have_text("Бўлим топилмади.")
+                    await expect(nav_rows).to_have_count(0)
+                    await field.press("Enter")
+                    await expect(field).to_be_visible()
+                    assert not [path for path,_ in requests[nav_requests:] if not path.endswith("/unread-count")]
+                    if not shortcut:
+                        await page.keyboard.press("Escape")
+                        await expect(page.locator("#overlay")).to_have_count(0)
+                        await expect(entry).to_be_focused()
+                        await entry.click()
+                    await field.fill(term)
+                    await expect(nav_rows).to_have_count(1)
+                    await expect(nav_rows).to_have_attribute("data-route",route)
+                    if width==768:
+                        await field.press("ArrowDown")
+                        await expect(nav_rows).to_be_focused()
+                        await nav_rows.press("ArrowUp")
+                        await expect(field).to_be_focused()
+                    if shortcut:
+                        await field.press("Enter")
+                    else:
+                        await nav_rows.click()
+                    await expect(page.locator("#overlay")).to_have_count(0)
+                    heading=page.locator(".topbar .page-title")
+                    await expect(heading).to_have_text(title)
+                    await expect(heading).to_be_focused()
+                print("Section search: seven existing routes only, mobile tap, Ctrl/Command+K, Escape/focus, no action or search IO at 390/768/1280",flush=True)
             for width in (390, 1440):
                 await page.set_viewport_size({"width": width, "height": 844 if width == 390 else 1000})
                 for language in ("uz",):
@@ -263,6 +318,10 @@ async def browser_checks(output, *, lava_only=False):
                         await page.locator('[data-action="lavaSettings"]').click()
                         save = page.locator('[data-action="lavaPrepare"]')
                         await expect(save).to_be_disabled()
+                        if not lava_only:
+                            await page.keyboard.press("Control+k")
+                            await expect(page.locator("#sectionSearchInput")).to_have_count(0)
+                            await expect(page.locator("#lavaMode")).to_be_visible()
                         await expect(page.locator('#lavaCurrency option')).to_have_count(3)
                         await expect(page.locator('#lavaCurrency')).to_have_value('both')
                         await expect(page.locator('#lavaCurrency option[value="both"]')).to_have_text('USD + RUB')
@@ -553,6 +612,8 @@ async def browser_checks(output, *, lava_only=False):
             # Clearing the private surface on offline cancels its timer too.
             await page.evaluate("window.dispatchEvent(new Event('offline'))")
             await expect(page.locator('[data-action="feedback"]')).to_have_count(0)
+            await page.keyboard.press("Control+k")
+            await expect(page.locator("#sectionSearchInput")).to_have_count(0)
             requests_before = len(requests)
             await refresh_tick(poll=False)
             assert len(requests) == requests_before

@@ -53,7 +53,42 @@ CLIENT_MINIAPP = "miniapp"
 CLIENT_PWA = "pwa"
 CLIENT_ANDROID = "android"
 CLIENT_DESKTOP = "desktop"
-AD_CLIENTS = (CLIENT_MINIAPP, CLIENT_PWA, CLIENT_ANDROID, CLIENT_DESKTOP)
+AD_SCOPE_CLIENTS = {
+    "telegram": CLIENT_MINIAPP,
+    "pwa": CLIENT_PWA,
+    "android": CLIENT_ANDROID,
+}
+AD_CLIENTS = (*AD_SCOPE_CLIENTS.values(), CLIENT_DESKTOP)
+
+
+def ad_clients_for_scope(
+    scopes: list[str] | tuple[str, ...], *, read_only: bool = False,
+) -> tuple[str, ...]:
+    """Resolve an explicit Admin ad scope to existing client keys.
+
+    Telegram addresses the Mini App ad surface, not Bot chat. Android is
+    one leaf; a Play/Direct alias would silently broaden delivery. Desktop
+    can be selected for existing reporting only. An empty result matches
+    nothing, never the legacy settings default.
+    """
+    if not isinstance(scopes, (list, tuple)) or len(scopes) > len(AD_SCOPE_CLIENTS) + 2:
+        raise ValueError("invalid_ad_platform_scope")
+    selected = set()
+    for scope in scopes:
+        if not isinstance(scope, str):
+            raise ValueError("invalid_ad_platform_scope")
+        if scope == "all":
+            selected.update(AD_SCOPE_CLIENTS.values())
+            if read_only:
+                selected.add(CLIENT_DESKTOP)
+        elif scope in AD_SCOPE_CLIENTS:
+            selected.add(AD_SCOPE_CLIENTS[scope])
+        elif scope == CLIENT_DESKTOP and read_only:
+            selected.add(CLIENT_DESKTOP)
+        else:
+            raise ValueError("unsupported_ad_platform_scope")
+    return tuple(client for client in AD_CLIENTS if client in selected)
+
 
 #: 2-versiyadan boshlab `pwa` alohida saqlanadi. Undan oldingi qoidalarda
 #: PWA `miniapp` nomi ostida ishlagan, shuning uchun eski qoida `miniapp` ni

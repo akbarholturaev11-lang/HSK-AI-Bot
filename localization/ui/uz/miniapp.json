@@ -586,6 +586,8 @@
     "ui.admin_pwa.notReady": "Бу бўлим ҳали уланмаган",
     "ui.admin_pwa.search": "Исм, @username ёки ҳисоб ID",
     "ui.admin_pwa.find": "Қидириш",
+    "ui.admin_pwa.sectionSearch": "Бўлим қидириш",
+    "ui.admin_pwa.sectionSearchNoMatch": "Бўлим топилмади.",
     "ui.admin_pwa.previous": "Олдинги",
     "ui.admin_pwa.next": "Кейинги",
     "ui.admin_pwa.all": "Умумий",

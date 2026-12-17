@@ -95,6 +95,14 @@ async def browser_checks(output):
                     await marketing()
                     exact_job=page.locator(f'#drawerContent [data-message-job="{job_id}"]')
                     await expect(exact_job).to_be_visible(timeout=15000)
+                    for width in (390,1440):
+                        await page.set_viewport_size({'width':width,'height':1000 if width==1440 else 844})
+                        await expect(exact_job.locator('.pill')).to_have_text(
+                            'Навбат тайёр' if result['job']['kind']=='broadcast' and endpoint=='messages/save'
+                            else 'Уринишлар тугаган')
+                        await expect(exact_job.locator('strong')).to_contain_text(
+                            'Тасдиқланган олувчилар: '+str(result['job']['audience_count']))
+                        assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                     await exact_job.click()
                     return job_id
                 async def confirm(control=False):

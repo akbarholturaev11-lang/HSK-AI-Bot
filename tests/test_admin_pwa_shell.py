@@ -1,9 +1,11 @@
 """Public-only shell contract. No provider/device/live account claims."""
+import json
 import unittest
 from types import SimpleNamespace
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from app.admin_api.pwa_bootstrap import create_admin_pwa_bootstrap_router
+from scripts.i18n_build_all_catalogs import output_files
 
 
 class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
@@ -35,6 +37,22 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('v6Demo',shell.text)
         self.assertNotIn('user_id',shell.text)
 
+
+    async def test_section_search_labels_are_served_only_in_the_uzbek_admin_catalog(self):
+        result=await self.get('/admin/assets/catalog.js')
+        self.assertEqual(result.status_code,200)
+        expected=output_files()
+        admin_path="app/static/admin-pwa/catalog.js"
+        self.assertEqual(result.content,expected[admin_path])
+        copy=json.loads(result.content.split(b"window.HSKAI_ADMIN_I18N=",1)[1].rstrip().removesuffix(b";"))
+        self.assertEqual(set(copy),{"uz"})
+        for key,label in (("sectionSearch","Бўлим қидириш"),("sectionSearchNoMatch","Бўлим топилмади.")):
+            with self.subTest(key=key):
+                self.assertEqual(copy["uz"][key],label)
+                for path,body in expected.items():
+                    if path!=admin_path:
+                        self.assertNotIn(json.dumps(key).encode(),body,path)
+                        self.assertNotIn(json.dumps("ui.admin_pwa."+key).encode(),body,path)
 
     async def test_ad_placements_use_admin_settings_and_title_context_without_extra_preview(self):
         script=(await self.get('/admin/assets/app.js')).text

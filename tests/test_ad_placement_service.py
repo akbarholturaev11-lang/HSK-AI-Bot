@@ -10,6 +10,7 @@ import os
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from itertools import combinations, permutations
 from unittest.mock import patch
 
 from sqlalchemy import select
@@ -26,6 +27,7 @@ from app.services.ad_placement_service import (
     PLACEMENT_LESSON_END,
     PLACEMENT_SCREEN_CENTER,
     AdPlacementService,
+    ad_clients_for_scope,
     normalize_placements,
     placements_of,
 )
@@ -94,6 +96,37 @@ class PlacementNormalizationTests(unittest.TestCase):
     def test_one_ad_may_live_in_both_places(self):
         ad = _creative(1, placements="lesson_end,screen_center")
         self.assertEqual([PLACEMENT_LESSON_END, PLACEMENT_SCREEN_CENTER], placements_of(ad))
+
+
+class AdClientScopeTests(unittest.TestCase):
+    def test_every_explicit_subset_and_order(self):
+        leaves = (("telegram", "miniapp"), ("pwa", "pwa"), ("android", "android"))
+        for size in range(len(leaves) + 1):
+            for subset in combinations(leaves, size):
+                for order in permutations(tuple(key for key, _ in subset)):
+                    with self.subTest(scopes=order):
+                        self.assertEqual(tuple(client for _, client in subset), ad_clients_for_scope(order))
+                        self.assertEqual(tuple(client for _, client in subset), ad_clients_for_scope(list(order)))
+
+    def test_all_and_redundant_parent_expansion_are_explicit(self):
+        for scopes in (["all"], ["android", "all"], ["all", "telegram", "pwa", "android"]):
+            with self.subTest(scopes=scopes):
+                self.assertEqual(("miniapp", "pwa", "android"), ad_clients_for_scope(scopes))
+                self.assertEqual(("miniapp", "pwa", "android", "desktop"), ad_clients_for_scope(scopes, read_only=True))
+        self.assertEqual(("pwa",), ad_clients_for_scope(["pwa", "pwa"]))
+        self.assertEqual((), ad_clients_for_scope([], read_only=True))
+
+    def test_read_only_desktop_and_unsupported_children_do_not_broaden_writes(self):
+        self.assertEqual(("desktop",), ad_clients_for_scope(["desktop"], read_only=True))
+        self.assertEqual(("pwa", "desktop"), ad_clients_for_scope(["desktop", "pwa"], read_only=True))
+        for value in ("desktop", "telegram_bot", "android_play", "android_direct", "unknown", "overall", "", None, 1):
+            with self.subTest(scope=value):
+                with self.assertRaises(ValueError):
+                    ad_clients_for_scope(["all", value])
+        for scopes in (None, "pwa", {"pwa": True}, ["pwa"] * 6):
+            with self.subTest(scopes=scopes):
+                with self.assertRaises(ValueError):
+                    ad_clients_for_scope(scopes)
 
 
 class AdPlacementServiceTests(unittest.IsolatedAsyncioTestCase):

@@ -1783,6 +1783,124 @@ counting, or data collection; retain existing read/error and outbox
 signals. Earlier and held-lineage evidence is not candidate CI, actual
 provider/device QA or release approval.
 
+#### 16.8.8 §4.5 partial evidence — receipt, not a private-store cutover
+
+The dependency-free current C1 review drawer at `63a9e2c41` on Mac
+distinguishes a loading receipt, no stored reference and an unavailable
+image. Both decisions remain blocked until its existing protected preview
+loads. Neither the proof nor the financial/notification path changes.
+Synthetic transport and 390/1440 browser fixtures covered missing/503/success
+without another window, a real provider call or write retry. The existing payout
+browser ran with a fake uploader and fake notice transport. Integrated
+receipts/QR/payout progress, replacement and private-store parity still need
+the storage decision under §4.1. No media rule, live proof or deployment changed;
+this is not full §4.5 completion and is not in #462.
+
+#### 16.8.9 §5.1.1 — current outbound Telegram dependency inventory
+
+Mac source at `63a9e2c41`; report only, not a new delivery route or a scope
+decision. The existing schedule/outbound synthetic suite passed 19 cases;
+seven optional cases were not run in that suite.
+
+| Stage | Observed dependency and boundary |
+|---|---|
+| Manual direct/self-test | `pwa_outbound.py:134–165`: canonical `users.id` selects the target. `_deliverable` then requires positive Telegram ID, unblocked account and Bot reachability; excludes allowlisted administrators except self-test. `recipient_hash` binds the Telegram ID and existing status/language/name/Bot-block evidence. |
+| Broadcast | `pwa_outbound.py:146–153` calls `UserRepository.get_filtered_users` with all 11 segment filters and a 1,001-result guard. `user_repo.py:356–361` applies Telegram reachability/exclusion in SQL before the cap, not just on the loaded page. |
+| Preview/sign/save | `pwa_outbound.py:162–175,221–269` signs and rechecks canonical recipient count/hash and copy. The model has one recipient per `(job_id,user_id)`, one body per job and no destination list. Scope must be frozen/signed and recorded per destination before any non-Telegram admission. |
+| Claim/send | `pwa_outbound.py:275–285,288–311,357–426` rechecks current principal/expiry and the stored recipient fingerprint; the generic message still carries the Telegram ID. Legacy campaign attempt rows use campaign target provenance or that existing Telegram mapping. `app/main.py:873–902` hands generic messages to the Bot and checks the same canonical ID/Telegram mapping for delivery bookkeeping. Actor references in proof/stop/resume are authority, not a recipient filter. |
+| Protected siblings | `pwa_payout_completion.py:138–150,201`, `pwa_partners.py:203,378–379` and `pwa_campaigns.py:354–388,525` reuse these legacy helpers/queues. Discount notices have their own predicate/hash/emitter. Preserve their payment/notice rules and Smart Reminder; the existing notification service can fan out or fall back and ordinary Web Push can retry, so neither is safe implicit selected-scope delivery. |
+
+Existing signals, not proven new routes: PWA's bounded `active_subscriptions`
+uses canonical device ownership, consent/revocation and a current authenticated
+session. Android token registration plus a live canonical-owned Android device
+and affirmative `notifications_allowed` distinguishes some reachable installs;
+absent consent and unverified Play/Direct stay unknown, not recipients. Telegram
+Bot block is not the same as an account restriction. Desktop is not a new target.
+
+**Sequencing boundary:** §§5.1.2/5.2.1 cannot expose native admission/preview
+ahead of exact signed destination persistence, current destination validation
+and scope-safe claims/Inbox reads (§5.3). D19 also requires a measured budget
+before adding preview/scope SQL; §1.4.3 is deferred, not measured. Leave
+§5.2.2 media blocked by §4.1. The approved B migration remains local-only
+at its own prerequisites, no real sends or query benchmark substitution.
+Review/no-schema or pure independent work may continue without calling an
+unproved destination operational.
+
+
+#### 16.8.10 §5 — independent work and outstanding authority
+
+| Task | Verified now / remains open |
+|---|---|
+| 5.1.1 | Source inventory above. No runtime authority change. |
+| 5.1.2 | **Open:** candidate destination evidence is identified, but admission and retention require exact signed scope, §5.3.1 claims, §5.3.2 readers and D19 preview/query budget. Do not replace the old Bot restriction with an OR that the sender cannot honor. |
+| 5.2.1 | The existing locale and 11 segment filters remain usable and bounded. Destination selection and `once` versus `all_selected` remain open; no new input accepted unless the signed worker/reader can enforce it. |
+| 5.2.2 | **Held by §4.1:** no independent private media store confirmed. Keep any ordinary text-first flow and legacy attachments unchanged. |
+| 5.3.1 | Approved B remains a separate local-only change after prerequisites; no empty schema, data backfill, worker or runtime switch was created. |
+| 5.3.2 | Existing account-scoped PWA notice/Inbox reads passed two synthetic cases. Android current registration/payment paths ran in existing guards. Fresh scope-aware read/claim/ack and old-client isolation still require a signed, precisely stored destination marker; no unproven broadcast notice enabled. |
+| 5.4 | Existing scheduler and outbound fixtures prove unchanged 30-minute session-limited scheduling, one-hour payload TTL, two workers and pending-only resume; 20 passed, 7 opt-in skipped in the combined suite including the new list regression. New destination claims must inherit these limits; that integration is open. |
+| 5.5 | Existing protected discount/release/notice, Android and Smart Reminder regression set: 80 passed and 15 subtests (30 opt-in skipped) with synthetic provider adapters. New scope-aware adapters remain open. Do not route transactional or Smart Reminder notices through discretionary broadcast. |
+| 5.6.1 | Candidate projection of Mac `8e280762b`: the existing Messages list shows the authoritative job state as a status pill and the reviewed recipient count, not reach/views. No extra request, private text or dispatch. Synthetic ASGI + virtual WebAuthn tests verified ready/completed list rows at 390/1440 and signed resume; no actual message sent. |
+| 5.6.2 | Shared single editor, copy and existing filters tested. New destination, mode, media and exact per-destination preview remain open, blocked on the corresponding backend work above. |
+| 5.6.3 | Existing zero/cap validation, exact proof, blocked/changed/uncertain checks have synthetic coverage. New destination and mixed-language failure states remain open, not possible readiness evidence. Generic same-session failures belong to §8.2. |
+| 5.6.4 | The current single direct-message editor uses a locked canonical ID. The draft keeps its existing profile More entry; the held code's relocated entry is not transferred. Per-destination job detail still needs §5.3 claims. |
+
+#### 16.8.11 §6 and §7 — current independent evidence and limits
+
+- §6.1: the read-only vocabulary projection of Mac `951e65aa3` resolves explicit PWA, Android and Telegram
+  (Mini App ad surface) to the existing client keys. Explicit legacy
+  Desktop reporting is separate. Empty and unsupported leaves never imply
+  new targets; existing saved/default settings are unchanged. Exact tests
+  cover all subsets, order/parents, empty, Desktop and ambiguous platform.
+- §§6.2.1–6.2.2: PWA POST already checks `next_ad` against the authenticated
+  PWA account; Mini App and Android pass fixed server-owned clients to
+  `record_view` without the same in-method scope check. Persisting a view
+  after disable must be refused, but adding a new placement-scope DB read
+  to Android/other writes needs the D19 measured budget. One indexed
+  snapshot or statement reuse must be verified before implementation;
+  do not change paid audience policy, response contracts, or attribution.
+- §6.3: `pwa_campaigns.DiscountCreate` and `DiscountCampaign` have
+  audience, method, plan, validity and quota, not independent visibility,
+  notification and redemption fields. Keep current pricing/redemption and
+  Play policy. New notification scope depends on §5, and typed storage
+  changes require the separately reviewed smallest authorized design.
+  §6.4 must not show unsupported switches as working.
+- §§7.1–7.2: current Users `_user_segment_clause`/search have no inclusive
+  platform filter, and statistics have fixed single-client reads.
+  `UserClientPresence` and canonical device metadata are evidence, not
+  interchangeable active/signup/reachable claims. New aggregate/filter SQL
+  needs a measured D19 budget and must be shared read-only across list,
+  statistics and export. §7.3 must not offer non-working platform controls.
+
+**1.5 / C10 structural option (§6.2.3, not approved):**
+`CourseAdCreative` has placement, language, activity and legacy
+`platform_links` (retired CTA, not scope). Stop: do not reuse that field,
+clone creative rows or use a new service. The smallest candidate to review
+is an optional checked three-leaf mask on the existing creative row
+(PWA/Android/Mini App), bound to the exact existing signed setting
+revision. NULL would retain explicitly reviewed historical effective placement behavior;
+an explicit empty set would not serve. Require evidence for the live
+legacy baseline, no unintended Desktop or new-platform eligibility,
+the common serve/view gate, and measured budget before choosing the
+design. No column, migration, backfill, policy activation or release is
+authorized by this note.
+
+#### 16.8.12 §8 navigation and exact draft boundary
+
+This local candidate is based on the existing draft head `11864c60`.
+Only §5.6.1 message-list presentation, §6.1 pure platform vocabulary and
+§8.1 permission-bounded section search are projected as code. Search
+uses the same existing seven Uzbek Cyrillic owner routes, at 390/768/1280,
+with no action execution, new query or persistence. It does not replace
+an open editor. The held checks above and older draft CI do not establish
+hosted CI, staging, a real device or release for this new candidate.
+
+§8.2 is separate Mac-only work on the held lineage at `ca8af08f9`.
+Its synthetic error/re-read tests do not authorize transferring the
+shared management flow to this candidate. Retain W1, §§4.2 and 4.5,
+§8.2, Creator and both migrations outside this candidate. No preview,
+main merge, provider calls, private storage or user actions are
+authorized by these notes.
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)

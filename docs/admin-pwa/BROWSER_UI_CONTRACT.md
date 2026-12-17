@@ -138,6 +138,12 @@ from the original editor’s contextual action, without a second app window.
 
 ## Routes, data and isolation
 
+The existing header opens section search on mobile or with Control/Command+K.
+The catalog comes from the same seven visible owner routes and Uzbek Cyrillic
+labels, never private records, current targets or commands. Searching is
+local and cannot send, save or sign. Opening a result only navigates; an
+open editor is not replaced, and closing restores focus to its entry.
+
 - `/admin` redirects to `/admin/`; the latter serves an identical public shell
   to every visitor. Dedicated JS/CSS/catalog/brand images, manifest and worker
   are under `/admin/`. These router entries require the flag and canonical
