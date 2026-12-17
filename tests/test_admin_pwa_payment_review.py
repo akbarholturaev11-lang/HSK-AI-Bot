@@ -1,4 +1,5 @@
 """Real SQL financial rollback tests; synthetic fixtures never touch live data."""
+import base64
 import hashlib
 import json
 import unittest
@@ -87,9 +88,10 @@ class PaymentFixtures:
             async with self.sessions() as db:
                 started = await begin_step_up(db, session_cookie=COOKIE,
                     settings_obj=self.settings, **command.operation())
-            async with self.sessions() as db:
-                row = await db.get(AdminPwaStepUp, started.step_up_id)
-                challenge = bytes(row.challenge)
+            # Sign what the browser receives, not the server-committed
+            # nonce, which can be different under canonical authority.
+            encoded = started.options["challenge"]
+            challenge = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
             async with self.sessions() as db:
                 passed = await verify_step_up(db, session_cookie=COOKIE, step_up_id=started.step_up_id,
                     credential=make_assertion(self.key, challenge=challenge), settings_obj=self.settings)

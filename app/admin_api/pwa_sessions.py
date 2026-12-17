@@ -30,6 +30,14 @@ class AdminPwaActor:
     auth_method: str
 
 
+@dataclass(frozen=True)
+class AdminPwaOwnerAccess:
+    user_id: int
+    telegram_id: int | None
+    canonical_mode: bool
+    authority: AdminPwaAuthority | None
+
+
 def _utc(value: datetime) -> datetime:
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
@@ -51,10 +59,10 @@ def linked_admin_telegram_id(user: Any) -> int | None:
     return raw if type(raw) is int and raw > 0 else None
 
 
-async def _authorized_pwa_owner(
+async def _current_pwa_owner_access(
     db: Any, user: Any, settings_obj: Any, *, now: datetime, lock: bool = False,
     allow_legacy: bool = True,
-) -> bool:
+) -> AdminPwaOwnerAccess | None:
     """Check present, server-owned authority for the canonical Admin PWA account.
 
     Before the first grant the default OFF preserves the legacy check; ON only
@@ -64,10 +72,10 @@ async def _authorized_pwa_owner(
     user_id = getattr(user, "id", None)
     if (type(user_id) is not int or user_id <= 0
             or str(getattr(user, "status", "")).strip().lower() == "blocked"):
-        return False
+        return None
     canonical_mode = getattr(settings_obj, "ADMIN_PWA_CANONICAL_OWNER_ENABLED", False) is True
     if not canonical_mode and not allow_legacy:
-        return False
+        return None
     query = select(AdminPwaAuthority).where(AdminPwaAuthority.user_id == user_id)
     if lock:
         query = query.with_for_update()
@@ -80,20 +88,33 @@ async def _authorized_pwa_owner(
                   and _utc(authority.granted_at) <= _utc(now))
         # Flag-off limits a live owner to their previously permitted legacy
         # path, but never masks a later revocation or gives another user access.
-        return bool(active and (canonical_mode or legacy_allowed))
+        if not active or not (canonical_mode or legacy_allowed):
+            return None
+        return AdminPwaOwnerAccess(user_id, linked_admin_telegram_id(user), canonical_mode, authority)
 
     if not legacy_allowed:
-        return False
+        return None
     if canonical_mode:
         legacy_id = linked_admin_telegram_id(user)
         try:
             configured = tuple(getattr(settings_obj, "admin_id_list", ()))
         except (ValueError, TypeError):
-            return False
+            return None
         if legacy_id is None or not configured or any(type(tid) is not int or tid != legacy_id for tid in configured):
-            return False
+            return None
     existing = (await db.execute(select(AdminPwaAuthority.user_id).limit(1))).scalar_one_or_none()
-    return existing is None
+    if existing is not None:
+        return None
+    return AdminPwaOwnerAccess(user_id, linked_admin_telegram_id(user), canonical_mode, None)
+
+
+async def _authorized_pwa_owner(
+    db: Any, user: Any, settings_obj: Any, *, now: datetime, lock: bool = False,
+    allow_legacy: bool = True,
+) -> bool:
+    return await _current_pwa_owner_access(
+        db, user, settings_obj, now=now, lock=lock, allow_legacy=allow_legacy,
+    ) is not None
 
 
 async def authenticate_admin_pwa_session(db: Any, cookie: str, settings_obj: Any, *, now: datetime | None = None) -> AdminPwaActor | None:

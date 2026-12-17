@@ -259,6 +259,33 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
         async with self.sessions() as db:
             self.assertIsNone(await authenticate_admin_pwa_session(db, result.token, self.settings))
 
+    async def test_postgres_payment_commit_denies_revocation_after_real_canonical_signature(self):
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+
+        await self.seed_payment()
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        async with self.sessions.begin() as db:
+            db.add(AdminPwaAuthority(
+                user_id=101, role="owner", granted_by_user_id=101, granted_at=datetime.now(timezone.utc),
+            ))
+        command = await self.command()
+        receipt_id = await self.receipt(command, signed=True)
+        async with self.sessions.begin() as db:
+            (await db.get(AdminPwaAuthority, 101)).revoked_at = datetime.now(timezone.utc)
+
+        with self.assertRaises(PaymentReviewError) as denied:
+            await self.execute(command, receipt_id)
+        self.assertEqual((denied.exception.status, str(denied.exception)), (403, "admin_pwa_step_up_denied"))
+
+        async with self.sessions() as db:
+            receipt = await db.get(AdminPwaStepUp, receipt_id)
+            self.assertEqual((receipt.status, receipt.consumed_at), ("verified", None))
+            self.assertEqual((await db.get(Payment, self.payment_id)).payment_status, "pending")
+            self.assertIsNone((await db.get(User, 1)).end_date)
+            self.assertIsNone(await db.scalar(select(AdminPwaPaymentReview.id)))
+            self.assertIsNone(await db.scalar(select(AdminPwaPaymentOutbox.review_id)))
+
     async def test_action_receipt_consumed_once_with_real_pg_locks(self):
         now = datetime.now(timezone.utc)
         cookie = "S" * 64

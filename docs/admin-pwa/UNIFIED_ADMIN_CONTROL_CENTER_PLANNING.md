@@ -1635,6 +1635,21 @@ actual second-device verification still belong to §§3.2–3.4 and the
 separate release gates. A stored credential is not evidence that the
 backup iPhone is enrolled or physically independent.
 
+**Local §3.2 core checkpoint, not full writer migration:** keep the
+same random WebAuthn nonce and exact operation audit hash. When a stored
+authority or enabled singleton fallback applies, the browser challenge and
+receipt commit to that authorization version and linked actor provenance.
+The ordinary empty-table/OFF path keeps its existing receipt format.
+Consumption rechecks under the existing credential/session/User/authority
+locks in the same write transaction; loss of authority, version change,
+or changed operation cannot consume the proof. The synthetic PostgreSQL
+payment case uses a real signed assertion and denies a revocation before
+save without changing payment, entitlement, audit, outbox, or proof.
+Existing adapter contracts are unchanged at this core checkpoint. The
+QR/Marketing preflights and individual writer rechecks still require
+their own integration checkpoints; worker/MCP migration is §3.3. No
+provider action, production activation or native-only writer rollout.
+
 #### B. Scoped destination claims (C07/C09/C14/C20/C22, §5.3)
 
 **Why a child, not another queue.** `admin_pwa_outbound.py:8–47` (model)
