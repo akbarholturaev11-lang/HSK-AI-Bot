@@ -1391,3 +1391,19 @@ not these media bytes (`app/admin_api/pwa_r2_aggregate_store.py:68–109`).
 Neither demonstrates a reusable private, independently reachable media store
 for these four paths. Retain existing references and lifecycle semantics;
 storage selection remains a separate §4.1.1 gate. No cleanup scheduled or run.
+
+### 1.4.2 Approved capability boundaries (O7/O8)
+
+For messages and ads, **Android is one selectable leaf** covering Play and
+Direct; a Play/Direct split is read-only reporting only where the server
+verifies distribution, otherwise unknown. `app/services/ad_placement_service.py:49–62`
+already defines one Android ad client. For message delivery **Telegram means
+the Bot chat**, not the Mini App as another destination. This does not change
+Mini App UI or its ad eligibility. Ordinary current admin outbound still
+uses the Telegram Bot adapter (`app/admin_api/pwa_outbound.py:141–144`,
+`app/main.py:871–885`); selected multi-platform delivery is a later §5 task,
+not an operating capability proved here. Existing transactional delivery and
+separate discount path stay unchanged.
+
+**1.4.3 gate.** No authorized staging measurement in this pass. p95 and
+query counts remain unmeasured; do not run the baseline against production.
