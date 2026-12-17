@@ -165,6 +165,16 @@ from the original editor’s contextual action, without a second app window.
   marketing, settings, account, access and broadcast command coverage is defined
   in `MANAGEMENT_COMMANDS_CONTRACT.md`; external MCP remains statistics-only.
 
+## Legacy admin freeze (O2)
+
+- Add new controls only to the Admin PWA. Do not add legacy
+  `/api/admin-miniapp/` routes, Telegram admin commands, menus or callbacks.
+- Retire the legacy `/admin.html` and Telegram admin menus/commands only after
+  equivalent Admin PWA capability and parity evidence are verified (2.9).
+  This freeze does not remove or disable anything.
+- Keep Telegram admin alerts, including receipt Approve and Reject. Their
+  existing canonical payment-review service and race protection remain in use.
+
 ## Exact payment confirmation
 
 1. Prepare the server-owned snapshot, show canonical account/payment IDs,
