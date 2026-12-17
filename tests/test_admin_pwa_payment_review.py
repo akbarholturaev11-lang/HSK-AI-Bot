@@ -139,6 +139,24 @@ class AdminPwaPaymentReviewTests(PaymentFixtures, unittest.IsolatedAsyncioTestCa
     async def asyncTearDown(self):
         await self.engine.dispose()
 
+    async def test_payment_proof_expiring_after_target_lock_cannot_commit(self):
+        from app.admin_api import pwa_payment_review as api
+        command = await self.command()
+        receipt = await self.receipt(command)
+        expired_after_wait = datetime.now(timezone.utc) + timedelta(minutes=2)
+        lock_payment = api.lock_pending_payment
+        with patch.object(api, "datetime", wraps=datetime) as clock:
+            async def lock_then_expire(db, payment_id):
+                result = await lock_payment(db, payment_id)
+                clock.now.return_value = expired_after_wait
+                return result
+
+            with patch.object(api, "lock_pending_payment", lock_then_expire):
+                with self.assertRaisesRegex(PaymentReviewError, "admin_pwa_step_up_denied") as denied:
+                    await self.execute(command, receipt)
+            self.assertEqual(denied.exception.status, 403)
+        await self.assert_untouched(receipt)
+
     async def assert_untouched(self, receipt):
         async with self.sessions() as db:
             self.assertEqual((await db.get(Payment, self.payment_id)).payment_status, "pending")

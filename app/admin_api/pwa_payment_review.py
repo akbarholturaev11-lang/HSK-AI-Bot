@@ -8,10 +8,12 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.admin_api.pwa_approval import _utc
-from app.admin_api.pwa_sessions import authenticate_admin_pwa_session
+from app.admin_api.pwa_sessions import _authorized_pwa_owner, authenticate_admin_pwa_session
 from app.admin_api.pwa_step_up import _enabled, consume_step_up_in_mutation, operation_digest
+from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_payment_review import AdminPwaPaymentReview, AdminPwaPaymentOutbox
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
+from app.db.models.user import User
 from app.services.admin_payment_review_service import (
     PaymentReviewError, lock_pending_payment, review_locked_payment,
 )
@@ -168,6 +170,15 @@ async def execute_payment_review(db, *, session_cookie, request: ExecutePaymentR
             raise PaymentReviewError("admin_pwa_step_up_denied", 403)
         step = await db.get(AdminPwaStepUp, request.step_up_id)
         payment, user = await lock_pending_payment(db, command.payment_id)
+        # Keep the proof, current owner and financial mutation in one
+        # transaction. Target lock waits may outlive the original receipt.
+        session = await db.get(AdminPwaSession, step.session_id)
+        actor = await db.get(User, step.user_id)
+        now = datetime.now(timezone.utc)
+        if (not _enabled(settings_obj) or session is None or session.revoked_at is not None
+                or min(_utc(step.expires_at), _utc(session.expires_at)) <= now
+                or not await _authorized_pwa_owner(db, actor, settings_obj, now=now, lock=True)):
+            raise PaymentReviewError("admin_pwa_step_up_denied", 403)
         expected = _manual_payment_snapshot(payment, user)
         if expected != command.expected:
             raise PaymentReviewError("payment_confirmation_changed", 409)
