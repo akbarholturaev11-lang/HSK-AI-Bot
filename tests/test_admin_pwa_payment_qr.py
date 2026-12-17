@@ -1,4 +1,5 @@
 """Signed subscription QR replacement keeps billing values and SQL rows small."""
+import base64
 import hashlib
 import json
 import unittest
@@ -15,6 +16,7 @@ from app.admin_api.pwa_step_up import begin_step_up, verify_step_up
 from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.db.models.admin_pwa_step_up import AdminPwaStepUp
+from app.db.models.admin_pwa_webauthn import AdminPwaCredential
 from app.db.models.payment import Payment
 from app.db.models.payment_qr_code import PaymentQrCode
 from app.db.models.discount_campaign import DiscountCampaign
@@ -75,9 +77,8 @@ class AdminPwaPaymentQrTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioT
                 **command.operation(),
             )
         self.assertIsNotNone(started)
-        async with self.sessions() as db:
-            step = await db.get(AdminPwaStepUp, started.step_up_id)
-            challenge = bytes(step.challenge)
+        encoded = started.options["challenge"]
+        challenge = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
         self.qr_sign_count = getattr(self, 'qr_sign_count', 0) + 1
         async with self.sessions() as db:
             self.assertTrue(await verify_step_up(
@@ -123,6 +124,67 @@ class AdminPwaPaymentQrTests(fixtures.PaymentFixtures, unittest.IsolatedAsyncioT
         with self.assertRaisesRegex(qr_api.CommandError, "step_up_denied"):
             await self.execute(command, proof, image, bot)
         self.assertEqual(len(bot.sent), 1)
+
+    async def enable_canonical_fixture(self):
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        async with self.sessions.begin() as db:
+            db.add(AdminPwaAuthority(user_id=101, role="owner", granted_by_user_id=101,
+                                     granted_at=datetime.now(timezone.utc)))
+
+    async def test_canonical_owner_with_real_telegram_can_save_the_exact_signed_qr(self):
+        await self.enable_canonical_fixture()
+        # Durable authority, not membership in the old env allowlist, is
+        # the write gate. The provider still needs the real linked chat ID.
+        self.settings.admin_id_list = []
+        command, image = await self.prepare()
+        proof = await self.proof(command)
+        bot = FakeBot()
+        result = await self.execute(command, proof, image, bot)
+        self.assertTrue(result["qr"]["qr_set"])
+        self.assertEqual([chat for chat, _ in bot.sent], [9001])
+        async with self.sessions() as db:
+            self.assertEqual((await db.scalar(select(PaymentQrCode))).created_by_telegram_id, 9001)
+            self.assertEqual((await db.get(AdminPwaStepUp, proof)).status, "consumed")
+
+    async def test_revoked_passkey_denies_canonical_preflight_before_provider_contact(self):
+        await self.enable_canonical_fixture()
+        command, image = await self.prepare()
+        proof = await self.proof(command)
+        async with self.sessions.begin() as db:
+            credential = await db.scalar(select(AdminPwaCredential).where(AdminPwaCredential.user_id == 101))
+            credential.revoked_at = datetime.now(timezone.utc)
+        bot = FakeBot()
+        with self.assertRaisesRegex(qr_api.CommandError, "step_up_denied"):
+            await self.execute(command, proof, image, bot)
+        self.assertEqual((bot.sent, bot.deleted), ([], []))
+        async with self.sessions() as db:
+            self.assertEqual((await db.get(AdminPwaStepUp, proof)).status, "verified")
+            self.assertIsNone(await db.scalar(select(PaymentQrCode.id)))
+            self.assertIsNone(await db.scalar(select(AdminPwaCommandAudit.id)))
+
+    async def test_owner_revoked_during_qr_upload_compensates_only_uncommitted_fixture_media(self):
+        await self.enable_canonical_fixture()
+        command, image = await self.prepare()
+        proof = await self.proof(command)
+        bot = FakeBot()
+        send = bot.send_photo
+
+        async def send_then_revoke(**kwargs):
+            result = await send(**kwargs)
+            async with self.sessions.begin() as db:
+                (await db.get(AdminPwaAuthority, 101)).revoked_at = datetime.now(timezone.utc)
+            return result
+
+        with patch.object(bot, "send_photo", send_then_revoke):
+            with self.assertRaisesRegex(qr_api.CommandError, "step_up_denied"):
+                await self.execute(command, proof, image, bot)
+        self.assertEqual([chat for chat, _ in bot.sent], [9001])
+        self.assertEqual(bot.deleted, [(9001, 701)])
+        async with self.sessions() as db:
+            self.assertEqual((await db.get(AdminPwaStepUp, proof)).status, "verified")
+            self.assertIsNone(await db.scalar(select(PaymentQrCode.id)))
+            self.assertIsNone(await db.scalar(select(AdminPwaCommandAudit.id)))
 
     async def test_telegram_provenance_required_before_qr_provider_upload(self):
         command,image=await self.prepare()
