@@ -1441,15 +1441,14 @@ async function boot() {
     // reissue it. The existing registration endpoints still check both
     // cookies, the single-use grant and current authority on every attempt.
     if(error.registrationHandoff){
-      state.enrollment=true;state.phase='enroll';render();return;
-    }
-    if(error.approvalHandoff){
+      state.enrollment=true;state.phase='enroll';render();
+    }else if(error.approvalHandoff){
       try {await checkApproval();}
       catch(_) {if(current===epoch)showRecoveryIssue('error');return;}
-      if(current!==epoch||['approval','enroll','recoveryIssue'].includes(state.phase))return;
     }
-    state.phase='signin';render();
-    await tryAutomaticPasskeyLogin();
+    if(current!==epoch)return;
+    if(state.phase==='loading'){state.phase='signin';render();}
+    if(state.phase==='signin')await tryAutomaticPasskeyLogin();
   }
 }
 async function lockAndRequirePasskey() {
@@ -4797,8 +4796,8 @@ async function confirmOwnerKeyRevocation(keyId){
   const current=drawerId,at=epoch,control=new AbortController();
   const currentDrawer=()=>current===drawerId&&at===epoch&&!!state.actor;
   signing=control;let submitted=false;
-  drawer('ownerKeyRevoke','<p class="source-note">'+esc(t('ownerKeyProofHint'))+'</p><p class="source-note">'+
-    esc(t('ownerKeySessionHint'))+'</p>',btn('close','close'));
+  drawer('ownerKeyRevoke','<p class="source-note" aria-live="off">'+esc(t('ownerKeyProofHint'))+
+    '</p><p class="source-note" role="status">'+esc(t('ownerKeySessionHint'))+'</p>',btn('close','close'));
   try{
     const key={credential_record_id:keyId};
     const prepared=await api('auth/passkeys/prepare-revoke',key);
