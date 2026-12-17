@@ -9,6 +9,7 @@ from sqlalchemy import delete, func, or_, select
 
 from app.db.models.payment import Payment
 from app.db.models.portfolio import PortfolioTransaction
+from app.db.models.admin_pwa_command import AdminPwaCommandAudit
 from app.services.ai_usage_budget_service import (
     USD_TO_SOMONI,
     USD_TO_YUAN,
@@ -119,6 +120,7 @@ class PortfolioService:
         amount: float,
         currency: str,
         note: str,
+        effective_at: datetime | None = None,
     ) -> Optional[PortfolioTransaction]:
         if transaction_type not in {"profit", "expense"} or not isfinite(amount) or amount <= 0:
             return None
@@ -135,20 +137,69 @@ class PortfolioService:
             original_currency=currency,
             admin_telegram_id=admin_telegram_id,
             note=note,
-            created_at=datetime.now(timezone.utc),
+            created_at=effective_at or datetime.now(timezone.utc),
         )
         self.session.add(transaction)
         await self.session.flush()
         return transaction
 
-    async def get_manual_transaction(self, transaction_id: int) -> Optional[PortfolioTransaction]:
-        result = await self.session.execute(
-            select(PortfolioTransaction)
-            .where(PortfolioTransaction.id == transaction_id)
-            .where(PortfolioTransaction.source.in_(self.MANUAL_SOURCES))
-            .limit(1)
+    @staticmethod
+    def correction_target(transaction_id: int) -> str:
+        return f"manual-correction-{transaction_id}"
+
+    @classmethod
+    def open_manual_row(cls, row) -> bool:
+        return (row is not None and row.source in cls.MANUAL_SOURCES
+                and row.transaction_type in {"profit", "expense"}
+                and row.source == f"manual_{row.transaction_type}"
+                and row.payment_id is None and isfinite(row.amount_usd) and row.amount_usd > 0)
+
+    async def corrected_manual_ids(self, transaction_ids) -> set[int]:
+        targets = {self.correction_target(i): i for i in transaction_ids}
+        if not targets:
+            return set()
+        closed = (await self.session.scalars(select(AdminPwaCommandAudit.target).where(
+            AdminPwaCommandAudit.action == "portfolio.add",
+            AdminPwaCommandAudit.target.in_(targets),
+        ))).all()
+        return {targets[target] for target in closed}
+
+    async def get_manual_transaction(self, transaction_id: int, *, lock=False) -> Optional[PortfolioTransaction]:
+        statement = select(PortfolioTransaction).where(PortfolioTransaction.id == transaction_id).execution_options(
+            populate_existing=True)
+        row = await self.session.scalar(statement.with_for_update() if lock else statement)
+        if not self.open_manual_row(row) or await self.corrected_manual_ids((transaction_id,)):
+            return None
+        return row
+
+    async def append_manual_correction(self, *, transaction_id: int, admin_telegram_id: int,
+                                       replacement: dict | None) -> tuple[PortfolioTransaction, PortfolioTransaction | None] | None:
+        # The caller writes the signed command audit in this same transaction.
+        # Re-read the correction marker after acquiring the source-row lock;
+        # no separate ledger service or new persistence is required.
+        original = await self.get_manual_transaction(transaction_id, lock=True)
+        if original is None:
+            return None
+        # Offset the same category (not the other gross category), at its
+        # original booked USD and effective date. Keep its classification:
+        # marketing totals use the original category and note together.
+        original_amount = original.original_amount
+        reversal = PortfolioTransaction(
+            transaction_type=original.transaction_type, source=original.source,
+            amount_usd=-original.amount_usd,
+            original_amount=(-original_amount if original_amount is not None and isfinite(original_amount) else None),
+            original_currency=original.original_currency, admin_telegram_id=admin_telegram_id,
+            note=original.note, created_at=original.created_at,
         )
-        return result.scalar_one_or_none()
+        corrected = None
+        if replacement is not None:
+            corrected = await self.add_manual_transaction(
+                admin_telegram_id=admin_telegram_id, effective_at=original.created_at, **replacement)
+            if corrected is None:
+                return None
+        self.session.add(reversal)
+        await self.session.flush()
+        return reversal, corrected
 
     async def update_manual_transaction(
         self,
@@ -166,7 +217,7 @@ class PortfolioService:
         if amount_usd is None:
             return None
 
-        transaction = await self.get_manual_transaction(transaction_id)
+        transaction = await self.get_manual_transaction(transaction_id, lock=True)
         if not transaction:
             return None
 

@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
-from pydantic import Field, ValidationError, field_validator
+from pydantic import Field, TypeAdapter, ValidationError, field_validator, model_validator
 from sqlalchemy import func, select, text
 
 from app.admin_api.pwa_access_grants import CommandError, StepId
@@ -32,6 +32,14 @@ logger=logging.getLogger(__name__)
 
 class PortfolioRead(StrictModel):
     before_id: PositiveId | None = None
+    transaction_id: PositiveId | None = None
+    include_read_only: bool = False
+
+    @model_validator(mode='after')
+    def no_detail_pagination(self):
+        if self.transaction_id is not None and (self.before_id is not None or self.include_read_only):
+            raise ValueError('Choose ledger detail or list')
+        return self
 
 
 class PreparePortfolio(StrictModel):
@@ -60,6 +68,35 @@ class ExecutePortfolio(PortfolioCommand):
     step_up_id: StepId
 
 
+class PreparePortfolioCorrection(StrictModel):
+    kind: Literal['correct','reverse']
+    transaction_id: PositiveId
+    replacement: PreparePortfolio | None = None
+
+    @model_validator(mode='after')
+    def exact_adjustment(self):
+        if (self.kind=='correct') != (self.replacement is not None):
+            raise ValueError('Supply replacement only when correcting a ledger entry')
+        return self
+
+
+class PortfolioCorrectionCommand(PreparePortfolioCorrection):
+    expected_hash: Annotated[str,Field(pattern=r'^[0-9a-f]{64}$')]
+    expected_usd: Annotated[str,Field(max_length=40,pattern=r'^[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?$')] | None
+
+    def operation(self):
+        return {'action':'portfolio.add','target':PortfolioService.correction_target(self.transaction_id),
+                'payload':self.model_dump()}
+
+
+class ExecutePortfolioCorrection(PortfolioCorrectionCommand):
+    step_up_id: StepId
+
+
+_PREPARE=TypeAdapter(PreparePortfolio | PreparePortfolioCorrection)
+_EXECUTE=TypeAdapter(ExecutePortfolio | ExecutePortfolioCorrection)
+
+
 def _usd(db,request):
     value=PortfolioService(db).amount_to_usd(request.amount_minor/100,request.currency)
     if value is None or not math.isfinite(value) or value<=0:
@@ -74,26 +111,64 @@ async def _authenticate(db,cookie,settings_obj):
     return actor
 
 
+def _manual_row_projection(row, *, corrected, note):
+    usd=row.amount_usd
+    return {'id':row.id,'transaction_type':row.transaction_type,'source':row.source,
+            'amount':str(row.original_amount) if row.original_amount is not None and math.isfinite(row.original_amount) else None,
+            'currency':row.original_currency,'amount_usd':format(usd,'.17g') if math.isfinite(usd) else None,
+            'note':(note or '')[:300],'note_truncated':len(note or '')>300,
+            'created_at':_utc(row.created_at).isoformat(),
+            'can_correct':PortfolioService.open_manual_row(row) and row.id not in corrected,
+            'corrected':row.id in corrected,'reversal':row.source in PortfolioService.MANUAL_SOURCES and usd<0}
+
+
+def _correction_revision(row):
+    values=(row.id,row.source,row.transaction_type,row.amount_usd,row.original_amount,row.original_currency,
+            row.payment_id,row.admin_telegram_id,row.note,_utc(row.created_at).isoformat())
+    return hashlib.sha256(json.dumps(values,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
+
+
+async def _ledger_row(db,transaction_id,*,lock=False):
+    statement=select(PortfolioTransaction).where(PortfolioTransaction.id==transaction_id).execution_options(
+        populate_existing=True)
+    row=await db.scalar(statement.with_for_update() if lock else statement)
+    if row is None:
+        raise CommandError('admin_pwa_portfolio_missing',404)
+    corrected=await PortfolioService(db).corrected_manual_ids((transaction_id,))
+    return row, _manual_row_projection(row,corrected=corrected,note=row.note), _correction_revision(row)
+
+
+def _correction_allowed(request,row,current):
+    if not current['can_correct']:
+        raise CommandError('admin_pwa_portfolio_read_only',409)
+    proposal=request.replacement
+    if proposal is not None and (proposal.transaction_type==row.transaction_type
+            and row.original_amount==proposal.amount_minor/100
+            and (row.original_currency or '').upper()==proposal.currency and row.note==proposal.note):
+        raise CommandError('admin_pwa_portfolio_unchanged',409)
+
+
 async def read_portfolio(db,*,session_cookie,request,settings_obj):
     if not _enabled(settings_obj):
         raise CommandError('not_found',404)
     async with read_transaction(db):
         await _authenticate(db,session_cookie,settings_obj)
+        if request.transaction_id is not None:
+            _, row, revision=await _ledger_row(db,request.transaction_id)
+            return {'transaction':row | {'revision_hash':revision}}
         # Existing summary/history helpers synchronize all approved payments.
-        # This bounded manual-only projection deliberately performs no sync.
-        query=select(PortfolioTransaction.id,PortfolioTransaction.transaction_type,
-            PortfolioTransaction.original_amount,PortfolioTransaction.original_currency,
+        # This bounded projection deliberately performs no synchronization.
+        sources=PortfolioService.MANUAL_SOURCES | ({'subscription_profit'} if request.include_read_only else set())
+        query=select(PortfolioTransaction.id,PortfolioTransaction.transaction_type,PortfolioTransaction.source,
+            PortfolioTransaction.payment_id,PortfolioTransaction.original_amount,PortfolioTransaction.original_currency,
             PortfolioTransaction.amount_usd,func.substr(PortfolioTransaction.note,1,301).label('note_preview'),
-            PortfolioTransaction.created_at).where(
-                PortfolioTransaction.source.in_(PortfolioService.MANUAL_SOURCES))
+            PortfolioTransaction.created_at).where(PortfolioTransaction.source.in_(sources))
         if request.before_id is not None:
             query=query.where(PortfolioTransaction.id<request.before_id)
         rows=(await db.execute(query.order_by(PortfolioTransaction.id.desc()).limit(31))).all()
-        items=[{'id':r.id,'transaction_type':r.transaction_type,
-                'amount':str(r.original_amount) if r.original_amount is not None and math.isfinite(r.original_amount) else None,
-                'currency':r.original_currency,'amount_usd':format(r.amount_usd,'.17g') if math.isfinite(r.amount_usd) else None,
-                'note':(r.note_preview or '')[:300],'note_truncated':len(r.note_preview or '')>300,
-                'created_at':_utc(r.created_at).isoformat()} for r in rows[:30]]
+        corrected=await PortfolioService(db).corrected_manual_ids(
+            r.id for r in rows[:30] if PortfolioService.open_manual_row(r))
+        items=[_manual_row_projection(r,corrected=corrected,note=r.note_preview) for r in rows[:30]]
     return {'items':items,'next_before_id':items[-1]['id'] if len(rows)>30 else None,
             'conversion_basis':'PortfolioService.amount_to_usd_internal_rates'}
 
@@ -103,13 +178,68 @@ async def prepare_portfolio(db,*,session_cookie,request,settings_obj):
         raise CommandError('not_found',404)
     async with read_transaction(db):
         await _authenticate(db,session_cookie,settings_obj)
+        if isinstance(request,PreparePortfolioCorrection):
+            row,current,revision=await _ledger_row(db,request.transaction_id)
+            _correction_allowed(request,row,current)
+            amount=_usd(db,request.replacement) if request.replacement is not None else None
+            command=PortfolioCorrectionCommand(**request.model_dump(),expected_hash=revision,expected_usd=amount)
+            return {'operation':command.operation(),'current':current | {'revision_hash':revision}}
         command=PortfolioCommand(**request.model_dump(),expected_usd=_usd(db,request))
     return {'operation':command.operation(),'current':{'new_entry':True}}
+
+
+async def _execute_correction(db,*,session_cookie,request,settings_obj):
+    command=PortfolioCorrectionCommand.model_validate(request.model_dump(exclude={'step_up_id'}))
+    operation=command.operation()
+    async with db.begin():
+        if db.get_bind().dialect.name=='postgresql':
+            await db.execute(text("SET LOCAL lock_timeout = '5000'"))
+            await db.execute(text("SET LOCAL statement_timeout = '8000'"))
+        if not await consume_step_up_in_mutation(db,session_cookie=session_cookie,step_up_id=request.step_up_id,
+                                                settings_obj=settings_obj,**operation):
+            raise CommandError('admin_pwa_step_up_denied',403)
+        original,current,revision=await _ledger_row(db,command.transaction_id,lock=True)
+        step=await db.get(AdminPwaStepUp,request.step_up_id)
+        session=await db.get(AdminPwaSession,step.session_id,populate_existing=True)
+        actor=await db.get(User,step.user_id,populate_existing=True)
+        if (not _enabled(settings_obj) or actor is None or not _authorized_admin(actor,settings_obj)
+                or session is None or session.revoked_at is not None
+                or min(_utc(step.expires_at),_utc(session.expires_at))<=datetime.now(timezone.utc)):
+            raise CommandError('admin_pwa_step_up_denied',403)
+        if revision!=command.expected_hash:
+            raise CommandError('confirmation_changed',409)
+        _correction_allowed(command,original,current)
+        replacement=None
+        if command.replacement is not None:
+            proposed=command.replacement
+            if _usd(db,proposed)!=command.expected_usd:
+                raise CommandError('confirmation_changed',409)
+            replacement={'transaction_type':proposed.transaction_type,'amount':proposed.amount_minor/100,
+                         'currency':proposed.currency,'note':proposed.note}
+        applied=await PortfolioService(db).append_manual_correction(transaction_id=command.transaction_id,
+            admin_telegram_id=actor.telegram_id,replacement=replacement)
+        if applied is None:
+            raise CommandError('confirmation_changed',409)
+        reversal,corrected=applied
+        if corrected is not None and format(corrected.amount_usd,'.17g')!=command.expected_usd:
+            raise CommandError('confirmation_changed',409)
+        audit_id=str(uuid4())
+        result={'kind':command.kind,'original_id':original.id,'reversal_id':reversal.id,
+                'replacement_id':corrected.id if corrected else None,
+                'effective_at':_utc(original.created_at).isoformat()}
+        db.add(AdminPwaCommandAudit(id=audit_id,step_up_id=step.id,actor_user_id=actor.id,target_user_id=None,
+            action=operation['action'],target=operation['target'],payload_hash=operation_digest(**operation),
+            result_json=json.dumps({**result,'before_hash':revision,'reversal_hash':_correction_revision(reversal),
+                'replacement_hash':_correction_revision(corrected) if corrected else None},sort_keys=True)))
+        await db.flush()
+    return {'command_id':audit_id,'correction':result}
 
 
 async def execute_portfolio(db,*,session_cookie,request,settings_obj):
     if not _enabled(settings_obj):
         raise CommandError('not_found',404)
+    if isinstance(request,ExecutePortfolioCorrection):
+        return await _execute_correction(db,session_cookie=session_cookie,request=request,settings_obj=settings_obj)
     command=PortfolioCommand.model_validate(request.model_dump(exclude={'step_up_id'}));operation=command.operation()
     async with db.begin():
         if db.get_bind().dialect.name=='postgresql':
@@ -142,7 +272,7 @@ async def execute_portfolio(db,*,session_cookie,request,settings_obj):
 
 def create_admin_pwa_portfolio_router(*,settings_obj,session_factory):
     router=APIRouter(tags=['admin-pwa-portfolio'])
-    async def handle(request,task,schema):
+    async def handle(request,task,validate):
         failure=_guard_post(request,settings_obj)
         if failure is not None:
             return failure
@@ -150,7 +280,7 @@ def create_admin_pwa_portfolio_router(*,settings_obj,session_factory):
         if not cookie:
             return _reply(401,'admin_pwa_unauthorized')
         try:
-            parsed=schema.model_validate(await _body(request,4096))
+            parsed=validate(await _body(request,4096))
         except ValidationError:
             return _reply(400,'admin_pwa_invalid_payload')
         try:
@@ -164,11 +294,11 @@ def create_admin_pwa_portfolio_router(*,settings_obj,session_factory):
         return JSONResponse({'ok':True,**result},headers=_PRIVATE_HEADERS)
     @router.post('/api/admin/v1/portfolio/read')
     async def read(request:Request):
-        return await handle(request,read_portfolio,PortfolioRead)
+        return await handle(request,read_portfolio,PortfolioRead.model_validate)
     @router.post('/api/admin/v1/portfolio/prepare')
     async def prepare(request:Request):
-        return await handle(request,prepare_portfolio,PreparePortfolio)
+        return await handle(request,prepare_portfolio,_PREPARE.validate_python)
     @router.post('/api/admin/v1/portfolio/save')
     async def save(request:Request):
-        return await handle(request,execute_portfolio,ExecutePortfolio)
+        return await handle(request,execute_portfolio,_EXECUTE.validate_python)
     return router

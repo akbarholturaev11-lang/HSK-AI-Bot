@@ -1617,6 +1617,23 @@ correction time is retained separately in the immutable command audit. The
 accepted manual-ledger deletion gesture means reversal only, never erasure.
 This source audit does not implement either operation or authorize rollout.
 
+**2.6.2 local behavior.** A signed manual correction consumes one proof and
+appends two rows atomically (same-category negative original, then positive
+replacement); cancellation of a manual entry adds just the negative original.
+The original rows are never changed. Both entries use the original accounting
+date, while command audit time records when the correction happened. The
+same note and source are used for the negative row to offset its original
+marketing classification and booked USD exactly; the new entry uses the
+existing conversion and corrected note. Use the existing audit target as
+the immutable original-row fence, with the original row locked against
+another signed correction and the legacy editor. Provider-backed rows,
+superseded originals and reversals are read-only. The opt-in bounded Admin
+projection can show provider rows without invoking payment synchronization.
+No new table, column, route family, worker or financial infrastructure.
+Synthetic historical gross income/expense, net/CAC, UTC date, provider
+immutability, stale confirmation, independent-proof contention and audit
+rollback were checked on Mac, including disposable loopback PostgreSQL.
+
 ## 17. Screen inventory and Penpot mockup plan
 
 ### 17.4 Native Penpot frame → task inventory (W0 1.6)
