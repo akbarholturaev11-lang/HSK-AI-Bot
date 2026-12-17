@@ -1328,3 +1328,41 @@ implement a new release console, broaden rollout, or remove these paths here.
 | `callback_query(F.data.startswith('relfb:'))` | `app/bot/handlers/release_feedback.py:1056` | legacy · Telegram | Exclusion · learner feedback, preserve | C15 · L443 | 2.9.1 · exclude learner flow from removal |
 | `message(StateFilter(ReleaseFeedbackUserStates.waiting_required_comment))` | `app/bot/handlers/release_feedback.py:1184` | legacy · Telegram | Exclusion · learner feedback, preserve | C15 · L444 | 2.9.1 · exclude learner flow from removal |
 | `message(StateFilter(ReleaseFeedbackUserStates.waiting_optional_comment))` | `app/bot/handlers/release_feedback.py:1253` | legacy · Telegram | Exclusion · learner feedback, preserve | C15 · L445 | 2.9.1 · exclude learner flow from removal |
+
+## 16.6 Owner authority design
+
+W0 1.3.1 · 2026-12-17 · O3/O4 in the execution plan `fe40518e1`.
+Source verified on main `cb182ac12`. Owner approved the design; not implemented.
+
+**Canonical owner account (read only).** Privately verify which existing
+Telegram identity belongs to the owner and require it in server-parsed
+`ADMIN_IDS`. Use `UserRepository.get_by_telegram_id`
+(`app/repositories/user_repo.py:16–22`) to read the one matching `users.id`
+from the unique, nullable `users.telegram_id` (`app/db/models/user.py:11–16`).
+Stop for missing, blocked or ambiguous ownership. Neither the first list
+entry, an email, a username nor a client-supplied ID proves ownership.
+Do not create/link accounts, update learner access or publish identity values.
+
+**Reuse existing auth records.** `admin_pwa_sessions`
+(`app/db/models/admin_pwa.py:21–34`) binds session digest, expiry and revocation
+to `users.id`. `admin_pwa_credentials` holds verified WebAuthn public
+credentials and revocation, bound to `users.id`; `admin_pwa_registration_challenges`
+holds the one-use enrollment challenge (`app/db/models/admin_pwa_webauthn.py:14–46`).
+These records prove authentication, not durable owner authorization.
+Today the session guard still checks Telegram allowlist membership
+(`app/admin_api/pwa_sessions.py:36–72`); the scoped authority change stays in §3.1.
+
+**O3 recovery when all passkeys are lost.** Reuse the verified private Bot
+approval and browser-proof binding (`app/admin_api/pwa_bot_approval.py:56–76,101–164`).
+Approve only for the same active canonical owner; reuse the browser-bound
+single-use enrollment grant, not a login session
+(`app/admin_api/pwa_enrollment_grants.py:51–120`). Preserve WebAuthn origin,
+user verification and locked consumption; audit the recovery outcome.
+Wrong owner, denied/expired/used grant or unavailable Telegram fails closed;
+no bypass or weakening of the existing Google+Telegram enrollment.
+
+**1.3.2 owner confirmation (2026-12-17, 17:36 Asia/Shanghai).** Backup
+iPhone is the second passkey device; it has not been enrolled here. Recovery
+grant: 15 minutes and one use. Ordinary enrollment remains 3 minutes.
+O4: HSK AI owner-only; MCP read-only; future Shop-only roles grant no HSK AI
+rights. This records the decision only; no runtime change or activation.
