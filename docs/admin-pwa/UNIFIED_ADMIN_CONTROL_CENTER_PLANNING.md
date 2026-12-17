@@ -1560,6 +1560,23 @@ authority table, following the existing nonempty downgrade guard pattern.
 After separately authorized preservation/clearance, drop only the new table.
 Do not delete an owner, credential, session or audit row as part of down.
 
+**Local §3.1.1 implementation evidence (2026-12-17):**
+`0172_admin_pwa_authority` adds exactly one empty six-column table above
+`0171_course_streak_freeze`. Read-only schema comparison and SQLite fixtures
+check canonical FKs, one row per account, owner-only values, revocation bounds
+and preservation of the old sessions. A disposable Mac PostgreSQL cluster
+validated the actual Alembic upgrade → empty downgrade → re-upgrade and kept
+the data/revision on a populated downgrade refusal; the full PostgreSQL Admin
+suite also proved the downgrade waits for a concurrent grant before refusing.
+This is not a full cold-start migration or staging/production run.
+
+**Release remains held.** Standalone QA still deliberately refuses an unknown
+Alembic head. Its previous review/pin remains unchanged until this migration
+and the exact fixture-only schema are independently reviewed. The separate
+local Creator candidate is not part of this chain; revision order must be
+reconciled before any future combined release. No seed, actual owner record,
+credential, API access, learner client, event, KPI or monitoring route changed.
+
 #### B. Scoped destination claims (C07/C09/C14/C20/C22, §5.3)
 
 **Why a child, not another queue.** `admin_pwa_outbound.py:8–47` (model)

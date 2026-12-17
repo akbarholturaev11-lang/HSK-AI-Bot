@@ -62,6 +62,7 @@ from .public_site_traffic import PublicSiteTrafficDaily
 
 from .user_client_presence import UserClientPresence, AppPromoState
 from .admin_pwa import AdminPwaSession
+from .admin_pwa_authority import AdminPwaAuthority
 from .admin_pwa_approval import AdminPwaApproval
 from .admin_pwa_oauth import AdminPwaOAuthAttempt
 from .admin_pwa_enrollment_grant import AdminPwaEnrollmentGrant

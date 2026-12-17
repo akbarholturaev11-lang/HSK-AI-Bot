@@ -699,6 +699,72 @@ class AdminPwaPostgresConcurrencyTests(AccessGrantFixtures, PaymentFixtures, uni
             self.assertEqual((await db.get(AdminPwaStepUp, proof)).status, "verified")
 
 
+    async def test_authority_migration_only_adds_empty_table_and_preserves_sessions(self):
+        from sqlalchemy import inspect
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from tests.test_admin_pwa_authority_migration import apply_migration
+
+        await self.seed_payment()
+        table = AdminPwaAuthority.__table__
+        async with self.engine.begin() as conn:
+            # This disposable test schema starts from current ORM metadata.
+            # Remove only the empty candidate table to model the old head.
+            await conn.run_sync(table.drop)
+            old_tables = set(await conn.run_sync(lambda sync: inspect(sync).get_table_names()))
+            before = (await conn.scalars(select(AdminPwaSession.user_id))).all()
+            await conn.run_sync(lambda sync: apply_migration(sync, direction="upgrade"))
+            new_tables = set(await conn.run_sync(lambda sync: inspect(sync).get_table_names()))
+            self.assertEqual(new_tables - old_tables, {table.name})
+            self.assertEqual((await conn.execute(select(table))).all(), [])
+            await conn.run_sync(lambda sync: apply_migration(sync, direction="downgrade"))
+            self.assertEqual(set(await conn.run_sync(lambda sync: inspect(sync).get_table_names())), old_tables)
+            self.assertEqual((await conn.scalars(select(AdminPwaSession.user_id))).all(), before)
+            await conn.run_sync(lambda sync: apply_migration(sync, direction="upgrade"))
+            self.assertEqual((await conn.execute(select(table))).all(), [])
+
+    async def test_authority_downgrade_waits_for_grant_then_keeps_its_history(self):
+        from app.db.models.admin_pwa_authority import AdminPwaAuthority
+        from tests.test_admin_pwa_authority_migration import apply_migration
+
+        await self.seed_payment()
+        table = AdminPwaAuthority.__table__
+
+        async def downgrade():
+            async with self.engine.begin() as conn:
+                await conn.run_sync(lambda sync: apply_migration(sync, direction="downgrade"))
+
+        task = None
+        try:
+            async with self.engine.begin() as grant:
+                now = datetime.now(timezone.utc)
+                await grant.execute(table.insert().values(
+                    user_id=101, role="owner", granted_by_user_id=101, granted_at=now,
+                ))
+                task = asyncio.create_task(downgrade())
+                async with self.engine.connect() as watcher:
+                    query = text("""SELECT EXISTS (
+                        SELECT 1 FROM pg_locks l
+                        JOIN pg_class c ON c.oid=l.relation
+                        JOIN pg_namespace n ON n.oid=c.relnamespace
+                        WHERE n.nspname=:schema AND c.relname='admin_pwa_authorities'
+                          AND l.mode='AccessExclusiveLock' AND NOT l.granted
+                    )""")
+                    for _ in range(100):
+                        if await watcher.scalar(query, {"schema": self.schema}):
+                            break
+                        await asyncio.sleep(0.02)
+                    else:
+                        self.fail("Downgrade must wait for the uncommitted grant")
+            with self.assertRaisesRegex(RuntimeError, "Refusing populated"):
+                await asyncio.wait_for(task, timeout=10)
+            async with self.sessions() as db:
+                self.assertEqual(await db.scalar(select(table.c.user_id)), 101)
+        finally:
+            if task is not None and not task.done():
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+
     async def test_actual_0126_migration_preserves_nonempty_command_audit(self):
         import importlib.util
         from pathlib import Path
