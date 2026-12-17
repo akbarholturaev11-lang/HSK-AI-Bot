@@ -44,7 +44,7 @@ const adminCopy = window.HSKAI_ADMIN_I18N?.uz ?? {};
 const t = key => adminCopy[key] ?? '—';
 const btn = (label, action, variant='', disabled=false) => `<button class="btn ${variant}" data-action="${action}" ${disabled?'disabled':''}>${esc(t(label))}</button>`;
 const state = {actor:null, phase:'loading', route:'home', statsTab:'overview', courseTab:'tracks', financeTab:'payments', period:'weekly', platform:'overall', rows:[], stats:null,
-  query:'', segment:'all', platforms:[], platformCriterion:'presence', status:'pending', cursor:null, previous:[], next:null, error:null, approval:null, telegramRecoveryUnavailable:false, enrollment:false, enrollmentOptions:null};
+  query:'', segment:'all', platforms:[], platformCriterion:'presence', status:'pending', cursor:null, previous:[], next:null, error:null, approval:null, recoveryIssue:null, telegramRecoveryUnavailable:false, enrollment:false, enrollmentOptions:null};
 let epoch=0, view=0, drawerId=0, confirmation=null, paymentPreview=null, reviewChoice=null, receiptLoaded=false, reviewId=null, signing=null, busy=false;
 let publicRegistration=null, installPrompt=null, returnFocus=null, revokeTarget=null, revoking=false, feedbackUserId=null, inboxNextCursor=null, inboxUpdating=false, inboxUnread=null, pushChanging=false, pushReady=null;
 let inboxAttachment=null;
@@ -115,7 +115,7 @@ function clearPrivate(phase) {
   stopApprovalWatch();stopInboxRefresh();
   cancelAdvancedAnalytics();cancelStatisticsDownload();feedbackLoadId++;
   feedbackStats.data=null;feedbackStats.loading=false;feedbackStats.error=false;
-  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};resetShopSections();workspaceContext='hsk';contextRoutes={hsk:'home',shop:'shopProducts'};if(isShopRoute(state.route)){state.route='home';sectionBackStack.length=0;}state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.telegramRecoveryUnavailable=false;state.enrollment=false;state.enrollmentOptions=null;
+  epoch++;view++;financePortfolioRequest++;financePortfolio=null;financePortfolioLoading=false;closeDrawer();inboxUnread=null;currentInboxRows=[];activeInboxDetail=null;inboxSource='all';inboxWindowBefore=null;pushReady=null;shopBridgeState={token:null,expiresAt:0,origin:null,me:null,overview:null,pauses:null,error:false};resetShopSections();workspaceContext='hsk';contextRoutes={hsk:'home',shop:'shopProducts'};if(isShopRoute(state.route)){state.route='home';sectionBackStack.length=0;}state.actor=null;state.rows=[];state.stats=null;state.approval=null;state.recoveryIssue=null;state.telegramRecoveryUnavailable=false;state.enrollment=false;state.enrollmentOptions=null;
   resetTrialRisk();courseData=null;courseLimitDraft=null;courseTrialDraft=null;courseLimitTouched={FREE:false,TRIAL_ACTIVE:false};courseAnalytics=null;courseAnalyticsToken++;courseAnalyticsLoading=false;courseSalesMetrics=null;courseSalesLoading=false;courseSalesError=false;courseSalesToken++;state.phase=phase;state.error=null;render();maskNativePasskeyView(false);
 }
 function releaseManagementMediaPreview(){if(managementMediaPreviewUrl){URL.revokeObjectURL(managementMediaPreviewUrl);managementMediaPreviewUrl=null;}}
@@ -151,6 +151,7 @@ async function api(path, body, {publicAuth=false, method='POST',rawBody=null,ext
       const failure=new ApiError(typeof data.error==='string'&&data.error?data.error:'error',response.status);
       if(path==='me'&&response.status===401){
         failure.approvalHandoff=data.approval_handoff_present===true;
+        failure.registrationHandoff=data.registration_handoff_present===true;
         failure.telegramRecoveryUnavailable=data.telegram_recovery_link_configured===false;
       }
       throw failure;
@@ -223,7 +224,18 @@ function auth() {
     const link=telegramUrl?`<a class="btn primary" href="${esc(telegramUrl)}" target="_blank" rel="noopener noreferrer">${icon('send')}${esc(t('openTelegram'))}</a>`:`<p role="status">${esc(t('telegramUnavailable'))}</p>`;
     content=`<h1>${esc(t('approval'))}</h1><p>${esc(t('approvalHint'))}</p><p class="pairing-code">${esc(state.approval?.pairing_code)}</p><div class="approval-actions">${link}${btn('checkApproval','approval','',busy)}</div>`;
   }
-  else if(state.phase==='enroll') content=`<h1>${esc(t('enroll'))}</h1><p>${esc(t('enrollHint'))}</p>${btn('enroll','enroll','primary',busy)}${state.error?btn('googleStart','google','',busy):''}`;
+  else if(state.phase==='enroll') {
+    content='<h1>'+esc(t('enroll'))+'</h1><p>'+esc(t(state.enrollment?'ownerResumeEnrollmentHint':'enrollHint'))+
+      '</p>'+btn('enroll','enroll','primary',busy);
+  }
+  else if(state.phase==='recoveryIssue') {
+    const recover=state.recoveryIssue==='error'?btn('retry','approval','primary',busy):
+      state.telegramRecoveryUnavailable
+        ?'<p class="source-note" role="status">'+esc(t('telegramUnavailable'))+'</p>'
+        :btn('ownerRestartRecovery','google','primary',busy);
+    content='<h1>'+esc(t('ownerRecoverTitle'))+'</h1><p role="status">'+esc(t(state.recoveryIssue))+
+      '</p>'+recover+btn('ownerReturnSignIn','ownerReturnSignIn','',busy);
+  }
   else {
     const recovery=state.telegramRecoveryUnavailable
       ?`<p class="source-note auth-telegram-status" role="status">${esc(t('telegramUnavailable'))}</p>`
@@ -1420,9 +1432,16 @@ async function boot() {
     state.telegramRecoveryUnavailable=error.telegramRecoveryUnavailable===true;
     // Ordinary sign-in only needs a Passkey. Read private pairing status
     // first only after a browser already holds the two handoff cookies.
+    // A recovered grant can outlive the original request cookie. Do not
+    // reissue it. The existing registration endpoints still check both
+    // cookies, the single-use grant and current authority on every attempt.
+    if(error.registrationHandoff){
+      state.enrollment=true;state.phase='enroll';render();return;
+    }
     if(error.approvalHandoff){
-      try {await checkApproval();} catch(_) {}
-      if(current!==epoch||['approval','enroll'].includes(state.phase))return;
+      try {await checkApproval();}
+      catch(_) {if(current===epoch)showRecoveryIssue('error');return;}
+      if(current!==epoch||['approval','enroll','recoveryIssue'].includes(state.phase))return;
     }
     state.phase='signin';render();
     await tryAutomaticPasskeyLogin();
@@ -1519,25 +1538,53 @@ async function login() {
     await boot();
   }finally{if(loginAbort===control)loginAbort=null;}
 }
+function knownRecoveryFailure(error){
+  return [400,401,404,409].includes(error?.status)&&
+    ['admin_pwa_approval_invalid','admin_pwa_enrollment_invalid'].includes(error.message);
+}
+function showRecoveryIssue(reason){
+  stopApprovalWatch();
+  state.approval=null;state.enrollment=false;state.enrollmentOptions=null;
+  state.error=null;state.recoveryIssue=reason;state.phase='recoveryIssue';render();
+}
 async function checkApproval() {
   if(approvalChecking)return;
   approvalChecking=true;stopApprovalWatch();
   try {
     const data=await api('auth/telegram/status',null,{method:'GET',publicAuth:true});
-    if(!['pending','approved'].includes(data.status)){
-      state.approval=null;state.phase='signin';state.error='authFailed';render();
-      throw new Error('approval_expired');
-    }
+    if(data.status==='denied'){showRecoveryIssue('ownerRecoveryDenied');return;}
+    if(!['pending','approved'].includes(data.status))throw new ApiError('error',0);
     state.approval=data;state.phase=data.status==='approved'?'enroll':'approval';render();
+  } catch(error){
+    if(knownRecoveryFailure(error)){showRecoveryIssue('ownerRecoveryInvalid');return;}
+    throw error;
   } finally {approvalChecking=false;watchApproval();}
 }
 async function enroll() {
   if(!supportsPasskey()){state.error='passkeyUnsupported';render();return;}
-  if(!state.enrollment){await api('auth/telegram/complete',{request_id:state.approval.request_id},{publicAuth:true});state.enrollment=true;}
-  const options=state.enrollmentOptions || await api('auth/passkey/register/options',{}, {publicAuth:true});
+  let options;
+  try {
+    if(!state.enrollment){
+      await api('auth/telegram/complete',{request_id:state.approval.request_id},{publicAuth:true});
+      state.enrollment=true;
+    }
+    options=state.enrollmentOptions || await api('auth/passkey/register/options',{}, {publicAuth:true});
+  }catch(error){
+    if(knownRecoveryFailure(error)){showRecoveryIssue('ownerRecoveryInvalid');return;}
+    throw error;
+  }
   state.enrollmentOptions=options;
   const credential=await navigator.credentials.create({publicKey:publicKey(options.publicKey,true)});
-  await api('auth/passkey/register/verify',{credential:serialize(credential)},{publicAuth:true});state.enrollment=false;state.enrollmentOptions=null;state.phase='signin';state.error=null;render();
+  // Never reuse these options after a registration submission. A failed or
+  // lost response does not prove the grant expired or the key was not saved.
+  state.enrollmentOptions=null;
+  try {
+    await api('auth/passkey/register/verify',{credential:serialize(credential)},{publicAuth:true});
+  }catch(error){
+    if(error.message==='stale')throw error;
+    state.error=knownRecoveryFailure(error)?'ownerEnrollmentNotConfirmed':'uncertain';render();return;
+  }
+  state.enrollment=false;state.phase='signin';state.error=null;render();
 }
 function closeDrawer() {inboxRequestNonce++;inboxLoadingMore=false;campaignMediaUpload?.control.abort();campaignMediaUpload=null;clearTimeout(savedCloseTimer);savedCloseTimer=null;editorBaseline=null;resetSwipePreview();clearNotice();managementPreparing=false;preparingEditor=null;drawerBack=null;closeActionMenus();closeInboxAttachment();releaseManagementMediaPreview();managementDraft=null;managementReview=null;feedbackUserId=null;revokeTarget=null;drawerId++;signing?.abort();signing=null;confirmation=null;paymentPreview=null;reviewChoice=null;receiptLoaded=false;reviewId=null;$('dialogs').innerHTML='';$('root').inert=false;if(returnFocus?.isConnected)returnFocus.focus();returnFocus=null;}
 function drawer(title,body,foot='',className='') {
@@ -4807,6 +4854,9 @@ async function revokeMcp() {
 }
 async function action(name) {
   if(busy&&name!=='close')return;
+  if(name==='ownerReturnSignIn'){
+    state.phase='signin';state.recoveryIssue=null;state.error=null;render();return;
+  }
   if(['signin','google','approval','enroll','logout'].includes(name)){
     busy=true;state.error=null;render();
     try {
@@ -4815,7 +4865,12 @@ async function action(name) {
       if(name==='enroll')await enroll();
       if(name==='google'){const data=await api('auth/google/start',{}, {publicAuth:true});const url=new URL(data.authorize_url);if(url.protocol!=='https:'||url.hostname!=='accounts.google.com')throw Error('invalid_authorize_url');location.assign(url.href);}
       if(name==='logout'){await api('auth/logout',{});automaticLoginAttempted=true;clearPrivate('signin');}
-    }catch(error){if(error.message!=='stale'){state.error=['signin','enroll'].includes(name)?errorKey(error):'authFailed';render();}}
+    }catch(error){
+      if(error.message!=='stale'){
+        if(name==='approval')showRecoveryIssue('error');
+        else{state.error=['signin','enroll'].includes(name)?errorKey(error):'authFailed';render();}
+      }
+    }
     finally{busy=false;render();}return;
   }
   if(name==='close'){if(reviewId!==null){await closePaymentReview();return;}const riskDrawer=document.querySelector('.trial-risk-drawer');closeDrawer();if(!riskDrawer&&state.route==='course'&&courseData)render();return;}

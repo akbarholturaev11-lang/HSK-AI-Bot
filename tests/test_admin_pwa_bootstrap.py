@@ -66,7 +66,8 @@ class AdminPwaBootstrapTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(plain.status_code, 401)
         self.assertEqual(plain.json(), {
             "ok": False, "error": "admin_pwa_unauthorized",
-            "approval_handoff_present": False, "telegram_recovery_link_configured": False,
+            "approval_handoff_present": False, "registration_handoff_present": False,
+            "telegram_recovery_link_configured": False,
         })
         self.assertEqual(plain.headers["cache-control"], "no-store")
         self.assertNotIn("set-cookie", plain.headers)
@@ -74,12 +75,16 @@ class AdminPwaBootstrapTests(unittest.IsolatedAsyncioTestCase):
         settings.BOT_USERNAME = "syntheticQaBot"
         approval = "__Host-hskai_admin_approval=synthetic-browser-handoff"
         request = "__Host-hskai_admin_request=92594e16-cb6a-4a42-a7e3-aab0cef8bc35"
-        for cookie, handoff in ((approval, False), (request, False), (approval + "; " + request, True)):
-            with self.subTest(handoff=handoff):
+        enrollment = "__Host-hskai_admin_enroll=synthetic-enrollment-grant"
+        for cookie, handoff, registration in (
+                (approval, False, False), (request, False, False), (enrollment, False, False),
+                (approval + "; " + request, True, False), (approval + "; " + enrollment, False, True)):
+            with self.subTest(handoff=handoff, registration=registration):
                 reply = await self.fetch(settings, path, {"cookie": cookie}, session_factory=no_db)
                 self.assertEqual(reply.status_code, 401)
                 self.assertTrue(reply.json()["telegram_recovery_link_configured"])
                 self.assertIs(reply.json()["approval_handoff_present"], handoff)
+                self.assertIs(reply.json()["registration_handoff_present"], registration)
                 for private in ("synthetic", "92594e16", "user_id"):
                     self.assertNotIn(private, reply.text)
                 self.assertNotIn("set-cookie", reply.headers)

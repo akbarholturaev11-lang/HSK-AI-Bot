@@ -140,6 +140,7 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
         # resume the exact current pairing flow; only its own guarded endpoint
         # verifies either cookie. No flags, identifiers or credential contents
         # from an individual account are returned by this 401 response.
+        from app.admin_api.pwa_enrollment_transport import _ENROLL_COOKIE
         from app.admin_api.pwa_google_transport import (
             _APPROVAL_COOKIE, _REQUEST_COOKIE, _approval_bot_username,
         )
@@ -147,6 +148,9 @@ def create_admin_pwa_bootstrap_router(*, settings_obj: Any, session_factory: Cal
             "ok": False, "error": "admin_pwa_unauthorized",
             "approval_handoff_present": bool(
                 request.cookies.get(_APPROVAL_COOKIE) and request.cookies.get(_REQUEST_COOKIE)
+            ),
+            "registration_handoff_present": bool(
+                request.cookies.get(_APPROVAL_COOKIE) and request.cookies.get(_ENROLL_COOKIE)
             ),
             "telegram_recovery_link_configured": _approval_bot_username(settings_obj) is not None,
         }, headers=_PRIVATE_HEADERS)

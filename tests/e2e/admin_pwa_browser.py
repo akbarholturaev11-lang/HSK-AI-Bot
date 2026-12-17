@@ -40,13 +40,16 @@ from app.db.models.course_progress import CourseProgress
 from app.db.models.payment import Payment
 from app.db.models.release_feedback import ReleaseFeedbackCampaign, ReleaseFeedbackResponse
 from app.db.models.user import User
+from app.db.models.user_identity import UserIdentity
 from app.db.models.admin_pwa import AdminPwaSession
 from app.db.models.admin_pwa_authority import AdminPwaAuthority
+from app.db.models.admin_pwa_enrollment_grant import AdminPwaEnrollmentGrant
 from app.db.models.admin_pwa_native_report import AdminPwaNativeReport
 from app.db.models.admin_pwa_inbox_triage import AdminPwaInboxTriage, AdminPwaInboxTriageAudit
 from app.db.models.admin_pwa_payment_review import AdminPwaPaymentReview
 from app.db.models.admin_pwa_webauthn import AdminPwaCredential
 from app.admin_api.pwa_approval import start_pwa_approval, approve_pwa_approval
+from app.admin_api.pwa_enrollment import finalize_google_admin_enrollment
 from app.admin_api.pwa_enrollment_transport import create_admin_pwa_completion_router
 from app.admin_api.pwa_webauthn_transport import create_admin_pwa_webauthn_router
 from app.admin_api.pwa_bootstrap import create_admin_pwa_bootstrap_router
@@ -144,7 +147,8 @@ async def owner_login_browser_checks(output):
         app = FastAPI()
         for factory in (create_admin_pwa_bootstrap_router, create_admin_pwa_google_router,
                         create_admin_pwa_passkey_login_router, create_admin_pwa_read_router,
-                        create_admin_pwa_step_up_router, create_admin_pwa_passkey_management_router):
+                        create_admin_pwa_step_up_router, create_admin_pwa_passkey_management_router,
+                        create_admin_pwa_completion_router, create_admin_pwa_webauthn_router):
             app.include_router(factory(settings_obj=settings, session_factory=fixture.sessions))
         calls = []
         async def serve(route):
@@ -246,10 +250,109 @@ async def owner_login_browser_checks(output):
                 async with fixture.sessions() as db:
                     assert (await db.get(AdminPwaCredential, target)).revoked_at is not None
                 await page.locator('.drawer-close').click()
+
+            # Synthetic already-linked owner and private approval. All
+            # registration and state reads still use the real server.
+            subject_hash = '7' * 64
+            settings.GOOGLE_DESKTOP_CLIENT_ID = 'synthetic-owner-recovery-client'
+            settings.DESKTOP_AUTH_SIGNING_SECRET = 'S' * 64
+            async with fixture.sessions.begin() as db:
+                db.add(UserIdentity(id=str(uuid4()), user_id=101, provider='google', subject_hash=subject_hash,
+                                    audience=settings.GOOGLE_DESKTOP_CLIENT_ID))
+
+            async def create_recovery_handoff():
+                async with fixture.sessions() as db:
+                    return await start_pwa_approval(db, verified_google_subject_hash=subject_hash,
+                                                   verified_google_audience=settings.GOOGLE_DESKTOP_CLIENT_ID)
+
+            async def approve_handoff(handoff):
+                async with fixture.sessions() as db:
+                    assert await approve_pwa_approval(db, request_id=handoff.request_id,
+                        verified_bot_telegram_id=9001, settings_obj=settings, recovery=True)
+
+            async def recovery_page(hints):
+                ctx = await browser.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+                await ctx.route('**/*', serve)
+                await ctx.add_cookies([{'name': '__Host-hskai_admin_'+name, 'value': value, 'url': ORIGIN,
+                                        'httpOnly': True, 'secure': True, 'sameSite': 'Lax'}
+                                       for name, value in hints.items()])
+                return ctx, await ctx.new_page()
+
+            handoff = await create_recovery_handoff()
+            pairing_ctx, pairing = await recovery_page({'request': handoff.request_id, 'approval': handoff.browser_proof})
+            await pairing.goto(ORIGIN + '/admin/')
+            await expect(pairing.locator('.pairing-code')).to_be_visible()
+            await expect(pairing.locator('.approval-actions a')).to_have_attribute(
+                'href', 'https://t.me/syntheticQaBot?start=admin_pwa_' + handoff.request_id)
+            await approve_handoff(handoff)
+            await pairing.locator('[data-action=approval]').click()
+            await expect(pairing.locator('[data-action=enroll]')).to_be_visible()
+
+            # Connection loss after grant issuance, before the single
+            # registration challenge reaches the server. Resumption may not
+            # issue a second challenge or repeat the approved grant.
+            async def unavailable_options(route):
+                await route.fulfill(status=503, json={'ok': False, 'error': 'synthetic_gateway_unavailable'})
+            await pairing.route('**/auth/passkey/register/options', unavailable_options)
+            await pairing.locator('[data-action=enroll]').click()
+            await expect(pairing.locator('.auth-panel [role=alert]')).to_have_text(labels['error'])
+            cookies = {row['name'].removeprefix('__Host-hskai_admin_'): row['value']
+                       for row in await pairing_ctx.cookies() if row['name'] in
+                       ('__Host-hskai_admin_approval', '__Host-hskai_admin_enroll')}
+            assert set(cookies) == {'enroll', 'approval'}
+            async with fixture.sessions() as db:
+                grant = await db.scalar(select(AdminPwaEnrollmentGrant).where(
+                    AdminPwaEnrollmentGrant.approval_id == handoff.request_id))
+                assert (grant.expires_at - grant.created_at).total_seconds() == 900
+                assert grant.consumed_at is None
+
+            # Restore only the two existing grant cookies, not the original,
+            # shorter-lived request cookie.
+            resumed_ctx, resumed = await recovery_page(cookies)
+            cdp = await resumed_ctx.new_cdp_session(resumed)
+            await cdp.send('WebAuthn.enable')
+            await cdp.send('WebAuthn.addVirtualAuthenticator', {'options': {
+                'protocol': 'ctap2', 'transport': 'internal', 'hasResidentKey': True,
+                'hasUserVerification': True, 'isUserVerified': True, 'automaticPresenceSimulation': True}})
+            calls.clear()
+            await resumed.goto(ORIGIN + '/admin/')
+            await expect(resumed.locator('.auth-panel')).to_contain_text(labels['ownerResumeEnrollmentHint'])
+            await resumed.locator('[data-action=enroll]').click()
+            await expect(resumed.locator('[data-action=signin]')).to_be_visible(timeout=15000)
+            assert not any(path.endswith('/auth/telegram/complete') for path in calls), calls
+            async with fixture.sessions() as db:
+                grant = await db.scalar(select(AdminPwaEnrollmentGrant).where(
+                    AdminPwaEnrollmentGrant.approval_id == handoff.request_id))
+                assert grant.consumed_at is not None
+
+            expired_handoff = await create_recovery_handoff()
+            await approve_handoff(expired_handoff)
+            async with fixture.sessions() as db:
+                expired = await finalize_google_admin_enrollment(
+                    db, request_id=expired_handoff.request_id, browser_proof=expired_handoff.browser_proof,
+                    settings_obj=settings, issue_passkey_grant=True)
+                assert expired.grant.recovery
+            async with fixture.sessions.begin() as db:
+                expired_row = await db.scalar(select(AdminPwaEnrollmentGrant).where(
+                    AdminPwaEnrollmentGrant.approval_id == expired_handoff.request_id))
+                expired_row.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+                expired_row.created_at = expired_row.expires_at - timedelta(minutes=15)
+            for case, hints in (('used', cookies), ('expired', {
+                    'enroll': expired.grant.token, 'approval': expired_handoff.browser_proof})):
+                _, blocked = await recovery_page(hints)
+                calls.clear()
+                await blocked.goto(ORIGIN + '/admin/')
+                await blocked.locator('[data-action=enroll]').click()
+                await expect(blocked.locator('.auth-panel [role=status]')).to_contain_text(labels['ownerRecoveryInvalid'])
+                await expect(blocked.locator('[data-action=google]')).to_have_text(labels['ownerRestartRecovery'])
+                assert not any(path.endswith('/auth/passkey/register/verify') for path in calls), calls
+                await blocked.screenshot(path=str(output / f'owner-recovery-link-{case}.png'))
+                await blocked.locator('[data-action=ownerReturnSignIn]').click()
+                await expect(blocked.locator('[data-action=signin]')).to_be_visible()
             await browser.close()
     finally:
         await engine.dispose()
-    print('Owner sign-in and security: mobile/desktop, explicit setup, signed other-key removal and last-key guard', flush=True)
+    print('Owner login/security/recovery: mobile and desktop, signed key removal, resumable single-use grant, invalid links', flush=True)
 
 
 async def complete_telegram_lesson_through_route(sessions):
