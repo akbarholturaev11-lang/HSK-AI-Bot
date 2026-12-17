@@ -18,6 +18,7 @@ from app.admin_api.pwa_mcp_resource import (
     verify_readonly_mcp_bearer, read_mcp_statistics_with_verified_token,
 )
 from app.db.models.admin_pwa_mcp import AdminPwaMcpAccessGrant
+from app.db.models.admin_pwa_authority import AdminPwaAuthority
 from app.db.models.user import User
 
 TOKEN = "M" * 64
@@ -33,6 +34,7 @@ class McpResourceTests(unittest.IsolatedAsyncioTestCase):
         self.engine = create_async_engine("sqlite+aiosqlite:///:memory:")
         async with self.engine.begin() as conn:
             await conn.run_sync(User.__table__.create)
+            await conn.run_sync(AdminPwaAuthority.__table__.create)
             await conn.run_sync(AdminPwaMcpAccessGrant.__table__.create)
         self.sessions = async_sessionmaker(self.engine, expire_on_commit=False)
         self.settings = SimpleNamespace(
@@ -68,6 +70,26 @@ class McpResourceTests(unittest.IsolatedAsyncioTestCase):
             for key, value in attributes.items():
                 setattr(row, key, value)
             await db.commit()
+
+    async def test_existing_read_only_bearer_follows_canonical_owner_without_telegram(self):
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = True
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = False
+        self.settings.admin_id_list = []
+        async with self.sessions.begin() as db:
+            user = await db.get(User, 1001)
+            user.telegram_id = None
+            db.add(AdminPwaAuthority(user_id=user.id, role="owner", granted_at=self.now,
+                                     granted_by_user_id=user.id))
+        actor = await self.verify()
+        self.assertEqual((actor.admin_user_id, actor.scope), (1001, SCOPE))
+        async with self.sessions.begin() as db:
+            (await db.get(AdminPwaAuthority, 1001)).revoked_at = self.now
+        self.assertIsNone(await self.verify())
+        self.settings.ADMIN_PWA_CANONICAL_OWNER_ENABLED = False
+        self.settings.ADMIN_PWA_LEGACY_OWNER_FALLBACK_ENABLED = True
+        self.settings.admin_id_list = [9001]
+        await self.change(User, telegram_id=9001)
+        self.assertIsNone(await self.verify())
 
     async def test_exact_resource_scope_hash_admin_and_consent(self):
         actor = await self.verify()

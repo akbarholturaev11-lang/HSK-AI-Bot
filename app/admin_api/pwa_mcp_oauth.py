@@ -21,7 +21,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.admin_api.pwa_approval import _utc
-from app.admin_api.pwa_sessions import _authorized_admin
+from app.admin_api.pwa_sessions import _authorized_pwa_owner
 from app.admin_api.pwa_step_up import _locked_session
 from app.admin_api.pwa_mcp_resource import _ready, _REQUIRED_RESOURCE, _ANALYTICS_SCOPE, _CLIENT_SHAPE
 from app.db.models.admin_pwa import AdminPwaSession
@@ -254,15 +254,19 @@ async def exchange_mcp_code(
                 return None
             sess = (await db.execute(select(AdminPwaSession).where(
                 AdminPwaSession.id == row.session_id,
-            ).with_for_update())).scalar_one_or_none()
+            ).with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
             if (sess is None or int(sess.user_id) != int(row.user_id)
                     or sess.revoked_at is not None or _utc(sess.expires_at) <= stamp
                     or sess.auth_method != "webauthn"):
                 return None
             user = (await db.execute(select(User).where(
                 User.id == row.user_id,
-            ).with_for_update())).scalar_one_or_none()
-            if not _authorized_admin(user, settings_obj):
+            ).with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
+            stamp = _utc(now or datetime.now(timezone.utc))
+            if not await _authorized_pwa_owner(db, user, settings_obj, now=stamp, lock=True):
+                return None
+            stamp = _utc(now or datetime.now(timezone.utc))
+            if min(_utc(sess.expires_at), _utc(row.expires_at)) <= stamp:
                 return None
             token = secrets.token_urlsafe(48)
             db.add(AdminPwaMcpAccessGrant(
