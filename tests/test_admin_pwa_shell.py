@@ -98,7 +98,8 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("row.access_state==='PRO_ACTIVE'?row.last_approved_plan_type:null",script)
         self.assertIn("row.access_state==='PRO_ACTIVE'?row.last_approved_payment_method:null",script)
         self.assertIn('userPlanMethod(row)', script)
-        self.assertIn("if(row.access_state==='TRIAL_ACTIVE')return 'Pro trial';", script)
+        self.assertIn("if(row.access_state==='TRIAL_ACTIVE')return t('userFilterTrial');", script)
+        self.assertIn("return t('FREE');", script)
         self.assertIn("type==='PRO_ACTIVE'||type==='TEMP_ACCESS'?'blue':'gray'", script)
         self.assertIn("esc(row.name||'—')", script)
         self.assertIn('.user-status-pill{', stylesheet)
@@ -239,7 +240,7 @@ class AdminPwaShellTests(unittest.IsolatedAsyncioTestCase):
     async def test_course_ab_sales_inline_metrics_replace_navigation_card(self):
         script=(await self.get('/admin/assets/app.js')).text
         css=(await self.get('/admin/assets/styles.css')).text
-        self.assertIn("courseCard(courseSalesCopy[locale]?.title||courseSalesCopy.uz.title,courseSalesStats())",script)
+        self.assertIn("courseCard(courseSalesCopy.title,courseSalesStats())",script)
         self.assertIn("api('analytics',{section:'experiments',period:'monthly',platform:'overall'})",script)
         self.assertIn("sales.arms?.control||!sales.arms?.treatment",script)
         self.assertIn("arm.matured>0?percent(arm.approval_rate):'—'",script)

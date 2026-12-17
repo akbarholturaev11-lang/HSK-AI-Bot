@@ -97,9 +97,9 @@ async def main():
     async with async_playwright() as pw:
         browser=await pw.chromium.launch(headless=True)
         try:
-            for width,height,filename in [
-                (1440,900,"mcp-consent-desktop.png"),
-                (390,844,"mcp-consent-iphone.png"),
+            for width,height,filename,old_locale in [
+                (1280,900,"mcp-consent-desktop.png","ru"),
+                (390,844,"mcp-consent-iphone.png","tj"),
             ]:
                 context=await browser.new_context(
                     viewport={"width":width,"height":height},service_workers="block",
@@ -109,6 +109,9 @@ async def main():
                     "path":"/","httpOnly":True,"secure":True,"sameSite":"Lax",
                 }])
                 await context.route("**/*",serve)
+                await context.add_init_script(
+                    script=f"localStorage.setItem('hsk-admin-locale','{old_locale}');",
+                )
                 page=await context.new_page()
                 errors=[];page.on("pageerror",lambda err:errors.append(str(err)))
                 await page.goto(ORIGIN+"/oauth/authorize?"+urlencode(QUERY))
@@ -121,18 +124,8 @@ async def main():
                 assert await page.evaluate(
                     "() => document.documentElement.scrollWidth <= window.innerWidth"
                 ),f"Horizontal overflow at width={width}"
-                await page.locator("#mcp-locale").select_option("ru")
-                await expect(page.locator("html")).to_have_attribute("lang","ru")
-                await expect(page.get_by_role("heading",level=1)).to_contain_text(
-                    "Разрешить доступ к статистике",
-                )
-                await page.locator("#mcp-locale").select_option("tj")
-                await expect(page.locator("html")).to_have_attribute("lang","tg")
-                await expect(page.get_by_role("heading",level=1)).to_contain_text(
-                    "Иҷозати дастрасӣ ба омор",
-                )
-                await page.locator("#mcp-locale").select_option("uz")
-                await expect(page.locator("html")).to_have_attribute("lang","uz")
+                await expect(page.locator("html")).to_have_attribute("lang","uz-Cyrl")
+                await expect(page.locator("#mcp-locale, .locale-select")).to_have_count(0)
                 assert not errors,errors
                 # Ensure only server-approved hidden form fields are present.
                 assert await page.locator('input[name="csrf"]').count()==1
@@ -145,6 +138,8 @@ async def main():
                 await expect(page.locator('[data-i18n=mcpSignIn]')).to_be_visible()
                 await expect(page.locator('a[href="/admin/"]')).to_have_attribute('target','_blank')
                 assert await page.locator('input[name="csrf"]').count()==0
+                await expect(page.locator("html")).to_have_attribute("lang","uz-Cyrl")
+                await expect(page.locator("#mcp-locale, .locale-select")).to_have_count(0)
                 await page.screenshot(path=str(output/("mcp-signin-"+str(width)+".png")),full_page=True)
                 await context.add_cookies([{
                     "name":"__Host-hskai_admin","value":COOKIE,"domain":"hskai.app",
@@ -155,15 +150,15 @@ async def main():
                 await page.locator('button[value="allow"]').click()
                 await expect(page.locator('[data-i18n=mcpRestart]')).to_be_visible()
                 assert await page.locator('#mcp-retry').count()==0
-                for locale in ('uz','ru','tj'):
-                    await page.locator('#mcp-locale').select_option(locale)
-                    assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                await expect(page.locator("html")).to_have_attribute("lang","uz-Cyrl")
+                await expect(page.locator("#mcp-locale, .locale-select")).to_have_count(0)
+                assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 await page.screenshot(path=str(output/("mcp-expired-"+str(width)+".png")),full_page=True)
                 assert not errors,errors
                 await context.close()
         finally:
             await browser.close()
-    print("MCP consent UI: 1440px desktop and 390px iPhone, UZ/RU/TJ labels, accessibility and overflow checks passed")
+    print("MCP consent UI: 1280px desktop and 390px iPhone, Uzbek Cyrillic only with legacy saved locales ignored, accessibility and overflow checks passed")
 
 
 if __name__=="__main__":

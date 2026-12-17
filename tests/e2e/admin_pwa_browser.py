@@ -374,13 +374,10 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
             await page.locator('[data-stats-tab=course]').click()
             for width in (1440,390):
                 await page.set_viewport_size({'width':width,'height':1000})
-                for language in ('uz','ru','tj'):
-                    if width==390:
-                        await page.locator('[data-action=more]').click()
-                        await page.locator('#drawerLocale').select_option(language)
-                    else:
-                        await page.locator('#locale').select_option(language)
-                    await page.locator('[data-advanced-analytics] summary').click()
+                for language in ('uz',):
+                    advanced=page.locator('[data-advanced-analytics]')
+                    if not await advanced.evaluate('(details) => details.open'):
+                        await advanced.locator('summary').click()
                     labels=await page.evaluate(f'window.HSKAI_ADMIN_I18N.{language}')
                     final=page.locator('#advancedAnalyticsBody .analytics-panel').first
                     await expect(final.locator('h2')).to_have_text(labels['analyticsLoopEvaluation'])
@@ -420,7 +417,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
                 assert saved.mode=='ab' and saved.veto and saved.for_time(datetime.now(timezone.utc)).mode=='off'
             assert not errors,errors
             await browser.close();await fixture.engine.dispose()
-            print('Learning Loop final: fixed SQL window/export, UZ/RU/TJ mobile/desktop, dirty/revert and real signed veto passed',flush=True)
+            print('Learning Loop final: fixed SQL window/export, Uzbek Cyrillic mobile/desktop, dirty/revert and real signed veto passed',flush=True)
             return
         if learning_loop_only:
             await expect(page.locator('.metric')).to_have_count(4)
@@ -433,13 +430,10 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
             await expect(page.locator('.stats-category-metrics .metric')).to_have_count(11)
             for width in (1440,390):
                 await page.set_viewport_size({'width':width,'height':1000})
-                for language in ('uz','ru','tj'):
-                    if width==390:
-                        await page.locator('[data-action=more]').click()
-                        await page.locator('#drawerLocale').select_option(language)
-                    else:
-                        await page.locator('#locale').select_option(language)
-                    await page.locator('[data-advanced-analytics] summary').click()
+                for language in ('uz',):
+                    advanced=page.locator('[data-advanced-analytics]')
+                    if not await advanced.evaluate('(details) => details.open'):
+                        await advanced.locator('summary').click()
                     labels=await page.evaluate(f"window.HSKAI_ADMIN_I18N.{language}")
                     loop=page.locator('#advancedAnalyticsBody .analytics-panel').nth(1)
                     await expect(loop.locator('h2')).to_have_text(labels['analyticsLearningLoop'])
@@ -548,11 +542,11 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.activity-bar')).to_have_count(7)
 
         await page.screenshot(path=str(output/'desktop-statistics.png'),full_page=True)
-        await page.locator('#locale').select_option('ru')
-        await expect(page.locator('html')).to_have_attribute('lang','ru')
-        await page.locator('#locale').select_option('tj')
-        await expect(page.locator('html')).to_have_attribute('lang','tg')
-        await page.locator('#locale').select_option('uz')
+        for width in (1280,390):
+            await page.set_viewport_size({'width':width,'height':1000})
+            await expect(page.locator('html')).to_have_attribute('lang','uz-Cyrl')
+            await expect(page.locator('.locale-select,#locale,#drawerLocale')).to_have_count(0)
+        await page.set_viewport_size({'width':1440,'height':1000})
         await page.locator('[data-action=platform]').click()
         await page.locator('[data-platform=iphone_pwa]').click()
         await expect(page.locator('#content .state-panel')).to_be_visible()
@@ -585,9 +579,9 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.user-table tr[data-user-row="1"] .user-duration')).not_to_have_text('—')
         await expect(page.locator('.user-table tr[data-user-row="1"] .user-selected-duration')).to_have_text('1 ой')
         await expect(page.locator('.user-table tr[data-user-row="1"] .user-payment-method')).to_have_text('Alipay')
-        await expect(page.locator('.user-table tr[data-user-row="1"] .user-status-pill')).to_have_text('Free')
+        await expect(page.locator('.user-table tr[data-user-row="1"] .user-status-pill')).to_have_text('Бепул')
         await expect(page.locator('.user-table tr[data-user-row="1"] .user-status-pill')).to_have_class('pill user-status-pill gray')
-        await expect(page.locator('.user-table tr[data-user-row="2"] .user-status-pill')).to_have_text('Pro trial')
+        await expect(page.locator('.user-table tr[data-user-row="2"] .user-status-pill')).to_have_text('Pro синови')
         await expect(page.locator('.user-table tr[data-user-row="2"] .user-status-pill')).to_have_class('pill user-status-pill amber')
         await expect(page.locator('.user-table tr[data-user-row="101"] .user-status-pill')).to_have_text('Pro')
         await expect(page.locator('.user-table tr[data-user-row="101"] .user-status-pill')).to_have_class('pill user-status-pill blue')
@@ -683,8 +677,8 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.user-table-wrap')).to_be_hidden()
         await expect(page.locator('.user-cards .user-card')).not_to_have_count(0)
         await expect(page.locator('.user-cards [data-user-detail="1"]')).to_contain_text('1 ой · Alipay')
-        await expect(page.locator('.user-cards [data-user-detail="1"] .user-status-pill')).to_have_text('Free')
-        await expect(page.locator('.user-cards [data-user-detail="2"] .user-status-pill')).to_have_text('Pro trial')
+        await expect(page.locator('.user-cards [data-user-detail="1"] .user-status-pill')).to_have_text('Бепул')
+        await expect(page.locator('.user-cards [data-user-detail="2"] .user-status-pill')).to_have_text('Pro синови')
         await expect(page.locator('.user-cards [data-user-detail="101"] .user-status-pill')).to_have_text('Pro')
         await expect(page.locator('.user-cards [data-user-detail="1"]')).to_contain_text('HSK AI’да')
         await page.locator('.mobile-tabs [data-action=more]').click()
@@ -696,7 +690,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.course-dashboard')).to_be_visible()
         await expect(page.locator('.course-subtabs [role="tab"]')).to_have_count(4)
         await page.locator('[data-course-tab="experiment"]').click()
-        await expect(page.locator('.course-panel').last).to_contain_text('A/B сотув натижалари')
+        await expect(page.locator('.course-panel').last).to_contain_text('А/Б сотув натижалари')
         await expect(page.locator('[data-course-stats]')).to_have_count(0)
         await expect(page.locator('.course-panel').last).not_to_contain_text('Статистикани очиш')
         assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -705,17 +699,12 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await page.locator('[data-course-tab="tracks"]').click()
         await page.locator('.mobile-tabs [data-route=users]').click()
         await page.screenshot(path=str(output/'mobile-users.png'),full_page=True)
-        for language in ('uz','ru','tj'):
-            if language!='uz':
-                await page.locator('[data-action=more]').click()
-                await page.locator('#drawerLocale').select_option(language)
+        for language in ('uz',):
             await page.locator('.user-cards [data-user-detail="1"]').click()
             await expect(page.locator('#profilePayments article')).to_have_count(10)
             await page.screenshot(path=str(output/f'mobile-user-profile-{language}.png'),full_page=True)
             assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             await page.locator('.drawer-close').click()
-        await page.locator('[data-action=more]').click()
-        await page.locator('#drawerLocale').select_option('uz')
         await page.locator('[data-route=stats]').last.click()
         await expect(page.locator('[data-stats-tab]')).to_have_count(7)
         await expect(page.locator('.stats-category-metrics .metric')).to_have_count(8)
@@ -745,7 +734,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await expect(page.locator('.stats-category-metrics .metric')).to_have_count(3)
         await page.locator('[data-stats-tab=money]').click()
         await expect(page.locator('.stats-category-metrics .metric')).to_have_count(8)
-        await expect(page.locator('.analytics-panel').last).to_contain_text(await page.evaluate("new Intl.NumberFormat('uz',{maximumFractionDigits:8}).format(0.025)+' USD'"))
+        await expect(page.locator('.analytics-panel').last).to_contain_text(await page.evaluate("new Intl.NumberFormat('uz-Cyrl',{maximumFractionDigits:8}).format(0.025)+' АҚШ доллари'"))
         await page.locator('[data-stats-tab=sources]').click()
         await expect(page.locator('.stats-category-content .analytics-panel')).to_have_count(3)
         await page.locator('[data-stats-tab=report]').click()
@@ -768,11 +757,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await page.screenshot(path=str(output/'mobile-statistics-details.png'),full_page=True)
         for width in (390,1440):
             await page.set_viewport_size({'width':width,'height':1000})
-            for language in ('uz','ru','tj'):
-                if width==390:
-                    await page.locator('[data-action=more]').click()
-                    await page.locator('#drawerLocale').select_option(language)
-                else:await page.locator('#locale').select_option(language)
+            for language in ('uz',):
                 for section in ('overview','course','platform','funnel','money','sources','report'):
                     await page.locator('[data-stats-tab='+section+']').click()
                     await expect(page.locator('.stats-category-content')).to_be_visible()
@@ -810,9 +795,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         # not-applicable metric shows a localized state, never a number or zero.
         await page.set_viewport_size({'width':390,'height':844})
         state_cells="[...document.querySelectorAll('#content [data-state] .metric-value,#content [data-state].stat-info-row strong,#content .analytics-state')].map(e=>e.textContent)"
-        for language in ('uz','ru','tj'):
-            await page.locator('[data-action=more]').click()
-            await page.locator('#drawerLocale').select_option(language)
+        for language in ('uz',):
             labels=await page.evaluate(f"window.HSKAI_ADMIN_I18N.{language}")
             states={labels[key] for key in ('analyticsStateNoData','analyticsStateNotInstrumented','analyticsStateNotAudited','analyticsStateNotApplicable','analyticsStateDetailLimited')}
             # The loading panel is also a .state-panel: wait for each read to settle, or
@@ -913,8 +896,6 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         await page.locator('[data-action=platform]').click()
         await page.locator('[data-platform=overall]').click()
         await page.set_viewport_size({'width':390,'height':844})
-        await page.locator('[data-action=more]').click()
-        await page.locator('#drawerLocale').select_option('uz')
 
         assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         await page.locator('[data-route=payments]').last.click()
@@ -1085,22 +1066,14 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
             else:
                 await page.locator('.sidebar [data-action=mcpConnections]').click()
             await expect(page.locator('[data-mcp-revoke]')).to_be_visible()
-        async def set_mcp_locale(locale,width):
-            if width<760:
-                await page.locator('[data-action=more]').click()
-                await page.locator('#drawerLocale').select_option(locale)
-            else:
-                await page.locator('#locale').select_option(locale)
         for width in (1440,390):
             await page.set_viewport_size({'width':width,'height':900})
-            for locale in ('uz','ru','tj'):
-                await set_mcp_locale(locale,width)
+            for locale in ('uz',):
                 await open_connections(width)
                 assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 await expect(page.locator('.mcp-client-name')).to_contain_text('synthetic-browser-client')
                 await page.screenshot(path=str(output/f'mcp-history-{width}-{locale}.png'),full_page=True)
                 await page.keyboard.press('Escape')
-        await set_mcp_locale('uz',390)
         await open_connections(390)
         async with fixture.sessions() as db:
             assert await verify_readonly_mcp_bearer(db,authorization='Bearer '+token.token,settings_obj=settings)
@@ -1136,7 +1109,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         }""")
         await expect(page.locator('[data-action=signin]')).to_be_visible(timeout=15000)
         assert 'QA account' not in await page.locator('body').inner_text()
-        assert await page.evaluate('Object.keys(localStorage)')==['hsk-admin-locale']
+        assert await page.evaluate('Object.keys(localStorage)')==[]
         assert not await page.evaluate('window.cspFailures')
         assert not errors,errors
         # Synthetic approved OIDC/Bot proof is seeded by existing services;
@@ -1181,7 +1154,7 @@ async def browser_checks(output, *, learning_loop_only=False, learning_loop_fina
         assert not errors,errors
         await browser.close()
     await fixture.engine.dispose()
-    print('Browser: real virtual WebAuthn registration/login + approval/rejection/cancellation, lost-response no-retry, receipt gating, locales, mobile/desktop, XSS, offline/revocation passed')
+    print('Browser: real virtual WebAuthn registration/login + approval/rejection/cancellation, lost-response no-retry, receipt gating, Uzbek Cyrillic, mobile/desktop, XSS, offline/revocation passed')
 
 
 async def worker_checks(output):
@@ -1372,9 +1345,8 @@ async def attachment_browser_checks(output):
                 await expect(page.locator(f'[data-inbox-attachment][data-attachment-source={source}]')).to_have_count(1)
             async def loaded():
                 await wait_js(page,"() => {const i=document.querySelector('.inbox-attachment-image');return i?.complete&&i.naturalWidth===320;}")
-            for locale in ('uz','ru','tj'):
+            for locale in ('uz',):
                 await page.set_viewport_size({'width':1440,'height':1000})
-                await page.locator('#locale').select_option(locale)
                 assert await page.locator('.inbox-attachment-image').count()==0
                 for source in ('bot','release','android'):
                     await view_source(source)
@@ -1404,14 +1376,14 @@ async def attachment_browser_checks(output):
                 assert await page.evaluate('qaURLs.length===qaRevoked.length')
                 await page.keyboard.press('Escape')
             assert [call.args[0] for call in telegram.get_file.await_args_list]==[
-                'private-file-never-returned','private-release-image']*3
+                'private-file-never-returned','private-release-image']
             # Server retention is rechecked after the list was loaded.
             await view_source('android')
             async with fixture.sessions() as db:
                 await db.execute(update(AdminPwaNativeReport).values(expires_at=now-timedelta(seconds=1)))
                 await db.commit()
             await native_button.click()
-            await expect(page.locator('.inbox-attachment [role=status]')).to_have_text('Ин маълумот ҳоло дастрас нест')
+            await expect(page.locator('.inbox-attachment [role=status]')).to_have_text('Бу маълумот ҳали мавжуд эмас')
             assert await page.locator('.inbox-attachment-image').count()==0
             async with fixture.sessions() as db:
                 await db.execute(update(AdminPwaNativeReport).values(expires_at=now+timedelta(days=1)))
@@ -1420,7 +1392,7 @@ async def attachment_browser_checks(output):
             for failure in ('unavailable','wrong_type'):
                 await native_button.click();mode=failure
                 await native_button.click()
-                await expect(page.locator('.inbox-attachment [role=status]')).to_have_text('Ин маълумот ҳоло дастрас нест')
+                await expect(page.locator('.inbox-attachment [role=status]')).to_have_text('Бу маълумот ҳали мавжуд эмас')
                 assert await page.locator('.inbox-attachment-image').count()==0
             await native_button.click();mode='delayed'
             await native_button.click();await asyncio.wait_for(started.wait(),10)
@@ -1445,11 +1417,11 @@ async def attachment_browser_checks(output):
             await expect(page.locator('.auth-panel')).to_be_visible()
             assert await page.locator('.inbox-attachment-image').count()==0
             assert await page.evaluate('qaURLs.length===qaRevoked.length')
-            assert await page.evaluate('Object.keys(localStorage)')==['hsk-admin-locale']
+            assert await page.evaluate('Object.keys(localStorage)')==[]
             assert not errors,errors
             assert not await page.evaluate('cspFailures')
             await browser.close()
-        print('Private Inbox images: Android JPEG + Bot WebP + Release PNG through actual decoder, UZ/RU/TJ 1440/390, failure/cancel/offline/pagehide cleanup passed')
+        print('Private Inbox images: Android JPEG + Bot WebP + Release PNG through actual decoder, Uzbek Cyrillic 1440/390, failure/cancel/offline/pagehide cleanup passed')
     finally:
         release.set()
         await fixture.engine.dispose()
@@ -1530,13 +1502,9 @@ async def export_browser_checks(output):
             original_time=None
             for width in (1440,390):
                 await page.set_viewport_size({'width':width,'height':1000 if width==1440 else 844})
-                for language in ('uz','ru','tj'):
-                    if width==1440:await page.locator('#locale').select_option(language)
-                    else:
-                        await page.locator('[data-action=more]').click()
-                        await page.locator('#drawerLocale').select_option(language)
+                for language in ('uz',):
                     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-                    # Locale change can asynchronously re-render the button:
+                    # A viewport update can asynchronously re-render the button:
                     # a one-shot evaluate may catch a detached node (height 0).
                     # Wait for a connected, visible 44px hit target instead of
                     # weakening the accessibility requirement.
@@ -1566,7 +1534,7 @@ async def export_browser_checks(output):
             assert rows and all(row['generated_at']==original_time for row in rows)
             assert 'denominator' in next(row['definition'] for row in rows if row['metric']=='registration_conversion.percent')
             await wait_js(page,'() => qaURLs.length===qaRevoked.length')
-            assert len(calls)==len(downloads)==7
+            assert len(calls)==len(downloads)==3  # Two viewport JSON exports and one CSV.
             assert all(headers['origin']==ORIGIN and headers['content-type']=='application/json' for _,headers in calls)
             baseline=len(downloads)
             for mode in ('failure','wrong_type','oversized'):
@@ -1575,7 +1543,7 @@ async def export_browser_checks(output):
                 await expect(page.locator('[data-export-format=json]')).to_be_enabled()
                 assert len(downloads)==baseline
             await page.set_viewport_size({'width':1440,'height':1000})
-            for cancel in ('route','locale','offline','pagehide'):
+            for cancel in ('route','offline','pagehide'):
                 mode='normal'
                 await page.reload();await authenticate_fresh_launch(page)
                 await page.locator('[data-route=stats]').first.click()
@@ -1587,7 +1555,6 @@ async def export_browser_checks(output):
                 await asyncio.wait_for(started.wait(),5)
                 await expect(page.locator('[data-export-format=json]')).to_be_disabled()
                 if cancel=='route':await page.locator('[data-route=users]').first.click()
-                elif cancel=='locale':await page.locator('#locale').select_option('uz' if await page.locator('#locale').input_value()!='uz' else 'ru')
                 else:await page.evaluate('(name) => window.dispatchEvent(new Event(name))',cancel)
                 release.set();await asyncio.wait_for(finished.wait(),5)
                 assert len(downloads)==baseline
@@ -1615,7 +1582,7 @@ async def export_browser_checks(output):
             await wait_js(page,'() => qaURLs.length===qaRevoked.length')
             assert not errors,errors
             await browser.close()
-        print('Statistics and feedback downloads: ASGI, WebAuthn, locales, PII limits and cancellation passed')
+        print('Statistics and feedback downloads: ASGI, WebAuthn, Uzbek Cyrillic, PII limits and cancellation passed')
     finally:
         release.set()
         await fixture.engine.dispose()
@@ -1669,10 +1636,7 @@ async def access_grant_browser_checks(output):
                 await wait_step_up(page)
             for width in (1440,390):
                 await page.set_viewport_size({'width':width,'height':1000 if width==1440 else 844})
-                for language in ('uz','ru','tj'):
-                    if width==1440:await page.locator('#locale').select_option(language)
-                    else:
-                        await page.locator('[data-action=more]').click();await page.locator('#drawerLocale').select_option(language)
+                for language in ('uz',):
                     await prepare()
                     assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                     await page.screenshot(path=str(output/f'access-confirm-{width}-{language}.png'),full_page=True)
@@ -1681,7 +1645,7 @@ async def access_grant_browser_checks(output):
             await prepare();await finish_step_up(page)
             # Inline profile already displays the "10 days" preset; it cannot
             # signal a completed write. Wait for the server-backed success drawer.
-            granted_title = await page.evaluate('window.HSKAI_ADMIN_I18N.tj.accessGranted')
+            granted_title = await page.evaluate('window.HSKAI_ADMIN_I18N.uz.accessGranted')
             await expect(page.locator('#drawerTitle')).to_have_text(granted_title)
             await expect(page.locator('.save-success-drawer .saved-animation')).to_be_visible(timeout=15000)
             await expect(page.locator('[data-action=executeAccess]')).to_have_count(0)
@@ -1704,7 +1668,7 @@ async def access_grant_browser_checks(output):
             async with fixture.sessions() as db:assert await db.scalar(select(func.count()).select_from(AdminPwaCommandAudit))==2
             assert not errors,errors
             await browser.close()
-        print('Manual access: real WebAuthn signatures, canonical native target, UZ/RU/TJ 1440/390 confirmations/cancel, stale snapshot and lost-response no-retry passed')
+        print('Manual access: real WebAuthn signatures, canonical native target, Uzbek Cyrillic 1440/390 confirmations/cancel, stale snapshot and lost-response no-retry passed')
     finally:await fixture.engine.dispose()
 
 
@@ -1728,7 +1692,7 @@ async def diagnostic_browser_checks(output):
     async with diagnostic_browser_sessions() as sessions:
         await diagnostic_browser_chain(output, sessions)
     print('Diagnostic Inbox: real Android bearer intake, ' + ('PostgreSQL' if PG_URL else 'SQLite') +
-          ', virtual WebAuthn, Fixed and reopened detail in UZ/RU/TJ passed')
+          ', virtual WebAuthn, Fixed and reopened detail in Uzbek Cyrillic passed')
 
 
 async def diagnostic_browser_chain(output, sessions):
@@ -1801,18 +1765,19 @@ async def diagnostic_browser_chain(output, sessions):
         resolves = [body for path, body in calls if path.endswith('/inbox/triage') and body['operation'] == 'resolve']
         assert len(resolves) == 1 and 'fix_kind' not in resolves[0]
         await occurrence()
-        for lang, label in (('uz','Тузатилган хато яна такрорланди'),
-                            ('ru','Исправленная ошибка повторилась'),
-                            ('tj','Хатои ислоҳшуда боз такрор шуд')):
-            await page.evaluate('(lang) => localStorage.setItem("hsk-admin-locale", lang)', lang)
+        label='Тузатилган хато яна такрорланди'
+        for legacy_locale in ('ru','tj'):
+            await page.evaluate('(lang) => localStorage.setItem("hsk-admin-locale", lang)', legacy_locale)
             await page.goto(ORIGIN + '/admin/?inbox=diagnostic')
             await authenticate_fresh_launch(page)
+            await expect(page.locator('html')).to_have_attribute('lang','uz-Cyrl')
+            await expect(page.locator('.locale-select,#locale,#drawerLocale')).to_have_count(0)
             await expect(row).to_contain_text(label)
-            await page.screenshot(path=str(output / f'diagnostic-list-{lang}.png'))
+            await page.screenshot(path=str(output / f'diagnostic-list-saved-{legacy_locale}.png'))
             await row.click()
             await expect(page.locator('.inbox-details')).to_contain_text(label)
             await expect(page.locator('#overlay button:visible')).to_have_count(2)
-            await page.screenshot(path=str(output / f'diagnostic-detail-{lang}.png'))
+            await page.screenshot(path=str(output / f'diagnostic-detail-saved-{legacy_locale}.png'))
         assert not errors, errors
         await browser.close()
 
@@ -1823,7 +1788,7 @@ async def diagnostic_precision_checks(output):
         await diagnostic_precision_chain(output, sessions)
     print('Diagnostic precision: real handoff page and first-party script error, ' +
           ('PostgreSQL' if PG_URL else 'SQLite') +
-          ', verified source link and last-sample detail in UZ/RU/TJ at 390 px passed')
+          ', verified source link and last-sample detail in Uzbek Cyrillic at 390 px passed')
 
 
 async def diagnostic_precision_chain(output, sessions):
@@ -1947,16 +1912,9 @@ async def diagnostic_precision_chain(output, sessions):
         copy = {
             'uz': ('Охирги юборилган намуна', 'Хато номи', 'Тур хатоси',
                    'Мавжуд бўлмаган ёки аниқланмаган қийматнинг хоссасига мурожаат', 'Код манзили', 'Қайд этилмаган', 'Ҳавола хатоси'),
-            'ru': ('Последний присланный образец', 'Имя исключения', 'Ошибка типа',
-                   'Обращение к свойству null или undefined', 'Место в коде', 'Не зафиксировано', 'Ошибка ссылки'),
-            'tj': ('Намунаи охирини фиристода', 'Номи истисно', 'Хатои навъ',
-                   'Муроҷиат ба хосияти null ё undefined', 'Ҷой дар код', 'Сабт нашудааст', 'Хатои истинод'),
         }
-        unknown = {'uz': 'Номаълум', 'ru': 'Неизвестно', 'tj': 'Номаълум'}
+        unknown = {'uz': 'Номаълум'}
         for lang, (sample, name, category, reason, where, missing, old_category) in copy.items():
-            await page.goto(ORIGIN + '/admin/?inbox=diagnostic')
-            await authenticate_fresh_launch(page)
-            await page.evaluate('(lang) => localStorage.setItem("hsk-admin-locale", lang)', lang)
             await page.goto(ORIGIN + '/admin/?inbox=diagnostic')
             await authenticate_fresh_launch(page)
             rows = page.locator('[data-inbox-open^="diagnostic:"]')
