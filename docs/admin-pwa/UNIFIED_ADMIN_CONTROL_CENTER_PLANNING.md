@@ -1405,5 +1405,68 @@ uses the Telegram Bot adapter (`app/admin_api/pwa_outbound.py:141–144`,
 not an operating capability proved here. Existing transactional delivery and
 separate discount path stay unchanged.
 
-**1.4.3 gate.** No authorized staging measurement in this pass. p95 and
-query counts remain unmeasured; do not run the baseline against production.
+**1.4.3 — open, deferred by the owner (2026-12-17, 17:49 Asia/Shanghai).**
+No reachable isolated staging was verified. p95 and query counts remain
+unmeasured. Resume with verified staging access; live-release performance
+gates are not waived. No production substitute or provisioning.
+
+## 16.8 D26 artifact ledger — Slice A
+
+W0 1.5.1 · 2026-12-17 · task IDs/order from the execution plan
+`fe40518e1`. Owners rechecked on main `7a54c604f`; the stacked changes
+before this section are documentation only. Use this as the §12.3 diff
+allowlist, not as proof that the changes exist or permission to deploy.
+
+**Budget for the 37 planned units below:** zero new tables, columns, migrations,
+routers/route families, services, queues, polling jobs, dependencies or paid
+resources. Extend the existing typed readers/signed commands and UI owners.
+Keep the same passkey proof, locked write and `AdminPwaCommandAudit` boundary;
+do not introduce a generic settings patcher.
+Rows say which additions are proposed inside those owners; tests and notes
+are not runtime resources. If an existing owner cannot safely express a
+required operation, stop and justify the minimum exception under D26 before
+writing it. The later §3.1/§5.3 structural proposals are not authorized here.
+
+| Task | New artifact or minimum change | Reused owner (current source) | Why needed / scope limit |
+|---|---|---|---|
+| 2.10.1 | Revised Uzbek Cyrillic admin values; temporary conversion helper and review pairs outside the repo | `localization/ui/uz/miniapp.json`, `scripts/i18n_build_all_catalogs.py` | O13; preserve learner copy, interpolation, links and allowed product names. |
+| 2.10.2 | None committed; human review evidence and corrections in the same source | Admin Uzbek catalog and BROWSER_UI_CONTRACT one-line hints | Catch wrong loanwords or transliteration without a second catalog. |
+| 2.10.3 | Admin keys for close, logout, retry and loading; regenerate single-locale `catalog.js`; remove old RU/TJ admin-only keys | `scripts/i18n_build_miniapp_catalogs.py:159–168`, locale source files | Stop depending on learner labels; preserve learner UZ/RU/TJ fields. No alternate loader. |
+| 2.10.4 | Remove selector and saved admin locale; adjust existing shell/MCP markup and copy | `app/static/admin-pwa/app.js`, `index.html`, `mcp-consent.html`, `mcp-consent.js`, `mcp-status.html` | One locale across all existing browser surfaces; no learner setting changes. |
+| 2.10.5 | Updated operator push, Inbox and manifest copy | `app/admin_api/pwa_push*.py`, `pwa_inbox*.py`, `pwa_bootstrap.py:104–116` | O13 includes operator notifications/install metadata; do not change dispatch or translated learner notices. |
+| 2.10.6 | New `tests/test_admin_pwa_single_locale.py`; adapt existing browser/feedback/monitoring assertions | Existing generated catalog and admin test suites | Enforce one locale plus Latin allowlist without weakening semantic cases. |
+| 2.11.1 | None committed; disposable color inventory in PR evidence | `app/static/admin-pwa/styles.css` | Find literal overrides before applying O14. No theme generator. |
+| 2.11.2 | O14 `:root` variables and temporary compatibility aliases | Existing Admin PWA `styles.css` root | Single deep-navy palette; no theme toggle or page redesign. |
+| 2.11.3 | Replace literals in existing shell/sidebar/mobile/loading/auth styles | Admin PWA shell CSS and `tests/e2e/admin_pwa_browser.py` | Preserve geometry and interaction while changing colors. |
+| 2.11.4 | Replace literals in button, input, selector and focus styles | Existing control CSS and `tests/e2e/admin_pwa_ui_cleanup_browser.py` | Increase consistency/contrast, no new component system. |
+| 2.11.5 | Replace literals in cards, panels, tables and charts | Existing content CSS/browser suite | Keep existing data/projections and layout. |
+| 2.11.6 | Replace literals in editor/preview/state/Inbox/receipt/MCP styles | Existing Admin PWA `styles.css` and MCP consent styles; settings browser suite | Preserve confirmation, offline and uncertain-result behavior. |
+| 2.11.7 | Recolor existing HTML metadata, served manifest and JS usages | `app/static/admin-pwa/index.html`, `app.js`, `app/admin_api/pwa_bootstrap.py:104–116` | Same system chrome and JS palette; no separate manifest. |
+| 2.11.8 | Color-literal and WCAG contrast regression assertions; remove transition aliases | Existing shell/theme tests and O14 tokens | Prevent palette drift; no runtime contrast service. |
+| 2.1.1 | Short legacy freeze section | `docs/admin-pwa/BROWSER_UI_CONTRACT.md`, §16.5 inventory | Keep new work in Admin PWA; preserve approved Telegram exceptions. |
+| 2.1.2 | New `tests/test_admin_legacy_freeze.py` | Current legacy HTTP declarations and Bot callback prefixes from §16.5 | Reject a growing legacy mutation surface; no runtime scanner. |
+| 2.2.1 | Typed `ad_placements` read/change in existing settings routes; v2 payload/revision | `app/admin_api/pwa_settings.py:363–371`, `AdPlacementService`, existing `AD_PLACEMENTS_KEY` in `bot_settings` | One placement authority, seven-day counters and exact signed save; empty clients must not widen scope. |
+| 2.2.2 | Marketing row and placement editor/counters in existing drawer | Admin PWA `app.js` editor, existing admin localization, signed settings flow | Edit enabled state, clients and caps; show read-only counters. Desktop remains read-only. |
+| 2.2.3 | Remove obsolete editable controls; keep legacy read-only view | `app/static/admin.html` and the freeze suite | Avoid two editors while cutover is pending. |
+| 2.3.1 | Bounded risk report and typed `trial_revoke` command in existing limits routes | `app/admin_api/pwa_limits.py:196–204`, `TrialRiskService.report`, `ProTrialService.revoke` | Risk/revoke parity on canonical account; use the existing recorded trial, not a parallel access check. |
+| 2.3.2 | Risk rows and reason action in existing Course/Trial editor | Admin PWA `app.js`, limits drawer and settings browser suite | Show and revoke the exact selected trial; no second screen/confirmation policy. |
+| 2.4.1 | Typed `settings` read/change in existing partners routes | `app/admin_api/pwa_partners.py:255–261`, `PartnerService` and its seven existing `bot_settings` keys | Validate and lock existing commission/rate keys, not create a partner ledger or rewrite credits. |
+| 2.4.2 | One partner rates editor | Existing Partners UI, admin catalog and signed drawer | Make the seven supported fields available; Save only when changed. |
+| 2.4.3 | **Gated NXT-015: no artifact authorized in Slice A baseline** | Existing Partners UI/service; recheck NXT-015 only after its owner start | Creator review, one-time Pro and thresholds are not funded or implemented by this ledger. |
+| 2.5.1 | Typed `fx_auto` and `fx_rate` operations/read projection in the existing price routes | `app/admin_api/pwa_subscription_prices.py:234–242`, `SubscriptionCurrencyService` and existing settings | Restore legacy FX parity without changing price/QR rows or buying a rate feed. |
+| 2.5.2 | Auto/manual/source group in existing Prices editor | Payments/Prices drawer and admin catalog | Distinguish selected mode from actual rate source; no additional screen. |
+| 2.6.1 | None committed beyond research evidence | Legacy `app/bot/handlers/admin.py` edit and Mini App add; `pwa_portfolio.py`; `PortfolioService.get_manual_transaction` | Identify exact missing operation and provider boundary; stop on provider mutation. |
+| 2.6.2 | Only the proven manual correction operation(s) in existing portfolio routes and revision check | `app/admin_api/pwa_portfolio.py:165–171`, `PortfolioService.update_manual_transaction`, existing `PortfolioTransaction` | No second ledger; provider-created entries remain immutable with 409. Depends on 2.6.1. |
+| 2.6.3 | Manual edit controls and provider read-only label in existing Ledger drawer | Payments/Ledger editor and admin catalog | Expose only authorized corrections; no parallel history UI. |
+| 2.7.1 | Bounded `learner_lifecycle_for` read helper and same-state tests | `app/admin_api/pwa_analytics_learning.py:191–212` and `test_learner_lifecycle.py` | Reuse aggregate lifecycle rules for one account; no stored duplicate metric. |
+| 2.7.2 | Move streak calculation into the existing shared service | `app/main.py:1833`, `app/services/course_gamification_service.py:89`, legacy callers | Same visible streak across existing surfaces; no separate streak state. |
+| 2.7.3 | Add lifecycle/streak values to existing user-detail response; retain verified platform fields | `app/admin_api/pwa_read.py:316,518–520` | Use bounded account read, not another profile endpoint. Keep unknown transport explicit. |
+| 2.7.4 | Profile header fields and one primary direct-message action; remove overflow duplicate | Existing Admin PWA profile/editor and `pwa_outbound.py` direct action | Expose the same canonical-recipient flow once, without changing delivery authority. |
+| 2.8 | Document existing audio management exclusion in browser contract and §16.5 | O10 and legacy learner audio playback paths | Do not add a replacement uploader or change playback. |
+| 2.9.1 | None runtime; exact parity/exclusion evidence | §16.5 crosswalk and existing regression suites | No cutover with open rows. Android release, rollout and feedback-linked reply remain open. |
+| 2.9.2 | Owner-confirmed removal date only | O2 and §2.9 cutover gate | Separate authorization after parity; this ledger does not schedule removal. |
+| 2.9.3 | Reversible legacy removals, existing `/admin.html` redirects, updated freeze/receipt tests | Existing `app/main.py`, legacy Admin HTML/Bot and shared payment-review service | No new router. Keep Telegram notifications and `admin_payment:*`, the O3 approval bridge and learner consumers. Requires 2.9.1–2 signoff. |
+
+**Verification boundary:** runtime parity, each task's specified tests,
+mandatory CI and owner release checks stay required. This ledger does not
+close any Slice A row or the deferred staging baseline.
