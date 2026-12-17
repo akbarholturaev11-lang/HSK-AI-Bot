@@ -1366,3 +1366,44 @@ iPhone is the second passkey device; it has not been enrolled here. Recovery
 grant: 15 minutes and one use. Ordinary enrollment remains 3 minutes.
 O4: HSK AI owner-only; MCP read-only; future Shop-only roles grant no HSK AI
 rights. This records the decision only; no runtime change or activation.
+
+## 16.7 Baseline evidence — private media and supported surfaces
+
+### 1.4.1 Media storage map (2026-12-17)
+
+Source-only at main `cb182ac12`; no service, provider, account or production
+storage queried. Provider media references and database records are not bytes.
+
+| Media | Where bytes and references live now | Owner check and code path | Retention, replacement or deletion |
+|---|---|---|---|
+| Payment receipt screenshots | Telegram Bot media; `Payment.screenshot_file_id` stores the reference. The Admin PWA proxies decoded raster bytes through bounded memory, with no file or R2 write. | `app/main.py:957–960` injects Bot fetch into `app/admin_api/pwa_payment_receipts.py:19–39,45–86`. Current admin session, pending payment with resolved payer and exact **reference** digest, rechecked after provider IO. | Preview is only while pending; review does not itself delete the bytes. Account deletion clears receipt references on retained financial rows and removes non-retained payment rows (`app/repositories/user_repo.py:547–572`); no Telegram byte TTL/purge proven. |
+| Payment QR images | Telegram photo in the submitting admin's Bot chat; `PaymentQrCode.file_id` is stored for the exact method, plan, scope, amount and currency. No QR blob in SQL, `/data` or R2. | `app/main.py:858–860`; `app/admin_api/pwa_payment_qr.py:135–217,220–247,277–375`: WebAuthn admin session, signed passkey command on the target revision/bytes and post-upload lock/recheck. Read projects QR availability, not raw provider ID. | Keep previous reference until atomic save. Failed upload/commit can clean up a new Telegram message; commit-error compensation requires a fresh unreferenced result, and preserves on uncertainty. No timed purge of old QR bytes shown (`pwa_payment_qr.py:250–274,303–316,376–383`). |
+| Partner payout proof | Telegram photo in the staging admin's private Bot chat. `AdminPwaPayoutProof.provider_file_id` stores a staging reference, then a paid payout retains `PartnerPayout.proof_screenshot_file_id`. Preview proxies bounded bytes. | `app/main.py:924–937`; `app/admin_api/pwa_payout_completion.py:76–135,154–206,258–288`: same canonical actor/session/payout, valid owned proof, payout reservation at upload/commit and signed completion. Preview rechecks ownership/revision after IO. | 15-minute staging reference; bounded opt-in `scripts/admin_pwa_payout_proof_retention.py` removes expired metadata only (`pwa_payout_completion.py:209–214`). Paid proof reference, audit/notice and Telegram image remain; no upstream byte TTL proven. |
+| Campaign attachment staging | Temporary local raster/video processing only; final photo/video in the uploading admin's private Bot chat. `AdminPwaCampaignAsset.provider_file_id` is metadata. Browser previews its local file and can read owned staging metadata, not provider bytes. | `app/main.py:913–922`; `app/admin_api/pwa_campaign_assets.py:76–131,183–240,258–277`: same current actor/session, ready, unexpired, exact digest when used. Signed ad/release commands lock and consume the asset (`pwa_marketing.py:889–897`, `pwa_campaigns.py:504–513`). | Temporary directory is scoped to upload; draft asset usable for 15 minutes. Opt-in `scripts/admin_pwa_campaign_asset_retention.py` deletes expired metadata only after age ≥ 1 hour for upload quota accounting (`pwa_campaign_assets.py:167–176`), not the provider file or linked campaign media. |
+
+**Separate stores, not substitutes.** Learner-facing course creatives and app
+promo media use `MEDIA_ROOT` or the mounted volume (historically `/data`), with
+a local fallback (`app/services/course_ad_service.py:28–38`,
+`app/services/desktop_app_promo_settings_service.py:14–22`; mount history in
+[the handoff record](../TELEGRAM_PWA_ANDROID_HANDOFF_CONTEXT.md)).
+The Admin R2 module stores bounded private statistics/feedback snapshots,
+not these media bytes (`app/admin_api/pwa_r2_aggregate_store.py:68–109`).
+Neither demonstrates a reusable private, independently reachable media store
+for these four paths. Retain existing references and lifecycle semantics;
+storage selection remains a separate §4.1.1 gate. No cleanup scheduled or run.
+
+### 1.4.2 Approved capability boundaries (O7/O8)
+
+For messages and ads, **Android is one selectable leaf** covering Play and
+Direct; a Play/Direct split is read-only reporting only where the server
+verifies distribution, otherwise unknown. `app/services/ad_placement_service.py:49–62`
+already defines one Android ad client. For message delivery **Telegram means
+the Bot chat**, not the Mini App as another destination. This does not change
+Mini App UI or its ad eligibility. Ordinary current admin outbound still
+uses the Telegram Bot adapter (`app/admin_api/pwa_outbound.py:141–144`,
+`app/main.py:871–885`); selected multi-platform delivery is a later §5 task,
+not an operating capability proved here. Existing transactional delivery and
+separate discount path stay unchanged.
+
+**1.4.3 gate.** No authorized staging measurement in this pass. p95 and
+query counts remain unmeasured; do not run the baseline against production.
