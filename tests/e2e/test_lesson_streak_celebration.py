@@ -97,7 +97,7 @@ def test_streak_day_follows_the_result_then_keeps_the_next_step(page, checkpoint
     expect(page.locator('.mo-count')).to_have_class(re.compile(r'\broll\b'), timeout=7000)
     expect(page.locator('.mo-label')).to_have_text('kun ketma-ket!')
     # 6 % 4 == 2: the panda is proud.
-    expect(page.locator('.mo-bubble')).to_have_text('Sizdan faxrlanaman!', timeout=7000)
+    expect(page.locator('.mo-line')).to_have_text('Sizdan faxrlanaman!', timeout=7000)
     expect(page.locator('.mo-wd')).to_have_count(7)
     # Real active days are checked; today pops last.
     expect(page.locator('.mo-dot.today')).to_have_class(re.compile(r'\bon\b'), timeout=7000)
@@ -139,7 +139,7 @@ def test_streak_day_line_label_and_button(page, lang, streak, count, label, line
     open_streak(page)
     expect(page.locator('.mo-count i')).to_have_text(count)
     expect(page.locator('.mo-label')).to_have_text(label)
-    expect(page.locator('.mo-bubble')).to_have_text(line, timeout=7000)
+    expect(page.locator('.mo-line')).to_have_text(line, timeout=7000)
     expect(page.locator('#lu-cta')).to_have_text(cta, timeout=7000)
     if streak in (2, 6):
         settle(page)

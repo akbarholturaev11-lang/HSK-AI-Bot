@@ -22,8 +22,9 @@ from app.services.admin_miniapp_service import _payment_user_join
 from app.db.models.voice_practice_session import VoicePracticeSession as Voice
 from app.services.admin_analytics_identity import analytics_user_join
 from app.services.admin_miniapp_service import (
-    _activation_funnel, _duration_seconds, _lesson_attempt_durations,
-    _miniapp_session_durations, _payment_attempt_funnel,
+    _activation_funnel, _duration_seconds, _lesson_attempt_durations, lesson_session_column,
+    _client_session_rows, _miniapp_session_durations, _payment_attempt_funnel,
+    SERVER_SESSION_PREFIXES, SESSION_ANCHOR_EVENTS,
 )
 from app.services.course_miniapp_admin_analytics_service import (
     FOUNDATION_FUNNEL_EVENT_NAMES, build_foundation_metrics,
@@ -33,14 +34,20 @@ DETAIL_LIMIT = 5000
 PAYLOAD_LIMIT = 4096
 # D5 return evidence: an app open on any client, or a learning outcome the
 # server writes itself. Client-writable starts, passive views, feedback
-# reservations and bare Voice start/end rows are not on the list.
+# reservations and bare Voice start/end rows are not on the list. The Android
+# lesson open is server-only (R1: no client route accepts the name), so it is
+# evidence here exactly as in the Android R4 series.
 RETURN_OPEN_EVENTS = ('miniapp_opened', 'android_app_opened', 'desktop_app_opened', 'desktop_active_day')
 RETURN_LEARNING_EVENTS = ('lesson_completed', 'book_lesson_completed', 'section_attempt_scored',
     'test_completed', 'training_completed', SMART_PRACTICE_STARTED, SMART_PRACTICE_SCORED,
-    'mistake_review_answered', 'mistake_review_completed')
+    'mistake_review_answered', 'mistake_review_completed', 'android_lesson_started')
 # One server usage row per spoken Voice turn, written in the turn's own commit
 # (`voice_practice_service`: reply for turn mode, audio/evaluation for live).
 # Their time is the turn's time; a reused session's `started_at` is not (#31).
+# AI feature users: Telegram Q&A (qa) and the Android tutor's answer
+# (assistant_answer, one row per answered question; its speech-to-text and
+# image steps write their own sources and are not separate uses).
+AI_FEATURE_SOURCES = ('qa', 'assistant_answer')
 VOICE_TURN_USAGE_SOURCES = ('voice_practice_reply', 'voice_live_audio', 'voice_live_evaluation')
 
 
@@ -48,15 +55,25 @@ def ratio(numerator, denominator):
     return round(100*numerator/denominator, 2) if denominator else None
 
 
-ACTIVATION_EVENTS = ('onboarding_completed', 'lesson_started', 'section_completed',
-                     'lesson_completed', 'book_lesson_completed')
+ACTIVATION_EVENTS = ('onboarding_completed', 'lesson_started', 'android_lesson_started',
+                     'section_completed', 'lesson_completed', 'book_lesson_completed')
 
 
 def activation_query(*conditions, since, now):
-    """Rows of the activation funnel: (event, account, time, payload prefix)."""
+    """Rows of the activation funnel: (event, account, time, payload prefix).
+
+    Only accounts with an onboarding anchor under the same conditions are
+    read: the funnel ignores every other account, and their lesson rows would
+    only fill the detail limit."""
+    # Uncorrelated: the inner FROM shadows the outer tables, so `conditions`
+    # bind to the anchor row exactly as they bind to each funnel row.
+    onboarded = (select(User.id).select_from(Event).join(User, owner(Event))
+        .where(Event.event_name == 'onboarding_completed', *conditions,
+               *_window(Event.created_at, since, now)).correlate(None))
     return (select(Event.event_name, User.id, Event.created_at, func.substr(Event.payload_json, 1, PAYLOAD_LIMIT+1))
         .select_from(Event).join(User, owner(Event)).where(Event.event_name.in_(ACTIVATION_EVENTS),
-            *conditions, *_window(Event.created_at, since, now)).order_by(Event.created_at, Event.id))
+            User.id.in_(onboarded), *conditions, *_window(Event.created_at, since, now))
+        .order_by(Event.created_at, Event.id))
 
 
 def activation_values(rows, *, now):
@@ -105,15 +122,18 @@ def returned_accounts(account, *conditions, evidence):
     return (selects[0] if len(selects)==1 else union(*selects)).subquery()
 
 
-async def _cohort_returns(db, evidence, *, since, now, windows=(1,7)):
+async def _cohort_returns(db, evidence, *, since, now, windows=(1,7), member=None):
     """Accounts registered in the matured cohort, and those with evidence in
     their Dn window (24n to 24n+24 h after registration). One query per window.
-    `evidence(low, high)` returns EXISTS clauses correlated to `User`."""
+    `evidence(low, high)` returns EXISTS clauses correlated to `User`;
+    `member(low)`, when given, an EXISTS an account needs to be in the
+    cohort at all; `low` is the start of its window."""
     result={}
     for days in windows:
         end=now-timedelta(days=days+1)
         start=end-(now-since) if since else None
-        cohort=(User.created_at<=end,*([User.created_at>start] if start else []))
+        cohort=(User.created_at<=end,*([User.created_at>start] if start else []),
+                *([member(shift(db,User.created_at,days))] if member else []))
         returned=returned_accounts(User.id,*cohort,
             evidence=evidence(shift(db,User.created_at,days),shift(db,User.created_at,days+1)))
         eligible,count=(await db.execute(select(select(func.count(User.id)).where(*cohort).scalar_subquery(),
@@ -124,10 +144,15 @@ async def _cohort_returns(db, evidence, *, since, now, windows=(1,7)):
 
 
 async def retention(db, *, since, now):
-    """`course_open`: a Mini App or PWA course-map open (A3 + A4)."""
-    return await _cohort_returns(db, lambda low, high: (select(Event.id).where(
-        owner(Event), Event.event_name=='miniapp_opened', Event.created_at>=low,
-        Event.created_at<high, Event.created_at<=now).correlate(User).exists(),), since=since, now=now)
+    """`course_open`: a Mini App or PWA course-map open (A3 + A4), among
+    registered accounts that opened the course map at least once by `now`.
+    Android-, Desktop- and bot-only accounts never write `miniapp_opened`;
+    in the cohort they could only lower the rate."""
+    def opened(*window):
+        return select(Event.id).where(owner(Event), Event.event_name=='miniapp_opened',
+            *window, Event.created_at<=now).correlate(User).exists()
+    return await _cohort_returns(db, lambda low, high: (opened(Event.created_at>=low, Event.created_at<high),),
+        since=since, now=now, member=lambda low: opened())
 
 
 async def return_retention(db, *, since, now):
@@ -335,7 +360,8 @@ async def learning_metrics(db, *, period, since, now):
         tid='user_telegram_id' if model in (AIUsageEvent,Voice) else 'telegram_id'
         conditions=_window(column,detail_since,now)
         if names:conditions.append(model.event_name.in_(names))
-        if model is AIUsageEvent:conditions.append(model.source=='qa')
+        # Telegram Q&A writes source qa; the Android tutor writes assistant_answer once per answer.
+        if model is AIUsageEvent:conditions.append(model.source.in_(AI_FEATURE_SOURCES))
         values=(await db.execute(select(func.count(func.distinct(User.id)).filter(paid),
             func.count(func.distinct(User.id)).filter(~paid)).select_from(model).join(User,owner(model,tid))
             .where(*conditions,User.created_at<=now))).one()
@@ -346,13 +372,24 @@ async def learning_metrics(db, *, period, since, now):
     voice_rows=await bounded_rows(db,select(Voice.started_at,Voice.ended_at).where(
         Voice.status=='completed',Voice.turn_count>0,Voice.ended_at<=now,*_window(Voice.started_at,detail_since,now)))
     durations=[seconds for start,end in voice_rows for seconds in [_duration_seconds(start,end)] if seconds] if voice_rows is not None else None
-    session_rows=await bounded_rows(db,select(User.id,Event.session_id,Event.created_at)
-        .select_from(Event).join(User,owner(Event)).where(Event.session_id.is_not(None),Event.session_id!='',
+    # Only Mini App sessions (ids the client sent); server-made ids are not sessions.
+    # Restrict before the sentinel read: unrelated server IDs must not exhaust
+    # the client-session limit. Canonical ownership also joins legacy anchors.
+    client_sessions=select(User.id.label('account'),Event.session_id.label('session'))\
+        .select_from(Event).join(User,owner(Event)).where(
+            Event.event_name.in_(SESSION_ANCHOR_EVENTS),Event.session_id.is_not(None),Event.session_id!='',
+            *[~Event.session_id.startswith(prefix,autoescape=True) for prefix in SERVER_SESSION_PREFIXES],
+            *_window(Event.created_at,detail_since,now)).distinct().subquery()
+    session_rows=await bounded_rows(db,select(User.id,Event.session_id,Event.event_name,Event.created_at)
+        .select_from(Event).join(User,owner(Event)).join(client_sessions,and_(
+            client_sessions.c.account==User.id,client_sessions.c.session==Event.session_id)).where(
             *_window(Event.created_at,detail_since,now)).order_by(Event.created_at,Event.id))
-    sessions,session_durations=_miniapp_session_durations(session_rows) if session_rows is not None else (None,None)
-    lesson_rows=await bounded_rows(db,select(User.id,Event.level,Event.lesson_id,Event.lesson_order,Event.session_id,
+    sessions,session_durations=_miniapp_session_durations(_client_session_rows(session_rows)) if session_rows is not None else (None,None)
+    # Android starts pair with the next Android completion of the same lesson
+    # (lesson_session_column); every other start still pairs by session.
+    lesson_rows=await bounded_rows(db,select(User.id,Event.level,Event.lesson_id,Event.lesson_order,lesson_session_column(Event),
         Event.event_name,Event.created_at).select_from(Event).join(User,owner(Event)).where(
-            Event.event_name.in_(('lesson_started','lesson_completed','book_lesson_completed')),
+            Event.event_name.in_(('lesson_started','android_lesson_started','lesson_completed','book_lesson_completed')),
             *_window(Event.created_at,detail_since-timedelta(hours=8),now)).order_by(Event.created_at,Event.id))
     lesson_durations=_lesson_attempt_durations(lesson_rows,completion_since=detail_since) if lesson_rows is not None else None
     activation_rows=await bounded_rows(db,activation_query(since=detail_since,now=now),payload_index=3)

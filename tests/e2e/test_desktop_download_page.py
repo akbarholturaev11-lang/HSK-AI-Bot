@@ -106,6 +106,7 @@ class _DownloadPageHandler(SimpleHTTPRequestHandler):
             "/public-assets/language.js": "/public-site-language.js",
             "/public-assets/media.js": "/public-site-media.js",
             "/public-assets/pro-panda.js": "/assets/characters/hsk-pro-panda.js",
+            "/public-assets/character-pack.js": "/assets/characters/hsk-character-pack.js",
             **{"/public-assets/" + file.name: "/assets/site-preview/" + file.name
                for file in (STATIC_ROOT / "assets/site-preview").glob("product-*")},
             "/public-assets/logo.png": "/assets/hsk-ai-logo-256.png",
